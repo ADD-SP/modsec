@@ -32,16 +32,20 @@
   accepts letters, digits, `_`, and single non-leading/non-trailing `-`,
   case-insensitively. The public `TxReference::parse`, lookup, and all direct
   host `apply_setvar*` entry points retain their old stricter grammar; the
-  compiled rule executor uses a private rule-scoped assignment path. Leading, trailing, repeated hyphens and
-  malformed names continue to error. See `crates/modsec/tests/tx_hyphenated_names.rs`
+  compiled rule executor uses a private rule-scoped assignment path. Leading and trailing hyphens and
+  malformed characters continue to error. See `crates/modsec/tests/tx_hyphenated_names.rs`
   and state unit tests.
   Re-run with `cargo test --workspace --locked`.
 - **Reconciliation:** Existing negative controls remain but are precisely
   separated: host setters and direct setvar APIs reject `bad-name` and
   `fruit-label`; public `TxReference::parse` rejects `fruit-label`, while the
-  compiled rule path accepts ordinary internal hyphens. Rule-language parser rejects `fruit--label`,
-  `-fruit-label`, and `fruit-label-`. The earlier `fruit--label!` assertion
-  was insufficient because `!` alone invalidated that spelling; malformed
-  hyphens are now tested without that confound. An assertion rejecting
-  ordinary rule-language `fruit-label` is not compatible with measured native
-  behavior.
+  compiled rule path accepts internal hyphens. Rule-language accepts `fruit--label` as well as ordinary single internal
+  hyphens, based on the NEW reconstructed public client configurations in the
+  native evidence artifact. These are reconstructed measurements, not recovery
+  of the unavailable original malformed run/input for public comments
+  7741617550 and 7741786109; the historical reported source is unknown. Native
+  measurements found literal/generated assignment, update, case-insensitive
+  query and readback operational for `apple--pear`, `bad--label`, and other
+  plain labels. Rust regression `repeated_internal_hyphens_work_in_literal_assignment_update_and_selector` covers the measured bad--label shape. Leading/trailing hyphens remain rejected. Public host setters, direct setvar APIs, and public `TxReference::parse` remain stricter; only compiled rules use this grammar.
+
+- **Additional native evidence:** Agent report identifies reconstructed evidence artifact `17fa00cd-9a45-4a64-96c6-9a163029d8a3` (archive SHA-256 `14d67af5f7617a8f4b8f52898305c483e5e00284720b4e046805a1084fa97f85`), containing 26 configurations and raw outputs. Inputs are explicitly reconstructed because the original malformed-run artifact was unavailable. Results: literal and generated assignment operated for `apple--pear`, `bad--label`, `apple---pear`, signs at boundaries and other labels; loads succeeded and updates/query/readback worked. See archive README for limitations and exact reproduction.

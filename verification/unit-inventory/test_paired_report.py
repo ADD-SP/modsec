@@ -1,9 +1,12 @@
 import sys
+import hashlib
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paired_report
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "unit-replay"))
+import replay
 
 
 class PairedReportTests(unittest.TestCase):
@@ -17,6 +20,8 @@ class PairedReportTests(unittest.TestCase):
         operator = {"id": "operators:operators/fruit.json#0", "category": "operators", "source": "operators/fruit.json", "ordinal": 0,
             "expected_raw": 1, "expected": True, "observation": obs, "assertion": "pass" if obs else "fail",
             "effective_input_hex": b"apple".hex(), "effective_param_hex": b"pear".hex(),
+            "effective_input_sha256": hashlib.sha256(b"apple").hexdigest(),
+            "source_sha256": "fruit-hash",
             "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1", "adapter_error": None}
         trans = {"id": "transformations:transformations/fruit.json#0", "category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
             "input_hex": b"APPLE".hex(), "input_sha256": __import__("hashlib").sha256(b"APPLE").hexdigest(),
@@ -114,6 +119,46 @@ class PairedReportTests(unittest.TestCase):
         absent = paired_report.report(discovery, n, r)["comparisons"][0]
         self.assertEqual(absent["status"], "unavailable")
         self.assertIsNone(absent["actuals_equal"])
+
+    def test_producer_operator_rows_accept_converted_bytes_and_literal_param(self):
+        cases = [(r"A\x41\u0042", "\u00e9", b"AA\x42", b"\xc3\xa9"),
+                 (r"\x80", r"\x41", b"\x80", b"\\x41"),
+                 ("", "", b"", b"")]
+        for index, (raw_input, param, converted, literal_param) in enumerate(cases):
+            self.assertEqual(bytes.fromhex(replay.upstream_input(raw_input)), converted)
+            self.assertEqual(bytes.fromhex(replay.encode(param)), literal_param)
+            path = "operators/bytes.json"
+            digest = "synthetic-digest"
+            discovery = {"cases": [{"category": "operators", "source": path, "ordinal": index,
+                "sha256": digest, "case": {"input": raw_input, "param": param, "ret": 1}}]}
+            row = {"id": f"operators:{path}#{index}", "category": "operators", "source": path,
+                "ordinal": index, "source_sha256": digest, "expected_raw": 1, "expected": True,
+                "observation": True, "assertion": "pass", "adapter_error": None,
+                "effective_input_hex": converted.hex(),
+                "effective_input_sha256": hashlib.sha256(converted).hexdigest(),
+                "effective_param_hex": (literal_param.encode("utf-8") if isinstance(literal_param, str) else literal_param).hex(),
+                "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"}
+            projected = paired_report.project_outcomes.project(discovery, [row])
+            self.assertEqual(projected[0]["status"], "comparable")
+            self.assertEqual(projected[0]["operator_comparison"]["observation"], True)
+            if not converted:
+                self.assertEqual(row["effective_input_sha256"], hashlib.sha256(b"").hexdigest())
+                self.assertEqual(projected[0]["operator_comparison"]["valid"], True)
+                self.assertNotEqual(projected[0]["status"], "missing")
+            for broken in ({k: v for k, v in row.items() if k != "effective_input_sha256"},
+                           row | {"effective_input_sha256": hashlib.sha256(b"wrong").hexdigest()},
+                           row | {"effective_input_sha256": None},
+                           row | {"effective_input_hex": None},
+                           row | {"effective_input_hex": "" if converted else None}):
+                invalid = paired_report.project_outcomes.project(discovery, [broken])
+                self.assertNotEqual(invalid[0]["status"], "comparable")
+        malformed_case = {"input": r"\xZZ", "param": "literal", "ret": 1}
+        self.assertIsNone(replay.upstream_input(malformed_case["input"]))
+        malformed_discovery = {"cases": [{"category": "operators", "source": "operators/bad.json", "ordinal": 0,
+            "sha256": "bad", "case": malformed_case}]}
+        malformed_row = row | {"source": "operators/bad.json", "id": "operators:operators/bad.json#0",
+            "ordinal": 0, "source_sha256": "bad", "effective_input_hex": None, "effective_input_sha256": None}
+        self.assertEqual(paired_report.project_outcomes.project(malformed_discovery, [malformed_row])[0]["status"], "unreliable")
 
 
 if __name__ == "__main__":

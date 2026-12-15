@@ -1,0 +1,13 @@
+SecRuleEngine On
+SecAction "id:94801,phase:1,setvar:TX.fruit= quince,setvar:TX.step=2,pass,nolog"
+SecRule REQUEST_METHOD "@streq GET" "id:94802,phase:1,pass,nolog,setvar:TX.fruit=+2"
+SecRule TX:fruit "@streq 2" "id:94803,phase:2,deny,status:451,msg:'fruit-positive'"
+SecAction "id:94811,phase:1,setvar:TX.fruit=plum,setvar:TX.step=3,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:94812,phase:1,pass,nolog,setvar:TX.fruit=-%{TX.step}"
+SecRule TX:fruit "@streq -3" "id:94813,phase:2,deny,status:452,msg:'fruit-negative'"
+SecAction "id:94821,phase:1,setvar:TX.fruit=12pear,pass,nolog"
+SecRule REQUEST_METHOD "@streq PUT" "id:94822,phase:1,pass,nolog,setvar:TX.fruit=+2"
+SecRule TX:fruit "@streq 14" "id:94823,phase:2,deny,status:453,msg:'decimal-prefix'"
+SecAction "id:94831,phase:1,setvar:TX.score=5,pass,nolog"
+SecRule REQUEST_METHOD "@streq HEAD" "id:94832,phase:1,pass,nolog,setvar:TX.score=+2"
+SecRule TX:score "@streq 7" "id:94833,phase:2,deny,status:454,msg:'typed-control'"

@@ -322,6 +322,27 @@ impl TransactionState {
                 break;
             };
             let selector = &after[..end];
+            // v3.0.17's dictionary selector consumes only through the first
+            // closing brace. A nested-looking selector is therefore a
+            // literal (missing) collection member, not recursive expansion;
+            // the unmatched outer `}` remains ordinary logdata text.
+            if selector.windows(2).any(|window| window == b"%{")
+                && [
+                    b"IP:".as_slice(),
+                    b"IP.".as_slice(),
+                    b"TX:".as_slice(),
+                    b"TX.".as_slice(),
+                ]
+                .iter()
+                .any(|prefix| {
+                    selector
+                        .get(..prefix.len())
+                        .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+                })
+            {
+                rest = &after[end + 1..];
+                continue;
+            }
             if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")
             {
@@ -621,6 +642,32 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
+            // Selected request-cookie values are projected through the same
+            // byte-valued resolver used by rule targets. Keep this narrowly
+            // scoped: other keyed/macro expressions retain their established
+            // handling and errors.
+            if let Some(separator) = reference_bytes
+                .iter()
+                .position(|byte| *byte == b':' || *byte == b'.')
+                && reference_bytes[..separator].eq_ignore_ascii_case(b"REQUEST_COOKIES")
+            {
+                let key = &reference_bytes[separator + 1..];
+                if key.is_empty() || request.is_none() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let request =
+                    request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let mut selector = b"REQUEST_COOKIES:".to_vec();
+                selector.extend_from_slice(key);
+                let values = crate::RequestVariables::try_resolve(request, &selector)
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // Scalar request variables (including aggregate argument sizes)
             // use the same resolver as ordinary rule targets. Preserve the
             // resolver's byte representation and surface resolver failures.
@@ -881,13 +928,13 @@ impl TransactionState {
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
             // prefix conversion: a numeric prefix is sufficient (unlike the
-            // current value, which retains strict handling for integer syntax).
+            // stored value, which uses the same decimal-prefix conversion).
             let amount = parse_integer_prefix(&expanded).unwrap_or(0);
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
             let current_bytes = self.values.get(&key).map(Vec::as_slice);
             let current = match current_bytes {
                 None => 0,
-                Some(bytes) => match parse_integer(bytes) {
+                Some(bytes) => match parse_integer_prefix(bytes) {
                     Some(value) => value,
                     None if is_integer_syntax(bytes) => {
                         return Err(StateError::InvalidSetVar(display_action()));
@@ -963,10 +1010,6 @@ impl TransactionState {
     }
 }
 
-fn parse_integer(bytes: &[u8]) -> Option<i64> {
-    std::str::from_utf8(bytes).ok()?.parse().ok()
-}
-
 fn parse_integer_prefix(bytes: &[u8]) -> Option<i64> {
     let start = bytes.iter().position(|byte| !byte.is_ascii_whitespace())?;
     let rest = &bytes[start..];
@@ -1033,7 +1076,6 @@ fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
         || name.starts_with('-')
         || name.ends_with('-')
-        || name.contains("--")
     {
         return Err(StateError::InvalidName(name.to_owned()));
     }
@@ -1123,11 +1165,8 @@ mod tests {
                 .value,
             TxValue::Present(b"pear")
         );
-        assert!(matches!(
-            TxReference::parse_rule("TX:fruit--label"),
-            Err(StateError::InvalidName(_))
-        ));
-        for malformed in ["-fruit-label", "fruit-label-", "fruit--label"] {
+        assert!(TxReference::parse_rule("TX:fruit--label").is_ok());
+        for malformed in ["-fruit-label", "fruit-label-"] {
             assert!(matches!(
                 TxReference::parse_rule(&format!("TX:{malformed}")),
                 Err(StateError::InvalidName(_))
@@ -1235,6 +1274,20 @@ mod tests {
             state.apply_setvar("setvar:TX.too_large=+1"),
             Err(StateError::InvalidSetVar(_))
         ));
+    }
+
+    #[test]
+    fn relative_setvar_converts_existing_value_by_decimal_prefix() {
+        let mut state = TransactionState::default();
+        state.set("TX.value", "12pear").unwrap();
+        state.apply_setvar("setvar:TX.value=+2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"14".as_slice()));
+        state.set("TX.value", " -3fruit").unwrap();
+        state.apply_setvar("setvar:TX.value=+2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"-1".as_slice()));
+        state.set("TX.value", "fruit").unwrap();
+        state.apply_setvar("setvar:TX.value=-2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"-2".as_slice()));
     }
 
     #[test]
@@ -1364,6 +1417,38 @@ mod tests {
                 .unwrap(),
             Some(b"ripe".to_vec())
         );
+    }
+
+    #[test]
+    fn retained_logdata_treats_nested_collection_selector_as_literal_missing_member() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, Some("mango")),
+            )
+        };
+        for template in [
+            b"%{IP.%{TX.key}}".as_slice(),
+            b"%{IP:%{TX.key}}",
+            b"%{TX.%{TX.key}}",
+            b"%{TX:%{TX.key}}",
+        ] {
+            assert_eq!(expand(template).unwrap(), b"}");
+        }
+        assert_eq!(expand(b"peach%{IP.%{TX.key}}plum").unwrap(), b"peach}plum");
+        assert_eq!(expand(b"%{IP.%{TX.key}}/%{TX.key}").unwrap(), b"}/");
+        assert_eq!(expand(b"%{IP.mango}").unwrap(), b"");
+        assert!(matches!(
+            expand(b"%{IP.bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
     }
 
     #[test]

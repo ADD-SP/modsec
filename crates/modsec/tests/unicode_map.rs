@@ -69,7 +69,8 @@ fn invalid_and_missing_configured_maps_fail_loading() {
     )
     .unwrap();
     let error = Engine.load_file(root.join("test.conf")).unwrap_err();
-    assert!(error.to_string().contains("SecCookieFormat"));
+    // Format 9 is an accepted numeric value; the missing map remains the error.
+    assert!(!error.to_string().contains("SecCookieFormat"));
     std::fs::remove_dir_all(root).unwrap();
 }
 

@@ -96,6 +96,20 @@ fn reject_is_independent_of_inspection_access_and_mime_filter() {
 }
 
 #[test]
+fn rejected_response_body_is_not_exposed_to_logging_phase() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction Reject\nSecRule RESPONSE_BODY \"@contains apple\" \"id:99002,phase:5,deny,status:419,msg:'fruit apple'\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_body(b"apple"));
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        Outcome::ResponseBodyRejected { status: 403 }
+    );
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+}
+
+#[test]
 fn invalid_values_fail_loading() {
     for directive in [
         "SecResponseBodyLimit nope",

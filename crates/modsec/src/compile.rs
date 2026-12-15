@@ -268,6 +268,7 @@ pub(super) fn compile(
     // Startup selectors apply to the completed configuration, regardless of
     // where their directives occur relative to rule declarations.
     let mut startup_removals = Vec::new();
+    let mut action_updates = Vec::new();
     let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
@@ -639,6 +640,8 @@ pub(super) fn compile(
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 let mut message = None;
                 let mut severity = None;
+                let mut updated_transformations = Vec::new();
+                let mut reset_updated_transformations = false;
                 for entry in parsed {
                     if entry.name.eq_ignore_ascii_case("msg") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
@@ -663,6 +666,17 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if entry.name.eq_ignore_ascii_case("t") {
+                        let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if value.eq_ignore_ascii_case("none") {
+                            updated_transformations.clear();
+                            reset_updated_transformations = true;
+                        } else {
+                            updated_transformations.push(
+                                crate::transformations::prepare(value, transformation_registry)
+                                    .map_err(|message| LoadError::new(line, message))?,
+                            );
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -670,18 +684,13 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
-                    if let Some(message) = message
-                        && !explicit_message_ids.contains(&rule_id)
-                    {
-                        rule.message = Some(message);
-                    }
-                    if let Some(severity) = severity
-                        && !explicit_severity_ids.contains(&rule_id)
-                    {
-                        rule.severity = Some(severity);
-                    }
-                }
+                action_updates.push((
+                    rule_id,
+                    updated_transformations,
+                    reset_updated_transformations,
+                    message,
+                    severity,
+                ));
             }
             Statement::Action { actions, line } => {
                 continuation = None;
@@ -935,10 +944,20 @@ pub(super) fn compile(
                             compiled.push(RuleAction::InitGlobal {
                                 key: key.to_owned(),
                             });
+                        } else if let Some(key) = value.strip_prefix("resource=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol RESOURCE key must be a nonempty literal",
+                                ));
+                            }
+                            compiled.push(RuleAction::InitResource {
+                                key: key.to_owned(),
+                            });
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=... and initcol:global=... are supported",
+                                "only literal initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
                     } else {
@@ -1540,10 +1559,20 @@ pub(super) fn compile(
                             compiled_actions.push(RuleAction::InitGlobal {
                                 key: key.to_owned(),
                             });
+                        } else if let Some(key) = value.strip_prefix("resource=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol RESOURCE key must be a nonempty literal",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitResource {
+                                key: key.to_owned(),
+                            });
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only initcol:ip=... and literal initcol:global=... are supported",
+                                "only initcol:ip=..., literal initcol:global=..., and literal initcol:resource=... are supported",
                             ));
                         }
                     } else {
@@ -2176,6 +2205,31 @@ pub(super) fn compile(
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
+    let mut transforms_by_id = std::collections::HashMap::new();
+    for (rule_id, transformations, reset_transformations, message, severity) in action_updates {
+        let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
+        if reset_transformations {
+            updated.clear();
+        }
+        updated.extend(transformations);
+        if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            if let Some(message) = message
+                && !explicit_message_ids.contains(&rule_id)
+            {
+                rule.message = Some(message);
+            }
+            if let Some(severity) = severity
+                && !explicit_severity_ids.contains(&rule_id)
+            {
+                rule.severity = Some(severity);
+            }
+        }
+    }
+    for rule in &mut rules {
+        if let Some(transformations) = transforms_by_id.remove(&rule.id) {
+            rule.transformations.extend(transformations);
+        }
+    }
     let marker_names: std::collections::HashSet<_> = rules
         .iter()
         .filter_map(|r| match &r.condition {

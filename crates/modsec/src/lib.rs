@@ -821,6 +821,10 @@ enum RuleAction {
     InitIp {
         key: Vec<u8>,
     },
+    /// Bind the transaction to a literal RESOURCE key after a matching rule.
+    InitResource {
+        key: String,
+    },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
         key: String,
@@ -960,7 +964,7 @@ pub struct RuleSet {
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
-    cookie_format: u8,
+    cookie_format: u64,
     web_app_id: String,
     unicode_map: Option<UnicodeMap>,
 }
@@ -1006,7 +1010,7 @@ impl RuleSet {
         &self.web_app_id
     }
     /// Return the effective SecCookieFormat value (0 by default).
-    pub fn cookie_format(&self) -> u8 {
+    pub fn cookie_format(&self) -> u64 {
         self.cookie_format
     }
     /// Return effective `SecComponentSignature` values in source order.
@@ -1047,9 +1051,11 @@ impl RuleSet {
             response_headers_processed: false,
             response_body_processed: false,
             response_body_phase_entered: false,
+            response_body_snapshot: None,
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
+            resource_collection_key: None,
             global_collection_key: None,
             state,
             messages: Vec::new(),
@@ -1430,7 +1436,7 @@ impl Engine {
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
-        let mut cookie_format = 0u8;
+        let mut cookie_format = 0u64;
         let mut web_app_id = String::new();
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
@@ -1607,13 +1613,22 @@ impl Engine {
                         web_app_id = value.to_owned();
                         continue;
                     }
+                    "SecDebugLogLevel" => {
+                        // Only level 0 is implemented: debugging is disabled, so
+                        // there is no debug sink or observable output to configure.
+                        // Do not silently accept levels that would require logging.
+                        if directive.body.trim() != "0" {
+                            return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
+                        }
+                        continue;
+                    }
                     "SecCookieFormat" => {
                         cookie_format = directive
                             .body
                             .trim()
-                            .parse::<u8>()
+                            .parse::<u64>()
                             .ok()
-                            .filter(|value| *value == 0 || *value == 2 || *value == 3)
+                            .filter(|value| *value != 1)
                             .ok_or_else(|| LoadError::new(line, "invalid SecCookieFormat value"))?;
                         continue;
                     }
@@ -2283,9 +2298,13 @@ pub struct Transaction<'s, 'r> {
     response_headers_processed: bool,
     response_body_processed: bool,
     response_body_phase_entered: bool,
+    /// Bounded response body retained for the logging phase.
+    response_body_snapshot: Option<&'r [u8]>,
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
+    /// Transaction-local RESOURCE key selected by initcol.
+    resource_collection_key: Option<String>,
     /// Transaction-local GLOBAL collection key, retained between phases.
     global_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
@@ -2576,6 +2595,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         key: impl Into<String>,
     ) -> Result<collections::ResourceBinding, collections::ResourceBindingError> {
         self.ruleset.resource_collection.bind(key)
+    }
+    /// The transaction-local RESOURCE collection key selected by `initcol:resource=...`.
+    pub fn resource_collection_key(&self) -> Option<&str> {
+        self.resource_collection_key.as_deref()
     }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {
@@ -2906,7 +2929,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .collect(),
             ));
         }
-        let mut values = RequestVariables::resolve(&self.request, selector);
+        // Phase 1 parses the URI query into transaction-owned arguments for
+        // evaluation. Readback must expose that same parsed source (including
+        // decoded bytes and duplicates), rather than only host-injected values.
+        // Before phase 1, do not parse implicitly: explicit host sources remain
+        // readable and absent query input remains distinguishable from `?`.
+        let parsed_query: Option<Vec<VariableValue<'_>>> =
+            self.query_arguments.as_deref().map(|arguments| {
+                arguments
+                    .iter()
+                    .filter(|argument| {
+                        name.is_none_or(|name| argument.name.as_bytes().eq_ignore_ascii_case(name))
+                    })
+                    .map(|argument| VariableValue {
+                        key: Some(argument.name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
+                    })
+                    .collect()
+            });
+        let mut values = if upper == b"ARGS_GET" || upper.starts_with(b"ARGS_GET:") {
+            if self.request.query_arguments().is_some() || self.request.has_legacy_arguments() {
+                RequestVariables::resolve(&self.request, selector)
+            } else {
+                parsed_query
+            }
+        } else if is_args {
+            let mut query = if self.request.query_arguments().is_some()
+                || self.request.has_legacy_arguments()
+            {
+                RequestVariables::resolve(&self.request, selector)
+            } else {
+                parsed_query
+            };
+            if query.is_none() && self.request.form_arguments().is_some() {
+                query = Some(Vec::new());
+            }
+            query
+        } else {
+            RequestVariables::resolve(&self.request, selector)
+        };
         if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
             let selected = arguments
                 .iter()
@@ -3017,6 +3078,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.resource_collection_key,
             &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,
@@ -3253,11 +3315,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let is_json = self.request_body_processor == "JSON";
         let request = if is_json {
             match (query_arguments, body_arguments.as_deref()) {
-                (Some(_query), Some(body)) => request.with_json_arguments(body),
+                (Some(query), Some(body)) => request
+                    .with_argument_sources(Some(query), None)
+                    .with_json_arguments(body),
                 (Some(query), None) => {
                     request.with_argument_sources(Some(query), self.request.form_arguments())
                 }
-                (None, Some(body)) => request.with_json_arguments(body),
+                (None, Some(body)) => request
+                    .with_argument_sources(None, None)
+                    .with_json_arguments(body),
                 (None, None) => request,
             }
         } else {
@@ -3304,6 +3370,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate response-header phase rules once.
     pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        // Native phase 3 runs before response-body inspection: attached body bytes
+        // and their derived length are not yet visible to response-header rules.
         self.process_phase_once(3)
     }
 
@@ -3332,6 +3400,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.ruleset.mode == RuleEngineMode::On
         {
             self.response_body_processed = true;
+            // Phase five is allowed to inspect only the body retained by phase
+            // four. Reject retains none, even though the caller's bytes remain
+            // borrowed for the transaction lifetime.
+            self.response_body_snapshot = Some(&body[..0]);
             return Ok(Outcome::ResponseBodyRejected { status: 403 });
         }
         if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
@@ -3362,6 +3434,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Ok(Outcome::Continue);
             }
         }
+        let retained_len = if exceeds
+            && self.ruleset.response_body_limit_action
+                == request_body::BodyLimitAction::ProcessPartial
+        {
+            self.ruleset.response_body_limit
+        } else {
+            body.len()
+        };
+        self.response_body_snapshot = self
+            .request
+            .response_body()
+            .map(|body| &body[..retained_len]);
         let request = if exceeds
             && self.ruleset.response_body_limit_action
                 == request_body::BodyLimitAction::ProcessPartial
@@ -3383,7 +3467,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {
-        let outcome = self.process_phase_once(5)?;
+        let request = self
+            .response_body_snapshot
+            .map_or(self.request, |body| self.request.with_response_body(body));
+        let outcome = self.process_phase_once_with_request(5, request)?;
         self.audit_decision = Some(
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
                 AuditEngineMode::Off => false,
@@ -3453,6 +3540,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
         } else {
             self.request
+        };
+        let request = if phase == 3 {
+            request.without_response_body()
+        } else {
+            request
         };
         let result = self.process_phase_once_with_request(phase, request);
         self.query_arguments = owned_query_arguments;
@@ -3544,6 +3636,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.resource_collection_key,
             &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,

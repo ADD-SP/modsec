@@ -3,8 +3,32 @@
 import argparse
 import hashlib
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
+
+
+def _upstream_bytes(value):
+    """Reproduce unit_test.cc json2bin for determinate ASCII escape tokens.
+
+    Return None when sscanf would have no hexadecimal prefix; its native
+    destination is then indeterminate and cannot be used as evidence.
+    """
+    if not isinstance(value, str):
+        return None
+    def replace(match, width):
+        digits = re.match(r"[0-9a-fA-F]+", match.group(1))
+        if digits is None:
+            raise ValueError("indeterminate upstream escape")
+        byte = int(digits.group(0)[:width], 16) & 0xff
+        return chr(byte if byte < 128 else 0xdc00 + byte)
+    try:
+        value = re.sub(r"\\x([a-zA-Z0-9]{2})", lambda m: replace(m, 2), value)
+        value = re.sub(r"\\u([a-zA-Z0-9]{4})", lambda m: replace(m, 4), value)
+    except ValueError:
+        return None
+    # A single upstream char is a byte, not a UTF-8 scalar expansion.
+    return value.encode("utf-8", "surrogateescape")
 
 
 def load_jsonl(path):
@@ -164,12 +188,15 @@ def project(discovery, outcomes, bindings=None):
                     value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: sub(m, 2), value)
                     value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: sub(m, 4), value)
                     return value.encode("utf-8", "surrogateescape").hex()
-                source_input = upstream(source_case.get("input", ""))
+                source_input_bytes = _upstream_bytes(source_case.get("input", ""))
+                source_input = source_input_bytes.hex() if source_input_bytes is not None else None
                 source_param = (source_case.get("param", "").encode("utf-8").hex()
                                 if isinstance(source_case.get("param", ""), str) else None)
                 expected = bool(raw_expected) if type(raw_expected) is int and raw_expected in (0, 1) else None
                 operator_id = f"operators:{key[1]}#{key[2]}"
-                conversions_match = (side.get("effective_input_hex") == source_input and
+                conversions_match = (source_input is not None and
+                                     side.get("effective_input_hex") == source_input and
+                                     side.get("effective_input_sha256") == hashlib.sha256(source_input_bytes).hexdigest() and
                                      side.get("effective_param_hex") == source_param and
                                      side.get("conversion_evidence") == "unit_test_upstream_input_v1+utf8_param_v1")
                 assertion = "pass" if side.get("observation") == expected else "fail"
