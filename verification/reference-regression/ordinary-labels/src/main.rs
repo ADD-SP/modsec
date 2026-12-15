@@ -1,10 +1,17 @@
 use modsec::{Engine, Header, Outcome, Request};
+use std::fs;
 
-const RULES: &str = include_str!("../fixtures.rules");
+const RULES_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures.rules");
+
+fn read_rules(path: &str) -> Result<String, std::io::Error> {
+    fs::read_to_string(path)
+}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let rules_text = read_rules(RULES_PATH)
+        .map_err(|error| format!("FIXTURE_READ_ERROR path={RULES_PATH}: {error}"))?;
     let engine = Engine;
-    let rules = engine.load(RULES)?;
+    let rules = engine.load(&rules_text)?;
     for (method, fruit) in [
         (b"GET".as_slice(), b"pear".as_slice()),
         (b"POST", b"pear"),
@@ -59,7 +66,8 @@ mod tests {
 
     #[test]
     fn synthetic_header_control_really_discriminates() {
-        let rules = Engine.load(RULES).unwrap();
+        let rules_text = read_rules(RULES_PATH).unwrap();
+        let rules = Engine.load(&rules_text).unwrap();
         for (fruit, expected_count) in [(b"pear".as_slice(), 1), (b"apple", 0)] {
             let headers = [Header {
                 name: b"X-Fruit",
@@ -78,5 +86,11 @@ mod tests {
                 assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
             }
         }
+    }
+
+    #[test]
+    fn missing_fixture_is_io_error_not_load_or_no_match() {
+        let error = read_rules(concat!(env!("CARGO_MANIFEST_DIR"), "/missing.rules")).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
     }
 }
