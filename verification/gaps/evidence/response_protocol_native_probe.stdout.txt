@@ -1,0 +1,18 @@
+=== matching protocol HTTP/1.1 ===
+VERSION ModSecurity v3.0.17 (Linux) LOAD 5
+PH3 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "3"] [id "69131"] [rev ""] [msg "P3_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731607658.414607"] [ref "v20,8"]
+1
+PH4 1
+PH5 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "5"] [id "69135"] [rev ""] [msg "P5_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731607658.414607"] [ref "v20,8"]
+LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `TX:capture' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "6"] [id "69136"] [rev ""] [msg "MACRO_CAPTURE_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731607658.414607"] [ref ""]
+1
+=== nonmatching protocol HTTP/2 ===
+VERSION ModSecurity v3.0.17 (Linux) LOAD 5
+PH3 1
+PH4 1
+PH5 1
+=== omitted protocol (empty argument) ===
+VERSION ModSecurity v3.0.17 (Linux) LOAD 5
+PH3 1
+PH4 1
+PH5 1
