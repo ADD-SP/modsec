@@ -12,4 +12,4 @@ load=4 error=
 tx=0 intervention=1 status=492
 tx=1 intervention=1 status=492
 
-491 is the separate subsequent TX.1==GET reader after a failed continuation. 492 is the completed-chain TX.done==1 reader; TX.1 reader has lower priority and is not reached. Both observations repeat across separate transactions. This verifies failed vs completed chain capture visibility via observable predicate, in the presence of same-input GET regex capture. No instrumentation.
+491 is the separate subsequent TX.0==GET reader after a failed continuation. 492 is the completed-chain TX.done==1 reader; TX.0 reader has lower priority and is not reached. Both observations repeat across separate transactions. This verifies failed vs completed chain capture visibility via observable predicate, in the presence of same-input GET regex capture. No instrumentation.
