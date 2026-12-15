@@ -830,6 +830,7 @@ pub struct RuleSet {
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
+    resource_collection: collections::ResourceCollection,
     global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
@@ -1951,6 +1952,8 @@ impl Engine {
             log_type: audit_log_type,
             path,
         });
+        let collections = collections::CollectionStore::default();
+        let resource_collection = collections::ResourceCollection::from_store(collections.clone());
         Ok(RuleSet {
             rule_origins,
             phase_observer: None,
@@ -1960,7 +1963,8 @@ impl Engine {
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
-            collections: collections::CollectionStore::default(),
+            collections,
+            resource_collection,
             global_collection: collections::GlobalCollection::new(),
             component_signatures: compiled.component_signatures,
             response_body_access,
@@ -2449,7 +2453,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         key: impl Into<String>,
     ) -> Result<collections::ResourceBinding, collections::ResourceBindingError> {
-        collections::ResourceBinding::new(self.collections.clone(), key)
+        self.ruleset.resource_collection.bind(key)
     }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {

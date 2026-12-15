@@ -122,6 +122,10 @@ impl ResourceCollection {
         Self::default()
     }
 
+    pub(crate) fn from_store(store: CollectionStore) -> Self {
+        Self { store }
+    }
+
     /// Bind a transaction to an exact, non-empty literal resource key.
     pub fn bind(&self, key: impl Into<String>) -> Result<ResourceBinding, ResourceBindingError> {
         let key = key.into();
@@ -154,16 +158,6 @@ pub struct ResourceBinding {
     key: String,
 }
 impl ResourceBinding {
-    pub(crate) fn new(
-        store: CollectionStore,
-        key: impl Into<String>,
-    ) -> Result<Self, ResourceBindingError> {
-        let key = key.into();
-        if key.is_empty() {
-            return Err(ResourceBindingError::EmptyKey);
-        }
-        Ok(Self { store, key })
-    }
     /// Return the literal key selected for this binding.
     pub fn key(&self) -> &str {
         &self.key
