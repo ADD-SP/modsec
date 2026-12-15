@@ -115,6 +115,56 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(absent["status"], "unavailable")
         self.assertIsNone(absent["actuals_equal"])
 
+    def test_fruit_files_overlap_ordinals_and_reordered_rows_keep_source_identity(self):
+        # Two files intentionally reuse ordinal zero; stream order is unrelated
+        # to discovery order and must not become the join key.
+        discovery = {"cases": [
+            {"category": "operators", "source": "operators/pear.json", "ordinal": 0,
+             "sha256": "pear-digest", "case": {"name": "contains", "input": "ripe pear", "param": "pear", "ret": 1}},
+            {"category": "operators", "source": "operators/apple.json", "ordinal": 0,
+             "sha256": "apple-digest", "case": {"name": "contains", "input": "ripe apple", "param": "pear", "ret": 0}}]}
+        def row(path, digest, observed, expected):
+            return {"id": f"operators:{path}#0", "category": "operators", "source": path,
+                "ordinal": 0, "source_sha256": digest, "expected_raw": expected,
+                "expected": bool(expected), "observation": observed,
+                "assertion": "pass" if observed == bool(expected) else "fail",
+                "effective_input_hex": ("ripe pear" if path.endswith("pear.json") else "ripe apple").encode().hex(),
+                "effective_param_hex": b"pear".hex(),
+                "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1", "adapter_error": None}
+        streams = {}
+        for side in ("native", "rust"):
+            # Both assertions fail against expectation: same actual remains
+            # comparable, while a changed right-side actual is measurable.
+            streams[side] = {"side": side, "producer": paired_report.PRODUCERS[side],
+                "source_sha256": "stream-attestation", "rows": [
+                    row("operators/apple.json", "apple-digest", True, 0),
+                    row("operators/pear.json", "pear-digest", False, 1)]}
+        result = paired_report.report(discovery, streams["native"], streams["rust"])
+        self.assertEqual([item["status"] for item in result["comparisons"]], ["compared", "compared"])
+        self.assertTrue(all(item["actuals_equal"] for item in result["comparisons"]))
+        streams["rust"]["rows"][0]["observation"] = False
+        streams["rust"]["rows"][0]["assertion"] = "pass"
+        comparison = next(item for item in paired_report.report(discovery, streams["native"], streams["rust"])["comparisons"]
+                          if item["identity"][1] == "operators/apple.json")
+        self.assertEqual(comparison["status"], "compared")
+        self.assertFalse(comparison["actuals_equal"])
+
+    def test_truncated_prepared_jsonl_is_retained_as_unavailable_not_comparable(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        # A truncated JSON record is represented by the loader's explicit
+        # invalid-line row and must never disappear into a missing/pass.
+        from project_outcomes import load_jsonl
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "truncated.jsonl"
+            path.write_text('{"category":"operators",', encoding="utf-8")
+            malformed = load_jsonl(path)
+        r["rows"] = malformed
+        report = paired_report.report(self.discovery, n, r)
+        self.assertTrue(any(item.get("status") == "orphan" for item in report["streams"]["rust"]["rows"]))
+        self.assertFalse(any(item["status"] == "compared" for item in report["comparisons"]))
+
 
 if __name__ == "__main__":
     unittest.main()
