@@ -765,9 +765,8 @@ pub(super) fn request_headers(
                                 // arrival order. Host readback has its own
                                 // compatibility projection; do not alter the
                                 // stored candidates or unkeyed traversal here.
-                                let keyed_query = selector
-                                    .split_once(':')
-                                    .is_some_and(|(family, key)| {
+                                let keyed_query =
+                                    selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
                                             && !key.is_empty()
                                             && !key.starts_with('/')
@@ -957,7 +956,9 @@ pub(super) fn request_headers(
                     }
                     // Native keyed ARGS_GET traversal applies per-candidate TX effects in reverse query order, while singular match metadata remains first-occurrence.
                     if selectors.len() == 1
-                        && selectors[0].get(..8).is_some_and(|family| family.eq_ignore_ascii_case("ARGS_GET"))
+                        && selectors[0]
+                            .get(..8)
+                            .is_some_and(|family| family.eq_ignore_ascii_case("ARGS_GET"))
                         && selectors[0].as_bytes().get(8) == Some(&b':')
                     {
                         leaf_matched_contexts.reverse();
