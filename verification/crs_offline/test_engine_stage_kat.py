@@ -5,10 +5,47 @@ import unittest
 from pathlib import Path
 
 from adapter import FixtureError, parse_fixture
-from engine_stage import encode, stage_expectations
+from engine_stage import encode, stage_expectations, stage_predicate_dispositions
 
 
 class StageKatTests(unittest.TestCase):
+    def test_predicates_are_stage_local_ordered_and_never_inferred(self):
+        case = parse_fixture(b'''tests:
+- test_id: stages
+  stages:
+  - input: {method: POST}
+    output: {status: 403, log: {expect_ids: [7, 7], no_expect_id: 8}}
+  - input: {method: GET}
+    output: {log: {expect_id: 9}}
+''')[0]
+        complete = {"complete": True}
+        first = stage_predicate_dispositions(case.stages[0].predictions, True, complete, 0)
+        self.assertEqual([(x["path"], x["element_index"], x["expected"], x["disposition"])
+                          for x in first], [
+            ("output.status", 0, 403, "unsupported"),
+            ("output.log.expect_ids", 0, 7, "unsupported"),
+            ("output.log.expect_ids", 1, 7, "unsupported"),
+            ("output.log.no_expect_id", 0, 8, "unsupported")])
+        self.assertTrue(all(x["stage_index"] == 0 for x in first))
+        second = stage_predicate_dispositions(case.stages[1].predictions, True, complete, 1)
+        self.assertEqual(second[0]["expected"], 9)
+        self.assertEqual(second[0]["stage_index"], 1)
+        self.assertIn("no trusted host status", first[0]["reason"])
+        self.assertIn("no trusted stage-local", first[1]["reason"])
+
+    def test_malformed_unknown_incomplete_empty_and_missing_are_distinct(self):
+        invalid = {"status": True, "log": {"expect_id": "7", "expect_ids": [7, False],
+                                              "future": 1}}
+        result = stage_predicate_dispositions(invalid, True, {"complete": True}, 2)
+        self.assertEqual([x["disposition"] for x in result],
+                         ["malformed", "malformed", "malformed", "malformed", "unknown"])
+        valid = {"status": 200, "log": {"expect_ids": [1, 2]}}
+        incomplete = stage_predicate_dispositions(valid, True, {"complete": False}, 0)
+        self.assertEqual([x["disposition"] for x in incomplete], ["incomplete"] * 3)
+        self.assertEqual(stage_predicate_dispositions({}, True, {"complete": True}, 0), [])
+        absent = stage_predicate_dispositions({}, False, {"complete": True}, 0)
+        self.assertEqual(absent[0]["disposition"], "missing")
+
     def test_all_stage_expectations_keep_identity_and_predicate_state(self):
         raw = b'''rule_id: 71\ntests:\n- test_id: labels\n  stages:\n  - input: {method: GET}\n    output: {status: 200}\n  - input: {method: POST}\n    output: {outer: {nested: 3}, status: 201}\n'''
         case = parse_fixture(raw, "synthetic.yaml")[0]
