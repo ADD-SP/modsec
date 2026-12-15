@@ -523,11 +523,14 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
     use modsec::{Observer, PhaseEvent, RuleObservation};
     use std::sync::{Arc, Mutex};
     #[derive(Clone, Debug, Default)]
-    struct Events(Arc<Mutex<Vec<u32>>>);
+    struct Events(Arc<Mutex<Vec<(u8, u32)>>>);
     impl Observer for Events {
         fn on_phase(&self, _: PhaseEvent) {}
         fn on_rule_context(&self, event: RuleObservation) {
-            self.0.lock().unwrap().push(event.rule.rule_id);
+            self.0
+                .lock()
+                .unwrap()
+                .push((event.phase, event.rule.rule_id));
         }
     }
     let events = Events::default();
@@ -538,25 +541,41 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19202,phase:1,pass,log,msg:pear,tag:fruit\"\n",
         "SecRuleRemoveByMsg apple\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19203,phase:1,pass,log,msg:pear,tag:other\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:19204,phase:2,pass,log,msg:phase-two,tag:other\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:19204,phase:1,pass,log,msg:pineapple,tag:fruitful\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:19205,phase:2,pass,log,msg:phase-two,tag:other\"\n",
     )).unwrap().with_phase_observer(events.clone());
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(*events.0.lock().unwrap(), vec![19203]);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        *events.0.lock().unwrap(),
+        vec![(1, 19203), (1, 19204), (2, 19205)]
+    );
 }
 
 #[test]
 fn startup_remove_by_metadata_supports_unmatched_and_repeated_selectors_and_rejects_empty() {
+    let events = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    #[derive(Clone, Debug)]
+    struct Ids(std::sync::Arc<std::sync::Mutex<Vec<u32>>>);
+    impl modsec::Observer for Ids {
+        fn on_phase(&self, _: modsec::PhaseEvent) {}
+        fn on_rule_context(&self, event: modsec::RuleObservation) {
+            self.0.lock().unwrap().push(event.rule.rule_id);
+        }
+    }
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRuleRemoveByTag fruit\nSecRuleRemoveByTag fruit\nSecRuleRemoveByMsg missing\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:19211,phase:1,pass,nolog,tag:fruit\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:19212,phase:1,pass,nolog,tag:control\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:19213,phase:1,pass,nolog,msg:missing,tag:fruit\"\n",
         ))
-        .unwrap();
+        .unwrap().with_phase_observer(Ids(events.clone()));
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(*events.lock().unwrap(), vec![19212]);
     for directive in ["SecRuleRemoveByTag", "SecRuleRemoveByMsg"] {
         assert!(
             Engine
