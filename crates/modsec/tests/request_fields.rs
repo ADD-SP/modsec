@@ -168,7 +168,10 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
     // not invent the absent URI argument.
     assert_eq!(omitted.process_request_body().unwrap(), Outcome::Continue);
 
-    let host_query = [Argument { name: b"fruit", value: b"host" }];
+    let host_query = [Argument {
+        name: b"fruit",
+        value: b"host",
+    }];
     let override_rules = Engine
         .load("SecRuleEngine On\nSecRule ARGS \"@contains host\" \"id:209907,phase:2,deny,status:403\"\n")
         .unwrap();
@@ -181,7 +184,10 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
     overridden.process_request_headers().unwrap();
     assert_eq!(
         overridden.process_request_body().unwrap(),
-        Outcome::Deny { status: 403, rule_id: 209907 }
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209907
+        }
     );
 }
 
