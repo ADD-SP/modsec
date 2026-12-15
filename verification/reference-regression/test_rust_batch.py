@@ -588,7 +588,8 @@ class AssertionDispositionTests(unittest.TestCase):
         summary = next(row["summary"] for row in rows if "summary" in row)
         self.assertEqual(case["disposition"], "adapter_error")
         self.assertEqual(case["actual"], {"kind": "not_available", "diagnostic": "child_lifecycle_failure"})
-        self.assertEqual(case["assertions"], "not_evaluated")
+        self.assertEqual(case["assertions"]["http_code"]["disposition"], "not_evaluated")
+        self.assertEqual(case["prior_evidence"]["kind"], "diagnostic")
         self.assertEqual(summary, {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"adapter_error": 1}})
 
 class LateChildFailureAccountingTests(unittest.TestCase):
