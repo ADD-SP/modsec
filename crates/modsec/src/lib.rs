@@ -2279,7 +2279,17 @@ impl Engine {
                             if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
                                 return Err(LoadError::new(line, "invalid SecWebAppId value"));
                             }
-                            &quoted[..=end]
+                            if directive
+                                .separator
+                                .as_bytes()
+                                .iter()
+                                .all(|byte| *byte == b' ')
+                                && directive.separator.len() >= 2
+                            {
+                                &quoted[..end]
+                            } else {
+                                &quoted[..=end]
+                            }
                         } else if value.starts_with('\'') {
                             // The native directive parser treats a matched single-quoted
                             // label as delimited, but an unmatched opening quote as data.
