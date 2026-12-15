@@ -150,6 +150,75 @@ def assertion_dispositions(expected, actual=None):
     return result
 
 
+def compare_prepared_records(left, right, reliable_fields):
+    """Add a conservative side-by-side report for already prepared records.
+
+    `reliable_fields` explicitly names public observation fields with a
+    caller-supplied reliability boolean. It never changes source assertions.
+    """
+    if not isinstance(left, dict) or not isinstance(right, dict):
+        raise ValueError("prepared_record_must_be_object")
+    if not isinstance(reliable_fields, dict):
+        raise ValueError("reliable_fields_must_be_object")
+    def identity(record):
+        return {key: record.get(key) for key in ("case_id", "source", "source_sha256", "ordinal")}
+    def stages(record):
+        actual = record.get("actual")
+        return actual.get("stages", []) if isinstance(actual, dict) and isinstance(actual.get("stages", []), list) else []
+    comparisons = []
+    for name, spec in reliable_fields.items():
+        if not isinstance(spec, dict):
+            raise ValueError("field_spec_must_be_object")
+        if "public" not in spec or "reliable" not in spec:
+            disposition = "unknown"
+        elif spec.get("public") is not True and spec.get("public") is not False:
+            disposition = "invalid"
+        elif spec.get("public") is False:
+            disposition = "internal_only"
+        elif spec.get("reliable") is False:
+            disposition = "unreliable"
+        elif spec.get("reliable") is not True:
+            disposition = "invalid"
+        else:
+            key = spec.get("stage")
+            if not isinstance(key, str) or not key:
+                raise ValueError("field_stage_required")
+            def value_for(record):
+                found = [stage for stage in stages(record) if isinstance(stage, dict) and stage.get("stage") == key]
+                if not found:
+                    return None
+                # A requested stage must identify one observation. Selecting
+                # the last duplicate would silently discard earlier evidence.
+                if len(found) != 1:
+                    return _AMBIGUOUS
+                value = found[0].get(name)
+                if name == "status" and (not isinstance(value, int) or isinstance(value, bool) or not 100 <= value <= 999):
+                    return _INVALID
+                return value
+            a, b = value_for(left), value_for(right)
+            if a is _INVALID or b is _INVALID:
+                disposition = "invalid"
+            elif a is _AMBIGUOUS or b is _AMBIGUOUS:
+                disposition = "not_comparable"
+            elif a is None or b is None:
+                disposition = "not_comparable"
+            else:
+                disposition = "equal" if a == b else "different"
+        comparisons.append({"field": name, "stage": spec.get("stage"), "disposition": disposition,
+                            "left": None, "right": None})
+        if disposition in ("equal", "different"):
+            comparisons[-1]["left"] = a
+            comparisons[-1]["right"] = b
+    return {"comparison": {"scope": "declared_public_fields_only", "whole_case_equivalence": "not_inferred",
+                           "left": {"identity": identity(left), "assertion": left.get("assertion"), "observation": left.get("observation"), "provenance": left.get("provenance")},
+                           "right": {"identity": identity(right), "assertion": right.get("assertion"), "observation": right.get("observation"), "provenance": right.get("provenance")},
+                           "fields": comparisons}}
+
+
+_INVALID = object()
+_AMBIGUOUS = object()
+
+
 def fixture_field_dispositions(case):
     """Describe presence/handling even when a case cannot be framed or replayed."""
     if not isinstance(case, dict):
