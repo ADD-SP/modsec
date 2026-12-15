@@ -734,7 +734,7 @@ enum RuleCondition {
     RequestCount {
         selector: String,
         custom_provider: Option<std::sync::Arc<dyn crate::Variable>>,
-        operator: NumericOperator,
+        operator: MethodOperator,
         parameter: String,
         negated: bool,
         transformations: Vec<crate::transformations::PreparedTransformation>,

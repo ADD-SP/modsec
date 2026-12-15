@@ -1147,8 +1147,12 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         request,
                     )?;
-                    let yes =
-                        crate::operators::negate(operator.evaluate(&transformed, &rhs), *negated);
+                    let matched = match operator {
+                        MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
+                        MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
+                        _ => false,
+                    };
+                    let yes = crate::operators::negate(matched, *negated);
                     (
                         yes,
                         Some((transformed.into_owned(), selector.as_bytes().to_vec())),
