@@ -73,13 +73,13 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         assert!(native_case.contains("HEADERS 1\n"), "{name}: native header phase");
         assert!(native_case.contains("\nBODY 1\n"), "{name}: native body phase");
         match expected {
-            Some((rule_id, status, _)) => {
+            Some((rule_id, status, message)) => {
                 assert!(
                     native_case.contains(&format!("INTERVENTION 1 status={status} disruptive=1")),
                     "{name}: native stage"
                 );
                 assert!(
-                    native_case.contains(&format!("MESSAGE id={rule_id} phase=2 msg={}", expected.2)),
+                    native_case.contains(&format!("MESSAGE id={rule_id} phase=2 msg={}", message)),
                     "{name}: native retained message text and phase"
                 );
                 assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}: Rust stage outcome");
