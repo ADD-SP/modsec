@@ -188,8 +188,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                       "transaction": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("tx=")), None),
                       "source": "callback"}
             callback_ordered.append(record)
-        elif parts[0] in ("request", "response") and len(parts) >= 2:
+        elif parts[0] in ("request", "response"):
             try:
+                if len(parts) < 4 or not parts[2].startswith("intervention=") or not parts[3].startswith("status="):
+                    raise ValueError("truncated call-group fields")
                 stage_number = current_native_stage
                 outcome = int(parts[1])
             except (ValueError, IndexError):
@@ -203,8 +205,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                 "stage_index": stage_number, "call_group": parts[0],
                 "channel": "native_api_call_return", "result": outcome,
                 "raw_record": line})
-        elif parts[0] == "logging" and len(parts) >= 3:
+        elif parts[0] == "logging":
             try:
+                if len(parts) < 4 or not parts[3].startswith("stored_channel="):
+                    raise ValueError("truncated logging fields")
                 number, outcome = int(parts[1]), int(parts[2])
             except ValueError:
                 native_call_problems.append(f"malformed native logging record: {line}")

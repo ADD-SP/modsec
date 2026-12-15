@@ -153,6 +153,8 @@ class StaticProfilePairTests(unittest.TestCase):
             for kind, old, new in (
                 ("request", b"request\t1\t", b"request\tbad\t"),
                 ("logging", b"logging\t1\t1", b"logging\t1\tbad"),
+                ("request", b"request\t1\tintervention=0\tstatus=0", b"request"),
+                ("logging", b"logging\t1\t1\tstored_channel=observed", b"logging\t1"),
             ):
                 with self.subTest(kind=kind):
                     self.assertIn(old, original)
@@ -166,7 +168,8 @@ class StaticProfilePairTests(unittest.TestCase):
                     row = next(x for x in stage["ordered_native_call_outcomes"]
                                if x["call_group"].lower() == kind)
                     self.assertEqual(row["status"], "invalid")
-                    self.assertIn("bad", row["raw_record"])
+                    self.assertTrue("bad" in row["raw_record"] or
+                                    row["raw_record"] in ("request", "logging\t1"))
                     self.assertTrue(parsed["native_call_problems"])
             missing = original.replace(b"request\t1\t", b"", 1)
             with patch("replay.subprocess.run", return_value=type("Result", (), {
