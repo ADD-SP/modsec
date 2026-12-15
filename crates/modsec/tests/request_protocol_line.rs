@@ -48,3 +48,23 @@ fn request_protocol_and_line_are_missing_without_protocol_and_explicit_line_is_b
         }
     );
 }
+
+#[test]
+fn request_scalar_macros_expand_in_tx_assignments_and_feed_later_rules() {
+    let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:810,phase:1,pass,setvar:TX.raw=%{REQUEST_URI_RAW},setvar:TX.query=%{QUERY_STRING},setvar:TX.protocol=%{REQUEST_PROTOCOL}\"\nSecRule TX.raw \"@streq /p%2F?x=a+b\" \"id:811,phase:1,deny,status:421\"\nSecRule TX.query \"@streq x=a+b\" \"id:812,phase:1,deny,status:422\"\nSecRule TX.protocol \"@streq HTTP/2.0\" \"id:813,phase:1,deny,status:423\"\n";
+    let engine = Engine.load(rules).unwrap();
+    let uri = b"/p%2F?x=a+b";
+    let mut tx = engine.transaction(Request::with_uri(b"GET", uri).with_protocol(b"2.0"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 421,
+            rule_id: 811
+        }
+    );
+    assert_eq!(tx.tx_get("raw").unwrap(), Some(uri.as_slice()));
+    assert_eq!(tx.tx_get("query").unwrap(), Some(b"x=a+b".as_slice()));
+    assert_eq!(tx.tx_get("protocol").unwrap(), Some(b"HTTP/2.0".as_slice()));
+    let mut missing = engine.transaction(Request::with_uri(b"GET", b"/p"));
+    assert!(missing.process_request_headers().is_err());
+}
