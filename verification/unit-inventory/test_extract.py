@@ -5,12 +5,39 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import extract
 
 
 class ExtractionTests(unittest.TestCase):
+    def test_unreadable_file_is_accounted_and_readable_siblings_survive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "operators").mkdir()
+            (root / "transformations").mkdir()
+            (root / "operators" / "good.json").write_text('[{"fruit":"apple"}]')
+            (root / "operators" / "locked.json").write_text('[{"fruit":"pear"}]')
+            (root / "transformations" / "good.json").write_text('[{"fruit":"plum"}]')
+            original = pathlib.Path.read_bytes
+
+            def controlled_read(path):
+                if path.name == "locked.json":
+                    raise PermissionError("synthetic unreadable fixture")
+                return original(path)
+
+            with mock.patch.object(pathlib.Path, "read_bytes", controlled_read):
+                rows, _, ledger = extract.extract(root, "synthetic-rev")
+
+            failed = next(file for file in ledger["files"] if file["path"] == "operators/locked.json")
+            self.assertEqual(failed["status"], "read_error")
+            self.assertEqual(failed["failure_category"], "unreadable_file")
+            self.assertIn("PermissionError", failed["error"])
+            self.assertEqual(ledger["counts"]["unresolved_cases"], 0)
+            self.assertEqual(ledger["counts"]["unresolved_files"], 1)
+            self.assertEqual([row["case"]["fruit"] for row in rows], ["apple", "plum"])
+
     def test_good_bad_good_and_presence_types_are_retained(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

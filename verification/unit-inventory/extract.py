@@ -79,6 +79,7 @@ def extract(fixture_root: Path, source_revision: str | None = None) -> tuple[lis
     ledger = {"schema_version": 1, "source_root": str(root), "source_revision": source_revision,
               "ordinal_base": 0, "counts": {"enumerated_files": sum("cases" in f for f in files),
               "discovered_cases": len(rows), "unresolved_cases": sum(int(f.get("unresolved_case_count", 0)) for f in files),
+              "unresolved_files": sum(f.get("status") == "read_error" for f in files),
               "non_enumerable_roots": sum(f.get("status") == "enumeration_error" for f in files)},
               "files": files}
     return rows, sources, ledger
