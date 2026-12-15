@@ -44,12 +44,20 @@ def report(discovery, native, rust):
             projected[side] = []
             continue
         rows = []
-        for row in stream["rows"]:
+        malformed_rows = []
+        for index, row in enumerate(stream["rows"]):
             if isinstance(row, dict):
                 # Stream-level source attestation is independently copied onto
                 # rows before strict existing validation.
                 rows.append({**row, "source_sha256": row.get("source_sha256", stream["source_sha256"])})
+            else:
+                # Preserve malformed producer records instead of making them
+                # indistinguishable from a missing sibling.
+                malformed_rows.append({"row_index": index, "value": row, "status": "invalid_non_object_row"})
         projected[side] = project_outcomes.project(discovery, rows)
+        projected[side].extend({"identity": None, "source": None, "outcomes": [], **row} for row in malformed_rows)
+        if malformed_rows:
+            attestations[side]["malformed_rows"] = malformed_rows
     left, right = _by_identity(projected["native"]), _by_identity(projected["rust"])
     keys = list(dict.fromkeys([*left, *right]))
     comparisons = []
@@ -72,7 +80,9 @@ def report(discovery, native, rust):
         comparisons.append({"identity": key, "status": "compared" if valid else "unavailable", "native": l, "rust": r,
                             "actuals_equal": lv == rv if valid else None,
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
-    return {"streams": {side: {**attestations[side], "rows": projected[side]} for side in streams}, "comparisons": comparisons}
+    return {"streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
+            "malformed_rows": {side: rows for side in streams if (rows := attestations[side].get("malformed_rows"))},
+            "comparisons": comparisons}
 
 
 def main():

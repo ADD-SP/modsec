@@ -74,6 +74,17 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(result["streams"]["native"]["status"], "available")
         self.assertTrue(all(x["status"] == "unavailable" and "rust" in x["unavailable_sides"] for x in result["comparisons"]))
 
+    def test_non_object_rows_are_preserved_as_invalid_not_missing(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        n["rows"].append("malformed fruit row")
+        result = paired_report.report(self.discovery, n, r)
+        self.assertEqual(result["streams"]["native"]["status"], "available")
+        invalid = result["malformed_rows"]["native"]
+        self.assertEqual(invalid, [{"row_index": 2, "value": "malformed fruit row", "status": "invalid_non_object_row"}])
+        self.assertTrue(any(row.get("status") == "invalid_non_object_row" for row in result["streams"]["native"]["rows"]))
+        self.assertEqual([row["status"] for row in result["comparisons"]], ["compared", "compared"])
+
     def test_literal_operator_input_must_match_converted_fixture_bytes(self):
         n, r = self.stream("native"), self.stream("rust")
         n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
