@@ -193,8 +193,14 @@ impl Action for FruitLabel {
         c.add_label("legacy");
         Ok(())
     }
-    fn supports_arguments(&self) -> bool { true }
-    fn execute_with_argument(&self, c: &mut ActionContext<'_>, argument: &str) -> Result<(), ActionError> {
+    fn supports_arguments(&self) -> bool {
+        true
+    }
+    fn execute_with_argument(
+        &self,
+        c: &mut ActionContext<'_>,
+        argument: &str,
+    ) -> Result<(), ActionError> {
         c.add_label(argument);
         Ok(())
     }
@@ -224,9 +230,15 @@ fn literal_arguments_are_per_occurrence_for_secaction_and_matched_secrule() {
 #[test]
 fn argument_opt_in_and_literal_validation_are_explicit() {
     let mut actions = ActionRegistry::new();
-    actions.register("mark", Label("ok", Arc::new(AtomicUsize::new(0)))).unwrap();
+    actions
+        .register("mark", Label("ok", Arc::new(AtomicUsize::new(0))))
+        .unwrap();
     for argument in ["pear", "", "%{TX.foo}"] {
-        let rule = format!("SecRuleEngine On\\nSecAction \\\"id:8870,phase:1,pass,mark:{argument}\\\"\\n");
-        assert!(Engine.load_with_actions(&rule, &actions).is_err(), "{argument:?}");
+        let rule =
+            format!("SecRuleEngine On\\nSecAction \\\"id:8870,phase:1,pass,mark:{argument}\\\"\\n");
+        assert!(
+            Engine.load_with_actions(&rule, &actions).is_err(),
+            "{argument:?}"
+        );
     }
 }
