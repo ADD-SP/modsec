@@ -34,6 +34,80 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 }
 
 #[test]
+fn keyed_argument_name_targets_select_names_from_query_and_form() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET_NAMES:color \"@streq color\" \"id:209970,phase:1,deny,status:403\"\nSecRule ARGS_POST_NAMES:fruit \"@streq fruit\" \"id:209971,phase:2,deny,status:403\"\n").unwrap();
+    let mut query = rules.transaction(Request::with_uri(b"GET", b"/?color=blue&color=red"));
+    assert_eq!(
+        query.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209970
+        }
+    );
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut form = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear&fruit=apple"),
+    );
+    assert_eq!(form.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        form.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209971
+        }
+    );
+}
+
+#[test]
+fn keyed_argument_name_target_omission_and_invalid_selector_controls() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule ARGS_GET_NAMES:color \"@streq color\" \"id:209972,phase:1,deny,status:403\"\n")
+        .unwrap();
+    // Explicit borrowed query arguments exercise the same public transaction path
+    // without relying on URI parsing to manufacture the view.
+    let query = [
+        Argument {
+            name: b"other",
+            value: b"color",
+        },
+        Argument {
+            name: b"color",
+            value: b"blue",
+        },
+        Argument {
+            name: b"color",
+            value: b"red",
+        },
+    ];
+    let mut tx = rules
+        .transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&query), None));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209972,
+        }
+    );
+
+    let absent: [Argument<'_>; 0] = [];
+    let mut omitted = rules
+        .transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&absent), None));
+    assert_eq!(
+        omitted.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule ARGS_GET_NAMES: \"@streq color\" \"id:209973,phase:1,deny,status:403\"\n")
+        .is_err());
+}
+
+#[test]
 fn body_processor_default_is_urlencoded_only_and_transaction_local() {
     let rules = modsec::Engine
         .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
@@ -1632,6 +1706,122 @@ fn xml_selector_errors_are_not_silently_accepted() {
     let mut tx = rules.transaction(Request::new("POST").with_request_body(b"<root>"));
     tx.process_request_headers().unwrap();
     assert!(tx.process_request_body().is_err());
+}
+
+#[test]
+fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
+    let body = b"<root><color>blue</color><fruit>apple</fruit><fruit>pear</fruit></root>";
+    let load = |mode: &str, predicate: &str| {
+        modsec::Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecParseXmlIntoArgs {mode}\nSecAction \"id:209930,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule {predicate} \"@streq blue\" \"id:209931,phase:2,deny,status:403\"\n"
+            ))
+            .unwrap()
+    };
+
+    for mode in ["On", "OnlyArgs"] {
+        let rules = load(mode, "ARGS:xml.color");
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Deny {
+                status: 403,
+                rule_id: 209931,
+            }
+        );
+        let arguments = tx.request_body_arguments().unwrap();
+        assert_eq!(
+            arguments
+                .iter()
+                .map(|arg| (arg.name.as_bytes(), arg.value.as_bytes()))
+                .collect::<Vec<_>>(),
+            [
+                (&b"xml.color"[..], &b"blue"[..]),
+                (&b"xml.fruit"[..], &b"apple"[..]),
+                (&b"xml.fruit"[..], &b"pear"[..])
+            ]
+        );
+    }
+
+    // Off is the default and does not create XML-derived ARGS.
+    let off_rules = load("Off", "ARGS:xml.color");
+    let mut off = off_rules.transaction(Request::new("POST").with_request_body(body));
+    off.process_request_headers().unwrap();
+    assert_eq!(
+        off.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(off.request_body_arguments(), None);
+
+    // OnlyArgs still exposes the projected ARGS but suppresses XML selectors.
+    let xml_only = load("OnlyArgs", "XML:/*");
+    let mut tx = xml_only.transaction(Request::new("POST").with_request_body(body));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+}
+
+#[test]
+fn xml_parse_into_args_defaults_and_rejects_invalid_mode() {
+    let default = modsec::Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:209932,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+        )
+        .unwrap();
+    let mut tx = default
+        .transaction(Request::new("POST").with_request_body(b"<root><color>blue</color></root>"));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.request_body_arguments(), None);
+    assert!(
+        modsec::Engine
+            .load("SecParseXmlIntoArgs Sometimes\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn xml_parse_into_args_handles_body_limit_boundary_and_transaction_reuse() {
+    let body = b"<root><fruit>apple</fruit><fruit>pear</fruit></root>";
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecParseXmlIntoArgs On\n",
+            "SecRequestBodyLimit 24\n",
+            "SecRequestBodyLimitAction Reject\n",
+            "SecAction \"id:209933,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+        ))
+        .unwrap();
+
+    // Reusing one immutable ruleset creates independent transactions; a body
+    // cut inside the second leaf remains a visible XML processing error.
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::RequestBodyRejected { status: 403 }
+        );
+        assert_eq!(tx.request_body_arguments(), None);
+    }
+
+    let complete = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecParseXmlIntoArgs OnlyArgs\n",
+            "SecAction \"id:209934,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+        ))
+        .unwrap();
+    let mut tx = complete.transaction(Request::new("POST").with_request_body(body));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(args.len(), 2);
+    assert_eq!(args[0].value.as_bytes(), b"apple");
+    assert_eq!(args[1].value.as_bytes(), b"pear");
 }
 
 #[test]

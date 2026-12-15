@@ -58,3 +58,49 @@ fn fallible_resolution_preserves_absence_and_reports_clock_errors() {
         Err(modsec::VariableResolutionError::ClockBeforeUnixEpoch)
     );
 }
+
+#[test]
+fn time_hour_is_two_digit_local_hour_in_ordinary_rules() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule TIME_HOUR \"@rx ^(?:00|0[1-9]|1[0-9]|2[0-3])$\" \"id:9410,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("pear"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny { rule_id: 9410, .. }
+    ));
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule TIME_HOUR \"@rx ^(?:24|[0-9])$\" \"id:9411,phase:1,deny\"\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule TIME_HOUR:pear \"@rx .\" \"id:9412,phase:1,deny\"\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn local_minute_and_second_are_two_digit_ordinary_targets() {
+    for (target, id, range) in [
+        ("TIME_MIN", 9420, "(?:[0-5][0-9])"),
+        ("TIME_SEC", 9421, "(?:[0-5][0-9])"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {target} \"@rx ^{range}$\" \"id:{id},phase:1,deny,status:403\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("pear"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { rule_id, .. } if rule_id == id
+        ));
+        let invalid = Engine.load(&format!(
+            "SecRuleEngine On\nSecRule {target}:pear \"@rx .\" \"id:{},phase:1,deny\"\n",
+            id + 10
+        ));
+        assert!(invalid.is_err());
+    }
+}

@@ -226,6 +226,7 @@ pub(super) fn compile(
     let mut rules = Vec::new();
     let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
+    let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
@@ -312,12 +313,14 @@ pub(super) fn compile(
                     let scalar_supported = matches!(
                         family.as_str(),
                         "MATCHED_VAR"
+                            | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
                             | "STATUS"
                             | "STATUS_LINE"
                             | "RESPONSE_PROTOCOL"
                             | "RESPONSE_BODY"
+                            | "RESPONSE_CONTENT_LENGTH"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
                             | "RESPONSE_HEADERS_COUNT"
@@ -404,6 +407,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -423,6 +428,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                         .then_some(position)
@@ -450,6 +457,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
@@ -483,6 +492,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     }) {
@@ -582,7 +593,9 @@ pub(super) fn compile(
                     {
                         rule.message = Some(message);
                     }
-                    if let Some(severity) = severity {
+                    if let Some(severity) = severity
+                        && !explicit_severity_ids.contains(&rule_id)
+                    {
                         rule.severity = Some(severity);
                     }
                 }
@@ -653,7 +666,7 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
-                    } else if action == "rev" {
+                    } else if action.eq_ignore_ascii_case("rev") {
                         let rev = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
@@ -676,7 +689,9 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if action == "accuracy" || action == "maturity" {
+                    } else if action.eq_ignore_ascii_case("accuracy")
+                        || action.eq_ignore_ascii_case("maturity")
+                    {
                         let v = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, format!("{action} requires a value"))
                         })?;
@@ -685,7 +700,7 @@ pub(super) fn compile(
                         // v3.0.17 exposes only the first accuracy/maturity action
                         // on a rule message; later metadata actions do not replace it.
                         if accuracy.is_none() && maturity.is_none() {
-                            if action == "accuracy" {
+                            if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy = Some(parsed);
                             } else {
                                 maturity = Some(parsed);
@@ -1147,7 +1162,7 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
-                    } else if action == "rev" {
+                    } else if action.eq_ignore_ascii_case("rev") {
                         let rev = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
@@ -1170,7 +1185,9 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if action == "accuracy" || action == "maturity" {
+                    } else if action.eq_ignore_ascii_case("accuracy")
+                        || action.eq_ignore_ascii_case("maturity")
+                    {
                         let v = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, format!("{action} requires a value"))
                         })?;
@@ -1178,7 +1195,7 @@ pub(super) fn compile(
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
                         // Match the first-metadata-action projection of v3.0.17.
                         if accuracy.is_none() && maturity.is_none() {
-                            if action == "accuracy" {
+                            if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy = Some(parsed);
                             } else {
                                 maturity = Some(parsed);
@@ -1507,6 +1524,7 @@ pub(super) fn compile(
                             || matches!(
                                 family.as_str(),
                                 "MATCHED_VAR"
+                                    | "MATCHED_VAR_NAME"
                                     | "MATCHED_VARS"
                                     | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
@@ -1519,6 +1537,7 @@ pub(super) fn compile(
                                     | "STATUS_LINE"
                                     | "RESPONSE_PROTOCOL"
                                     | "RESPONSE_CONTENT_TYPE"
+                                    | "RESPONSE_CONTENT_LENGTH"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
                                     | "RESPONSE_HEADERS_NAMES"
@@ -1566,6 +1585,10 @@ pub(super) fn compile(
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
+                                    | "DURATION"
+                                    | "TIME_HOUR"
+                                    | "TIME_MIN"
+                                    | "TIME_SEC"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
@@ -1576,6 +1599,8 @@ pub(super) fn compile(
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
                                         | "ARGS_NAMES"
+                                        | "ARGS_GET_NAMES"
+                                        | "ARGS_POST_NAMES"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
                                         | "MULTIPART_PART_HEADERS"
@@ -1607,7 +1632,12 @@ pub(super) fn compile(
                                 // continue to correspond to the original target order.
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
-                                    "REQUEST_HEADERS" | "ARGS" | "ARGS_NAMES" | "REQUEST_COOKIES"
+                                    "REQUEST_HEADERS"
+                                        | "ARGS"
+                                        | "ARGS_NAMES"
+                                        | "ARGS_GET_NAMES"
+                                        | "ARGS_POST_NAMES"
+                                        | "REQUEST_COOKIES"
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
@@ -1634,6 +1664,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -1656,6 +1688,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -1697,6 +1731,9 @@ pub(super) fn compile(
                 }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
+                }
+                if severity.is_some() {
+                    explicit_severity_ids.insert(id);
                 }
                 rules.push(Rule {
                     condition,

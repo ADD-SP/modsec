@@ -146,6 +146,7 @@ pub struct LoadError {
     message: String,
     byte_range: Option<validation::ByteRangeError>,
     kind: LoadErrorKind,
+    diagnostic_range: Option<Box<source_map::SourceRange>>,
 }
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -161,6 +162,7 @@ impl LoadError {
             message: message.into(),
             byte_range: None,
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -179,6 +181,7 @@ impl LoadError {
             message: format!("invalid byte range: {error}"),
             byte_range: Some(error),
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     /// One-based source line associated with the error.
@@ -188,6 +191,13 @@ impl LoadError {
     /// Stable public classification; independent of the human-readable message.
     pub fn kind(&self) -> LoadErrorKind {
         self.kind
+    }
+    /// Physical source span when the failing parser supplied a trustworthy byte offset.
+    ///
+    /// Byte offsets and columns count UTF-8 bytes; lines and columns are one-based
+    /// and the range end is exclusive. A zero-width range denotes an EOF error.
+    pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
+        self.diagnostic_range.as_deref()
     }
 }
 impl fmt::Display for LoadError {
@@ -423,6 +433,7 @@ pub enum AuditEngineMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogType {
     Serial,
+    Concurrent,
 }
 
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
@@ -669,6 +680,7 @@ pub struct RuleSet {
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
+    parse_xml_into_args: request_body::XmlArgsMode,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
@@ -744,6 +756,7 @@ impl RuleSet {
             request_body_decision: None,
             response_headers_processed: false,
             response_body_processed: false,
+            response_body_phase_entered: false,
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
@@ -949,6 +962,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
+        let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
@@ -1081,6 +1095,20 @@ impl Engine {
                         };
                         continue;
                     }
+                    "SecParseXmlIntoArgs" => {
+                        parse_xml_into_args = match directive.body.trim() {
+                            "Off" => request_body::XmlArgsMode::Off,
+                            "On" => request_body::XmlArgsMode::On,
+                            "OnlyArgs" => request_body::XmlArgsMode::OnlyArgs,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecParseXmlIntoArgs value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
                     "SecPcreMatchLimit" => {
                         let value: u32 =
                             directive.body.trim().parse().map_err(|_| {
@@ -1110,10 +1138,11 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecAuditLogType") => {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
+                            "concurrent" => AuditLogType::Concurrent,
                             _ => {
                                 return Err(LoadError::unsupported(
                                     line,
-                                    "unsupported SecAuditLogType (supported: Serial)",
+                                    "unsupported SecAuditLogType (supported: Serial, Concurrent)",
                                 ));
                             }
                         };
@@ -1391,8 +1420,14 @@ impl Engine {
                 });
                 continue;
             }
-            let parsed = statement::parse(text)
-                .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let parsed = statement::parse(text).map_err(|cause| {
+                let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
+                error.diagnostic_range = logical
+                    .map_span(cause.offset..cause.offset, &source_map)
+                    .ok()
+                    .map(Box::new);
+                error
+            })?;
             let operator = parsed.operator;
             let operator = operator
                 .strip_prefix('"')
@@ -1468,6 +1503,7 @@ impl Engine {
                 engine: body_mode,
             },
             request_body_json_depth_limit,
+            parse_xml_into_args,
             response_body_mime_types_cleared,
             arguments_limit,
             argument_separator,
@@ -1491,6 +1527,13 @@ impl Engine {
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
         let lines = sources::load(path.as_ref())?;
+        // Preserve parser spans when the expanded input is still a single
+        // physical source. Any include can shift byte offsets, including a
+        // later parent line, so ranges are withheld for the whole expanded
+        // source unless every line originates in the same file.
+        let source_is_unexpanded = lines
+            .first()
+            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         let source = lines
             .iter()
             .map(|line| line.text.as_str())
@@ -1512,6 +1555,12 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
+                            // Expanded-source spans are not child-local offsets.
+                            diagnostic_range: if source_is_unexpanded {
+                                error.diagnostic_range
+                            } else {
+                                None
+                            },
                             ..error
                         },
                     },
@@ -1632,6 +1681,7 @@ pub struct Transaction<'s, 'r> {
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_body_processed: bool,
+    response_body_phase_entered: bool,
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
@@ -1662,6 +1712,23 @@ pub struct Transaction<'s, 'r> {
     labels: Vec<String>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 }
+/// A response field could not be attached at the transaction's current point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResponseAttachmentError {
+    /// The corresponding response phase (or a later phase) has already run.
+    PhaseAlreadyProcessed,
+    /// The field was supplied at transaction creation or attached previously.
+    AlreadyAttached,
+}
+impl fmt::Display for ResponseAttachmentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::PhaseAlreadyProcessed => f.write_str("response phase already processed"),
+            Self::AlreadyAttached => f.write_str("response field already attached"),
+        }
+    }
+}
+impl Error for ResponseAttachmentError {}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
@@ -1690,6 +1757,48 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Attach response headers after request setup and before response-header processing.
+    /// Borrowed bytes remain caller-owned and are read directly. `Some(&[])` is present-empty.
+    pub fn attach_response_headers(
+        &mut self,
+        headers: &'r [Header<'r>],
+    ) -> Result<(), ResponseAttachmentError> {
+        if self.response_headers_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_headers().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_headers(headers);
+        Ok(())
+    }
+
+    /// Attach a response status before response-header processing.
+    pub fn attach_response_status(&mut self, status: u16) -> Result<(), ResponseAttachmentError> {
+        if self.response_headers_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_status().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_status(status);
+        Ok(())
+    }
+
+    /// Attach response body bytes before response-body processing. `Some(&[])` is present-empty.
+    pub fn attach_response_body(&mut self, body: &'r [u8]) -> Result<(), ResponseAttachmentError> {
+        if self.response_body_phase_entered {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.logging_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_body().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_body(body);
+        Ok(())
+    }
     /// Elapsed process CPU seconds since this transaction was created.
     ///
     /// This is process-wide CPU time (not wall time); precision is limited by
@@ -2000,6 +2109,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
@@ -2010,6 +2120,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -2083,6 +2194,38 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         if !self.body_processed
+            && self.request_body_processor == "XML"
+            && self.ruleset.parse_xml_into_args != request_body::XmlArgsMode::Off
+            && self.request.request_body().is_some()
+        {
+            match std::str::from_utf8(decision.inspected_body())
+                .map_err(|error| error.to_string())
+                .and_then(|body| {
+                    crate::xml::leaf_arguments(body).map_err(|error| error.to_string())
+                }) {
+                Ok(values) => {
+                    self.request_body_arguments = Some(
+                        values
+                            .into_iter()
+                            .map(|value| OwnedArgument {
+                                name: crate::fields::ArgumentBytes::Decoded(
+                                    format!("xml.{}", value.attribute.unwrap_or_default())
+                                        .into_bytes(),
+                                ),
+                                value: crate::fields::ArgumentBytes::Decoded(
+                                    value.value.into_bytes(),
+                                ),
+                            })
+                            .collect(),
+                    );
+                }
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error);
+                }
+            }
+        }
+        if !self.body_processed
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
@@ -2149,7 +2292,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .filter(|_| {
                 matches!(
                     self.request_body_processor.as_str(),
-                    "JSON" | "URLENCODED" | "MULTIPART"
+                    "JSON" | "URLENCODED" | "MULTIPART" | "XML"
                 )
             })
             .map(<[_]>::to_vec);
@@ -2207,6 +2350,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(4, PhaseBoundary::Started, None);
         let result = self.process_response_body_inner();
+        self.response_body_phase_entered = true;
         self.observe_result(4, &result);
         result
     }
@@ -2393,6 +2537,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
@@ -2403,6 +2548,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         match evaluated {
             Ok((outcome, messages)) => {
@@ -2438,6 +2584,42 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::LoadErrorKind;
+
+    #[test]
+    fn late_response_attachment_is_borrowed_and_phase_scoped() {
+        use super::{Engine, Header, Request, ResponseAttachmentError};
+        let rules = Engine.load("SecRuleEngine On").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let headers = [Header {
+            name: b"X-Test",
+            value: b"raw\xff",
+        }];
+        tx.attach_response_headers(&headers).unwrap();
+        assert_eq!(tx.response_headers().unwrap().as_ptr(), headers.as_ptr());
+        assert_eq!(
+            tx.attach_response_headers(&headers),
+            Err(ResponseAttachmentError::AlreadyAttached)
+        );
+        tx.process_response_headers().unwrap();
+        assert_eq!(
+            tx.attach_response_status(200),
+            Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+        );
+        let body = [0xff, 0];
+        tx.attach_response_body(&body).unwrap();
+        assert_eq!(tx.response_body().unwrap().as_ptr(), body.as_ptr());
+        tx.process_response_body().unwrap();
+        assert_eq!(
+            tx.attach_response_body(&body),
+            Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+        );
+        let empty: &[u8] = &[];
+        let mut other = rules.transaction(Request::new("GET"));
+        other.attach_response_body(empty).unwrap();
+        assert_eq!(other.response_body(), Some(empty));
+        assert_eq!(tx.request_body(), None);
+    }
 
     #[test]
     fn unsupported_load_features_have_stable_kind() {
@@ -2780,7 +2962,7 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
 SecRule MATCHED_VAR "@streq pear"
 "#,
             )
@@ -2795,6 +2977,81 @@ SecRule MATCHED_VAR "@streq pear"
             super::Outcome::Deny {
                 status: 452,
                 rule_id: 900093
+            }
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_uses_chain_match_name_and_resets() {
+        let chain = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900096,phase:1,deny,status:461,chain"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color"
+"#,
+            )
+            .unwrap();
+        let mut positive = chain.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            positive.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900096
+            }
+        );
+        let mut negative = chain.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            negative.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+
+        let independent = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900097,phase:1,pass,nolog"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
+"#,
+            )
+            .unwrap();
+        let mut first = independent.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            first.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        // This fresh transaction must not inherit the preceding green match context.
+        let mut reused = independent.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            reused.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_rejects_empty_selector() {
+        assert!(
+            Engine
+                .load("SecRule MATCHED_VAR_NAME: \"@streq x\" \"id:900099,phase:1,pass\"\n")
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_matches_multibyte_argument_label() {
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS:café \"@streq green\" \"id:900100,phase:1,deny,status:463,chain\"\nSecRule MATCHED_VAR_NAME \"@streq ARGS:café\"\n",
+            )
+            .unwrap();
+        let args = [crate::Argument {
+            name: "café".as_bytes(),
+            value: b"green",
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_arguments(&args));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 463,
+                rule_id: 900100
             }
         );
     }
@@ -2827,8 +3084,8 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
-SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq orange" "id:900089,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
 "#,
             )
@@ -2854,7 +3111,7 @@ SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
         let empty_rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
 "#,
             )
@@ -2875,7 +3132,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
 SecRule MATCHED_VARS "@streq pear"
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,

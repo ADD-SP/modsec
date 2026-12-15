@@ -348,3 +348,10 @@ mod tests {
         assert_eq!(detect.original_body().as_ptr(), body.as_ptr());
     }
 }
+/// Whether XML leaf text is projected into request arguments.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum XmlArgsMode {
+    Off,
+    On,
+    OnlyArgs,
+}

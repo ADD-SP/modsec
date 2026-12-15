@@ -685,6 +685,61 @@ fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
 }
 
 #[test]
+fn late_attached_response_is_consumed_by_response_phases_and_can_move_between_scoped_threads() {
+    use modsec::{Header, ResponseAttachmentError};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecRule RESPONSE_BODY \"@streq late-payload\" \"id:7001,phase:4,deny,status:474\"\n",
+            "SecRule RESPONSE_STATUS \"@streq 203\" \"id:7002,phase:5,deny,status:475\"\n",
+        ))
+        .unwrap();
+    let request = Request::new("GET");
+    let body = b"late-payload";
+    let headers = [Header {
+        name: b"X-Trace",
+        value: b"borrowed",
+    }];
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.attach_response_headers(&headers).unwrap();
+    assert_eq!(tx.response_headers().unwrap().as_ptr(), headers.as_ptr());
+    tx.attach_response_status(203).unwrap();
+    tx.process_response_headers().unwrap();
+    tx.attach_response_body(body).unwrap();
+    assert_eq!(tx.response_body().unwrap().as_ptr(), body.as_ptr());
+
+    // Move the already-populated transaction into a scoped thread. The borrowed
+    // response slices remain alive in this enclosing scope until the join.
+    std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                assert_eq!(
+                    tx.process_response_body().unwrap(),
+                    Outcome::Deny {
+                        status: 474,
+                        rule_id: 7001
+                    }
+                );
+                assert_eq!(
+                    tx.process_logging().unwrap(),
+                    Outcome::Deny {
+                        status: 475,
+                        rule_id: 7002
+                    }
+                );
+                assert_eq!(
+                    tx.attach_response_body(body),
+                    Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+                );
+            })
+            .join()
+            .unwrap();
+    });
+}
+
+#[test]
 fn borrowed_response_body_is_hidden_before_phase_four_and_after_ineligible_phase_four() {
     let rules = Engine
         .load(concat!(

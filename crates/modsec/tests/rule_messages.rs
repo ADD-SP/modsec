@@ -90,6 +90,136 @@ fn mixed_case_metadata_does_not_make_other_action_names_case_insensitive() {
 }
 
 #[test]
+fn logdata_and_tags_expand_tx_at_message_time_within_each_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1150,phase:1,pass,setvar:TX.label=before\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1151,phase:1,pass,logdata:'prior-%{TX.label}',tag:'fruit:%{TX.label}',setvar:TX.label=after,tag:'again:%{TX.label}',tag:'again:%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1152,phase:1,pass,logdata:'missing-%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+    )).unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    first.process_request_headers().unwrap();
+    let record = first.messages().iter().find(|m| m.rule_id == 1151).unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("prior-after"));
+    assert_eq!(record.tags, ["fruit:after", "again:after", "again:after"]);
+
+    let mut second = rules.transaction(Request::new("POST"));
+    second.process_request_headers().unwrap();
+    let record = second
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1152)
+        .unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("missing-"));
+    assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
+fn logdata_observes_same_rule_tx_write_like_native_v317() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1153,phase:1,pass,msg:'literal-msg=%{TX.berry}',logdata:'literal-log=%{TX.berry}',setvar:TX.berry=grape\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let record = &tx.messages()[0];
+    assert_eq!(record.message.as_deref(), Some("literal-msg=grape"));
+    assert_eq!(record.logdata.as_deref(), Some("literal-log=grape"));
+}
+
+#[test]
+fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
+    for (id, actions) in [
+        (
+            1154,
+            "logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}',setvar:TX.berry=grape",
+        ),
+        (
+            1155,
+            "setvar:TX.berry=grape,logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}'",
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{actions}\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let record = &tx.messages()[0];
+        assert_eq!(record.logdata.as_deref(), Some("literal-log=grape"));
+        assert_eq!(record.tags, ["literal-tag=grape"]);
+    }
+}
+
+#[test]
+fn metadata_expansion_distinguishes_surviving_and_deleted_tx_labels() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1160,phase:1,pass,setvar:TX.fruit=apple\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1161,phase:1,pass,logdata:'survivor=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1162,phase:1,pass,setvar:TX.fruit=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1163,phase:1,pass,setvar:!TX.fruit\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1164,phase:1,pass,logdata:'deleted=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+    )).unwrap();
+
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    let surviving = get.messages().iter().find(|m| m.rule_id == 1161).unwrap();
+    assert_eq!(surviving.logdata.as_deref(), Some("survivor=apple"));
+    assert_eq!(surviving.tags, ["fruit:apple"]);
+
+    // POST seeds and deletes the label within this transaction before the
+    // observation, proving deletion rather than merely testing absence.
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    let deleted = post.messages().iter().find(|m| m.rule_id == 1164).unwrap();
+    assert_eq!(deleted.logdata.as_deref(), Some("deleted="));
+    assert_eq!(deleted.tags, ["fruit:"]);
+    assert!(post.messages().iter().all(|m| m.rule_id != 1160));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1162));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1163));
+}
+
+#[test]
+fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1156,phase:1,pass,setvar:TX.label=café\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1157,phase:1,pass,logdata:'fruit=%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1158,phase:1,pass,logdata:'fruit=%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+    )).unwrap();
+    let mut populated = rules.transaction(Request::new("GET"));
+    populated.process_request_headers().unwrap();
+    let record = populated
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1157)
+        .unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("fruit=café"));
+    assert_eq!(record.tags, ["fruit:café"]);
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    let record = absent
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1158)
+        .unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("fruit="));
+    assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
+fn malformed_metadata_macro_returns_transaction_error() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1159,phase:1,pass,logdata:'fruit=%{TX.label',tag:'fruit:%{TX.label'\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+}
+
+#[test]
 fn revision_requires_a_nonempty_value() {
     for directive in [
         "SecAction \"id:1,phase:1,rev\"",
@@ -837,4 +967,146 @@ fn accuracy_maturity_accept_numeric_prefixes_via_public_loader_and_projection() 
         (tx.messages()[1].accuracy, tx.messages()[1].maturity),
         (Some(9), Some(0))
     );
+}
+
+#[test]
+fn audit_log_type_configures_caller_owned_dispatch() {
+    use modsec::{AuditDestination, AuditLogType, AuditSink};
+
+    #[derive(Default)]
+    struct MemorySink {
+        destination: Option<AuditDestination>,
+        record: Vec<u8>,
+    }
+    impl AuditSink for MemorySink {
+        type Error = ();
+        fn write_record(
+            &mut self,
+            destination: &AuditDestination,
+            record: &[u8],
+        ) -> Result<(), Self::Error> {
+            self.destination = Some(destination.clone());
+            self.record.extend_from_slice(record);
+            Ok(())
+        }
+    }
+
+    for (value, expected) in [
+        ("Serial", AuditLogType::Serial),
+        ("Concurrent", AuditLogType::Concurrent),
+        ("cOnCuRrEnT", AuditLogType::Concurrent),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType {value}\nSecAuditLog /synthetic/audit\nSecAction \"id:991,phase:1,pass\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        assert_eq!(rules.audit_destination().unwrap().log_type, expected);
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(tx.audit_decision(), Some(true));
+        let mut sink = MemorySink::default();
+        assert_eq!(
+            tx.dispatch_audit_record(b"synthetic record", &mut sink),
+            Some(Ok(()))
+        );
+        assert_eq!(sink.destination.unwrap().log_type, expected);
+        assert_eq!(sink.record, b"synthetic record");
+    }
+
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAuditLogType Unsupported\n")
+            .is_err()
+    );
+
+    let defaults = Engine.load("SecRuleEngine On\n").unwrap();
+    assert!(defaults.audit_destination().is_none());
+    let mut tx = defaults.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(false));
+    let mut sink = MemorySink::default();
+    assert!(
+        tx.dispatch_audit_record(b"not written", &mut sink)
+            .is_none()
+    );
+    assert!(sink.destination.is_none());
+    assert!(sink.record.is_empty());
+
+    let enabled_without_destination = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\n")
+        .unwrap();
+    let mut tx = enabled_without_destination.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(true));
+    assert!(
+        tx.dispatch_audit_record(b"no configured destination", &mut sink)
+            .is_none()
+    );
+}
+
+#[test]
+fn repeated_audit_log_type_directives_use_last_value_in_both_orders() {
+    use modsec::{AuditLogType, Engine};
+
+    for (directives, expected) in [
+        (
+            "Serial\nSecAuditLogType Concurrent",
+            AuditLogType::Concurrent,
+        ),
+        ("Concurrent\nSecAuditLogType Serial", AuditLogType::Serial),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAuditLogType {directives}\nSecAuditLog /synthetic/audit\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        assert_eq!(rules.audit_destination().unwrap().log_type, expected);
+    }
+}
+
+#[test]
+fn descriptive_metadata_names_accept_ascii_case_variants_on_rules_and_actions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:891,phase:1,pass,ReV:'r Rule',AcCuRaCy:12,MsG:'Rule label'\"\n",
+        "SecAction \"id:892,phase:1,pass,REV:'r Action',MATURITY:78,MSG:'Action label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:893,phase:1,pass,REV:'r Mixed',aCcUrAcY:90,MSG:'Mixed label'\"\n",
+        "SecAction \"id:894,phase:1,pass,REV:'r Mixed action',mAtUrItY:12,MSG:'Mixed action label'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 4);
+    assert_eq!(messages[0].revision.as_deref(), Some("r Rule"));
+    assert_eq!(
+        (messages[0].accuracy, messages[0].maturity),
+        (Some(12), Some(0))
+    );
+    assert_eq!(messages[0].message.as_deref(), Some("Rule label"));
+    assert_eq!(messages[1].revision.as_deref(), Some("r Action"));
+    assert_eq!(
+        (messages[1].accuracy, messages[1].maturity),
+        (Some(0), Some(78))
+    );
+    assert_eq!(messages[1].message.as_deref(), Some("Action label"));
+    assert_eq!(messages[2].revision.as_deref(), Some("r Mixed"));
+    assert_eq!(
+        (messages[2].accuracy, messages[2].maturity),
+        (Some(90), Some(0))
+    );
+    assert_eq!(messages[3].revision.as_deref(), Some("r Mixed action"));
+    assert_eq!(
+        (messages[3].accuracy, messages[3].maturity),
+        (Some(0), Some(12))
+    );
+}
+
+#[test]
+fn unknown_metadata_action_still_fails_loading() {
+    let error = Engine
+        .load("SecRuleEngine On\nSecAction \"id:895,phase:1,pass,unknownMeta:'label'\"\n")
+        .expect_err("unknown action must remain rejected");
+    assert!(error.to_string().contains("unsupported"));
 }

@@ -104,6 +104,7 @@ pub(super) fn request_headers(
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    parse_xml_into_args: crate::request_body::XmlArgsMode,
     web_app_id: &str,
     request_body_error: bool,
     request_body_error_message: Option<&str>,
@@ -114,6 +115,7 @@ pub(super) fn request_headers(
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
+    process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -220,7 +222,9 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
-                        if selector.eq_ignore_ascii_case("MATCHED_VAR") {
+                        if selector.eq_ignore_ascii_case("MATCHED_VAR")
+                            || selector.eq_ignore_ascii_case("MATCHED_VAR_NAME")
+                        {
                             // MATCHED_VAR is scoped to the current rule evaluation.
                             // In a chain, `matched` carries the preceding member's
                             // successful context; an independent rule starts with
@@ -228,8 +232,14 @@ pub(super) fn request_headers(
                             if let Some((value, name)) = prior_match_context.as_ref() {
                                 let context_name = name.clone();
                                 has_candidate = true;
+                                let target_value =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
                                 let transformed = apply_rule_transformations(
-                                    value,
+                                    target_value,
                                     transformations,
                                     unicode_map,
                                 )?;
@@ -416,7 +426,22 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("TIME_EPOCH") {
+                        let candidate_values = if selector.eq_ignore_ascii_case("DURATION") {
+                            let start =
+                                process_cpu_start.map_err(TransactionError::ProcessClock)?;
+                            let now = crate::process_clock::process_cpu_seconds()
+                                .map_err(TransactionError::ProcessClock)?;
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(
+                                    format!("{:.6}", now - start).into_bytes(),
+                                ),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("TIME_EPOCH")
+                            || selector.eq_ignore_ascii_case("TIME_HOUR")
+                            || selector.eq_ignore_ascii_case("TIME_MIN")
+                            || selector.eq_ignore_ascii_case("TIME_SEC")
+                        {
                             Some(
                                 crate::RequestVariables::try_resolve(request, selector.as_bytes())
                                     .map_err(TransactionError::VariableResolution)?
@@ -442,7 +467,9 @@ pub(super) fn request_headers(
                             .next()
                             .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
                         {
-                            if request_body_processor != "XML" {
+                            if request_body_processor != "XML"
+                                || parse_xml_into_args == crate::request_body::XmlArgsMode::OnlyArgs
+                            {
                                 None
                             } else {
                                 let query = selector
@@ -476,6 +503,8 @@ pub(super) fn request_headers(
                                 .to_ascii_uppercase();
                             if family == "ARGS"
                                 || family == "ARGS_NAMES"
+                                || family == "ARGS_GET_NAMES"
+                                || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
                                 || family == "REQUEST_COOKIES"
                             {
@@ -965,13 +994,51 @@ pub(super) fn request_headers(
             Some(crate::RuleMessage {
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
-                logdata: rule.logdata.as_ref().map(|text| {
-                    text.replace(
-                        "%{REQBODY_ERROR_MSG}",
-                        request_body_error_message.unwrap_or(""),
-                    )
-                }),
-                tags: rule.tags.clone(),
+                // Keep the starter's metadata available when a chained
+                // terminal rule carries no replacement; ordinary rules
+                // re-project this template after their actions below.
+                logdata: rule
+                    .logdata
+                    .as_ref()
+                    .map(|text| {
+                        if rule.chain {
+                            return Ok(text.clone());
+                        }
+                        let with_body_error = text.replace(
+                            "%{REQBODY_ERROR_MSG}",
+                            request_body_error_message.unwrap_or(""),
+                        );
+                        state
+                            .expand_message_with_request(
+                                with_body_error.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .transpose()?,
+                tags: rule
+                    .tags
+                    .iter()
+                    .map(|tag| {
+                        if rule.chain {
+                            return Ok(tag.clone());
+                        }
+                        state
+                            .expand_message_with_request(
+                                tag.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?,
                 version: rule.version.clone(),
                 revision: rule.revision.clone(),
                 severity: rule.severity.clone(),
@@ -1319,7 +1386,7 @@ pub(super) fn request_headers(
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
         if let Some(message) = message_record {
-            let message = if let Some(template) = &rule.message {
+            let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
@@ -1339,6 +1406,42 @@ pub(super) fn request_headers(
             } else {
                 message
             };
+            if let Some(template) = &rule.logdata {
+                let with_body_error = template.replace(
+                    "%{REQBODY_ERROR_MSG}",
+                    request_body_error_message.unwrap_or(""),
+                );
+                message.logdata = Some(
+                    state
+                        .expand_message_with_request(
+                            with_body_error.as_bytes(),
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            request,
+                        )
+                        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
+                );
+            }
+            if !rule.tags.is_empty() {
+                message.tags = rule
+                    .tags
+                    .iter()
+                    .map(|template| {
+                        state
+                            .expand_message_with_request(
+                                template.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+            }
             messages.push(message);
         }
         if let Some(observer) = observer {
@@ -1472,6 +1575,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1482,6 +1586,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap()
             .0,
@@ -1504,6 +1609,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1514,6 +1620,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap()
             .0,
@@ -1533,6 +1640,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1543,6 +1651,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap()
             .0,
@@ -1617,6 +1726,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1627,6 +1737,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap(),
             (
@@ -1684,6 +1795,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1694,6 +1806,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
