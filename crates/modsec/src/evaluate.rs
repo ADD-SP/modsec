@@ -170,6 +170,7 @@ pub(super) fn request_headers(
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
+    global_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
     parse_xml_into_args: crate::request_body::XmlArgsMode,
     web_app_id: &str,
@@ -191,7 +192,6 @@ pub(super) fn request_headers(
     if mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
-    let mut global_key: Option<String> = None;
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| {
@@ -458,7 +458,7 @@ pub(super) fn request_headers(
                         {
                             if let Some(value) = global_binding
                                 .get_for(
-                                    global_key.as_deref().unwrap_or(""),
+                                    global_collection_key.as_deref().unwrap_or(""),
                                     &name.to_ascii_lowercase(),
                                 )
                                 .map_err(StateError::from)?
@@ -1448,7 +1448,7 @@ pub(super) fn request_headers(
                         )?;
                         global_binding
                             .set_for(
-                                global_key.as_deref().unwrap_or(""),
+                                global_collection_key.as_deref().unwrap_or(""),
                                 name.to_ascii_lowercase(),
                                 value,
                             )
@@ -1778,7 +1778,7 @@ pub(super) fn request_headers(
             *ip_collection_key = Some(key);
         }
         if let Some(key) = pending_global_key {
-            global_key = Some(key);
+            *global_collection_key = Some(key);
         }
     }
     Ok(Outcome::Continue)
@@ -1891,6 +1891,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -1927,6 +1928,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -1959,6 +1961,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut None,
                 &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
@@ -2049,6 +2052,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -2121,6 +2125,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut None,
                 &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
