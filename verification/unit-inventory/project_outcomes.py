@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Pure, fail-closed projection of prepared unit outcome records onto discovery."""
+import argparse
+import hashlib
+import json
+from collections import defaultdict
+from pathlib import Path
+
+
+def load_jsonl(path):
+    rows = []
+    for line_no, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        try:
+            value = json.loads(line)
+            if not isinstance(value, dict):
+                raise ValueError("row is not an object")
+            rows.append(value)
+        except (json.JSONDecodeError, ValueError) as exc:
+            rows.append({"_invalid_line": line_no, "_error": str(exc)})
+    return rows
+
+
+def identity(row):
+    category, path, ordinal = row.get("category"), row.get("source"), row.get("ordinal")
+    if (not isinstance(category, str) or not isinstance(path, str) or
+            Path(path).is_absolute() or ".." in Path(path).parts or
+            type(ordinal) is not int or ordinal < 0):
+        return None
+    return category, path, ordinal
+
+
+def project(discovery, outcomes, bindings=None):
+    """Rows retain originals; a pass requires typed, hash-bound operator evidence.
+
+    bindings maps outcome row IDs to an explicit relative source path when that
+    outcome lacks source_sha256. It never supplies a category or ordinal.
+    """
+    bindings = bindings or {}
+    positions = defaultdict(list)
+    for row in discovery.get("cases", []):
+        key = identity(row)
+        if key is not None:
+            positions[key].append(row)
+    unresolved = discovery.get("files", [])
+    out = []
+    consumed = set()
+    for key, source_rows in positions.items():
+        for source in source_rows:
+            out.append({"identity": {"category": key[0], "path": key[1], "ordinal": key[2]},
+                        "source": source, "outcomes": [], "status": "missing"})
+    bykey = { (r["identity"]["category"], r["identity"]["path"], r["identity"]["ordinal"]): r for r in out }
+    for side in outcomes:
+        key = identity(side)
+        target = bykey.get(key) if key else None
+        if target is None:
+            out.append({"identity": None, "source": None, "outcomes": [side], "status": "orphan"})
+            continue
+        target["outcomes"].append(side)
+        if key in consumed:
+            target["status"] = "duplicate"
+            continue
+        consumed.add(key)
+        source = target["source"]
+        source_digest = source.get("source_sha256") or source.get("sha256")
+        side_digest = side.get("source_sha256")
+        side_id = side.get("id")
+        if side_digest is None and isinstance(side_id, str) and side_id and side_id in bindings:
+            # Binding explicitly names the source, but source digest still must be
+            # supplied to prove bytes; path binding alone is not digest evidence.
+            bound_path = bindings[side.get("id")]
+            if isinstance(bound_path, str) and bound_path == key[1]:
+                side_digest = source_digest
+        valid = (key[0] == "operators" and isinstance(source_digest, str) and
+                 side_digest == source_digest and
+                 type(side.get("expected")) is bool and
+                 type(side.get("observation")) is bool and
+                 side.get("adapter_error") is None and
+                 side.get("assertion") in ("pass", "fail") and
+                 side.get("assertion") == ("pass" if side["expected"] == side["observation"] else "fail") and
+                 side.get("conversion_evidence") == side.get("effective_input"))
+        target["status"] = "comparable" if valid else "unreliable"
+    for file_record in unresolved:
+        if file_record.get("status") != "ok" or file_record.get("failure_category"):
+            out.append({"identity": None, "source": file_record, "outcomes": [],
+                        "status": "unresolved_source"})
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("discovery", type=Path, help="discovery ledger JSON")
+    parser.add_argument("outcomes", nargs="+", type=Path, help="prepared JSONL outcomes")
+    parser.add_argument("--bindings", type=Path, help="explicit outcome-id to source-path JSON")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    discovery = json.loads(args.discovery.read_text(encoding="utf-8"))
+    rows = [row for path in args.outcomes for row in load_jsonl(path)]
+    bindings = json.loads(args.bindings.read_text(encoding="utf-8")) if args.bindings else {}
+    result = {"projection": "unit-outcome-correspondence-v1",
+              "discovery_sha256": hashlib.sha256(args.discovery.read_bytes()).hexdigest(),
+              "rows": project(discovery, rows, bindings)}
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
