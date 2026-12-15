@@ -1,18 +1,27 @@
-use modsec::{Engine, Header, Outcome, Request};
+use modsec::{Engine, EngineConfig, Header, Operator, OperatorError, Outcome, Request};
+
+#[derive(Debug)]
+struct ExactAggregate;
+
+impl Operator for ExactAggregate {
+    fn evaluate(&self, value: &[u8], _parameter: &[u8]) -> Result<bool, OperatorError> {
+        Ok(value == b"Content-Type: text/plain\nX-Fruit: pear\n\n\npear")
+    }
+}
 
 #[test]
 fn full_request_aggregates_header_lines_and_body_only_after_body_phase() {
-    let rules = Engine
-        .load(concat!(
+    let mut config = EngineConfig::new();
+    config.operators_mut().register("exactbytes", ExactAggregate).unwrap();
+    let rules = Engine.load_with_config(concat!(
             "SecRuleEngine On\n",
-            "SecRule FULL_REQUEST_LENGTH \"@eq 31\" \"id:927901,phase:2,deny,status:410\"\n",
-            "SecRule FULL_REQUEST \"@contains pear\" \"id:927902,phase:2,deny,status:410\"\n",
-        ))
+            "SecRule FULL_REQUEST \"@exactbytes ignored\" \"id:927902,phase:2,deny,status:410\"\n",
+        ), &config)
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
         value: b"text/plain",
-    }];
+    }, Header { name: b"X-Fruit", value: b"pear" }];
     let mut tx = rules.transaction(
         Request::with_uri(b"POST", b"/fruit")
             .with_headers(&headers)
@@ -23,9 +32,28 @@ fn full_request_aggregates_header_lines_and_body_only_after_body_phase() {
         tx.process_request_body().unwrap(),
         Outcome::Deny {
             status: 410,
-            rule_id: 927901
+            rule_id: 927902
         }
     );
+
+    // Exact byte comparison rejects the same headers in reverse insertion order.
+    let reversed = [headers[1], headers[0]];
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&reversed).with_request_body(b"pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+
+    let length_rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule FULL_REQUEST_LENGTH \"@eq 45\" \"id:927901,phase:2,deny,status:410\"\n",
+    )).unwrap();
+    let mut tx = length_rules.transaction(Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&headers).with_request_body(b"pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny {
+        status: 410,
+        rule_id: 927901
+    });
 }
 
 #[test]
