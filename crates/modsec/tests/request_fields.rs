@@ -1103,18 +1103,31 @@ fn request_body_length_is_not_published_in_phase_one_and_matches_body_in_phase_t
             "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7116,phase:2,deny,status:431\"\n",
         ))
         .unwrap();
-    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"pear"));
-    // Native v3.0.17 does not expose the body length to phase-1 rules,
-    // even when the host has already attached the body bytes.
+    // Native v3.0.17 measures zero at phase 1 even if the host has
+    // preattached body bytes. Keep the phase-1 zero and phase-2 nonzero
+    // observations independent: a phase-1 denial preempts phase 2.
+    let mut phase_one = rules.transaction(Request::new("POST").with_request_body(b"pear"));
     assert_eq!(
-        tx.process_request_headers().unwrap(),
-        modsec::Outcome::Continue
-    );
-    assert_eq!(
-        tx.process_request_body().unwrap(),
+        phase_one.process_request_headers().unwrap(),
         modsec::Outcome::Deny {
-            status: 431,
-            rule_id: 7116,
+            status: 430,
+            rule_id: 7115,
+        }
+    );
+
+    let phase_two_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7117,phase:2,deny,status:432\"\n",
+        ))
+        .unwrap();
+    let mut phase_two =
+        phase_two_rules.transaction(Request::new("POST").with_request_body(b"pear"));
+    assert_eq!(
+        phase_two.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 432,
+            rule_id: 7117,
         }
     );
 }

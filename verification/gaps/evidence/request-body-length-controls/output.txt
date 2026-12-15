@@ -1,0 +1,212 @@
+pkg-config version: 3.0.17
+source checksum: 17e61b832e154f8cce0acf916fe55caf9c9c9ba359045cada4e7985794379bbc  /tmp/native.cpp
+
+===== rule=zero case=omitted =====
+load=1
+connection=1 uri=1
+phase1=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=1 status=403 body_length_getter=0
+
+===== rule=zero case=empty =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=1 status=403 body_length_getter=0
+
+===== rule=zero case=pear =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=4
+
+===== rule=zero case=quince =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=6
+
+===== rule=empty case=omitted =====
+load=1
+connection=1 uri=1
+phase1=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=empty case=empty =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=empty case=pear =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=4
+
+===== rule=empty case=quince =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=6
+
+===== rule=four case=omitted =====
+load=1
+connection=1 uri=1
+phase1=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=four case=empty =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=four case=pear =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=1 status=403 body_length_getter=4
+
+===== rule=four case=quince =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=6
+
+===== phase1-only rule case=omitted =====
+load=1
+connection=1 uri=1
+phase1=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== phase1-only rule case=empty =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== phase1-only rule case=pear =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=4
+
+===== phase1-only rule case=quince =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=6
+
+===== rule=phase1-zero case=omitted =====
+load=1
+connection=1 uri=1
+phase1=1
+before_phase2_intervention=1 status=403
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=phase1-zero case=empty =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=1 status=403
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=phase1-zero case=pear =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=1 status=403
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=4
+
+===== rule=phase1-zero case=quince =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=1 status=403
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=6
+
+===== rule=phase1 case=omitted =====
+load=1
+connection=1 uri=1
+phase1=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=phase1 case=empty =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=0
+
+===== rule=phase1 case=pear =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=4
+
+===== rule=phase1 case=quince =====
+load=1
+connection=1 uri=1
+phase1=1
+append=1
+before_phase2_intervention=0 status=0
+phase2=1
+after_phase2_intervention=0 status=0 body_length_getter=6
