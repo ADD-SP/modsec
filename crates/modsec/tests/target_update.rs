@@ -66,7 +66,7 @@ fn target_update_metadata_targets_match_as_in_v3_0_17() {
         let phase = if response { 3 } else { 1 };
         let base = "REQUEST_METHOD";
         for (is_positive, request) in [(true, positive), (false, negative)] {
-            let id = 20901 + index as u32;
+            let id = 20901 + index as u64;
             let direct = Engine
                 .load(&format!(
                     "SecRuleEngine On\nSecRule {target} \"@streq {condition}\" \"id:{id},phase:{phase},deny,status:493\"\n"

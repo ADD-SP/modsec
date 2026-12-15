@@ -893,7 +893,7 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
     ];
     for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
         for (index, (labels, accuracy, maturity)) in variants.iter().enumerate() {
-            let id = 9901 + index as u32;
+            let id = 9901 + index as u64;
             let source = format!(
                 "SecRuleEngine On\n{directive} \"id:{id},phase:1,pass,msg:'ordinary label',logdata:'ordinary data',tag:'kind:synthetic',rev:'r1',ver:'v1',severity:WARNING,{labels}\"\n"
             );

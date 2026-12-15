@@ -695,7 +695,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
-        rule_id: Option<u32>,
+        rule_id: Option<crate::RuleId>,
     ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
@@ -756,7 +756,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
-        rule_id: Option<u32>,
+        rule_id: Option<crate::RuleId>,
     ) -> Result<Vec<u8>, StateError> {
         // Expand each macro from the original RHS independently. In particular,
         // bytes supplied by the revision are data, not another macro template.

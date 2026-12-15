@@ -591,7 +591,7 @@ fn path_transform_public_rule_normal_edge_and_error_cases() {
             if *should_match {
                 Outcome::Deny {
                     status: 403,
-                    rule_id: (250 + index) as u32,
+                    rule_id: (250 + index) as u64,
                 }
             } else {
                 Outcome::Continue
@@ -2374,5 +2374,100 @@ fn observer_does_not_report_rule_whose_evaluation_errors() {
                 intervention: None,
             },
         ]
+    );
+}
+#[test]
+fn rule_ids_above_u32_are_preserved_across_compile_and_observation() {
+    let large = 7_730_636_769_u64;
+    let rules = modsec::Engine
+        .load(&format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{large},phase:1,deny,status:418,msg:'large'\"\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(modsec::Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: large
+        }
+    );
+    assert_eq!(tx.messages()[0].rule_id, large);
+
+    let distinct = modsec::Engine.load(&format!(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{large},phase:1,pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:52004,phase:1,pass\"\n"
+    ));
+    assert!(distinct.is_ok());
+    let duplicate = modsec::Engine.load(&format!(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{large},phase:1,pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{large},phase:1,pass\"\n"
+    ));
+    assert!(duplicate.is_err());
+
+    // Native removal selectors have a narrower projection than rule identity.
+    let static_selector =
+        modsec::Engine.load(&format!("SecRuleEngine On\nSecRuleRemoveById {large}\n"));
+    assert!(static_selector.is_err());
+    let runtime = modsec::Engine.load(&format!(
+        "SecRuleEngine On\nSecAction \"id:10,phase:1,pass,ctl:ruleRemoveById={large}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{large},phase:1,deny,status:418\"\n"
+    ));
+    assert!(runtime.is_err());
+}
+
+#[test]
+fn rule_id_width_boundaries_keep_full_identity_and_reject_overflow() {
+    for id in [
+        1_u64,
+        52_004,
+        i32::MAX as u64,
+        i32::MAX as u64 + 1,
+        u32::MAX as u64,
+        u32::MAX as u64 + 1,
+        7_730_636_769,
+        u64::MAX,
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,deny,status:419\"\nSecRuleUpdateActionById {id} \"msg:'updated'\"\n"
+        );
+        let rules = modsec::Engine
+            .load(&source)
+            .unwrap_or_else(|error| panic!("{id}: {error}"));
+        let mut tx = rules.transaction(modsec::Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Deny {
+                status: 419,
+                rule_id: id
+            }
+        );
+        assert_eq!(tx.messages()[0].rule_id, id);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("updated"));
+    }
+    for invalid in ["0", "18446744073709551616", "-1", "abc", ""] {
+        let rule = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{invalid},phase:1,pass\"\n"
+        );
+        assert!(
+            modsec::Engine.load(&rule).is_err(),
+            "accepted malformed id {invalid:?}"
+        );
+    }
+    let static_max = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleRemoveById 2147483647\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:2147483647,phase:1,deny,status:419\"\n",
+        ))
+        .unwrap();
+    assert_eq!(
+        static_max
+            .transaction(modsec::Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(
+        modsec::Engine
+            .load("SecRuleEngine On\nSecRuleRemoveById 2147483648\n")
+            .is_err()
     );
 }
