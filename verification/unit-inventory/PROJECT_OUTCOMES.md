@@ -19,7 +19,10 @@ missing/conflicting conversion evidence, transformations, malformed rows,
 and unavailable outcomes cannot pass. When an outcome lacks a digest, an
 explicit `--bindings` mapping from its nonempty row `id` to the exact relative
 source path is required; it does not establish an ordinal, category, verdict,
-or conversion evidence. No identity is inferred from a display name.
+or conversion evidence. Operators deliberately do not accept path-only bindings.
+Previously captured operator JSONL without the digest/conversion contract is
+unreliable and must be regenerated; earlier operator comparisons based on those
+rows are invalidated. Transformation comparison semantics remain unchanged.
 
 Input discovery is the nested JSON ledger emitted by `extract.py`: file records
 under `files` contain case records under `cases`, whose identity carries the
