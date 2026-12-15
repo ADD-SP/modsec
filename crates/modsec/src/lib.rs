@@ -1203,11 +1203,25 @@ impl Engine {
                         continue;
                     }
                     "SecArgumentSeparator" => {
-                        let bytes = directive.body.trim().as_bytes();
+                        // v3.0.17 only applies this setting when the argument
+                        // consists of one token. A trailing token is accepted
+                        // by the loader but leaves the prior setting intact.
+                        let mut tokens = directive.body.split_ascii_whitespace();
+                        let value = tokens.next().unwrap_or("");
+                        let value = if (value.starts_with('\'') && value.ends_with('\''))
+                            || (value.starts_with('"') && value.ends_with('"'))
+                        {
+                            &value[1..value.len() - 1]
+                        } else {
+                            value
+                        };
+                        let bytes = value.as_bytes();
                         if bytes.len() != 1 || !bytes[0].is_ascii() {
                             return Err(LoadError::new(line, "invalid SecArgumentSeparator value"));
                         }
-                        argument_separator = bytes[0];
+                        if tokens.next().is_none() {
+                            argument_separator = bytes[0];
+                        }
                         continue;
                     }
                     "SecArgumentsLimit" => {
