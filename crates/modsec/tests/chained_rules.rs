@@ -137,11 +137,23 @@ fn later_matching_chain_member_replaces_prior_member_capture() {
         ))
         .unwrap();
     let headers = [
-        modsec::Header { name: b"X-Starter", value: b"apple" },
-        modsec::Header { name: b"X-Child", value: b"plum" },
+        modsec::Header {
+            name: b"X-Starter",
+            value: b"apple",
+        },
+        modsec::Header {
+            name: b"X-Child",
+            value: b"plum",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 461, rule_id: 7095 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 7095
+        }
+    );
     assert_eq!(tx.tx_get("child").unwrap(), Some(&b"plum"[..]));
 }
 
