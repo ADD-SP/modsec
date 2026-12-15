@@ -342,6 +342,32 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
 }
 
 #[test]
+fn retained_chain_message_is_attributed_to_completed_owner_not_child_template() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:633,phase:1,deny,status:451,msg:'chain owner'\"\n",
+            "SecRule REQUEST_HEADERS:Fruit \"@streq apple\" \"chain,msg:'child template'\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header { name: b"Fruit", value: b"apple" }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny { status: 451, rule_id: 633 }
+    );
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 633);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("chain owner"));
+    assert_eq!(tx.message_contexts().len(), 1);
+    let context = &tx.message_contexts()[0];
+    assert_eq!(context.transaction_id, tx.observer_transaction_id());
+    assert_eq!(context.phase, 1);
+    assert_eq!(context.decision, modsec::RuleMessageDecision::Deny);
+    assert_eq!(context.status, Some(451));
+}
+
+#[test]
 fn reports_only_effective_deletions_in_action_order_and_isolates_transactions() {
     let observer = Recorder::default();
     let rules = Engine.load(concat!(
