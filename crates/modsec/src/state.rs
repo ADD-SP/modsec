@@ -260,7 +260,9 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            if reference.eq_ignore_ascii_case("REMOTE_ADDR") {
+            if reference.eq_ignore_ascii_case("REMOTE_ADDR")
+                || reference.eq_ignore_ascii_case("REMOTE_HOST")
+            {
                 let value = request
                     .and_then(crate::Request::remote_addr)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
