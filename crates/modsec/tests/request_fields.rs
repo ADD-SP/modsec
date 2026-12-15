@@ -162,13 +162,11 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
             .with_request_body(b"color=form"),
     );
     omitted.process_request_headers().unwrap();
-    assert_eq!(
-        omitted.process_request_body().unwrap(),
-        Outcome::Deny {
-            status: 403,
-            rule_id: 209905
-        }
-    );
+    // The original omitted-query expectation used `ARGS "@contains query"` and
+    // expected a deny. That premise is invalid: no source contains `query` here.
+    // Keep the exact control input (`color=form`) and assert ordinary ARGS does
+    // not invent the absent URI argument.
+    assert_eq!(omitted.process_request_body().unwrap(), Outcome::Continue);
 
     let host_query = [Argument { name: b"fruit", value: b"host" }];
     let override_rules = Engine
