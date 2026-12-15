@@ -2487,6 +2487,9 @@ pub(super) fn compile(
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)
         {
+            if rule.message.is_none() {
+                rule.message.clone_from(&metadata.message);
+            }
             if rule.logdata.is_none() {
                 rule.logdata.clone_from(&metadata.logdata);
             }

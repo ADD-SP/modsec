@@ -1944,3 +1944,21 @@ fn literal_default_tags_inherit_in_order_and_are_phase_scoped() {
     );
     assert!(isolated.messages().is_empty());
 }
+
+#[test]
+fn late_phase_default_message_projects_to_rules_and_secactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:98101,phase:1,pass\"\n",
+        "SecAction \"id:98102,phase:1,pass\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:98103,phase:1,pass,msg:'own pear'\"\n",
+        "SecDefaultAction \"phase:1,pass,msg:'default apple'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.iter().map(|m| m.rule_id).collect::<Vec<_>>(), vec![98101, 98102, 98103]);
+    assert_eq!(messages[0].message.as_deref(), Some("default apple"));
+    assert_eq!(messages[1].message.as_deref(), Some("default apple"));
+    assert_eq!(messages[2].message.as_deref(), Some("own pear"));
+}
