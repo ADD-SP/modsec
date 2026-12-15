@@ -2,6 +2,29 @@
 use modsec::{Engine, Header, MatchReason, Outcome, Request, Severity};
 
 #[test]
+fn rule_severity_and_logdata_are_current_rule_members_only() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RULE:severity \"@streq 4\" \"id:52711,phase:1,pass,log,msg:'apple',severity:WARNING,logdata:'fruit=pear'\"\n",
+        "SecRule RULE:logdata \"@streq fruit=pear\" \"id:52712,phase:1,pass,log,msg:'matched',logdata:'fruit=pear'\"\n",
+        "SecRule RULE:severity \"@streq 4\" \"id:52713,phase:1,pass,log,msg:'missing'\"\n",
+        "SecRule RULE:logdata \"@streq \" \"id:52714,phase:1,pass,log,msg:'empty members',logdata:''\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("matched"))
+    );
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("empty members"))
+    );
+}
+
+#[test]
 fn retained_logdata_projects_selected_cookie_bytes() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

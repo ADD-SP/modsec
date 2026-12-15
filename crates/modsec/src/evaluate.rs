@@ -597,6 +597,31 @@ pub(super) fn request_headers(
                                     bytes: std::borrow::Cow::Borrowed(revision.as_bytes()),
                                 }]
                             })
+                        } else if selector.eq_ignore_ascii_case("RULE:severity") {
+                            rule.severity.as_ref().map(|severity| {
+                                let value = match severity {
+                                    crate::Severity::Emergency => 0,
+                                    crate::Severity::Alert => 1,
+                                    crate::Severity::Critical => 2,
+                                    crate::Severity::Error => 3,
+                                    crate::Severity::Warning => 4,
+                                    crate::Severity::Notice => 5,
+                                    crate::Severity::Info => 6,
+                                    crate::Severity::Debug => 7,
+                                    crate::Severity::Numeric(value) => *value,
+                                };
+                                vec![crate::variables::Value {
+                                    key: Some(b"RULE:severity"),
+                                    bytes: std::borrow::Cow::Owned(value.to_string().into_bytes()),
+                                }]
+                            })
+                        } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                            rule.logdata.as_deref().map(|value| {
+                                vec![crate::variables::Value {
+                                    key: Some(b"RULE:logdata"),
+                                    bytes: std::borrow::Cow::Borrowed(value.as_bytes()),
+                                }]
+                            })
                         } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
