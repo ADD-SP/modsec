@@ -110,6 +110,34 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
 }
 
 #[test]
+fn quoted_webappid_readback_tracks_ascii_separator_spacing() {
+    for (spaces, expected) in [(1, "Apple\""), (2, "Apple"), (3, "Apple")] {
+        let path = std::env::temp_dir().join(format!(
+            "modsec-webappid-spacing-{}-{spaces}.conf",
+            std::process::id()
+        ));
+        let input = format!("SecWebAppId{}\"Apple\"\n", " ".repeat(spaces));
+        std::fs::write(&path, input.as_bytes()).unwrap();
+        let rules = Engine.load_file(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(
+            rules.web_app_id().as_bytes(),
+            expected.as_bytes(),
+            "spaces={spaces}"
+        );
+    }
+    assert_eq!(
+        Engine.load("SecWebAppId Apple").unwrap().web_app_id(),
+        "Apple"
+    );
+    assert_eq!(
+        Engine.load("SecWebAppId\t\"Apple\"").unwrap().web_app_id(),
+        "Apple\""
+    );
+    assert!(Engine.load("SecWebAppId  \"\"").is_err());
+}
+
+#[test]
 fn single_quoted_webappid_matches_native_delimiter_edge_cases() {
     let cases = [
         ("'Apple'", "Apple", 5),

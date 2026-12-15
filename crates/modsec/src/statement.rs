@@ -35,6 +35,8 @@ pub struct Directive<'a> {
     pub name: &'a str,
     /// Exact remainder after the keyword and separating whitespace.
     pub body: &'a str,
+    /// Exact whitespace separating the directive keyword and its body.
+    pub separator: &'a str,
     /// Byte range of the complete directive in the logical line.
     pub span: Range<usize>,
 }
@@ -139,12 +141,12 @@ peg::parser! {
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
             "SecStatusEngine" / "SecWebAppId" / "SecUnicodeMapFile" / "SecAuditLog" /
             "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
-        pub rule declaration() -> (usize, usize, usize) =
+        pub rule declaration() -> (usize, usize, usize, usize) =
 
             s:position!() ws0() name:$recommended_directive()
             !(['A'..='Z' | 'a'..='z' | '0'..='9' | '_'])
-            ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
-            { let _ = body; (s, body_start, e) }
+            keyword_end:position!() ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
+            { let _ = body; (s, keyword_end, body_start, e) }
 
         // The native v3.0.17 directive lexer treats a double-quoted
         // SecArgumentSeparator value as a complete operand, while its
@@ -204,14 +206,15 @@ peg::parser! {
 /// This broad syntax entry point is useful for declarations not represented by
 /// `SecRule`/`SecAction`; it does not assert that a directive is semantically supported.
 pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
-    let (start, body, end) = statement::declaration(source).map_err(|e| ParseError {
-        offset: source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1),
-    })?;
+    let (start, _keyword_end, body, end) =
+        statement::declaration(source).map_err(|e| ParseError {
+            offset: source
+                .split_inclusive('\n')
+                .take(e.location.line.saturating_sub(1))
+                .map(str::len)
+                .sum::<usize>()
+                + e.location.column.saturating_sub(1),
+        })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
     if name.eq_ignore_ascii_case("SecArgumentSeparator")
@@ -240,6 +243,7 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     Ok(Directive {
         name,
         body: &source[body..end],
+        separator: &source[start + name.len()..body],
         span: 0..source.len(),
     })
 }
