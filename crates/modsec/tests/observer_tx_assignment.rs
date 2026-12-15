@@ -4,6 +4,7 @@ use modsec::{
 };
 use std::sync::{Arc, Mutex};
 
+#[allow(clippy::type_complexity)]
 type Recorded = (u64, u8, Option<u32>, String, Vec<u8>);
 
 #[derive(Clone, Default, Debug)]
@@ -33,9 +34,10 @@ impl Observer for Recorder {
     }
 }
 
+type RecordedMessage = (u64, u8, usize, u32, Option<String>);
+
 #[derive(Clone, Default, Debug)]
-struct Messages(Arc<Mutex<Vec<MessageObservationRecord>>>);
-type MessageObservationRecord = (u64, u8, usize, u32, Option<String>);
+struct Messages(Arc<Mutex<Vec<RecordedMessage>>>);
 impl Observer for Messages {
     fn on_phase(&self, _: PhaseEvent) {}
     fn on_message(&self, event: MessageObservation<'_>) {
