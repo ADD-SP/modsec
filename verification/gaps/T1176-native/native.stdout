@@ -1,0 +1,67 @@
+runtime=ModSecurity v3.0.17 (Linux)
+input=/tmp/T1176-native/rules.conf
+load=4 error=
+CASE matching-plum method=GET uri=/other fruit=plum
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52720 phase=3
+msg="plum" bytes=4 hex=706c756d
+logdata="fruit=plum" bytes=10 hex=66727569743d706c756d
+tag_count=1
+tag="fruit:plum" bytes=10 hex=66727569743a706c756d
+CASE fresh-peach method=GET uri=/other fruit=peach
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52720 phase=3
+msg="peach" bytes=5 hex=7065616368
+logdata="fruit=peach" bytes=11 hex=66727569743d7065616368
+tag_count=1
+tag="fruit:peach" bytes=11 hex=66727569743a7065616368
+CASE literal method=POST uri=/other fruit=plum
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52721 phase=3
+msg="literal" bytes=7 hex=6c69746572616c
+logdata="literal" bytes=7 hex=6c69746572616c
+tag_count=1
+tag="literal" bytes=7 hex=6c69746572616c
+CASE absent-member method=PUT uri=/other fruit=<absent>
+connection=1
+uri=1
+request_headers=1
+request_body=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52722 phase=3
+msg="absent=" bytes=7 hex=616273656e743d
+logdata="absent=" bytes=7 hex=616273656e743d
+tag_count=1
+tag="absent:" bytes=7 hex=616273656e743a
+CASE nonmatch method=PATCH uri=/other fruit=plum
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=0

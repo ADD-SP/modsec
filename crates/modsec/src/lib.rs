@@ -1320,6 +1320,7 @@ impl RuleSet {
             state,
             messages: Vec::new(),
             message_contexts: Vec::new(),
+            message_logdata_bytes: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -1662,6 +1663,28 @@ impl Engine {
         let mut receipts = Vec::new();
         let rules =
             self.load_sources_internal(units, &EngineConfig::default(), Some(&mut receipts))?;
+        Ok((rules, receipts))
+    }
+
+    /// Compile sources with the explicit extension registrations and return
+    /// receipts for successful phrase-file reads.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, EngineConfig};
+    /// let config = EngineConfig::new();
+    /// let units = [ConfigSource::new("fruit.conf", "SecRuleEngine On\n")];
+    /// let (rules, receipts) = Engine.load_sources_with_config_and_phrase_receipts(&units, &config)?;
+    /// assert!(receipts.is_empty());
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources_with_config_and_phrase_receipts(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<phrase::PhraseResourceReceipt>), SourceError> {
+        let mut receipts = Vec::new();
+        let rules = self.load_sources_internal(units, config, Some(&mut receipts))?;
         Ok((rules, receipts))
     }
 
@@ -2656,6 +2679,27 @@ impl Engine {
         self.load_file_internal(path.as_ref(), &EngineConfig::default(), true)
     }
 
+    /// Load a file with explicit extension registrations and immutable source
+    /// read receipts. Failed loads return the same error without partial data.
+    ///
+    /// ```
+    /// use modsec::{Engine, EngineConfig};
+    /// let path = std::env::temp_dir().join(format!("modsec-read-config-{}", std::process::id()));
+    /// std::fs::write(&path, "SecRuleEngine On\n")?;
+    /// let (rules, reads) = Engine.load_file_with_config_and_receipt(&path, &EngineConfig::new())?;
+    /// assert_eq!(reads.len(), 1);
+    /// std::fs::remove_file(path)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_file_with_config_and_receipt(
+        &self,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_file_internal(path.as_ref(), config, true)
+    }
+
     fn load_file_internal(
         &self,
         path: &std::path::Path,
@@ -2843,6 +2887,8 @@ pub struct Transaction<'s, 'r> {
     messages: Vec<RuleMessage>,
     /// Transaction-owned attribution parallel to the compatibility message records.
     message_contexts: Vec<RuleMessageContext>,
+    /// Lossless bytes for supported retained logdata, indexed like `messages`.
+    message_logdata_bytes: Vec<Option<Vec<u8>>>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -3153,6 +3199,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+
+    /// Return original expanded bytes for a retained ordinary phase-1 logdata value.
+    /// Returns `None` for an invalid index, absent logdata, or unsupported message path.
+    /// This is distinct from the display-oriented `RuleMessage::logdata` string.
+    pub fn message_logdata_bytes(&self, index: usize) -> Option<&[u8]> {
+        let retained = self.message_logdata_bytes.get(index)?.as_deref()?;
+        if retained.is_empty() {
+            self.messages
+                .get(index)?
+                .logdata
+                .as_deref()
+                .map(str::as_bytes)
+        } else {
+            Some(retained)
+        }
     }
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
@@ -3615,6 +3677,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             RequestVariables::resolve(&self.request, selector)
         };
+        // Native keyed ordinary query lookups traverse duplicate members in
+        // reverse arrival order. Bare collection reads preserve source order.
+        if upper.starts_with(b"ARGS_GET:")
+            && let Some(values) = values.as_mut()
+        {
+            values.reverse();
+        }
         // The automatically prepared correlation value is transaction-owned;
         // project it only when the request has no explicit effective value.
         // This leaves the raw Request getter unchanged while making ordinary
@@ -3766,6 +3835,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observer_transaction_id,
             &mut self.messages,
             &mut self.message_contexts,
+            &mut self.message_logdata_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4453,6 +4523,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observer_transaction_id,
             &mut self.messages,
             &mut self.message_contexts,
+            &mut self.message_logdata_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );

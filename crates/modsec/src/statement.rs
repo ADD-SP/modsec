@@ -91,6 +91,9 @@ peg::parser! {
     grammar statement() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
+        // A target field may be a single double-quoted list. Its own
+        // delimiters belong to this envelope; separators are parsed later.
+        rule target_field() = quoted() / (!ws() [_])+
         rule quoted_or_single() = quoted() / "\'" (!"\'" [_])* "\'"
         rule legacy_operand() = quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
         rule bare_streq() = "@streq" ws() (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
@@ -98,7 +101,7 @@ peg::parser! {
             ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
-            (!ws() [_])+ t1:position!() ws() o0:position!() (quoted() / bare_streq()) o1:position!()
+            target_field() t1:position!() ws() o0:position!() (quoted() / bare_streq()) o1:position!()
             // The native v3.0.17 SecRule grammar accepts an unterminated
             // final action string at EOF (unlike operator strings). Keep this
             // recovery local to this final field; it must not consume a later
@@ -400,7 +403,7 @@ pub fn parse(source: &str) -> Result<SecRule<'_>, ParseError> {
             + e.location.column.saturating_sub(1),
     })?;
     Ok(SecRule {
-        targets: source[ts..te].trim(),
+        targets: source[ts..te].trim().trim_matches('"'),
         operator: &source[os..oe],
         actions: &source[as_..ae],
         span: 0..source.len(),
@@ -423,6 +426,35 @@ mod tests {
             assert!(parsed.targets.starts_with('&') || parsed.targets == "REQUEST_URI");
             assert!(parsed.operator.starts_with('"'));
             assert!(parsed.actions.contains("id:"));
+        }
+    }
+
+    #[test]
+    fn parses_outer_quoted_targets_without_claiming_operator_envelopes() {
+        for (source, expected) in [
+            (
+                r#"SecRule "REQUEST_METHOD, REQUEST_URI" "@streq GET" "id:990001,phase:1,pass,log""#,
+                "REQUEST_METHOD, REQUEST_URI",
+            ),
+            (
+                r#"SecRule "REQUEST_METHOD|REQUEST_URI" "@streq GET" "id:990002,phase:1,pass,log""#,
+                "REQUEST_METHOD|REQUEST_URI",
+            ),
+        ] {
+            let parsed = parse(source).unwrap();
+            assert_eq!(parsed.targets, expected);
+            assert_eq!(parsed.operator, r#""@streq GET""#);
+            assert!(parsed.actions.contains("pass,log"));
+        }
+        for source in [
+            r#"SecRule "REQUEST_METHOD,,REQUEST_URI" "@streq GET" "id:990003,phase:1,pass,log""#,
+            r#"SecRule "REQUEST_METHOD|" "@streq GET" "id:990004,phase:1,pass,log""#,
+        ] {
+            let parsed = parse(source).unwrap();
+            assert!(
+                crate::target_list::parse(parsed.targets).is_err(),
+                "{source}"
+            );
         }
     }
 

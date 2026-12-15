@@ -1,0 +1,106 @@
+"""Negative KATs for the narrow file-pair coordinator."""
+import hashlib
+import importlib.util
+import pathlib
+import sys
+import unittest
+
+PATH = pathlib.Path(__file__).with_name("run_named_pair.py")
+sys.path.insert(0, str(PATH.parent.parent))
+spec = importlib.util.spec_from_file_location("named_pair", PATH)
+coordinator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(coordinator)
+
+
+class CoordinatorValidation(unittest.TestCase):
+    def test_expected_bytes_are_independent_and_exact(self):
+        self.assertEqual(len(coordinator.EXPECTED), 164)
+        self.assertEqual(hashlib.sha256(coordinator.EXPECTED).hexdigest(),
+                         coordinator.EXPECTED_SHA256)
+        self.assertNotEqual(coordinator.EXPECTED, PATH.with_name("fixtures.rules").read_bytes() + b"x")
+
+    def test_changed_bytes_rejected(self):
+        changed = PATH.with_name("fixtures.rules").read_bytes() + b"# changed\n"
+        self.assertNotEqual(changed, coordinator.EXPECTED)
+
+    def test_missing_or_ambiguous_binding_rejected(self):
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("rust", b"KAT\nNONMATCH\n", b"", 0, coordinator.EXPECTED_SHA256, 164)
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}")
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("rust", (valid + "\n" + valid).encode(), b"", 0, coordinator.EXPECTED_SHA256, 164)
+
+    def test_substituted_output_rejected(self):
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}")
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("rust", (valid + "\nKAT method=GET\nNONMATCH method=GET outcome=Continue messages=0").encode(),
+                                     b"", 0, coordinator.EXPECTED_SHA256, 164)
+
+    def test_valid_output_preserves_raw_stream_and_typed_binding(self):
+        lines = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}\n"
+                 "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method "
+                 "data=method-data tags=fruit:synthetic,fruit:ordered\n"
+                 "NONMATCH method=GET outcome=Continue messages=0\n").encode()
+        stderr = b"client diagnostic\n"
+        result = coordinator.parse_client("rust", lines, stderr, 0, coordinator.EXPECTED_SHA256, 164)
+        self.assertEqual(result.stdout, lines)
+        self.assertEqual(result.stderr, stderr)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.binding, coordinator.Binding(
+            "ordinary-labels/explicit-named-kat", 164, coordinator.EXPECTED_SHA256))
+        self.assertEqual(result.kat, coordinator.KatObservation(
+            "POST", "Continue", 1, 6501, "fruit method", "method-data",
+            ("fruit:synthetic", "fruit:ordered")))
+        self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", 0))
+
+    def test_measured_records_reach_stage_projection(self):
+        from stage_projection import project_pair
+        line = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                f"bytes_hex={coordinator.EXPECTED.hex()}\n"
+                "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method "
+                "data=method-data tags=fruit:synthetic,fruit:ordered\n"
+                "NONMATCH method=GET outcome=Continue messages=0\n").encode()
+        n = coordinator.parse_client("native", line, b"native diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
+        r = coordinator.parse_client("rust", line, b"rust diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
+        result = coordinator.project_pair(n, r, coordinator.EXPECTED)
+        reports = result["stages"]
+        self.assertEqual([x["report"]["actual_fields"][0]["disposition"] for x in reports], ["equal", "equal"])
+        self.assertEqual([x["report"]["mapping"]["identity"]["stage"] for x in reports], ["named_post_kat", "fresh_get_nonmatch"])
+        self.assertEqual(reports[1]["report"]["actual_fields"][0]["native"], 0)
+        self.assertEqual(result["stages"][0]["report"]["native"]["record"]["original"]["stderr"], b"native diagnostic")
+
+        def project(native=n, rust=r):
+            return coordinator.project_pair(native, rust, coordinator.EXPECTED)["stages"]
+
+        # Declared source order must resolve the exact stage at that index on both sides.
+        class Swapped:
+            def stage_record(self, side, identity):
+                record = r.stage_record(side, identity)
+                record["actual"]["stages"].reverse()
+                return record
+        self.assertEqual(project(rust=Swapped())[0]["report"]["actual_fields"][0]["disposition"], "not_comparable")
+        class Missing:
+            def stage_record(self, side, identity):
+                record = r.stage_record(side, identity)
+                record["actual"]["stages"].pop()
+                return record
+        self.assertEqual(project(rust=Missing())[1]["report"]["mapping"]["reliability"], "unavailable_or_unreliable")
+        class Ambiguous:
+            def stage_record(self, side, identity):
+                record = r.stage_record(side, identity)
+                record["actual"]["stages"].append(dict(record["actual"]["stages"][0]))
+                return record
+        self.assertEqual(project(rust=Ambiguous())[0]["report"]["actual_fields"][0]["disposition"], "not_comparable")
+
+        # Producer protocol KAT intentionally admits only the two assigned expected
+        # outputs, so a mismatched producer result is rejected as unavailable by parse_client.
+        altered = line.replace(b"messages=1", b"messages=0", 1)
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("rust", altered, b"", 0, coordinator.EXPECTED_SHA256, 164)
+
+
+if __name__ == "__main__":
+    unittest.main()

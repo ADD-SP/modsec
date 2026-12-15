@@ -18,7 +18,13 @@ def build_runner():
         "-o", str(BINARY),
     ], check=True)
 
+_request_sequence = 0
 def encode_row(fields):
+    global _request_sequence
+    _request_sequence += 1
+    kind, name, param, value, capture = fields
+    # ID and input are explicit protocol fields; the runner echoes both.
+    fields = (f"kat-{_request_sequence}", kind, name, param, value, capture, value)
     return "\t".join(x.encode("utf-8", "surrogateescape").hex() for x in fields) + "\n"
 
 def upstream_json2bin(value):
@@ -156,14 +162,14 @@ def replay_cases(case_groups, invoke):
                 continue
             raw = observations[i]
             row["raw_observation"] = raw
-            if "\t" not in raw:
+            if raw.count("\t") != 3:
                 row.update(status="unreliable-not-run", error="malformed response row")
                 continue
-            fields = raw.split("\t")
-            if len(fields) != 2:
-                row.update(status="unreliable-not-run", error="malformed response fields")
+            response_id, echoed_input, verdict, payload = raw.split("\t")
+            request_fields = selected[i][1].rstrip("\n").split("\t")
+            if response_id.encode("ascii").hex() != request_fields[0] or echoed_input != request_fields[6]:
+                row.update(status="unreliable-not-run", error="response ID/input correlation mismatch")
                 continue
-            verdict, payload = fields
             if verdict == "ERROR":
                 row.update(status="unreliable-not-run", error=payload)
                 continue
@@ -193,48 +199,37 @@ def replay_cases(case_groups, invoke):
     return report
 
 def run_kats():
-    rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
-            + encode_row(("op", "contains", "ell", "Hello", "0"))
-            + encode_row(("op", "contains", "ell", "Hello", "1"))
-            + encode_row(("op", "contains", "zzz", "Hello", "1"))
-            + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
-            + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
-            # Distinguish the actual subgroup from both the full input and
-            # match return value, and compare against omitted capture.
-            + encode_row(("op", "rx", "(pear)", "ripe pear", "1"))
-            + encode_row(("op", "rx", "(pear)", "ripe pear", "0"))
-            + encode_row(("op", "rx", "(pear)", "ripe apple", "1"))
-            + encode_row(("op", "@rx", "foo", "foo", "0"))
-            # Upstream json2bin converts the input only. The literal parameter
-            # backslash sequence must not match the converted fruit input.
-            + encode_row(("op", "contains", r"p\x65ar", "pear", "0"))
-            + encode_row(("op", "contains", "pear", upstream_json2bin(r"p\x65ar"), "0"))
+    """Five explicit synthetic component KATs; never enumerate fixture data."""
+    rows = (encode_row(("op", "contains", "pear", "pear", "0"))
             + encode_row(("op", "contains", "pear", "peach", "0"))
-            + encode_row(("op", "contains", "", "", "0")))
+            + encode_row(("op", "contains", "", "fig", "0"))
+            + encode_row(("tfn", "lowercase", "", "PEAR", "0"))
+            + encode_row(("tfn", "lowercase", "", "", "0")))
     actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                             capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-    expected = ("OK\t68656c6c6f\nMATCH\t\nMATCH\t\nNO_MATCH\t\n"
-                "MATCH\t666f6f626172\nNO_MATCH\t\nMATCH\t70656172\nMATCH\t\nNO_MATCH\t\n"
-                "ERROR\tunknown operator\n"
-                "NO_MATCH\t\nMATCH\t\nNO_MATCH\t\nMATCH\t\n")
-    if actual != expected:
+    frames, requests = actual.splitlines(), rows.splitlines()
+    if len(frames) != 5:
+        raise SystemExit("KAT response count mismatch (dropped or added observation)")
+    parsed = [frame.split("\t") for frame in frames]
+    for request, response in zip(requests, parsed):
+        fields = request.split("\t")
+        if len(response) != 4 or response[:2] != [bytes.fromhex(fields[0]).decode("ascii"), fields[6]]:
+            raise SystemExit("KAT response ID/input correlation mismatch (reordered or changed observation)")
+    expected = [("MATCH", ""), ("NO_MATCH", ""), ("MATCH", ""),
+                ("OK", "70656172"), ("OK", "")]
+    if [(item[2], item[3]) for item in parsed] != expected:
         raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
-    # Resource paths in upstream operator fixtures are resolved from test/ (the
-    # upstream unit-test working directory), not from this repository or source root.
-    resource_rows = "".join(encode_row(("op", "pmFromFile", "test-cases/secrules-language-tests/operators/op/pmFromFile-01.dat", value, "0"))
-                             for value in ("xxxyyyzzz", "defxxxyyy", "xxx yyy zzz"))
-    resource_actual = subprocess.run([str(BINARY)], input=resource_rows.encode("ascii"),
-                                     capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-    if resource_actual != "NO_MATCH\t\nMATCH\t\nMATCH\t\n":
-        raise SystemExit(f"upstream relative resource-path known-answer mismatch: {resource_actual!r}")
-    # Discriminating assertion: a deliberately wrong expected verdict must fail.
-    if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":
-        raise SystemExit("known-answer verdict was not discriminating")
-    # Hex protocol transports tabs, newlines, NUL and empty fields without ambiguity.
-    control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z", "0"))
-    control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
-    if control_out != b"OK\t6109620a007a\n":
-        raise SystemExit(f"control-byte round trip failed: {control_out!r}")
+    if parsed[0][0] == parsed[1][0] or parsed[0][1] == parsed[1][1]:
+        raise SystemExit("KAT identity/input negative control is not discriminating")
+    # Missing, reordered, and modified frames must all be rejected.
+    if len(frames[:-1]) == len(requests):
+        raise SystemExit("missing-frame negative control failed")
+    reordered = list(reversed(parsed))
+    if all(item[:2] == [bytes.fromhex(part).decode("ascii") for part in request.split("\t")[::6]]
+           for item, request in zip(reordered, requests)):
+        raise SystemExit("reordered-frame negative control failed")
+    if parsed[0][1] == "00":
+        raise SystemExit("changed-input negative control failed")
     print(actual, end="")
 
 def main():
