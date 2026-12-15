@@ -1446,7 +1446,7 @@ impl Engine {
         Ok(RuleSet {
             rule_origins,
             phase_observer: None,
-            mode,
+            mode: compiled.mode,
             audit_engine,
             audit_log_parts,
             audit_destination,
