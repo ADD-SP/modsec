@@ -66,12 +66,14 @@
 
 use operators::{NumericOperator, StringOperator};
 mod transformations;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
     error::Error,
     fmt,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::Arc,
 };
+static NEXT_OBSERVER_TRANSACTION_ID: AtomicU64 = AtomicU64::new(1);
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -263,7 +265,7 @@ pub struct PhaseEvent {
     pub result: Option<PhaseResult>,
 }
 
-/// Synchronous, read-only recipient of transaction phase events.
+/// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
@@ -274,10 +276,32 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// The event contains rule identity and the final predicate result; `intervention`
     /// is set only when this rule itself caused a deny. No request bytes are exposed.
     fn on_rule(&self, _event: RuleEvent) {}
+    /// Observe a rule result with transaction and phase attribution. Existing
+    /// observers remain compatible: by default this forwards to [`on_rule`].
+    /// The default forwards to [`Observer::on_rule`], preserving existing implementations.
+    fn on_rule_context(&self, event: RuleObservation) {
+        self.on_rule(event.rule);
+    }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
+}
+
+/// Rule result annotated with a process-local transaction token and evaluation phase.
+///
+/// The token correlates callbacks from one transaction, including when transactions
+/// interleave on a shared observer. It is not stable across processes or runs and is
+/// unrelated to request data. Rule observations cover ordinary evaluated rules in
+/// phases 1–5 (including `SecAction`); chains are represented by their top-level rule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleObservation {
+    /// Stable for this transaction; distinct among transactions in this process.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the rule was evaluated (1–5).
+    pub phase: u8,
+    /// Existing rule result payload.
+    pub rule: RuleEvent,
 }
 
 /// Result of evaluating one ordinary rule. Short-circuited rules produce no event.
@@ -623,6 +647,7 @@ impl RuleSet {
         Transaction {
             ruleset: self,
             request,
+            observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
             body_processed: false,
             request_body_decision: None,
@@ -1456,6 +1481,7 @@ impl EngineConfig {
 pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
+    observer_transaction_id: u64,
     processed: bool,
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
@@ -1818,6 +1844,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
+            self.observer_transaction_id,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -2209,6 +2236,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
+            self.observer_transaction_id,
         );
         match evaluated {
             Ok((outcome, messages)) => {
