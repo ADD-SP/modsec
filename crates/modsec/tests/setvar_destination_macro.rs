@@ -75,3 +75,36 @@ fn non_tx_destination_does_not_use_tx_macro_expansion() {
         "non-TX destination should retain its unsupported-target error: {error}"
     );
 }
+
+#[test]
+fn missing_tx_macros_in_ordinary_assignment_rhs_expand_to_empty() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:99821,phase:1,pass,nolog,setvar:TX.present=fruit\"\n",
+            "SecAction \"id:99822,phase:1,pass,nolog,setvar:TX.result=left%{TX.absent}middle%{TX.absent}right\"\n",
+            "SecAction \"id:99823,phase:1,pass,nolog,setvar:TX.control=left%{TX.present}right\"\n",
+            "SecAction \"id:99824,phase:1,pass,nolog,setvar:TX.empty=%{TX.absent}\"\n",
+            "SecRule TX:result \"@streq leftmiddleright\" \"id:99825,phase:1,deny,status:454\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 454,
+                rule_id: 99825
+            }
+        );
+        assert_eq!(
+            tx.tx_get("result").unwrap(),
+            Some(b"leftmiddleright".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("control").unwrap(),
+            Some(b"leftfruitright".as_slice())
+        );
+        assert_eq!(tx.tx_get("empty").unwrap(), Some(b"".as_slice()));
+    }
+}
