@@ -4239,10 +4239,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .trim_ascii()
                 });
             let allowed = content_type.is_some_and(|value| {
+                let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
                 self.ruleset
                     .response_body_mime_types
                     .iter()
-                    .any(|mime| mime.as_bytes().eq_ignore_ascii_case(value))
+                    .any(|mime| mime.as_bytes() == normalized)
             });
             if !allowed {
                 return Ok(Outcome::Continue);
