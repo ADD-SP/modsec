@@ -41,6 +41,13 @@ is not established: current native probe `rx/(foo)(bar)/foobar` reports
 Therefore capture fixtures are labeled `unsupported-capture`, never passes.
 Capture remains unsupported/unverified in this slice. The original `make check`
 verdict is distinct from this adapter's computed actual values and comparisons.
+The synthetic producer KAT now also uses `(pear)` against `ripe pear` and
+`ripe apple`, with capture both requested and omitted. Its observed verdicts
+are MATCH/MATCH/NO_MATCH, while the TX:0 observation is empty in each case.
+This distinguishes the subgroup (`pear`) from the full input (`ripe pear`)
+and proves that capture projection is not observable through this direct
+`Operator::evaluate` seam; it does not establish what a complete rule-engine
+execution would expose. No expected capture is inferred from the regex.
 Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 

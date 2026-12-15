@@ -6,6 +6,8 @@
 
 回放器记录实际计算值，并分别比较操作符 `ret` 与实际 verdict、转换函数 `output` 与实际转换字节。原生调用器建立与上游相同类型的 context 和 transaction；操作符用 fixture 的 capture action 构造 `RuleWithActions`、`RuleMessage`，求值并读取 TX:0。但正向 capture 已知答案尚未确立：当前 `rx/(foo)(bar)/foobar` 探测返回 `MATCH`，读取结果却是未修改输入，而非已确认的 capture。因此 capture fixture 标记为 `unsupported-capture`，绝不算通过；本切片的 capture 保持不支持/未验证。官方 `make check` 与本适配器的实际值及比较结果是不同的 verdict。
 
+合成 producer KAT 另以 `(pear)` 匹配 `ripe pear` 和 `ripe apple`，并分别请求和省略 capture。实测 verdict 为 MATCH/MATCH/NO_MATCH，而三种 TX:0 观测均为空。这将 subgroup（`pear`）与完整输入（`ripe pear`）区分开，并表明直接 `Operator::evaluate` 接缝无法观察 capture projection；这并不确定完整规则引擎执行会暴露什么。不会从正则表达式推断预期 capture。
+
 官方回归测试可在 `/opt/modsecurity-3.0.17` 运行 `make check`。fixture 清单用 `python3 verification/unit-inventory/extract.py` 查看。仅使用本地合成输入，不向网络发送流量；适配器不修改或插桩官方安装。
 
 回放器在 JSON 解码后，对 fixture `input` 和 `output` 按上游 `unit_test.cc::json2bin` 语义转换：先转文本 `\xHH`，再转 `\uHHHH`，后者取低字节，字符匹配沿用上游 ASCII 字母数字规则。fixture 原文件及用例标识保持不变。畸形匹配中没有十六进制前缀时，上游 `sscanf` 的目标值未初始化，结果不确定；适配器保留原文本而不伪造答案。
