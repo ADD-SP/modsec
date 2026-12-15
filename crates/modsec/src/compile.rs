@@ -386,22 +386,6 @@ pub(super) fn compile(
                         ));
                     }
                     let exclusion = if target.excluded { "!" } else { "" };
-                    // In the v3.0.17 public-API probe, these ordinary metadata
-                    // targets are accepted in update directives but never become
-                    // effective candidates. Preserve that observable behavior;
-                    // direct rule targets remain supported by the evaluator.
-                    if !target.excluded
-                        && selector.is_none()
-                        && matches!(
-                            family.as_str(),
-                            "REQUEST_PROTOCOL" | "REQUEST_LINE" | "RESPONSE_CONTENT_TYPE"
-                        )
-                    {
-                        continue;
-                    }
-                    if !target.excluded && family == "RESPONSE_HEADERS" && selector.is_some() {
-                        continue;
-                    }
                     additions.push(selector.map_or_else(
                         || format!("{exclusion}{}", target.variable),
                         |s| format!("{exclusion}{}:{s}", target.variable),

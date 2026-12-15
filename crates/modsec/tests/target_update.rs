@@ -1,7 +1,7 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
-fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
+fn target_update_metadata_targets_match_as_in_v3_0_17() {
     let cases = [
         (
             "REQUEST_PROTOCOL",
@@ -104,7 +104,8 @@ fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
             }
 
             // Keep the same operator operand as the direct control. The method
-            // candidate differs from that metadata value, so it cannot match.
+            // candidate is the GET method, not this metadata operand, so the
+            // original target does not match; only an added target can deny.
             let update = Engine
                 .load(&format!(
                     "SecRuleEngine On\nSecRule {base} \"@streq {condition}\" \"id:{id},phase:{phase},deny,status:493\"\nSecRuleUpdateTargetById {id} \"{update_target}\"\n"
@@ -118,12 +119,26 @@ fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
                 );
                 assert_eq!(
                     update_tx.process_response_headers().unwrap(),
-                    Outcome::Continue
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
                 );
             } else {
                 assert_eq!(
                     update_tx.process_request_headers().unwrap(),
-                    Outcome::Continue
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
                 );
             }
         }
