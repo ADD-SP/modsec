@@ -317,15 +317,12 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
-            let argument_source = if reference_bytes
-                .get(..5)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS:"))
-            {
-                Some((None, &reference_bytes[5..]))
-            } else if reference_bytes
-                .get(..5)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS."))
-            {
+            let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
+                prefix.eq_ignore_ascii_case(b"ARGS")
+                    && reference_bytes
+                        .get(4)
+                        .is_some_and(|separator| matches!(separator, b':' | b'.'))
+            }) {
                 Some((None, &reference_bytes[5..]))
             } else if reference_bytes
                 .get(..9)
