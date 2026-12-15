@@ -83,3 +83,7 @@ cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318
 在作者检出 `0de2b4d3d8b0eecb1184a6a0af50513725fe5749`，首次加载在第 12 行因 `unsupported count target` 停止。Rust 侧随后扩展了 `&REQBODY_ERROR`、`&REQBODY_PROCESSOR` 和 `&REQBODY_PROCESSOR_ERROR` 计数目标识别，并添加定向回归；再次加载后继续到共享阶段快照宏，但以 `invalid macro INBOUND_DATA_ERROR` 失败，未运行 Rust 事务用例。最新尝试的原始记录为 `rust-attempt.stdout` 和 `rust-attempt.stderr`。因此这里仅有原生结果，不构成配对兼容性结论。尤其不能声称该夹具下 Rust phase-2/后续字段、Rust 宿主决策或 Rust 错误行为已经观察。应保留此解析器/宏局限，不得修改共享文件或声称两端使用了相同规则。
 
 Rust 客户端本身可以编译，但尚未对该夹具执行六个事务。保留的已有 Rust 事务回归为 `request_fields::explicit_json_processor_obeys_no_files_limit_and_is_transaction_local`。原生比较仅限 v3.0.17、上述显式设置及普通合成 JSON；不覆盖省略/默认设置、XML、多部分/文件、表单或其他媒体类型。
+
+## 作者侧 Rust 检查
+
+在 Rust 检查点 `cbdef071`（完整 SHA `cbdef071920e29a0b1bca1a826140b9d9d954bcc`）分别执行：`cargo test --workspace --locked` 通过；`cargo clippy --workspace --all-targets --locked -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过；全新目标目录下 `CARGO_TARGET_DIR=/tmp/t1318-clean-final RUSTFLAGS='-D warnings' cargo build --workspace --locked` 通过。定向测试 `request_fields::explicit_json_processor_obeys_no_files_limit_and_is_transaction_local` 与新增的 `request_body_marker_collection_counts_compile_and_match` 在此版本通过（后一项在 workspace 测试前单独运行）。上述客户端调用是独立的兼容性观察失败：Engine.load 返回记录的 unsupported macro；这不是测试套件失败。未新增依赖、FFI 或 unsafe 变更。
