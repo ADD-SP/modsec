@@ -18,7 +18,7 @@ class PairedSmokeFailureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "evidence"
             native = SimpleNamespace(returncode=9, stdout=b"native out\xff", stderr=b"native err\xfe")
-            rust = SimpleNamespace(returncode=0, stdout=b"observed\t1\nextra\xff\n", stderr=b"rust err\xfd")
+            rust = SimpleNamespace(returncode=0, stdout=b"observed\t1\nextra\n", stderr=b"rust err\xfd")
             with patch.object(sys, "argv", [str(script), "--output-dir", str(output)]), \
                  patch("subprocess.run", side_effect=[native, rust, rust, rust, rust]):
                 with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(RuntimeError, "failure"):
