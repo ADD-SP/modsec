@@ -228,6 +228,7 @@ pub(super) fn request_headers(
     messages: &mut Vec<crate::RuleMessage>,
     message_contexts: &mut Vec<crate::RuleMessageContext>,
     message_logdata_bytes: &mut Vec<Option<Vec<u8>>>,
+    message_text_bytes: &mut Vec<Option<Vec<u8>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -2395,6 +2396,7 @@ pub(super) fn request_headers(
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
                             message_logdata_bytes.push(None);
+                            message_text_bytes.push(None);
                             message_contexts.push(crate::RuleMessageContext {
                                 transaction_id,
                                 phase,
@@ -2468,6 +2470,7 @@ pub(super) fn request_headers(
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
         let mut retained_logdata_bytes = None;
+        let mut retained_message_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
@@ -2487,6 +2490,7 @@ pub(super) fn request_headers(
                     Some(request.method()),
                     request,
                 )?;
+                retained_message_bytes = Some(expanded.clone());
                 crate::RuleMessage {
                     message: Some(String::from_utf8_lossy(&expanded).into_owned()),
                     ..message
@@ -2571,6 +2575,7 @@ pub(super) fn request_headers(
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
             message_logdata_bytes.push(retained_logdata_bytes);
+            message_text_bytes.push(retained_message_bytes);
             message_contexts.push(crate::RuleMessageContext {
                 transaction_id,
                 phase,
@@ -2748,6 +2753,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2789,6 +2795,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2823,6 +2830,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2922,6 +2930,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2996,6 +3005,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),

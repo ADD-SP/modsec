@@ -1368,6 +1368,7 @@ impl RuleSet {
             messages: Vec::new(),
             message_contexts: Vec::new(),
             message_logdata_bytes: Vec::new(),
+            message_text_bytes: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -2976,6 +2977,8 @@ pub struct Transaction<'s, 'r> {
     message_contexts: Vec<RuleMessageContext>,
     /// Lossless bytes for supported retained logdata, indexed like `messages`.
     message_logdata_bytes: Vec<Option<Vec<u8>>>,
+    /// Lossless expanded bytes for supported retained ordinary messages.
+    message_text_bytes: Vec<Option<Vec<u8>>>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -3304,6 +3307,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Some(retained)
         }
     }
+    /// Return original expanded bytes for a retained ordinary phase-1 `msg`, indexed by occurrence.
+    /// Returns `None` when the message is absent, unsupported, or the index is invalid.
+    /// The compatibility display string in [`RuleMessage::message`] is unchanged.
+    pub fn message_text_bytes(&self, index: usize) -> Option<&[u8]> {
+        self.message_text_bytes.get(index)?.as_deref()
+    }
+
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
     pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
@@ -3952,6 +3962,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
+            &mut self.message_text_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4659,6 +4670,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
+            &mut self.message_text_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );

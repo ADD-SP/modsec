@@ -1,0 +1,340 @@
+Tue Dec 15 21:30:25 UTC 2026
+Linux 73a0b6e6fcdd 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+	linux-vdso.so.1 (0x00007ffded3e9000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000070933eadb000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070933e871000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070933e844000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070933e650000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000070933e55e000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000070933e520000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000070933e368000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000070933e324000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000070933e275000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000070933e26e000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000070933e265000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000070933e259000)
+	/lib64/ld-linux-x86-64.so.2 (0x000070933ed60000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070933e169000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000070933e13f000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000070933e10d000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000070933e0d8000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000070933e0ba000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000070933e071000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000070933e05d000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000070933df4d000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000070933d90f000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000070933d8b7000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000070933d853000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000070933d842000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000070933d778000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000070933d76a000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000070933d74a000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000070933d717000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000070933d52f000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000070933d306000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000070933d2bb000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000070933d265000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000070933d1d9000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000070933d101000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000070933d0d3000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000070933d0cd000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000070933d0bf000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000070933d0a1000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000070933d07e000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000070933cedd000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000070933cec7000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000070933cec0000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000070933cead000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000070933cea0000)
+LD_LIBRARY_PATH=/usr/local/lib
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether sleep supports fractional seconds... yes
+checking filesystem timestamp resolution... 0.01
+checking whether build environment is sane... yes
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... no
+checking for mawk... mawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking xargs -n works... yes
+checking whether UID '0' is supported by ustar format... yes
+checking whether GID '0' is supported by ustar format... yes
+checking how to create a ustar tar archive... gnutar
+checking for g++... g++
+checking whether the C++ compiler works... yes
+checking for C++ compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking whether make supports the include directive... yes (GNU style)
+checking dependency style of g++... gcc3
+checking for gcc... gcc
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C23 features... -std=gnu23
+checking whether gcc -std=gnu23 understands -c and -o together... yes
+checking dependency style of gcc -std=gnu23... gcc3
+checking for ar... ar
+checking the archiver (ar) interface... ar
+checking for gawk... (cached) mawk
+checking for gcc... (cached) gcc
+checking whether the compiler supports GNU C... (cached) yes
+checking whether gcc accepts -g... (cached) yes
+checking for gcc option to enable C23 features... (cached) -std=gnu23
+checking whether gcc -std=gnu23 understands -c and -o together... (cached) yes
+checking dependency style of gcc -std=gnu23... (cached) gcc3
+checking how to run the C preprocessor... gcc -std=gnu23 -E
+checking whether ln -s works... yes
+checking whether make sets $(MAKE)... (cached) yes
+checking for pkg-config... /usr/bin/pkg-config
+checking pkg-config is at least version 0.9.0... yes
+checking whether g++ supports C++17 features with -std=c++17... yes
+configure: Auto-detecting YAJL...
+configure: YAJL found via pkg-config: yajl v2.1.0
+configure: using YAJL v2.1.0
+configure: Auto-detecting GEOIP...
+configure: GEOIP found via pkg-config: geoip v1.6.12
+configure: using GEOIP v1.6.12
+configure: Auto-detecting MAXMIND...
+configure: MAXMIND found via pkg-config: libmaxminddb v1.12.2
+configure: using MAXMIND v1.12.2
+configure: Auto-detecting LMDB...
+configure: LMDB found via pkg-config: lmdb v0.9.31
+configure: using LMDB v0.9.31
+configure: LMDB is disabled by default. Use --with-lmdb to enable.
+configure: Auto-detecting SSDEEP...
+configure: SSDEEP headers found at: /usr/include
+configure: SSDEEP library found at: /usr/lib/x86_64-linux-gnu/libfuzzy.so
+configure: using SSDEEP vunknown
+configure: Auto-detecting LUA...
+configure: LUA found via pkg-config: lua54 v5.4.7
+configure: using LUA v5.4.7
+configure: LUA version: 5.4.7
+configure: Auto-detecting CURL...
+configure: CURL found via pkg-config: libcurl v8.14.1
+configure: using CURL v8.14.1
+checking if libcurl supports TLSv1.2... yes
+checking if libcurl is linked with gnutls... no
+configure: Auto-detecting LIBXML2...
+configure: LIBXML2 found via pkg-config: libxml-2.0 v2.9.14
+configure: using LIBXML2 v2.9.14
+configure: Auto-detecting PCRE2...
+configure: PCRE2 found via pkg-config: libpcre2-8 v10.46
+configure: using PCRE2 v10.46
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for vfork.h... no
+checking for string... no
+checking for iostream... no
+checking for sys/utsname.h... yes
+checking for arpa/inet.h... yes
+checking for fcntl.h... yes
+checking for inttypes.h... (cached) yes
+checking for libintl.h... yes
+checking for malloc.h... yes
+checking for netdb.h... yes
+checking for netinet/in.h... yes
+checking for stdint.h... (cached) yes
+checking for sys/ioctl.h... yes
+checking for sys/param.h... yes
+checking for sys/socket.h... yes
+checking for sys/time.h... yes
+checking for unistd.h... (cached) yes
+checking for _Bool... yes
+checking for stdbool.h that conforms to C99 or later... yes
+checking for inline... inline
+checking for int16_t... yes
+checking for int32_t... yes
+checking for int64_t... yes
+checking for int8_t... yes
+checking for off_t... yes
+checking for pid_t... yes
+checking for size_t... yes
+checking for ssize_t... yes
+checking for uint16_t... yes
+checking for uint32_t... yes
+checking for uint64_t... yes
+checking for uint8_t... yes
+checking for ptrdiff_t... yes
+checking for time_t... yes
+checking for error_at_line... yes
+checking for fork... yes
+checking for vfork... yes
+checking for working fork... yes
+checking for working vfork... (cached) yes
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... x86_64-pc-linux-gnu
+checking whether malloc (0) returns nonnull... yes
+checking whether realloc (0, 0) returns nonnull... yes
+checking for alarm... yes
+checking for clock_gettime... yes
+checking for gethostname... yes
+checking for gettimeofday... yes
+checking for inet_ntoa... yes
+checking for localtime_r... yes
+checking for memmove... yes
+checking for memset... yes
+checking for mkdir... yes
+checking for select... yes
+checking for setenv... yes
+checking for socket... yes
+checking for strcasecmp... yes
+checking for strchr... yes
+checking for strdup... yes
+checking for strerror... yes
+checking for strncasecmp... yes
+checking for strspn... yes
+checking for strstr... yes
+checking for strtol... yes
+checking for strtoul... yes
+checking for strtoull... yes
+checking for uname... yes
+checking how to print strings... printf
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for fgrep... /usr/bin/grep -F
+checking for ld used by gcc -std=gnu23... /usr/bin/ld
+checking if the linker (/usr/bin/ld) is GNU ld... yes
+checking for BSD- or MS-compatible name lister (nm)... /usr/bin/nm -B
+checking the name lister (/usr/bin/nm -B) interface... BSD nm
+checking the maximum length of command line arguments... 1572864
+checking how to convert x86_64-pc-linux-gnu file names to x86_64-pc-linux-gnu format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-gnu file names to toolchain format... func_convert_file_noop
+checking for /usr/bin/ld option to reload object files... -r
+checking for file... file
+checking for objdump... objdump
+checking how to recognize dependent libraries... pass_all
+checking for dlltool... no
+checking how to associate runtime and link libraries... printf %s\n
+checking for ranlib... ranlib
+checking for archiver @FILE support... @
+checking for strip... strip
+checking command to parse /usr/bin/nm -B output from gcc -std=gnu23 object... ok
+checking for sysroot... no
+checking for a working dd... /usr/bin/dd
+checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
+checking for mt... no
+checking if : is a manifest tool... no
+checking for dlfcn.h... yes
+checking which variant of shared library versioning to provide... (default) aix
+checking for objdir... .libs
+checking if gcc -std=gnu23 supports -fno-rtti -fno-exceptions... no
+checking for gcc -std=gnu23 option to produce PIC... -fPIC -DPIC
+checking if gcc -std=gnu23 PIC flag -fPIC -DPIC works... yes
+checking if gcc -std=gnu23 static flag -static works... yes
+checking if gcc -std=gnu23 supports -c -o file.o... yes
+checking if gcc -std=gnu23 supports -c -o file.o... (cached) yes
+checking whether the gcc -std=gnu23 linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+checking whether -lc should be explicitly linked in... no
+checking dynamic linker characteristics... GNU/Linux ld.so
+checking how to hardcode library paths into programs... immediate
+checking whether stripping libraries is possible... yes
+checking if libtool supports shared libraries... yes
+checking whether to build shared libraries... yes
+checking whether to build static libraries... no
+checking how to run the C++ preprocessor... g++ -std=c++17 -E
+checking for ld used by g++ -std=c++17... /usr/bin/ld -m elf_x86_64
+checking if the linker (/usr/bin/ld -m elf_x86_64) is GNU ld... yes
+checking whether the g++ -std=c++17 linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+checking for g++ -std=c++17 option to produce PIC... -fPIC -DPIC
+checking if g++ -std=c++17 PIC flag -fPIC -DPIC works... yes
+checking if g++ -std=c++17 static flag -static works... yes
+checking if g++ -std=c++17 supports -c -o file.o... yes
+checking if g++ -std=c++17 supports -c -o file.o... (cached) yes
+checking whether the g++ -std=c++17 linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+checking dynamic linker characteristics... (cached) GNU/Linux ld.so
+checking how to hardcode library paths into programs... immediate
+Checking platform... Identified as Linux
+checking for doxygen... no
+configure: WARNING: doxygen not found - will not generate any doxygen documentation
+checking for perl... /usr/bin/perl
+checking for valgrind... no
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating modsecurity.pc
+config.status: creating Makefile
+config.status: creating doc/Makefile
+config.status: creating src/Makefile
+config.status: creating others/Makefile
+config.status: creating tools/Makefile
+config.status: creating tools/rules-check/Makefile
+config.status: creating test/Makefile
+config.status: creating test/benchmark/Makefile
+config.status: creating examples/Makefile
+config.status: creating examples/simple_example_using_c/Makefile
+config.status: creating examples/multiprocess_c/Makefile
+config.status: creating examples/multithread/Makefile
+config.status: creating examples/reading_logs_with_offset/Makefile
+config.status: creating examples/reading_logs_via_rule_message/Makefile
+config.status: creating examples/using_bodies_in_chunks/Makefile
+config.status: creating src/config.h
+config.status: executing depfiles commands
+config.status: executing libtool commands
+ 
+ 
+ModSecurity - v3.0.16-70-g19257539 for Linux
+ 
+ Mandatory dependencies
+   + libInjection                                  ....v4.0.0
+   + Mbed TLS                                      ....v4.1.0
+   + SecLang tests                                 ....f73c730
+ 
+ Optional dependencies
+   + GeoIP/MaxMind                                 ....found 
+      * (MaxMind) v1.12.2
+         -lmaxminddb , -I/usr/include/x86_64-linux-gnu 
+      * (GeoIP) v1.6.12
+         -lGeoIP , -I/usr/include/ 
+   + LibCURL                                       ....found v8.14.1
+      -lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 
+   + YAJL                                          ....found v2.1.0
+      -lyajl ,  -DWITH_YAJL -I/usr/include
+   + LMDB                                          ....disabled
+   + LibXML2                                       ....found v2.9.14
+      -lxml2 , -I/usr/include/libxml2 
+   + SSDEEP                                        ....found vunknown
+      /usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include
+   + LUA                                           ....found v5.4.7
+      -llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 
+   + PCRE2                                          ....found v10.46
+      -lpcre2-8 , 
+ 
+ Other Options
+   + Test Utilities                                ....enabled
+   + Assertions                                    ....disabled
+   + SecDebugLog                                   ....enabled
+   + afl fuzzer                                    ....disabled
+   + library examples                              ....enabled
+   + Building parser                               ....disabled
+   + Treating pm operations as critical section    ....disabled
+ 
