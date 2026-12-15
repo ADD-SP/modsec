@@ -90,8 +90,17 @@ class StageKatTests(unittest.TestCase):
 
         # Mutate bytes emitted by the real producer, then parse and adapt that
         # transcript; never substitute synthetic stage_records into assessment.
-        for mutated in (produced.stdout.replace(b"STAGE\t0\tLOGGING", b"STAGE\t0\tBROKEN", 1),
-                        produced.stdout[:-1]):
+        # The complete second stage is an observed-empty channel, unlike a
+        # missing LOGGING boundary, which must remain unavailable.
+        self.assertTrue(report["rows"][1]["rust"][0]["raw"]["stored_channel_observed"])
+        self.assertEqual(report["rows"][1]["rust"][0]["actual_ordered_ids"], [])
+        mutations = (
+            produced.stdout.replace(b"STAGE\t0\tLOGGING", b"STAGE\t0\tBROKEN", 1),
+            produced.stdout[:-1],
+            produced.stdout + b"STAGE\t0\tLOGGING\tContinue\taudit=false\t73611\n",
+            produced.stdout.replace(b"STAGE\t1\tLOGGING", b"STAGE\t1\tBROKEN", 1),
+        )
+        for mutated in mutations:
             damaged = engine_stage.assess_stage_output(case, mutated)
             damaged_rows = rust_observations(identity, damaged)
             damaged_report = paired_report(inventory, [], damaged_rows)
@@ -101,6 +110,13 @@ class StageKatTests(unittest.TestCase):
                                 for row in damaged_report["rows"]))
             self.assertEqual(damaged_rows[0]["raw_output"],
                              mutated.decode("utf-8", errors="replace"))
+        # Duplicate output is rejected as an incomplete lifecycle, not silently
+        # normalized into a valid observation.
+        duplicate_rows = rust_observations(identity, engine_stage.assess_stage_output(
+            case, produced.stdout + b"STAGE\t0\tLOGGING\tContinue\taudit=false\t73611\n"))
+        self.assertEqual(duplicate_rows[0]["actual_ordered_ids"], [73611])
+        self.assertEqual(duplicate_rows[0]["raw_output"],
+                         (produced.stdout + b"STAGE\t0\tLOGGING\tContinue\taudit=false\t73611\n").decode())
 
     def test_stored_log_id_predicates_follow_actual_ordered_stage_output(self):
         raw = b'''tests:\n- test_id: fruit\n  stages:\n  - input: {method: GET}\n    output: {log: {expect_ids: [71, 71], no_expect_id: 72}}\n  - input: {method: POST}\n    output: {log: {expect_id: 72, no_expect_id: 71}}\n'''
