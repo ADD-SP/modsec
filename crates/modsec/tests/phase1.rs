@@ -3,6 +3,36 @@ use modsec::{Engine, Header, Outcome, Request};
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
+fn ordinary_statement_keywords_accept_ascii_case_variants() {
+    for (keyword, body) in [
+        (
+            "sEcRuLe",
+            "REQUEST_METHOD \"@streq GET\" \"id:70101,phase:1,deny,status:451\"",
+        ),
+        (
+            "sEcAcTiOn",
+            "\"id:70102,phase:1,pass,setvar:TX.fruit=apple\"",
+        ),
+        ("sEcMaRkEr", "fruit_label"),
+        ("sEcDeFaUlTaCtIoN", "\"phase:1,pass\""),
+    ] {
+        let source = format!("SecRuleEngine On\n{keyword} {body}\n");
+        assert!(Engine.load(&source).is_ok(), "{keyword}: {source}");
+    }
+    let rules = Engine
+        .load("SecRuleEngine On\nsEcRuLe REQUEST_METHOD \"@streq GET\" \"id:70111,phase:1,deny,status:451\"\nsEcAcTiOn \"id:70112,phase:1,pass,setvar:TX.fruit=apple\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 70111,
+        }
+    );
+}
+
+#[test]
 fn accepts_bare_streq_operand_and_retains_matching_effect_only() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq POST \"id:71003,phase:1,pass,log,msg:'fruit label',logdata:'apple'\"\n")
