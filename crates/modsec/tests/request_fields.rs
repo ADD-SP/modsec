@@ -2176,6 +2176,21 @@ fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
             .argument_separator(),
         b'&'
     );
+    // The native generated parser has a different trailing-token path for
+    // double-quoted values: it rejects the directive before settings apply.
+    for config in [
+        "SecArgumentSeparator \":\" trailing\n",
+        "SecArgumentSeparator \";\" tail\n",
+        "SecArgumentSeparator \";\"\tignored\n",
+    ] {
+        assert!(Engine.load(config).is_err(), "accepted {config:?}");
+    }
+    // Whitespace is not an extra token.
+    for config in ["SecArgumentSeparator \":\"   \n"] {
+        assert_eq!(Engine.load(config).unwrap().argument_separator(), b':');
+    }
+    // A comment still counts as a trailing token for setting application.
+    assert_eq!(Engine.load("SecArgumentSeparator \":\" # separator\n").unwrap().argument_separator(), b'&');
 }
 
 #[test]

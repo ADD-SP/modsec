@@ -123,6 +123,15 @@ peg::parser! {
             ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
             { let _ = body; (s, body_start, e) }
 
+        // The native v3.0.17 directive lexer treats a double-quoted
+        // SecArgumentSeparator value as a complete operand, while its
+        // single-quoted form follows the legacy token path. Keep this
+        // quote-specific trailing-token distinction in generated syntax.
+        pub rule double_quoted_argument_separator() =
+            ws0() "SecArgumentSeparator" ws()
+            "\"" (!"\"" [_])* "\"" ws0()
+            ("#" (!['\n'] [_])*)? ws0() ![_]
+
         rule component_signature_keyword() =
             ("S" / "s") ("e" / "E") ("c" / "C") ("C" / "c")
             ("o" / "O") ("m" / "M") ("p" / "P") ("o" / "O")
@@ -165,6 +174,12 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
+    if name.eq_ignore_ascii_case("SecArgumentSeparator")
+        && source[body..end].trim_start().starts_with('"')
+        && statement::double_quoted_argument_separator(source).is_err()
+    {
+        return Err(ParseError { offset: body });
+    }
     if name.eq_ignore_ascii_case("SecRuleEngine")
         && statement::rule_engine_value(source[body..end].split('#').next().unwrap_or("")).is_err()
     {
