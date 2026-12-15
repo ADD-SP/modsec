@@ -146,6 +146,22 @@ pub type RuleId = u64;
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
+
+/// Error returned when a transaction readback selector is outside its supported scope.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransactionReadError {
+    UnsupportedSelector(Vec<u8>),
+}
+impl fmt::Display for TransactionReadError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnsupportedSelector(selector) => {
+                write!(f, "unsupported transaction selector: {selector:?}")
+            }
+        }
+    }
+}
+impl Error for TransactionReadError {}
 mod sources;
 pub use sources::SourceError;
 pub mod cookies;
@@ -2682,7 +2698,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// # Example
     /// ```
-    /// use modsec::{Engine, Request};
+    /// use modsec::{Argument, Engine, Request};
     /// let rules = Engine.load("SecRuleEngine On\n").unwrap();
     /// let bytes = [b'f', b'r', b'u', b'i', b't', 0, 0xff];
     /// let mut tx = rules.transaction(Request::new("POST"));
@@ -2693,7 +2709,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// A body cannot be attached after an early intervention or when the engine
     /// is disabled. The failed call leaves the absent body unchanged.
     /// ```compile_fail
-    /// use modsec::{Engine, Request};
+    /// use modsec::{Argument, Engine, Request};
     /// fn return_transaction<'s>(rules: &'s modsec::RuleSet) -> modsec::Transaction<'s, 's> {
     ///     let bytes = *b"pear";
     ///     let mut tx = rules.transaction(Request::new("POST"));
@@ -2797,6 +2813,100 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// The returned slice is borrowed from this transaction.
     pub fn tx_get(&self, name: &str) -> Result<Option<&[u8]>, state::StateError> {
         self.state.get(name)
+    }
+
+    /// Read one explicitly selected effective transaction variable without
+    /// executing a phase or changing transaction state. Collection values keep
+    /// their original keys, order, multiplicity, and empty-value distinction.
+    /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
+    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, and `REQUEST_HEADERS[:name]`.
+    /// Selector matching is ASCII case-insensitive; returned key bytes are not.
+    ///
+    /// # Errors
+    /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
+    /// A supported but absent selector returns `None`; a present empty collection
+    /// returns `Some(vec![])`.
+    ///
+    /// ```
+    /// use modsec::{Argument, Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let args = [Argument { name: b"q", value: b"fruit" }];
+    /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    /// let values = tx.readback(b"ARGS:q")?.unwrap();
+    /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn readback(
+        &self,
+        selector: &[u8],
+    ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
+        let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        if upper == b"TX" || upper.starts_with(b"TX:") {
+            let key = if upper == b"TX" {
+                b"".as_slice()
+            } else {
+                &selector[3..]
+            };
+            let name = std::str::from_utf8(key)
+                .map_err(|_| TransactionReadError::UnsupportedSelector(selector.to_vec()))?;
+            let value = self
+                .state
+                .get(name)
+                .map_err(|_| TransactionReadError::UnsupportedSelector(selector.to_vec()))?;
+            return Ok(value.map(|bytes| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Borrowed(bytes),
+                }]
+            }));
+        }
+        if ![
+            b"ARGS".as_slice(),
+            b"ARGS_GET",
+            b"ARGS_POST",
+            b"REQUEST_HEADERS",
+        ]
+        .iter()
+        .any(|family| {
+            upper == *family
+                || (upper.starts_with(family) && upper.get(family.len()) == Some(&b':'))
+        }) {
+            return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
+        }
+        let is_post = upper == b"ARGS_POST" || upper.starts_with(b"ARGS_POST:");
+        let is_args = upper == b"ARGS" || upper.starts_with(b"ARGS:");
+        let name = selector
+            .iter()
+            .position(|byte| *byte == b':')
+            .map(|index| &selector[index + 1..]);
+        if is_post && let Some(arguments) = self.request_body_arguments.as_deref() {
+            return Ok(Some(
+                arguments
+                    .iter()
+                    .filter(|argument| {
+                        name.is_none_or(|name| argument.name.as_bytes().eq_ignore_ascii_case(name))
+                    })
+                    .map(|argument| VariableValue {
+                        key: Some(argument.name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
+                    })
+                    .collect(),
+            ));
+        }
+        let mut values = RequestVariables::resolve(&self.request, selector);
+        if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
+            let selected = arguments
+                .iter()
+                .filter(|argument| {
+                    name.is_none_or(|name| argument.name.as_bytes().eq_ignore_ascii_case(name))
+                })
+                .map(|argument| VariableValue {
+                    key: Some(argument.name.as_bytes()),
+                    bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
+                });
+            values.get_or_insert_with(Vec::new).extend(selected);
+        }
+        Ok(values)
     }
 
     /// Set a transaction-local TX value without converting bytes to UTF-8.
