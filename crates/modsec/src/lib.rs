@@ -261,6 +261,7 @@ pub use extension::{
 };
 pub use transformations::{
     PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
+    try_apply_prepared, try_apply_prepared_sequence,
 };
 
 peg::parser! {
