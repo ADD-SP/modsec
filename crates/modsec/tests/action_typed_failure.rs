@@ -41,3 +41,23 @@ fn typed_cause_survives_actual_loaded_rule_execution() {
     assert!(matches!(error, TransactionError::ActionFailure(_)));
     assert!(error.source().unwrap().source().unwrap().is::<Cause>());
 }
+
+#[test]
+fn miss_then_hit_on_reused_ruleset_has_no_stale_cause() {
+    let mut actions = ActionRegistry::new();
+    actions.register("fails", Fails).unwrap();
+    let rules = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:778,phase:1,pass,fails\"",
+            &actions,
+        )
+        .unwrap();
+    let mut miss = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        miss.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let mut hit = rules.transaction(Request::new("GET"));
+    let error = hit.process_request_headers().unwrap_err();
+    assert!(error.source().unwrap().source().unwrap().is::<Cause>());
+}
