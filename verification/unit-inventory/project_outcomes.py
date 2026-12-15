@@ -22,8 +22,11 @@ def _upstream_bytes(value):
             raise ValueError("indeterminate upstream escape")
         byte = int(digits.group(0)[:width], 16) & 0xff
         return chr(byte if byte < 128 else 0xdc00 + byte)
-    value = re.sub(r"\\x([a-zA-Z0-9]{2})", lambda m: replace(m, 2), value)
-    value = re.sub(r"\\u([a-zA-Z0-9]{4})", lambda m: replace(m, 4), value)
+    try:
+        value = re.sub(r"\\x([a-zA-Z0-9]{2})", lambda m: replace(m, 2), value)
+        value = re.sub(r"\\u([a-zA-Z0-9]{4})", lambda m: replace(m, 4), value)
+    except ValueError:
+        return None
     # A single upstream char is a byte, not a UTF-8 scalar expansion.
     return value.encode("utf-8", "surrogateescape")
 
