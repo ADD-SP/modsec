@@ -3595,6 +3595,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             RequestVariables::resolve(&self.request, selector)
         };
+        // Native keyed ordinary query lookups traverse duplicate members in
+        // reverse arrival order. Bare collection reads preserve source order.
+        if upper.starts_with(b"ARGS_GET:")
+            && let Some(values) = values.as_mut()
+        {
+            values.reverse();
+        }
         // The automatically prepared correlation value is transaction-owned;
         // project it only when the request has no explicit effective value.
         // This leaves the raw Request getter unchanged while making ordinary
