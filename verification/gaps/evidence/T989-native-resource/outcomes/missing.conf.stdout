@@ -1,0 +1,38 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 ERROR 
+TX GET
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+INTERVENTION 0 STATUS 0
+TX POST
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+INTERVENTION 0 STATUS 0
+TX PATCH
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+INTERVENTION 0 STATUS 0
+TX GET
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+MESSAGE id=9110 phase=1 msg=[tx-key-missing] data=[missing] match=[Matched "Operator `Eq' with parameter `0' against variable `TX:key' (Value: `0' )]
+INTERVENTION 0 STATUS 0
