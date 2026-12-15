@@ -383,6 +383,8 @@ pub enum Transformation {
     ReplaceComments,
     /// Remove comment delimiter bytes (`/*`, `*/`, `<!--`, `-->`, `--`, `#`).
     RemoveCommentsChar,
+    /// Remove C/HTML block comments; replace `#` and `--` tail comments with a space.
+    RemoveComments,
 }
 
 /// Resolve a SecLang transformation name to its built-in implementation.
@@ -421,6 +423,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "cmdLine" => Transformation::CmdLine,
         "replaceComments" => Transformation::ReplaceComments,
         "removeCommentsChar" => Transformation::RemoveCommentsChar,
+        "removeComments" => Transformation::RemoveComments,
         _ => return None,
     })
 }
@@ -501,6 +504,7 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::ParityZero7bit => map_if_changed(value, |byte| byte & 0x7f),
             Transformation::ReplaceComments => replace_comments(value),
             Transformation::RemoveCommentsChar => remove_comments_char(value),
+            Transformation::RemoveComments => remove_comments(value),
         };
     }
     value
@@ -590,6 +594,44 @@ fn remove_comments_char(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         i += skip;
     }
     if out == input { value } else { Cow::Owned(out) }
+}
+
+fn remove_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let (mut i, mut in_comment, mut changed) = (0, false, false);
+    while i < input.len() {
+        if in_comment {
+            if input.get(i..i + 2) == Some(b"*/") {
+                in_comment = false;
+                i += 2;
+            } else if input.get(i..i + 3) == Some(b"-->") {
+                in_comment = false;
+                i += 3;
+            } else {
+                i += 1;
+            }
+        } else if input.get(i..i + 2) == Some(b"/*") {
+            in_comment = true;
+            changed = true;
+            i += 2;
+        } else if input.get(i..i + 4) == Some(b"<!--") {
+            in_comment = true;
+            changed = true;
+            i += 4;
+        } else if input.get(i..i + 2) == Some(b"--") || input[i] == b'#' {
+            out.push(b' ');
+            changed = true;
+            break;
+        } else {
+            out.push(input[i]);
+            i += 1;
+        }
+    }
+    if in_comment {
+        out.push(b' ');
+    }
+    if changed { Cow::Owned(out) } else { value }
 }
 
 fn utf8_to_unicode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
