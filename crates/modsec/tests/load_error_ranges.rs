@@ -54,11 +54,16 @@ fn nested_repeated_includes_report_the_exact_failing_source_slice() {
     };
     assert_eq!(path, fs::canonicalize(&failing).unwrap());
     assert_eq!(source.line(), 3);
-    let range = source.diagnostic_range().expect("reliable nested parser span");
+    let range = source
+        .diagnostic_range()
+        .expect("reliable nested parser span");
     assert_eq!(range.start.line, 3);
     assert_eq!(range.start.byte, body.len() - 2); // parser reports end before CRLF
     assert_eq!(&body[range.start.byte..range.end.byte], "");
-    assert_eq!(&body[..range.start.byte], "# 🍎\r\nSecRuleEngine On\r\nSecRule REQUEST_METHOD \"unterminated");
+    assert_eq!(
+        &body[..range.start.byte],
+        "# 🍎\r\nSecRuleEngine On\r\nSecRule REQUEST_METHOD \"unterminated"
+    );
     fs::remove_dir_all(root).unwrap();
 }
 
