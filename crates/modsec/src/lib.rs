@@ -1960,7 +1960,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
             .unwrap_or(request);
-        let request = self.request_body_multipart_unmatched_boundary
+        let request = self
+            .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
@@ -2124,7 +2125,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
             .unwrap_or(request);
-        let request = self.request_body_multipart_unmatched_boundary
+        let request = self
+            .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
         let processed = match phase {
