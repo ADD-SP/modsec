@@ -11,3 +11,9 @@ assert_eq!(rules.rule_origin(7), None); // 内存输入没有文件系统来源�
 ```
 
 从文件加载的规则保留其真实声明来源，包括被包含的文件。未知 ID 和没有文件来源的规则返回 `None`；此 API 不会通过扫描规则文本推测位置。
+
+宿主提供规则文本、但希望相对本地资源以指定来源为基准时，可调用
+`Engine::load_with_source(text, path)`。该路径仅用于来源信息：不会读取该路径下的规则，
+不会展开 `Include`，也不会改变当前工作目录或通配符行为。此入口的加载错误使用
+`SourceError::RuleAt`，包含指定路径及带类型的 `LoadError` 行号。`Engine::load(text)`
+仍不带来源。需要保留自定义注册表时使用 `load_with_source_and_config`。
