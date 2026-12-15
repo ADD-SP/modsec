@@ -361,7 +361,7 @@ fn logdata_expands_current_rule_revision_for_retained_rules() {
     for _ in 0..2 {
         let mut tx = rules.transaction(Request::new("GET"));
         tx.process_request_headers().unwrap();
-        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("007|007"));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("|"));
         assert_eq!(tx.messages()[1].logdata.as_deref(), Some("[]"));
         assert_eq!(
             tx.messages()

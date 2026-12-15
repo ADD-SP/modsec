@@ -282,9 +282,8 @@ impl TransactionState {
         )
     }
 
-    /// Expand current-rule revision selectors in retained logdata before the
-    /// ordinary transaction macro pass. Inserted revision bytes are data and
-    /// are deliberately not rescanned as macros.
+    /// Apply native v3.0.17's empty expansion for revision selectors in
+    /// retained logdata before the ordinary transaction macro pass.
     pub(crate) fn expand_logdata_for_rule(
         &self,
         input: &[u8],
@@ -293,7 +292,7 @@ impl TransactionState {
         request: &crate::Request<'_>,
         context: (&crate::collections::GlobalBinding, &str, Option<&str>),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, revision) = context;
+        let (global, scope, _revision) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -305,13 +304,12 @@ impl TransactionState {
                 break;
             };
             let selector = &after[..end];
-            if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev" {
-                staged.extend_from_slice(revision.unwrap_or_default().as_bytes());
-            } else if selector.eq_ignore_ascii_case(b"RULE:rev")
+            if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")
             {
-                // Native metadata macro spellings are case-sensitive; the
-                // recognized near-spellings resolve to empty, not an error.
+                // Native's retained m_data is empty for these selectors even
+                // when revision metadata is present. `revision` remains an
+                // argument for API-call compatibility but is not projected.
             } else {
                 staged.extend_from_slice(&rest[start..start + 2 + end + 1]);
             }
