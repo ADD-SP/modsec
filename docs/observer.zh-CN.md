@@ -24,3 +24,5 @@ RuleObservation { transaction_id: 42, phase: 2, rule: RuleEvent { rule_id: 7002,
 借用的请求输入在事务生命周期内有效，无需 `'static`。运行示例：`cargo run -p modsec --example observer_phases`。
 
 阶段边界可通过 `on_phase_context(PhaseObservation)` 获取，其中包含与规则观察相同的不透明 `transaction_id`。新增的 `Transaction::observer_transaction_id()` 访问器允许宿主在回调前读取该令牌。现有实现无需修改：默认上下文钩子恰好调用一次旧版 `on_phase`。需要直接获取关联信息时可重写上下文钩子。令牌仅用于进程内关联，不是外部标识、请求 ID 或持久 ID。可运行 `cargo test -p modsec --test phase_observer_context` 查看示例。
+
+每次显式响应头阶段调用均可通过 `on_phase_call` 获得有限且类型化的结果（包括重复调用及先前错误后的调用）。每事务调用计数与进程内事务令牌可区分交错调用。它保留直接的 `Result<Outcome, TransactionError>`，不复制错误文本或正文数据。该回调为可选启用，旧阶段回调保持不变。参见 `cargo test -p modsec --test phase_call_observer`。
