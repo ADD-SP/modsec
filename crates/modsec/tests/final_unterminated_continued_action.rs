@@ -65,3 +65,15 @@ fn historical_continued_unterminated_action_loads_and_takes_effect_from_include(
         .expect("included fixture loads");
     assert_effect(&rules);
 }
+
+#[test]
+fn continued_unterminated_action_does_not_accept_an_unknown_action() {
+    let typo = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:76125,phase:1,deny,status:403,typo:1\n";
+    let error = Engine
+        .load(typo)
+        .expect_err("unknown action remains invalid");
+    assert!(
+        error.to_string().contains("unsupported action `typo`"),
+        "{error}"
+    );
+}
