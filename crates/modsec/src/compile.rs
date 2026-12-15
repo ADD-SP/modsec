@@ -63,6 +63,11 @@ pub(super) enum Statement {
         operands: String,
         line: usize,
     },
+    RemoveByMetadata {
+        selector: String,
+        by_tag: bool,
+        line: usize,
+    },
     ActionUpdate {
         rule_id: crate::RuleId,
         actions: String,
@@ -244,6 +249,7 @@ pub(super) fn compile(
     // Startup selectors apply to the completed configuration, regardless of
     // where their directives occur relative to rule declarations.
     let mut startup_removals = Vec::new();
+    let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
     for statement in statements.into_iter().chain(updates) {
@@ -384,6 +390,7 @@ pub(super) fn compile(
                             | "ARGS_GET"
                             | "ARGS_POST"
                             | "MULTIPART_PART_HEADERS"
+                            | "MULTIPART_NAME"
                             | "ARGS_NAMES"
                             | "RESPONSE_HEADERS"
                     );
@@ -571,6 +578,20 @@ pub(super) fn compile(
                     selected.push((start, end));
                 }
                 startup_removals.extend(selected);
+            }
+            Statement::RemoveByMetadata {
+                selector,
+                by_tag,
+                line,
+            } => {
+                continuation = None;
+                if selector.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "rule metadata selector must not be empty",
+                    ));
+                }
+                metadata_removals.push((selector, by_tag));
             }
             Statement::ActionUpdate {
                 rule_id,
@@ -905,7 +926,11 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if id == 0 || !(1..=5).contains(&phase) || !ids.insert(id) {
+                // v3.0.17 does not apply the SecRule ID uniqueness check to
+                // SecAction declarations. In particular, repeated includes
+                // containing SecAction retain both actions; the `ids` set is
+                // populated and checked only for conditional SecRule entries.
+                if id == 0 || !(1..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
@@ -1007,6 +1032,7 @@ pub(super) fn compile(
                         "RESPONSE_HEADERS_NAMES",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
+                        "MULTIPART_NAME",
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
@@ -1768,6 +1794,7 @@ pub(super) fn compile(
                                     | "ARGS_COMBINED_SIZE"
                                     | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
+                                    | "MULTIPART_NAME"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
@@ -1809,7 +1836,9 @@ pub(super) fn compile(
                                 && target.selector.is_some_and(|key| !key.is_empty()))
                             && !(target.variable.eq_ignore_ascii_case("RULE")
                                 && target.selector.as_ref().is_some_and(|s| {
-                                    s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")
+                                    s.eq_ignore_ascii_case("id")
+                                        || s.eq_ignore_ascii_case("msg")
+                                        || s.eq_ignore_ascii_case("rev")
                                 }))
                             && variables.get(&family).is_none()
                         {
@@ -2113,7 +2142,13 @@ pub(super) fn compile(
         grouped.push(starter);
     }
     grouped.retain(|rule| {
-        !startup_removals
+        !metadata_removals.iter().any(|(selector, by_tag)| {
+            if *by_tag {
+                rule.tags.iter().any(|tag| tag == selector)
+            } else {
+                rule.message.as_deref() == Some(selector.as_str())
+            }
+        }) && !startup_removals
             .iter()
             .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
     });

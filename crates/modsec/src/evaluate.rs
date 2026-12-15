@@ -339,8 +339,8 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -437,8 +437,8 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Custom(operator) => operator
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
                                             operator,
@@ -486,8 +486,8 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -568,8 +568,16 @@ pub(super) fn request_headers(
                                     })
                                     .collect::<Vec<_>>()
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
+                        let candidate_values = if selector.eq_ignore_ascii_case("RULE:rev")
+                            || selector.eq_ignore_ascii_case("RULE.rev")
                         {
+                            rule.revision.as_ref().map(|revision| {
+                                vec![crate::variables::Value {
+                                    key: None,
+                                    bytes: std::borrow::Cow::Borrowed(revision.as_bytes()),
+                                }]
+                            })
+                        } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
                                 bytes: std::borrow::Cow::Owned(
@@ -752,8 +760,8 @@ pub(super) fn request_headers(
                                 for candidate in &candidates {
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
-                                            .evaluate(candidate, operator_parameter)
-                                            .map_err(crate::TransactionError::Operator)?,
+                                            .try_evaluate(candidate, operator_parameter)
+                                            .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => true,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
@@ -907,8 +915,10 @@ pub(super) fn request_headers(
                                 let subject = candidate.as_slice();
                                 let current = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(subject, &rhs)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(subject, &rhs)
+                                        .map_err(
+                                        crate::extension::OperatorFailure::into_transaction_error,
+                                    )?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
@@ -1364,13 +1374,15 @@ pub(super) fn request_headers(
                             request_body_error_message.unwrap_or(""),
                         );
                         state
-                            .expand_message_with_request(
+                            .expand_logdata_with_global(
                                 with_body_error.as_bytes(),
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
                             )
                             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
                     })
@@ -1843,13 +1855,15 @@ pub(super) fn request_headers(
                 );
                 message.logdata = Some(
                     state
-                        .expand_message_with_request(
+                        .expand_logdata_with_global(
                             with_body_error.as_bytes(),
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
                             request,
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
                         )
                         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
                 );

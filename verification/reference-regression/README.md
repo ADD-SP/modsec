@@ -295,3 +295,14 @@ Unobserved, mismatched bindings stay stage entries without actual values; row
 disposition other than completed all-phase observations makes evidence
 unreliable. This is reporting-only and tested on synthetic labels, not corpus
 input.
+
+Both ingress adapters now expose the explicitly bound measured stage list under
+`actual.stages`, which is the section consumed by `project_pair`; `observation`
+is retained as a reporting alias. The complete source row remains in `original`
+and assertion results remain in `assertion`. A producer-to-projection KAT binds
+the actual native `phase` and Rust `stage` shapes, then demonstrates two failed
+assertions alongside a reliably different measured status. No fixture, corpus,
+engine, or security case is executed by this test. Existing reports made with
+the prior adapter output are not evidence that `project_pair` compared those
+adapted Rust actuals: rerun only any report claiming this ingress-to-pair
+composition; standalone projection/adaptation evidence is unaffected.

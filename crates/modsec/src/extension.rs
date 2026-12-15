@@ -240,6 +240,14 @@ mod variable_registration_tests {
 pub trait Operator: Send + Sync + fmt::Debug {
     /// Evaluate one candidate value against the compiled parameter.
     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError>;
+    /// Execute with an optionally source-preserving failure; default preserves legacy behavior.
+    /// Override this method to return `OperatorFailure::new(your_error)` when
+    /// callers need to downcast the provider's concrete error via
+    /// [`std::error::Error::source`] on [`crate::TransactionError`].
+    fn try_evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorFailure> {
+        self.evaluate(value, parameter)
+            .map_err(OperatorFailure::from_legacy)
+    }
 }
 
 /// Synchronous, byte-oriented transformation applied before operator evaluation.
@@ -247,7 +255,58 @@ pub trait Operator: Send + Sync + fmt::Debug {
 pub trait Transformation: Send + Sync + fmt::Debug {
     /// Transform the input bytes and return owned output bytes.
     fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError>;
+    /// Execute with an optionally source-preserving failure; default preserves legacy behavior.
+    fn try_transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationFailure> {
+        self.transform(value)
+            .map_err(TransformationFailure::from_legacy)
+    }
 }
+
+macro_rules! provider_failure {
+    ($name:ident, $variant:ident, $legacy:ty) => {
+        #[doc = "Source-preserving failure from a custom provider."]
+        #[derive(Debug)]
+        pub struct $name {
+            source: Box<dyn Error + Send + Sync>,
+            #[allow(dead_code)]
+            legacy: Option<$legacy>,
+        }
+        impl $name {
+            /// Preserve a provider-defined typed error.
+            pub fn new(error: impl Error + Send + Sync + 'static) -> Self {
+                Self {
+                    source: Box::new(error),
+                    legacy: None,
+                }
+            }
+            fn from_legacy(error: $legacy) -> Self {
+                Self {
+                    source: Box::new(error.clone()),
+                    legacy: Some(error),
+                }
+            }
+            #[allow(dead_code)]
+            pub(crate) fn into_transaction_error(self) -> crate::TransactionError {
+                match self.legacy {
+                    Some(error) => crate::TransactionError::$variant(error),
+                    None => crate::TransactionError::$name(self),
+                }
+            }
+        }
+        impl fmt::Display for $name {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                self.source.fmt(f)
+            }
+        }
+        impl Error for $name {
+            fn source(&self) -> Option<&(dyn Error + 'static)> {
+                Some(self.source.as_ref())
+            }
+        }
+    };
+}
+provider_failure!(OperatorFailure, Operator, OperatorError);
+provider_failure!(TransformationFailure, Transformation, TransformationError);
 
 /// Structured failure raised while applying a custom transformation.
 #[derive(Debug, Clone, PartialEq, Eq)]
