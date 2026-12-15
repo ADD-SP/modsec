@@ -40,9 +40,17 @@ def read_harness(crs):
     log = re.search(r"(?m)^\s*log_location_linux\s*=\s*(\S+)\s*$", section.group(1))
     if not log or log.group(1) != "tests/logs/modsec3-nginx/error.log":
         raise ValueError("unexpected or incomplete modsec3-nginx log configuration")
-    return {**SETTINGS, "rule_engine":"DetectionOnly"}, log.group(1)
+    engine = re.search(r"ctl:ruleEngine=([A-Za-z]+)", body)
+    if not engine:
+        raise ValueError("README 900005 lacks documented ruleEngine setting")
+    if engine.group(1) != "DetectionOnly":
+        raise ValueError("unsupported documented ruleEngine setting")
+    removed = re.search(r"ctl:ruleRemoveById=([0-9]+)", body)
+    if not removed:
+        raise ValueError("README 900005 lacks documented ruleRemoveById setting")
+    return {**actual, "rule_engine":engine.group(1), "rule_remove_by_id":removed.group(1)}, log.group(1)
 
-def create(crs, output, version="4.31.0"):
+def create(crs, output, version="4.31.0", *, observed_order=None):
     if version != "4.31.0":
         raise ValueError(f"expected CRS 4.31.0, got {version}")
     crs = crs.resolve()
@@ -55,7 +63,7 @@ def create(crs, output, version="4.31.0"):
     lines = [x.removeprefix("Include ") for x in p.read_text().splitlines()]
     ordered = [str(Path(x).resolve().relative_to(crs)) for x in lines]
     expected = ["crs-setup.conf.example", *[f"rules/{n}" for n in generated.RULES]]
-    validate_order(ordered, expected)
+    validate_order(ordered if observed_order is None else observed_order, expected)
     harness = {x: sha(crs / x) for x in HARNESS}
     manifest = {
       "schema":"crs-offline-initial-profile-v1", "crs_version":"4.31.0",

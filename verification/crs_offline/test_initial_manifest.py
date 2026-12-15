@@ -34,12 +34,14 @@ class InitialManifestKAT(unittest.TestCase):
         return root
 
     def test_observed_order_drift_rejected_and_ordered_control_accepted(self):
-        expected = ['setup.conf', 'fruit/apple', 'fruit/pear']
-        initial_manifest.validate_order(expected, expected)
-        with self.assertRaises(ValueError):
-            initial_manifest.validate_order(['setup.conf', 'fruit/pear', 'fruit/apple'], expected)
-        with self.assertRaises(ValueError):
-            initial_manifest.validate_order(expected[:-1], expected)
+        with tempfile.TemporaryDirectory() as d:
+            root = self.fixture(Path(d)); out = root / 'm.json'
+            expected = ['crs-setup.conf.example', *[f'rules/{n}' for n in profile.RULES]]
+            initial_manifest.create(root, out, observed_order=expected)
+            with self.assertRaises(ValueError):
+                initial_manifest.create(root, out, observed_order=list(reversed(expected)))
+            with self.assertRaises(ValueError):
+                initial_manifest.create(root, out, observed_order=expected[:-1])
 
     def test_missing_harness_config_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
@@ -55,6 +57,10 @@ class InitialManifestKAT(unittest.TestCase):
                 initial_manifest.create(root, out, '9.9')
             readme = root / 'tests/regression/README.md'
             readme.write_text(README.replace('arg_length=400', 'arg_length=401'))
+            with self.assertRaises(ValueError):
+                initial_manifest.create(root, out)
+            readme.write_text(README)
+            readme.write_text(README.replace('ruleEngine=DetectionOnly', 'ruleEngine=On'))
             with self.assertRaises(ValueError):
                 initial_manifest.create(root, out)
             readme.write_text(README)
