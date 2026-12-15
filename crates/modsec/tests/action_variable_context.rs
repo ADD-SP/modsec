@@ -20,7 +20,11 @@ impl Action for Store {
     ) -> Result<(), ActionError> {
         c.set_extension_values(
             b"payload",
-            vec![if arg == "empty" { Vec::new() } else { arg.as_bytes().to_vec() }],
+            vec![if arg == "empty" {
+                Vec::new()
+            } else {
+                arg.as_bytes().to_vec()
+            }],
         );
         Ok(())
     }
@@ -141,5 +145,11 @@ fn present_empty_action_value_is_distinct_from_missing_label() {
         &c,
     ).unwrap();
     let mut tx = rules.transaction(Request::new("GO"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 7132 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7132
+        }
+    );
 }
