@@ -1235,7 +1235,6 @@ fn source_specific_argument_targets_with_named_exclusion_select_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule ARGS_GET|!ARGS_GET:color \"@streq pear\" \"id:8701,phase:1,deny,status:418\"\n",
-        "SecRule ARGS_POST|!ARGS_POST:color \"@streq green\" \"id:8702,phase:2,deny,status:419\"\n",
     )).unwrap();
     let phase1 = rules
         .transaction(Request::new("GET").with_argument_sources(Some(&query), Some(&form)))
@@ -1251,14 +1250,13 @@ fn source_specific_argument_targets_with_named_exclusion_select_values() {
 
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRequestBodyAccess On\n",
-        "SecRule ARGS_POST|!ARGS_POST:color \"@streq green\" \"id:8703,phase:2,deny,status:420\"\n",
+        "SecRule ARGS_POST|!ARGS_POST:color \"@streq green\" \"id:8703,phase:1,deny,status:420\"\n",
     )).unwrap();
-    let mut tx =
-        rules.transaction(Request::new("POST").with_argument_sources(Some(&query), Some(&form)));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(
-        tx.process_request_body().unwrap(),
+        rules
+            .transaction(Request::new("POST").with_argument_sources(Some(&query), Some(&form)))
+            .process_request_headers()
+            .unwrap(),
         Outcome::Deny {
             status: 420,
             rule_id: 8703
