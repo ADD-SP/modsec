@@ -3,11 +3,120 @@ use modsec::{Argument, Engine, Header, Outcome, Request};
 #[test]
 fn tag_target_update_adds_literal_argument_to_matching_rule_only() {
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:30001,phase:1,deny,status:403,tag:'fruit-tag'\"\nSecRule ARGS:color \"@streq blue\" \"id:30002,phase:1,deny,status:404,tag:'other-tag'\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n").unwrap();
-    let mut matched = rules.transaction(Request::new("GET").with_arguments(&[Argument { name: b"color", value: b"blue" }, Argument { name: b"fruit", value: b"blue" }]));
-    assert_eq!(matched.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 30001 });
+    let mut matched = rules.transaction(Request::new("GET").with_arguments(&[
+        Argument {
+            name: b"color",
+            value: b"blue",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"blue",
+        },
+    ]));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 30001
+        }
+    );
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq blue\" \"id:30003,phase:1,deny,status:405,tag:'other-tag'\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n").unwrap();
-    let mut unrelated = rules.transaction(Request::new("GET").with_arguments(&[Argument { name: b"fruit", value: b"blue" }]));
-    assert_eq!(unrelated.process_request_headers().unwrap(), Outcome::Deny { status: 405, rule_id: 30003 });
+    let mut unrelated = rules.transaction(Request::new("GET").with_arguments(&[Argument {
+        name: b"fruit",
+        value: b"blue",
+    }]));
+    assert_eq!(
+        unrelated.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 405,
+            rule_id: 30003
+        }
+    );
+}
+
+#[test]
+fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
+    use modsec::{Observer, PhaseEvent, RuleObservation};
+    use std::sync::{Arc, Mutex};
+    #[derive(Clone, Debug, Default)]
+    struct Seen(Arc<Mutex<Vec<modsec::RuleId>>>);
+    impl Observer for Seen {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_rule_context(&self, event: RuleObservation) {
+            self.0.lock().unwrap().push(event.rule.rule_id);
+        }
+    }
+    // Directives affect prior and subsequent declarations. Tag matching is
+    // exact and case-sensitive; the prefix and differently-cased labels stay untouched.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS:apple \"@streq red\" \"id:30101,phase:1,pass,nolog,tag:fruit\"\n",
+            "SecRule ARGS:apple \"@streq red\" \"id:30102,phase:1,pass,nolog,tag:Fruit\"\n",
+            "SecRule ARGS:apple \"@streq red\" \"id:30103,phase:1,pass,nolog,tag:fruit-prefix\"\n",
+            "SecRuleUpdateTargetByTag \"fruit\" \"ARGS:pear\"\n",
+            "SecRule ARGS:apple \"@streq red\" \"id:30104,phase:1,pass,nolog,tag:fruit\"\n",
+            "SecRuleUpdateTargetByTag \"fruit\" \"ARGS:plum\"\n",
+        ))
+        .unwrap();
+    let seen = Seen::default();
+    let rules = rules.with_phase_observer(seen.clone());
+    let args = [
+        Argument {
+            name: b"apple",
+            value: b"red",
+        },
+        Argument {
+            name: b"pear",
+            value: b"red",
+        },
+        Argument {
+            name: b"plum",
+            value: b"red",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(*seen.0.lock().unwrap(), vec![30101, 30102, 30103, 30104]);
+
+    // A positive action makes the added selectors observable. Multiple updates
+    // append in directive order; duplicate selectors are retained, not deduped.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS:apple \"@streq red\" \"id:30111,phase:1,deny,status:403,tag:fruit\"\n",
+            "SecRuleUpdateTargetByTag \"fruit\" \"ARGS:pear\"\n",
+            "SecRuleUpdateTargetByTag \"fruit\" \"ARGS:pear\"\n",
+        ))
+        .unwrap();
+    let args = [Argument {
+        name: b"pear",
+        value: b"red",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 30111
+        }
+    );
+}
+
+#[test]
+fn tag_target_update_rejects_bad_targets_and_unsupported_matched_rules() {
+    for target in [
+        "!ARGS:pear",
+        "ARGS",
+        "ARGS:pear|ARGS:plum",
+        "REQUEST_METHOD",
+        "BOGUS:pear",
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecRule ARGS:apple \"@streq red\" \"id:30121,phase:1,pass,tag:fruit\"\nSecRuleUpdateTargetByTag \"fruit\" \"{target}\"\n"
+        );
+        assert!(Engine.load(&config).is_err(), "{target}");
+    }
 }
 
 #[test]

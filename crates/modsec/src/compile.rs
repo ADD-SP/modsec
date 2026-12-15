@@ -256,7 +256,9 @@ pub(super) fn compile(
     let (statements, updates): (Vec<_>, Vec<_>) = statements.into_iter().partition(|statement| {
         !matches!(
             statement,
-            Statement::TargetUpdate { .. } | Statement::TagTargetUpdate { .. } | Statement::ActionUpdate { .. }
+            Statement::TargetUpdate { .. }
+                | Statement::TagTargetUpdate { .. }
+                | Statement::ActionUpdate { .. }
         )
     });
     let mut mode = None;
@@ -2344,20 +2346,43 @@ pub(super) fn compile(
     for (tag, target, line) in tag_target_updates {
         let parsed = crate::target_list::parse(&target)
             .map_err(|_| LoadError::new(line, "invalid target update list"))?;
-        if parsed.len() != 1 || parsed[0].excluded || parsed[0].selector.is_none()
-            || !matches!(parsed[0].variable.to_ascii_uppercase().as_str(), "ARGS" | "ARGS_GET" | "ARGS_POST")
+        if parsed.len() != 1
+            || parsed[0].excluded
+            || parsed[0].selector.is_none()
+            || !matches!(
+                parsed[0].variable.to_ascii_uppercase().as_str(),
+                "ARGS" | "ARGS_GET" | "ARGS_POST"
+            )
         {
-            return Err(LoadError::unsupported(line, "only one positive argument selector is supported for SecRuleUpdateTargetByTag"));
+            return Err(LoadError::unsupported(
+                line,
+                "only one positive argument selector is supported for SecRuleUpdateTargetByTag",
+            ));
         }
-        let addition = format!("{}:{}", parsed[0].variable, parsed[0].selector.as_deref().unwrap_or_default());
+        let addition = format!(
+            "{}:{}",
+            parsed[0].variable,
+            parsed[0].selector.map_or("", |selector| selector)
+        );
         for rule in &mut grouped {
-            if !rule.tags.iter().any(|rule_tag| rule_tag == &tag) { continue; }
+            if !rule.tags.iter().any(|rule_tag| rule_tag == &tag) {
+                continue;
+            }
             match &mut rule.condition {
-                RuleCondition::RequestVariables { selectors, compiled_targets, .. } => {
+                RuleCondition::RequestVariables {
+                    selectors,
+                    compiled_targets,
+                    ..
+                } => {
                     selectors.push(addition.clone());
                     *compiled_targets = None;
                 }
-                _ => return Err(LoadError::unsupported(line, "tag target update matched a rule with unsupported target form")),
+                _ => {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "tag target update matched a rule with unsupported target form",
+                    ));
+                }
             }
         }
     }
