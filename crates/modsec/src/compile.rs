@@ -1798,6 +1798,8 @@ pub(super) fn compile(
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
                 multi_match: starter.multi_match,
+                actions: starter.actions.clone(),
+                rule_id: starter.id,
             }];
             if !rules
                 .get(index)
@@ -1810,6 +1812,8 @@ pub(super) fn compile(
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
                     multi_match: member.multi_match,
+                    actions: member.actions.clone(),
+                    rule_id: member.id,
                 });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
@@ -1821,6 +1825,11 @@ pub(super) fn compile(
                     return Err(LoadError::new(1, "unterminated rule chain"));
                 }
             }
+            starter.actions.retain(|action| {
+                !matches!(action, RuleAction::SetVar { expression } if {
+                    expression.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+                })
+            });
             starter.condition = RuleCondition::All(conditions);
             starter.chain = false;
         }

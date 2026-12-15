@@ -83,7 +83,7 @@ fn grouped_conditions_capture_only_on_complete_match() {
         failed_group.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(failed_group.tx_get("0").unwrap(), None);
+    assert_eq!(failed_group.tx_get("0").unwrap(), Some(b"POST".as_slice()));
     assert_eq!(failed_group.tx_get("done").unwrap(), None);
 
     let mut complete_group = rules.transaction(Request::new("POST"));
@@ -190,7 +190,7 @@ fn target_update_between_chain_members_does_not_break_chain() {
 }
 
 #[test]
-fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
+fn starter_setvar_runs_before_child_and_terminal_setvar_runs_after_full_match() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,pass,setvar:TX.order=starter,chain\"\n",
@@ -202,7 +202,10 @@ fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
         partial.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(partial.tx_get("order").unwrap(), None);
+    assert_eq!(
+        partial.tx_get("order").unwrap(),
+        Some(b"starter".as_slice())
+    );
 
     let mut complete = rules.transaction(Request::new("POST"));
     complete.tx_set("READY", b"yes").unwrap();
@@ -214,6 +217,60 @@ fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
         complete.tx_get("order").unwrap(),
         Some(b"starter-terminal".as_slice())
     );
+}
+
+#[test]
+fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() {
+    let matching = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7030,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"setvar:TX.child=matched\"\n",
+            "SecRule TX:child \"@streq matched\" \"id:7031,phase:1,deny,status:479\"\n",
+        ))
+        .unwrap();
+    let mut complete = matching.transaction(Request::new("GET"));
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 479,
+            rule_id: 7031
+        }
+    );
+    assert_eq!(complete.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(
+        complete.tx_get("child").unwrap(),
+        Some(b"matched".as_slice())
+    );
+
+    let child_miss = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7032,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:fruit \"@streq apple\" \"setvar:TX.child=matched\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:7033,phase:1,deny,status:480\"\n",
+        ))
+        .unwrap();
+    let mut incomplete = child_miss.transaction(Request::new("GET"));
+    assert_eq!(
+        incomplete.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 480,
+            rule_id: 7033
+        }
+    );
+    assert_eq!(
+        incomplete.tx_get("fruit").unwrap(),
+        Some(b"pear".as_slice())
+    );
+    assert_eq!(incomplete.tx_get("child").unwrap(), None);
+
+    let mut no_starter_match = child_miss.transaction(Request::new("POST"));
+    assert_eq!(
+        no_starter_match.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(no_starter_match.tx_get("fruit").unwrap(), None);
 }
 
 #[test]
@@ -239,7 +296,10 @@ fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
         partial.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(partial.tx_get("order").unwrap(), None);
+    assert_eq!(
+        partial.tx_get("order").unwrap(),
+        Some(b"starter-middle".as_slice())
+    );
 
     let mut complete = rules.transaction(Request::new("POST"));
     complete.tx_set("MIDDLE", b"yes").unwrap();
