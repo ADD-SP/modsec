@@ -148,6 +148,23 @@ def fixture_field_dispositions(case):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
             elif field == "http_version":
                 result[f"request.{field}"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
+    response = case.get("response")
+    if response is None:
+        result["response"] = "not_supplied"
+        for field in ("status", "protocol", "headers", "body"):
+            result[f"response.{field}"] = "not_supplied"
+    elif not isinstance(response, dict):
+        result["response"] = "unsupported_input; not_consumed"
+    else:
+        result["response"] = "supplied_to_engine; consumed only if replay reaches response phase"
+        supported = {
+            "status": response.get("status") is None or (isinstance(response.get("status"), int) and not isinstance(response.get("status"), bool) and 100 <= response["status"] <= 999),
+            "protocol": response.get("protocol") is None or isinstance(response.get("protocol"), str),
+            "headers": response.get("headers") is None or (isinstance(response.get("headers"), dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in response["headers"].items())),
+            "body": response.get("body") is None or (isinstance(response.get("body"), list) and all(isinstance(part, str) for part in response["body"])),
+        }
+        for field, valid in supported.items():
+            result[f"response.{field}"] = ("supplied_to_engine; consumed only if replay reaches response phase" if field in response and valid else "unsupported_input; not_consumed" if field in response else "not_supplied")
     for section, mapping in (("client", {"ip": "remote_addr", "port": "remote_port"}), ("server", {"ip": "server_addr", "port": "server_port"})):
         values = case.get(section)
         if isinstance(values, dict):
@@ -358,7 +375,7 @@ def main():
                         disposition = "rust_rejected" if status == "load_error" else "adapter_error"
                     else:
                         actual = parse_observation(observation)
-                        disposition = "phase1_only_incomplete"
+                        disposition = "all_phases_observed_incomplete"
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "disposition": disposition,
                             "observation": observation, "actual": actual, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected"), actual),
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
@@ -400,7 +417,7 @@ def main():
         # Rows are provisional until EOF, process exit and trailing output are
         # checked. A late failure invalidates every streamed observation.
         for item, _source, _wire in pending:
-            if item.get("disposition") == "phase1_only_incomplete" or item.get("disposition") == "rust_rejected":
+            if item.get("disposition") == "all_phases_observed_incomplete" or item.get("disposition") == "rust_rejected":
                 item["disposition"] = "adapter_error"
                 item["actual"] = {"kind": "not_available", "diagnostic": "child_lifecycle_failure"}
                 item["reason"] = child_state["kind"]

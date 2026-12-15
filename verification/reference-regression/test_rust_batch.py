@@ -88,9 +88,22 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertTrue(fields["rules"].startswith("supplied_and_preserved_in_original_record"))
         self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["request.method"], "not_supplied")
-        self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["response.body"], "supplied_to_engine; consumed only if replay reaches response phase")
+        self.assertEqual(fields["response.status"], "not_supplied")
         self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
         self.assertEqual(fields["expected"], "retained; assertions not evaluated")
+
+    def test_response_field_dispositions_distinguish_empty_absent_and_unsupported(self):
+        absent = MODULE.fixture_field_dispositions({"response": None})
+        self.assertEqual(absent["response.body"], "not_supplied")
+        empty = MODULE.fixture_field_dispositions({"response": {"status": 201, "headers": {}, "body": []}})
+        for key in ("response.status", "response.headers", "response.body"):
+            self.assertEqual(empty[key], "supplied_to_engine; consumed only if replay reaches response phase")
+        unsupported = MODULE.fixture_field_dispositions({"response": {"body": "not-chunks"}})
+        self.assertEqual(unsupported["response.body"], "unsupported_input; not_consumed")
+        self.assertEqual(unsupported["response"], "supplied_to_engine; consumed only if replay reaches response phase")
+        malformed = MODULE.fixture_field_dispositions({"response": "not-object"})
+        self.assertEqual(malformed["response"], "unsupported_input; not_consumed")
 
     def test_multiline_rules_are_individually_exact_utf8_fields(self):
         case = {"rules": ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"'],
@@ -312,7 +325,7 @@ class RustStreamingBridgeTests(unittest.TestCase):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
                 "expected": {"http_code": 200}, "response": {"body": ["opaque"]}}
         self.assertEqual(frame(case).split("\t")[0], "1")
-        # The driver deliberately labels such a reply phase1_only_incomplete;
+        # The driver labels a complete ordered phase reply as all-phases observed;
         # a phase observation is not an assertion match.
         self.assertIn("body", case["response"])
 
@@ -410,11 +423,11 @@ class RustStreamingBridgeTests(unittest.TestCase):
         rows = [json.loads(line) for line in output.getvalue().splitlines()]
         records = [row for row in rows if "source" in row]
         self.assertEqual([row["disposition"] for row in records],
-                         ["stage_execution_error", "phase1_only_incomplete"])
+                         ["stage_execution_error", "all_phases_observed_incomplete"])
         self.assertEqual(records[0]["actual"]["kind"], "stage_execution_error")
         self.assertEqual(rows[-1]["summary"],
                          {"cases": 2, "replayed": 1, "unsupported": 0, "errors": 1,
-                          "dispositions": {"stage_execution_error": 1, "phase1_only_incomplete": 1}})
+                          "dispositions": {"stage_execution_error": 1, "all_phases_observed_incomplete": 1}})
 
 class RustObservationTests(unittest.TestCase):
     def test_error_categories_are_not_conflated_with_rejection(self):
@@ -471,10 +484,10 @@ class AssertionDispositionTests(unittest.TestCase):
                  contextlib.redirect_stdout(output):
                 self.assertEqual(MODULE.main(), 0)
         row = next(json.loads(line) for line in output.getvalue().splitlines() if '"source"' in line)
-        self.assertEqual(row["disposition"], "phase1_only_incomplete")
+        self.assertEqual(row["disposition"], "all_phases_observed_incomplete")
         fields = row["field_disposition"]
         self.assertEqual(fields["request.body"], "supplied_to_engine")
-        self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["response.body"], "supplied_to_engine; consumed only if replay reaches response phase")
         self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
 
     def test_each_assertion_has_explicit_missing_mapping_and_provenance(self):
