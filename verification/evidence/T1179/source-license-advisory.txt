@@ -1,0 +1,76 @@
+Offline advisory/source/license inspection:
+/opt/modsecurity-3.0.17/CHANGES
+/opt/modsecurity-3.0.17/LICENSE
+/opt/modsecurity-3.0.17/README.md
+/opt/modsecurity-3.0.17/SECURITY.md
+/opt/modsecurity-3.0.17/CHANGES:1:v3.0.17 - 2026-Sep-29
+/opt/modsecurity-3.0.17/CHANGES:32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+/opt/modsecurity-3.0.17/CHANGES:34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+/opt/modsecurity-3.0.17/CHANGES:48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+/opt/modsecurity-3.0.17/CHANGES:50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+/opt/modsecurity-3.0.17/CHANGES:142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+/opt/modsecurity-3.0.17/CHANGES:161:  - Fix modsecurity-regression-test-secremoterules.txt URL in example
+/opt/modsecurity-3.0.17/CHANGES:181:  - Adjust reference to modsecurity::utils::string::VALID_HEX
+/opt/modsecurity-3.0.17/CHANGES:215:  - Do not assume ModSecurityIntervention argument to
+/opt/modsecurity-3.0.17/CHANGES:256:  - Add support to build libModSecurity v3 on Windows
+/opt/modsecurity-3.0.17/CHANGES:264:  - Deleted redundant code in 'ModSecurity::serverLog(...)'.
+/opt/modsecurity-3.0.17/CHANGES:290:  - Set the minimum security protocol version for SecRemoteRules
+/opt/modsecurity-3.0.17/CHANGES:291:    [Issue security/code-scanning/2 - @airween]
+/opt/modsecurity-3.0.17/CHANGES:378:  - Adjust parser activation rules in modsecurity.conf-recommended
+/opt/modsecurity-3.0.17/CHANGES:396:  - Add SecArgumentsLimit, 200007 to modsecurity.conf-recommended
+/opt/modsecurity-3.0.17/CHANGES:426:  - Add SecRequestBodyJsonDepthLimit to modsecurity.conf-recommended
+/opt/modsecurity-3.0.17/CHANGES:482:  - modsecurity.pc.in: add Libs.private
+/opt/modsecurity-3.0.17/CHANGES:490: - Fix: ModSecurity 3.x inspectFile operator does not pass
+/opt/modsecurity-3.0.17/CHANGES:530:   security numbers.
+/opt/modsecurity-3.0.17/CHANGES:572: - Regression: Sets MODSECURITY env var during the tests execution
+/opt/modsecurity-3.0.17/CHANGES:582: - Correct the usage of modsecurity::Phases::NUMBER_OF_PHASES
+/opt/modsecurity-3.0.17/CHANGES:698: - Use rvalue reference in ModSecurity::serverLog
+/opt/modsecurity-3.0.17/CHANGES:720: - Fix memory leak in modsecurity::utils::expandEnv()
+/opt/modsecurity-3.0.17/README.md:8:![Quality Assurance](https://github.com/owasp-modsecurity/ModSecurity/workflows/Quality%20Assurance/badge.svg)
+/opt/modsecurity-3.0.17/README.md:9:[![Build Status](https://sonarcloud.io/api/project_badges/measure?project=owasp-modsecurity_ModSecurity&metric=alert_status)](https://sonarcloud.io/dashboard?id=owasp-modsecurity_ModSecurity)
+/opt/modsecurity-3.0.17/README.md:10:[![](https://sonarcloud.io/api/project_badges/measure?project=owasp-modsecurity_ModSecurity&metric=sqale_rating
+/opt/modsecurity-3.0.17/README.md:11:)](https://sonarcloud.io/dashboard?id=owasp-modsecurity_ModSecurity)
+/opt/modsecurity-3.0.17/README.md:12:[![](https://sonarcloud.io/api/project_badges/measure?project=owasp-modsecurity_ModSecurity&metric=reliability_rating
+/opt/modsecurity-3.0.17/README.md:13:)](https://sonarcloud.io/dashboard?id=owasp-modsecurity_ModSecurity)
+/opt/modsecurity-3.0.17/README.md:14:[![](https://sonarcloud.io/api/project_badges/measure?project=owasp-modsecurity_ModSecurity&metric=security_rating
+/opt/modsecurity-3.0.17/README.md:15:)](https://sonarcloud.io/dashboard?id=owasp-modsecurity_ModSecurity)
+/opt/modsecurity-3.0.17/README.md:16:[![](https://sonarcloud.io/api/project_badges/measure?project=owasp-modsecurity_ModSecurity&metric=vulnerabilities
+/opt/modsecurity-3.0.17/README.md:17:)](https://sonarcloud.io/dashboard?id=owasp-modsecurity_ModSecurity)
+/opt/modsecurity-3.0.17/README.md:21:Libmodsecurity is one component of the ModSecurity v3 project. The library
+/opt/modsecurity-3.0.17/README.md:22:codebase serves as an interface to ModSecurity Connectors taking in web traffic
+/opt/modsecurity-3.0.17/README.md:23:and applying traditional ModSecurity processing. In general, it provides the
+/opt/modsecurity-3.0.17/README.md:24:capability to load/interpret rules written in the ModSecurity SecRules format
+/opt/modsecurity-3.0.17/README.md:27:If you are looking for ModSecurity for Apache (aka ModSecurity v2.x), it is still under maintenance and available:
+/opt/modsecurity-3.0.17/README.md:28:[here](https://github.com/owasp-modsecurity/ModSecurity/tree/v2/master).
+/opt/modsecurity-3.0.17/README.md:30:### What is the difference between this project and the old ModSecurity (v2.x.x)?
+/opt/modsecurity-3.0.17/README.md:37:Libmodsecurity is a complete rewrite of the ModSecurity platform. When it was first devised the ModSecurity project started as just an Apache module. Over time the project has been extended, due to popular demand, to support other platforms including (but not limited to) Nginx and IIS. In order to provide for the growing demand for additional platform support, it has became necessary to remove the Apache dependencies underlying this project, making it more platform independent.
+/opt/modsecurity-3.0.17/README.md:39:As a result of this goal we have rearchitected Libmodsecurity such that it is no longer dependent on the Apache web server (both at compilation and during runtime). One side effect of this is that across all platforms users can expect increased performance. Additionally, we have taken this opportunity to lay the groundwork for some new features that users have been long seeking. For example we are looking to natively support auditlogs in the JSON format, along with a host of other functionality in future versions.
+/opt/modsecurity-3.0.17/README.md:44:The 'ModSecurity' branch no longer contains the traditional module logic (for Nginx, Apache, and IIS) that has traditionally been packaged all together. Instead, this branch only contains the library portion (libmodsecurity) for this project. This library is consumed by what we have termed 'Connectors' these connectors will interface with your webserver and provide the library with a common format that it understands. Each of these connectors is maintained as a separate GitHub project. For instance, the Nginx connector is supplied by the ModSecurity-nginx project (https://github.com/owasp-modsecurity/ModSecurity-nginx).
+/opt/modsecurity-3.0.17/README.md:46:Keeping these connectors separated allows each project to have different release cycles, issues and development trees. Additionally, it means that when you install ModSecurity v3 you only get exactly what you need, no extras you won't be using.
+/opt/modsecurity-3.0.17/README.md:56:As a dynamic library, `libmodsecurity` must be installed in a location where your operating system can find dynamic libraries.
+/opt/modsecurity-3.0.17/README.md:66:git clone https://github.com/owasp-modsecurity/ModSecurity ModSecurity
+/opt/modsecurity-3.0.17/README.md:67:cd ModSecurity
+/opt/modsecurity-3.0.17/README.md:95:[Compilation Recipes](https://github.com/owasp-modsecurity/ModSecurity/wiki/Compilation-recipes)
+/opt/modsecurity-3.0.17/README.md:105:* Mandatory dependencies include YAJL, as ModSecurity uses JSON for logging and its testing framework.
+/opt/modsecurity-3.0.17/README.md:111:* By default, ModSecurity uses **PCRE2** for regex handling.
+/opt/modsecurity-3.0.17/README.md:126:If those libraries are missing, ModSecurity will be compiled without support for the respective operators or directives.
+/opt/modsecurity-3.0.17/README.md:172:* `bindings/python` – Python bindings for ModSecurity (not required for core library compilation).
+/opt/modsecurity-3.0.17/README.md:193:  Instead, ModSecurity supports the modern **MaxMind DB API (libmaxminddb)**, which is actively maintained.
+/opt/modsecurity-3.0.17/README.md:226:using ModSecurity::ModSecurity;
+/opt/modsecurity-3.0.17/README.md:227:using ModSecurity::Rules;
+/opt/modsecurity-3.0.17/README.md:228:using ModSecurity::Transaction;
+/opt/modsecurity-3.0.17/README.md:230:ModSecurity *modsec;
+/opt/modsecurity-3.0.17/README.md:231:ModSecurity::Rules *rules;
+/opt/modsecurity-3.0.17/README.md:233:modsec = new ModSecurity();
+/opt/modsecurity-3.0.17/README.md:250:#include "modsecurity/modsecurity.h"
+/opt/modsecurity-3.0.17/README.md:251:#include "modsecurity/transaction.h"
+/opt/modsecurity-3.0.17/README.md:258:    ModSecurity *modsec = NULL;
+/opt/modsecurity-3.0.17/README.md:270:    msc_process_uri(transaction, "http://www.modsecurity.org/test?key1=value1&key2=value2&key3=value3&test=args&test=test");
+/opt/modsecurity-3.0.17/README.md:283:You are more than welcome to contribute to this project and look forward to growing the community around this new version of ModSecurity. Areas of interest include: New
+/opt/modsecurity-3.0.17/README.md:310:$ cd /path/to/modsecurity-nginx
+/opt/modsecurity-3.0.17/README.md:324:repositories, as they are shared with other versions of ModSecurity, those
+/opt/modsecurity-3.0.17/README.md:329:$ cd /path/to/your/ModSecurity
+/opt/modsecurity-3.0.17/README.md:338:could be on your connector or in libmodsecurity. In order to identify where the
+/opt/modsecurity-3.0.17/README.md:392:This is very fast because the benchmark uses the minimal `modsecurity.conf.default` configuration, which doesn't include too many rules:
+/opt/modsecurity-3.0.17/README.md:397:Include "../../modsecurity.conf-recommended"
+No network or live advisory refresh; local documentation only, not proof of absence of advisories.
