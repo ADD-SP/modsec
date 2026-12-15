@@ -32,7 +32,7 @@ class BatchInventoryTests(unittest.TestCase):
                 path.parent.mkdir()
                 path.write_text(json.dumps(records), encoding="utf-8")
             import subprocess
-            ok = subprocess.CompletedProcess([], 0, '{"safe_label":"observation"}', "")
+            ok = subprocess.CompletedProcess([], 0, '{"stages":[],"observed_http_code":200}', "")
             late = subprocess.CompletedProcess([], 7, "", "mock child failure")
             rows = self.invoke(root, [ok, late, ok, ok])
             cases = rows[:-1]
@@ -88,6 +88,38 @@ class BatchInventoryTests(unittest.TestCase):
             self.assertEqual([case["category"] for case in cases],
                              ["child_launch_failure", "child_timeout"])
             self.assertEqual([case["raw_case"]["title"] for case in cases], ["first", "second"])
+
+    def test_non_object_and_non_array_stages_are_malformed_child_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "cases.json").write_text('[{},{}]', encoding="utf-8")
+            rows = self.invoke(root, [
+                subprocess.CompletedProcess([], 0, '[]', ""),
+                subprocess.CompletedProcess([], 0, '{"stages":null}', ""),
+            ])
+            cases = rows[:-1]
+            self.assertEqual([case["category"] for case in cases],
+                             ["malformed_child_result", "malformed_child_result"])
+            self.assertEqual([case["failure_scope"] for case in cases], ["case", "case"])
+            self.assertEqual([case["execution"] for case in cases],
+                             ["child_exit_zero_result_invalid"] * 2)
+            self.assertEqual([case["child_output"]["stdout"]["text"] for case in cases],
+                             ["[]", '{"stages":null}'])
+
+    def test_nonzero_child_json_diagnostic_remains_process_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "cases.json").write_text('[{"title":"case"}]', encoding="utf-8")
+            rows = self.invoke(root, [subprocess.CompletedProcess(
+                [], 23, '{"diagnostic":"load failed"}', "child load failure")])
+            case = rows[0]
+            self.assertEqual(case["status"], "failure")
+            self.assertEqual(case["execution"], "child_nonzero_exit")
+            self.assertEqual(case["execution_disposition"], "execution_failed")
+            self.assertEqual(case["failure_scope"], "case")
+            self.assertEqual(case["child_output"]["stdout"]["text"],
+                             '{"diagnostic":"load failed"}')
+            self.assertEqual(case["reason"], "child load failure")
 
 
 if __name__ == "__main__":
