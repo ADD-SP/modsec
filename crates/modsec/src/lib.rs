@@ -549,6 +549,7 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
