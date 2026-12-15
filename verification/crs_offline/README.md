@@ -200,7 +200,7 @@ Focused synthetic KATs: `python3 -m unittest discover -s verification/crs_offlin
 
 ### Replay identity and prepared stage metadata
 
-`replay.py` rejects missing labels and ambiguous duplicate `test_id` labels. Use `--ordinal N` (zero-based position in `tests`) to select explicitly; it verifies that the selected row has that label and rejects invalid/mismatched ordinals. Reports preserve decoded root/test/stage metadata and each ordered stage's identity, input, and original output expectation. Unknown nested keys are retained and no assertion result is inferred. This preserves parsed YAML, not source bytes; retain/hash the fixture separately. The synthetic fruit-label, two-stage stub-runner KATs do not inspect corpus content, execute real replay, or establish compatibility.
+`replay.py` captures fixture bytes once per invocation and feeds that exact immutable byte string to both the parser and SHA-256 evidence field. The source path is resolved beneath the current working directory and emitted root-relative (including in each stage identity); missing and out-of-root files fail explicitly. Thus equal basenames in different subdirectories remain distinct. Invoke from the intended evidence root and pass its relative fixture path. It rejects missing labels and ambiguous duplicate `test_id` labels; `--ordinal N` selects a matching zero-based test position. Decoded metadata, stage order, input and expectations remain available. The synthetic fruit-label stub-runner KATs exercise this identity boundary only; they do not inspect corpus content, establish compatibility, or authorize replay of official data.
 
 #### Producer-to-predicate KAT and evidence invalidation
 
