@@ -18,3 +18,7 @@ tx.attach_response_body(&body)?;
 tx.process_response_body()?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
+
+## Response-body snapshot at logging phase
+
+When phase 4 inspects an eligible response body, the transaction retains a borrowed view of exactly the bytes admitted by the response-body limit. `ProcessPartial` therefore exposes only the inspected prefix to phase 5; the caller-owned response body remains unchanged and `Transaction::response_body()` continues to return the original input. The retained view is response-only and transaction-local. If phase 4 is ineligible or body access is disabled, phase 5 does not gain a body merely because one was attached. Each transaction starts with no retained snapshot. A present empty body remains distinct from an absent body.

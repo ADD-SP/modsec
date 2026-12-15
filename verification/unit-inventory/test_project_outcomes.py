@@ -11,6 +11,12 @@ import extract
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_upstream_byte_conversion_known_answers_and_unresolved_escape(self):
+        self.assertEqual(projection._upstream_bytes(r"A\x41\u0042"), b"AAB")
+        self.assertEqual(projection._upstream_bytes(r"\x80"), b"\x80")
+        self.assertEqual(projection._upstream_bytes(""), b"")
+        self.assertIsNone(projection._upstream_bytes(r"\xG1"))
+
     def setUp(self):
         self.discovery = {"cases": [
             {"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
