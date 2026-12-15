@@ -261,6 +261,40 @@ fn contains_method_reason_and_controls_are_transaction_local() {
 }
 
 #[test]
+fn method_match_reason_survives_macro_expanded_tx_setvar_actions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:1510,phase:1,pass,nolog,setvar:TX.kind=fruit\"\n",
+            "SecRule REQUEST_METHOD \"@contains apple\" \"id:1511,phase:1,pass,msg:'fruit method',setvar:TX.%{TX.kind}_seen=matched\"\n",
+            "SecRule TX:fruit_seen \"@streq matched\" \"id:1512,phase:1,pass,msg:'destination readback'\"\n",
+        ))
+        .unwrap();
+
+    let mut transaction = rules.transaction(Request::new("pineapple"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        transaction.tx_get("fruit_seen").unwrap(),
+        Some(b"matched".as_slice())
+    );
+    assert_eq!(transaction.messages().len(), 2);
+    assert_eq!(
+        transaction.message_match_reason(0),
+        Some(&MatchReason::RequestMethodMatch {
+            subject_name: "REQUEST_METHOD".into(),
+            original: b"pineapple".to_vec(),
+            transformed: b"pineapple".to_vec(),
+            operator: "@contains".into(),
+            operand: b"apple".to_vec(),
+        })
+    );
+    assert_eq!(transaction.message_match_reason(1), None);
+}
+
+#[test]
 fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
