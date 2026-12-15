@@ -472,7 +472,7 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("request_headers", [stage["stage"] for stage in observed["stages"]])
         self.assertEqual([call["stage"] for call in observed["phase_calls"]],
                          ["request_headers", "request_body", "response_headers", "response_body", "logging"])
-        self.assertEqual(observed["phase_calls"][1]["state"], "omitted")
+        self.assertEqual(observed["phase_calls"][1]["state"], "called")
         self.assertEqual(observed["phase_calls"][-1], {"stage": "logging", "state": "called",
                          "return_code": None, "return_code_availability": "unavailable"})
 
