@@ -24,7 +24,8 @@ class RustBatchFrameTests(unittest.TestCase):
 
     def test_json_numeric_version_token_keeps_trailing_zeroes(self):
         import json
-        record = json.loads('{"http_version": 1.10}', parse_float=str, parse_int=str)
+        record = json.loads('{"http_version": 1.10}', parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token({"request": record})
         self.assertEqual(frame({"rules": [], "client": {}, "server": {},
                                 "request": {"method": "GET", "uri": "/", "headers": {},
                                             "http_version": record["http_version"]}}).split("\t")[-1],
@@ -32,10 +33,22 @@ class RustBatchFrameTests(unittest.TestCase):
 
     def test_json_integer_version_is_consumed_as_exact_protocol_bytes(self):
         import json
-        record = json.loads('{"rules":[],"client":{},"server":{},"request":{"method":"GET","uri":"/","headers":{},"http_version":11}}', parse_float=str, parse_int=str)
+        record = json.loads('{"rules":[],"client":{},"server":{},"request":{"method":"GET","uri":"/","headers":{},"http_version":11}}', parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token(record)
         self.assertEqual(frame(record).split("\t")[-1], "+3131")
         self.assertEqual(MODULE.fixture_field_dispositions(record)["request.http_version"],
                          "supplied_to_engine_as_protocol_bytes")
+
+    def test_scoped_numeric_tokens_preserve_expected_integer_assertions(self):
+        import json
+        case = json.loads('{"request":{"http_version":1.10},"expected":{"http_code":403}}',
+                          parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token(case)
+        self.assertEqual(case["request"]["http_version"], "1.10")
+        self.assertEqual(case["expected"]["http_code"], 403)
+        actual = {"kind": "rejection", "stages": [{"result": "deny", "status": 403}]}
+        disposition = MODULE.assertion_dispositions(case["expected"], actual)["http_code"]
+        self.assertEqual((disposition["expected"], disposition["disposition"]), (403, "matched"))
 
     def test_boolean_version_is_not_misreported_as_numeric(self):
         record = {"rules": [], "client": {}, "server": {},
