@@ -459,6 +459,9 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a matched redirect action as a host-only destination request.
+    /// The path is borrowed for this synchronous callback; no response is sent.
+    fn on_redirect(&self, _event: RedirectObservation<'_>) {}
     /// Observe a message only after it has been retained by the transaction.
     /// `occurrence` is its zero-based position in that transaction's `messages()`
     /// sequence, including messages from earlier phases. Called after the matching
@@ -537,6 +540,21 @@ pub struct RuleObservation {
     pub phase: u8,
     /// Existing rule result payload.
     pub rule: RuleEvent,
+}
+
+/// A matched redirect action associated with its source rule and transaction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RedirectObservation<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the source rule matched.
+    pub phase: u8,
+    /// Source rule identifier.
+    pub rule_id: RuleId,
+    /// Selected HTTP status (302 when no status action is specified).
+    pub status: u16,
+    /// Literal origin-relative path, borrowed only during the callback.
+    pub path: &'a str,
 }
 
 /// Result of evaluating one ordinary rule. Short-circuited rules produce no event.

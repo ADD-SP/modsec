@@ -13,3 +13,5 @@ assert_eq!(tx.process_request_headers()?, Outcome::Redirect {
 ```
 
 The host remains responsible for deciding whether and how to apply the observation.
+
+When an observer is installed, `Observer::on_redirect` receives a `RedirectObservation` containing transaction token, phase, source `rule_id`, selected status, and a path borrowed only for the synchronous callback. This event is emitted only for a matched redirect that is effective in `SecRuleEngine On`; detection-only and off modes do not request an intervention. Existing `on_rule` callbacks are preserved and still report the rule/status correlation.

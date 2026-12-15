@@ -2366,6 +2366,43 @@ fn observer_reports_actual_rule_miss_hit_and_deny_in_order() {
     );
 }
 
+#[derive(Debug, Clone, Default)]
+struct RedirectEvents(std::sync::Arc<std::sync::Mutex<Vec<RedirectEventRecord>>>);
+type RedirectEventRecord = (u64, u8, u64, u16, String);
+impl modsec::Observer for RedirectEvents {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_redirect(&self, event: modsec::RedirectObservation<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.rule_id,
+            event.status,
+            event.path.to_owned(),
+        ));
+    }
+}
+
+#[test]
+fn redirect_observation_identifies_source_rule_and_path() {
+    let events = RedirectEvents(Default::default());
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:8803,phase:1,redirect:/fruit/pear,status:307\"\n").unwrap().with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Redirect {
+            status: 307,
+            rule_id: 8803,
+            ..
+        }
+    ));
+    let events = events.0.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(
+        (events[0].1, events[0].2, events[0].3, events[0].4.as_str()),
+        (1, 8803, 307, "/fruit/pear")
+    );
+}
+
 #[test]
 fn observer_does_not_report_rule_whose_evaluation_errors() {
     let events = RuleEvents(Default::default());
