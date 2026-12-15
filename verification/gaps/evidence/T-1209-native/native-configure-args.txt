@@ -1,0 +1,1 @@
+--prefix=/usr/local --disable-static 'CXXFLAGS=-O1 -g0' 'CFLAGS=-O1 -g0' PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
