@@ -1,5 +1,5 @@
 runtime=ModSecurity v3.0.17 (Linux)
-input=/tmp/T1176-native/logdata.conf
+input=/workspace/verification/gaps/T1176-native/logdata.conf
 load=4 error=
 CASE matching-apple method=GET uri=/other fruit=apple
 connection=1
