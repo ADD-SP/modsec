@@ -77,6 +77,34 @@ pub fn apply_prepared(
     }
 }
 
+/// Apply a compiled sequence while preserving the borrowed-input fast path until
+/// a transformation actually needs owned bytes. `None` resets the sequence to
+/// its original input, matching `t:none`; failures stop evaluation immediately.
+pub fn apply_prepared_sequence<'a>(
+    input: &'a [u8],
+    transformations: &[PreparedTransformation],
+    unicode_map: Option<&UnicodeMap>,
+) -> Result<Cow<'a, [u8]>, crate::extension::TransformationError> {
+    let start = transformations
+        .iter()
+        .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
+        .map_or(0, |index| index + 1);
+    let mut value: Option<Vec<u8>> = None;
+    for transformation in &transformations[start..] {
+        let current = value.as_deref().unwrap_or(input);
+        value = Some(match transformation {
+            PreparedTransformation::Custom(custom) => custom.transform(current)?,
+            PreparedTransformation::BuiltIn(builtin) => apply_transformations_with_unicode_map(
+                current,
+                std::slice::from_ref(builtin),
+                unicode_map.map(UnicodeMap::table),
+            )
+            .into_owned(),
+        });
+    }
+    Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
+}
+
 #[cfg(test)]
 mod prepared_extension_tests {
     use super::*;
@@ -107,6 +135,30 @@ mod prepared_extension_tests {
             apply_prepared(b"apple", &PreparedTransformation::Custom(Arc::new(Fail))),
             Err(TransformationError("failed".into()))
         );
+    }
+
+    #[test]
+    fn prepared_sequence_composes_in_order_resets_and_borrows_without_changes() {
+        let mut registry = crate::TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let custom = registry.prepare("fruit").unwrap();
+        let lowercase = registry.prepare("lowercase").unwrap();
+        let value =
+            apply_prepared_sequence(b"APPLE", &[custom.clone(), lowercase.clone()], None).unwrap();
+        assert_eq!(value.as_ref(), b"fruit:apple");
+        let reset = apply_prepared_sequence(
+            b"APPLE",
+            &[
+                lowercase,
+                PreparedTransformation::BuiltIn(Transformation::None),
+                custom,
+            ],
+            None,
+        )
+        .unwrap();
+        assert_eq!(reset.as_ref(), b"fruit:APPLE");
+        let unchanged = apply_prepared_sequence(b"APPLE", &[], None).unwrap();
+        assert!(matches!(unchanged, Cow::Borrowed(b"APPLE")));
     }
 
     #[test]
@@ -709,7 +761,8 @@ fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     for &byte in value.as_ref() {
         if byte == b' ' {
             output.push(b'+');
-        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_')
+        {
             output.push(byte);
         } else {
             output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
@@ -1183,6 +1236,10 @@ mod tests {
         assert_eq!(
             apply_transformations(b"*~", &[Transformation::UrlEncode]).as_ref(),
             b"*%7E"
+        );
+        assert_eq!(
+            apply_transformations(b"-._", &[Transformation::UrlEncode]).as_ref(),
+            b"-._"
         );
         assert_eq!(
             apply_transformations(b"fruit", &[Transformation::UrlEncode]).as_ref(),

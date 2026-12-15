@@ -1841,6 +1841,47 @@ fn ip_match_from_file_is_loaded_relative_to_rule_source_and_snapshotted() {
 }
 
 #[test]
+fn ip_match_file_official_alias_and_builtin_case_variants_dispatch() {
+    use std::{
+        fs,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "modsec-ip-alias-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("labels.txt"), "192.0.2.7\n").unwrap();
+    fs::write(
+        dir.join("rules.conf"),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@StReQ GET\" \"id:9911,phase:1,pass,nolog\"\n",
+            "SecRule REMOTE_ADDR \"@iPmAtChF labels.txt\" \"id:9912,phase:1,deny,status:403\"\n"
+        ),
+    )
+    .unwrap();
+    let rules = Engine.load_file(dir.join("rules.conf")).unwrap();
+    let mut hit = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.7"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9912
+        }
+    );
+    let mut miss = rules.transaction(Request::new("GET").with_remote_addr(b"198.51.100.8"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    fs::remove_file(dir.join("labels.txt")).unwrap();
+    assert!(Engine.load_file(dir.join("rules.conf")).is_err());
+    fs::write(dir.join("neighbor.conf"), "SecRuleEngine On\nSecRule REMOTE_ADDR \"@ipMatchFExtra labels.txt\" \"id:9913,phase:1,pass\"\n").unwrap();
+    assert!(Engine.load_file(dir.join("neighbor.conf")).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn tx_regex_ip_setvar_uses_shared_ip_collection_and_match_context() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
