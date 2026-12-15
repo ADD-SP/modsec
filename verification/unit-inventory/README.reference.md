@@ -1,5 +1,16 @@
 # Native reference-value runner
 
+Each JSONL replay row now carries `source`, `category`, zero-based `ordinal`,
+and `source_sha256` both at top level and in `identity`. The digest is SHA-256
+of the exact fixture file bytes read immediately before JSON decoding; it is
+not reconstructed from parsed cases. Thus duplicate case names and overlapping
+ordinals in different files remain distinguishable. Rows emitted when build or
+runner execution fails retain the same producer-time identity. Synthetic
+callers of `replay_cases` should provide the fourth group element (the source
+digest); omitted digests are explicitly `null`, never treated as attested.
+This is producer-side attestation only: it does not validate later consumers'
+current inventory or claim paired/comparable outcomes.
+
 This adapter calls the installed, unmodified ModSecurity 3.0.17 library directly;
 it does not call this repository's Rust implementation and accepts no expected
 value field. Each TSV input row has four hex-encoded byte fields (`kind`,

@@ -25,15 +25,21 @@ def upstream_input(value):
     import re
     if not isinstance(value, str):
         return None
+    unresolved = False
     def replace(match, width):
+        nonlocal unresolved
         digits = re.match(r"[0-9a-fA-F]+", match.group(1))
         # Native sscanf reads an uninitialized value for malformed tokens;
         # do not fabricate bytes in that case.
         if digits is None:
+            unresolved = True
             return match.group(0)
-        return chr(int(digits.group(0)[:width], 16) & 0xff)
+        byte = int(digits.group(0)[:width], 16) & 0xff
+        return chr(byte if byte < 128 else 0xdc00 + byte)
     value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: replace(m, 2), value)
     value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: replace(m, 4), value)
+    if unresolved:
+        return None
     return value.encode("utf-8", "surrogateescape").hex()
 
 
@@ -196,6 +202,8 @@ def main():
                 "source_sha256": meta.get("source_sha256"), "case": case,
                 "input": case.get("input"), "param": case.get("param"),
                 "effective_input_hex": upstream_input(case.get("input", "")),
+                "effective_input_sha256": (hashlib.sha256(bytes.fromhex(upstream_input(case.get("input", "")))).hexdigest()
+                    if upstream_input(case.get("input", "")) is not None else None),
                 "effective_param_hex": encode(case.get("param")),
                 "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
                 "expected_raw": expected_raw,

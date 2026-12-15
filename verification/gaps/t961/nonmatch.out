@@ -1,0 +1,7 @@
+VERSION=ModSecurity v3.0.17 (Linux)
+BYTES=250 LOAD=3 ERROR=
+method=GET uri=/fruit connection=1 uri_rc=1 headers=1 body=1 intervention=0 status=0 messages=
+method=POST uri=/fruit connection=1 uri_rc=1 headers=1 body=1 intervention=0 status=0 messages=
+method=PUT uri=/fruit connection=1 uri_rc=1 headers=1 body=1 intervention=0 status=0 messages=
+method=HEAD uri=/typed connection=1 uri_rc=1 headers=1 body=1 intervention=0 status=0 messages=
+method=DELETE uri=/negative-control connection=1 uri_rc=1 headers=1 body=1 intervention=0 status=0 messages=

@@ -1,5 +1,35 @@
 //! Transaction-local rule message and log action behavior.
-use modsec::{Engine, MatchReason, Outcome, Request, Severity};
+use modsec::{Engine, Header, MatchReason, Outcome, Request, Severity};
+
+#[test]
+fn retained_logdata_projects_selected_cookie_bytes() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52701,phase:1,pass,logdata:'%{REQUEST_COOKIES.orchard}|%{REQUEST_COOKIES:orchard}'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Cookie",
+        value: b"orchard=peach; orchard=plum",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("peach|peach"));
+
+    let empty = [Header {
+        name: b"Cookie",
+        value: b"orchard=",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&empty));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("|"));
+    let missing = [Header {
+        name: b"Cookie",
+        value: b"other=plum",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&missing));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("|"));
+}
 
 #[test]
 fn ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion() {

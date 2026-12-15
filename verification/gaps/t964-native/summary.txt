@@ -1,0 +1,61 @@
+baseline__APPLE.conf matched inputs=APPLE
+baseline__Apple.conf matched inputs=Apple
+baseline__apple.conf matched inputs=apple
+default_lower_original_reset_upper_update_lower__APPLE.conf matched inputs=
+default_lower_original_reset_upper_update_lower__Apple.conf matched inputs=
+default_lower_original_reset_upper_update_lower__apple.conf matched inputs=Apple,apple,APPLE
+default_lower_original_upper_update_lower__APPLE.conf matched inputs=
+default_lower_original_upper_update_lower__Apple.conf matched inputs=
+default_lower_original_upper_update_lower__apple.conf matched inputs=Apple,apple,APPLE
+default_upper_update_lower__APPLE.conf matched inputs=
+default_upper_update_lower__Apple.conf matched inputs=
+default_upper_update_lower__apple.conf matched inputs=Apple,apple,APPLE
+default_upper_update_reset__APPLE.conf matched inputs=Apple,apple,APPLE
+default_upper_update_reset__Apple.conf matched inputs=
+default_upper_update_reset__apple.conf matched inputs=
+default_upper_update_reset_lower__APPLE.conf matched inputs=
+default_upper_update_reset_lower__Apple.conf matched inputs=
+default_upper_update_reset_lower__apple.conf matched inputs=Apple,apple,APPLE
+missing_id__APPLE.conf matched inputs=APPLE
+missing_id__Apple.conf matched inputs=Apple
+missing_id__apple.conf matched inputs=apple
+original_lower_update_reset__APPLE.conf matched inputs=
+original_lower_update_reset__Apple.conf matched inputs=
+original_lower_update_reset__apple.conf matched inputs=Apple,apple,APPLE
+original_upper_update_lower__APPLE.conf matched inputs=
+original_upper_update_lower__Apple.conf matched inputs=
+original_upper_update_lower__apple.conf matched inputs=Apple,apple,APPLE
+original_upper_update_lower_reset__APPLE.conf matched inputs=Apple,apple,APPLE
+original_upper_update_lower_reset__Apple.conf matched inputs=
+original_upper_update_lower_reset__apple.conf matched inputs=
+original_upper_update_reset_lower__APPLE.conf matched inputs=
+original_upper_update_reset_lower__Apple.conf matched inputs=
+original_upper_update_reset_lower__apple.conf matched inputs=Apple,apple,APPLE
+original_upper_update_twice_lower_reset__APPLE.conf matched inputs=Apple,apple,APPLE
+original_upper_update_twice_lower_reset__Apple.conf matched inputs=
+original_upper_update_twice_lower_reset__apple.conf matched inputs=
+unknown_after__APPLE.conf LOAD -1 ERROR "Rules error. File: unknown_after__APPLE.conf. Line: 4. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+unknown_after__Apple.conf LOAD -1 ERROR "Rules error. File: unknown_after__Apple.conf. Line: 4. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+unknown_after__apple.conf LOAD -1 ERROR "Rules error. File: unknown_after__apple.conf. Line: 4. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+unknown_before__APPLE.conf LOAD -1 ERROR "Rules error. File: unknown_before__APPLE.conf. Line: 3. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+unknown_before__Apple.conf LOAD -1 ERROR "Rules error. File: unknown_before__Apple.conf. Line: 3. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+unknown_before__apple.conf LOAD -1 ERROR "Rules error. File: unknown_before__apple.conf. Line: 3. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+update_after__APPLE.conf matched inputs=
+update_after__Apple.conf matched inputs=
+update_after__apple.conf matched inputs=Apple,apple,APPLE
+update_before__APPLE.conf matched inputs=
+update_before__Apple.conf matched inputs=
+update_before__apple.conf matched inputs=Apple,apple,APPLE
+update_twice_lower_reset__APPLE.conf matched inputs=APPLE
+update_twice_lower_reset__Apple.conf matched inputs=Apple
+update_twice_lower_reset__apple.conf matched inputs=apple
+update_twice_lower_upper__APPLE.conf matched inputs=Apple,apple,APPLE
+update_twice_lower_upper__Apple.conf matched inputs=
+update_twice_lower_upper__apple.conf matched inputs=
+update_twice_reset_lower__APPLE.conf matched inputs=
+update_twice_reset_lower__Apple.conf matched inputs=
+update_twice_reset_lower__apple.conf matched inputs=Apple,apple,APPLE
+update_twice_upper_lower__APPLE.conf matched inputs=
+update_twice_upper_lower__Apple.conf matched inputs=
+update_twice_upper_lower__apple.conf matched inputs=Apple,apple,APPLE
+TOTAL configs=60 accepted=54 rejected=6 transactions=216 matched=54
