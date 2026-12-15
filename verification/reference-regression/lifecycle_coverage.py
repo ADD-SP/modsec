@@ -9,6 +9,8 @@ from collections import defaultdict
 from typing import Any
 
 SCHEMA = "lifecycle-coverage-v1"
+RUST_RUNNER_STAGES = ("request_headers", "request_body", "response_headers",
+                      "response_body", "logging")
 
 
 def adapt_rust_batch_records(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -19,37 +21,67 @@ def adapt_rust_batch_records(records: list[dict[str, Any]]) -> dict[str, Any]:
     producer does not retain a separate schedule, so plan is intentionally
     empty rather than guessed from the case ordinal or phase list.
     """
+    plans: list[dict[str, Any]] = []
     calls: list[dict[str, Any]] = []
     measurements: list[dict[str, Any]] = []
     loads: list[dict[str, Any]] = []
     for record in records:
         if not isinstance(record, dict):
+            calls.append({"malformed_source_row": record})
             continue
         scope = record.get("producer_scope")
-        if not isinstance(scope, dict) or scope.get("schema") != "rust-batch-scope-v3":
+        if not isinstance(scope, dict):
+            calls.append({"malformed_source_row": record, "reason": "missing_producer_scope"})
+            continue
+        if scope.get("schema") != "rust-batch-scope-v3":
+            calls.append({"malformed_source_row": record, "reason": "unsupported_producer_schema"})
             continue
         path, digest, ordinal = record.get("path"), record.get("source_file_sha256"), record.get("ordinal")
-        if not isinstance(path, str) or not isinstance(digest, str) or type(ordinal) is not int:
+        if (not isinstance(path, str) or not isinstance(digest, str) or len(digest) != 64
+                or type(ordinal) is not int or ordinal < 0):
+            calls.append({"malformed_source_row": record, "reason": "invalid_source_identity"})
             continue
         base = {"path": path, "sha256": digest, "ordinal": ordinal}
+        for index, stage_name in enumerate(RUST_RUNNER_STAGES):
+            plans.append({"identity": {**base, "stage_ordinal": index},
+                          "stage_name": stage_name, "status": "scheduled",
+                          "schedule_source": "run_rust_batch.py fixed ordered adapter contract"})
         actual = record.get("actual")
         loads.append({"status": "failure" if isinstance(actual, dict) and actual.get("kind") == "load_rejection"
-                      else "success" if isinstance(actual, dict) and actual.get("kind") == "acceptance"
+                      else "success" if isinstance(actual, dict) and actual.get("kind") in
+                      {"acceptance", "rejection", "stage_execution_error"}
                       else "unavailable", "source": base})
         observation = record.get("observation")
-        ledger = observation.get("phase_calls") if isinstance(observation, dict) else None
-        if not isinstance(ledger, list):
-            continue
-        for index, entry in enumerate(ledger):
-            if not isinstance(entry, dict) or not isinstance(entry.get("stage"), str):
-                continue
-            ident = {**base, "stage_ordinal": index}
-            name = entry["stage"]
-            calls.append({"identity": ident, "stage_name": name, "status": entry.get("state")})
-            if entry.get("state") == "called" and entry.get("return_code_availability") == "available" and "return_code" in entry:
-                measurements.append({"identity": ident, "stage_name": name,
-                                     "return_value": entry["return_code"]})
-    return view([], calls, measurements, loads)
+        # rust-batch-scope-v3 retains public result stages, not a phase-call
+        # ledger. Bind each result by its original array index and explicit name.
+        ledger = observation.get("stages") if isinstance(observation, dict) else None
+        if isinstance(ledger, list):
+            for index, entry in enumerate(ledger):
+                if not isinstance(entry, dict) or not isinstance(entry.get("stage"), str):
+                    calls.append({"malformed_source_row": entry, "reason": "malformed_stage",
+                                  "source": base, "source_index": index})
+                    continue
+                ident = {**base, "stage_ordinal": index}
+                calls.append({"identity": ident, "stage_name": entry["stage"],
+                              "status": "called", "source_result": entry})
+        error = record.get("actual")
+        if isinstance(error, dict) and error.get("kind") == "stage_execution_error":
+            completed = error.get("completed")
+            if isinstance(completed, list):
+                for index, entry in enumerate(completed):
+                    if isinstance(entry, dict) and isinstance(entry.get("stage"), str):
+                        calls.append({"identity": {**base, "stage_ordinal": index},
+                                      "stage_name": entry["stage"], "status": "called",
+                                      "partial": True, "source_result": entry})
+            attempted = error.get("attempted")
+            if attempted in RUST_RUNNER_STAGES:
+                index = RUST_RUNNER_STAGES.index(attempted)
+                calls.append({"identity": {**base, "stage_ordinal": index},
+                              "stage_name": attempted, "status": "failed",
+                              "source_result": error})
+        # Rust's typed stage outcomes are not numeric return codes. Do not
+        # manufacture measurements from them; availability remains missing.
+    return view(plans, calls, measurements, loads)
 
 
 def view(plans: list[dict[str, Any]], calls: list[dict[str, Any]],
@@ -74,6 +106,9 @@ def view(plans: list[dict[str, Any]], calls: list[dict[str, Any]],
         ix: dict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
         invalid[label] = []
         for row in rows:
+            if isinstance(row, dict) and "malformed_source_row" in row:
+                invalid[label].append({"row": row, "status": "malformed"})
+                continue
             k = key(row)
             if k is None:
                 invalid[label].append({"row": row, "status": "malformed"})

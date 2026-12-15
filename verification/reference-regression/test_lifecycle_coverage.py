@@ -58,18 +58,37 @@ class LifecycleCoverageTests(unittest.TestCase):
     def test_retained_rust_producer_ledger_adapter(self):
         record = {"path": "fruit.json", "source_file_sha256": "b" * 64, "ordinal": 7,
                   "producer_scope": {"schema": "rust-batch-scope-v3"},
-                  "observation": {"phase_calls": [
-                      {"stage": "request_headers", "state": "called",
-                       "return_code_availability": "available", "return_code": 0},
-                      {"stage": "request_body", "state": "omitted",
-                       "return_code_availability": "unavailable"},
-                  ]}, "actual": {"kind": "acceptance"}}
+                  "observation": {"stages": [
+                      {"stage": "request_headers", "result": "continue"},
+                      {"stage": "request_body", "result": "continue"},
+                  ]}, "actual": {"kind": "acceptance",
+                                    "stages": [{"stage": "request_headers"},
+                                               {"stage": "request_body"}]}}
         result = adapt_rust_batch_records([record])
         self.assertTrue(all(row["identity"]["ordinal"] == 7 for row in result["rows"]))
         body = next(r for r in result["rows"] if r["stage_name"] == "request_body")
-        self.assertEqual(body["call"]["rows"][0]["status"], "omitted")
+        self.assertEqual(body["call"]["rows"][0]["status"], "called")
         header = next(r for r in result["rows"] if r["stage_name"] == "request_headers")
-        self.assertEqual(header["measurement"]["rows"][0]["return_value"], 0)
+        self.assertEqual(header["measurement"]["status"], "missing")
+        response = next(r for r in result["rows"] if r["stage_name"] == "response_body")
+        self.assertEqual(response["call"]["status"], "missing")
+        self.assertEqual(result["load"][0]["status"], "success")
+
+    def test_malformed_or_unsupported_producer_rows_are_visible(self):
+        result = adapt_rust_batch_records([
+            {"producer_scope": {"schema": "unknown-v9"}},
+            {"producer_scope": {"schema": "rust-batch-scope-v3"},
+             "path": "fruit.json", "source_file_sha256": "c" * 64, "ordinal": 0,
+             "actual": {"kind": "stage_execution_error", "attempted": "request_body",
+                        "completed": [{"stage": "request_headers"}]},
+             "observation": None},
+        ])
+        self.assertTrue(result["malformed"]["call"])
+        by_stage = {row["stage_name"]: row for row in result["rows"]}
+        self.assertEqual(by_stage["request_headers"]["call"]["rows"][0]["partial"], True)
+        self.assertEqual(by_stage["request_body"]["call"]["rows"][0]["status"], "failed")
+        self.assertEqual(by_stage["request_response"] if "request_response" in by_stage else
+                         by_stage["response_headers"]["call"]["status"], "missing")
         self.assertEqual(result["load"][0]["status"], "success")
 
 
