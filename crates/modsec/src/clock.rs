@@ -243,7 +243,10 @@ fn component_for_zone(
 }
 
 #[cfg(test)]
-fn civil_date_at_zone(zone: &tz::TimeZone, unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError> {
+fn civil_date_at_zone(
+    zone: &tz::TimeZone,
+    unix_seconds: i64,
+) -> Result<(i32, u8, u8, u8), ClockError> {
     let offset = zone
         .find_local_time_type(unix_seconds)
         .map_err(|error| ClockError::TimeZone(error.into()))?
@@ -412,19 +415,9 @@ mod tests {
         // 2024-01-01 00:00:00 UTC: Los Angeles is still on the previous year.
         for (zone_name, stamp, date, time) in [
             ("UTC0", 1_704_067_200, (2024, 1, 1, 1), (0, 0, 0)),
-            (
-                "PST8",
-                1_704_067_200,
-                (2023, 12, 31, 7),
-                (16, 0, 0),
-            ),
+            ("PST8", 1_704_067_200, (2023, 12, 31, 7), (16, 0, 0)),
             ("UTC0", 1_704_153_600, (2024, 1, 2, 2), (0, 0, 0)),
-            (
-                "PST8",
-                1_704_153_600,
-                (2024, 1, 1, 1),
-                (16, 0, 0),
-            ),
+            ("PST8", 1_704_153_600, (2024, 1, 1, 1), (16, 0, 0)),
         ] {
             let zone = tz::TimeZone::from_posix_tz(zone_name).unwrap();
             assert_eq!(civil_date_at_zone(&zone, stamp).unwrap(), date);
