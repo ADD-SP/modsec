@@ -1,6 +1,21 @@
 use modsec::{Argument, Engine, Outcome, Request};
 
 #[test]
+fn ordinary_get_setvars_interleave_actions_for_each_successful_candidate() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@rx ^(pear|plum)$\" \"id:91320,phase:1,pass,log,msg:'fruit candidate',setvar:TX.first=%{TX.first}%{MATCHED_VAR},setvar:TX.second=%{TX.second}%{TX.first}\"\n",
+            "SecRule TX:first \"@rx .*\" \"id:91321,phase:1,pass,nolog\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&fruit=plum"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("first").unwrap(), Some(b"pearplum".as_slice()));
+    assert_eq!(tx.tx_get("second").unwrap(), Some(b"pearpearplum".as_slice()));
+}
+
+#[test]
 fn keyed_get_and_post_assignment_macros_feed_later_rules_and_reset_per_transaction() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
