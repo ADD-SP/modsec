@@ -548,37 +548,47 @@ fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
 
 #[test]
 fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecAction \"id:9901,phase:1,pass,msg:'one',accuracy:'7',maturity:'8'\"\n",
-        "SecAction \"id:9902,phase:1,pass,msg:'two',mAtUrItY:'7',AcCuRaCy:'8'\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9903,phase:1,pass,msg:'three',accuracy:'7',maturity:'8'\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9904,phase:1,pass,msg:'four',maturity:'8',accuracy:'7'\"\n",
-        "SecAction \"id:9905,phase:1,pass,msg:'five',accuracy:7,maturity:8\"\n",
-        "SecAction \"id:9906,phase:1,pass,msg:'six',accuracy:'7',maturity:8\"\n",
-        "SecAction \"id:9907,phase:1,pass,msg:'seven',accuracy:'7'\"\n",
-        "SecAction \"id:9908,phase:1,pass,msg:'eight',maturity:'8'\"\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
-    tx.process_request_headers().unwrap();
-    let values = tx
-        .messages()
-        .iter()
-        .map(|m| (m.accuracy, m.maturity))
-        .collect::<Vec<_>>();
-    assert_eq!(
-        values,
-        [
-            (Some(7), Some(8)),
-            (Some(8), Some(7)),
-            (Some(7), Some(8)),
-            (Some(7), Some(8)),
-            (Some(7), Some(0)),
-            (Some(7), Some(0)),
-            (Some(7), Some(0)),
-            (Some(0), Some(8)),
-        ]
-    );
+    // Both lowering paths must preserve the native quoted-pair behavior while
+    // retaining the shared-slot behavior for unquoted operands. Assert the
+    // surrounding message record too, so this projection cannot disturb other
+    // action metadata.
+    let variants = [
+        ("accuracy:'7',maturity:'8'", Some(7), Some(8)),
+        ("mAtUrItY:'7',AcCuRaCy:'8'", Some(8), Some(7)),
+        ("maturity:'8',accuracy:'7'", Some(7), Some(8)),
+        ("accuracy:7,maturity:8", Some(7), Some(0)),
+        ("maturity:8,accuracy:7", Some(0), Some(8)),
+        ("accuracy:'7',maturity:8", Some(7), Some(0)),
+        // The native reference rejects this mixed form. This assertion keeps
+        // the Rust-side observation explicit pending a separate parser fix.
+        ("accuracy:7,maturity:'8'", Some(7), Some(8)),
+        ("accuracy:'7'", Some(7), Some(0)),
+        ("maturity:'8'", Some(0), Some(8)),
+    ];
+    for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        for (index, (labels, accuracy, maturity)) in variants.iter().enumerate() {
+            let id = 9901 + index as u32;
+            let source = format!(
+                "SecRuleEngine On\n{directive} \"id:{id},phase:1,pass,msg:'ordinary label',logdata:'ordinary data',tag:'kind:synthetic',rev:'r1',ver:'v1',severity:WARNING,{labels}\"\n"
+            );
+            let rules = Engine
+                .load(&source)
+                .unwrap_or_else(|error| panic!("{source}: {error}"));
+            let mut tx = rules.transaction(Request::new("POST"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), 1, "{directive} {labels}");
+            let message = &tx.messages()[0];
+            assert_eq!(message.accuracy, *accuracy, "{directive} {labels}");
+            assert_eq!(message.maturity, *maturity, "{directive} {labels}");
+            assert_eq!(message.rule_id, id);
+            assert_eq!(message.message.as_deref(), Some("ordinary label"));
+            assert_eq!(message.logdata.as_deref(), Some("ordinary data"));
+            assert_eq!(message.tags, ["kind:synthetic"]);
+            assert_eq!(message.revision.as_deref(), Some("r1"));
+            assert_eq!(message.version.as_deref(), Some("v1"));
+            assert_eq!(message.severity, Some(Severity::Warning));
+        }
+    }
 }
 
 #[test]
