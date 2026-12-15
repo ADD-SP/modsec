@@ -216,6 +216,59 @@ fn combined_size_rhs_is_observed_across_ordered_request_phases() {
 }
 
 #[test]
+fn combined_size_matched_macro_text_reaches_phase_two_consumers() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            r#"SecRule ARGS_COMBINED_SIZE "@eq 18" "id:91330,phase:2,pass,log,msg:'size matched',logdata:'%{MATCHED_VAR}',setvar:TX.size_text=%{MATCHED_VAR}"#,
+            "\n",
+            r#"SecRule TX:size_text "@streq 18" "id:91332,phase:2,deny,status:431"#,
+            "\n",
+            r#"SecRule TX:size_text "@streq 18.000000" "id:91331,phase:2,deny,status:430"#,
+            "\n",
+        ))
+        .unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        modsec::Header {
+            name: b"Content-Length",
+            value: b"10",
+        },
+    ];
+    let query = [Argument {
+        name: b"fruit",
+        value: b"pear",
+    }];
+    let form = [Argument {
+        name: b"fruit",
+        value: b"pear",
+    }];
+    let request = Request::with_uri(b"POST", b"/?fruit=pear")
+        .with_headers(&headers)
+        .with_request_body(b"fruit=pear")
+        .with_argument_sources(Some(&query), Some(&form));
+    let mut tx = rules.transaction(request);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let outcome = tx.process_request_body().unwrap();
+    assert_eq!(
+        outcome,
+        Outcome::Deny {
+            status: 430,
+            rule_id: 91331
+        }
+    );
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("18.000000"));
+    assert_eq!(
+        tx.tx_get("size_text").unwrap(),
+        Some(b"18.000000".as_slice())
+    );
+}
+
+#[test]
 fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates() {
     let rules = Engine
         .load(concat!(
