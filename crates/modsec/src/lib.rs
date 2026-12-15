@@ -3999,6 +3999,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
             &mut self.message_text_bytes,
+            &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4942,6 +4943,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::LoadErrorKind;
+
+    #[test]
+    fn connection_phase_preserves_tag_byte_observation_and_transaction_isolation() {
+        use super::{Engine, Request};
+        let rules = Engine
+            .load("SecRuleEngine On\nSecAction \"id:991201,phase:0,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:991202,phase:1,pass,log,msg:'header',tag:'pear'\"\n")
+            .unwrap();
+        let mut first = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            first.process_connection().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            first.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(first.message_tag_bytes(0), Some(&[b"pear".to_vec()][..]));
+
+        let mut fresh = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            fresh.process_connection().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(fresh.messages().len(), 1);
+        assert_eq!(fresh.message_tag_bytes(0), Some(&[b"pear".to_vec()][..]));
+    }
 
     #[test]
     fn late_response_attachment_is_borrowed_and_phase_scoped() {
