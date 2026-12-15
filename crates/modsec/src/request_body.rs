@@ -17,7 +17,7 @@ use json_event_parser::{JsonEvent, LowLevelJsonParser};
 use std::borrow::Cow;
 
 /// Parse object members of a JSON request body into native request arguments.
-/// Object paths are joined with dots; arrays and non-object roots are unsupported.
+/// Object paths and array indexes are joined with dots; non-object roots are unsupported.
 pub(crate) fn parse_json_arguments(
     body: &[u8],
     max_depth: usize,
@@ -30,6 +30,7 @@ pub(crate) fn parse_json_arguments(
     let mut path: Vec<Cow<'_, str>> = Vec::new();
     let mut root_done = false;
     let mut key: Option<Cow<'_, str>> = None;
+    let mut arrays: Vec<usize> = Vec::new();
     loop {
         let result = parser.parse_next(rest, true);
         rest = &rest[result.consumed_bytes..];
@@ -46,10 +47,23 @@ pub(crate) fn parse_json_arguments(
                 if path.len() >= max_depth {
                     return Err("JSON object depth limit exceeded".to_owned());
                 }
-                let child = key
-                    .take()
+                let child = next_array_key(&mut arrays, key.take())
                     .ok_or_else(|| "JSON object has no key".to_owned())?;
                 path.push(child);
+            }
+            JsonEvent::StartArray if !root_done => {
+                if path.len() >= max_depth {
+                    return Err("JSON object depth limit exceeded".to_owned());
+                }
+                path.push(
+                    next_array_key(&mut arrays, key.take())
+                        .ok_or_else(|| "JSON array has no key".to_owned())?,
+                );
+                arrays.push(0);
+            }
+            JsonEvent::EndArray if !arrays.is_empty() => {
+                path.pop();
+                arrays.pop();
             }
             JsonEvent::EndObject if !path.is_empty() => {
                 path.pop();
@@ -58,21 +72,30 @@ pub(crate) fn parse_json_arguments(
                 }
             }
             JsonEvent::ObjectKey(k) if !path.is_empty() => key = Some(k),
-            JsonEvent::String(v) if !path.is_empty() => {
-                push_json_arg(&mut arguments, &path, key.take(), v)?
-            }
-            JsonEvent::Number(v) if !path.is_empty() => {
-                push_json_arg(&mut arguments, &path, key.take(), v)?
-            }
-            JsonEvent::Boolean(v) if !path.is_empty() => {
-                push_json_arg(&mut arguments, &path, key.take(), Cow::Owned(v.to_string()))?
-            }
-            JsonEvent::Null if !path.is_empty() => {
-                push_json_arg(&mut arguments, &path, key.take(), Cow::Borrowed(""))?
-            }
-            JsonEvent::StartArray | JsonEvent::EndArray => {
-                return Err("JSON arrays are unsupported".into());
-            }
+            JsonEvent::String(v) if !path.is_empty() => push_json_arg(
+                &mut arguments,
+                &path,
+                next_array_key(&mut arrays, key.take()),
+                v,
+            )?,
+            JsonEvent::Number(v) if !path.is_empty() => push_json_arg(
+                &mut arguments,
+                &path,
+                next_array_key(&mut arrays, key.take()),
+                v,
+            )?,
+            JsonEvent::Boolean(v) if !path.is_empty() => push_json_arg(
+                &mut arguments,
+                &path,
+                next_array_key(&mut arrays, key.take()),
+                Cow::Owned(v.to_string()),
+            )?,
+            JsonEvent::Null if !path.is_empty() => push_json_arg(
+                &mut arguments,
+                &path,
+                next_array_key(&mut arrays, key.take()),
+                Cow::Borrowed(""),
+            )?,
             _ => return Err("JSON value must be a top-level object".into()),
         }
     }
@@ -80,6 +103,22 @@ pub(crate) fn parse_json_arguments(
         return Err("incomplete JSON object or trailing data".into());
     }
     Ok(arguments)
+}
+
+fn next_array_key<'a>(arrays: &mut [usize], key: Option<Cow<'a, str>>) -> Option<Cow<'a, str>> {
+    // Object members retain their names even when the object itself is an
+    // element of an enclosing array. Only unnamed array values consume an
+    // array index.
+    if key.is_some() {
+        return key;
+    }
+    if let Some(index) = arrays.last_mut() {
+        let current = *index;
+        *index += 1;
+        Some(Cow::Owned(format!("array_{current}")))
+    } else {
+        None
+    }
 }
 
 fn push_json_arg<'a>(
@@ -250,6 +289,24 @@ pub(crate) enum XmlArgsMode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn json_arrays_project_container_and_nested_indexes() {
+        let args = parse_json_arguments(br#"{"fruit":[{"label":"apple"},[],["pear"],"plum"]}"#, 10)
+            .unwrap();
+        let pairs = args
+            .iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            pairs,
+            vec![
+                (b"json.fruit.array_0.label".as_slice(), b"apple".as_slice()),
+                (b"json.fruit.array_2.array_0", b"pear"),
+                (b"json.fruit.array_3", b"plum"),
+            ]
+        );
+    }
     #[test]
     fn json_parser_extracts_flat_object_scalars_and_checks_depth() {
         let args =
