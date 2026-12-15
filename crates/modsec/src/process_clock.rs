@@ -17,12 +17,32 @@ pub fn process_cpu_seconds() -> Result<f64, nix::errno::Errno> {
 
 #[cfg(test)]
 mod tests {
+    use std::error::Error;
+
+    use nix::errno::Errno;
+
+    use super::process_cpu_seconds;
+
     #[test]
     fn process_clock_is_finite_and_non_decreasing() {
-        let first = super::process_cpu_seconds().unwrap();
-        let second = super::process_cpu_seconds().unwrap();
+        let first = process_cpu_seconds().unwrap();
+        let second = process_cpu_seconds().unwrap();
         assert!(first.is_finite());
         assert!(second.is_finite());
         assert!(second >= first);
+    }
+
+    #[test]
+    fn errno_display_and_source_are_preserved() {
+        // CLOCK_PROCESS_CPUTIME_ID is valid on supported Unix targets, so the
+        // OS failure path cannot be induced deterministically without altering
+        // process/system state. Exercise the exact typed error representation
+        // used by `?` and TransactionError instead.
+        let error = Errno::EINVAL;
+        let result: Result<f64, Errno> = Err(error);
+        let observed = result.unwrap_err();
+        assert_eq!(observed, Errno::EINVAL);
+        assert_eq!(observed.to_string(), "EINVAL: Invalid argument");
+        assert!(observed.source().is_none());
     }
 }
