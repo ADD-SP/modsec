@@ -1065,8 +1065,16 @@ fn host_readback_reports_transaction_owned_startup_mode_across_phases() {
 
     assert_eq!(matched.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(matched.messages().len(), 1);
+    assert_eq!(
+        matched.rule_engine_mode_setting(),
+        RuleEngineModeSetting::Explicit(RuleEngineMode::DetectionOnly)
+    );
     assert_eq!(control.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(control.messages().len(), 1);
+    assert_eq!(
+        control.rule_engine_mode_setting(),
+        RuleEngineModeSetting::PropertyNotSet
+    );
     assert_ne!(matched.messages().as_ptr(), control.messages().as_ptr());
 
     let nonmatching_headers = [Header {
@@ -1090,6 +1098,10 @@ fn host_readback_reports_transaction_owned_startup_mode_across_phases() {
         RuleEngineModeSetting::Explicit(RuleEngineMode::DetectionOnly)
     );
     assert!(fresh.messages().is_empty());
+    assert_eq!(
+        fresh.rule_engine_mode_setting(),
+        RuleEngineModeSetting::Explicit(RuleEngineMode::DetectionOnly)
+    );
     assert_eq!(matched.messages().len(), 1);
 }
 
