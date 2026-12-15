@@ -132,6 +132,20 @@ fn ordinary_setvar_reads_only_its_own_rule_revision() {
 }
 
 #[test]
+fn ordinary_setvar_keeps_macro_looking_revision_bytes_literal() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1165,phase:1,pass,rev:'%{TX.fruit}',setvar:TX.fruit=apple,setvar:TX.revision=%{RULE:rev}\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1166,phase:1,pass,msg:'revision-bytes',logdata:'[%{TX.revision}]'\"\n",
+        ))
+        .unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(get.messages()[1].logdata.as_deref(), Some("[%{TX.fruit}]"));
+}
+
+#[test]
 fn descriptive_metadata_action_names_are_ascii_case_insensitive() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

@@ -665,30 +665,40 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
     ) -> Result<Vec<u8>, StateError> {
-        let mut rewritten = Vec::with_capacity(input.len());
+        // Expand each macro from the original RHS independently. In particular,
+        // bytes supplied by the revision are data, not another macro template.
+        let mut output = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
-            rewritten.extend_from_slice(&rest[..start]);
-            let after = &rest[start + 2..];
+            output.extend_from_slice(&rest[..start]);
+            let macro_bytes = &rest[start..];
+            let after = &macro_bytes[2..];
             let Some(end) = after.iter().position(|b| *b == b'}') else {
-                rewritten.extend_from_slice(&rest[start..]);
-                break;
+                return Err(StateError::InvalidMacro(
+                    String::from_utf8_lossy(macro_bytes).into_owned(),
+                ));
             };
             let selector = &after[..end];
             if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev" {
-                rewritten.extend_from_slice(rule_revision.unwrap_or_default());
+                output.extend_from_slice(rule_revision.unwrap_or_default());
             } else if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
             } else {
-                rewritten.extend_from_slice(&rest[start..start + 2 + end + 1]);
+                let macro_end = start + 2 + end + 1;
+                output.extend_from_slice(&self.expand_bytes_with_request(
+                    &rest[start..macro_end],
+                    matched,
+                    request_method,
+                    request,
+                )?);
             }
             rest = &after[end + 1..];
         }
-        rewritten.extend_from_slice(rest);
-        self.expand_bytes_with_request(&rewritten, matched, request_method, request)
+        output.extend_from_slice(rest);
+        Ok(output)
     }
 }
 

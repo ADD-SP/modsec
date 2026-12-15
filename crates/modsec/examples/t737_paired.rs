@@ -47,5 +47,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
+    let macro_revision = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:41991,phase:1,pass,rev:'%{TX.fruit}',setvar:TX.fruit=apple,setvar:TX.revision=%{RULE:rev}\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:41992,phase:1,pass,msg:'revision-bytes',logdata:'[%{TX.revision}]'\"\n",
+    );
+    println!("CASE macro-looking-revision\nRULES\n{macro_revision}LOAD=ok");
+    let rules = Engine.load(macro_revision)?;
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    tx.process_request_headers()?;
+    for msg in tx.messages() {
+        println!(
+            "message={} data={}",
+            msg.message.as_deref().unwrap_or(""),
+            msg.logdata.as_deref().unwrap_or("")
+        );
+    }
     Ok(())
 }
