@@ -83,3 +83,23 @@ fn combined_keyed_assignment_prefers_form_and_is_available_to_later_predicate() 
     assert_eq!(reused.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(reused.tx_get("fruit").unwrap(), Some(b"red".as_slice()));
 }
+
+#[test]
+fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:91307,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
+        "SecRule TX:size \"@streq 10\" \"id:91308,phase:1,deny,status:422\"\n",
+    )).unwrap();
+    let args = [
+        Argument { name: b"fruit", value: b"pear" },
+        Argument { name: b"x", value: b"" },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 422, rule_id: 91308 });
+    assert_eq!(tx.tx_get("size").unwrap(), Some(b"10".as_slice()));
+
+    let mut empty = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(empty.tx_get("size").unwrap(), Some(b"0".as_slice()));
+}
