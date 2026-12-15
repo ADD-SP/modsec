@@ -1,5 +1,55 @@
 use modsec::{AuditLogPart, Engine, Header, Request};
 
+#[derive(Default)]
+struct Facts(Vec<Vec<AuditLogPart>>);
+impl modsec::AuditFactsSink for Facts {
+    type Error = &'static str;
+    fn write_facts(
+        &mut self,
+        destination: &modsec::AuditDestination,
+        facts: &modsec::FinalizedAuditRecord<'_>,
+    ) -> Result<(), Self::Error> {
+        assert_eq!(destination.path, "fruit.log");
+        self.0.push(facts.sections.iter().map(|s| s.part).collect());
+        Ok(())
+    }
+}
+
+#[test]
+fn facts_handoff_requires_finalization_and_preserves_transaction_order() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts BF\nSecRuleEngine On\n")
+        .unwrap();
+    let mut sink = Facts::default();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    assert!(tx.dispatch_audit_facts(&mut sink).is_none());
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.dispatch_audit_facts(&mut sink), Some(Ok(())));
+    assert_eq!(
+        sink.0[0],
+        [
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::F,
+            AuditLogPart::Z
+        ]
+    );
+    let mut second = rules.transaction(Request::with_uri(b"POST", b"/pear"));
+    second.process_request_headers().unwrap();
+    second.process_logging().unwrap();
+    second.dispatch_audit_facts(&mut sink).unwrap().unwrap();
+    assert_eq!(sink.0.len(), 2);
+    assert!(
+        Engine
+            .load("SecAuditEngine On\nSecRuleEngine On\n")
+            .unwrap()
+            .transaction(Request::new("GET"))
+            .dispatch_audit_facts(&mut sink)
+            .is_none()
+    );
+}
+
 #[test]
 fn finalized_view_is_gated_selected_ordered_and_transaction_local() {
     let rules = Engine

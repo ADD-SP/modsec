@@ -803,6 +803,17 @@ pub trait AuditSink {
     ) -> Result<(), Self::Error>;
 }
 
+/// Synchronous host consumer for selected, finalized audit facts.
+/// The view is borrowed only for the duration of the call; retain copies explicitly if needed.
+pub trait AuditFactsSink {
+    type Error;
+    fn write_facts(
+        &mut self,
+        destination: &AuditDestination,
+        facts: &FinalizedAuditRecord<'_>,
+    ) -> Result<(), Self::Error>;
+}
+
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
@@ -3095,6 +3106,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
             response_headers_processed: self.response_headers_processed,
             logging_processed: self.logging_processed,
         })
+    }
+
+    /// Synchronously hand selected engine facts to a host sink. Returns `None`
+    /// until logging finalized an eligible decision or when no destination is configured.
+    /// The borrowed view is valid only during this call (and while this transaction
+    /// remains borrowed); the sink must copy any facts it needs to retain.
+    pub fn dispatch_audit_facts<S: AuditFactsSink>(
+        &self,
+        sink: &mut S,
+    ) -> Option<Result<(), S::Error>> {
+        let facts = self.finalized_audit_record()?;
+        let destination = self.ruleset.audit_destination.as_ref()?;
+        Some(sink.write_facts(destination, &facts))
     }
 
     /// Dispatch a caller-produced record when audit selection is eligible.
