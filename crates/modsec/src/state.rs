@@ -28,6 +28,31 @@ impl Default for TransactionState {
 }
 
 impl TransactionState {
+    /// Project the ordinary, unkeyed DURATION macro in retained diagnostic
+    /// text. The process clock is sampled only when that exact macro occurs.
+    pub(crate) fn project_duration_text(
+        &self,
+        input: &[u8],
+        start: Result<f64, nix::errno::Errno>,
+    ) -> Result<Vec<u8>, StateError> {
+        const MACRO: &[u8] = b"%{DURATION}";
+        if !input.windows(MACRO.len()).any(|window| window == MACRO) {
+            return Ok(input.to_vec());
+        }
+        let start = start.map_err(StateError::ProcessClock)?;
+        let now = crate::process_clock::process_cpu_seconds().map_err(StateError::ProcessClock)?;
+        let value = format!("{:.6}", now - start);
+        let mut output = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(index) = rest.windows(MACRO.len()).position(|w| w == MACRO) {
+            output.extend_from_slice(&rest[..index]);
+            output.extend_from_slice(value.as_bytes());
+            rest = &rest[index + MACRO.len()..];
+        }
+        output.extend_from_slice(rest);
+        Ok(output)
+    }
+
     pub(crate) fn highest_severity(&self) -> i32 {
         self.highest_severity
     }

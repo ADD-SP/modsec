@@ -10,7 +10,7 @@ fn duration_is_available_to_rules_and_keeps_native_decimal_shape() {
         ))
         .unwrap();
     for _ in 0..2 {
-        let mut tx = rules.transaction(Request::new("pear"));
+        let mut tx = rules.transaction(Request::new("GET"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert!(matches!(
             tx.process_request_body().unwrap(),
@@ -46,7 +46,7 @@ fn duration_macro_assignment_is_visible_to_later_rules_per_transaction() {
             "SecRule TX:fruit \"@rx ^[0-9]+\\.[0-9]{6}$\" \"id:9415,phase:2,deny,status:403\"\n",
         ))
         .unwrap();
-    let mut first = rules.transaction(Request::new("pear"));
+    let mut first = rules.transaction(Request::new("GET"));
     let mut second = rules.transaction(Request::new("plum"));
     assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
@@ -63,11 +63,32 @@ fn duration_macro_assignment_is_visible_to_later_rules_per_transaction() {
 }
 
 #[test]
+fn duration_projects_in_rule_message_and_retained_logdata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:9416,phase:1,pass,log,msg:'fruit %{DURATION}',logdata:'fruit %{DURATION}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let message = &tx.messages()[0];
+    for text in [message.message.as_deref(), message.logdata.as_deref()] {
+        let text = text.unwrap();
+        let value = text.strip_prefix("fruit ").unwrap();
+        let (whole, fractional) = value.split_once('.').unwrap();
+        assert!(!whole.is_empty() && whole.bytes().all(|byte| byte.is_ascii_digit()));
+        assert_eq!(fractional.len(), 6);
+        assert!(fractional.bytes().all(|byte| byte.is_ascii_digit()));
+    }
+}
+
+#[test]
 fn duration_clock_failure_is_only_relevant_when_selected() {
     // A normal transaction is not made dependent on the DURATION clock read.
     let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9412,phase:1,pass\"\n")
         .unwrap();
-    let mut tx = rules.transaction(Request::new("pear"));
+    let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
