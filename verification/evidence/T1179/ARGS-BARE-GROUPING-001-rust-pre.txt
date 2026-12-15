@@ -1,0 +1,7 @@
+Assignment-base Rust readback observation, before the grouping change.
+Fixture: GET /x?fruit=pear&berry=lime&fruit=plum; phase 1 processed.
+Command: cargo test -p modsec --test transaction_readback keyed_query_readback_reverses_only_selected_members -- --nocapture
+The existing test expected the native observed grouped sequence and failed on its assertion:
+actual bare values: [pear, lime, plum]
+expected bare values from native fixture: [pear, plum, lime]
+The keyed selector still returned [plum, pear]. This is author local evidence, not independent verification.

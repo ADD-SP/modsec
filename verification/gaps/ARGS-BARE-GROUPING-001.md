@@ -1,0 +1,12 @@
+# Bare query collection groups repeated argument names
+
+- **Category/status:** observable readback semantic difference / locally fixed; independent confirmation pending.
+- **Scope:** host `Transaction::readback(b"ARGS_GET")` after phase 1, for query arguments. This does not claim an order for internal storage or arbitrary unordered containers.
+- **Observed on:** assignment base `b73146d06e3061b053db2b4c9b927108f36ad9c6`; public native evidence from v3.0.17 is `verification/evidence/T1179/bare.raw` and `REPORT.md` (native-only observation). Its interleaved input `fruit=pear&berry=lime&fruit=plum` reads `[fruit=pear][fruit=plum][berry=lime]`; pre-fix Rust returned source-arrival order `[fruit=pear][berry=lime][fruit=plum]`.
+- **Cause/fix:** native bare collection groups equal-name members at the first occurrence of that name. Host readback now projects values into stable first-seen key groups while retaining member order within each group. It does not modify stored request arguments. Explicit `ARGS_GET:name` selector behavior remains separate and preserves its existing selected-member order.
+- **Regression:** `crates/modsec/tests/transaction_readback.rs::bare_query_readback_groups_repeated_keys_at_first_occurrence` covers multiple repeated distinct names, a different-key interleaving, selected-key behavior, and an alternate interleaving. Existing transaction readback tests cover singleton/empty/absent and fresh transaction behavior.
+- **Paired evidence:** `verification/evidence/T1179/bare.raw` records public native readback and phase-1 TX trace (these are not the same observable: bare resolver order versus evaluator candidate order). `verification/evidence/T1179/ARGS-BARE-GROUPING-001-rust-pre.txt` records the prior Rust mismatch; `...-rust-post.txt` records the regression command/result. Native candidate/TX trace is not used to assert host readback order.
+- **Boundaries:** no claim about ordering across arbitrary names, hash collisions, or all input sizes; only measured ordinary key grouping behavior is implemented. No GET+POST or unrelated argument families are inferred. Evaluator behavior and retained metadata are outside this host-readback change (T-1205 owns those semantics).
+- **Independent confirmation:** pending. This report is implementation evidence, not a claim that compatibility is fully established.
+
+See the [English user note](../../query-collection-order.md) and [中文说明](../../query-collection-order.zh-CN.md).

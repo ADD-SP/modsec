@@ -59,6 +59,46 @@ fn retained_logdata_projects_selected_cookie_bytes() {
 }
 
 #[test]
+
+fn retained_phase_one_logdata_exposes_original_expanded_bytes() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:52719,phase:1,pass,log,msg:'fruit label',logdata:'%{REQUEST_HEADERS.X-Fruit}'\"\n",
+    )).unwrap();
+    for (label, expected, display) in [
+        (b"p\xeache".as_slice(), b"p\xeache".as_slice(), "p�che"),
+        (
+            b"p\xc3\xaache".as_slice(),
+            b"p\xc3\xaache".as_slice(),
+            "pêche",
+        ),
+        (b"".as_slice(), b"".as_slice(), ""),
+    ] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: label,
+        }];
+        let mut tx = rules.transaction(Request::new("POST").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit label"));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(display));
+        assert_eq!(tx.message_logdata_bytes(0), Some(expected));
+        assert_eq!(tx.message_logdata_bytes(1), None);
+    }
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    assert_eq!(absent.messages()[0].logdata.as_deref(), Some(""));
+    assert_eq!(absent.message_logdata_bytes(0), Some(b"".as_slice()));
+
+    let mut no_match = rules.transaction(Request::new("GET"));
+    no_match.process_request_headers().unwrap();
+    assert!(no_match.messages().is_empty());
+    assert_eq!(no_match.message_logdata_bytes(0), None);
+}
+
+#[test]
+
 fn retained_metadata_interpolates_attached_response_header_member() {
     let fixture = concat!(
         env!("CARGO_MANIFEST_DIR"),

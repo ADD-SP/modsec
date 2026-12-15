@@ -3,6 +3,27 @@ use modsec::{Engine, Header, Outcome, Request};
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
+fn accepts_bare_streq_operand_and_retains_matching_effect_only() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq POST \"id:71003,phase:1,pass,log,msg:'fruit label',logdata:'apple'\"\n")
+        .unwrap();
+    let mut matching = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matching.messages().len(), 1);
+    assert_eq!(
+        matching.messages()[0].message.as_deref(),
+        Some("fruit label")
+    );
+    assert_eq!(matching.messages()[0].logdata.as_deref(), Some("apple"));
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().is_empty());
+}
+
+#[test]
 fn rule_id_variable_is_current_rule_local_and_transaction_local() {
     let rules = Engine
         .load(concat!(

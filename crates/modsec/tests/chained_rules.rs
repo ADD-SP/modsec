@@ -363,6 +363,27 @@ fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() 
 }
 
 #[test]
+fn tx_chain_child_assignment_is_visible_after_a_later_link_misses() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7036,phase:1,pass,nolog,setvar:TX.starter=apple,chain\"\n",
+        "SecRule TX.starter \"@streq apple\" \"setvar:TX.child=pear,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:7037,phase:1,nolog\"\n",
+        "SecRule TX.child \"@streq pear\" \"id:7038,phase:1,pass,log,msg:'TX child marker observed'\"\n",
+    )).unwrap();
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("starter").unwrap(), Some(b"apple".as_slice()));
+    assert_eq!(tx.tx_get("child").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("TX child marker observed")
+    );
+}
+
+#[test]
 fn seeded_child_value_controls_chain_continuation() {
     let rules = Engine
         .load(concat!(

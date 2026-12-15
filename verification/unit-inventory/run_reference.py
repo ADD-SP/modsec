@@ -76,11 +76,45 @@ def replay_cases(case_groups, invoke):
     report = []
     for group in case_groups:
         source, cases, category = group[:3]
+        # Sparse projections carry their original file ordinals explicitly;
+        # enumeration here is only the legacy compact-input behavior.
+        source_ordinals = group[4] if len(group) > 4 else range(len(cases))
         # The digest must be captured from the exact source bytes before
         # decoding; never reconstruct or infer it from parsed JSON.
         source_sha256 = group[3] if len(group) > 3 else None
+        # New snapshot callers pass the exact captured bytes as field six.
+        # Bind projected cases to those bytes by decoding the snapshot and
+        # checking each original position; never infer positions by reindexing.
+        if len(group) > 5:
+            snapshot = group[5]
+            if not isinstance(snapshot, (bytes, bytearray)):
+                raise ValueError("source snapshot must be captured bytes")
+            observed_digest = hashlib.sha256(snapshot).hexdigest()
+            if source_sha256 != observed_digest:
+                raise ValueError("source snapshot digest does not authenticate supplied identity")
+            try:
+                snapshot_cases = json.loads(snapshot)
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise ValueError("source snapshot is not valid JSON") from error
+            if not isinstance(snapshot_cases, list):
+                raise ValueError("source snapshot root must be an array")
+        else:
+            snapshot_cases = None
+            if len(group) > 4:
+                raise ValueError("projected source ordinals require authenticated snapshot bytes")
         selected = []
-        for ordinal, case in enumerate(cases):
+        if len(source_ordinals) != len(cases):
+            raise ValueError("source ordinal count does not match projected cases")
+        ordinals = list(source_ordinals)
+        if any(type(position) is not int or position < 0 for position in ordinals):
+            raise ValueError("source ordinals must be non-negative integers")
+        if len(set(ordinals)) != len(ordinals):
+            raise ValueError("duplicate source ordinal makes projected identity ambiguous")
+        if snapshot_cases is not None:
+            for position, case in zip(ordinals, cases):
+                if position >= len(snapshot_cases) or snapshot_cases[position] != case:
+                    raise ValueError(f"projected case does not match captured source at ordinal {position}")
+        for ordinal, case in zip(ordinals, cases):
             if not isinstance(case, dict):
                 report.append({"source": source, "source_sha256": source_sha256, "category": category,
                                "ordinal": ordinal, "identity": {"source": source, "source_sha256": source_sha256,
@@ -102,6 +136,14 @@ def replay_cases(case_groups, invoke):
                    "unresolved_fields": (["capture semantics"] if case.get("capture", False) else []) +
                        [f"unsupported key: {key}" for key in case if key not in
                         {"type", "name", "ret", "output", "capture", "input", "param"}]}
+            # Extraction positions are zero-based; legacy UNIT identities were
+            # one-based. Preserve both rather than silently renumbering rows.
+            row["source_position"] = ordinal
+            row["identity_version"] = "legacy-unit-v1"
+            row["legacy_ordinal"] = ordinal + 1
+            row["identity"].update(source_position=ordinal,
+                                   identity_version="legacy-unit-v1",
+                                   legacy_ordinal=ordinal + 1)
             expected_type = {"operators": "op", "transformations": "tfn"}.get(category)
             if typ not in ("op", "tfn"):
                 row["status"] = "unsupported-type"

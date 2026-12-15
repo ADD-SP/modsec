@@ -18,7 +18,7 @@ struct Entry {
     expires_at: Option<SystemTime>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-enum StorageKey {
+pub(crate) enum StorageKey {
     Legacy(Collection, String),
     ScopedGlobal(String, String),
     ScopedResource(String, String),
@@ -158,6 +158,18 @@ pub struct ResourceBinding {
     key: String,
 }
 impl ResourceBinding {
+    pub(crate) fn set_expiry_after(
+        &self,
+        member: &str,
+        now: SystemTime,
+        ttl: Duration,
+    ) -> Result<(), CollectionError> {
+        self.store.set_scoped_expiry_after(
+            StorageKey::ScopedResource(self.key.clone(), member.to_owned()),
+            now,
+            ttl,
+        )
+    }
     /// Return the literal key selected for this binding.
     pub fn key(&self) -> &str {
         &self.key
@@ -234,6 +246,16 @@ fn global_storage_key(scope: &str, name: &str) -> StorageKey {
 }
 
 impl GlobalBinding {
+    pub(crate) fn set_expiry_after(
+        &self,
+        scope: &str,
+        name: &str,
+        now: SystemTime,
+        ttl: Duration,
+    ) -> Result<(), CollectionError> {
+        self.store
+            .set_scoped_expiry_after(global_storage_key(scope, name), now, ttl)
+    }
     /// Read a GLOBAL variable as bytes.
     pub fn get(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
         self.get_for("", name)
@@ -400,6 +422,28 @@ mod global_binding_tests {
 }
 
 impl CollectionStore {
+    pub(crate) fn set_scoped_expiry_after(
+        &self,
+        key: StorageKey,
+        now: SystemTime,
+        ttl: Duration,
+    ) -> Result<(), CollectionError> {
+        let deadline = now
+            .checked_add(ttl)
+            .ok_or(CollectionError::ExpiryOutOfRange)?;
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        values
+            .entry(key)
+            .or_insert(Entry {
+                value: None,
+                expires_at: None,
+            })
+            .expires_at = Some(deadline);
+        Ok(())
+    }
     pub(crate) fn get_resource(
         &self,
         key: &str,

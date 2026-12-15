@@ -202,6 +202,7 @@ pub(super) fn request_headers(
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
     message_contexts: &mut Vec<crate::RuleMessageContext>,
+    message_logdata_bytes: &mut Vec<Option<Vec<u8>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -1449,6 +1450,81 @@ pub(super) fn request_headers(
                     let crate::RuleAction::SetVar { expression } = action else {
                         continue;
                     };
+                    // Chain-member collection writes are observable before the
+                    // next member is evaluated (and survive a later link miss).
+                    let global_setvar =
+                        [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
+                            .into_iter()
+                            .find_map(|prefix| {
+                                expression
+                                    .get(..prefix.len())
+                                    .filter(|p| p.eq_ignore_ascii_case(prefix))
+                                    .map(|_| &expression[prefix.len()..])
+                            });
+                    if let Some(rest) = global_setvar {
+                        let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        let value = state.expand_global_setvar_value(
+                            &rest[separator + 1..],
+                            matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                            Some(request.method()),
+                            Some(request),
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
+                        )?;
+                        global_binding
+                            .set_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                name.to_ascii_lowercase(),
+                                value,
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
+                    let global_delete = expression
+                        .get(..15)
+                        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
+                        .map(|_| &expression[15..]);
+                    if let Some(name) = global_delete {
+                        let name = std::str::from_utf8(name).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name
+                                .bytes()
+                                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        global_binding
+                            .delete_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                &name.to_ascii_lowercase(),
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
                     if !is_ordinary_tx_setvar(expression) {
                         continue;
                     }
@@ -1681,7 +1757,46 @@ pub(super) fn request_headers(
                 }
             }
         }
-        for action in &rule.actions {
+        // Native v3.0.17 applies each adjacent ordinary TX assignment for each
+        // successful query candidate before proceeding to the next assignment.
+        // Other actions retain their original dispatch slot.
+        let replay_query = !is_chain
+            && matched_values.len() > 1
+            && matches!(rule.condition,
+                RuleCondition::RequestVariables { ref selectors, .. }
+                    if selectors.iter().all(|selector| {
+                        (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
+                            selector.eq_ignore_ascii_case(family)
+                                || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                    prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                        && prefix.get(family.len()) == Some(&b':')
+                                })
+                        })
+                    })
+            );
+        let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
+        let mut schedule = Vec::new();
+        let mut action_index = 0;
+        while action_index < rule.actions.len() {
+            let mut end = action_index;
+            if replay_query {
+                while end < rule.actions.len() && replayable(&rule.actions[end]) {
+                    end += 1;
+                }
+            }
+            if end > action_index + 1 {
+                for context in &matched_values {
+                    for action in &rule.actions[action_index..end] {
+                        schedule.push((action, Some(context)));
+                    }
+                }
+                action_index = end;
+            } else {
+                schedule.push((&rule.actions[action_index], None));
+                action_index += 1;
+            }
+        }
+        for (action, replay_context) in schedule {
             match action {
                 RuleAction::Pass => {}
                 RuleAction::Custom { action, argument } => {
@@ -1789,6 +1904,9 @@ pub(super) fn request_headers(
                         .filter(|p| p.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
                         .map(|_| &expression[15..]);
                     if let Some(name) = global_delete {
+                        if is_chain {
+                            continue;
+                        }
                         let name = std::str::from_utf8(name).map_err(|_| {
                             StateError::InvalidSetVar(
                                 String::from_utf8_lossy(expression).into_owned(),
@@ -1820,6 +1938,9 @@ pub(super) fn request_headers(
                                     .map(|_| &expression[prefix.len()..])
                             });
                     if let Some(rest) = global_setvar {
+                        if is_chain {
+                            continue;
+                        }
                         let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
                             StateError::InvalidSetVar(
                                 String::from_utf8_lossy(expression).into_owned(),
@@ -2042,7 +2163,10 @@ pub(super) fn request_headers(
                         } else {
                             // A standalone argument/header collection is reduced to one rule match,
                             // while each successful query candidate carries its own TX effect context.
-                            let header_effects: Vec<_> = if !is_chain
+                            let header_effects: Vec<_> = if let Some((value, name)) = replay_context
+                            {
+                                vec![(value.as_slice(), name.as_slice())]
+                            } else if !is_chain
                                 && is_ordinary_tx_setvar(expression)
                                 && !matched_values.is_empty()
                                 && matches!(rule.condition,
@@ -2056,7 +2180,8 @@ pub(super) fn request_headers(
                                                     })
                                             })
                                         })
-                                ) {
+                                )
+                            {
                                 matched_values
                                     .iter()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice()))
@@ -2132,19 +2257,27 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::ExpireVar { expression } => {
-                    // This scoped implementation supports only the already-bound IP
-                    // collection. GLOBAL expiry has different legacy persistence semantics.
+                    // Expiry is attached to the exact key/member selected by the
+                    // transaction's successful collection binding.
                     let invalid = || {
                         StateError::InvalidSetVar(format!(
                             "expirevar:{}",
                             String::from_utf8_lossy(expression)
                         ))
                     };
-                    let rest = expression
-                        .get(..3)
-                        .filter(|p| p.eq_ignore_ascii_case(b"ip."))
-                        .map(|_| &expression[3..])
-                        .ok_or_else(invalid)?;
+                    let (namespace, rest) = [
+                        b"ip.".as_slice(),
+                        b"global.".as_slice(),
+                        b"resource.".as_slice(),
+                    ]
+                    .into_iter()
+                    .find_map(|prefix| {
+                        expression
+                            .get(..prefix.len())
+                            .filter(|p| p.eq_ignore_ascii_case(prefix))
+                            .map(|_| (&expression[..prefix.len() - 1], &expression[prefix.len()..]))
+                    })
+                    .ok_or_else(invalid)?;
                     let separator = rest.iter().position(|b| *b == b'=').ok_or_else(invalid)?;
                     let (name, seconds) = (&rest[..separator], &rest[separator + 1..]);
                     if name.is_empty()
@@ -2159,18 +2292,34 @@ pub(super) fn request_headers(
                         .parse::<u64>()
                         .map_err(|_| invalid())?;
                     let now = std::time::SystemTime::now();
-                    collections
-                        .set_expiry_after(
-                            Collection::Ip,
-                            format!(
-                                "{}:{}",
-                                ip_collection_key.as_deref().unwrap_or("").to_owned(),
-                                String::from_utf8_lossy(name).to_ascii_lowercase()
-                            ),
-                            now,
-                            std::time::Duration::from_secs(seconds),
-                        )
-                        .map_err(StateError::from)?;
+                    let member = String::from_utf8_lossy(name).to_ascii_lowercase();
+                    let ttl = std::time::Duration::from_secs(seconds);
+                    if namespace.eq_ignore_ascii_case(b"ip") {
+                        collections
+                            .set_expiry_after(
+                                Collection::Ip,
+                                format!("{}:{member}", ip_collection_key.as_deref().unwrap_or("")),
+                                now,
+                                ttl,
+                            )
+                            .map_err(StateError::from)?;
+                    } else if namespace.eq_ignore_ascii_case(b"global") {
+                        global_binding
+                            .set_expiry_after(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                &member,
+                                now,
+                                ttl,
+                            )
+                            .map_err(StateError::from)?;
+                    } else {
+                        let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
+                        crate::collections::ResourceCollection::from_store(collections.clone())
+                            .bind(key)
+                            .map_err(|_| invalid())?
+                            .set_expiry_after(&member, now, ttl)
+                            .map_err(StateError::from)?;
+                    }
                 }
                 RuleAction::Capture => {}
                 RuleAction::InitIp { key } => {
@@ -2221,6 +2370,7 @@ pub(super) fn request_headers(
                         if let Some(message) = message_record.take() {
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
+                            message_logdata_bytes.push(None);
                             message_contexts.push(crate::RuleMessageContext {
                                 transaction_id,
                                 phase,
@@ -2293,6 +2443,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
+        let mut retained_logdata_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
@@ -2329,26 +2480,33 @@ pub(super) fn request_headers(
                     process_cpu_start,
                     false,
                 )?;
-                message.logdata = Some(
-                    state
-                        .expand_logdata_for_rule(
-                            &with_duration,
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                            Some(request.method()),
-                            request,
-                            (
-                                global_binding,
-                                global_collection_key.as_deref().unwrap_or(""),
-                                rule.revision.as_deref(),
-                                collections,
-                                ip_collection_key.as_deref(),
-                                resource_collection_key.as_deref(),
-                            ),
-                        )
-                        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
-                );
+                let expanded = state.expand_logdata_for_rule(
+                    &with_duration,
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(request.method()),
+                    request,
+                    (
+                        global_binding,
+                        global_collection_key.as_deref().unwrap_or(""),
+                        rule.revision.as_deref(),
+                        collections,
+                        ip_collection_key.as_deref(),
+                        resource_collection_key.as_deref(),
+                    ),
+                )?;
+                message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
+                if phase == 1 {
+                    // Valid UTF-8 is already represented losslessly by the
+                    // public string; retain a marker only, avoiding a second
+                    // allocation. Keep the original buffer for lossy display.
+                    retained_logdata_bytes = Some(if std::str::from_utf8(&expanded).is_ok() {
+                        Vec::new()
+                    } else {
+                        expanded
+                    });
+                }
             }
             if !rule.tags.is_empty() {
                 message.tags = rule
@@ -2388,6 +2546,7 @@ pub(super) fn request_headers(
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
+            message_logdata_bytes.push(retained_logdata_bytes);
             message_contexts.push(crate::RuleMessageContext {
                 transaction_id,
                 phase,
@@ -2563,6 +2722,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2602,6 +2762,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2635,6 +2796,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2731,6 +2893,7 @@ mod tests {
                 &mut messages,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2804,6 +2967,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),

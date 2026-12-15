@@ -1,0 +1,14 @@
+runtime=ModSecurity v3.0.17 (Linux)
+mode=file input=/tmp/t1189-native/fixtures/upper.conf
+load=2 error=""
+fresh_method=POST
+uri_result=1
+stage=headers result=1 messages=0
+stage=body result=1 messages=2
+id=93101 phase=2 msg="Apple-ID-PHASE" data="Pear-iD-pHaSe"
+id=93102 phase=2 msg="Plum-ID-PHASE" data="Peach-iD-pHaSe"
+fresh_method=GET
+uri_result=1
+stage=headers result=1 messages=0
+stage=body result=1 messages=1
+id=93102 phase=2 msg="Plum-ID-PHASE" data="Peach-iD-pHaSe"

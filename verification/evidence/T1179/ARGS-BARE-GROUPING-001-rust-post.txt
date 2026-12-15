@@ -1,0 +1,6 @@
+Rust post-change regression evidence.
+Command: cargo test -p modsec --test transaction_readback
+Outcome: passed, 7 tests; includes repeated keys fruit and berry, multiple distinct names, alternate interleaving, and keyed selector order control.
+Command: cargo test -p modsec --lib
+Outcome: passed, 245 unit tests.
+The independent native public-interface observations remain in bare.raw and REPORT.md; evaluator trace order is not conflated with host readback order.

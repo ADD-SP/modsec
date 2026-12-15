@@ -1,0 +1,71 @@
+Tue Dec 15 20:49:50 UTC 2026
+Linux 3d8013ab05c3 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	@echo "Need to reconfigure with --enable-valgrind-$(1)"
+CURL_CFLAGS='-DWITH_CURL -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1  -DWITH_CURL_SSLVERSION_TLSv1_2'
+CURL_DISPLAY='-lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 '
+CURL_FOUND='1'
+CURL_LDADD='-lcurl '
+CURL_LDFLAGS=''
+CURL_VERSION='8.14.1'
+DX_ENV=' SRCDIR='\''.'\'' PROJECT='\''ModSecurity'\'' DOCDIR='\''doxygen-doc'\'' VERSION='\''3.0'\'' HAVE_DOT='\''NO'\'' GENERATE_MAN='\''NO'\'' GENERATE_RTF='\''NO'\'' GENERATE_XML='\''NO'\'' GENERATE_HTMLHELP='\''NO'\'' GENERATE_CHI='\''NO'\'' GENERATE_HTML='\''NO'\'' GENERATE_LATEX='\''NO'\'''
+LIBXML2_CFLAGS='-DWITH_LIBXML2 -I/usr/include/libxml2 '
+LIBXML2_DISPLAY='-lxml2 , -I/usr/include/libxml2 '
+LIBXML2_FOUND='1'
+LIBXML2_LDADD='-lxml2 '
+LIBXML2_LDFLAGS=''
+LIBXML2_VERSION='2.9.14'
+LMDB_CFLAGS=''
+LMDB_DISPLAY=''
+LMDB_FOUND='2'
+LMDB_LDADD=''
+LMDB_LDFLAGS=''
+LMDB_VERSION='0.9.31'
+PCRE2_CFLAGS=' '
+PCRE2_DISPLAY='-lpcre2-8 , '
+PCRE2_FOUND='1'
+PCRE2_LDADD='-lpcre2-8 '
+PCRE2_LDFLAGS=''
+PCRE2_VERSION='10.46'
+PCRE_CFLAGS=''
+PCRE_CONFIG=''
+PCRE_CPPFLAGS=''
+PCRE_DISPLAY=''
+PCRE_FOUND=''
+PCRE_LDADD=''
+PCRE_LDFLAGS=''
+PCRE_LD_PATH=''
+PCRE_VERSION=''
+SSDEEP_CFLAGS='-DWITH_SSDEEP -I/usr/include'
+SSDEEP_DISPLAY='/usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include'
+SSDEEP_FOUND='1'
+SSDEEP_LDADD='-lfuzzy'
+SSDEEP_LDFLAGS='-L/usr/lib/x86_64-linux-gnu'
+SSDEEP_VERSION='unknown'
+YAJL_CFLAGS=' -DWITH_YAJL -I/usr/include'
+YAJL_DISPLAY='-lyajl ,  -DWITH_YAJL -I/usr/include'
+YAJL_FOUND='1'
+YAJL_LDADD='-lyajl '
+YAJL_LDFLAGS=''
+YAJL_VERSION='2.1.0'
+YAJL_VERSION_FALSE='#'
+YAJL_VERSION_TRUE=''
+#define MSC_WITH_CURL 1
+LD_LIBRARY_PATH=/usr/local/lib
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
