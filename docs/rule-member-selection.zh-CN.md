@@ -1,20 +1,11 @@
 # 当前规则成员选择
 
-对于简单的非链式规则，目标变量 `RULE:severity` 和 `RULE:logdata` 只选择
-当前正在求值规则声明的元数据。severity 以原生数字级别返回（Emergency 0
-至 Debug 7）；数字 severity 保留原数字。`RULE:logdata` 返回配置的字面动作值。
-元数据缺失时不产生候选值；显式空值 `logdata:''` 则产生一个空值。现有
-`RULE:id` 和 `RULE:msg` 行为保持不变。选择仅限本次调用，邻接规则和后续事务
-不会继承这些成员。
+目标变量 RULE:severity 和 RULE:logdata 只选择当前正在求值规则的有效元数据。severity 以原生数字级别返回（Emergency 0 至 Debug 7）；数字 severity 保留原值。RULE:logdata 在求值时针对当前事务展开配置值中的 TX 宏；缺失的 TX 引用展开为空值。元数据不存在时不产生候选值。显式空 logdata:'' 仍在加载时被拒绝。RULE:id 和 RULE:msg 行为不变。
 
-本支持不声称链式规则归属、默认动作元数据、其他拼写/大小写或保留消息宏展开
-具有兼容性。这些形式不会因本实现而扩大支持范围；此处也不进行链式规则降级或
-链元数据传播。
+在已完成的规则链中，普通子规则也能选择仅由起始规则声明并继承的元数据。子规则显式声明时仍优先选择自己的元数据；保留消息仍遵循现有归属语义。本支持不扩展默认动作元数据或其他宏上下文。
 
-可用以下命令复现正向、空/缺失及邻接规则控制测试：
-
-```sh
+可运行以下回归：
+cargo test -p modsec --test current_rule_dynamic_logdata --locked
 cargo test -p modsec --test rule_messages --locked rule_severity_and_logdata_are_current_rule_members_only
-```
 
-回归仅使用合成水果标签和事务内存状态。
+回归仅使用合成水果值及事务内存状态。
