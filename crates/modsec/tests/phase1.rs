@@ -249,6 +249,7 @@ fn html_entity_decode_is_available_for_ordinary_fruit_uri_labels() {
         ("/fruit/pe&unknown;ar", 98214),
         ("/fruit/pe&ampar", 98215),
         ("/fruit/pear&#38applex", 98216),
+        ("/fruit/pear&#38apple", 98210),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", input.as_bytes()));
         assert_eq!(
