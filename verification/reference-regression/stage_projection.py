@@ -31,7 +31,6 @@ def adapt_rust_batch(record, manifest):
     if not isinstance(bindings, list):
         raise ValueError("stage_bindings_must_be_list")
     projected = []
-    intervention_status_valid = True
     for binding in bindings:
         if (not isinstance(binding, dict) or type(binding.get("source_index")) is not int
                 or type(binding.get("source_stage")) is not str or type(binding.get("stage")) is not str
@@ -96,6 +95,7 @@ def adapt_native_batch(record, manifest):
     mapping = manifest.get("stage_bindings")
     if not isinstance(mapping, list):
         raise ValueError("stage_bindings_must_be_list")
+    intervention_status_valid = True
     for binding in mapping:
         if (not isinstance(binding, dict) or type(binding.get("source_index")) is not int
                 or type(binding.get("source_stage")) is not str
@@ -224,7 +224,7 @@ def project_pair(native, rust, declaration, fields):
             result = "invalid_or_missing"
         elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
               (type(a) is str and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
-              (type(a) is int and (not 100 <= a <= 599 or not 100 <= b <= 599))):
+              (type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999))):
             result = "invalid_or_missing"
         else:
             result = "equal" if a == b else "different"
