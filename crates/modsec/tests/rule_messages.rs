@@ -351,6 +351,42 @@ fn ordinary_setvar_reads_only_its_own_rule_revision() {
 }
 
 #[test]
+fn logdata_expands_current_rule_revision_for_retained_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1190,phase:1,pass,rev:007,logdata:'%{RULE:rev}|%{RULE.rev}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1191,phase:1,pass,logdata:'[%{RULE:rev}]'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1193,phase:1,pass,rev:miss,logdata:'miss:%{RULE:rev}'\"\n",
+    )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("|"));
+        assert_eq!(tx.messages()[1].logdata.as_deref(), Some("[]"));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [1190, 1191]
+        );
+    }
+    let mut miss = rules.transaction(Request::new("GET"));
+    miss.process_request_headers().unwrap();
+    assert!(
+        miss.messages()
+            .iter()
+            .all(|message| message.rule_id != 1193)
+    );
+    let invalid = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1192,phase:1,pass,logdata:'%{unterminated'\"\n",
+    )).unwrap();
+    let mut tx = invalid.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+}
+
+#[test]
 fn current_rule_revision_is_a_scalar_rule_target() {
     let rules = Engine
         .load(concat!(

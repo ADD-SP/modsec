@@ -282,6 +282,43 @@ impl TransactionState {
         )
     }
 
+    /// Apply native v3.0.17's empty expansion for revision selectors in
+    /// retained logdata before the ordinary transaction macro pass.
+    pub(crate) fn expand_logdata_for_rule(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        context: (&crate::collections::GlobalBinding, &str, Option<&str>),
+    ) -> Result<Vec<u8>, StateError> {
+        let (global, scope, _revision) = context;
+        let mut staged = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            staged.extend_from_slice(&rest[..start]);
+            let after = &rest[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                staged.extend_from_slice(&rest[start..]);
+                rest = &[];
+                break;
+            };
+            let selector = &after[..end];
+            if selector.eq_ignore_ascii_case(b"RULE:rev")
+                || selector.eq_ignore_ascii_case(b"RULE.rev")
+            {
+                // Native's retained m_data is empty for these selectors even
+                // when revision metadata is present. `revision` remains an
+                // argument for API-call compatibility but is not projected.
+            } else {
+                staged.extend_from_slice(&rest[start..start + 2 + end + 1]);
+            }
+            rest = &after[end + 1..];
+        }
+        staged.extend_from_slice(rest);
+        self.expand_logdata_with_global(&staged, matched, request_method, request, global, scope)
+    }
+
     /// Expand macros using borrowed request fields in addition to transaction state.
     pub fn expand_bytes_with_request(
         &self,

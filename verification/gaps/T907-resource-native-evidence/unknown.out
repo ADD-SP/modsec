@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG=unknown.conf LOAD=-1 ERROR=[Rules error. File: unknown.conf. Line: 3. Column: 9. Something wrong with initcol: collection must be `ip', `global' or `resource' ]

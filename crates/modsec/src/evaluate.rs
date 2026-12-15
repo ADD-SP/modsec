@@ -1398,15 +1398,18 @@ pub(super) fn request_headers(
                             request_body_error_message.unwrap_or(""),
                         );
                         state
-                            .expand_logdata_with_global(
+                            .expand_logdata_for_rule(
                                 with_body_error.as_bytes(),
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
-                                global_binding,
-                                global_collection_key.as_deref().unwrap_or(""),
+                                (
+                                    global_binding,
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    rule.revision.as_deref(),
+                                ),
                             )
                             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
                     })
@@ -1813,6 +1816,47 @@ pub(super) fn request_headers(
                         }));
                     }
                 }
+                RuleAction::ExpireVar { expression } => {
+                    // This scoped implementation supports only the already-bound IP
+                    // collection. GLOBAL expiry has different legacy persistence semantics.
+                    let invalid = || {
+                        StateError::InvalidSetVar(format!(
+                            "expirevar:{}",
+                            String::from_utf8_lossy(expression)
+                        ))
+                    };
+                    let rest = expression
+                        .get(..3)
+                        .filter(|p| p.eq_ignore_ascii_case(b"ip."))
+                        .map(|_| &expression[3..])
+                        .ok_or_else(invalid)?;
+                    let separator = rest.iter().position(|b| *b == b'=').ok_or_else(invalid)?;
+                    let (name, seconds) = (&rest[..separator], &rest[separator + 1..]);
+                    if name.is_empty()
+                        || !name.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                        || seconds.is_empty()
+                        || !seconds.iter().all(u8::is_ascii_digit)
+                    {
+                        return Err(invalid().into());
+                    }
+                    let seconds = std::str::from_utf8(seconds)
+                        .map_err(|_| invalid())?
+                        .parse::<u64>()
+                        .map_err(|_| invalid())?;
+                    let now = std::time::SystemTime::now();
+                    collections
+                        .set_expiry_after(
+                            Collection::Ip,
+                            format!(
+                                "{}:{}",
+                                ip_collection_key.as_deref().unwrap_or("").to_owned(),
+                                String::from_utf8_lossy(name).to_ascii_lowercase()
+                            ),
+                            now,
+                            std::time::Duration::from_secs(seconds),
+                        )
+                        .map_err(StateError::from)?;
+                }
                 RuleAction::Capture => {}
                 RuleAction::InitIp { key } => {
                     let expanded = match state.expand_bytes_with_request(
@@ -1917,15 +1961,18 @@ pub(super) fn request_headers(
                 );
                 message.logdata = Some(
                     state
-                        .expand_logdata_with_global(
+                        .expand_logdata_for_rule(
                             with_body_error.as_bytes(),
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
                             request,
-                            global_binding,
-                            global_collection_key.as_deref().unwrap_or(""),
+                            (
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                                rule.revision.as_deref(),
+                            ),
                         )
                         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
                 );

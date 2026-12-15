@@ -39,6 +39,7 @@ pub(super) enum Statement {
         variable: String,
         operator: String,
         actions: String,
+        actions_omitted: bool,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -252,7 +253,22 @@ pub(super) fn compile(
     let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
+    // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
+    // but reports a parse error if another SecRule follows it. A quoted empty
+    // action list is a distinct token and does not have this parser boundary.
+    let mut omitted_terminal_chain_link = None;
     for statement in statements.into_iter().chain(updates) {
+        if let Some(omitted_line) = omitted_terminal_chain_link {
+            if let Statement::Rule { line, .. } = &statement {
+                return Err(LoadError::new(
+                    *line,
+                    format!(
+                        "expected end of rule chain after omitted actions on line {omitted_line}"
+                    ),
+                ));
+            }
+            omitted_terminal_chain_link = None;
+        }
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
@@ -850,6 +866,22 @@ pub(super) fn compile(
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action
+                        .get(..9)
+                        .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
+                    {
+                        let value = if action.eq_ignore_ascii_case("expirevar") {
+                            argument.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "invalid expirevar action"));
+                        }
+                        compiled.push(RuleAction::ExpireVar {
+                            expression: value.as_bytes().to_vec(),
+                        });
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         if let Some(key) = value.strip_prefix("ip=") {
@@ -967,6 +999,7 @@ pub(super) fn compile(
                 variable,
                 operator,
                 actions,
+                actions_omitted,
                 line,
                 source_path,
             } => {
@@ -983,6 +1016,7 @@ pub(super) fn compile(
                 }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
+                omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
@@ -1408,6 +1442,22 @@ pub(super) fn compile(
                         let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
+                        });
+                    } else if action
+                        .get(..9)
+                        .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
+                    {
+                        let expression = if action.eq_ignore_ascii_case("expirevar") {
+                            value.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
+                        if expression.is_empty() {
+                            return Err(LoadError::new(line, "invalid expirevar action"));
+                        }
+                        compiled_actions.push(RuleAction::ExpireVar {
+                            expression: expression.as_bytes().to_vec(),
                         });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);

@@ -739,6 +739,10 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Set a bound IP member's expiry in seconds.
+    ExpireVar {
+        expression: Vec<u8>,
+    },
     /// Export regex match groups into transaction TX variables.
     Capture,
     InitIp {
@@ -1067,9 +1071,106 @@ impl RuleOrigin {
 /// # let _ = rules;
 /// # Ok::<(), modsec::LoadError>(())
 /// ```
+/// One in-memory configuration unit and its diagnostic source path.
+#[derive(Debug, Clone)]
+pub struct ConfigSource<'a> {
+    path: std::path::PathBuf,
+    text: &'a str,
+}
+
+impl<'a> ConfigSource<'a> {
+    /// Create a labeled in-memory configuration unit. The path is not read.
+    pub fn new(path: impl AsRef<std::path::Path>, text: &'a str) -> Self {
+        Self {
+            path: path.as_ref().to_owned(),
+            text,
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
+    /// Load several in-memory rule units in order as one compilation.
+    ///
+    /// Each unit retains its own diagnostic origin, but directives are parsed
+    /// in a single combined stream: this is *not* equivalent to repeatedly
+    /// loading a mutable ModSecurity `RulesSet`. In particular, setting and
+    /// duplicate-ID behavior follows this engine's combined-stream semantics.
+    /// This bounded API does not expand `Include`; use [`Engine::load_file`]
+    /// for a file tree. The returned ruleset is immutable and shareable.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine};
+    /// let units = [
+    ///     ConfigSource::new("fruit-a.conf", "SecRuleEngine On\n"),
+    ///     ConfigSource::new("fruit-b.conf", "SecRule REQUEST_METHOD \"@streq POST\" \"id:82001,phase:1,deny,status:403\"\n"),
+    /// ];
+    /// let rules = Engine.load_sources(&units)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
+        self.load_sources_with_config(units, &EngineConfig::default())
+    }
+
+    /// Like [`Engine::load_sources`], with the usual synchronous extensions.
+    pub fn load_sources_with_config(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut text = String::new();
+        let mut lines = Vec::new();
+        for unit in units {
+            let path = unit.path.clone();
+            let backing: Arc<str> = Arc::from(unit.text);
+            let mut offset = 0;
+            for (index, physical) in unit.text.split_inclusive('\n').enumerate() {
+                let line = physical
+                    .strip_suffix('\n')
+                    .unwrap_or(physical)
+                    .strip_suffix('\r')
+                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                let start = offset;
+                offset += physical.len();
+                lines.push(sources::SourceLine {
+                    text: line.to_owned(),
+                    path: path.clone(),
+                    line: index + 1,
+                    bytes: start..start + line.len(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                });
+                text.push_str(physical);
+            }
+            if !unit.text.is_empty() && !unit.text.ends_with('\n') {
+                text.push('\n');
+            }
+        }
+        self.load_impl(
+            &text,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+        )
+        .map_err(|source| {
+            // `load_impl` reports the combined-stream line. Resolve it through
+            // the same origin table supplied to the parser; the final unit is
+            // not necessarily where a semantic or syntax error originated.
+            let path = source
+                .line()
+                .checked_sub(1)
+                .and_then(|line| lines.get(line))
+                .map(|line| line.path.clone());
+            match path {
+                Some(path) => SourceError::RuleAt { path, source },
+                None => SourceError::Rule(source),
+            }
+        })
+    }
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
         self.load_impl(
@@ -1846,10 +1947,12 @@ impl Engine {
                 .strip_prefix('"')
                 .map(|s| s.strip_suffix('"').unwrap_or(s))
                 .unwrap_or("");
+            let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
+                actions_omitted,
                 line,
                 source_path: rule_source_path,
             });
@@ -3568,6 +3671,115 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    fn expirevar_zero_expires_only_the_bound_ip_member() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900006,phase:1,initcol:ip=fruit-a,setvar:IP.color=green,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        writer.process_request_headers().unwrap();
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "fruit-a:color")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn expirevar_execution_reports_invalid_inputs_as_typed_errors() {
+        for expression in [
+            "ip.color=",
+            "ip.color=-1",
+            "ip.color=1.5",
+            "ip.color=18446744073709551616",
+            "global.color=1",
+        ] {
+            let rules = Engine.load(&format!("SecRuleEngine On\nSecAction \"id:900070,phase:1,initcol:ip=fruit-invalid,expirevar:{expression},pass,nolog\"\n")).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            assert!(
+                matches!(
+                    tx.process_request_headers(),
+                    Err(super::TransactionError::State(
+                        super::state::StateError::InvalidSetVar(_)
+                    ))
+                ),
+                "{expression}"
+            );
+        }
+    }
+
+    #[test]
+    fn expirevar_execution_missing_member_is_not_created_and_order_is_observable() {
+        let missing = Engine.load("SecRuleEngine On\nSecAction \"id:900071,phase:1,initcol:ip=fruit-missing,expirevar:ip.absent=50,pass,nolog\"\n").unwrap();
+        let mut tx = missing.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            missing
+                .collections()
+                .get(Collection::Ip, "fruit-missing:absent")
+                .unwrap(),
+            None
+        );
+
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900072,phase:1,initcol:ip=fruit-order,pass,nolog\"\nSecAction \"id:900074,phase:1,expirevar:ip.color=60,setvar:IP.color=green,pass,nolog\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "fruit-order:color")
+                .unwrap(),
+            Some(b"green".to_vec())
+        );
+        // The native reverse ordering gives the subsequently written value
+        // the deadline created by expirevar on the then-missing member.
+        assert_eq!(
+            rules
+                .collections()
+                .get_at(
+                    Collection::Ip,
+                    "fruit-order:color",
+                    std::time::SystemTime::now() + std::time::Duration::from_secs(60),
+                )
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn expirevar_overwrite_replaces_expiry_and_alternate_key_is_isolated() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900073,phase:1,initcol:ip=fruit-overwrite,setvar:IP.color=green,expirevar:ip.color=60,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        // Seed another member in this engine's shared store before exercising
+        // the actual rule through a public transaction.
+        let store = rules.collections();
+        store
+            .store(Collection::Ip, "fruit-other:color", b"blue".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-other:color").unwrap(),
+            Some(b"blue".to_vec())
+        );
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-overwrite:color").unwrap(),
+            None
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-other:color").unwrap(),
+            Some(b"blue".to_vec())
+        );
+    }
+
+    #[test]
     fn same_rule_initcol_is_not_visible_to_setvar_until_the_next_rule() {
         let rules = Engine.load(
             "SecRuleEngine On\nSecAction \"id:900004,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900005,phase:1,deny,status:403\"\n",
@@ -3922,7 +4134,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
             .load(
                 r#"SecRuleEngine On
 SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
-SecRule MATCHED_VARS "@streq pear"
+SecRule MATCHED_VARS "@streq pear" ""
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,
             )

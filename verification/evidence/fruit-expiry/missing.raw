@@ -1,0 +1,39 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "missing.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/write"] [unique_id "179733675753.893322"] [ref ""] [hostname ""] [uri "/write"] [unique_id "179733675753.893322"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "missing.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/write"] [unique_id "179733675753.893322"] [ref ""] [hostname ""] [uri "/write"] [unique_id "179733675753.893322"]
+TX /write KEY peach BEFORE 0.000034 AFTER 0.000105 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "missing.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "17973367573.722360"] [ref ""] [hostname ""] [uri "/read"] [unique_id "17973367573.722360"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "missing.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "17973367573.722360"] [ref ""] [hostname ""] [uri "/read"] [unique_id "17973367573.722360"]
+TX /read KEY peach BEFORE 0.000130 AFTER 0.000148 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "missing.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "17973367573.438009"] [ref ""] [hostname ""] [uri "/read"] [unique_id "17973367573.438009"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "missing.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "17973367573.438009"] [ref ""] [hostname ""] [uri "/read"] [unique_id "17973367573.438009"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:pear' (Value: `0' ) [file "missing.conf"] [line "7"] [id "1105"] [rev ""] [msg "pear absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "17973367573.438009"] [ref ""] [hostname ""] [uri "/read"] [unique_id "17973367573.438009"]
+TX /read KEY plum BEFORE 0.000164 AFTER 0.000185 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "missing.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675720.076280"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675720.076280"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "missing.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675720.076280"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675720.076280"]
+TX /read KEY peach BEFORE 0.101180 AFTER 0.101234 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "missing.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "17973367587.401989"] [ref ""] [hostname ""] [uri "/read"] [unique_id "17973367587.401989"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "missing.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "17973367587.401989"] [ref ""] [hostname ""] [uri "/read"] [unique_id "17973367587.401989"]
+TX /read KEY peach BEFORE 0.902632 AFTER 0.902690 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "missing.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675990.582845"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675990.582845"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "missing.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675990.582845"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675990.582845"]
+TX /read KEY peach BEFORE 2.211511 AFTER 2.211574 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "missing.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733676021.631438"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733676021.631438"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "missing.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733676021.631438"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733676021.631438"]
+TX /read KEY peach BEFORE 3.304289 AFTER 3.304378 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
