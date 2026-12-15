@@ -1594,6 +1594,15 @@ impl Engine {
                         web_app_id = value.to_owned();
                         continue;
                     }
+                    "SecDebugLogLevel" => {
+                        // Only level 0 is implemented: debugging is disabled, so
+                        // there is no debug sink or observable output to configure.
+                        // Do not silently accept levels that would require logging.
+                        if directive.body.trim() != "0" {
+                            return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
+                        }
+                        continue;
+                    }
                     "SecCookieFormat" => {
                         cookie_format = directive
                             .body
