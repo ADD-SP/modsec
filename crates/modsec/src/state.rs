@@ -330,6 +330,42 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            let reference_bytes = reference.as_bytes();
+            let argument_source = if reference_bytes
+                .get(..9)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
+            {
+                Some((true, &reference_bytes[9..]))
+            } else if reference_bytes
+                .get(..10)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
+            {
+                Some((false, &reference_bytes[10..]))
+            } else {
+                None
+            };
+            if let Some((get, name)) = argument_source {
+                if name.is_empty() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let req =
+                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let arguments = if get {
+                    req.query_arguments()
+                } else {
+                    req.form_arguments()
+                };
+                if let Some(value) = arguments
+                    .unwrap_or(&[])
+                    .iter()
+                    .rev()
+                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                {
+                    output.extend_from_slice(value.value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             let header = reference.as_bytes();
             if header
                 .get(..15)

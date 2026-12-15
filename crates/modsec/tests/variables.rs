@@ -42,6 +42,27 @@ fn public_resolution_keeps_order_duplicates_and_borrowed_bytes() {
 }
 
 #[test]
+fn argument_name_resolution_preserves_multibyte_and_non_utf8_labels() {
+    let names: [&[u8]; 2] = ["café".as_bytes(), &[b'x', 0xff]];
+    let args = [
+        Argument {
+            name: names[0],
+            value: b"green",
+        },
+        Argument {
+            name: names[1],
+            value: b"blue",
+        },
+    ];
+    let request = Request::with_uri(b"GET", b"/").with_arguments(&args);
+    let resolved = RequestVariables::resolve(&request, b"ARGS").unwrap();
+    assert_eq!(resolved[0].key, Some(names[0]));
+    assert_eq!(resolved[1].key, Some(names[1]));
+    assert_eq!(resolved[0].key.unwrap().as_ptr(), names[0].as_ptr());
+    assert_eq!(resolved[1].key.unwrap().as_ptr(), names[1].as_ptr());
+}
+
+#[test]
 fn collection_selectors_count_occurrences_and_distinguish_absence() {
     let request = Request::with_uri(b"GET", b"/").with_headers(&[
         Header {

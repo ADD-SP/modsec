@@ -958,6 +958,20 @@ impl Engine {
             .map(Ok)?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
+            if logical.is_continued()
+                && original_text
+                    .split_once(char::is_whitespace)
+                    .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecComponentSignature"))
+                && statement::parse_component_signature(original_text).is_ok()
+            {
+                let line = source_map
+                    .position(logical.start_byte())
+                    .map_or(1, |position| position.line);
+                return Err(LoadError::new(
+                    line,
+                    "SecComponentSignature cannot use physical line continuation",
+                ));
+            }
             let normalized_text;
             let text = if original_text
                 .split_once(char::is_whitespace)
@@ -1481,6 +1495,13 @@ impl Engine {
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
         let lines = sources::load(path.as_ref())?;
+        // Preserve parser spans when the expanded input is still a single
+        // physical source. Any include can shift byte offsets, including a
+        // later parent line, so ranges are withheld for the whole expanded
+        // source unless every line originates in the same file.
+        let source_is_unexpanded = lines
+            .first()
+            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         let source = lines
             .iter()
             .map(|line| line.text.as_str())
@@ -1501,6 +1522,15 @@ impl Engine {
                     path: line.path.clone(),
                     source: LoadError {
                         line: line.line,
+                        // Parser spans index the expanded source buffer, not the
+                        // physical child file. Until a physical-byte map is
+                        // threaded through expansion, never label that span as
+                        // child-local (it may point at unrelated parent bytes).
+                        diagnostic_range: if source_is_unexpanded {
+                            error.diagnostic_range
+                        } else {
+                            None
+                        },
                         ..error
                     },
                 },
@@ -2059,6 +2089,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -2486,6 +2517,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         match evaluated {
             Ok((outcome, messages)) => {
@@ -2899,7 +2931,7 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
 SecRule MATCHED_VAR "@streq pear"
 "#,
             )
@@ -2914,6 +2946,81 @@ SecRule MATCHED_VAR "@streq pear"
             super::Outcome::Deny {
                 status: 452,
                 rule_id: 900093
+            }
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_uses_chain_match_name_and_resets() {
+        let chain = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900096,phase:1,deny,status:461,chain"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color"
+"#,
+            )
+            .unwrap();
+        let mut positive = chain.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            positive.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900096
+            }
+        );
+        let mut negative = chain.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            negative.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+
+        let independent = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900097,phase:1,pass,nolog"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
+"#,
+            )
+            .unwrap();
+        let mut first = independent.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            first.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        // This fresh transaction must not inherit the preceding green match context.
+        let mut reused = independent.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            reused.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_rejects_empty_selector() {
+        assert!(
+            Engine
+                .load("SecRule MATCHED_VAR_NAME: \"@streq x\" \"id:900099,phase:1,pass\"\n")
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_matches_multibyte_argument_label() {
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS:café \"@streq green\" \"id:900100,phase:1,deny,status:463,chain\"\nSecRule MATCHED_VAR_NAME \"@streq ARGS:café\"\n",
+            )
+            .unwrap();
+        let args = [crate::Argument {
+            name: "café".as_bytes(),
+            value: b"green",
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_arguments(&args));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 463,
+                rule_id: 900100
             }
         );
     }
@@ -2946,8 +3053,8 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
-SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq orange" "id:900089,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
 "#,
             )
@@ -2973,7 +3080,7 @@ SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
         let empty_rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
 "#,
             )
@@ -2994,7 +3101,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
 SecRule MATCHED_VARS "@streq pear"
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,
