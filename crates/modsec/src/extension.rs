@@ -58,6 +58,32 @@ impl TransformationRegistry {
     pub fn get(&self, name: &str) -> Option<Arc<dyn Transformation>> {
         self.transformations.get(name).cloned()
     }
+    /// Resolve a built-in or registered transformation into an immutable execution plan.
+    ///
+    /// ```
+    /// use modsec::{CustomTransformation, TransformationRegistry, TransformationError, apply_prepared};
+    /// #[derive(Debug)] struct Fruit;
+    /// impl CustomTransformation for Fruit {
+    ///     fn transform(&self, input: &[u8]) -> Result<Vec<u8>, TransformationError> {
+    ///         Ok([b"fruit:".as_slice(), input].concat())
+    ///     }
+    /// }
+    /// let mut registry = TransformationRegistry::new();
+    /// registry.register("fruit", Fruit)?;
+    /// let plan = registry.prepare("fruit")?;
+    /// assert_eq!(apply_prepared(b"pear", &plan)?, b"fruit:pear");
+    /// assert!(registry.prepare("missing").is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn prepare(
+        &self,
+        name: &str,
+    ) -> Result<
+        crate::transformations::PreparedTransformation,
+        crate::transformations::TransformationResolutionError,
+    > {
+        crate::transformations::prepare_registered(name, self)
+    }
     /// Register a transformation name without the `t:` prefix.
     pub fn register<T: Transformation + 'static>(
         &mut self,

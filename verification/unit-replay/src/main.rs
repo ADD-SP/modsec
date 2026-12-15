@@ -132,6 +132,7 @@ struct StageFrame {
     version: Vec<u8>,
     headers: Vec<(Vec<u8>, Vec<u8>)>,
     body: Option<Vec<u8>>,
+    body_seen: bool,
     response_status: Option<u16>,
     response_headers: Vec<(Vec<u8>, Vec<u8>)>,
     response_body: Option<Vec<u8>>,
@@ -198,6 +199,7 @@ fn run_stage_stream() -> bool {
                 version,
                 headers: Vec::new(),
                 body: None,
+                body_seen: false,
                 response_status: None,
                 response_headers: Vec::new(),
                 response_body: None,
@@ -221,6 +223,12 @@ fn run_stage_stream() -> bool {
                 framing_failed = true;
                 continue;
             };
+            if stage.body_seen {
+                println!("FRAME\terror\tduplicate_body_frame");
+                framing_failed = true;
+                continue;
+            }
+            stage.body_seen = true;
             match decode(fields[2]) {
                 Ok(b) => stage.body = Some(b),
                 Err(e) => {
@@ -301,6 +309,7 @@ fn run_stage_stream() -> bool {
             version,
             headers: raw_headers,
             body,
+            body_seen: _,
             response_status,
             response_headers: raw_response_headers,
             response_body,
@@ -349,7 +358,10 @@ fn run_stage_stream() -> bool {
                 stage_failed = true;
             }
         }
-        if body.is_some() {
+        // v3.0.17 regression runner only appends/processes non-empty body bytes.
+        // Keep BODY-frame presence for faithful transport, but do not invent a
+        // phase result for an empty decoded body.
+        if body.as_ref().is_some_and(|bytes| !bytes.is_empty()) {
             match tx.process_request_body() {
                 Ok(outcome) => println!(
                     "STAGE\t{id}\tBODY\t{:?}\t{}",
