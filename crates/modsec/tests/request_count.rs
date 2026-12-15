@@ -589,3 +589,42 @@ fn regex_matches_decimal_request_and_tx_counts_after_transformations() {
             .is_err()
     );
 }
+
+#[test]
+fn negated_count_regex_inverts_matches_once_for_request_and_tx_counts() {
+    let request = Request::new("GET").with_headers(&[Header {
+        name: b"X",
+        value: b"apple",
+    }]);
+    for (selector, wanted, should_deny, id) in [
+        ("&REQUEST_HEADERS", "^1$", false, 146),
+        ("&REQUEST_HEADERS", "^2$", true, 147),
+    ] {
+        let rule = format!(
+            "SecRuleEngine On\nSecRule {selector} \"!@rx {wanted}\" \"id:{id},phase:1,deny,status:458\"\n"
+        );
+        assert_eq!(
+            matches!(run(&rule, request), Outcome::Deny { .. }),
+            should_deny
+        );
+    }
+
+    for (value, wanted, should_deny, id) in
+        [("apple", "^1$", false, 148), ("apple", "^2$", true, 149)]
+    {
+        let engine = Engine.load(&format!(
+            "SecRuleEngine On\nSecAction \"id:{},phase:1,pass,nolog,setvar:TX.fruit={value}\"\nSecRule &TX:fruit \"!@rx {wanted}\" \"id:{id},phase:1,deny,status:459\"\n",
+            id + 10
+        )).unwrap();
+        assert_eq!(
+            matches!(
+                engine
+                    .transaction(Request::new("GET"))
+                    .process_request_headers()
+                    .unwrap(),
+                Outcome::Deny { .. }
+            ),
+            should_deny
+        );
+    }
+}

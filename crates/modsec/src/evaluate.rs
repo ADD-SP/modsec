@@ -1172,7 +1172,12 @@ pub(super) fn request_headers(
                         MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
                         MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
                         MethodOperator::Regex { regex, negated, .. } => {
-                            crate::operators::negate(regex.is_match(&matched.0)?, *negated)
+                            // Negation belongs to the condition, just as for
+                            // numeric and string operators below. Applying
+                            // the operator flag here and again to `yes`
+                            // inverted negated regex matches twice.
+                            let _ = negated;
+                            regex.is_match(&matched.0)?
                         }
                         _ => false,
                     };
@@ -1234,7 +1239,10 @@ pub(super) fn request_headers(
                         MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::Regex { regex, negated, .. } => {
-                            crate::operators::negate(regex.is_match(&transformed)?, *negated)
+                            // Request-count regex uses the same outer
+                            // condition negation as the other operators.
+                            let _ = negated;
+                            regex.is_match(&transformed)?
                         }
                         _ => false,
                     };
