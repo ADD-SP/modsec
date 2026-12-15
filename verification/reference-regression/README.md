@@ -15,6 +15,15 @@ actual observations. `http_status_observation` identifies the status source:
 public intervention, explicitly supplied host status, or unavailable host
 status. A harness default is identified separately, never promoted to an
 observed host result. Stage and raw evidence do not depend on expectations.
+
+Synthetic KATs in `test_runner.py` exercise the real native producer with
+independent version and client/server address/port values. Each matching rule
+produces a distinct observed deny status; omitted version checks the documented
+default. Invalid metadata types fail before runner execution. Reproduce after
+building the runner with the command below using
+`python3 -m unittest verification.reference-regression.test_runner`. These are
+offline synthetic checks, not corpus runs or claims of full harness parity;
+see `verification/gaps/T891-native-request-metadata.md` for evidence and limits.
 Unsupported shapes and malformed runner output fail
 closed. The first regression record in
 `action-block.json` is intentionally a parser-error case, so the second record
