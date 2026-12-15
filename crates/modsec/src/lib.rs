@@ -2075,6 +2075,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -2502,6 +2503,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         match evaluated {
             Ok((outcome, messages)) => {

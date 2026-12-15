@@ -147,6 +147,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "TIME",
         "TIME_DAY",
         "TIME_EPOCH",
+        "DURATION",
         "TIME_HOUR",
         "TIME_MIN",
         "TIME_SEC",

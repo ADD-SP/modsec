@@ -1574,6 +1574,7 @@ pub(super) fn compile(
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
+                                    | "DURATION"
                                     | "TIME_HOUR"
                                     | "TIME_MIN"
                                     | "TIME_SEC"
