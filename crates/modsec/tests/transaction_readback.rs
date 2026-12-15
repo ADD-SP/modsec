@@ -1,0 +1,99 @@
+use modsec::{Argument, Engine, Header, Request, TransactionReadError};
+
+#[test]
+fn public_readback_preserves_repeated_query_bytes_and_tx_compatibility() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let args = [
+        Argument {
+            name: b"q",
+            value: b"apple",
+        },
+        Argument {
+            name: b"q",
+            value: b"banana",
+        },
+        Argument {
+            name: b"Empty",
+            value: b"",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    let before = tx.readback(b"ARGS:q").unwrap().unwrap();
+    assert_eq!(
+        before.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"apple".as_slice(), b"banana"]
+    );
+    assert_eq!(
+        before.iter().map(|v| v.key.unwrap()).collect::<Vec<_>>(),
+        [b"q".as_slice(), b"q"]
+    );
+    assert_eq!(
+        tx.readback(b"ARGS:empty").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b""
+    );
+    assert_eq!(tx.readback(b"ARGS:missing").unwrap(), Some(vec![]));
+    assert_eq!(
+        tx.readback(b"REQUEST_BODY").unwrap_err(),
+        TransactionReadError::UnsupportedSelector(b"REQUEST_BODY".to_vec())
+    );
+    tx.tx_set("fruit", b"mango").unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"mango".as_slice()));
+    assert_eq!(
+        tx.readback(b"TX:fruit").unwrap().unwrap()[0].bytes.as_ref(),
+        b"mango"
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.readback(b"ARGS:q").unwrap().unwrap().len(), 2);
+    let fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.readback(b"TX:fruit").unwrap(), None);
+}
+
+#[test]
+fn public_readback_observes_processed_form_and_header_labels_without_processing() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        Header {
+            name: b"X-Label",
+            value: b"alpha",
+        },
+        Header {
+            name: b"X-Label",
+            value: b"beta",
+        },
+    ];
+    let body = b"fruit=apple&fruit=banana&blank=";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(tx.readback(b"ARGS_POST:fruit").unwrap(), Some(vec![]));
+    tx.process_request_body().unwrap();
+    let fruit = tx.readback(b"ARGS_POST:fruit").unwrap().unwrap();
+    assert_eq!(
+        fruit.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"apple".as_slice(), b"banana"]
+    );
+    assert_eq!(
+        tx.readback(b"ARGS_POST:blank").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b""
+    );
+    assert_eq!(
+        tx.readback(b"REQUEST_HEADERS:x-label")
+            .unwrap()
+            .unwrap()
+            .iter()
+            .map(|v| v.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"alpha".as_slice(), b"beta"]
+    );
+    assert_eq!(tx.readback(b"ARGS_POST:missing").unwrap(), Some(vec![]));
+}
