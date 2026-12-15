@@ -187,13 +187,19 @@ def compare_prepared_records(left, right, reliable_fields):
                 found = [stage for stage in stages(record) if isinstance(stage, dict) and stage.get("stage") == key]
                 if not found:
                     return None
-                value = found[-1].get(name)
+                # A requested stage must identify one observation. Selecting
+                # the last duplicate would silently discard earlier evidence.
+                if len(found) != 1:
+                    return _AMBIGUOUS
+                value = found[0].get(name)
                 if name == "status" and (not isinstance(value, int) or isinstance(value, bool) or not 100 <= value <= 999):
                     return _INVALID
                 return value
             a, b = value_for(left), value_for(right)
             if a is _INVALID or b is _INVALID:
                 disposition = "invalid"
+            elif a is _AMBIGUOUS or b is _AMBIGUOUS:
+                disposition = "not_comparable"
             elif a is None or b is None:
                 disposition = "not_comparable"
             else:
@@ -210,6 +216,7 @@ def compare_prepared_records(left, right, reliable_fields):
 
 
 _INVALID = object()
+_AMBIGUOUS = object()
 
 
 def fixture_field_dispositions(case):

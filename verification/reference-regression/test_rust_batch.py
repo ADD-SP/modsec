@@ -60,6 +60,23 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertEqual(result["fields"][0]["disposition"], "invalid")
         self.assertEqual(result["left"]["identity"]["case_id"], "a")
 
+    def test_prepared_comparison_refuses_duplicate_requested_stages(self):
+        def record(statuses):
+            return {"actual": {"stages": [
+                {"stage": "request_headers", "status": status} for status in statuses]}}
+        declaration = {"status": {"stage": "request_headers", "public": True, "reliable": True}}
+        cases = [
+            (record([202, 203]), record([202])),
+            (record([202]), record([203, 202])),
+            (record([202, 203]), record([202, 203])),
+        ]
+        for left, right in cases:
+            with self.subTest(left=left, right=right):
+                result = MODULE.compare_prepared_records(left, right, declaration)["comparison"]
+                self.assertEqual(result["fields"][0]["disposition"], "not_comparable")
+                self.assertIsNone(result["fields"][0]["left"])
+                self.assertIsNone(result["fields"][0]["right"])
+
     def test_optional_connection_fields_preserve_numeric_text_and_absence(self):
         case = {"rules": [], "client": {"ip": "192.0.2.7", "port": 0},
                 "server": {"ip": "2001:db8::1", "port": "00443"},

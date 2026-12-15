@@ -229,6 +229,8 @@ values are `not_comparable`, malformed statuses `invalid`, internal fields
 `internal_only`, and unreliable evidence is not comparable. This additive
 report compares no undeclared dimensions and makes no whole-case equivalence
 claim; equal hashes or equal predicate outcomes never establish compatibility.
+If the requested stage occurs more than once on either side, that field is
+`not_comparable`; the report never selects one duplicate and discards the rest.
 
 ## 已准备记录比较（仅报告）
 
@@ -239,3 +241,4 @@ claim; equal hashes or equal predicate outcomes never establish compatibility.
 则不同。缺失值为 `not_comparable`，无效状态为 `invalid`，内部字段为
 `internal_only`，不可靠证据不可比较。该附加报告不比较未声明维度，也不声称整个用例
 等价；相同哈希或断言结果不代表兼容。
+任一侧请求阶段出现多次时，该字段为 `not_comparable`；报告不会选择其中一项并丢弃其余观测。
