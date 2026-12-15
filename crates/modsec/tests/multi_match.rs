@@ -55,6 +55,41 @@ fn rules_without_multi_match_keep_final_transform_only_semantics() {
 }
 
 #[test]
+fn js_decode_rule_evaluation_matches_ordinary_fruit_labels() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /apple\" \"id:6,phase:1,deny,t:jsDecode\"\n",
+        ))
+        .unwrap();
+    for uri in [
+        br"/\u0061\u0070\u0070\u006c\u0065".as_slice(),
+        br"/\141\160\160\154\145",
+        br"/\a\p\p\l\e",
+        br"/\x61\x70\x70\x6c\x65",
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 6
+            }
+        );
+    }
+    let mut negative = rules.transaction(Request::with_uri(b"GET", b"/apple"));
+    assert_eq!(
+        negative.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut control = rules.transaction(Request::with_uri(b"GET", br"/\x00"));
+    assert_eq!(
+        control.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn scalar_tx_multi_match_checks_each_round_without_mutating_value() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
