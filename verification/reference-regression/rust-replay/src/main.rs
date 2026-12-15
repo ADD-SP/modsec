@@ -162,6 +162,13 @@ fn process(line: &str) -> String {
                 Outcome::Deny { status, rule_id } => {
                     format!("deny(status={status};rule_id={rule_id})")
                 }
+                Outcome::Redirect {
+                    status,
+                    rule_id,
+                    path,
+                } => {
+                    format!("redirect(status={status};rule_id={rule_id};path={path})")
+                }
                 Outcome::RequestBodyRejected { status } => {
                     format!("request_body_rejected(status={status})")
                 }

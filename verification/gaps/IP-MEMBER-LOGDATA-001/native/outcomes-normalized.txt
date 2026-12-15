@@ -1,0 +1,161 @@
+runtime=ModSecurity v3.0.17 (Linux)
+config=fixtures/original.conf
+load=3 errors=""
+tx=1 uri=/read fruit="" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=2 uri=/read fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=3 uri=/read fruit="" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=4 uri=/read fruit="plum" binding=plum uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=5 uri=/read fruit="" binding=plum uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=6 uri=/read fruit="" binding=pear uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=7 uri=/seed fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=8 uri=/read fruit="" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+runtime=ModSecurity v3.0.17 (Linux)
+config=fixtures/unbound-colon.conf
+load=3 errors=""
+tx=1 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-colon.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<>"
+tx=2 uri=/read fruit="melon" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-colon.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=3 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-colon.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=4 uri=/read fruit="plum" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-colon.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+tx=5 uri=/read fruit="" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-colon.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+tx=6 uri=/read fruit="" binding=pear uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-colon.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+tx=7 uri=/seed fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=8 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-colon.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+runtime=ModSecurity v3.0.17 (Linux)
+config=fixtures/unbound-dot.conf
+load=3 errors=""
+tx=1 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-dot.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<>"
+tx=2 uri=/read fruit="melon" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-dot.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=3 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-dot.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=4 uri=/read fruit="plum" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-dot.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+tx=5 uri=/read fruit="" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-dot.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+tx=6 uri=/read fruit="" binding=pear uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-dot.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+tx=7 uri=/seed fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=8 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-dot.conf"] [line "5"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<ripe>"
+runtime=ModSecurity v3.0.17 (Linux)
+config=fixtures/bound-colon.conf
+load=4 errors=""
+tx=1 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-colon.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<>"
+tx=2 uri=/read fruit="melon" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-colon.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=3 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-colon.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=4 uri=/read fruit="plum" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-colon.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<ripe>"
+tx=5 uri=/read fruit="" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-colon.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<ripe>"
+tx=6 uri=/read fruit="" binding=pear uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-colon.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<>"
+tx=7 uri=/seed fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=8 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-colon.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+runtime=ModSecurity v3.0.17 (Linux)
+config=fixtures/bound-dot.conf
+load=4 errors=""
+tx=1 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-dot.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<>"
+tx=2 uri=/read fruit="melon" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-dot.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=3 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-dot.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+tx=4 uri=/read fruit="plum" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-dot.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<ripe>"
+tx=5 uri=/read fruit="" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-dot.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<ripe>"
+tx=6 uri=/read fruit="" binding=pear uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-dot.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<> plum=<>"
+tx=7 uri=/seed fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=8 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-dot.conf"] [line "6"] [id "929003"] [rev ""] [msg "fruit-read"] [data "melon=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929003 message="fruit-read" data="melon=<ripe> plum=<>"
+runtime=ModSecurity v3.0.17 (Linux)
+config=fixtures/unbound-appended.conf
+load=4 errors=""
+tx=1 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-appended.conf"] [line "6"] [id "929004"] [rev ""] [msg "colon=<> dot=<>"] [data "colon=<> dot=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<> dot=<>" data="colon=<> dot=<> plum=<>"
+tx=2 uri=/read fruit="melon" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-appended.conf"] [line "6"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<>"
+tx=3 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-appended.conf"] [line "6"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<>"
+tx=4 uri=/read fruit="plum" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-appended.conf"] [line "6"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<ripe>"
+tx=5 uri=/read fruit="" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-appended.conf"] [line "6"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<ripe>"
+tx=6 uri=/read fruit="" binding=pear uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-appended.conf"] [line "6"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<ripe>"
+tx=7 uri=/seed fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=8 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/unbound-appended.conf"] [line "6"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<ripe>"
+runtime=ModSecurity v3.0.17 (Linux)
+config=fixtures/bound-appended.conf
+load=5 errors=""
+tx=1 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-appended.conf"] [line "7"] [id "929004"] [rev ""] [msg "colon=<> dot=<>"] [data "colon=<> dot=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<> dot=<>" data="colon=<> dot=<> plum=<>"
+tx=2 uri=/read fruit="melon" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-appended.conf"] [line "7"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<>"
+tx=3 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-appended.conf"] [line "7"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<>"
+tx=4 uri=/read fruit="plum" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-appended.conf"] [line "7"] [id "929004"] [rev ""] [msg "colon=<> dot=<>"] [data "colon=<> dot=<> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<> dot=<>" data="colon=<> dot=<> plum=<ripe>"
+tx=5 uri=/read fruit="" binding=plum uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-appended.conf"] [line "7"] [id "929004"] [rev ""] [msg "colon=<> dot=<>"] [data "colon=<> dot=<> plum=<ripe>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<> dot=<>" data="colon=<> dot=<> plum=<ripe>"
+tx=6 uri=/read fruit="" binding=pear uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-appended.conf"] [line "7"] [id "929004"] [rev ""] [msg "colon=<> dot=<>"] [data "colon=<> dot=<> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<> dot=<>" data="colon=<> dot=<> plum=<>"
+tx=7 uri=/seed fruit="melon" binding=melon uri_result=1 headers_result=1 intervention=0 status=200 messages=0
+tx=8 uri=/read fruit="" binding=melon uri_result=1 headers_result=Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/read' against variable `REQUEST_URI' (Value: `/read' ) [file "fixtures/bound-appended.conf"] [line "7"] [id "929004"] [rev ""] [msg "colon=<ripe> dot=<ripe>"] [data "colon=<ripe> dot=<ripe> plum=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "<generated>"] [ref "v4,5"] [hostname ""] [uri "/read"] [unique_id "<generated>"]
+1 intervention=0 status=200 messages=1
+ retained id=929004 message="colon=<ripe> dot=<ripe>" data="colon=<ripe> dot=<ripe> plum=<>"

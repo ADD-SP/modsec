@@ -28,3 +28,23 @@ transformations are separate categories. The extraction intentionally does not
 claim that a Rust implementation has run these cases: replay requires approved
 public/component interfaces. Upstream currently has 29 operator fixtures
 (3,955 cases) and 35 transformation fixtures (381 cases), 4,336 total.
+
+## Paired terminal streams
+
+`paired_report.py` accepts discovery JSON plus separate native and Rust JSON
+streams. Each stream declares its `side`, producer (`modsecurity-unit-test-v1`
+or `modsec-unit-replay-v1`), and source digest; rows may attest a distinct
+source digest when spanning files. Both sides reuse the strict validators in
+`project_outcomes.py`, then matching actual observations/bytes are compared.
+Original fixture expectations and producer assertions remain separate; two
+failed assertions do not imply equal actuals. Missing siblings, duplicate
+identities, orphans and invalid attestations are not successful comparisons.
+Capture cases remain unsupported; native noncapture output is tracked in #517.
+
+```sh
+python3 verification/unit-inventory/paired_report.py discovery.json native.json rust.json -o paired.json
+```
+
+Prior extraction evidence establishes source discovery only. Prior project
+outcome evidence validates a single Rust stream, not paired native-vs-Rust
+behavior. No corpus replay is claimed.

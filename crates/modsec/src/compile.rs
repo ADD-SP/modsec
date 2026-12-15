@@ -28,6 +28,9 @@ fn parse_stoi_prefix(value: &str) -> Option<i32> {
 }
 
 pub(super) enum Statement {
+    /// A physically empty source line. Unlike comments, this is significant to
+    /// v3.0.17's omitted-action chain grammar boundary.
+    BlankBoundary,
     Engine {
         value: String,
         line: usize,
@@ -283,6 +286,9 @@ pub(super) fn compile(
             omitted_terminal_chain_link = None;
         }
         match statement {
+            Statement::BlankBoundary => {
+                omitted_terminal_chain_link = None;
+            }
             Statement::ComponentSignature { value } => {
                 continuation = None;
                 // The native RulesSet exposes the closing quote as part of
@@ -990,7 +996,10 @@ pub(super) fn compile(
                     }
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
-                let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                // Native SecAction rules default to request headers (phase 1), independent
+                // of SecDefaultAction declarations; those defaults affect actions,
+                // not scheduling.
+                let phase = phase.unwrap_or(1);
                 // v3.0.17 does not apply the SecRule ID uniqueness check to
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
@@ -1234,6 +1243,7 @@ pub(super) fn compile(
                     mut skip,
                     mut skip_after,
                 ) = (None, None, None, false, false, false, None, None);
+                let mut redirect_path: Option<String> = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
                 let mut chain = false;
@@ -1279,6 +1289,24 @@ pub(super) fn compile(
                             v.parse::<u16>()
                                 .map_err(|_| LoadError::new(line, "invalid status"))?,
                         );
+                    } else if action.eq_ignore_ascii_case("redirect") {
+                        let destination = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "redirect requires a non-empty relative path")
+                        })?;
+                        // This API intentionally supports only literal origin-relative paths;
+                        // never accept authority-form, scheme-relative, or absolute URLs.
+                        if !destination.starts_with('/')
+                            || destination.starts_with("//")
+                            || destination
+                                .bytes()
+                                .any(|b| b.is_ascii_control() || b == b'\\')
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "redirect requires a literal relative path",
+                            ));
+                        }
+                        redirect_path = Some(destination.to_owned());
                     } else if action == "phase" {
                         let v = value.unwrap_or("");
                         phase = Some(
@@ -1642,9 +1670,19 @@ pub(super) fn compile(
                 if chain {
                     continuation = Some((id, phase));
                 }
-                let status = status
-                    .or_else(|| inherited.as_ref().map(|d| d.status))
-                    .unwrap_or(403);
+                let status = if redirect_path.is_some() {
+                    match status {
+                        // v3.0.17's redirect action selects only this status
+                        // range; other explicit values fall back to 302.
+                        Some(301..=307) => status.unwrap_or(302),
+                        Some(_) => 302,
+                        None => inherited.as_ref().map(|d| d.status).unwrap_or(302),
+                    }
+                } else {
+                    status
+                        .or_else(|| inherited.as_ref().map(|d| d.status))
+                        .unwrap_or(403)
+                };
                 if let Some(default) = inherited.as_ref()
                     && !explicit_log
                 {
@@ -1689,7 +1727,7 @@ pub(super) fn compile(
                     if !matches!(operator, MethodOperator::Numeric(_)) {
                         return Err(LoadError::new(line, "TX count requires numeric operator"));
                     }
-                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                    crate::state::TxReference::parse_rule(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
                     let MethodOperator::Numeric(numeric) = operator else {
                         return Err(LoadError::new(line, "TX count requires numeric operator"));
@@ -1715,7 +1753,7 @@ pub(super) fn compile(
                 {
                     return Err(LoadError::new(line, "invalid TX regex target"));
                 } else if let Some(name) = tx_value {
-                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                    crate::state::TxReference::parse_rule(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
                     RuleCondition::TxValue {
                         name: name.to_owned(),
@@ -2084,8 +2122,16 @@ pub(super) fn compile(
                         "multiMatch is supported only for request-variable and scalar TX conditions",
                     ));
                 }
+                if effective_deny && redirect_path.is_some() {
+                    return Err(LoadError::new(
+                        line,
+                        "redirect cannot be combined with deny",
+                    ));
+                }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
+                } else if let Some(path) = redirect_path {
+                    compiled_actions.push(RuleAction::Redirect { path, status });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);
                 }
@@ -2280,7 +2326,9 @@ pub(super) fn compile(
         }
     }
     Ok(CompiledRules {
-        mode: mode.unwrap_or(RuleEngineMode::On),
+        // ModSecurity 3.0.17's public rules API starts in DetectionOnly when
+        // SecRuleEngine is omitted; only an explicit On enables intervention.
+        mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
         rules: grouped,
         component_signatures,
         declaration_lines,

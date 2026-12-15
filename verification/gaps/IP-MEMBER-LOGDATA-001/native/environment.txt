@@ -1,0 +1,60 @@
+Tue Dec 15 13:55:47 UTC 2026
+Linux 6.8.0-151-generic x86_64 GNU/Linux
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+	linux-vdso.so.1 (0x00007ffce51eb000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x0000716fe3950000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000716fe36e6000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000716fe36b9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000716fe34c5000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x0000716fe33d3000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x0000716fe3395000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x0000716fe31dd000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x0000716fe3199000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x0000716fe30ea000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x0000716fe30e3000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x0000716fe30da000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x0000716fe30ce000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000716fe3bd1000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000716fe2fde000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x0000716fe2fb4000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x0000716fe2f82000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x0000716fe2f4d000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x0000716fe2f2f000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x0000716fe2ee6000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x0000716fe2ed2000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000716fe2dc2000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000716fe2784000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x0000716fe272c000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x0000716fe26c8000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x0000716fe26b7000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x0000716fe25ed000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x0000716fe25df000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x0000716fe25bf000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x0000716fe258c000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x0000716fe23a4000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x0000716fe217b000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x0000716fe2130000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x0000716fe20da000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x0000716fe204e000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x0000716fe1f76000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x0000716fe1f48000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x0000716fe1f42000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x0000716fe1f34000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x0000716fe1f16000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x0000716fe1ef3000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x0000716fe1d52000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x0000716fe1d3c000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x0000716fe1d35000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x0000716fe1d22000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x0000716fe1d15000)
+CFLAGS = -O1 -g0
+CXXFLAGS = -O1 -g0
+LDFLAGS = 
+LIBS = 
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+LD_LIBRARY_PATH=/usr/local/lib
+Build feature defines:
+#define MSC_WITH_CURL 1

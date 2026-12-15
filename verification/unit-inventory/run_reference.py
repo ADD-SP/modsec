@@ -4,6 +4,7 @@ import pathlib
 import subprocess
 import json
 import re
+import hashlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = pathlib.Path("/opt/modsecurity-3.0.17")
@@ -67,15 +68,23 @@ def expectation_state(case, category):
 def replay_cases(case_groups, invoke):
     """Return one report row per supplied case; invoke accepts a batch of TSV rows."""
     report = []
-    for source, cases, category in case_groups:
+    for group in case_groups:
+        source, cases, category = group[:3]
+        # The digest must be captured from the exact source bytes before
+        # decoding; never reconstruct or infer it from parsed JSON.
+        source_sha256 = group[3] if len(group) > 3 else None
         selected = []
         for ordinal, case in enumerate(cases):
             if not isinstance(case, dict):
-                report.append({"source": source, "ordinal": ordinal, "identity": {"source": source, "ordinal": ordinal},
+                report.append({"source": source, "source_sha256": source_sha256, "category": category,
+                               "ordinal": ordinal, "identity": {"source": source, "source_sha256": source_sha256,
+                                   "category": category, "ordinal": ordinal},
                                "case": case, "status": "invalid-input", "error": "case is not an object"})
                 continue
             typ = case.get("type")
-            row = {"source": source, "ordinal": ordinal, "identity": {"source": source, "ordinal": ordinal, "name": case.get("name")}, "case": case, "name": case.get("name"),
+            row = {"source": source, "source_sha256": source_sha256, "category": category,
+                   "ordinal": ordinal, "identity": {"source": source, "source_sha256": source_sha256,
+                       "category": category, "ordinal": ordinal, "name": case.get("name")}, "case": case, "name": case.get("name"),
                    "type": typ, "status": "not-run", "expectation_state": expectation_state(case, category),
                    "expected": case.get("ret") if category == "operators" else case.get("output"),
                    "capture": case.get("capture", False),
@@ -232,7 +241,9 @@ def main():
     groups = []
     for category, folder in (("transformations", "transformations"), ("operators", "operators")):
         for path in sorted((fixtures / folder).rglob("*.json")):
-            groups.append((str(path.relative_to(fixtures)), json.loads(path.read_text(encoding="utf-8")), category))
+            raw_source = path.read_bytes()
+            groups.append((str(path.relative_to(fixtures)), json.loads(raw_source.decode("utf-8")),
+                           category, hashlib.sha256(raw_source).hexdigest()))
     try:
         build_runner()
     except Exception as exc:
