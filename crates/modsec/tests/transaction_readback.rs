@@ -65,7 +65,9 @@ fn logging_projection_counts_repeated_query_names_without_changing_args_count() 
 #[test]
 fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
     let rules = Engine
-        .load(include_str!("../../../verification/gaps/ARGS-NAMES-LOG-001.rules"))
+        .load(include_str!(
+            "../../../verification/gaps/ARGS-NAMES-LOG-001.rules"
+        ))
         .unwrap();
 
     let mut single = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple"));
@@ -87,7 +89,10 @@ fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
         rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple&fruit=pear"));
     repeated.process_request_headers().unwrap();
     repeated.process_request_body().unwrap();
-    assert_eq!(repeated.tx_get("two2").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(
+        repeated.tx_get("two2").unwrap(),
+        Some(b"matched".as_slice())
+    );
     repeated.process_response_headers().unwrap();
     repeated.process_response_body().unwrap();
     repeated.process_logging().unwrap();
@@ -98,9 +103,18 @@ fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
         repeated.tx_get("args5").unwrap().is_some(),
         repeated.tx_get("size5").unwrap().is_some()
     );
-    assert_eq!(repeated.tx_get("two5").unwrap(), Some(b"matched".as_slice()));
-    assert_eq!(repeated.tx_get("args5").unwrap(), Some(b"matched".as_slice()));
-    assert_eq!(repeated.tx_get("size5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(
+        repeated.tx_get("two5").unwrap(),
+        Some(b"matched".as_slice())
+    );
+    assert_eq!(
+        repeated.tx_get("args5").unwrap(),
+        Some(b"matched".as_slice())
+    );
+    assert_eq!(
+        repeated.tx_get("size5").unwrap(),
+        Some(b"matched".as_slice())
+    );
 
     let mut absent = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
     absent.process_request_headers().unwrap();
