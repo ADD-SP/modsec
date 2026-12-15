@@ -36,3 +36,19 @@ The retained public native evidence did **not** execute this exact `_x` input, s
 本记录前述原生测量表明，计算赋值目标中的缺失 TX 选择器会替换为空字节串，且空结果组件可以存储。本次增量将实现修正限定于仍带固定非空 `_x` 后缀的区分用例。Rust 回归 `crates/modsec/tests/setvar_destination_macro.rs` 保留已有的存在宏、字面目标、非 TX 和未知宏控制，并增加对 `TX.%{TX.absent}_x` 的重复缺失选择器赋值；读回结果可区分后缀保留与先前运行时错误。
 
 现有公开原生证据**未运行**完全相同的 `_x` 输入，因此该最小字符串的原生行为属于验证遗漏，而非独立测量结论。空组件准入行为保持不变。公开严格宏展开、其他命名空间、计算删除及 RHS 行为均不在范围内；#627 单独负责 RHS 策略。
+
+## T-1147 fixed-suffix native confirmation
+
+- **Baseline:** `650037b120da1bb49af10a36273e48e6e50a1c59` before the T-1147 destination fix (`4a1ce15d138e4a6105be847f7b62d4b618718a69` is the original feature baseline recorded above). The retained Rust regression's prior assertion observed a transaction error for this destination.
+- **Native:** unmodified installed ModSecurity 3.0.17 (`pkg-config --modversion modsecurity` = `3.0.17`) in the assigned isolated container. Exact fixture and public-API C++ probe are in `native-fixed-suffix/`. Command: `sh verification/gaps/SETVAR-TX-DESTINATION-MACRO-001/native-fixed-suffix/run.sh` (or invoke the same relative path from the fixture directory). Output: `load=3 error=` and `phase=1 intervention=1 status=403`. The intervention is the later `TX:_x` equals `again` label after two assignments to `TX.%{TX.absent}_x`; this confirms empty missing component plus retained `_x` suffix and last-write readback. No instrumentation/network.
+- **Rust:** `cargo test -p modsec --locked --test setvar_destination_macro`; regression exercises two writes and `tx_get("_x") == Some(b"again")` plus prior positive/literal/unknown controls.
+- Empty-result component admission remains outside this fix and its prior native control remains the evidence for that behavior. Present-component and fresh-transaction controls remain in the existing Rust test and earlier native evidence. The native new fixture isolates this increment's exact missing-plus-fixed-suffix discriminator rather than asserting unrelated semantics.
+- **Scope boundary / linkage:** this corrects only ordinary computed TX destination expansion. It does not change assignment RHS expansion (tracked separately by #627 / T-1138), public strict expansion APIs, empty-key admission, or namespaces. The #627 work shares `state.rs` assignment-expansion code; author coordination requested directly, and integration must preserve both the destination-only fallback and RHS policy change.
+
+### 中文：T-1147 固定后缀原生确认
+
+- **基线：** T-1147 目标修复前的 `650037b120da1bb49af10a36273e48e6e50a1c59`；原始功能基线 `4a1ce15d138e4a6105be847f7b62d4b618718a69` 已在上文记录。现有 Rust 回归的修复前断言观察到该目标在事务执行时报错。
+- **原生：** 指定隔离容器中未修改的已安装 ModSecurity 3.0.17（`pkg-config --modversion modsecurity` 返回 `3.0.17`）。精确夹具和公开 API C++ 探针见 `native-fixed-suffix/`。命令：`sh verification/gaps/SETVAR-TX-DESTINATION-MACRO-001/native-fixed-suffix/run.sh`（也可在夹具目录执行相同相对路径）。输出为 `load=3 error=` 和 `phase=1 intervention=1 status=403`。干预来自两次写入 `TX.%{TX.absent}_x` 后对 `TX:_x` 的后续 `again` 匹配，证实缺失部分为空且 `_x` 后缀保留，并能读回最后写入值。无插桩、无网络。
+- **Rust：** `cargo test -p modsec --locked --test setvar_destination_macro`；回归检查两次写入、`tx_get("_x") == Some(b"again")`，以及既有存在成员、字面目标和未知宏控制。
+- 空结果组件准入不属于本修复，其先前原生控制仍是该行为的证据。存在成员和新事务控制仍由既有 Rust 测试及较早原生证据覆盖。新增原生夹具仅隔离本次“缺失成员 + 固定后缀”区分用例，不扩大无关语义主张。
+- **范围边界／关联：** 本修复仅针对普通计算 TX 目标展开，不改变赋值 RHS 展开（由 #627 / T-1138 单独跟踪）、公开严格展开 API、空键准入或命名空间。#627 同样涉及 `state.rs` 赋值展开代码；已直接请求作者协调，集成时须同时保留目标端专用缺失值回退和 RHS 策略变更。
