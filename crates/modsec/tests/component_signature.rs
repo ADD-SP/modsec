@@ -81,6 +81,71 @@ fn selected_audit_h_exposes_ordered_components_without_inventing_values() {
 }
 
 #[test]
+fn selected_h_with_zero_declarations_is_present_empty_but_unselected_is_absent() {
+    use modsec::{AuditFactsSink, AuditLogPart, Request};
+
+    #[derive(Default)]
+    struct Facts(Vec<Option<Vec<String>>>);
+    impl AuditFactsSink for Facts {
+        type Error = &'static str;
+
+        fn write_facts(
+            &mut self,
+            _: &modsec::AuditDestination,
+            record: &modsec::FinalizedAuditRecord<'_>,
+        ) -> Result<(), Self::Error> {
+            self.0.push(
+                record
+                    .sections
+                    .iter()
+                    .find(|section| section.part == AuditLogPart::H)
+                    .and_then(|section| section.producer_components)
+                    .map(<[String]>::to_vec),
+            );
+            Ok(())
+        }
+    }
+
+    let selected = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n")
+        .unwrap();
+    let mut tx = selected.transaction(Request::with_uri(b"GET", b"/empty"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx.finalized_audit_record().unwrap();
+    let h = record
+        .sections
+        .iter()
+        .find(|section| section.part == AuditLogPart::H)
+        .unwrap();
+    assert_eq!(h.producer_components, Some(&[][..]));
+    let mut selected_facts = Facts::default();
+    tx.dispatch_audit_facts(&mut selected_facts)
+        .unwrap()
+        .unwrap();
+    assert_eq!(selected_facts.0, [Some(vec![])]);
+
+    let unselected = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\n")
+        .unwrap();
+    let mut tx = unselected.transaction(Request::with_uri(b"GET", b"/unselected"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx.finalized_audit_record().unwrap();
+    assert!(
+        record
+            .sections
+            .iter()
+            .all(|section| section.producer_components.is_none())
+    );
+    let mut unselected_facts = Facts::default();
+    tx.dispatch_audit_facts(&mut unselected_facts)
+        .unwrap()
+        .unwrap();
+    assert_eq!(unselected_facts.0, [None]);
+}
+
+#[test]
 fn component_signature_keyword_is_ascii_case_insensitive() {
     let rules = Engine
         .load("sEcCoMpOnEnTsIgNaTuRe \"ordinary#literal/1\"   # trailing note\n")
