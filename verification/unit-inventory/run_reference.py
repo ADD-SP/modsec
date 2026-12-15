@@ -108,9 +108,12 @@ def replay_cases(case_groups, invoke):
             if typ != expected_type:
                 row["status"] = "type-category-conflict"
                 continue
-            if row["param_state"] == "missing":
+            # Transformation unit cases consume only input; the upstream fixture
+            # schema does not define a parameter for them. Operators still require
+            # their declared parameter and are never silently dispatched empty.
+            if category == "operators" and row["param_state"] == "missing":
                 row["status"] = "unsupported-param"
-                row["error"] = "missing param has no established reference mapping; case was not dispatched"
+                row["error"] = "missing operator param has no established reference mapping; case was not dispatched"
                 continue
             if (row["capture_state"] == "malformed" or row["input_state"] == "malformed"
                     or not isinstance(case.get("name", ""), str)
@@ -122,8 +125,8 @@ def replay_cases(case_groups, invoke):
             value_bytes = value.encode("utf-8", "surrogateescape")
             # unit_test.cc converts input/output, but assigns param directly.
             # Preserve parameter backslash escapes as literal UTF-8 bytes.
-            raw_param_bytes = case["param"].encode("utf-8", "surrogateescape")
-            param = case["param"]
+            param = case.get("param", "")
+            raw_param_bytes = param.encode("utf-8", "surrogateescape")
             param_bytes = param.encode("utf-8", "surrogateescape")
             row["raw_param_hex"] = raw_param_bytes.hex()
             row["effective_input_hex"] = value_bytes.hex()

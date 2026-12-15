@@ -86,6 +86,16 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 
 ### Native `run_batch.py` 输入（v1）
 
+`adapt_native_batch` 使用 `run_batch.py` 的真实字段：`source_root`、
+`relative_path`、`source_sha256`、`ordinal`、`execution`、`child_exit_code` 和
+`observation.stages`。清单绑定必须显式提供 `source_index`、确切的生产者
+`source_stage` 字符串（例如 `request_headers`）、目标阶段和事务。源阶段缺失或
+不匹配时不产生观测；绝不通过缺失的 phase 字段猜测匹配。原始行始终保留。
+原生阶段的 `status` 是 FFI 返回码（零表示正常继续），不是 HTTP 状态；仅当
+`intervention` 为真时，投影才暴露可比较的 `status`。可靠性还要求生产者阶段调用账本；
+缺失或不完整生命周期证据不可用，拒绝/失败记录不可靠。合成果实标签投影测试仅是模式 KAT，
+不代表真实原生 HTTP 状态结论。
+
 `adapt_native_batch` 仅在显式的 `modsec-reference-run-batch/v1` 清单与真实
 `run_batch.py` 单用例记录的根目录、相对路径、源摘要及从零开始的序号一致时接受。
 生产者本身没有 schema 标签，适配器不会伪称其存在。阶段绑定明确指定原始阶段列表

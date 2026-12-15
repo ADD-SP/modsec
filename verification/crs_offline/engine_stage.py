@@ -276,6 +276,58 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             "diagnostic_records": diagnostics}
 
 
+def validate_source_receipt(stderr: bytes, expected: list[tuple[bytes, bytes]]) -> dict[str, object]:
+    """Validate Rust's ordered SOURCE receipt against explicitly known read bytes.
+
+    Entries are (resolved path bytes, exact file bytes); identity is never
+    inferred from the selected root or fixture name.
+    """
+    problems: list[str] = []
+    try:
+        lines = stderr.decode("utf-8").splitlines()
+    except UnicodeDecodeError:
+        lines = stderr.decode("utf-8", errors="replace").splitlines()
+        problems.append("receipt stderr is not UTF-8")
+    seen = [line for line in lines if line.startswith("SOURCE\t")]
+    parsed = []
+    for line in seen:
+        fields = line.split("\t")
+        try:
+            if len(fields) != 5:
+                raise ValueError()
+            parsed.append((int(fields[1]), bytes.fromhex(fields[2]), int(fields[3]), int(fields[4], 16)))
+        except ValueError:
+            problems.append("malformed SOURCE receipt")
+    if len(parsed) != len(expected):
+        problems.append("source receipt count does not match expected reads")
+    for index, (path, content) in enumerate(expected):
+        h = 0xcbf29ce484222325
+        for byte in content:
+            h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
+        if index >= len(parsed) or parsed[index] != (index, path, len(content), h):
+            problems.append(f"source receipt mismatch at ordered read {index}")
+    serializable_reads = [{"index": index, "path_hex": path.hex(), "byte_length": length,
+                           "fnv64": f"{digest:016x}"}
+                          for index, path, length, digest in parsed]
+    return {"complete": not problems, "problems": problems,
+            "raw_receipt": stderr.decode("utf-8", errors="replace"),
+            "reads": serializable_reads}
+
+
+def _fruit_profile_inputs(root: Path) -> list[tuple[bytes, bytes]]:
+    """Return the fixed synthetic fixture's explicit expected reads, in order."""
+    expected_bytes = {
+        "main.conf": b"SecRuleEngine On\nInclude a.conf\nInclude b.conf\n",
+        "a.conf": b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n',
+        "b.conf": b'SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"\n',
+    }
+    result = []
+    for name, contents in expected_bytes.items():
+        path = (root / name).resolve(strict=True)
+        result.append((str(path).encode(), contents))
+    return result
+
+
 def encode(rules: bytes, fixture: Path, test_id: str, ordinal: int | None = None) -> tuple[bytes, list[str]]:
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
     matches = [item for item in cases if str(item.test_id) == test_id]
@@ -380,11 +432,23 @@ def main() -> None:
     parser.add_argument("test_id")
     parser.add_argument("--ordinal", type=int, help="disambiguate duplicate labels using fixture order")
     parser.add_argument("--runner", required=True, type=Path, help="built modsec-unit-replay executable")
+    parser.add_argument("--file-profile-root", type=Path,
+                        help="opt in to the fixed local fruit profile (main.conf includes a.conf then b.conf)")
     args = parser.parse_args()
     fixture_bytes = args.fixture.read_bytes()
     rules_bytes = args.rules.read_bytes()
     wire, unsupported = encode(rules_bytes, args.fixture, args.test_id, args.ordinal)
-    result = subprocess.run([str(args.runner), "--stage"], input=wire, capture_output=True, check=False)
+    command = [str(args.runner), "--stage"]
+    expected_reads = None
+    if args.file_profile_root is not None:
+        expected_reads = _fruit_profile_inputs(args.file_profile_root)
+        # The producer is given only the known synthetic profile root; identity
+        # is established from its SOURCE receipt, never from the argument alone.
+        command = [str(args.runner), "--stage", "--file-evidence",
+                   str((args.file_profile_root / "main.conf").resolve())]
+        wire = b"".join(line for line in wire.splitlines(keepends=True)
+                        if not line.startswith(b"RULES\t"))
+    result = subprocess.run(command, input=wire, capture_output=True, check=False)
     cases = parse_fixture(fixture_bytes, args.fixture.as_posix())
     selected_ordinal = args.ordinal if args.ordinal is not None else next(
         index for index, case in enumerate(cases) if str(case.test_id) == args.test_id)
@@ -392,6 +456,12 @@ def main() -> None:
     fixture_hash = hashlib.sha256(fixture_bytes).hexdigest()
     output = result.stdout.decode("utf-8", errors="replace")
     assessment = assess_stage_output(selected_case, result.stdout)
+    receipt = None
+    if expected_reads is not None:
+        receipt = validate_source_receipt(result.stdout, expected_reads)
+        if not receipt["complete"]:
+            assessment["complete"] = False
+            assessment["problems"].extend(receipt["problems"])
     if result.returncode != 0:
         assessment["complete"] = False
         assessment["problems"].append("runner exited nonzero")
@@ -409,11 +479,12 @@ def main() -> None:
               "stage_output_assessment": assessment,
               "invocation_ledger": invocation_ledger(selected_case, output, args.fixture.as_posix(), fixture_hash, selected_ordinal),
               "stderr": result.stderr.decode("utf-8", errors="replace"),
+              "source_receipt": receipt,
               "returncode": result.returncode, "unsupported_or_unobserved": unsupported,
               "prepared_stages": prepared}
     print(json.dumps(report, indent=2))
-    if result.returncode:
-        raise SystemExit(result.returncode)
+    if result.returncode or (receipt is not None and not receipt["complete"]):
+        raise SystemExit(result.returncode or 2)
 
 
 if __name__ == "__main__":

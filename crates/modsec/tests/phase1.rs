@@ -1015,6 +1015,44 @@ fn omitted_engine_mode_defaults_to_detection_only_and_keeps_effects_scoped() {
 }
 
 #[test]
+fn host_readback_reports_transaction_owned_startup_mode_across_phases() {
+    use modsec::RuleEngineMode;
+
+    let source = concat!(
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:811,phase:1,pass,msg:'fruit phase one'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:812,phase:2,pass,msg:'fruit phase two'\"\n",
+    );
+    let restricted = Engine
+        .load(&format!("SecRuleEngine DetectionOnly\n{source}"))
+        .unwrap();
+    let control = Engine.load(source).unwrap();
+    let mut audit = restricted.transaction(Request::new("GET"));
+    let mut omitted = control.transaction(Request::new("GET"));
+    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+
+    assert_eq!(audit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(audit.messages().len(), 1);
+    assert_eq!(omitted.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(omitted.messages().len(), 1);
+
+    assert_eq!(audit.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(audit.messages().len(), 2);
+    assert_eq!(omitted.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(omitted.messages().len(), 2);
+    assert_ne!(audit.messages().as_ptr(), omitted.messages().as_ptr());
+
+    let fresh = restricted.transaction(Request::new("POST"));
+    assert_eq!(fresh.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert!(fresh.messages().is_empty());
+    assert_eq!(audit.messages().len(), 2);
+}
+
+#[test]
 fn engine_mode_case_and_duplicate_directives_match_effective_behavior() {
     let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:18,phase:1,deny,status:419\"\n";
     for (source, expected, label) in [

@@ -803,6 +803,17 @@ pub trait AuditSink {
     ) -> Result<(), Self::Error>;
 }
 
+/// Synchronous host consumer for selected, finalized audit facts.
+/// The view is borrowed only for the duration of the call; retain copies explicitly if needed.
+pub trait AuditFactsSink {
+    type Error;
+    fn write_facts(
+        &mut self,
+        destination: &AuditDestination,
+        facts: &FinalizedAuditRecord<'_>,
+    ) -> Result<(), Self::Error>;
+}
+
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
@@ -1322,13 +1333,12 @@ pub struct Engine;
 impl Engine {
     /// Compile an engine-mode unit followed by an ordinary method-rule unit.
     ///
-    /// This deliberately narrow composition API accepts only `SecRuleEngine`
-    /// in the first unit (or an empty unit), and `SecRuleEngine` plus
-    /// `REQUEST_METHOD` `SecRule` directives in the second. Other directives
+    /// This deliberately narrow composition API accepts `SecRuleEngine` and
+    /// ordinary `REQUEST_METHOD` `SecRule` directives in either unit. Other directives
     /// and split/chained rule syntax are rejected, never discarded. If both
     /// units set a mode, the first explicit mode controls the compiled set;
     /// otherwise the second mode (or DetectionOnly default) applies. Rules are
-    /// compiled exactly once from the second unit and retain its origin.
+    /// compiled once in unit order and retain their origins.
     /// `load_sources` remains the combined-stream API.
     ///
     /// # Examples
@@ -1433,7 +1443,7 @@ impl Engine {
             }
             Ok(mode)
         }
-        let first_mode = mode_of(mode_unit.text, &mode_unit.path, false)?;
+        let first_mode = mode_of(mode_unit.text, &mode_unit.path, true)?;
         let second_mode = mode_of(method_unit.text, &method_unit.path, true)?;
         let strip_mode = |unit: &ConfigSource<'_>| -> String {
             unit.text
@@ -1452,8 +1462,12 @@ impl Engine {
                 .collect::<Vec<_>>()
                 .join("\n")
         };
+        let first_text = strip_mode(&mode_unit);
         let second_text = strip_mode(&method_unit);
-        let mut rules = self.load_sources(&[ConfigSource::new(&method_unit.path, &second_text)])?;
+        let mut rules = self.load_sources(&[
+            ConfigSource::new(&mode_unit.path, &first_text),
+            ConfigSource::new(&method_unit.path, &second_text),
+        ])?;
         rules.mode = first_mode
             .or(second_mode)
             .unwrap_or(RuleEngineMode::DetectionOnly);
@@ -2796,6 +2810,16 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Return the effective rule-engine mode currently owned by this transaction.
+    ///
+    /// This is read-only host readback: it does not change transaction or
+    /// ruleset configuration. The value reflects startup configuration and any
+    /// supported transaction-local rule action applied so far. A newly created
+    /// transaction reports its configured initial mode.
+    pub fn rule_engine_mode(&self) -> RuleEngineMode {
+        self.mode
+    }
+
     fn enrich_message_context_origins(&mut self, first_new: usize) {
         for (message, context) in self.messages[first_new..]
             .iter()
@@ -3095,6 +3119,41 @@ impl<'s, 'r> Transaction<'s, 'r> {
             response_headers_processed: self.response_headers_processed,
             logging_processed: self.logging_processed,
         })
+    }
+
+    /// Synchronously hand selected engine facts to a host sink. Returns `None`
+    /// until logging finalized an eligible decision or when no destination is configured.
+    /// The borrowed view is valid only during this call (and while this transaction
+    /// remains borrowed); the sink must copy any facts it needs to retain.
+    ///
+    /// ```
+    /// use modsec::{AuditFactsSink, AuditDestination, Engine, FinalizedAuditRecord, Request};
+    /// struct Host(Vec<Vec<u8>>);
+    /// impl AuditFactsSink for Host {
+    ///     type Error = &'static str;
+    ///     fn write_facts(&mut self, destination: &AuditDestination,
+    ///         facts: &FinalizedAuditRecord<'_>) -> Result<(), Self::Error> {
+    ///         assert_eq!(destination.path, "fruit.log");
+    ///         // Copy selected bytes because `facts` is borrowed only for this call.
+    ///         self.0.extend(facts.sections.iter().filter_map(|s| s.request_uri.map(<[u8]>::to_vec)));
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\nSecRuleEngine On").unwrap();
+    /// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let mut host = Host(Vec::new());
+    /// assert_eq!(tx.dispatch_audit_facts(&mut host), Some(Ok(())));
+    /// assert_eq!(host.0, [b"/fruit".to_vec()]);
+    /// ```
+    pub fn dispatch_audit_facts<S: AuditFactsSink>(
+        &self,
+        sink: &mut S,
+    ) -> Option<Result<(), S::Error>> {
+        let facts = self.finalized_audit_record()?;
+        let destination = self.ruleset.audit_destination.as_ref()?;
+        Some(sink.write_facts(destination, &facts))
     }
 
     /// Dispatch a caller-produced record when audit selection is eligible.
