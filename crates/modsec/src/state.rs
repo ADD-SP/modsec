@@ -34,19 +34,44 @@ impl TransactionState {
         &self,
         input: &[u8],
         start: Result<f64, nix::errno::Errno>,
+        case_insensitive: bool,
     ) -> Result<Vec<u8>, StateError> {
         const MACRO: &[u8] = b"%{DURATION}";
-        if !input.windows(MACRO.len()).any(|window| window == MACRO) {
+        let matches = |window: &[u8]| {
+            if case_insensitive {
+                window.eq_ignore_ascii_case(MACRO)
+            } else {
+                window == MACRO
+            }
+        };
+        let has_native = input.windows(MACRO.len()).any(|window| {
+            if case_insensitive {
+                matches(window)
+            } else {
+                window == MACRO
+            }
+        });
+        let has_any = input.windows(MACRO.len()).any(matches);
+        if !has_any {
             return Ok(input.to_vec());
         }
-        let start = start.map_err(StateError::ProcessClock)?;
-        let now = crate::process_clock::process_cpu_seconds().map_err(StateError::ProcessClock)?;
-        let value = format!("{:.6}", now - start);
+        let value = if has_native {
+            let start = start.map_err(StateError::ProcessClock)?;
+            let now =
+                crate::process_clock::process_cpu_seconds().map_err(StateError::ProcessClock)?;
+            Some(format!("{:.6}", now - start))
+        } else {
+            None
+        };
         let mut output = Vec::with_capacity(input.len());
         let mut rest = input;
-        while let Some(index) = rest.windows(MACRO.len()).position(|w| w == MACRO) {
+        while let Some(index) = rest.windows(MACRO.len()).position(matches) {
             output.extend_from_slice(&rest[..index]);
-            output.extend_from_slice(value.as_bytes());
+            if (case_insensitive || rest[index..index + MACRO.len()] == *MACRO)
+                && let Some(value) = &value
+            {
+                output.extend_from_slice(value.as_bytes());
+            }
             rest = &rest[index + MACRO.len()..];
         }
         output.extend_from_slice(rest);

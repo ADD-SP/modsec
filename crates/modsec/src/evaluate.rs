@@ -1524,6 +1524,7 @@ pub(super) fn request_headers(
                             let with_duration = state.project_duration_text(
                                 with_body_error.as_bytes(),
                                 process_cpu_start,
+                                true,
                             )?;
                             let expanded = state.expand_message_with_request(
                                 &with_duration,
@@ -1554,8 +1555,11 @@ pub(super) fn request_headers(
                             "%{REQBODY_ERROR_MSG}",
                             request_body_error_message.unwrap_or(""),
                         );
-                        let with_duration = state
-                            .project_duration_text(with_body_error.as_bytes(), process_cpu_start)?;
+                        let with_duration = state.project_duration_text(
+                            with_body_error.as_bytes(),
+                            process_cpu_start,
+                            false,
+                        )?;
                         state
                             .expand_logdata_for_rule(
                                 &with_duration,
@@ -2246,8 +2250,11 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
-                let with_duration =
-                    state.project_duration_text(with_body_error.as_bytes(), process_cpu_start)?;
+                let with_duration = state.project_duration_text(
+                    with_body_error.as_bytes(),
+                    process_cpu_start,
+                    true,
+                )?;
                 let expanded = state.expand_message_with_request(
                     &with_duration,
                     matched
@@ -2268,8 +2275,11 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
-                let with_duration =
-                    state.project_duration_text(with_body_error.as_bytes(), process_cpu_start)?;
+                let with_duration = state.project_duration_text(
+                    with_body_error.as_bytes(),
+                    process_cpu_start,
+                    false,
+                )?;
                 message.logdata = Some(
                     state
                         .expand_logdata_for_rule(
