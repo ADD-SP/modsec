@@ -38,6 +38,10 @@ pub(super) enum Statement {
         targets: String,
         line: usize,
     },
+    RemoveById {
+        operands: String,
+        line: usize,
+    },
     ActionUpdate {
         rule_id: u32,
         actions: String,
@@ -195,6 +199,9 @@ pub(super) fn compile(
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
+    // Startup selectors apply to the completed configuration, regardless of
+    // where their directives occur relative to rule declarations.
+    let mut startup_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
     for statement in statements.into_iter().chain(updates) {
@@ -278,6 +285,7 @@ pub(super) fn compile(
                             | "REMOTE_PORT"
                             | "SERVER_ADDR"
                             | "SERVER_PORT"
+                            | "SERVER_NAME"
                             | "REQUEST_URI"
                             | "REQUEST_URI_RAW"
                             | "REQUEST_URI_PATH"
@@ -458,6 +466,32 @@ pub(super) fn compile(
                         }
                     }
                 }
+            }
+            Statement::RemoveById { operands, line } => {
+                continuation = None;
+                let mut selected = Vec::new();
+                for part in operands.split(',') {
+                    let part = part.trim();
+                    let (a, b) = part
+                        .split_once('-')
+                        .map_or((part, None), |(a, b)| (a, Some(b)));
+                    let start = a
+                        .parse::<u32>()
+                        .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
+                    let end = b
+                        .map(|v| {
+                            v.parse::<u32>().map_err(|_| {
+                                LoadError::new(line, "invalid SecRuleRemoveById range")
+                            })
+                        })
+                        .transpose()?
+                        .unwrap_or(start);
+                    if start > end {
+                        return Err(LoadError::new(line, "invalid SecRuleRemoveById range"));
+                    }
+                    selected.push((start, end));
+                }
+                startup_removals.extend(selected);
             }
             Statement::ActionUpdate {
                 rule_id,
@@ -989,6 +1023,12 @@ pub(super) fn compile(
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
+                        if entry.argument_has_leading_whitespace {
+                            return Err(LoadError::new(
+                                line,
+                                "transformation name cannot have whitespace after `t:`",
+                            ));
+                        }
                         match value.unwrap_or("") {
                             t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
@@ -1372,6 +1412,7 @@ pub(super) fn compile(
                                     | "REMOTE_PORT"
                                     | "SERVER_ADDR"
                                     | "SERVER_PORT"
+                                    | "SERVER_NAME"
                                     | "REQUEST_URI"
                                     | "REQUEST_URI_RAW"
                                     | "REQUEST_URI_PATH"
@@ -1404,6 +1445,7 @@ pub(super) fn compile(
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
+                                    | "TIME_EPOCH"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
@@ -1613,6 +1655,11 @@ pub(super) fn compile(
         }
         grouped.push(starter);
     }
+    grouped.retain(|rule| {
+        !startup_removals
+            .iter()
+            .any(|(a, b)| (*a..=*b).contains(&rule.id))
+    });
     Ok((
         mode.unwrap_or(RuleEngineMode::On),
         grouped,

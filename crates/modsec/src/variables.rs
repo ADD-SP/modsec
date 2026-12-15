@@ -222,6 +222,18 @@ impl RequestVariables {
         };
         match name {
             b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            // Native TIME_EPOCH is sampled when the variable is evaluated, not
+            // when the rule set is compiled. Keep the clock read transaction-local.
+            b"TIME_EPOCH" => {
+                let seconds = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs();
+                Some(vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(seconds.to_string().into_bytes()),
+                }])
+            }
             b"REQBODY_ERROR_MSG" => request_body_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
@@ -299,6 +311,7 @@ impl RequestVariables {
             b"REMOTE_PORT" => request.remote_port().and_then(one),
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
+            b"SERVER_NAME" => request.server_name().and_then(one),
             // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
             // RAW remains the caller-supplied request target byte-for-byte.
             b"REQUEST_URI" => Some(vec![Value {
