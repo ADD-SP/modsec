@@ -48,7 +48,7 @@ fn epoch_seconds(now: SystemTime) -> Result<u64, VariableResolutionError> {
         .map_err(|_| VariableResolutionError::ClockBeforeUnixEpoch)
 }
 
-fn decode_uri(uri: &[u8]) -> Vec<u8> {
+pub(crate) fn decode_uri(uri: &[u8]) -> Vec<u8> {
     let mut decoded = Vec::with_capacity(uri.len());
     let mut i = 0;
     while i < uri.len() {

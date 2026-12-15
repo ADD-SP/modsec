@@ -272,14 +272,30 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            if reference.eq_ignore_ascii_case("REQUEST_URI_RAW")
+            if reference.eq_ignore_ascii_case("REQUEST_LINE")
+                || reference.eq_ignore_ascii_case("REQUEST_URI")
+                || reference.eq_ignore_ascii_case("REQUEST_URI_RAW")
                 || reference.eq_ignore_ascii_case("QUERY_STRING")
                 || reference.eq_ignore_ascii_case("REQUEST_PROTOCOL")
             {
                 let Some(request) = request else {
                     return Err(StateError::MissingVariable(reference.to_owned()));
                 };
-                if reference.eq_ignore_ascii_case("REQUEST_URI_RAW") {
+                if reference.eq_ignore_ascii_case("REQUEST_LINE") {
+                    if let Some(line) = request.request_line() {
+                        output.extend_from_slice(line);
+                    } else if let Some(version) = request.protocol() {
+                        output.extend_from_slice(request.method());
+                        output.push(b' ');
+                        output.extend_from_slice(request.uri());
+                        output.extend_from_slice(b" HTTP/");
+                        output.extend_from_slice(version.strip_prefix(b"HTTP/").unwrap_or(version));
+                    } else {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_URI") {
+                    output.extend_from_slice(&crate::variables::decode_uri(request.uri()));
+                } else if reference.eq_ignore_ascii_case("REQUEST_URI_RAW") {
                     output.extend_from_slice(request.uri());
                 } else if reference.eq_ignore_ascii_case("QUERY_STRING") {
                     // A request without a '?' has an empty query string in

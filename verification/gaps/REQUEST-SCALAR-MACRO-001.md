@@ -9,3 +9,10 @@
 - Fix: use request-backed borrowed bytes for raw URI/query and construct the protocol prefix plus borrowed version bytes. Missing request/protocol remains a typed error; absent query on an existing request now expands as empty bytes. Regression checks exact assigned bytes and a subsequent TX:query predicate.
 - Limits: Native processURI requires a protocol string; the recorded no-URI-call case does not establish native behavior for an absent protocol. No compatibility claim is made for that case. Direct native target behavior is covered by the evidence report. No parser broadening or malformed-target conclusion is claimed.
 - Discovery SHA: 5c34ecf94172beec0e865cb72cec19777a67e943.
+
+## T-619 extension: REQUEST_LINE and REQUEST_URI assignments
+
+- Scope: ordinary non-chain `TX` assignment expansion of `REQUEST_LINE` and `REQUEST_URI`, with later `TX` predicate reachability, explicit request-line precedence, missing protocol errors, and reuse isolation.
+- Implementation: REQUEST_URI uses the existing variable resolver's URI decoding over the complete target, retaining the simple query. REQUEST_LINE uses supplied line bytes unchanged; otherwise it synthesizes `METHOD SP target SP HTTP/` plus the supplied version. Missing request context or protocol is an error, not an empty value.
+- Regression: `crates/modsec/tests/setvar_request_macros.rs::request_line_and_decoded_uri_macros_feed_later_tx_predicates_and_are_isolated`; ordinary synthetic `/fruit?ripe=1` input only. Test command: `cargo test -p modsec --test setvar_request_macros --locked` (5 passed).
+- Native v3.0.17 confirmation: pending independent native public-API probe. No compatibility claim for absent protocol, unusual encodings/targets, or unrepresentable native inputs. The prior evidence above covers only the REQUEST_URI_RAW/QUERY_STRING/REQUEST_PROTOCOL scope.
