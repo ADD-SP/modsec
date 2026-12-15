@@ -22,6 +22,23 @@ CASES = [
 ]
 
 
+def native_observation(row, source, digest, ordinal, case, request_id):
+    """Validate one native transport record; malformed records are adapter failures."""
+    identity = row.get("identity", {})
+    observation = row.get("raw_observation")
+    fields = observation.split("\t") if isinstance(observation, str) else []
+    valid = (identity.get("source") == source and identity.get("ordinal") == ordinal
+             and identity.get("source_sha256") == digest
+             and row.get("source_sha256") == digest
+             and row.get("effective_input_hex") == case["input"].encode().hex()
+             and len(fields) == 4 and fields[0] == request_id
+             and fields[1] == case["input"].encode().hex()
+             and fields[2] in ("MATCH", "NO_MATCH") and fields[3] == "")
+    if not valid:
+        raise ValueError("native response shape, order, identity, or echo mismatch")
+    return fields[2] == "MATCH"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path, help="persist complete run evidence here")
@@ -64,26 +81,19 @@ def main():
                                  "status": "adapter_failure", "detail": "surplus producer record"})
                 continue
             source, digest, ordinal, case = expected_native[index]
-            identity = row.get("identity", {})
-            observation = row.get("raw_observation")
             # Native's established four-column protocol is id, echoed input,
             # verdict, payload. Validate the complete frame before using it.
-            fields = observation.split("\t") if isinstance(observation, str) else []
-            valid = (identity.get("source") == source and identity.get("ordinal") == ordinal
-                     and identity.get("source_sha256") == digest
-                     and row.get("source_sha256") == digest
-                     and row.get("effective_input_hex") == case["input"].encode().hex()
-                     and len(fields) == 4 and fields[0] == f"kat-{index + 1}"
-                     and fields[1] == case["input"].encode().hex()
-                     and fields[2] in ("MATCH", "NO_MATCH") and fields[3] == "")
-            if not valid:
+            try:
+                observed = native_observation(row, source, digest, ordinal, case, f"kat-{index + 1}")
+            except ValueError as error:
                 failures.append({"producer": "native", "source": source, "ordinal": ordinal,
-                                 "status": "adapter_failure", "detail": "native response shape, order, identity, or echo mismatch"})
+                                 "status": "adapter_failure", "detail": str(error)})
                 continue
+            identity = row["identity"]
             native_rows.append({"id": f"operators:{identity['source']}#{identity['ordinal']}",
                 "category": "operators", "source": identity["source"], "ordinal": identity["ordinal"],
                 "source_sha256": identity["source_sha256"], "expected_raw": row["expected"],
-                "expected": bool(row["expected"]), "observation": fields[2] == "MATCH",
+                "expected": bool(row["expected"]), "observation": observed,
                 "assertion": "pass" if row["comparison"] else "fail",
                 "effective_input_hex": row["effective_input_hex"], "effective_param_hex": row["effective_param_hex"],
                 "effective_input_sha256": hashlib.sha256(bytes.fromhex(row["effective_input_hex"])).hexdigest(),
