@@ -1,0 +1,90 @@
+whoami=ModSecurity v3.0.17 (Linux)
+config=keyed.conf loaded=2 error=
+case=1 uri="/fruit?fruit=pear&fruit=plum"
+lookup_bare=[fruit=pear][fruit=plum]
+lookup_keyed=[fruit=plum][fruit=pear]
+lookup_first=plum
+phase_returns=1,1 trace=|plum|pear
+retained id=117901 message="direct ARGS_GET:fruit=pear" data="direct ARGS_GET:fruit=pear"
+retained id=117902 message="trace |plum|pear" data="trace |plum|pear"
+intervention=0 status=200
+case=2 uri="/fruit?fruit=plum&fruit=pear"
+lookup_bare=[fruit=plum][fruit=pear]
+lookup_keyed=[fruit=pear][fruit=plum]
+lookup_first=pear
+phase_returns=1,1 trace=|pear|plum
+retained id=117901 message="direct ARGS_GET:fruit=plum" data="direct ARGS_GET:fruit=plum"
+retained id=117902 message="trace |pear|plum" data="trace |pear|plum"
+intervention=0 status=200
+case=3 uri="/fruit?fruit=pear"
+lookup_bare=[fruit=pear]
+lookup_keyed=[fruit=pear]
+lookup_first=pear
+phase_returns=1,1 trace=|pear
+retained id=117901 message="direct ARGS_GET:fruit=pear" data="direct ARGS_GET:fruit=pear"
+retained id=117902 message="trace |pear" data="trace |pear"
+intervention=0 status=200
+case=4 uri="/fruit"
+lookup_bare=
+lookup_keyed=
+lookup_first=<absent>
+phase_returns=1,1 trace=<absent>
+intervention=0 status=200
+case=5 uri="/fruit?apple=pear&berry=plum"
+lookup_bare=[apple=pear][berry=plum]
+lookup_keyed=
+lookup_first=<absent>
+phase_returns=1,1 trace=<absent>
+intervention=0 status=200
+case=6 uri="/fruit?berry=plum&apple=pear"
+lookup_bare=[berry=plum][apple=pear]
+lookup_keyed=
+lookup_first=<absent>
+phase_returns=1,1 trace=<absent>
+intervention=0 status=200
+case=7 uri="/fruit?fruit=pear&berry=lime&fruit=plum"
+lookup_bare=[fruit=pear][fruit=plum][berry=lime]
+lookup_keyed=[fruit=plum][fruit=pear]
+lookup_first=plum
+phase_returns=1,1 trace=|plum|pear
+retained id=117901 message="direct ARGS_GET:fruit=pear" data="direct ARGS_GET:fruit=pear"
+retained id=117902 message="trace |plum|pear" data="trace |plum|pear"
+intervention=0 status=200
+case=8 uri="/fruit?fruit=plum&berry=lime&fruit=pear"
+lookup_bare=[fruit=plum][fruit=pear][berry=lime]
+lookup_keyed=[fruit=pear][fruit=plum]
+lookup_first=pear
+phase_returns=1,1 trace=|pear|plum
+retained id=117901 message="direct ARGS_GET:fruit=plum" data="direct ARGS_GET:fruit=plum"
+retained id=117902 message="trace |pear|plum" data="trace |pear|plum"
+intervention=0 status=200
+case=9 uri="/fruit?berry=lime&fruit=pear&fruit=plum"
+lookup_bare=[berry=lime][fruit=pear][fruit=plum]
+lookup_keyed=[fruit=plum][fruit=pear]
+lookup_first=plum
+phase_returns=1,1 trace=|plum|pear
+retained id=117901 message="direct ARGS_GET:fruit=pear" data="direct ARGS_GET:fruit=pear"
+retained id=117902 message="trace |plum|pear" data="trace |plum|pear"
+intervention=0 status=200
+case=10 uri="/fruit?fruit=pear&fruit=plum&berry=lime"
+lookup_bare=[fruit=pear][fruit=plum][berry=lime]
+lookup_keyed=[fruit=plum][fruit=pear]
+lookup_first=plum
+phase_returns=1,1 trace=|plum|pear
+retained id=117901 message="direct ARGS_GET:fruit=pear" data="direct ARGS_GET:fruit=pear"
+retained id=117902 message="trace |plum|pear" data="trace |plum|pear"
+intervention=0 status=200
+case=11 uri="/fruit?fruit=pear&fruit=plum"
+lookup_bare=[fruit=pear][fruit=plum]
+lookup_keyed=[fruit=plum][fruit=pear]
+lookup_first=plum
+phase_returns=1,1 trace=|plum|pear
+retained id=117901 message="direct ARGS_GET:fruit=pear" data="direct ARGS_GET:fruit=pear"
+retained id=117902 message="trace |plum|pear" data="trace |plum|pear"
+intervention=0 status=200
+case=12 uri="/fruit"
+lookup_bare=
+lookup_keyed=
+lookup_first=<absent>
+phase_returns=1,1 trace=<absent>
+intervention=0 status=200

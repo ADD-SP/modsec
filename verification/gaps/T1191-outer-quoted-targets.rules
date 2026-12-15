@@ -1,0 +1,3 @@
+SecRuleEngine On
+SecRule "REQUEST_METHOD,REQUEST_URI" "@streq POST" "id:990101,phase:1,pass,log,msg:'fruit method'"
+SecRule "REQUEST_METHOD|REQUEST_URI" "@streq /fruit" "id:990102,phase:1,pass,log,msg:'fruit uri'"

@@ -41,6 +41,7 @@ def discover():
             "identity": {"category": row["category"], "path": row["source"], "ordinal": row["ordinal"]},
             "source_sha256": source["sha256"],
             "input_bytes": row["case"]["input"].encode("ascii"),
+            "case": row["case"],
         })
     return {"sources": sources, "discovery": ledger, "bindings": bindings,
         "_temporary_directory": temporary_directory}

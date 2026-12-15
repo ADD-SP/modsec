@@ -200,7 +200,7 @@ fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
             .iter()
             .map(|value| value.bytes.as_ref())
             .collect::<Vec<_>>(),
-        [b"apple".as_slice(), b"", b"pear"]
+        [b"pear".as_slice(), b"", b"apple"]
     );
     assert_eq!(
         tx.readback(b"ARGS:empty").unwrap().unwrap()[0]
@@ -215,6 +215,47 @@ fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
     let mut present_empty = rules.transaction(Request::with_uri(b"GET", b"/x?"));
     present_empty.process_request_headers().unwrap();
     assert_eq!(present_empty.readback(b"ARGS_GET").unwrap(), Some(vec![]));
+}
+
+#[test]
+fn keyed_query_readback_reverses_only_selected_members() {
+    let rules = Engine.load("").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/x?fruit=pear&berry=lime&fruit=plum",
+    ));
+    tx.process_request_headers().unwrap();
+    let values = |name: &[u8], tx: &mut modsec::Transaction<'_, '_>| {
+        tx.readback(name)
+            .unwrap()
+            .unwrap()
+            .into_iter()
+            .map(|value| value.bytes.into_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        values(b"ARGS_GET:fruit", &mut tx),
+        [b"plum".to_vec(), b"pear".to_vec()]
+    );
+    assert_eq!(
+        values(b"ARGS_GET", &mut tx),
+        [b"pear".to_vec(), b"lime".to_vec(), b"plum".to_vec()]
+    );
+
+    let mut swapped = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/x?fruit=plum&berry=lime&fruit=pear",
+    ));
+    swapped.process_request_headers().unwrap();
+    assert_eq!(
+        values(b"ARGS_GET:fruit", &mut swapped),
+        [b"pear".to_vec(), b"plum".to_vec()]
+    );
+    assert_eq!(values(b"ARGS_GET:berry", &mut swapped), [b"lime".to_vec()]);
+    assert!(values(b"ARGS_GET:missing", &mut swapped).is_empty());
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/x?fruit=apple"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(values(b"ARGS_GET:fruit", &mut fresh), [b"apple".to_vec()]);
 }
 
 #[test]
