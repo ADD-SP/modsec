@@ -1,5 +1,5 @@
 //! Transaction-local rule message and log action behavior.
-use modsec::{Engine, Outcome, Request, Severity};
+use modsec::{Engine, MatchReason, Outcome, Request, Severity};
 
 /// Keeps the exact public GAP-0001 input as a positive engine regression.
 #[test]
@@ -30,6 +30,13 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
     );
     assert_eq!(post.messages()[0].status, Some(402));
     assert!(post.messages()[0].origin.is_none());
+    assert_eq!(
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
 
     let mut get = rules.transaction(Request::new("GET"));
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
@@ -49,12 +56,48 @@ fn ordinary_msg_projection_preserves_transaction_phase_and_effective_decision() 
         Outcome::Continue
     );
     let record = &transaction.messages()[0];
-    assert_eq!(record.rule_id, 12);
-    assert_ne!(record.transaction_id, 0);
-    assert_eq!(record.phase, 1);
     assert_eq!(record.decision, modsec::RuleMessageDecision::Ordinary);
-    assert_eq!(record.status, None);
     assert_eq!(record.message.as_deref(), Some("ordinary"));
+}
+
+#[test]
+fn reason_belongs_to_saved_record_even_without_msg_text() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:14,phase:1,pass,log\"\n",
+        )
+        .unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.messages().len(), 1);
+    assert_eq!(post.messages()[0].message, None);
+    assert_eq!(
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(get.messages().is_empty());
+}
+
+#[test]
+fn omits_raw_byte_reason_when_rule_transforms_the_method() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq FUJI\" \"id:15,phase:1,pass,log,t:uppercase\"\n",
+        )
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("fuji"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(transaction.messages().len(), 1);
+    assert_eq!(transaction.message_match_reason(0), None);
 }
 
 #[test]

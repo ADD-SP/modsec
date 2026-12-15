@@ -1,0 +1,22 @@
+=== stdout ===
+case=single-no-lf load=1 parser_error=
+case=single-no-lf phase_return=1
+case=single-no-lf rule=87651 message=fruit-kiwi-marker tags=fruit-pear-marker,
+case=single-lf load=1 parser_error=
+case=single-lf phase_return=1
+case=single-lf rule=87651 message=fruit-kiwi-marker tags=fruit-pear-marker,
+case=continued-no-lf load=1 parser_error=
+case=continued-no-lf phase_return=1
+case=continued-no-lf rule=87651 message=fruit-kiwi-marker tags=fruit-pear-marker,
+case=continued-lf load=1 parser_error=
+case=continued-lf phase_return=1
+case=continued-lf rule=87651 message=fruit-kiwi-marker tags=fruit-pear-marker,
+case=include-continued-no-lf load=1 parser_error=
+case=include-continued-no-lf phase_return=1
+case=include-continued-no-lf rule=87651 message=fruit-kiwi-marker tags=fruit-pear-marker,
+=== stderr (native callback; IDs vary) ===
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "2"] [id "87651"] [rev ""] [msg "fruit-kiwi-marker"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-pear-marker"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174524.681471"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174524.681471"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "2"] [id "87651"] [rev ""] [msg "fruit-kiwi-marker"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-pear-marker"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174574.260191"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174574.260191"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "2"] [id "87651"] [rev ""] [msg "fruit-kiwi-marker"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-pear-marker"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174530.070427"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174530.070427"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "2"] [id "87651"] [rev ""] [msg "fruit-kiwi-marker"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-pear-marker"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174548.181204"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174548.181204"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "/tmp/modsec-final-action-probe/child.conf"] [line "2"] [id "87651"] [rev ""] [msg "fruit-kiwi-marker"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-pear-marker"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174548.657412"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731174548.657412"]

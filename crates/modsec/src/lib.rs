@@ -777,6 +777,7 @@ impl RuleSet {
             state: state::TransactionState::default(),
             messages: Vec::new(),
             message_contexts: Vec::new(),
+            message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
             removed_targets_by_tag: Vec::new(),
@@ -1466,7 +1467,7 @@ impl Engine {
             let actions = parsed
                 .actions
                 .strip_prefix('"')
-                .and_then(|s| s.strip_suffix('"'))
+                .map(|s| s.strip_suffix('"').unwrap_or(s))
                 .unwrap_or("");
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
@@ -1720,6 +1721,7 @@ pub struct Transaction<'s, 'r> {
     messages: Vec<RuleMessage>,
     /// Transaction-owned attribution parallel to the compatibility message records.
     message_contexts: Vec<RuleMessageContext>,
+    message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
@@ -1751,12 +1753,15 @@ pub enum ResponseAttachmentError {
     PhaseAlreadyProcessed,
     /// The field was supplied at transaction creation or attached previously.
     AlreadyAttached,
+    /// A revised HTTP status must be in the standard 100–599 range.
+    InvalidStatus,
 }
 impl fmt::Display for ResponseAttachmentError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::PhaseAlreadyProcessed => f.write_str("response phase already processed"),
             Self::AlreadyAttached => f.write_str("response field already attached"),
+            Self::InvalidStatus => f.write_str("response status must be between 100 and 599"),
         }
     }
 }
@@ -1827,6 +1832,13 @@ pub struct RuleMessageContext {
     pub origin: Option<RuleMessageOrigin>,
 }
 
+/// A supported, byte-preserving explanation of a successful rule match.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MatchReason {
+    /// `REQUEST_METHOD @streq` compared these method and operand bytes.
+    RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
+}
+
 impl<'s, 'r> Transaction<'s, 'r> {
     fn refresh_message_contexts(&mut self) {
         self.message_contexts = self
@@ -1871,6 +1883,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         if self.request.response_status().is_some() {
             return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_status(status);
+        Ok(())
+    }
+
+    /// Revise the host's response status after response headers have been processed.
+    ///
+    /// This models the v3.0.17 host `updateStatusCode` lifecycle: it is a distinct
+    /// operation from initial status attachment. The new status is visible to phase 4,
+    /// logging/audit selection and subsequent host reads, but cannot retroactively
+    /// affect phase 3. It is accepted only after phase 3 and before phase 4 or logging
+    /// starts. Failure leaves the previously observable status unchanged.
+    pub fn update_response_status(&mut self, status: u16) -> Result<(), ResponseAttachmentError> {
+        if !(100..=599).contains(&status) {
+            return Err(ResponseAttachmentError::InvalidStatus);
+        }
+        if !self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.processing_failed
+        {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
         }
         self.request = self.request.with_response_status(status);
         Ok(())
@@ -1968,6 +2002,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+    /// Return the typed explanation associated with a recorded message.
+    /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
+    pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
+        self.message_match_reasons
+            .get(index)
+            .and_then(Option::as_ref)
     }
 
     /// Return transaction-owned attribution parallel to [`Self::messages`].
@@ -2233,6 +2274,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_match_reasons,
             self.process_cpu_start,
         );
         for message in &mut self.messages {
@@ -2431,8 +2473,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
+        // Preserve URI-derived query arguments from phase 1 in the phase-2
+        // combined ARGS view. The transaction owns decoded URI components;
+        // explicit host-supplied query arguments still take precedence.
+        let owned_query_arguments = self.query_arguments.as_deref().map(<[_]>::to_vec);
+        let query_arguments = owned_query_arguments.as_deref().map(|args| {
+            args.iter()
+                .map(|arg| Argument {
+                    name: arg.name.as_bytes(),
+                    value: arg.value.as_bytes(),
+                })
+                .collect::<Vec<_>>()
+        });
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(self.request.query_arguments(), Some(arguments))
+            request.with_argument_sources(
+                query_arguments
+                    .as_deref()
+                    .or(self.request.query_arguments()),
+                Some(arguments),
+            )
         } else {
             request
         };
@@ -2676,6 +2735,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_match_reasons,
             self.process_cpu_start,
         );
         self.refresh_message_contexts();

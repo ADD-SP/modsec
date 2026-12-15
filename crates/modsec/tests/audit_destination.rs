@@ -75,7 +75,7 @@ fn serial_dispatch_uses_native_policy_not_a_mandatory_rule_match() {
     let relevant = Engine
         .load(concat!(
             "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
-            "SecAuditLogRelevantStatus \"^418$\"\n",
+            "SecAuditLogRelevantStatus \"^202$\"\n",
             "SecAuditLogType Serial\nSecAuditLog /synthetic/relevant\n",
         ))
         .unwrap();
@@ -88,7 +88,9 @@ fn serial_dispatch_uses_native_policy_not_a_mandatory_rule_match() {
         None
     );
 
-    let mut status_match = relevant.transaction(Request::new("GET").with_response_status(418));
+    let mut status_match = relevant.transaction(Request::new("GET").with_response_status(200));
+    status_match.process_response_headers().unwrap();
+    status_match.update_response_status(202).unwrap();
     status_match.process_logging().unwrap();
     assert_eq!(
         status_match.dispatch_audit_record(b"synthetic-status-record", &mut sink),
