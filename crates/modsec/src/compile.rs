@@ -1898,7 +1898,7 @@ pub(super) fn compile(
                 {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions",
                     ));
                 }
                 if effective_deny {

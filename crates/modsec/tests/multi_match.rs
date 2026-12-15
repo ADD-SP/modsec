@@ -91,5 +91,9 @@ fn scalar_tx_multi_match_checks_each_round_without_mutating_value() {
 fn multi_match_still_rejects_ip_conditions() {
     let error = Engine.load("SecRuleEngine On\nSecRule IP:address \"@streq fruit\" \"id:7,phase:1,pass,multiMatch,t:lowercase\"\n")
         .expect_err("unsupported IP multiMatch must fail loading");
-    assert!(error.to_string().contains("multiMatch is supported only"));
+    assert!(
+        error
+            .to_string()
+            .contains("request-variable and scalar TX conditions")
+    );
 }
