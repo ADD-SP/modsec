@@ -144,6 +144,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
     error::Error,
     fmt,
+    io::Write,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::Arc,
 };
@@ -361,6 +362,8 @@ impl Error for LoadError {
 /// A transaction execution failure, preserving its typed underlying cause.
 #[derive(Debug)]
 pub enum TransactionError {
+    /// A configured diagnostic destination could not accept a lifecycle event.
+    DebugLog(std::io::Error),
     /// A request body cannot be attached in the transaction's current lifecycle state.
     RequestBodyUnavailable(RequestBodyAttachError),
     /// A transaction-state expression or lookup failed.
@@ -415,6 +418,7 @@ impl Error for RequestBodyAttachError {}
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::DebugLog(error) => write!(f, "debug log write failed: {error}"),
             Self::RequestBodyUnavailable(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
@@ -445,6 +449,7 @@ impl fmt::Display for TransactionError {
 impl Error for TransactionError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
+            Self::DebugLog(error) => Some(error),
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
@@ -639,6 +644,8 @@ pub enum PhaseCallFailure {
     ActionFailure,
     VariableResolution,
     ProcessClock,
+    /// Diagnostic destination write failed.
+    DebugLog,
 }
 
 /// A retained rule message correlated with its transaction and phase.
@@ -1108,6 +1115,7 @@ pub struct FinalizedAuditRecord<'a> {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
+    debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
@@ -1993,6 +2001,7 @@ impl Engine {
         let mut cookie_format = 0u64;
         let mut web_app_id = String::new();
         let mut debug_log_level = 0u8;
+        let mut debug_log_path: Option<std::path::PathBuf> = None;
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         // ModSecurity's implicit default differs from its recommended config.
@@ -2169,38 +2178,35 @@ impl Engine {
                         continue;
                     }
                     "SecDebugLogLevel" => {
-                        // Only level 0 is implemented: debugging is disabled, so
-                        // there is no debug sink or observable output to configure.
-                        // Do not silently accept levels that would require logging.
-                        if directive.body.trim() != "0" {
+                        if !matches!(directive.body.trim(), "0" | "4") {
                             return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
                         }
-                        debug_log_level = 0;
+                        debug_log_level =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecDebugLogLevel value")
+                            })?;
                         continue;
                     }
                     "SecDebugLog" => {
-                        if debug_log_level != 0 {
-                            return Err(LoadError::unsupported(
-                                line,
-                                "unsupported SecDebugLogLevel value",
-                            ));
-                        }
                         let path = directive.body.trim().trim_matches(['\"', '\'']);
                         if path.is_empty() {
                             return Err(LoadError::new(line, "invalid SecDebugLog path"));
                         }
-                        std::fs::OpenOptions::new()
-                            .create(true)
-                            .append(true)
-                            .open(path)
-                            .map_err(|error| {
-                                let mut load_error = LoadError::configuration(
-                                    line,
-                                    format!("cannot open SecDebugLog destination: {error}"),
-                                );
-                                load_error.kind = LoadErrorKind::Filesystem;
-                                load_error
-                            })?;
+                        debug_log_path = Some(std::path::PathBuf::from(path));
+                        if debug_log_level == 0 {
+                            std::fs::OpenOptions::new()
+                                .create(true)
+                                .append(true)
+                                .open(path)
+                                .map_err(|error| {
+                                    let mut load_error = LoadError::configuration(
+                                        line,
+                                        format!("cannot open SecDebugLog destination: {error}"),
+                                    );
+                                    load_error.kind = LoadErrorKind::Filesystem;
+                                    load_error
+                                })?;
+                        }
                         continue;
                     }
                     "SecCookieFormat" => {
@@ -2700,7 +2706,32 @@ impl Engine {
         });
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
+        if debug_log_level == 4 && debug_log_path.is_none() {
+            return Err(LoadError::configuration(
+                0,
+                "SecDebugLogLevel 4 requires SecDebugLog destination",
+            ));
+        }
         Ok(RuleSet {
+            debug_log: if debug_log_level == 4 {
+                debug_log_path
+                    .map(|path| {
+                        std::fs::OpenOptions::new()
+                            .create(true)
+                            .append(true)
+                            .open(path)
+                            .map(|file| Arc::new(std::sync::Mutex::new(file)))
+                    })
+                    .transpose()
+                    .map_err(|error| {
+                        LoadError::configuration(
+                            0,
+                            format!("cannot open SecDebugLog destination: {error}"),
+                        )
+                    })?
+            } else {
+                None
+            },
             rule_origins,
             phase_observer: None,
             mode: compiled.mode,
@@ -3852,6 +3883,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// error completion; neither path republishes rule-level observations.
     pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase(PhaseBoundary::Started, None);
+        self.write_debug_event("phase_started:1")?;
         if self.processing_failed {
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
             return Err(TransactionError::State(
@@ -3967,6 +3999,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
         );
         self.enrich_message_context_origins(first_new_message);
+        for message in &self.messages[first_new_message..] {
+            self.write_debug_event(&format!("rule_message:1:{}", message.rule_id))?;
+        }
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -3983,7 +4018,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 _ => PhaseResult::Intervene,
             }),
         );
+        self.write_debug_event("phase_finished:1")?;
         Ok(outcome)
+    }
+
+    fn write_debug_event(&self, event: &str) -> Result<(), TransactionError> {
+        let Some(sink) = &self.ruleset.debug_log else {
+            return Ok(());
+        };
+        let mut file = sink.lock().map_err(|_| {
+            TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
+        })?;
+        writeln!(file, "transaction:{} {event}", self.observer_transaction_id)
+            .map_err(TransactionError::DebugLog)
     }
 
     fn observe_phase(&self, boundary: PhaseBoundary, result: Option<PhaseResult>) {
@@ -4291,6 +4338,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
                     TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                     TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                    TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
                 }),
             };
             let event = PhaseCallObservation {
@@ -4434,6 +4482,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
             }),
         };
         let event = PhaseCallObservation {

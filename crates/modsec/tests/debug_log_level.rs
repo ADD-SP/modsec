@@ -62,3 +62,24 @@ fn debug_levels_other_than_measured_disabled_zero_are_rejected() {
         assert!(Engine.load(&config).is_err(), "accepted {setting:?}");
     }
 }
+
+#[test]
+fn level_four_writes_measured_phase_and_rule_association_events() {
+    let directory = temp_path("debug-level-four");
+    fs::create_dir(&directory).unwrap();
+    let path = directory.join("debug.log");
+    let source = format!(
+        "SecDebugLogLevel 4\nSecDebugLog {}\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:51802,phase:1,pass,log,msg:'fruit'\"\n",
+        path.display()
+    );
+    let rules = Engine.load(&source).unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+    }
+    let output = fs::read_to_string(&path).unwrap();
+    assert_eq!(output.matches("phase_started:1").count(), 2);
+    assert_eq!(output.matches("phase_finished:1").count(), 2);
+    assert_eq!(output.matches("rule_message:1:51802").count(), 1);
+    fs::remove_dir_all(directory).unwrap();
+}
