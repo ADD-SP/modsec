@@ -86,9 +86,10 @@ fn continued_unterminated_action_preserves_message_and_tag_effects() {
 
 #[test]
 fn single_and_continued_final_action_delimiter_variants_load_and_take_effect() {
-    for (index, (continued, newline)) in [(false, false), (false, true), (true, false), (true, true)]
-        .into_iter()
-        .enumerate()
+    for (index, (continued, newline)) in
+        [(false, false), (false, true), (true, false), (true, true)]
+            .into_iter()
+            .enumerate()
     {
         let id = 76130 + index as u32;
         let continuation = if continued { " \\\n  " } else { " " };
@@ -96,12 +97,20 @@ fn single_and_continued_final_action_delimiter_variants_load_and_take_effect() {
         let source = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD{continuation}\"@streq POST\" \"id:{id},phase:1,deny,status:403{newline}"
         );
-        let rules = Engine.load(&source).expect("native-accepted terminal delimiter variant");
+        let rules = Engine
+            .load(&source)
+            .expect("native-accepted terminal delimiter variant");
         let outcome = rules
             .transaction(Request::new("POST"))
             .process_request_headers()
             .unwrap();
-        assert_eq!(outcome, Outcome::Deny { status: 403, rule_id: id });
+        assert_eq!(
+            outcome,
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
     }
 }
 
