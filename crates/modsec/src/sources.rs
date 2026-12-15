@@ -88,6 +88,8 @@ impl std::ops::Deref for LoadedSources {
     }
 }
 
+pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> { load_with_receipt(path, false) }
+
 pub(super) fn load_with_receipt(path: &Path, capture: bool) -> Result<LoadedSources, SourceError> {
     let mut stack = Vec::new();
     let mut output = Vec::new();
