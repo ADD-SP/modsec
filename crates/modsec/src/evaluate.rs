@@ -539,8 +539,13 @@ pub(super) fn request_headers(
                                             matcher.evaluate(candidate)
                                         }
                                         MethodOperator::Regex { regex, .. } => {
-                                            let found =
-                                                match_regex_operator(operator, regex, candidate)?;
+                                            let found = match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                operator_parameter,
+                                                candidate,
+                                            )?;
                                             let matched = found.is_some();
                                             if matched && captures.is_none() {
                                                 captures = found;
