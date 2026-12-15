@@ -2269,6 +2269,56 @@ fn phase_one_tag_bytes_preserve_order_duplicates_empty_and_encoding_per_occurren
 }
 
 #[test]
+fn later_phase_tag_bytes_are_retained_per_message_and_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:99101,phase:2,pass,log,msg:'body fruit',tag:'fruit:%{REQUEST_BODY}',tag:'%{REQUEST_HEADERS.X-Missing}',tag:'fruit:%{REQUEST_BODY}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99102,phase:2,pass,log,msg:'body empty',tag:'%{REQUEST_HEADERS.X-Missing}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99103,phase:3,pass,log,msg:'response fruit',tag:'fruit:%{RESPONSE_HEADERS:X-Fruit}',tag:'fruit:%{RESPONSE_HEADERS:X-Fruit}'\"\n",
+    )).unwrap();
+
+    let mut body = rules.transaction(Request::new("POST").with_request_body(b"apple"));
+    body.process_request_headers().unwrap();
+    body.process_request_body().unwrap();
+    assert_eq!(body.messages()[0].message.as_deref(), Some("body fruit"));
+    assert_eq!(body.messages()[0].tags, ["fruit:apple", "", "fruit:apple"]);
+    assert_eq!(
+        body.message_tag_bytes(0),
+        Some(&[b"fruit:apple".to_vec(), Vec::new(), b"fruit:apple".to_vec()][..])
+    );
+    let mut empty = rules.transaction(Request::new("GET"));
+    empty.process_request_headers().unwrap();
+    empty.process_request_body().unwrap();
+    assert_eq!(empty.messages()[0].message.as_deref(), Some("body empty"));
+    assert_eq!(empty.message_tag_bytes(0), Some(&[Vec::new()][..]));
+
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let mut response = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    response.process_response_headers().unwrap();
+    assert_eq!(
+        response.messages()[0].message.as_deref(),
+        Some("response fruit")
+    );
+    assert_eq!(
+        response.message_tag_bytes(0),
+        Some(&[b"fruit:pear".to_vec(), b"fruit:pear".to_vec()][..])
+    );
+    assert_eq!(
+        body.message_tag_bytes(0),
+        Some(&[b"fruit:apple".to_vec(), Vec::new(), b"fruit:apple".to_vec()][..])
+    );
+
+    let mut fresh = rules.transaction(Request::new("PUT"));
+    fresh.process_request_headers().unwrap();
+    fresh.process_request_body().unwrap();
+    assert!(fresh.messages().is_empty());
+    assert_eq!(fresh.message_tag_bytes(0), None);
+}
+
+#[test]
 fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
     let rules = Engine
         .load(include_str!("../../../verification/gaps/T-1224/rules.conf"))

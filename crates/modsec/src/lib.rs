@@ -3368,12 +3368,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.message_text_bytes.get(index)?.as_deref()
     }
 
-    /// Original expanded tag octets for an ordinary phase-1 retained message.
+    /// Original expanded tag octets for an ordinary retained message in phases 1–5.
     ///
     /// Tag occurrences preserve rule order and duplicates. `Some(&[])` means
     /// that the message was retained with no tags; a tag expanding to empty
     /// bytes is represented by `Some(&[b""])`. `None` identifies an invalid
-    /// occurrence or a message for which phase-1 tag bytes are not supported.
+    /// occurrence or a phase-zero/unsupported message.
     /// The `RuleMessage::tags` strings remain display projections.
     ///
     /// # Examples
@@ -3386,7 +3386,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// assert_eq!(tx.message_tag_bytes(1), None);
     /// ```
     /// The outer slice is in tag occurrence order (duplicates included). Returns
-    /// `None` when no supported phase-1 record exists; an empty tag list is `Some(&[])`.
+    /// `None` when no supported record exists; an empty tag list is `Some(&[])`.
     pub fn message_tag_bytes(&self, index: usize) -> Option<&[Vec<u8>]> {
         self.message_tag_bytes.get(index)?.as_deref()
     }

@@ -2601,10 +2601,10 @@ pub(super) fn request_headers(
                             })
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                if phase == 1 {
+                if phase != 0 {
                     retained_tags_bytes = Some(tag_octets);
                 }
-            } else if phase == 1 {
+            } else if phase != 0 {
                 retained_tags_bytes = Some(Vec::new());
             }
             Some(message)
