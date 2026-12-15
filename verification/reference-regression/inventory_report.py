@@ -86,6 +86,23 @@ def report(inventory, native_rows, rust_rows, declarations):
                                      "initial_state": binding.get("initial_state"),
                                      "transaction_order": binding.get("transaction_order"),
                                      "phase_order": binding.get("phase_order")}
+            # Load outcomes are a separate channel from execution reliability
+            # and fixture verdicts. Only explicit producer load records count;
+            # equality of rejection never implies that execution occurred.
+            def load_evidence(row):
+                value = row.get("load_result")
+                if not isinstance(value, dict) or value.get("kind") not in ("acceptance", "rejection"):
+                    return None
+                return value["kind"]
+            nl, rl = load_evidence(match["native"][0]), load_evidence(match["rust"][0])
+            if nl is None or rl is None:
+                comparison["load_acceptance"] = {"native": nl, "rust": rl,
+                                                  "disposition": "unavailable_evidence"}
+            else:
+                comparison["load_acceptance"] = {
+                    "native": nl, "rust": rl,
+                    "disposition": "equal_rejection_not_execution" if nl == rl == "rejection"
+                        else "equal_acceptance" if nl == rl == "acceptance" else "different"}
             result["paired_comparisons"].append(comparison)
         except (KeyError, TypeError, ValueError) as error:
             result["paired_comparisons"].append({"identity": key, "disposition": "invalid_binding_or_evidence", "reason": str(error)})

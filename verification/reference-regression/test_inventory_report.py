@@ -15,12 +15,16 @@ class InventoryReportTests(unittest.TestCase):
         inventory = {"files": [{"tests": [{"identity": {"path": path, "sha256": digest, "ordinal": 0}}]}]}
         native = [{"source_root": root, "relative_path": path, "source_sha256": digest,
                    "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
+                   "load_result": {"kind": "acceptance"},
                    "http_assertion": {"disposition": "failed", "actual": 401},
-                   "observation": {"stages": [{"phase": "request_headers", "status": native_status}]}}]
+                   "observation": {"stages": [{"phase": "request_headers", "status": native_status,
+                                                "intervention": True}]}}]
         rust = [{"root": root, "path": path, "source_file_sha256": digest, "ordinal": 0,
                  "disposition": rust_disposition,
+                 "load_result": {"kind": "acceptance"},
                  "assertions": [{"disposition": "failed", "actual": 402}],
-                 "actual": {"stages": [{"stage": "request_headers", "status": rust_status}]}}]
+                 "actual": {"stages": [{"stage": "request_headers", "status": rust_status,
+                                         "intervention": True}]}}]
         common = {"suite": "synthetic", "revision": "fixture-v1", "root": root,
                   "relative_path": path, "source_sha256": digest, "ordinal": 0,
                   "base": "synthetic-base", "raw_reference": "fixture"}
@@ -34,7 +38,7 @@ class InventoryReportTests(unittest.TestCase):
                    "correspondence": {**common, "stage": "request_headers", "transaction": "tx0",
                        "bindings": {"native": {"ordinal": 0, "stage": "request_headers", "transaction": "tx0"},
                                     "rust": {"ordinal": 0, "stage": "request_headers", "transaction": "tx0"}}},
-                   "fields": ["status"]}
+                   "fields": ["status", "intervention"]}
         return inventory, native, rust, {"pairs": {"|".join((path, digest, "0")): binding}}
 
     def test_end_to_end_real_batch_shapes_compare_actual_despite_failed_assertions(self):
@@ -42,7 +46,10 @@ class InventoryReportTests(unittest.TestCase):
         comparison = out["paired_comparisons"][0]
         self.assertEqual(comparison["disposition"], "compared")
         self.assertEqual(comparison["actual_fields"], [{"field": "status", "native": 403,
-                         "rust": 403, "disposition": "equal"}])
+                         "rust": 403, "disposition": "equal"},
+                         {"field": "intervention", "native": True, "rust": True,
+                          "disposition": "equal"}])
+        self.assertEqual(comparison["load_acceptance"]["disposition"], "equal_acceptance")
         self.assertEqual(comparison["native"]["assertion"]["actual"], 401)
         self.assertEqual(comparison["rust"]["assertion"][0]["actual"], 402)
 
@@ -54,6 +61,17 @@ class InventoryReportTests(unittest.TestCase):
         del native[0]["observation"]["stages"][0]["status"]
         missing = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(missing["actual_fields"][0]["disposition"], "invalid_or_missing")
+
+    def test_equal_rejection_is_not_execution_and_unavailable_load_is_explicit(self):
+        inv, native, rust, decl = self._bound_case()
+        native[0]["load_result"] = {"kind": "rejection"}
+        rust[0]["load_result"] = {"kind": "rejection"}
+        rejected = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(rejected["load_acceptance"]["disposition"], "equal_rejection_not_execution")
+        self.assertEqual(rejected["actual_fields"][0]["disposition"], "equal")
+        del rust[0]["load_result"]
+        unavailable = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(unavailable["load_acceptance"]["disposition"], "unavailable_evidence")
 
     def test_end_to_end_same_basename_sources_and_later_sibling(self):
         inv, n1, r1, d1 = self._bound_case()
