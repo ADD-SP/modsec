@@ -132,7 +132,7 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
         return None;
     }
     let mut leaves = conditions(&rule.condition);
-    let (leaf, transformations, _) = leaves.next()?;
+    let (leaf, transformations, _, _) = leaves.next()?;
     if leaves.next().is_some() {
         return None;
     }
