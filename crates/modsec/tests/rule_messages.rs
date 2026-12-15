@@ -156,6 +156,46 @@ fn retained_metadata_interpolates_attached_response_header_member() {
 }
 
 #[test]
+fn retained_phase_three_logdata_exposes_original_response_bytes() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/T1176-native/logdata.conf"
+    );
+    let rules = Engine.load_file(path).unwrap();
+    for (fruit, expected, display) in [
+        (
+            b"p\xeache".as_slice(),
+            b"fruit=p\xeache".as_slice(),
+            "fruit=p�che",
+        ),
+        (
+            b"p\xc3\xaache".as_slice(),
+            b"fruit=p\xc3\xaache".as_slice(),
+            "fruit=pêche",
+        ),
+        (b"".as_slice(), b"fruit=".as_slice(), "fruit="),
+    ] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx =
+            rules.transaction(Request::with_uri(b"GET", b"/other").with_response_headers(&headers));
+        tx.process_response_headers().unwrap();
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(display));
+        assert_eq!(tx.message_logdata_bytes(0), Some(expected));
+    }
+    let mut absent = rules.transaction(Request::with_uri(b"PUT", b"/other"));
+    absent.process_response_headers().unwrap();
+    assert_eq!(absent.messages()[0].logdata.as_deref(), Some("fruit="));
+    assert_eq!(absent.message_logdata_bytes(0), Some(b"fruit=".as_slice()));
+    let mut nonmatch = rules.transaction(Request::with_uri(b"PATCH", b"/other"));
+    nonmatch.process_response_headers().unwrap();
+    assert!(nonmatch.messages().is_empty());
+    assert_eq!(nonmatch.message_logdata_bytes(0), None);
+}
+
+#[test]
 fn ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

@@ -60,6 +60,31 @@ SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:
         self.assertIn("intervention=1\tstatus=403", result.stdout)
         self.assertEqual(result.stdout.count("rule\t"), 1)
 
+    def test_actual_phase_call_observations_are_separate_from_request_aggregate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "phase.conf"
+            path.write_text("SecRuleEngine On\n")
+            result = subprocess.run([str(self.binary), "--file-profile", str(path)],
+                                    input=self.frame(body=b"synthetic-body"), capture_output=True)
+            empty = subprocess.run([str(self.binary), "--file-profile", str(path)],
+                                   input=self.frame(), capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        phases = [line.decode().split("\t") for line in result.stdout.splitlines()
+                  if line.startswith(b"PHASE\t")]
+        self.assertEqual([row[4] for row in phases],
+                         ["CONNECTION", "URI", "REQUEST_HEADERS", "REQUEST_BODY",
+                          "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"])
+        self.assertTrue(all(row[2] == "native.m_id" and row[3].startswith("fruit-") for row in phases))
+        self.assertTrue(all(row[5] != "unavailable" for row in phases[:4] + phases[-1:]))
+        self.assertEqual([row[5] for row in phases[4:6]], ["unavailable", "unavailable"])
+        self.assertIn(b"BOUND\t1\tHEADERS", result.stdout)
+        # Empty response/request body has no process*Body call; it is explicitly
+        # unavailable rather than pretending the preceding aggregate measured it.
+        self.assertEqual(empty.returncode, 0, empty.stderr.decode())
+        empty_phase = next(line for line in empty.stdout.splitlines()
+                           if line.startswith(b"PHASE\t1\tnative.m_id\t") and b"REQUEST_BODY" in line)
+        self.assertTrue(empty_phase.endswith(b"\tunavailable"))
+
     def test_nonmatch_has_no_rule_identifier_or_log(self) -> None:
         result = self.run_rules('''SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:910002,phase:1,deny,status:403,log,msg:'known match'"
@@ -210,9 +235,10 @@ SecRule RESPONSE_BODY "@contains response-token" "id:910008,phase:4,pass,log,msg
 SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912001,phase:3,pass,log,msg:'apple response'"
 SecRule RESPONSE_HEADERS:X-Fruit "@streq pear" "id:912002,phase:3,pass,log,msg:'pear response'"
 SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912003,phase:5,pass,log,msg:'phase five apple'"
+SecRule RESPONSE_BODY "@contains apple-body" "id:912004,phase:4,pass,log,msg:'apple response body'"
 '''
         stages = [
-            {"input":{"method":"GET","uri":"/one","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","apple"],["X-Fruit","other"]]},"output":{"log":{"expect_id":912001,"no_expect_id":912002}}},
+            {"input":{"method":"GET","uri":"/one","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","apple"],["X-Fruit","other"]],"response_body":"apple-body"},"output":{"log":{"expect_id":912001,"no_expect_id":912002}}},
             {"input":{"method":"GET","uri":"/two","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","pear"],["X-Fruit","other"]]},"output":{"log":{"expect_id":912002,"no_expect_id":912001}}},
         ]
         def exercise(records):
@@ -225,6 +251,21 @@ SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912003,phase:5,pass,log,msg:
         self.assertEqual([x['observed_log_ids'] for x in out['stage_observations']], [[912001,912003],[912002]])
         self.assertEqual(out['stage_observations'][0]['observed_log_records'][-1]['phase'], '5')
         self.assertTrue(all(not x['log_assertion_failures'] for x in out['stage_observations']))
+        # The named two-stage response KAT reaches actual response lifecycle
+        # calls. Each return observation must remain tied to the transaction
+        # constructed for that stage, not merely its position in the stream.
+        phase_lines = [line for line in out["native_output"].splitlines()
+                       if line.startswith("PHASE\t")]
+        for index in (1, 2):
+            rows = [line.split("\t") for line in phase_lines
+                    if line.startswith(f"PHASE\t{index}\t")]
+            by_phase = {row[4]: row for row in rows}
+            tx_id = next(line.split("\t")[3] for line in out["native_output"].splitlines()
+                         if line.startswith(f"TX\t{index}\t"))
+            self.assertEqual(by_phase["RESPONSE_HEADERS"][3], tx_id)
+            self.assertNotEqual(by_phase["RESPONSE_HEADERS"][5], "unavailable")
+            self.assertEqual(by_phase["RESPONSE_BODY"][3], tx_id)
+            self.assertEqual(by_phase["RESPONSE_BODY"][5] != "unavailable", index == 1)
         mutated = yaml.safe_load(yaml.safe_dump(stages))
         mutated[0]['input']['response_headers'][0][1]='pear'
         changed=exercise(mutated)

@@ -7,8 +7,13 @@ IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordi
 # Extending the schema requires an explicit field contract and corresponding tests.
 ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange")),
                  "intervention": frozenset((True, False)),
-                 "message_count": frozenset((0, 1))}
-ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,), "message_count": (int,)}
+                 "message_count": None,
+                 "outcome": None, "host_effect": None,
+                 "rust_result": None,
+                 "native_phase_return": frozenset((1,))}
+ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,), "message_count": (int,),
+                "outcome": (str,), "host_effect": (str,), "rust_result": (str,),
+                "native_phase_return": (int,)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
 RUST_BATCH_SCHEMA = "modsec-rust-reference-run-batch/v1"
@@ -248,9 +253,9 @@ def project_pair(native, rust, declaration, fields):
         elif not ns or not rs or field not in ns or field not in rs:
             result = "invalid_or_missing"
         elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
-              (type(a) is str and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
+              (type(a) is str and ACTUAL_SCHEMA[field] is not None and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
               (field == "status" and type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999)) or
-              (field == "message_count" and type(a) is int and (a not in (0, 1) or b not in (0, 1)))):
+              (field == "message_count" and type(a) is int and (a < 0 or b < 0))):
             result = "invalid_or_missing"
         else:
             result = "equal" if a == b else "different"

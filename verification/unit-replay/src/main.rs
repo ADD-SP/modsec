@@ -203,13 +203,21 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             Engine.load_file_with_receipt(root).map(|(set, reads)| {
                 use std::os::unix::ffi::OsStrExt;
                 for (index, read) in reads.iter().enumerate() {
-                    let path: String = read
-                        .resolved_path
-                        .as_os_str()
-                        .as_bytes()
+                    let hex_path = |path: &std::path::Path| -> String {
+                        path.as_os_str()
+                            .as_bytes()
+                            .iter()
+                            .map(|b| format!("{b:02x}"))
+                            .collect()
+                    };
+                    let requested = hex_path(&read.requested_path);
+                    let path = hex_path(&read.resolved_path);
+                    let ancestry = read
+                        .ancestry
                         .iter()
-                        .map(|b| format!("{b:02x}"))
-                        .collect();
+                        .map(|p| hex_path(p))
+                        .collect::<Vec<_>>()
+                        .join(",");
                     // FNV-1a is a compact, deterministic byte identity, not a
                     // cryptographic integrity claim. It is computed from the
                     // exact successful read retained by the loader.
@@ -220,7 +228,7 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                             (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
                         });
                     println!(
-                        "SOURCE\t{index}\t{path}\t{}\t{digest:016x}",
+                        "SOURCE\t{index}\t{requested}\t{path}\t{ancestry}\t{}\t{digest:016x}",
                         read.bytes.len()
                     );
                 }
@@ -443,6 +451,21 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             request = request.with_response_body(body);
         }
         let mut tx = set.transaction(request);
+        let uri_hex = uri.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        println!(
+            "TX\t{id}\trust.observer_transaction_id\t{}\t{uri_hex}",
+            tx.observer_transaction_id()
+        );
+        println!(
+            "BIND\t{id}\tinitial\trust.rule_engine_mode_setting\t{}\t{:?}",
+            tx.observer_transaction_id(),
+            tx.rule_engine_mode_setting()
+        );
+        println!(
+            "BIND\t{id}\tinitial\trust.rule_engine_mode\t{}\t{:?}",
+            tx.observer_transaction_id(),
+            tx.rule_engine_mode()
+        );
         // Emit transaction-owned startup provenance before invoking any phase.
         // Keep raw configuration presence separate from effective readback.
         println!(
@@ -453,7 +476,18 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             "ENGINE_STATE\t{id}\tinitial\trust.rule_engine_mode\t{:?}",
             tx.rule_engine_mode()
         );
-        match tx.process_request_headers() {
+        let headers_result = tx.process_request_headers();
+        println!(
+            "BOUND\t{id}\tHEADERS\trust.observer_transaction_id\t{}\t{:?}\t{}",
+            tx.observer_transaction_id(),
+            headers_result,
+            tx.messages()
+                .iter()
+                .map(|m| m.rule_id.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+        match headers_result {
             Ok(outcome) => println!(
                 "STAGE\t{id}\tHEADERS\t{:?}\t{}",
                 outcome,
@@ -522,7 +556,23 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                 }
             }
         }
-        match tx.process_logging() {
+        let logging_result = tx.process_logging();
+        println!(
+            "BOUND\t{id}\tLOGGING\trust.observer_transaction_id\t{}\t{:?}\taudit={}\t{}",
+            tx.observer_transaction_id(),
+            logging_result,
+            match tx.audit_decision() {
+                Some(true) => "true",
+                Some(false) => "false",
+                None => "unavailable",
+            },
+            tx.messages()
+                .iter()
+                .map(|m| m.rule_id.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+        match logging_result {
             Ok(outcome) => {
                 let audit = match tx.audit_decision() {
                     Some(true) => "true",
@@ -543,6 +593,21 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                 println!("STAGE\t{id}\tLOGGING\terror\t{error}");
                 stage_failed = true;
             }
+        }
+        assert_eq!(tx.messages().len(), tx.message_contexts().len());
+        for (m, context) in tx.messages().iter().zip(tx.message_contexts()) {
+            let message_hex = m
+                .message
+                .as_deref()
+                .unwrap_or("")
+                .as_bytes()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>();
+            println!(
+                "RETAIN\t{id}\tLOGGING\trust.message_contexts.transaction_id\t{}\t{}\t{}\t{message_hex}",
+                context.transaction_id, m.rule_id, context.phase
+            );
         }
     }
     !stage_failed

@@ -29,6 +29,41 @@ def framed(lines, verdicts):
                    for request, (verdict, payload) in zip(requests, verdicts)).encode("ascii")
 
 class ReportTests(unittest.TestCase):
+    def test_snapshot_binds_multiple_sparse_original_positions(self):
+        raw = b'[{"type":"op","name":"skip"},{"type":"op","name":"fruit","param":"pear","ret":1},{"type":"op","name":"fruit","param":"apple","ret":0}]'
+        cases = json.loads(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        rows = runner.replay_cases([("operators/fruit.json", [cases[1], cases[2]],
+                                    "operators", digest, [1, 2], raw)],
+                                   lambda lines: framed(lines, [("MATCH", ""), ("NO_MATCH", "")]))
+        self.assertEqual([row["ordinal"] for row in rows], [1, 2])
+        self.assertEqual([row["legacy_ordinal"] for row in rows], [2, 3])
+        self.assertEqual([row["source_position"] for row in rows], [1, 2])
+        self.assertEqual([row["identity"]["source_sha256"] for row in rows], [digest, digest])
+        with self.assertRaisesRegex(ValueError, "does not match captured source"):
+            runner.replay_cases([("operators/fruit.json", [cases[0], cases[2]],
+                                  "operators", digest, [1, 2], raw)], lambda _: b"")
+
+    def test_sparse_projection_without_snapshot_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "require authenticated snapshot"):
+            runner.replay_cases([("fruit", [{"name": "fruit"}], "operators",
+                                  "0" * 64, [7])], lambda _: b"")
+
+    def test_snapshot_rejects_wrong_digest_duplicate_and_invalid_position(self):
+        raw = b'[{"name":"fruit"},{"name":"fruit"}]'
+        digest = hashlib.sha256(raw).hexdigest()
+        cases = json.loads(raw)
+        for supplied_digest, positions, expected in [
+            ("0" * 64, [0], "digest does not authenticate"),
+            (digest, [0, 0], "duplicate source ordinal"),
+            (digest, [2], "does not match captured source"),
+            (digest, [True], "non-negative integers"),
+        ]:
+            with self.subTest(positions=positions):
+                with self.assertRaisesRegex(ValueError, expected):
+                    runner.replay_cases([("operators/fruit.json", [cases[0]] * len(positions),
+                                          "operators", supplied_digest, positions, raw)], lambda _: b"")
+
     def test_attests_exact_source_bytes_and_keeps_identity_on_native_failure(self):
         raw = b'[{"type":"op","name":"fruit","param":"pear","input":"pear","ret":1}]\n'
         digest = hashlib.sha256(raw).hexdigest()
@@ -42,7 +77,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(fields[1:], ["op", "fruit", "pear", "pear", "0", "pear"])
         self.assertEqual(row["source_sha256"], digest)
         self.assertEqual(row["identity"], {"source":"operators/a.json", "source_sha256":digest,
-                                           "category":"operators", "ordinal":0, "name":"fruit"})
+                                           "category":"operators", "ordinal":0, "name":"fruit",
+                                           "source_position":0, "identity_version":"legacy-unit-v1", "legacy_ordinal":1})
         self.assertEqual(row["status"], "unreliable-not-run")
         self.assertIsNone(row["actual"])
 

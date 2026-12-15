@@ -41,9 +41,9 @@ class CoordinatorValidation(unittest.TestCase):
     def test_valid_output_preserves_raw_stream_and_typed_binding(self):
         lines = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}\n"
-                 "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method "
+                 "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=1 id=6501 msg=fruit method "
                  "data=method-data tags=fruit:synthetic,fruit:ordered\n"
-                 "NONMATCH method=GET outcome=Continue messages=0\n").encode()
+                 "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n").encode()
         stderr = b"client diagnostic\n"
         result = coordinator.parse_client("rust", lines, stderr, 0, coordinator.EXPECTED_SHA256, 164)
         self.assertEqual(result.stdout, lines)
@@ -52,17 +52,17 @@ class CoordinatorValidation(unittest.TestCase):
         self.assertEqual(result.binding, coordinator.Binding(
             "ordinary-labels/explicit-named-kat", 164, coordinator.EXPECTED_SHA256))
         self.assertEqual(result.kat, coordinator.KatObservation(
-            "POST", "Continue", 1, 6501, "fruit method", "method-data",
-            ("fruit:synthetic", "fruit:ordered")))
-        self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", 0))
+            "POST", "Continue", None, 1, 6501, "fruit method", "method-data",
+            ("fruit:synthetic", "fruit:ordered"), None, "Ok(Continue)", "continue"))
+        self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", None, 0, None, "Ok(Continue)", "continue"))
 
     def test_measured_records_reach_stage_projection(self):
         from stage_projection import project_pair
         line = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
                 f"bytes_hex={coordinator.EXPECTED.hex()}\n"
-                "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method "
+                "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=1 id=6501 msg=fruit method "
                 "data=method-data tags=fruit:synthetic,fruit:ordered\n"
-                "NONMATCH method=GET outcome=Continue messages=0\n").encode()
+                "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n").encode()
         n = coordinator.parse_client("native", line, b"native diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
         r = coordinator.parse_client("rust", line, b"rust diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
         result = coordinator.project_pair(n, r, coordinator.EXPECTED)
@@ -95,11 +95,29 @@ class CoordinatorValidation(unittest.TestCase):
                 return record
         self.assertEqual(project(rust=Ambiguous())[0]["report"]["actual_fields"][0]["disposition"], "not_comparable")
 
-        # Producer protocol KAT intentionally admits only the two assigned expected
-        # outputs, so a mismatched producer result is rejected as unavailable by parse_client.
+        # Syntactically valid measured disagreements survive parsing and projection.
         altered = line.replace(b"messages=1", b"messages=0", 1)
-        with self.assertRaises(SystemExit):
-            coordinator.parse_client("rust", altered, b"", 0, coordinator.EXPECTED_SHA256, 164)
+        changed = coordinator.parse_client("rust", altered, b"diagnostic", 0,
+                                           coordinator.EXPECTED_SHA256, 164)
+        changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
+        fields = {item["field"]: item for item in changed_report["actual_fields"]}
+        self.assertEqual(fields["message_count"]["disposition"], "different")
+        self.assertEqual(fields["message_count"]["rust"], 0)
+        self.assertEqual(changed_report["rust"]["record"]["original"]["stderr"], b"diagnostic")
+        changed_outcome = line.replace(b"outcome=Continue", b"outcome=Stop", 1)
+        changed_outcome = changed_outcome.replace(b"rust_result=Ok(Continue)", b"rust_result=Ok(Stop)", 1)
+        changed = coordinator.parse_client("rust", changed_outcome, b"", 0,
+                                           coordinator.EXPECTED_SHA256, 164)
+        changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
+        fields = {item["field"]: item for item in changed_report["actual_fields"]}
+        self.assertEqual(fields["outcome"]["disposition"], "invalid_or_missing")
+        # Native expected_outcome is assertion-only, not an observed outcome.
+        # Preserve the changed Rust observation without claiming cross-client parity.
+        self.assertIsNone(fields["outcome"]["native"])
+        self.assertEqual(fields["outcome"]["rust"], "Stop")
+        self.assertEqual(fields["rust_result"]["disposition"], "different")
+        self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["outcome"], "Stop")
+        self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["rust_result"], "Ok(Stop)")
 
 
 if __name__ == "__main__":

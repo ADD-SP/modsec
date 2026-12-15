@@ -55,8 +55,8 @@ class StaticProfilePairTests(unittest.TestCase):
             (d / "unused.conf").write_bytes(b"")
             before = {name: hashlib.sha256((d / name).read_bytes()).hexdigest()
                       for name in PROFILE}
-            expected = [(str((d / name).resolve()).encode(), data)
-                        for name, data in PROFILE.items()]
+            from engine_stage import _fruit_profile_inputs
+            expected = _fruit_profile_inputs(d)
             rust = subprocess.run(
                 [sys.executable, str(ROOT / "verification/crs_offline/engine_stage.py"),
                  str(fixture), str(d / "unused.conf"), "fruit",
