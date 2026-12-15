@@ -69,6 +69,19 @@ class StageKatTests(unittest.TestCase):
         })
         self.assertEqual(record["assertion_status"], "not_evaluated")
 
+    def test_lookalike_namespaces_do_not_match_supported_leaf_names(self):
+        raw = b'''tests:\n- test_id: lookalikes\n  stages:\n  - input: {method: GET}\n    output: {other: {status: 403}, log: {other: {expect_id: 7}, nested: {status: 201}}}\n'''
+        record = stage_expectations(parse_fixture(raw, "synthetic.yaml")[0])[0]
+        states = {item["path"]: item["state"] for item in record["predicate_states"]}
+        self.assertEqual(states, {
+            "output.other.status": "unknown",
+            "output.log.other.expect_id": "unknown",
+            "output.log.nested.status": "unknown",
+        })
+        dispositions = stage_predicate_dispositions(record["expectation"], True,
+                                                     {"complete": True}, 0)
+        self.assertEqual([item["disposition"] for item in dispositions], ["unknown"] * 3)
+
     def test_empty_expectation_is_not_missing_and_input_channel_presence_is_retained(self):
         case = parse_fixture(b"tests: [{test_id: x, stages: [{input: {method: GET}, output: {}}] }]")[0]
         record = stage_expectations(case)[0]

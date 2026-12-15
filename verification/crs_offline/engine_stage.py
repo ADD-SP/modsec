@@ -53,8 +53,14 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
         return [{"path": path, "state": "invalid"}]
     states: list[dict[str, str]] = []
 
-    def classify(key: str, child: object, child_path: str) -> None:
-        if key == "status":
+    def classify(key: str, child: object, child_path: str, *, recognized: bool) -> None:
+        if not recognized:
+            if isinstance(child, dict) and child:
+                for nested_key, nested in child.items():
+                    classify(str(nested_key), nested, f"{child_path}.{nested_key}", recognized=False)
+            else:
+                states.append({"path": child_path, "state": "unknown"})
+        elif key == "status":
             state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
             states.append({"path": child_path, "state": state})
         elif key in {"expect_id", "no_expect_id"}:
@@ -68,16 +74,24 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
                 states.append({"path": child_path, "state": "unknown"})
             else:
                 for nested_key, nested in child.items():
-                    classify(str(nested_key), nested, f"{child_path}.{nested_key}")
+                    classify(str(nested_key), nested, f"{child_path}.{nested_key}", recognized=False)
         else:
             states.append({"path": child_path, "state": "unknown"})
 
     for key, child in value.items():
         child_path = f"{path}.{key}"
-        if key == "log" and not isinstance(child, dict):
+        if path != "output":
+            classify(str(key), child, child_path, recognized=False)
+        elif key == "status":
+            classify(str(key), child, child_path, recognized=True)
+        elif key == "log" and not isinstance(child, dict):
             states.append({"path": child_path, "state": "invalid"})
+        elif key == "log":
+            for nested_key, nested in child.items():
+                classify(str(nested_key), nested, f"{child_path}.{nested_key}",
+                         recognized=nested_key in {"expect_id", "expect_ids", "no_expect_id", "no_expect_ids"})
         else:
-            classify(str(key), child, child_path)
+            classify(str(key), child, child_path, recognized=False)
     return states
 
 
