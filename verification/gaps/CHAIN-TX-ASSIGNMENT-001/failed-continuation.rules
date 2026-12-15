@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecRule REQUEST_METHOD "@rx ^(GET)$" "id:991001,phase:1,capture,chain"
+SecRule TX:ready "@streq yes" "setvar:TX.done=1"
+SecRule TX:1 "@streq GET" "id:991002,phase:1,deny,status:491"

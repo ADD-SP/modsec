@@ -1,0 +1,15 @@
+Unmodified installed public C++17 libmodsecurity, pkg-config modsecurity 3.0.17.
+Command: c++ -std=c++17 verification/gaps/CHAIN-TX-ASSIGNMENT-001/native-probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe
+Harness calls RulesSet::loadFromUri; for each file creates two fresh transactions and observes intervention(status).
+
+$ /tmp/probe verification/gaps/CHAIN-TX-ASSIGNMENT-001/failed-continuation.rules
+load=2 error=
+tx=0 intervention=1 status=491
+tx=1 intervention=1 status=491
+
+$ /tmp/probe verification/gaps/CHAIN-TX-ASSIGNMENT-001/successful-continuation.rules
+load=4 error=
+tx=0 intervention=1 status=492
+tx=1 intervention=1 status=492
+
+491 is the separate subsequent TX.1==GET reader after a failed continuation. 492 is the completed-chain TX.done==1 reader; TX.1 reader has lower priority and is not reached. Both observations repeat across separate transactions. This verifies failed vs completed chain capture visibility via observable predicate, in the presence of same-input GET regex capture. No instrumentation.
