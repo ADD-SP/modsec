@@ -246,23 +246,43 @@ fn response_header_collection_is_unavailable_before_response_phase() {
 }
 
 #[test]
-fn response_protocol_is_a_host_field_but_not_yet_a_rule_variable() {
-    // ModSecurity 3.0.17 accepts and evaluates RESPONSE_PROTOCOL (see the
-    // native public-API control recorded on PR #267). This Rust slice does
-    // not implement that variable, so do not imply that hiding the staged
-    // protocol exercises rule-phase availability here.
-    let error = Engine
+fn response_protocol_is_a_phase_three_rule_variable_and_transaction_local() {
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule RESPONSE_PROTOCOL[ \"@streq HTTP/1.1\" \"id:208,phase:3,deny\"\n")
+        .is_err());
+    let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule RESPONSE_PROTOCOL \"@streq HTTP/1.1\" \"id:205,phase:3,deny,status:422\"\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/2\" \"id:206,phase:3,deny,status:423\"\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/1.1\" \"id:207,phase:1,deny,status:424\"\n",
         ))
-        .unwrap_err();
-    assert!(error.to_string().contains("unsupported variable"));
+        .unwrap();
+    let mut first = rules.transaction(Request::new("GET").with_response_protocol(b"HTTP/1.1"));
+    assert_eq!(first.response_protocol(), Some(&b"HTTP/1.1"[..]));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        first.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 205
+        }
+    );
 
-    let protocol = b"HTTP/1.1";
-    let rules = Engine.load("SecRuleEngine On\n").unwrap();
-    let tx = rules.transaction(Request::new("GET").with_response_protocol(protocol));
-    assert_eq!(tx.response_protocol(), Some(&protocol[..]));
+    let mut second = rules.transaction(Request::new("GET").with_response_protocol(b"HTTP/2"));
+    assert_eq!(
+        second.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 206
+        }
+    );
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(absent.response_protocol(), None);
 }
 
 #[test]
