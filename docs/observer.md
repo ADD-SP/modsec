@@ -10,6 +10,8 @@ The observer receives the existing `RuleEvent` callback for ordinary rules actua
 
 This first bounded callback deliberately omits macro-valued assignments, arithmetic setvar, deletion, regex-selected assignments, chain rules, non-TX collections, and mutations through other APIs. It reports neither old values nor unsuccessful attempts. It is transaction-local and is not an audit log.
 
+`on_message(MessageObservation)` reports a `RuleMessage` only after that record has been appended to the transaction's retained `messages()` list. The callback borrows the exact retained record read-only; it does not format or emit external logs. Its `transaction_id` and phase identify the transaction and evaluation stage, and `occurrence` is the zero-based index in that transaction's full message list, so duplicate text and records from different phases remain distinguishable. `nolog`, unmatched rules, and messages not retained produce no callback. A message callback follows its rule-result callback (including deny), while the phase-finished callback follows message callbacks. Evaluation errors before publication produce no callback for that record; records already published remain retained and observed. Repeated phase calls do not republish retained records. There is no global ordering across concurrent transactions.
+
 Example outcomes:
 
 ```text
