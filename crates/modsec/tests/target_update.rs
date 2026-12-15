@@ -539,7 +539,7 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19201,phase:1,pass,log,msg:apple,tag:fruit\"\n",
         "SecRuleRemoveByTag fruit\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19202,phase:1,pass,log,msg:pear,tag:fruit\"\n",
-        "SecRuleRemoveByMsg apple\n",
+        "SecRuleRemoveByMsg \"apple label\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19203,phase:1,pass,log,msg:pear,tag:other\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19204,phase:1,pass,log,msg:pineapple,tag:fruitful\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19205,phase:2,pass,log,msg:phase-two,tag:other\"\n",
