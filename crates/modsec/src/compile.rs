@@ -39,6 +39,7 @@ pub(super) enum Statement {
         variable: String,
         operator: String,
         actions: String,
+        actions_omitted: bool,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -252,7 +253,22 @@ pub(super) fn compile(
     let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
+    // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
+    // but reports a parse error if another SecRule follows it. A quoted empty
+    // action list is a distinct token and does not have this parser boundary.
+    let mut omitted_terminal_chain_link = None;
     for statement in statements.into_iter().chain(updates) {
+        if let Some(omitted_line) = omitted_terminal_chain_link {
+            if let Statement::Rule { line, .. } = &statement {
+                return Err(LoadError::new(
+                    *line,
+                    format!(
+                        "expected end of rule chain after omitted actions on line {omitted_line}"
+                    ),
+                ));
+            }
+            omitted_terminal_chain_link = None;
+        }
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
@@ -967,6 +983,7 @@ pub(super) fn compile(
                 variable,
                 operator,
                 actions,
+                actions_omitted,
                 line,
                 source_path,
             } => {
@@ -983,6 +1000,7 @@ pub(super) fn compile(
                 }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
+                omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
