@@ -79,6 +79,7 @@ def main():
             fixture.parent.parent.parent.name == "test"):
         upstream_test_cwd = fixture.parent.parent.parent
     else:
+        http_assertion = None
         # Unit tests use isolated synthetic fixtures; their explicit temporary
         # directory is their working directory, not a guessed source location.
         upstream_test_cwd = fixture.parent
@@ -132,10 +133,10 @@ def main():
             fail("unsupported fixture expected.http_code (expected integer)")
         interventions = [item for item in observations if item["intervention"]]
         observed = interventions[-1]["status"] if interventions else 200
-        if observed != expected:
-            fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}; stages={observations}")
+        http_assertion = "matched" if observed == expected else "mismatch"
         print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
                           "observed_http_code": observed, "stages": observations,
+                          "http_assertion": http_assertion,
                           "rule_messages": logs,
                           "server_log_raw_base64": base64.b64encode(b"".join(server_logs)).decode("ascii"),
                           "debug_log_raw_base64": base64.b64encode(b"".join(debug_logs)).decode("ascii")}, sort_keys=True))
@@ -145,7 +146,7 @@ def main():
                           "rule_messages": logs,
                           "server_log_raw_base64": base64.b64encode(b"".join(server_logs)).decode("ascii"),
                           "debug_log_raw_base64": base64.b64encode(b"".join(debug_logs)).decode("ascii")}, sort_keys=True))
-    return 0
+    return 0 if http_assertion in (None, "matched") else 1
 
 
 if __name__ == "__main__":
