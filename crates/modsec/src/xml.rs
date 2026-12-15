@@ -150,7 +150,19 @@ mod tests {
 
     #[test]
     fn extracts_repeated_leaf_arguments_in_order() {
-        let args = leaf_arguments("<root><color>blue</color><fruit>apple</fruit><fruit>pear</fruit></root>").unwrap();
-        assert_eq!(args.iter().map(|a| (a.attribute.as_deref(), a.value.as_str())).collect::<Vec<_>>(), [(Some("color"), "blue"), (Some("fruit"), "apple"), (Some("fruit"), "pear")]);
+        let args = leaf_arguments(
+            "<root><color>blue</color><fruit>apple</fruit><fruit>pear</fruit></root>",
+        )
+        .unwrap();
+        assert_eq!(
+            args.iter()
+                .map(|a| (a.attribute.as_deref(), a.value.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                (Some("color"), "blue"),
+                (Some("fruit"), "apple"),
+                (Some("fruit"), "pear")
+            ]
+        );
     }
 }
