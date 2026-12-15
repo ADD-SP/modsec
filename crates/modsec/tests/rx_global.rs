@@ -37,14 +37,28 @@ fn rx_global_empty_operand_is_valid_and_malformed_pattern_fails_load() {
 }
 
 #[test]
-fn rx_global_keeps_compiled_operand_when_transaction_macro_is_present() {
+fn rx_global_resolves_ordinary_transaction_pattern_and_keeps_literal_control() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecAction \"id:92105,phase:1,pass,nolog,setvar:TX.pattern=^apple$,setvar:TX.label=apple\"\n",
+            "SecAction \"id:92105,phase:1,pass,nolog,setvar:TX.pattern=^apple$\"\n",
             "SecRule TX:label \"@rxGlobal %{TX.pattern}\" \"id:92106,phase:1,deny,status:411\"\n",
         ))
         .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    for (label, expected) in [
+        (
+            b"apple".as_slice(),
+            Outcome::Deny {
+                status: 411,
+                rule_id: 92106,
+            },
+        ),
+        (b"pear".as_slice(), Outcome::Continue),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        tx.tx_set("label", label).unwrap();
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+        assert_eq!(tx.tx_get("pattern").unwrap(), Some(b"^apple$".as_slice()));
+        assert_eq!(tx.tx_get("label").unwrap(), Some(label));
+    }
 }
