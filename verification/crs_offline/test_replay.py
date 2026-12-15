@@ -132,7 +132,7 @@ class NativeReplayTests(unittest.TestCase):
     def test_sequence_uses_one_framed_invocation_and_keeps_stage_judgements_distinct(self):
         import tempfile, struct
         fixture_text = b'''rule_id: 1\ntests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /one, version: '1.1'}\n    output: {log: {no_expect_id: 8}}\n  - input: {method: POST, uri: /two, version: '1.1'}\n    output: {log: {expect_id: 8}}\n'''
-        native = b"log_callback\tregistered\nload\t1\nrule\t8\tphase=1\nstage\t1\tresult=0\nrequest\t0\tintervention=1\tstatus=403\nrule\t8\tphase=2\nstage\t2\tresult=0\n"
+        native = b"log_callback\tregistered\nload\t1\nrule\t8\tphase=1\nrequest\t0\tintervention=1\tstatus=403\nlogging\t1\t0\tstored_channel=observed\nstage\t1\tresult=0\nrule\t8\tphase=2\nrequest\t0\tintervention=0\tstatus=0\nlogging\t2\t0\tstored_channel=observed\nstage\t2\tresult=0\n"
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"
             fixture.write_bytes(fixture_text)
@@ -144,6 +144,7 @@ class NativeReplayTests(unittest.TestCase):
         self.assertEqual([s["stage"] for s in result["stage_observations"]], [1, 2])
         self.assertEqual([s["observed_log_ids"] for s in result["stage_observations"]], [[8], [8]])
         self.assertEqual([s["log_assertion_failures"] for s in result["stage_observations"]], [["no_expect_id 8: present"], []])
+        self.assertEqual([x["call_group"] for x in result["stage_observations"][0]["ordered_native_call_outcomes"]], ["request", "LOGGING"])
 
     def test_sequence_failure_is_reported_not_discarded(self):
         import tempfile
