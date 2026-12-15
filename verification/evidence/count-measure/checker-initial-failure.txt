@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/count-measure/check.py", line 26, in <module>
+    assert not raw.with_suffix('.stderr').read_text(), raw
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: /tmp/count-measure/headers.raw
