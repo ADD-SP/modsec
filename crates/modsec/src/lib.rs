@@ -3969,6 +3969,12 @@ mod body_declaration_case_tests {
         assert_eq!(error.kind(), LoadErrorKind::Syntax);
         assert_eq!(error.line(), 1);
 
+        let error = Engine
+            .load("SecRequestBodyLimitAction perhaps\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+        assert_eq!(error.line(), 1);
+
         let error = Engine.load("SecRequestBodyLimti 10\n").unwrap_err();
         assert_eq!(error.kind(), LoadErrorKind::Syntax);
         assert_eq!(error.line(), 1);
