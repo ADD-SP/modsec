@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from stage_projection import adapt_native_batch, adapt_rust_batch
+from stage_projection import adapt_native_batch, adapt_rust_batch, project_pair
 
 
 def report(inventory, native_rows, rust_rows, declarations):
@@ -46,6 +46,36 @@ def report(inventory, native_rows, rust_rows, declarations):
         for key, rows in mapping.items():
             if key not in identities:
                 result[side + "_orphans"].extend({"index": pos, "key": key, "raw": row} for pos, row in rows)
+    # Pair only uniquely indexed rows with explicit per-source producer bindings.
+    # The declaration binds config/state/order and translates each producer's
+    # stage representation; assertions are retained but never used as actuals.
+    by_identity = declarations.get("pairs", {}) if isinstance(declarations, dict) else {}
+    result["paired_comparisons"] = []
+    for match in result["matches"]:
+        key = match["identity"]
+        path, digest, ordinal = key
+        if match["disposition"] != "unique_pair":
+            result["paired_comparisons"].append({"identity": key, "disposition": "positional_ambiguity_or_missing"})
+            continue
+        binding = by_identity.get("|".join((path, digest, str(ordinal)))) if isinstance(by_identity, dict) else None
+        if not isinstance(binding, dict):
+            result["paired_comparisons"].append({"identity": key, "disposition": "missing_binding"})
+            continue
+        try:
+            native_manifest, rust_manifest = binding["native_manifest"], binding["rust_manifest"]
+            n = adapt_native_batch(match["native"][0], native_manifest)
+            r = adapt_rust_batch(match["rust"][0], rust_manifest)
+            comparison = project_pair(n, r, binding["correspondence"], binding["fields"])
+            comparison["identity"] = key
+            comparison["disposition"] = "compared"
+            comparison["binding"] = {"producer_versions": binding.get("producer_versions"),
+                                     "configuration": binding.get("configuration"),
+                                     "initial_state": binding.get("initial_state"),
+                                     "transaction_order": binding.get("transaction_order"),
+                                     "phase_order": binding.get("phase_order")}
+            result["paired_comparisons"].append(comparison)
+        except (KeyError, TypeError, ValueError) as error:
+            result["paired_comparisons"].append({"identity": key, "disposition": "invalid_binding_or_evidence", "reason": str(error)})
     return result
 
 
