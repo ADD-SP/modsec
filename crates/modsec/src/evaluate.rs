@@ -221,7 +221,9 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
-                        if selector.eq_ignore_ascii_case("MATCHED_VAR") {
+                        if selector.eq_ignore_ascii_case("MATCHED_VAR")
+                            || selector.eq_ignore_ascii_case("MATCHED_VAR_NAME")
+                        {
                             // MATCHED_VAR is scoped to the current rule evaluation.
                             // In a chain, `matched` carries the preceding member's
                             // successful context; an independent rule starts with
@@ -229,8 +231,14 @@ pub(super) fn request_headers(
                             if let Some((value, name)) = prior_match_context.as_ref() {
                                 let context_name = name.clone();
                                 has_candidate = true;
+                                let target_value =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
                                 let transformed = apply_rule_transformations(
-                                    value,
+                                    target_value,
                                     transformations,
                                     unicode_map,
                                 )?;

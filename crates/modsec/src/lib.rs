@@ -2915,7 +2915,7 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
 SecRule MATCHED_VAR "@streq pear"
 "#,
             )
@@ -2930,6 +2930,81 @@ SecRule MATCHED_VAR "@streq pear"
             super::Outcome::Deny {
                 status: 452,
                 rule_id: 900093
+            }
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_uses_chain_match_name_and_resets() {
+        let chain = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900096,phase:1,deny,status:461,chain"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color"
+"#,
+            )
+            .unwrap();
+        let mut positive = chain.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            positive.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900096
+            }
+        );
+        let mut negative = chain.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            negative.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+
+        let independent = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900097,phase:1,pass,nolog"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
+"#,
+            )
+            .unwrap();
+        let mut first = independent.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            first.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        // This fresh transaction must not inherit the preceding green match context.
+        let mut reused = independent.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            reused.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_rejects_empty_selector() {
+        assert!(
+            Engine
+                .load("SecRule MATCHED_VAR_NAME: \"@streq x\" \"id:900099,phase:1,pass\"\n")
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_matches_multibyte_argument_label() {
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS:café \"@streq green\" \"id:900100,phase:1,deny,status:463,chain\"\nSecRule MATCHED_VAR_NAME \"@streq ARGS:café\"\n",
+            )
+            .unwrap();
+        let args = [crate::Argument {
+            name: "café".as_bytes(),
+            value: b"green",
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_arguments(&args));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 463,
+                rule_id: 900100
             }
         );
     }
@@ -2962,8 +3037,8 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
-SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq orange" "id:900089,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
 "#,
             )
@@ -2989,7 +3064,7 @@ SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
         let empty_rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
 "#,
             )
@@ -3010,7 +3085,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
 SecRule MATCHED_VARS "@streq pear"
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,
