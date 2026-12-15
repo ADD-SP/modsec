@@ -885,14 +885,12 @@ impl TransactionState {
                 // collection as 0.000000, but keeps an empty collection's
                 // scalar macro expansion empty.
                 if reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE") {
-                    let has_arguments = match request.argument_view() {
-                        crate::ArgumentView::Query(arguments)
-                        | crate::ArgumentView::Form(arguments) => !arguments.is_empty(),
-                        crate::ArgumentView::Combined { query, form } => {
-                            !query.is_empty() || !form.is_empty()
-                        }
-                    };
-                    if values[0].bytes.as_ref() != b"0" || has_arguments {
+                    let query_has_assignment = request
+                        .uri()
+                        .iter()
+                        .position(|byte| *byte == b'?')
+                        .is_some_and(|index| request.uri()[index + 1..].contains(&b'='));
+                    if values[0].bytes.as_ref() != b"0" || query_has_assignment {
                         output.extend_from_slice(&values[0].bytes);
                         output.extend_from_slice(b".000000");
                     }

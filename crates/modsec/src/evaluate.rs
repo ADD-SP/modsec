@@ -2703,13 +2703,15 @@ fn combined_size_match_bytes<'a>(
     }
 
     if bytes == b"0" {
-        let has_arguments = match request.argument_view() {
-            crate::ArgumentView::Query(query) | crate::ArgumentView::Form(query) => {
-                !query.is_empty()
-            }
-            crate::ArgumentView::Combined { query, form } => !query.is_empty() || !form.is_empty(),
-        };
-        if !has_arguments {
+        // Paired native evidence distinguishes the URI `?=` zero-sized
+        // argument from an empty collection. Other zero-sized host/body
+        // sources retain their prior projection until measured separately.
+        let query_has_assignment = request
+            .uri()
+            .iter()
+            .position(|byte| *byte == b'?')
+            .is_some_and(|index| request.uri()[index + 1..].contains(&b'='));
+        if !query_has_assignment {
             return std::borrow::Cow::Borrowed(&[]);
         }
     }
