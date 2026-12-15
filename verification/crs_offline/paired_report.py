@@ -23,6 +23,8 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
         output.append({"path": replay.get("fixture"), "sha256": replay.get("fixture_sha256"),
                        "ordinal": replay.get("ordinal"), "stage_ordinal": stage.get("stage", 0) - 1,
                        "producer": "native", "logging_completed": stage.get("logging_completed") is True,
+                       "logging_marker_status": stage.get("logging_marker_status"),
+                       "logging_outcome": stage.get("logging_outcome"),
                        "native_stage_boundary": stage.get("stage_boundary") is True,
                        "stored_channel_observed": stage.get("stored_channel_observed") is True,
                        "callback_observation": replay.get("callback_observation"),
@@ -125,12 +127,16 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                         consumed[producer].add(index)
                         # Negative assertions are meaningful only after explicit
                         # completion and a stored-channel observation at logging.
-                        ready = (record.get("logging_completed") is True and
+                        marker_status = record.get("logging_marker_status")
+                        marker_valid = marker_status in (None, "valid")
+                        ready = (marker_valid and record.get("logging_completed") is True and
                                  record.get("native_stage_boundary") is True and
                                  record.get("stored_channel_observed") is True and
                                  isinstance(record.get("actual_ordered_ids"), list) and
                                  all(_nat(v) for v in record["actual_ordered_ids"]))
-                        if ready:
+                        if not marker_valid:
+                            status = "logging_marker_" + str(marker_status)
+                        elif ready:
                             status = "complete"
                         elif record.get("logging_completed") is not True:
                             status = "logging_unobserved_or_incomplete"

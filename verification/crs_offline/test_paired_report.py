@@ -24,6 +24,26 @@ def observation(producer, stage, ids):
 
 
 class PairedReportTests(unittest.TestCase):
+    def test_native_marker_integrity_and_process_logging_outcome_gate_assertions(self):
+        # Producer-shaped records model mutations in the native runner stream;
+        # adaptation must carry the exact outcome/status into the final pair.
+        for marker_status, outcome, expected_status in (
+                ("valid", 0, "complete"), ("invalid", None, "logging_marker_invalid"),
+                ("duplicate", 0, "logging_marker_duplicate")):
+            with self.subTest(marker_status=marker_status):
+                replay = {"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
+                    "ordinal": 0, "callback_observation": "registered", "native_output": "raw transcript",
+                    "native_returncode": 0, "stage_observations": [{"stage": 1,
+                    "logging_completed": True, "logging_outcome": outcome,
+                    "logging_marker_status": marker_status, "stage_boundary": True,
+                    "stored_channel_observed": True, "observed_log_ids": [41]}]}
+                record = native_observations(replay)[0]
+                result = paired_report(inventory(), [record], [])
+                observed = result["rows"][0]["native"][0]
+                self.assertEqual(observed["observation_status"], expected_status)
+                self.assertEqual(observed["raw"]["logging_outcome"], outcome)
+                self.assertEqual(observed["assertions"] != [], marker_status == "valid")
+
     def test_actual_producer_adapters_keep_channel_completion_and_raw_transcript(self):
         native = native_observations({"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
             "ordinal": 0, "callback_observation": "registered", "native_output": "raw",
