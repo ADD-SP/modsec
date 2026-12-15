@@ -1235,7 +1235,17 @@ impl Engine {
                                 return Err(LoadError::new(line, "invalid SecWebAppId value"));
                             }
                             &quoted[..=end]
-                        } else if value.is_empty() || value.starts_with('\'') {
+                        } else if value.starts_with('\'') {
+                            // The native directive parser treats a matched single-quoted
+                            // label as delimited, but an unmatched opening quote as data.
+                            // Unlike the double-quoted path, the matched delimiters are
+                            // both removed and an empty single-quoted label is valid.
+                            if value.len() >= 2 && value.ends_with('\'') {
+                                &value[1..value.len() - 1]
+                            } else {
+                                value
+                            }
+                        } else if value.is_empty() {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
                         } else {
                             value
