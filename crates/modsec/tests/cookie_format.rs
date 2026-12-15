@@ -16,7 +16,7 @@ fn accepted_formats_resolve_the_same_borrowed_cookie_collection() {
         value: b"color=green; fruit=pear; color=blue; empty=",
     }];
     // Public v3.0.17 projection evidence exists for all three values.
-    for (format, id) in [(0, 1), (2, 2), (3, 3)] {
+    for (format, id) in [(0, 1), (2, 2), (3, 3), (4, 5)] {
         let source = format!(
             "SecCookieFormat {format}\nSecRuleEngine On\nSecRule REQUEST_COOKIES:fruit \"@streq pear\" \"id:{id},phase:1,deny\""
         );
@@ -90,7 +90,16 @@ fn malformed_and_unsupported_values_are_load_errors() {
 
 #[test]
 fn numeric_cookie_format_subset_and_leading_zero_are_retained() {
-    for (format, expected) in [("0", 0), ("00", 0), ("2", 2), ("3", 3), ("4", 4), ("255", 255), ("256", 256), ("999999999999", 999999999999)] {
+    for (format, expected) in [
+        ("0", 0),
+        ("00", 0),
+        ("2", 2),
+        ("3", 3),
+        ("4", 4),
+        ("255", 255),
+        ("256", 256),
+        ("999999999999", 999999999999),
+    ] {
         let rules = Engine
             .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
             .unwrap();
