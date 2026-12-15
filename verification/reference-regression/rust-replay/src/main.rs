@@ -171,21 +171,32 @@ fn process(line: &str) -> String {
         let mut stages = Vec::new();
         // Invoke stages in order. Do not eagerly build an array of Results:
         // that evaluates every phase even after an earlier phase errored.
+        let mut failed_stage = None;
         let mut run_stage = |name: &str, result: Result<Outcome, _>| {
             match result {
                 Ok(outcome) => {
                     stages.push(format!("{name}={}", describe(outcome)));
                     Ok(())
                 }
-                Err(error) => Err(format!("{name}:{error}")),
+                Err(error) => {
+                    failed_stage = Some(format!("{name}:{error}"));
+                    Err(())
+                },
             }
-            .map_err(ReplayError::Execution)
         };
-        run_stage("request_headers", tx.process_request_headers())?;
-        run_stage("request_body", tx.process_request_body())?;
-        run_stage("response_headers", tx.process_response_headers())?;
-        run_stage("response_body", tx.process_response_body())?;
-        run_stage("logging", tx.process_logging())?;
+        let failed = run_stage("request_headers", tx.process_request_headers()).is_err()
+            || run_stage("request_body", tx.process_request_body()).is_err()
+            || run_stage("response_headers", tx.process_response_headers()).is_err()
+            || run_stage("response_body", tx.process_response_body()).is_err()
+            || run_stage("logging", tx.process_logging()).is_err();
+        if failed {
+            let failed = failed_stage.unwrap_or_else(|| "unknown_stage_error".to_owned());
+            let completed = stages.join("|");
+            let attempted = failed.split(':').next().unwrap_or("unknown");
+            let remaining = ["request_headers", "request_body", "response_headers", "response_body", "logging"];
+            let skipped = remaining.iter().skip_while(|name| **name != attempted).skip(1).copied().collect::<Vec<_>>().join(",");
+            return Err(ReplayError::Execution(format!("stage={failed};completed={completed};skipped={skipped}")));
+        }
         let accepted = !stages.iter().any(|stage| stage.contains("=deny("));
         Ok(format!("accepted={accepted};stages={}", stages.join("|")))
     })();
