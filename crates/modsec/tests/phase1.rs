@@ -79,25 +79,23 @@ fn official_transformation_spellings_are_exact_and_byte_preserving() {
             Outcome::Deny { .. }
         ));
     }
-    for spelling in ["cmdLine", "CmdLine", "CMDLINE", "cmd_line"] {
+    for spelling in ["cmdLine", "CmdLine", "CMDLINE", "cmdline"] {
         let source = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:270,phase:1,deny,t:{spelling}\"\n"
         );
         let result = Engine.load(&source);
-        if spelling == "cmdLine" {
-            let set = result.unwrap();
-            let mut tx = set.transaction(Request::new("Green-apple!  red"));
-            assert!(matches!(
-                tx.process_request_headers().unwrap(),
-                Outcome::Deny { .. }
-            ));
-        } else {
-            assert!(
-                result.is_err(),
-                "unexpected builtin spelling accepted: {spelling}"
-            );
-        }
+        let set = result.unwrap_or_else(|error| panic!("{spelling}: {error}"));
+        let mut tx = set.transaction(Request::new("Green-apple!  red"));
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { .. }),
+            "builtin spelling did not dispatch: {spelling}"
+        );
     }
+    let invalid = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:271,phase:1,deny,t:cmd_line\"\n");
+    assert!(
+        invalid.is_err(),
+        "underscore spelling is not a built-in alias"
+    );
 }
 
 #[test]
@@ -346,7 +344,9 @@ fn cmd_line_transform_is_available_through_public_engine_for_labels() {
         }
     );
 
-    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_err());
+    // The built-in dispatch is case-insensitive, but does not treat an
+    // underscore as an alternate spelling.
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_ok());
 }
 
 #[test]
@@ -1837,6 +1837,47 @@ fn ip_match_from_file_is_loaded_relative_to_rule_source_and_snapshotted() {
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
     let missing = Engine.load_file(dir.join("nested/rules.conf"));
     assert!(missing.is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn ip_match_file_official_alias_and_builtin_case_variants_dispatch() {
+    use std::{
+        fs,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "modsec-ip-alias-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("labels.txt"), "192.0.2.7\n").unwrap();
+    fs::write(
+        dir.join("rules.conf"),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@StReQ GET\" \"id:9911,phase:1,pass,nolog\"\n",
+            "SecRule REMOTE_ADDR \"@iPmAtChF labels.txt\" \"id:9912,phase:1,deny,status:403\"\n"
+        ),
+    )
+    .unwrap();
+    let rules = Engine.load_file(dir.join("rules.conf")).unwrap();
+    let mut hit = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.7"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9912
+        }
+    );
+    let mut miss = rules.transaction(Request::new("GET").with_remote_addr(b"198.51.100.8"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    fs::remove_file(dir.join("labels.txt")).unwrap();
+    assert!(Engine.load_file(dir.join("rules.conf")).is_err());
+    fs::write(dir.join("neighbor.conf"), "SecRuleEngine On\nSecRule REMOTE_ADDR \"@ipMatchFExtra labels.txt\" \"id:9913,phase:1,pass\"\n").unwrap();
+    assert!(Engine.load_file(dir.join("neighbor.conf")).is_err());
     fs::remove_dir_all(dir).unwrap();
 }
 
