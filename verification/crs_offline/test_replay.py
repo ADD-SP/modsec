@@ -10,6 +10,28 @@ from adapter import evaluate_log_ids, parse_fixture
 
 
 class NativeReplayTests(unittest.TestCase):
+    def test_duplicate_labels_require_matching_ordinal_and_preserve_every_stage_metadata(self):
+        import tempfile
+        fixture_text = b'''rule_id: 5\nroot_extra: fruit\ntests:\n- test_id: same\n  test_extra: first\n  stages:\n  - input: {method: GET, uri: /a, version: '1.1'}\n    output: {key: apple}\n    stage_extra: one\n  - input: {method: POST, uri: /b, version: '1.1'}\n    output: {key: pear}\n    nested_unknown: {fruit: plum}\n- test_id: same\n  test_extra: second\n  stages: [{input: {method: GET, uri: /c, version: '1.1'}, output: {key: berry}}]\n- test_id: other\n  stages: [{input: {method: GET, uri: /d, version: '1.1'}}]\n'''
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"; fixture.write_bytes(fixture_text)
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                replay(fixture, Path("rules"), Path("runner"), "same")
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                replay(fixture, Path("rules"), Path("runner"), "other", 1)
+            with self.assertRaisesRegex(ValueError, "outside"):
+                replay(fixture, Path("rules"), Path("runner"), "same", 8)
+            native = b"log_callback\\tregistered\\nload\\t1\\nstage\\t1\\tresult=0\\nstage\\t2\\tresult=0\\n"
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=native, stderr=b"", returncode=0)):
+                result = replay(fixture, Path("rules"), Path("runner"), "same", 0)
+        self.assertEqual(result["ordinal"], 0)
+        self.assertEqual(result["fixture_metadata"]["root_extra"], "fruit")
+        self.assertEqual(result["test_metadata"]["test_extra"], "first")
+        self.assertEqual([s["stage_index"] for s in result["prepared_stages"]], [0, 1])
+        self.assertEqual([s["metadata"].get("stage_extra") for s in result["prepared_stages"]], ["one", None])
+        self.assertEqual(result["prepared_stages"][1]["metadata"]["nested_unknown"], {"fruit": "plum"})
+        self.assertEqual([s["expectation"] for s in result["prepared_stages"]], [{"key": "apple"}, {"key": "pear"}])
+
     def test_sequence_uses_one_framed_invocation_and_keeps_stage_judgements_distinct(self):
         import tempfile, struct
         fixture_text = b'''rule_id: 1\ntests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /one, version: '1.1'}\n    output: {log: {no_expect_id: 8}}\n  - input: {method: POST, uri: /two, version: '1.1'}\n    output: {log: {expect_id: 8}}\n'''
