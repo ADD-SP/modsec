@@ -224,3 +224,20 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manife
 The manifest hashes setup, ordered include sources and upstream regression README/conftest/config.ini. It reuses `profile.py`, records its 27-file generated load order, and distinguishes it from FTW's documented DetectionOnly plus SecAction 900005 settings. Upstream `conftest.py` defaults to modsec2-apache; this record explicitly selects the `modsec3-nginx` metadata section and its log path. README describes tuning injection into setup, but this does not prove injection/application in this locally generated profile. Effective installed runtime setup is unavailable here and marked unavailable; no applied state is inferred from filenames. The CRS version and commit are assignment-pinned metadata, not independently verified from local git metadata.
 
 The generator extracts the documented 900005 settings from README and validates conftest default plus the selected config section before writing; changed/missing facts fail closed. It validates the observed generated include sequence against the expected sequence. KATs use temporary synthetic fruit data to exercise ordered control, reorder/missing drift rejection, missing metadata, wrong version, changed setting and wrong harness selection. They do not run scenarios or rules; controls are not engine behavior evidence.
+
+#### Explicit local file-profile startup (synthetic KAT only)
+
+The Rust stage executable also has an opt-in file-backed mode. The root is a
+local CLI argument, never read from a fixture or stage frame; `RULES` frames are
+rejected in this mode. Memory mode (`--stage` plus one `RULES` frame) remains
+unchanged. For an isolated benign tree, run `target/debug/modsec-unit-replay
+--stage --file-profile /absolute/local/root.conf` and send ordinary `STAGE`
+frames on stdin. It calls public `Engine::load_file`, so local `Include` order,
+configuration, and missing-include errors are real engine effects. A separate
+stderr `file_profile` marker identifies the selected root; it does not alter
+the existing stdout transcript. The paired native runner accepts the same
+`--file-profile LOCAL_ROOT` selector (`native_runner --file-profile
+/absolute/local/root.conf`). Never pass corpus paths or stage-controlled paths.
+The scoped KAT is `explicit_file_profile_loads_in_include_order_and_reports_missing_include`:
+synthetic fruit rules assert both include-order outcomes and an actual missing
+include error. It is not a corpus or compatibility run.
