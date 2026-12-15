@@ -96,7 +96,11 @@ int main(int argc, char **argv) {
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char first[4];
     if (!std::cin.read(first,4)) { std::cerr << "invalid_frame\n"; return 2; }
-    if (std::string(first,4)!="MRS1") return processRequest(engine, rules, first);
+    if (std::string(first,4)!="MRS1") {
+        int rc = processRequest(engine, rules, first);
+        std::cout << "stage\t1\tresult=" << rc << "\n";
+        return rc;
+    }
     uint32_t count;
     if (!readU32(count) || count==0 || count>100000) { std::cerr << "invalid_sequence_count\n"; return 2; }
     int overall=0;
