@@ -4826,24 +4826,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // common boundary also covers phase 5 (logging), whose caller supplies
         // a response snapshot rather than going through process_phase_once.
         let owned_query_arguments = self.query_arguments.take();
-        let query_arguments: Vec<Argument<'_>> = owned_query_arguments
-            .as_deref()
-            .unwrap_or_default()
-            .iter()
-            .map(|argument| Argument {
-                name: argument.name.as_bytes(),
-                value: argument.value.as_bytes(),
-            })
-            .collect();
-        let request = if request.query_arguments().is_none()
+        let project_query = request.query_arguments().is_none()
             && !request.has_legacy_arguments()
-            && owned_query_arguments.is_some()
-        {
-            request.with_argument_sources(Some(&query_arguments), request.form_arguments())
+            && owned_query_arguments.is_some();
+        let result = if project_query {
+            let query_arguments: Vec<Argument<'_>> = owned_query_arguments
+                .as_deref()
+                .unwrap_or_default()
+                .iter()
+                .map(|argument| Argument {
+                    name: argument.name.as_bytes(),
+                    value: argument.value.as_bytes(),
+                })
+                .collect();
+            let request =
+                request.with_argument_sources(Some(&query_arguments), request.form_arguments());
+            self.process_phase_once_with_request_inner(phase, request)
         } else {
-            request
+            self.process_phase_once_with_request_inner(phase, request)
         };
-        let result = self.process_phase_once_with_request_inner(phase, request);
         self.query_arguments = owned_query_arguments;
         result
     }

@@ -39,6 +39,52 @@ fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_lim
 }
 
 #[test]
+fn logging_projection_preserves_explicit_host_argument_source_precedence() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98110,phase:2,pass,nolog,setvar:tx.p2=matched\"\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98111,phase:5,pass,nolog,setvar:tx.p5=matched\"\n")
+        .unwrap();
+    // Explicit query arguments supersede the URI query; the URI-only second
+    // name must not be merged into the host-provided source.
+    let host_query = [Argument {
+        name: b"host",
+        value: b"yes",
+    }];
+    let mut explicit = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit?uri=ignored")
+            .with_argument_sources(Some(&host_query), None),
+    );
+    explicit.process_request_headers().unwrap();
+    explicit.process_request_body().unwrap();
+    assert_eq!(explicit.tx_get("p2").unwrap(), Some(b"matched".as_slice()));
+    explicit.process_response_headers().unwrap();
+    explicit.process_response_body().unwrap();
+    explicit.process_logging().unwrap();
+    assert_eq!(explicit.tx_get("p5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(explicit.readback(b"ARGS_GET:uri").unwrap(), Some(vec![]));
+    assert_eq!(
+        explicit.readback(b"ARGS_GET:host").unwrap().unwrap().len(),
+        1
+    );
+
+    // The legacy flat source is likewise authoritative, rather than being
+    // combined with URI-parsed arguments during a later logging pass.
+    let legacy = [Argument {
+        name: b"legacy",
+        value: b"yes",
+    }];
+    let mut tx =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?uri=ignored").with_arguments(&legacy));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.tx_get("p5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.readback(b"ARGS:uri").unwrap(), Some(vec![]));
+    assert_eq!(tx.readback(b"ARGS:legacy").unwrap().unwrap().len(), 1);
+}
+
+#[test]
 fn public_readback_preserves_repeated_query_bytes_and_tx_compatibility() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let args = [
