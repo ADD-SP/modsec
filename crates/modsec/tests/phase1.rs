@@ -13,7 +13,10 @@ fn accepts_bare_streq_operand_and_retains_matching_effect_only() {
         Outcome::Continue
     );
     assert_eq!(matching.messages().len(), 1);
-    assert_eq!(matching.messages()[0].message.as_deref(), Some("fruit label"));
+    assert_eq!(
+        matching.messages()[0].message.as_deref(),
+        Some("fruit label")
+    );
     assert_eq!(matching.messages()[0].logdata.as_deref(), Some("apple"));
     let mut fresh = rules.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);

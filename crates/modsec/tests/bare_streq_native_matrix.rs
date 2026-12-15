@@ -22,7 +22,11 @@ fn text_file_and_labeled_source_observations() {
     std::fs::write(&path, RULE).unwrap();
     assert_effect(&Engine.load_file(&path).unwrap());
     std::fs::remove_file(&path).unwrap();
-    assert_effect(&Engine.load_sources(&[ConfigSource::new("fruit-label.conf", RULE)]).unwrap());
+    assert_effect(
+        &Engine
+            .load_sources(&[ConfigSource::new("fruit-label.conf", RULE)])
+            .unwrap(),
+    );
 }
 
 #[test]
@@ -34,6 +38,9 @@ fn quoted_operator_and_incomplete_controls() {
         "SecRuleEngine On\nSecRule REQUEST_METHOD @streq \"id:71003,phase:1,pass,log\"\n",
         "SecRuleEngine On\nSecRule REQUEST_METHOD @streq\n",
     ] {
-        assert!(Engine.load(bad).is_err(), "accepted incomplete input: {bad}");
+        assert!(
+            Engine.load(bad).is_err(),
+            "accepted incomplete input: {bad}"
+        );
     }
 }
