@@ -476,6 +476,8 @@ pub(super) fn request_headers(
                                 .to_ascii_uppercase();
                             if family == "ARGS"
                                 || family == "ARGS_NAMES"
+                                || family == "ARGS_GET_NAMES"
+                                || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
                                 || family == "REQUEST_COOKIES"
                             {
@@ -965,13 +967,51 @@ pub(super) fn request_headers(
             Some(crate::RuleMessage {
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
-                logdata: rule.logdata.as_ref().map(|text| {
-                    text.replace(
-                        "%{REQBODY_ERROR_MSG}",
-                        request_body_error_message.unwrap_or(""),
-                    )
-                }),
-                tags: rule.tags.clone(),
+                // Keep the starter's metadata available when a chained
+                // terminal rule carries no replacement; ordinary rules
+                // re-project this template after their actions below.
+                logdata: rule
+                    .logdata
+                    .as_ref()
+                    .map(|text| {
+                        if rule.chain {
+                            return Ok(text.clone());
+                        }
+                        let with_body_error = text.replace(
+                            "%{REQBODY_ERROR_MSG}",
+                            request_body_error_message.unwrap_or(""),
+                        );
+                        state
+                            .expand_message_with_request(
+                                with_body_error.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .transpose()?,
+                tags: rule
+                    .tags
+                    .iter()
+                    .map(|tag| {
+                        if rule.chain {
+                            return Ok(tag.clone());
+                        }
+                        state
+                            .expand_message_with_request(
+                                tag.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?,
                 version: rule.version.clone(),
                 revision: rule.revision.clone(),
                 severity: rule.severity.clone(),
@@ -1319,7 +1359,7 @@ pub(super) fn request_headers(
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
         if let Some(message) = message_record {
-            let message = if let Some(template) = &rule.message {
+            let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
@@ -1339,6 +1379,42 @@ pub(super) fn request_headers(
             } else {
                 message
             };
+            if let Some(template) = &rule.logdata {
+                let with_body_error = template.replace(
+                    "%{REQBODY_ERROR_MSG}",
+                    request_body_error_message.unwrap_or(""),
+                );
+                message.logdata = Some(
+                    state
+                        .expand_message_with_request(
+                            with_body_error.as_bytes(),
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            request,
+                        )
+                        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
+                );
+            }
+            if !rule.tags.is_empty() {
+                message.tags = rule
+                    .tags
+                    .iter()
+                    .map(|template| {
+                        state
+                            .expand_message_with_request(
+                                template.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+            }
             messages.push(message);
         }
         if let Some(observer) = observer {
