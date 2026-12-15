@@ -1,0 +1,48 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG=unbound.conf LOAD=9 ERROR=[]
+URI=/read processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unbound.conf"] [line "6"] [id "9100"] [rev ""] [msg "read"] [data "colon=;dot=;lower="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755571.193346"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755571.193346"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `RESOURCE:fruit' (Value: `0' ) [file "unbound.conf"] [line "10"] [id "9104"] [rev ""] [msg "absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755571.193346"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755571.193346"]
+1
+RULE=9100 MSG=[read] DATA=[colon=;dot=;lower=]
+RULE=9104 MSG=[absent] DATA=[]
+intervention=0 status=200
+URI=/write processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unbound.conf"] [line "6"] [id "9100"] [rev ""] [msg "read"] [data "colon=apple;dot=apple;lower=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/write"] [unique_id "17973375559.753864"] [ref ""] [hostname ""] [uri "/write"] [unique_id "17973375559.753864"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `RESOURCE:::::fruit' (Value: `apple' ) [file "unbound.conf"] [line "7"] [id "9101"] [rev ""] [msg "colon apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/write"] [unique_id "17973375559.753864"] [ref ""] [hostname ""] [uri "/write"] [unique_id "17973375559.753864"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `RESOURCE:::::fruit' (Value: `apple' ) [file "unbound.conf"] [line "8"] [id "9102"] [rev ""] [msg "dot apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/write"] [unique_id "17973375559.753864"] [ref ""] [hostname ""] [uri "/write"] [unique_id "17973375559.753864"]
+1
+RULE=9100 MSG=[read] DATA=[colon=apple;dot=apple;lower=apple]
+RULE=9101 MSG=[colon apple] DATA=[]
+RULE=9102 MSG=[dot apple] DATA=[]
+intervention=0 status=200
+URI=/read processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unbound.conf"] [line "6"] [id "9100"] [rev ""] [msg "read"] [data "colon=apple;dot=apple;lower=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755568.090644"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755568.090644"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `RESOURCE:::::fruit' (Value: `apple' ) [file "unbound.conf"] [line "7"] [id "9101"] [rev ""] [msg "colon apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755568.090644"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755568.090644"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `RESOURCE:::::fruit' (Value: `apple' ) [file "unbound.conf"] [line "8"] [id "9102"] [rev ""] [msg "dot apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755568.090644"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755568.090644"]
+1
+RULE=9100 MSG=[read] DATA=[colon=apple;dot=apple;lower=apple]
+RULE=9101 MSG=[colon apple] DATA=[]
+RULE=9102 MSG=[dot apple] DATA=[]
+intervention=0 status=200
+URI=/overwrite processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unbound.conf"] [line "6"] [id "9100"] [rev ""] [msg "read"] [data "colon=plum;dot=plum;lower=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/overwrite"] [unique_id "179733755545.702531"] [ref ""] [hostname ""] [uri "/overwrite"] [unique_id "179733755545.702531"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `RESOURCE:::::fruit' (Value: `plum' ) [file "unbound.conf"] [line "9"] [id "9103"] [rev ""] [msg "colon plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/overwrite"] [unique_id "179733755545.702531"] [ref ""] [hostname ""] [uri "/overwrite"] [unique_id "179733755545.702531"]
+1
+RULE=9100 MSG=[read] DATA=[colon=plum;dot=plum;lower=plum]
+RULE=9103 MSG=[colon plum] DATA=[]
+intervention=0 status=200
+URI=/read processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unbound.conf"] [line "6"] [id "9100"] [rev ""] [msg "read"] [data "colon=plum;dot=plum;lower=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755533.792571"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755533.792571"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `RESOURCE:::::fruit' (Value: `plum' ) [file "unbound.conf"] [line "9"] [id "9103"] [rev ""] [msg "colon plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755533.792571"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755533.792571"]
+1
+RULE=9100 MSG=[read] DATA=[colon=plum;dot=plum;lower=plum]
+RULE=9103 MSG=[colon plum] DATA=[]
+intervention=0 status=200
+URI=/unset processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unbound.conf"] [line "6"] [id "9100"] [rev ""] [msg "read"] [data "colon=;dot=;lower="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/unset"] [unique_id "179733755537.901283"] [ref ""] [hostname ""] [uri "/unset"] [unique_id "179733755537.901283"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `RESOURCE:fruit' (Value: `0' ) [file "unbound.conf"] [line "10"] [id "9104"] [rev ""] [msg "absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/unset"] [unique_id "179733755537.901283"] [ref ""] [hostname ""] [uri "/unset"] [unique_id "179733755537.901283"]
+1
+RULE=9100 MSG=[read] DATA=[colon=;dot=;lower=]
+RULE=9104 MSG=[absent] DATA=[]
+intervention=0 status=200
+URI=/read processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unbound.conf"] [line "6"] [id "9100"] [rev ""] [msg "read"] [data "colon=;dot=;lower="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755556.850404"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755556.850404"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `RESOURCE:fruit' (Value: `0' ) [file "unbound.conf"] [line "10"] [id "9104"] [rev ""] [msg "absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755556.850404"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755556.850404"]
+1
+RULE=9100 MSG=[read] DATA=[colon=;dot=;lower=]
+RULE=9104 MSG=[absent] DATA=[]
+intervention=0 status=200
