@@ -1,6 +1,41 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn global_key_selection_survives_phase_boundary_and_is_transaction_local() {
+    use modsec::collections::GlobalCollection;
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:217100,phase:1,initcol:global=fruit,pass,nolog\"\n",
+            "SecAction \"id:217101,phase:1,setvar:GLOBAL.label=apple,pass,nolog\"\n",
+            "SecRule GLOBAL.label \"@streq apple\" \"id:217102,phase:2,deny,status:430,nolog\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&state);
+
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(first.process_request_body().unwrap(), Outcome::Deny { status: 430, rule_id: 217102 });
+
+    // A new transaction has no selected key, even though the collection data
+    // exists in the shared store. Its phase-2 miss must not mutate that data.
+    let before = host.get_for("fruit", "label").unwrap();
+    let reader = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule GLOBAL.label \"@streq apple\" \"id:217103,phase:2,deny,status:431,nolog\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&state);
+    let mut fresh = reader.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(host.get_for("fruit", "label").unwrap(), before);
+}
+
+#[test]
 fn explicit_global_state_is_shared_across_rulesets_and_host_operations() {
     use modsec::collections::GlobalCollection;
 
