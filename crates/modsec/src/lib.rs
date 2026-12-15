@@ -648,6 +648,7 @@ pub struct RuleSet {
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
+    parse_xml_into_args: request_body::XmlArgsMode,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
@@ -898,6 +899,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
+        let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
@@ -1025,6 +1027,20 @@ impl Engine {
                                 return Err(LoadError::new(
                                     line,
                                     "invalid SecRequestBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecParseXmlIntoArgs" => {
+                        parse_xml_into_args = match directive.body.trim() {
+                            "Off" => request_body::XmlArgsMode::Off,
+                            "On" => request_body::XmlArgsMode::On,
+                            "OnlyArgs" => request_body::XmlArgsMode::OnlyArgs,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecParseXmlIntoArgs value",
                                 ));
                             }
                         };
@@ -1402,6 +1418,7 @@ impl Engine {
                 engine: body_mode,
             },
             request_body_json_depth_limit,
+            parse_xml_into_args,
             response_body_mime_types_cleared,
             arguments_limit,
             argument_separator,
@@ -2015,6 +2032,38 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         if !self.body_processed
+            && self.request_body_processor == "XML"
+            && self.ruleset.parse_xml_into_args != request_body::XmlArgsMode::Off
+            && self.request.request_body().is_some()
+        {
+            match std::str::from_utf8(decision.inspected_body())
+                .map_err(|error| error.to_string())
+                .and_then(|body| {
+                    crate::xml::leaf_arguments(body).map_err(|error| error.to_string())
+                }) {
+                Ok(values) => {
+                    self.request_body_arguments = Some(
+                        values
+                            .into_iter()
+                            .map(|value| OwnedArgument {
+                                name: crate::fields::ArgumentBytes::Decoded(
+                                    format!("xml.{}", value.attribute.unwrap_or_default())
+                                        .into_bytes(),
+                                ),
+                                value: crate::fields::ArgumentBytes::Decoded(
+                                    value.value.into_bytes(),
+                                ),
+                            })
+                            .collect(),
+                    );
+                }
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error);
+                }
+            }
+        }
+        if !self.body_processed
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
@@ -2081,7 +2130,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .filter(|_| {
                 matches!(
                     self.request_body_processor.as_str(),
-                    "JSON" | "URLENCODED" | "MULTIPART"
+                    "JSON" | "URLENCODED" | "MULTIPART" | "XML"
                 )
             })
             .map(<[_]>::to_vec);
