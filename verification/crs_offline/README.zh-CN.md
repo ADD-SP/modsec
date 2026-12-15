@@ -191,7 +191,10 @@ python3 verification/crs_offline/association_trial.py --named-fruit-kat \\
   --out /tmp/fruit-association
 ```
 
-合成标签只是普通本地数据，不是持久身份。此 KAT 不证明通用
-`paired_report.py` schema 已强制实施该关联；该 consumer 集成和公开响应/正文阶段
-绑定不在此窄 KAT 范围内。Native 每调用观测目前仅由专用 runner KAT 检查，尚未
-加入此关联报告。
+producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；输出的
+`paired_report` 保留各客户端事务 ID、原始阶段结果及保留消息记录，仅按夹具/阶段身份
+配对。原始结果与预期断言判定保持分离。只有双方客户端绑定的日志观测通过关联验证，
+报告才可能完整且一致。水果标签只是普通本地合成数据，不是持久身份。公开响应/正文
+阶段绑定仍不在此窄 KAT 范围内；本测试不声称运行过任何官方测试集。
+
+命名为 `synthetic-local-loader-kat-v1` 的测试使用外部仅含来源信息的 `fruit-loader-manifest.json`，声明共同配置根目录、引擎设置、本地夹具源文件及包含顺序。Rust 实测 `SOURCE` 回执包含实际加载读取的请求路径与解析路径字节、规范祖先链、有序索引、字节长度及 FNV 字节观测值。验证器将这些信息与清单声明的预期配置逐项核对；FNV 不代表密码学完整性证明。原始输出继续保留。Native 执行目前没有实测的逐来源读取/祖先回执；native 夹具或配置身份不能证明其实际读取文件。此 KAT 仅为良性合成本地一致性测试。完整配置集成仍需绑定适用的外部配置清单、设置及包含顺序，并取得恰当测量的 Rust/native 来源证据；本测试不满足完整 CRS 集成或兼容性义务。

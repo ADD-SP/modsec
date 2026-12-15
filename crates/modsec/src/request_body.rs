@@ -6,7 +6,8 @@
 //!
 //! ```
 //! use modsec::request_body::{BodyLimitAction, BodyPolicy, BodyAccess, EngineMode};
-//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3, no_files_limit: 0,
+//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3, declared_limit: None,
+//!     no_files_limit: 0, declared_no_files_limit: None,
 //!     action: BodyLimitAction::ProcessPartial, engine: EngineMode::On };
 //! let d = policy.inspect(b"abcd");
 //! assert_eq!(d.inspected_body(), b"abc");
@@ -189,8 +190,12 @@ pub struct BodyPolicy {
     pub access: BodyAccess,
     /// Maximum inspected bytes; zero means unlimited, like the engine default.
     pub limit: usize,
+    /// Configured value, or `None` when omitted. Provenance is not an effective default.
+    pub declared_limit: Option<usize>,
     /// Maximum inspected bytes for supported non-file bodies. Zero disables this additional cap.
     pub no_files_limit: usize,
+    /// Configured value, or `None` when omitted.
+    pub declared_no_files_limit: Option<usize>,
     /// Behavior when the byte count exceeds a nonzero limit.
     pub action: BodyLimitAction,
     /// Engine mode; reject intervention only occurs in `On` mode.
@@ -288,7 +293,7 @@ impl BodyPolicy {
 
 /// Whether XML leaf text is projected into request arguments.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum XmlArgsMode {
+pub enum XmlArgsMode {
     Off,
     On,
     OnlyArgs,
@@ -372,7 +377,9 @@ mod tests {
         BodyPolicy {
             access,
             limit,
+            declared_limit: Some(limit),
             no_files_limit: 0,
+            declared_no_files_limit: None,
             action,
             engine,
         }

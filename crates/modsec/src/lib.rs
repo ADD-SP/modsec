@@ -239,6 +239,7 @@ pub mod process_clock;
 pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
+pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
 pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
@@ -1169,6 +1170,48 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Read the effective body-processing configuration retained at load time.
+    /// Effective values reflect the final directive in source order, including defaults;
+    /// `declared_limit` and `declared_no_files_limit` separately indicate whether
+    /// their directives appeared. Those provenance fields do not establish that
+    /// omitted native defaults have identical effective behavior.
+    /// this accessor neither reparses source nor reports transaction-local
+    /// processor selections. Runtime choices remain available on `Transaction`.
+    ///
+    /// ```
+    /// use modsec::{Engine, BodyAccess, BodyLimitAction, XmlArgsMode};
+    /// let rules = Engine.load("SecRequestBodyLimit 8192\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecParseXmlIntoArgs On\n")?;
+    /// assert_eq!(rules.request_body_policy().limit, 8192);
+    /// assert_eq!(rules.request_body_policy().access, BodyAccess::On);
+    /// assert_eq!(rules.response_body_limit(), 524288);
+    /// assert!(rules.response_body_access());
+    /// assert_eq!(rules.xml_args_mode(), XmlArgsMode::On);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
+    pub fn request_body_policy(&self) -> request_body::BodyPolicy {
+        self.request_body_policy
+    }
+
+    /// Effective response body access setting (false when omitted).
+    pub fn response_body_access(&self) -> bool {
+        self.response_body_access
+    }
+
+    /// Effective response body byte limit, including the engine default.
+    pub fn response_body_limit(&self) -> usize {
+        self.response_body_limit
+    }
+
+    /// Effective JSON nesting depth limit, including the engine default.
+    pub fn request_body_json_depth_limit(&self) -> usize {
+        self.request_body_json_depth_limit
+    }
+
+    /// Effective XML argument projection mode, including the default `Off`.
+    pub fn xml_args_mode(&self) -> request_body::XmlArgsMode {
+        self.parse_xml_into_args
+    }
+
     /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
     ///
     /// This reports configuration metadata only; it does not expose the mapping file
@@ -1934,6 +1977,8 @@ impl Engine {
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_no_files_limit = 131_072usize;
+        let mut declared_request_body_limit = None;
+        let mut declared_request_body_no_files_limit = None;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
@@ -2300,6 +2345,7 @@ impl Engine {
                             parse_unsigned_decimal(directive.body).map_err(|_| {
                                 LoadError::configuration(line, "invalid SecRequestBodyLimit value")
                             })?;
+                        declared_request_body_limit = Some(request_body_limit);
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
@@ -2310,6 +2356,7 @@ impl Engine {
                                     "invalid SecRequestBodyNoFilesLimit value",
                                 )
                             })?;
+                        declared_request_body_no_files_limit = Some(request_body_no_files_limit);
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
@@ -2644,7 +2691,9 @@ impl Engine {
             request_body_policy: request_body::BodyPolicy {
                 access: request_body_access,
                 limit: request_body_limit,
+                declared_limit: declared_request_body_limit,
                 no_files_limit: request_body_no_files_limit,
+                declared_no_files_limit: declared_request_body_no_files_limit,
                 action: request_body_action,
                 engine: body_mode,
             },
@@ -3207,8 +3256,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self.messages
     }
 
-    /// Return original expanded bytes for a retained ordinary phase-1 logdata value.
-    /// Returns `None` for an invalid index, absent logdata, or unsupported message path.
+    /// Return original expanded bytes for a retained ordinary logdata value.
+    /// Supports retained logdata from ordinary rules in any phase. Returns `None`
+    /// for an invalid index, absent logdata, or unsupported message path.
     /// This is distinct from the display-oriented `RuleMessage::logdata` string.
     pub fn message_logdata_bytes(&self, index: usize) -> Option<&[u8]> {
         let retained = self.message_logdata_bytes.get(index)?.as_deref()?;
@@ -4020,7 +4070,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 decision.inspected_body(),
                 self.ruleset.request_body_json_depth_limit,
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(mut arguments) => {
+                    // The configured limit applies to the combined query+JSON
+                    // argument collection. Retain the permitted prefix while
+                    // reporting the same processor failure as the reference.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    let exceeded = arguments.len() > remaining;
+                    arguments.truncate(remaining);
+                    self.request_body_arguments = Some(arguments);
+                    if exceeded {
+                        self.request_body_error = true;
+                        self.request_body_error_message =
+                            Some("JSON argument count exceeds SecArgumentsLimit".to_owned());
+                    }
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error);
@@ -4246,10 +4313,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .trim_ascii()
                 });
             let allowed = content_type.is_some_and(|value| {
+                let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
                 self.ruleset
                     .response_body_mime_types
                     .iter()
-                    .any(|mime| mime.as_bytes().eq_ignore_ascii_case(value))
+                    .any(|mime| mime.as_bytes() == normalized)
             });
             if !allowed {
                 return Ok(Outcome::Continue);
