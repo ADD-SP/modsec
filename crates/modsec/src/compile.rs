@@ -1787,9 +1787,9 @@ pub(super) fn compile(
                         MethodOperator::Numeric(_)
                             | MethodOperator::String(
                                 crate::StringOperator::Streq
-                                | crate::StringOperator::Contains
-                                | crate::StringOperator::BeginsWith
-                                | crate::StringOperator::EndsWith,
+                                    | crate::StringOperator::Contains
+                                    | crate::StringOperator::BeginsWith
+                                    | crate::StringOperator::EndsWith,
                             )
                     ) {
                         return Err(LoadError::new(
