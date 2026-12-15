@@ -182,6 +182,15 @@ fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
 }
 
 #[test]
+fn malformed_metadata_macro_returns_transaction_error() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1159,phase:1,pass,logdata:'fruit=%{TX.label',tag:'fruit:%{TX.label'\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+}
+
+#[test]
 fn revision_requires_a_nonempty_value() {
     for directive in [
         "SecAction \"id:1,phase:1,rev\"",
