@@ -17,7 +17,12 @@ pub(crate) fn parse<'a>(
     parse_with_headers(body, content_type).map(|(arguments, _, _, _)| arguments)
 }
 
-type ParsedMultipart<'a> = (Vec<OwnedArgument<'a>>, Vec<Option<&'a [u8]>>, bool, Vec<usize>);
+type ParsedMultipart<'a> = (
+    Vec<OwnedArgument<'a>>,
+    Vec<Option<&'a [u8]>>,
+    bool,
+    Vec<usize>,
+);
 
 pub(crate) fn parse_with_headers<'a>(
     body: &'a [u8],
