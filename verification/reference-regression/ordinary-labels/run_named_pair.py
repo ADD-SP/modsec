@@ -18,16 +18,32 @@ class Binding:
     sha256: str
 
 @dataclass(frozen=True)
+class KatObservation:
+    method: str
+    outcome: str
+    messages: int
+    rule_id: int
+    message: str
+    data: str
+    tags: tuple
+
+@dataclass(frozen=True)
+class NonmatchObservation:
+    method: str
+    outcome: str
+    messages: int
+
+@dataclass(frozen=True)
 class ClientObservation:
     client: str
     returncode: int
     stdout: bytes
     stderr: bytes
     binding: Binding
-    kat_line: bytes
-    nonmatch_line: bytes
+    kat: KatObservation
+    nonmatch: NonmatchObservation
 
-def parse_client(name, stdout, digest, size):
+def parse_client(name, stdout, stderr, returncode, digest, size):
     # Keep exact streams at the boundary; decode only for validating the protocol.
     try:
         output = stdout.decode("utf-8")
@@ -43,8 +59,11 @@ def parse_client(name, stdout, digest, size):
         raise SystemExit(f"UNAVAILABLE {name} typed KAT output mismatch: {lines[1]!r}")
     if lines[2] != "NONMATCH method=GET outcome=Continue messages=0":
         raise SystemExit(f"UNAVAILABLE {name} typed nonmatch output mismatch: {lines[2]!r}")
-    return ClientObservation(name, 0, stdout, b"", Binding("ordinary-labels/explicit-named-kat", size, digest),
-                             lines[1].encode("utf-8"), lines[2].encode("utf-8"))
+    return ClientObservation(name, returncode, stdout, stderr,
+                             Binding("ordinary-labels/explicit-named-kat", size, digest),
+                             KatObservation("POST", "Continue", 1, 6501, "fruit method",
+                                            "method-data", ("fruit:synthetic", "fruit:ordered")),
+                             NonmatchObservation("GET", "Continue", 0))
 
 def main():
     if len(sys.argv) != 3:
@@ -64,9 +83,8 @@ def main():
             raise SystemExit(f"UNAVAILABLE {name} client error: {error}")
         if run.returncode or not run.stdout.strip():
             raise SystemExit(f"UNAVAILABLE {name} client result={run.returncode} stderr={run.stderr!r}")
-        parsed = parse_client(name, run.stdout, identity[1], identity[0])
-        results.append(ClientObservation(name, run.returncode, run.stdout, run.stderr,
-                                         parsed.binding, parsed.kat_line, parsed.nonmatch_line))
+        parsed = parse_client(name, run.stdout, run.stderr, run.returncode, identity[1], identity[0])
+        results.append(parsed)
     after = fixture.read_bytes()
     if after != before or hashlib.sha256(after).hexdigest() != digest:
         raise SystemExit("UNAVAILABLE fixture changed during execution")
@@ -74,7 +92,7 @@ def main():
         print(f"{observation.client}_observation="
               f"returncode={observation.returncode} stdout={observation.stdout!r} "
               f"stderr={observation.stderr!r} binding={observation.binding!r} "
-              f"kat={observation.kat_line!r} nonmatch={observation.nonmatch_line!r}")
+              f"kat={observation.kat!r} nonmatch={observation.nonmatch!r}")
     print(f"binding=ordinary-labels/explicit-named-kat fixture={fixture.name} bytes={len(before)} sha256={digest}")
 
 if __name__ == "__main__":
