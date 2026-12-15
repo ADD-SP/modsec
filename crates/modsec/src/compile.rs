@@ -1861,7 +1861,11 @@ pub(super) fn compile(
                     transformations,
                     multi_match,
                     log: inherited.as_ref().map_or(log, |d| d.log),
-                    message,
+                    message: message.or_else(|| {
+                        inherited
+                            .as_ref()
+                            .and_then(|default| default.message.clone())
+                    }),
                     logdata,
                     tags,
                     version,

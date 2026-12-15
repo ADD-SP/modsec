@@ -58,6 +58,8 @@ pub struct DefaultAction {
     pub audit_log_explicit: bool,
     /// HTTP status inherited by a disruptive action, defaulting to 403.
     pub status: u16,
+    /// Literal message inherited by matching rules.
+    pub message: Option<String>,
 }
 /// Invalid or unsupported default-action declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -101,6 +103,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     let mut audit_log = false;
     let mut audit_log_explicit = false;
     let mut status = None;
+    let mut message = None;
     for a in actions {
         match (a.name, a.argument) {
             ("phase", Some(v)) => {
@@ -136,6 +139,13 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
                         .map_err(|_| err(a.span.start, "invalid status"))?,
                 )
             }
+            ("msg", Some(v)) => {
+                let value = unquote(v);
+                if value.is_empty() {
+                    return Err(err(a.span.start, "msg requires a non-empty value"));
+                }
+                message = Some(value.to_owned());
+            }
             ("t", Some(v)) => {
                 let name = unquote(v);
                 if name == "none" {
@@ -164,6 +174,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
         audit_log,
         audit_log_explicit,
         status: status.unwrap_or(403),
+        message,
     })
 }
 /// Apply rule-level overrides in source order. `t:none` clears transformations
