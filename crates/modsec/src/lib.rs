@@ -4331,7 +4331,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && request.form_arguments().is_none()
             && matches!(
                 self.request_body_processor.as_str(),
-                "JSON" | "URLENCODED" | "MULTIPART"
+                "JSON" | "URLENCODED" | "MULTIPART" | "XML"
             ) {
             self.request_body_arguments.as_deref().map(|args| {
                 args.iter()

@@ -2870,3 +2870,30 @@ fn configured_body_separator_boundary_and_nonmatching_controls() {
     .unwrap();
     assert_eq!(parsed.len(), 1);
 }
+
+#[test]
+fn xml_projected_arguments_survive_later_phases_and_host_readback() {
+    let body = b"<fruit>apple</fruit>";
+    for phase in [3, 5] {
+        let rules = modsec::Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:{},phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS_POST:xml.fruit \"@streq apple\" \"id:{},phase:{phase},deny,status:403\"\n",
+                209950 + phase, 209960 + phase
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        assert_eq!(tx.process_request_headers().unwrap(), modsec::Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Continue);
+        let args = tx.readback(b"ARGS_POST:xml.fruit").unwrap().unwrap();
+        assert_eq!(args.len(), 1);
+        assert_eq!(args[0].bytes.as_ref(), b"apple");
+        assert_eq!(args[0].key.unwrap(), b"xml.fruit");
+        if phase == 3 {
+            assert_eq!(tx.process_response_headers().unwrap(), modsec::Outcome::Deny { status: 403, rule_id: 209960 + phase });
+        } else {
+            assert_eq!(tx.process_response_headers().unwrap(), modsec::Outcome::Continue);
+            assert_eq!(tx.process_response_body().unwrap(), modsec::Outcome::Continue);
+            assert_eq!(tx.process_logging().unwrap(), modsec::Outcome::Deny { status: 403, rule_id: 209960 + phase });
+        }
+    }
+}
