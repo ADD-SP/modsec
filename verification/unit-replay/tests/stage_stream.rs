@@ -201,9 +201,22 @@ fn logging_phase_runs_public_engine_and_preserves_prior_intervention() {
     let output = run(&format!(
         "RULES\t{hex}\nSTAGE\tdenied\t504f5354\t2f\t\nSTAGE\tallowed\t474554\t2f\t\n"
     ));
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
     let stdout = String::from_utf8(output.stdout).unwrap();
-    assert!(stdout.contains("STAGE\tdenied\tHEADERS\tDeny { status: 403, rule_id: 73402 }\t73402"), "{stdout}");
-    assert!(stdout.contains("STAGE\tdenied\tLOGGING\tContinue\taudit=false\t73402,73401"), "{stdout}");
-    assert!(stdout.contains("STAGE\tallowed\tLOGGING\tContinue\taudit=false\t73401"), "{stdout}");
+    assert!(
+        stdout.contains("STAGE\tdenied\tHEADERS\tDeny { status: 403, rule_id: 73402 }\t73402"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tdenied\tLOGGING\tContinue\taudit=false\t73402,73401"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tallowed\tLOGGING\tContinue\taudit=false\t73401"),
+        "{stdout}"
+    );
 }
