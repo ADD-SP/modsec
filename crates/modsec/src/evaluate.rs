@@ -165,7 +165,8 @@ pub(super) fn request_headers(
                     // evaluation time so preceding rules' setvar actions are visible.
                     let expanded_parameter = if matches!(
                         operator,
-                        MethodOperator::String(_)
+                        MethodOperator::Regex { .. }
+                            | MethodOperator::String(_)
                             | MethodOperator::Numeric(_)
                             | MethodOperator::Custom(_)
                     ) {

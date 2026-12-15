@@ -1597,6 +1597,31 @@ fn static_regex_positive_negative_and_invalid() {
 }
 
 #[test]
+fn regex_operand_expands_transaction_tx_value_without_changing_literals() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:35,phase:1,pass,nolog,setvar:TX.label=%{REQUEST_HEADERS:X-Label}\"\n",
+        "SecRule REQUEST_HEADERS:X-Input \"@rx %{TX.label}\" \"id:36,phase:1,deny,status:436\"\n",
+        "SecRule REQUEST_HEADERS:X-Input \"@rx apple\" \"id:37,phase:1,deny,status:437\"\n",
+        "SecRule REQUEST_HEADERS:X-Input \"@rx pear\" \"id:38,phase:1,deny,status:438\"\n",
+    )).unwrap();
+    let apple_headers = [
+        Header { name: b"X-Label", value: b"apple" },
+        Header { name: b"X-Input", value: b"apple" },
+    ];
+    let mut apple = rules.transaction(Request::new("GET").with_headers(&apple_headers));
+    assert_eq!(apple.process_request_headers().unwrap(), Outcome::Deny { status: 436, rule_id: 36 });
+
+    let pear_headers = [
+        Header { name: b"X-Label", value: b"pear" },
+        Header { name: b"X-Input", value: b"apple" },
+    ];
+    let mut pear = rules.transaction(Request::new("GET").with_headers(&pear_headers));
+    // Dynamic pear does not match apple; the following literal control does.
+    assert_eq!(pear.process_request_headers().unwrap(), Outcome::Deny { status: 437, rule_id: 37 });
+}
+
+#[test]
 fn tx_regex_positive_negative_and_missing_values() {
     let positive = Engine
         .load(concat!(
