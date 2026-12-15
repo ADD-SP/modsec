@@ -318,32 +318,48 @@ impl TransactionState {
             }
             let reference_bytes = reference.as_bytes();
             let argument_source = if reference_bytes
+                .get(..5)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS:"))
+            {
+                Some((None, &reference_bytes[5..]))
+            } else if reference_bytes
+                .get(..5)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS."))
+            {
+                Some((None, &reference_bytes[5..]))
+            } else if reference_bytes
                 .get(..9)
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
             {
-                Some((true, &reference_bytes[9..]))
+                Some((Some(true), &reference_bytes[9..]))
             } else if reference_bytes
                 .get(..10)
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
             {
-                Some((false, &reference_bytes[10..]))
+                Some((Some(false), &reference_bytes[10..]))
             } else {
                 None
             };
-            if let Some((get, name)) = argument_source {
+            if let Some((source, name)) = argument_source {
                 if name.is_empty() {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
                 let req =
                     request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                let arguments = if get {
-                    req.query_arguments()
-                } else {
-                    req.form_arguments()
+                let arguments: Vec<&crate::Argument<'_>> = match source {
+                    Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
+                    Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
+                    None => match req.argument_view() {
+                        crate::ArgumentView::Query(args) | crate::ArgumentView::Form(args) => {
+                            args.iter().collect()
+                        }
+                        crate::ArgumentView::Combined { query, form } => {
+                            query.iter().chain(form).collect()
+                        }
+                    },
                 };
                 if let Some(value) = arguments
-                    .unwrap_or(&[])
-                    .iter()
+                    .into_iter()
                     .rev()
                     .find(|argument| argument.name.eq_ignore_ascii_case(name))
                 {
