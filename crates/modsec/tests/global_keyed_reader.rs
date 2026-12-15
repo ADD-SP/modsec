@@ -168,3 +168,27 @@ fn global_colon_setvar_matches_modsecurity_colon_conf_across_transactions() {
         );
     }
 }
+
+
+#[test]
+fn ordinary_setvar_unset_deletes_only_the_bound_global_member() {
+    use modsec::collections::GlobalCollection;
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    host.set_for("fruit", "label", b"seed".to_vec()).unwrap();
+    host.set_for("fruit", "other", b"keep".to_vec()).unwrap();
+    host.set_for("vehicle", "label", b"isolated".to_vec()).unwrap();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217100,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217101,phase:1,pass,nolog,setvar:!GLOBAL.label\"\n",
+        "SecRule GLOBAL.label \"@streq seed\" \"id:217102,phase:1,deny,status:403\"\n",
+    )).unwrap().with_global_state(&state);
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(host.get_for("fruit", "label").unwrap(), None);
+    assert_eq!(host.get_for("fruit", "other").unwrap(), Some(b"keep".to_vec()));
+    assert_eq!(host.get_for("vehicle", "label").unwrap(), Some(b"isolated".to_vec()));
+    let mut nonmatch = rules.transaction(Request::new("GET"));
+    assert_eq!(nonmatch.process_request_headers().unwrap(), Outcome::Continue);
+}
