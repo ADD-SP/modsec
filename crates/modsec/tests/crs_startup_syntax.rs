@@ -123,14 +123,8 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         );
     }
     assert!(
-        matches!(
-            result,
-            Err(modsec::SourceError::RuleAt { ref path, ref source })
-                if path.ends_with("REQUEST-949-BLOCKING-EVALUATION.conf")
-                    && source.line() == 222
-                    && source.to_string().contains("malformed rule action list")
-        ),
-        "unexpected first public-loader result: {result:?}"
+        result.is_ok(),
+        "the intact setup and lexically included rule tree should load: {result:?}"
     );
     assert!(
         setup_920_result.is_ok(),
