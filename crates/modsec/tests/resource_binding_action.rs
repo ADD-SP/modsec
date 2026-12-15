@@ -54,3 +54,60 @@ fn computed_resource_key_accepts_hyphenated_tx_rule_names() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.resource_collection_key(), Some("ripe--basket"));
 }
+
+#[test]
+fn same_action_resource_assignment_keeps_empty_readback() {
+    let rules = Engine.load(concat!(
+  "SecRuleEngine On\n",
+  "SecAction \"id:78101,phase:1,pass,log,initcol:resource=fruit,setvar:resource.fruit=plum\"\n",
+  "SecRule RESOURCE:fruit \"@streq plum\" \"id:78102,phase:1,pass,log,msg:'fruit readback plum'\"\n",
+  "SecRule RESOURCE:fruit \"@streq mango\" \"id:78103,phase:1,pass,log,msg:'fruit readback mango'\"\n",
+ )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some("fruit"));
+    let messages = tx.messages();
+    assert!(!messages.iter().any(|m| m.rule_id.to_string() == "78102"));
+    assert!(!messages.iter().any(|m| m.rule_id.to_string() == "78103"));
+}
+
+#[test]
+fn later_action_assignment_remains_visible_in_two_transactions() {
+    let rules = Engine.load(concat!(
+  "SecRuleEngine On\n",
+  "SecAction \"id:79201,phase:1,pass,log,initcol:resource=fruit\"\n",
+  "SecAction \"id:79202,phase:1,pass,log,setvar:resource.fruit=plum\"\n",
+  "SecRule RESOURCE:fruit \"@streq plum\" \"id:79204,phase:1,pass,log,msg:'fruit plum'\"\n",
+  "SecRule RESOURCE:fruit \"@streq mango\" \"id:79205,phase:1,pass,log,msg:'fruit mango'\"\n",
+  "SecRule RESOURCE:fruit \"@streq ''\" \"id:79206,phase:1,pass,log,msg:'fruit empty'\"\n",
+ )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.rule_id.to_string() == "79204")
+        );
+        assert!(
+            !tx.messages()
+                .iter()
+                .any(|m| m.rule_id.to_string() == "79205")
+        );
+        assert!(
+            !tx.messages()
+                .iter()
+                .any(|m| m.rule_id.to_string() == "79206")
+        );
+    }
+}
+
+#[test]
+fn unbound_or_malformed_resource_assignment_is_not_silenced() {
+    let unbound=Engine.load("SecRuleEngine On\nSecAction \"id:79301,phase:1,pass,log,setvar:resource.fruit=plum\"\n").unwrap();
+    let mut tx = unbound.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+    let malformed=Engine.load("SecRuleEngine On\nSecAction \"id:79302,phase:1,pass,log,initcol:resource=fruit,setvar:resource.bad-name=plum\"\n").unwrap();
+    let mut tx = malformed.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+}
