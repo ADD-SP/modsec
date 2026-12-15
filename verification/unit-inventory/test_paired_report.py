@@ -56,7 +56,12 @@ class PairedReportTests(unittest.TestCase):
         rust["rows"].clear()
         report = paired_report.report(self.discovery, native, rust)
         self.assertEqual([item["status"] for item in report["comparisons"]], ["unavailable", "unavailable"])
-        self.assertTrue(all(item["rust"].get("status") == "unavailable" for item in report["comparisons"]))
+        # project_outcomes preserves the discovered position as `missing`;
+        # paired_report then marks the pair unavailable.  Keep both facts
+        # rather than manufacturing an unavailable producer record.
+        self.assertTrue(all(item["rust"].get("status") == "missing" for item in report["comparisons"]))
+        self.assertTrue(all(item["rust"].get("outcomes") == [] for item in report["comparisons"]))
+        self.assertTrue(all(item["actuals_equal"] is None for item in report["comparisons"]))
         # A present record with stale source bytes is retained but cannot compare.
         rust = self.stream("rust")
         rust["rows"][0]["source_sha256"] = "different-source-digest"
