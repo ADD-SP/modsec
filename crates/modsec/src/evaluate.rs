@@ -2706,11 +2706,21 @@ fn combined_size_match_bytes<'a>(
         // Paired native evidence distinguishes the URI `?=` zero-sized
         // argument from an empty collection. Other zero-sized host/body
         // sources retain their prior projection until measured separately.
+        // Only the URI query component can provide evidence for the measured
+        // `?=` representation. A fragment is not part of the query (and is
+        // never sent in an HTTP request target), so an `=` there must not turn
+        // an otherwise empty scalar into numeric text.
         let query_has_assignment = request
             .uri()
-            .iter()
-            .position(|byte| *byte == b'?')
-            .is_some_and(|index| request.uri()[index + 1..].contains(&b'='));
+            .split(|byte| *byte == b'#')
+            .next()
+            .and_then(|without_fragment| {
+                without_fragment
+                    .iter()
+                    .position(|byte| *byte == b'?')
+                    .map(|index| &without_fragment[index + 1..])
+            })
+            .is_some_and(|query| query.contains(&b'='));
         if !query_has_assignment {
             return std::borrow::Cow::Borrowed(&[]);
         }
