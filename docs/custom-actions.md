@@ -33,6 +33,10 @@ An action may opt into ordinary literal arguments by implementing both `supports
 
 The `Action` trait Rustdoc contains a runnable end-to-end example. The same registered provider can be shared through scoped threads with an immutable ruleset; each transaction's labels remain isolated. `load_file_with_config` uses the same configured registry and supports rules reached through relative `Include` directives.
 
+## Typed execution causes
+
+Legacy hooks still return `ActionError` and remain source-compatible. To preserve an arbitrary typed cause through transaction evaluation, override `try_execute_with_view` (and, where needed, `try_execute_with_argument_and_view`) and return `ActionFailure::new(cause)`. The transaction reports `TransactionError::ActionFailure`; its standard error source chain can be downcast to the original error type. The default delegates to the legacy hook. Argument support and load-time argument validation are unchanged. This opt-in Rust extension makes no native API parity claim.
+
 ## Borrowed request and phase view
 
 Override `execute_with_view` (or `execute_with_argument_and_view` for parameterized occurrences) to receive `Option<&Request>` and the active `defaults::Phase`. Defaults delegate to the existing `execute` / `execute_with_argument` hooks, preserving existing implementations and literal-argument validation. Request data is immutable and borrowed only during the synchronous call; it is not `'static` and cannot be retained. The view is absent for unconditional `SecAction` contexts, where no selected request match exists. Match value and chain-member identity are not currently exposed. A negative result or a failed chain does not run the action. This is a Rust-only extension and makes no native parity claim.

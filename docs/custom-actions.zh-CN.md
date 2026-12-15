@@ -1,5 +1,9 @@
 # 自定义同步动作
 
+## 保留类型化执行错误
+
+旧钩子仍返回 `ActionError`，现有实现保持兼容。若需在事务执行中保留任意类型的原因，可重载 `try_execute_with_view`（需要参数时也重载 `try_execute_with_argument_and_view`），并返回 `ActionFailure::new(cause)`。事务错误为 `TransactionError::ActionFailure`；标准错误 source 链可向下转型为原始错误类型。默认实现委托旧钩子。参数支持和加载时参数校验行为不变。这是仅限 Rust 的可选扩展，不代表与原生 API 对等。
+
 自定义动作是调用方提供的普通 Rust 值。`EngineConfig::actions_mut` 可将动作注册表与自定义操作符组合用于同一 `load_with_config` 和 `load_file_with_config` 编译路径；仅动作调用方仍可使用 `load_with_actions`。规则加载时解析动作，随后由不可变规则集共享，因此实现须满足 `Send + Sync + Debug`。动作同步执行，只能取得匹配规则 ID 和事务本地标签，不能执行命令或访问引擎内部状态。
 
 ```rust

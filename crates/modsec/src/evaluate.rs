@@ -1414,16 +1414,16 @@ pub(super) fn request_headers(
                         _ => crate::defaults::Phase::Logging,
                     };
                     if let Some(argument) = argument {
-                        action.execute_with_argument_and_view(
+                        action.try_execute_with_argument_and_view(
                             context,
                             argument,
                             action_request,
                             phase,
                         )
                     } else {
-                        action.execute_with_view(context, action_request, phase)
+                        action.try_execute_with_view(context, action_request, phase)
                     }
-                    .map_err(crate::TransactionError::Action)?;
+                    .map_err(crate::ActionFailure::into_transaction_error)?;
                 }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
