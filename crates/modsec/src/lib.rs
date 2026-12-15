@@ -812,6 +812,10 @@ enum RuleAction {
     InitIp {
         key: Vec<u8>,
     },
+    /// Bind the transaction to a literal RESOURCE key after a matching rule.
+    InitResource {
+        key: String,
+    },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
         key: String,
@@ -1041,6 +1045,7 @@ impl RuleSet {
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
+            resource_collection_key: None,
             global_collection_key: None,
             state,
             messages: Vec::new(),
@@ -2277,6 +2282,8 @@ pub struct Transaction<'s, 'r> {
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
+    /// Transaction-local RESOURCE key selected by initcol.
+    resource_collection_key: Option<String>,
     /// Transaction-local GLOBAL collection key, retained between phases.
     global_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
@@ -2567,6 +2574,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         key: impl Into<String>,
     ) -> Result<collections::ResourceBinding, collections::ResourceBindingError> {
         self.ruleset.resource_collection.bind(key)
+    }
+    /// The transaction-local RESOURCE collection key selected by `initcol:resource=...`.
+    pub fn resource_collection_key(&self) -> Option<&str> {
+        self.resource_collection_key.as_deref()
     }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {
@@ -3008,6 +3019,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.resource_collection_key,
             &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,
@@ -3539,6 +3551,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.resource_collection_key,
             &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,

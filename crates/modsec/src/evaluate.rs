@@ -189,6 +189,7 @@ pub(super) fn request_headers(
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
+    resource_collection_key: &mut Option<String>,
     global_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
     parse_xml_into_args: crate::request_body::XmlArgsMode,
@@ -1455,6 +1456,7 @@ pub(super) fn request_headers(
         };
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
+        let mut pending_resource_key = None;
         let mut pending_global_key = None;
         // Native v3.0.17 makes regex capture variables available while the
         // matched rule's setvar actions run, independent of source ordering.
@@ -1913,6 +1915,7 @@ pub(super) fn request_headers(
                     );
                 }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
+                RuleAction::InitResource { key } => pending_resource_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         if let Some(observer) = observer {
@@ -1955,6 +1958,9 @@ pub(super) fn request_headers(
                         }
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
+                        }
+                        if let Some(key) = pending_resource_key.take() {
+                            *resource_collection_key = Some(key);
                         }
                         return Ok(Outcome::Deny {
                             status: *status,
@@ -2122,6 +2128,9 @@ pub(super) fn request_headers(
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
         }
+        if let Some(key) = pending_resource_key {
+            *resource_collection_key = Some(key);
+        }
         if let Some(key) = pending_global_key {
             *global_collection_key = Some(key);
         }
@@ -2240,6 +2249,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -2278,6 +2288,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -2311,6 +2322,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut None,
                 &mut None,
                 &mut None,
                 &mut String::new(),
@@ -2405,6 +2417,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -2478,6 +2491,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut None,
                 &mut None,
                 &mut None,
                 &mut String::new(),
