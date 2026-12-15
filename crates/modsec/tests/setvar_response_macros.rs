@@ -6,7 +6,9 @@ fn response_status_and_protocol_macros_are_live_in_phase_three_assignments() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:91601,phase:3,pass,nolog,setvar:TX.status=%{RESPONSE_STATUS},setvar:TX.alias=%{STATUS},setvar:TX.protocol=%{RESPONSE_PROTOCOL}\"\n",
-            "SecRule TX:status \"@streq 201\" \"id:91602,phase:3,deny,status:419\"\n",
+            // Keep the status observation non-intervening so the following
+            // protocol rule is reached and independently observes its TX value.
+            "SecRule TX:status \"@streq 201\" \"id:91602,phase:3,pass,nolog\"\n",
             "SecRule TX:protocol \"@streq HTTP/1.1\" \"id:91603,phase:3,deny,status:420\"\n",
         ))
         .unwrap();
@@ -17,8 +19,8 @@ fn response_status_and_protocol_macros_are_live_in_phase_three_assignments() {
     assert_eq!(
         tx.process_response_headers().unwrap(),
         Outcome::Deny {
-            status: 419,
-            rule_id: 91602
+            status: 420,
+            rule_id: 91603
         }
     );
     assert_eq!(tx.tx_get("status").unwrap(), Some(b"201".as_slice()));
