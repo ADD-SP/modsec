@@ -13,3 +13,18 @@ python3 -m unittest verification/unit-inventory/test_extract.py
 ```
 
 仅用于 JSON 清单提取和夹具发现，不运行规则引擎或解析 CRS。
+# 双侧终端流
+
+`paired_report.py` 接收 discovery JSON 和分别命名的 native、Rust JSON
+流。每侧声明 side、producer 和源摘要；跨文件流可逐行声明源摘要。两侧分别
+复用 `project_outcomes.py` 的严格校验器，再按身份比较实际观察值/字节。原始
+期望、各自产生器断言和实际值分开保留；两侧断言失败不代表实际值相同。缺失
+兄弟项、重复身份、孤立项和无效证明均不能算作成功比较。捕获仍不支持；native
+非捕获输出由 #517 负责。
+
+```sh
+python3 verification/unit-inventory/paired_report.py discovery.json native.json rust.json -o paired.json
+```
+
+既有清单证据仅证明源发现；既有项目结果仅校验单侧 Rust 流，不证明两侧对照。
+本功能不声称已回放语料。
