@@ -64,4 +64,3 @@ fn malformed_outer_quoted_separators_are_rejected() {
     }
 }
 
-#[test]
