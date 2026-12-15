@@ -705,6 +705,10 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Set a bound IP member's expiry in seconds.
+    ExpireVar {
+        expression: Vec<u8>,
+    },
     /// Export regex match groups into transaction TX variables.
     Capture,
     InitIp {
@@ -3629,6 +3633,115 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
                 .get(Collection::Ip, "192.0.2.8:count")
                 .unwrap(),
             None
+        );
+    }
+
+    #[test]
+    fn expirevar_zero_expires_only_the_bound_ip_member() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900006,phase:1,initcol:ip=fruit-a,setvar:IP.color=green,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        writer.process_request_headers().unwrap();
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "fruit-a:color")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn expirevar_execution_reports_invalid_inputs_as_typed_errors() {
+        for expression in [
+            "ip.color=",
+            "ip.color=-1",
+            "ip.color=1.5",
+            "ip.color=18446744073709551616",
+            "global.color=1",
+        ] {
+            let rules = Engine.load(&format!("SecRuleEngine On\nSecAction \"id:900070,phase:1,initcol:ip=fruit-invalid,expirevar:{expression},pass,nolog\"\n")).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            assert!(
+                matches!(
+                    tx.process_request_headers(),
+                    Err(super::TransactionError::State(
+                        super::state::StateError::InvalidSetVar(_)
+                    ))
+                ),
+                "{expression}"
+            );
+        }
+    }
+
+    #[test]
+    fn expirevar_execution_missing_member_is_not_created_and_order_is_observable() {
+        let missing = Engine.load("SecRuleEngine On\nSecAction \"id:900071,phase:1,initcol:ip=fruit-missing,expirevar:ip.absent=50,pass,nolog\"\n").unwrap();
+        let mut tx = missing.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            missing
+                .collections()
+                .get(Collection::Ip, "fruit-missing:absent")
+                .unwrap(),
+            None
+        );
+
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900072,phase:1,initcol:ip=fruit-order,pass,nolog\"\nSecAction \"id:900074,phase:1,expirevar:ip.color=60,setvar:IP.color=green,pass,nolog\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "fruit-order:color")
+                .unwrap(),
+            Some(b"green".to_vec())
+        );
+        // The native reverse ordering gives the subsequently written value
+        // the deadline created by expirevar on the then-missing member.
+        assert_eq!(
+            rules
+                .collections()
+                .get_at(
+                    Collection::Ip,
+                    "fruit-order:color",
+                    std::time::SystemTime::now() + std::time::Duration::from_secs(60),
+                )
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn expirevar_overwrite_replaces_expiry_and_alternate_key_is_isolated() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900073,phase:1,initcol:ip=fruit-overwrite,setvar:IP.color=green,expirevar:ip.color=60,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        // Seed another member in this engine's shared store before exercising
+        // the actual rule through a public transaction.
+        let store = rules.collections();
+        store
+            .store(Collection::Ip, "fruit-other:color", b"blue".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-other:color").unwrap(),
+            Some(b"blue".to_vec())
+        );
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-overwrite:color").unwrap(),
+            None
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-other:color").unwrap(),
+            Some(b"blue".to_vec())
         );
     }
 

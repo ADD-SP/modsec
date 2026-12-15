@@ -1,0 +1,139 @@
+/opt/modsecurity-3.0.17/src/config.h
+grep: /opt/modsecurity-3.0.17/headers/modsecurity/config.h: No such file or directory
+v3.0.17 - 2026-Sep-29
+---------------------
+
+  - [fix: t:htmlEntityDecode does not decode all ASCII named HTML entities]
+    [PR from private repo - @marcstern, @fzipi, @airween; fixed GHSA-cxqf-vgrr-xxrv]
+  - [fix: use secure value for host verification in case of remote rules download]
+    [PR from private repo - @amitu314, @airween; fixed GHSA-2vqc-36qp-ccmw]
+  - [fix: uninitialized pointer dereference in XML request body processor]
+    [PR from private repo - Tobias Klein (www.trapkit.de), @airween; fixed GHSA-jx3r-phvx-2jmj]
+  - [fix: response body inspection bypass with mixed case Content-Type value]
+    [PR from private repo - @zuesdevil, @airween; fixed GHSA-vmg8-j66p-vgvw]
+  - [fix: nullptr dereference if @rx/@rxGlobal pattern is invalid (at startup or after macro expansion)]
+    [PR from private repo - @AnnoyingTechnology, @fzipi, @airween; fixed GHSA-5m93-4h75-3p2w]
+  - [fix: t:removeComments behavior in case of adjacent comments]
+    [PR from private repo - @HEXER365, @airween; fixed GHSA-qrch-pjfr-9g47]
+  - [fix: t:base64DecodeExt does not handle '-' and '_' characters (URL-safe alphabet)]
+    [PR from private repo - @fzipi, @airween; fixed GHSA-4j47-8qcr-jf59]
+  - [fix: handle 'filename*' and duplicated 'filename' parameters in multipart Content-Disposition header;
+     add new variables MULTIPART_DUPLICATE_PART_HEADER, MULTIPART_FILENAME_CHARSET, MULTIPART_FILENAME_LANGUAGE]
+    [PR from private repo - @hnakamur, @fzipi, @theseion, @airween; fixed GHSA-5pww-8rfg-9crf]
+  - fix: align cppcheck 2.22.0 warnings
+    [PR #3645 - @airween]
+  - fix: seclang scanner mis-parsing escaped quotes right after a macro
+    [PR #3641 - @fzipi]
+  - fix: drop MDB_WRITEMAP to avoid LMDB freelist assertion crash
+    [PR #3639 - @fzipi]
+
+v3.0.16 - 2026-Jun-29
+---------------------
+
+  - [fix: wrong behavior in utf8toUnicode on i386 architecture]
+    [PR from private repo - @airween; fixed CVE-2026-52761]
+  - [fix: multipart/form-data request body parser invalidly handles `\r` and `\n` characters]
+    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+  - fix(lexer): rejection of '@' in ctl:ruleRemoveTarget actions
+    [PR #3566, #3589 - @Jitterx69, @airween]
+  - fix: cppcheck warnings with version 2.21.0
+    [PR #3577 - @airween]
+  - ci: pin Windows version in workflow
+    [PR #3570 - @airween]
+  - Alternative fix for @inspectFile: improved fork safety with multi-threaded tests (PR #3489)
+    [PR #3552 - @Easton97-Jens]
+
+v3.0.15 - 2026-Apr-28
+---------------------
+
+  - [fix: unsig integer underflow issue in verify* operators]
+    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+  - [fix: buffer overflow in hex_decode.cc]
+    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+  - Add is_interrupted flag in the audit JSON log
+    [PR #3553 - @meirdev]
+  - Add C API to retrieve matched rules from a transaction
+    [PR #3551 - @meirdev]
+  - fix: buffer overflow in multipart body proc
+    [PR #3546 - @fumfel, @airween]
+  - fix: heap buffer overflow in acmp pm
+    [PR #3544 - @fumfel, @airween]
+  - fix: nullptr dereference in seclang scanner
+    [PR #3543 - @fumfel, @airween]
+  - fix: probably UB (left shift of neg. val) in ip_tree
+    [PR #3541 - @fumfel, @airween]
+  - Add initial mbedTLS v4 support
+    [PR #3532 - @Easton97-Jens]
+  - Fix Lua Detection on ci_new
+bool CollectionData::isExpired() const {
+    if (m_hasExpiryTime == false) {
+        return false;
+    }
+    auto now = std::chrono::system_clock::now();
+    return (now >= m_expiryTime);
+}
+
+
+void CollectionData::setExpiry(int32_t seconds_until_expiry) {
+    m_expiryTime = std::chrono::system_clock::now() + std::chrono::seconds(seconds_until_expiry);
+    m_hasExpiryTime = true;
+}
+
+std::string CollectionData::getSerialized() const {
+    std::string serialized;
+    if (hasValue()) {
+        serialized.reserve(30 + 10 + getValue().size());
+    } else {
+        serialized.reserve(16+10);
+    }
+
+67:    m_ip_collection(new collection::backend::LMDB("IP")),
+68-    m_session_collection(new collection::backend::LMDB("SESSION")),
+69-    m_user_collection(new collection::backend::LMDB("USER")),
+70-#else
+71-    m_global_collection(new collection::backend::InMemoryPerProcess("GLOBAL")),
+72-    m_resource_collection(
+73-        new collection::backend::InMemoryPerProcess("RESOURCE")),
+74:    m_ip_collection(new collection::backend::InMemoryPerProcess("IP")),
+75-    m_session_collection(
+76-        new collection::backend::InMemoryPerProcess("SESSION")),
+77-    m_user_collection(new collection::backend::InMemoryPerProcess("USER")),
+78-#endif
+79-    m_connector(""),
+80-    m_whoami(""),
+81-    m_logCb(NULL),
+82-    m_logProperties(0) {
+83-    UniqueId::uniqueId();
+84-    srand(time(NULL));
+85-#ifdef MSC_WITH_CURL
+86-    curl_global_init(CURL_GLOBAL_ALL);
+87-#endif
+88-#ifdef WITH_LIBXML2
+89-    xmlInitParser();
+90-#endif
+91-}
+92-
+93-
+94-ModSecurity::~ModSecurity() {
+--
+106:    delete m_ip_collection;
+107-    delete m_session_collection;
+108-    delete m_user_collection;
+109-}
+110-
+111-
+112-/**
+113- * @name    whoAmI
+114- * @brief   Return information about this ModSecurity version and platform.
+115- *
+116- * Platform and version are two questions that community will ask prior to
+117- * provide support. Making it available internally and to the connector as
+118- * well.
+119- *
+120- * @note This information maybe will be used by a log parser. If you want to
+121- *       update it, make it in a fashion that won't break the existent parsers.
+122- *       (e.g. adding extra information _only_ to the end of the string)
+123- */
+124-const std::string& ModSecurity::whoAmI() {
+125-    std::string platform("Unknown platform");
+126-

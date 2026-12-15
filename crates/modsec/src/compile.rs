@@ -866,6 +866,22 @@ pub(super) fn compile(
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action
+                        .get(..9)
+                        .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
+                    {
+                        let value = if action.eq_ignore_ascii_case("expirevar") {
+                            argument.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "invalid expirevar action"));
+                        }
+                        compiled.push(RuleAction::ExpireVar {
+                            expression: value.as_bytes().to_vec(),
+                        });
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         if let Some(key) = value.strip_prefix("ip=") {
@@ -1426,6 +1442,22 @@ pub(super) fn compile(
                         let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
+                        });
+                    } else if action
+                        .get(..9)
+                        .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
+                    {
+                        let expression = if action.eq_ignore_ascii_case("expirevar") {
+                            value.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
+                        if expression.is_empty() {
+                            return Err(LoadError::new(line, "invalid expirevar action"));
+                        }
+                        compiled_actions.push(RuleAction::ExpireVar {
+                            expression: expression.as_bytes().to_vec(),
                         });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
