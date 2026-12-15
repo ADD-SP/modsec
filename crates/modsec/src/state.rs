@@ -675,12 +675,13 @@ impl TransactionState {
                 break;
             };
             let selector = &after[..end];
-            if selector.eq_ignore_ascii_case(b"RULE:rev")
+            if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev" {
+                rewritten.extend_from_slice(rule_revision.unwrap_or_default());
+            } else if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")
             {
-                if selector == b"RULE:rev" {
-                    rewritten.extend_from_slice(rule_revision.unwrap_or_default());
-                }
+                // The native macro names are case-sensitive: recognized spellings above
+                // read the current rule, while case variants expand to empty.
             } else {
                 rewritten.extend_from_slice(&rest[start..start + 2 + end + 1]);
             }

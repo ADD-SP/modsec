@@ -1,5 +1,5 @@
    Compiling modsec v0.1.0 (/workspace/crates/modsec)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.80s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.84s
      Running `target/debug/examples/t737_paired`
 CASE spelling=RULE.rev rev=ABSENT
 RULES
@@ -16,13 +16,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 CASE spelling=RULE.rev rev=7
@@ -40,14 +40,14 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L7R] value=[7] previous=[91]
+message=date data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L7R] value=[7] previous=[91]
+message=date data=
 message=lemon data=
 CASE spelling=RULE.rev rev=007
 RULES
@@ -64,14 +64,14 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L007R] value=[007] previous=[91]
+message=fig data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L007R] value=[007] previous=[91]
+message=fig data=
 message=lemon data=
 CASE spelling=RULE.rev rev=Pear
 RULES
@@ -88,14 +88,14 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[91]
+message=grape data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[91]
+message=grape data=
 message=lemon data=
 CASE spelling=RULE:rev rev=ABSENT
 RULES
@@ -112,13 +112,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 CASE spelling=RULE:rev rev=7
@@ -136,13 +136,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[L7R] value=[7] previous=[]
+message=apple data=wrapped=[L7R] value=[7] previous=[91]
 message=date data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[L7R] value=[7] previous=[]
+message=apple data=wrapped=[L7R] value=[7] previous=[91]
 message=date data=
 message=lemon data=
 CASE spelling=RULE:rev rev=007
@@ -160,13 +160,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[L007R] value=[007] previous=[]
+message=apple data=wrapped=[L007R] value=[007] previous=[91]
 message=fig data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[L007R] value=[007] previous=[]
+message=apple data=wrapped=[L007R] value=[007] previous=[91]
 message=fig data=
 message=lemon data=
 CASE spelling=RULE:rev rev=Pear
@@ -184,13 +184,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LPearR] value=[Pear] previous=[]
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[91]
 message=grape data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LPearR] value=[Pear] previous=[]
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[91]
 message=grape data=
 message=lemon data=
 CASE spelling=RULE.REV rev=ABSENT
@@ -208,13 +208,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 CASE spelling=RULE.REV rev=7
@@ -232,13 +232,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 CASE spelling=RULE.REV rev=007
@@ -256,13 +256,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 CASE spelling=RULE.REV rev=Pear
@@ -280,13 +280,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 CASE spelling=rule.rev rev=ABSENT
@@ -304,13 +304,13 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
+message=apple data=wrapped=[LR] value=[] previous=[91]
 message=cherry data=
 message=lemon data=
 CASE spelling=rule.rev rev=7
@@ -328,14 +328,14 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L7R] value=[7] previous=[91]
+message=date data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L7R] value=[7] previous=[91]
+message=date data=
 message=lemon data=
 CASE spelling=rule.rev rev=007
 RULES
@@ -352,14 +352,14 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L007R] value=[007] previous=[91]
+message=fig data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[L007R] value=[007] previous=[91]
+message=fig data=
 message=lemon data=
 CASE spelling=rule.rev rev=Pear
 RULES
@@ -376,12 +376,12 @@ SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
 SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
 LOAD=ok
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[91]
+message=grape data=
 message=lemon data=
 TX=POST result=Continue messages=1
 message=mango data=
 TX=GET result=Continue messages=3
-message=apple data=wrapped=[LR] value=[] previous=[]
-message=cherry data=
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[91]
+message=grape data=
 message=lemon data=

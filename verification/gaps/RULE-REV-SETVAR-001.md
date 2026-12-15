@@ -12,17 +12,9 @@ rules, multiple ordered GET/POST/GET transactions, absent, literal `7`,
 zero-padded `007` and `Pear` revisions, existing `RULE:id`, previous-value,
 non-match and transaction-reset controls. It performs no external requests.
 The official result expands exact `%{RULE:rev}` to the current rule's literal
-bytes (`7`, `007`, `Pear`), or empty bytes if absent. `RULE:REV` and
-`RULE.rev` are distinct spellings and expand empty; key/separator spelling is
-not normalized. Earlier rule revision values do not leak into a later rule.
+bytes (`7`, `007`, `Pear`), or empty bytes if absent. `RULE.rev` also expands to the current rule revision; lowercase `rule.rev` does too. `RULE:REV` and `RULE.REV` expand empty. Thus aliases are not uniformly normalized; the observed accepted spellings are exact and case-sensitive. Earlier rule revision values do not leak into a later rule.
 
-The native artifacts preserve the official-side raw output. Rust-side fixed
-behavior is covered by executable regression assertions, but no Rust raw
-transcript or exact pre-fix run output was retained. Therefore this record does
-not preserve a paired Rust/native reproduction, and the pre-fix mismatch is not
-independently reproducible from the retained artifacts alone. The native results
-above document the observed v3.0.17 behavior; the regression establishes the
-current implementation's asserted behavior only.
+The paired public Rust reproduction and raw baseline/fixed outputs are retained as `T737-rule-rev-rust-repro.md` and `T737-rule-rev-rust-{baseline,fixed}-raw.txt`. The baseline run predates this patch; it shows all revision spellings empty, including `RULE.rev`. The fixed run is regenerated after this correction. Paired output exposes the spelling-specific alias difference and the test protects it. Native and Rust fixture omit/differ on RULE:id handling because baseline Rust rejects that macro; the native probe retains the control. Evidence remains scoped to public message/logdata observations and synthetic transactions.
 Root cause: setvar RHS expansion received transaction and match
 context, but not the current rule's revision metadata. The fix passes revision
 as call-scoped context only from matching rule evaluation and expands only the
@@ -33,8 +25,7 @@ SecAction, revision parsing or loading semantics are changed.
 ## Regression and limits
 
 `crates/modsec/tests/rule_messages.rs::ordinary_setvar_reads_only_its_own_rule_revision`
-checks literal and zero-padded current revisions, absent revision, exact
-case-sensitive selector, alternate separator and rendered values. It executes
+checks literal and zero-padded current revisions, absent revision, recognized selector spellings, rejected case variants, alternate separator and rendered values. It executes
 GET / POST / GET as three independent transactions, checking no-match and that
 the second GET reproduces the first GET's values without leaked state. Existing
 `RULE:id` tests remain intact. This is
