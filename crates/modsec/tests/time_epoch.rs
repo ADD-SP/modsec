@@ -1,4 +1,16 @@
 use modsec::{Engine, Outcome, Request, RequestVariables};
+use std::time::{Duration, UNIX_EPOCH};
+
+#[test]
+fn time_epoch_clock_conversion_is_deterministic_and_typed() {
+    let at = UNIX_EPOCH + Duration::from_secs(1_234_567_890);
+    let values = RequestVariables::time_epoch_at(at).unwrap();
+    assert_eq!(values[0].bytes.as_ref(), b"1234567890");
+    assert_eq!(
+        RequestVariables::time_epoch_at(UNIX_EPOCH - Duration::from_secs(1)),
+        Err(modsec::VariableResolutionError::ClockBeforeUnixEpoch)
+    );
+}
 
 #[test]
 fn time_epoch_is_decimal_at_evaluation_and_fresh_transactions_are_live() {
@@ -32,4 +44,17 @@ fn time_epoch_negative_control_and_illegal_selector() {
         "SecRuleEngine On\nSecRule TIME_EPOCH:pear \"@rx ^[0-9]+$\" \"id:9403,phase:1,deny\"\n",
     );
     assert!(invalid.is_err());
+}
+
+#[test]
+fn fallible_resolution_preserves_absence_and_reports_clock_errors() {
+    let request = Request::new("pear");
+    assert_eq!(
+        RequestVariables::try_resolve(&request, b"NO_SUCH_VARIABLE").unwrap(),
+        None
+    );
+    assert_eq!(
+        RequestVariables::time_epoch_at(UNIX_EPOCH - Duration::from_nanos(1)),
+        Err(modsec::VariableResolutionError::ClockBeforeUnixEpoch)
+    );
 }

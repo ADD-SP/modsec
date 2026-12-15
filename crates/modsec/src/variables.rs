@@ -5,6 +5,29 @@
 
 use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
 use std::borrow::Cow;
+use std::{error::Error, fmt, time::SystemTime};
+
+/// Failure while resolving a time-derived request variable.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VariableResolutionError {
+    /// The system clock is earlier than the Unix epoch.
+    ClockBeforeUnixEpoch,
+}
+
+impl fmt::Display for VariableResolutionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ClockBeforeUnixEpoch => f.write_str("system clock is before the Unix epoch"),
+        }
+    }
+}
+impl Error for VariableResolutionError {}
+
+fn epoch_seconds(now: SystemTime) -> Result<u64, VariableResolutionError> {
+    now.duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_secs())
+        .map_err(|_| VariableResolutionError::ClockBeforeUnixEpoch)
+}
 
 fn decode_uri(uri: &[u8]) -> Vec<u8> {
     let mut decoded = Vec::with_capacity(uri.len());
@@ -131,6 +154,14 @@ pub struct Value<'a> {
 pub struct RequestVariables;
 
 impl RequestVariables {
+    /// Resolve `TIME_EPOCH` as Unix seconds using a caller-supplied clock sample.
+    /// This deterministic entry point is useful to hosts that own their clock.
+    pub fn time_epoch_at(now: SystemTime) -> Result<Vec<Value<'static>>, VariableResolutionError> {
+        Ok(vec![Value {
+            key: None,
+            bytes: Cow::Owned(epoch_seconds(now)?.to_string().into_bytes()),
+        }])
+    }
     pub(crate) fn multipart_part_header_count(request: &Request<'_>, key: &[u8]) -> Option<usize> {
         let headers = request.multipart_part_headers()?;
         let arguments = request.multipart_arguments()?;
@@ -165,6 +196,18 @@ impl RequestVariables {
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
         Self::resolve_with_processor(request, selector, "", false, None)
+    }
+
+    /// Fallible request-variable resolution for hosts that need clock errors.
+    /// Unlike `resolve`, this does not conflate a clock failure with absence.
+    pub fn try_resolve<'a>(
+        request: &'a Request<'_>,
+        selector: &[u8],
+    ) -> Result<Option<Vec<Value<'a>>>, VariableResolutionError> {
+        if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
+            return Self::time_epoch_at(SystemTime::now()).map(Some);
+        }
+        Ok(Self::resolve(request, selector))
     }
 
     pub(crate) fn resolve_with_web_app_id<'a>(
@@ -253,10 +296,7 @@ impl RequestVariables {
             // Native TIME_EPOCH is sampled when the variable is evaluated, not
             // when the rule set is compiled. Keep the clock read transaction-local.
             b"TIME_EPOCH" => {
-                let seconds = std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_secs();
+                let seconds = epoch_seconds(std::time::SystemTime::now()).ok()?;
                 Some(vec![Value {
                     key: None,
                     bytes: Cow::Owned(seconds.to_string().into_bytes()),

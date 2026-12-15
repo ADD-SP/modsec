@@ -79,7 +79,7 @@ pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
 mod variables;
-pub use variables::{RequestVariables, Value as VariableValue};
+pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
 mod sources;
 pub use sources::SourceError;
 pub mod cookies;
@@ -222,6 +222,8 @@ pub enum TransactionError {
     Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// A time-derived request variable could not be resolved.
+    VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
     ProcessClock(nix::errno::Errno),
 }
@@ -240,6 +242,7 @@ impl fmt::Display for TransactionError {
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
@@ -255,6 +258,7 @@ impl Error for TransactionError {
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
     }
