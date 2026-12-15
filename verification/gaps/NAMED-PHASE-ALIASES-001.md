@@ -47,7 +47,16 @@ shows that an omitted rule phase is not scheduled at the latest declared
 phase. Unsupported underscore aliases and unknown names are rejected by
 parser tests. Numeric phase 0 was not broadened.
 
-Remaining limitation: native selection behavior for other rule shapes and
-default-action side effects beyond the tested logged message is not established
-here. Other known gaps remain separately indexed in this directory; this entry
-and its tests do not establish broad phase compatibility.
+Remaining measured difference: Rust rejects numeric phase `0`, while the native
+v3.0.17 parser accepts it in the tested `SecRule`, `SecAction`, and
+`SecDefaultAction` forms. The `SecRule` probe loaded but logged no message in the
+sampled stages; the `SecAction` probe loaded and logged at request headers. This
+change does not broaden Rust's phase-0 behavior or claim parity.
+
+Remaining limitation: the implicit-rule probe establishes the first logged
+message boundary for tested defaults, but does not identify phase-default
+selection via contrasting native default metadata. Native phase-default
+selection for other rule shapes and default-action side effects beyond the
+tested logged message is not established here. Other known gaps remain
+separately indexed in this directory; this entry and its tests do not establish
+broad phase compatibility.
