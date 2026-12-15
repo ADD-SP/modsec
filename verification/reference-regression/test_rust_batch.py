@@ -14,7 +14,7 @@ engine_rule_source = MODULE.engine_rule_source
 
 
 class RustOutcomeKatTests(unittest.TestCase):
-    def test_actual_rust_producer_emits_distinct_redirect_paths(self):
+    def test_actual_rust_producer_emits_distinct_redirect_paths_and_logging(self):
         crate = Path(__file__).with_name("rust-replay")
         built = __import__("subprocess").run(
             ["cargo", "build", "--locked", "--manifest-path", str(crate / "Cargo.toml")],
@@ -39,6 +39,18 @@ class RustOutcomeKatTests(unittest.TestCase):
         self.assertIn("path_hex=2f66727569742f70656172", raw_a)
         self.assertIn("path_hex=2f66727569742f706c756d", raw_b)
 
+        # The producer exposes logging as an ordered call too. An ordinary
+        # non-matching rule is a positive control for the Continue encoding.
+        nonmatch = {"rules": ["SecRuleEngine On", 'SecRule REQUEST_METHOD "@streq POST" "id:42,phase:1,deny"'],
+                    "request": {"method": "GET", "uri": "/", "headers": {}}}
+        row = __import__("subprocess").run([str(executable)], input=frame(nonmatch)+"\n", text=True,
+                                           capture_output=True, check=True).stdout.strip().split("\t")
+        self.assertEqual(row[0], "ok")
+        parsed = MODULE.parse_observation(row[1])
+        self.assertEqual([stage["stage"] for stage in parsed["stages"]],
+                         ["request_headers", "request_body", "response_headers", "response_body", "logging"])
+        self.assertEqual([stage["result"] for stage in parsed["stages"]], ["continue"] * 5)
+
     def test_redirect_path_and_status_are_distinct_typed_observations(self):
         def observation(path):
             return MODULE.parse_observation("accepted=true;stages=request_headers=redirect(status=307;rule_id=41;path_hex=" + path.encode().hex() + ")|request_body=continue|response_headers=continue|response_body=continue|logging=continue")
@@ -52,6 +64,22 @@ class RustOutcomeKatTests(unittest.TestCase):
         full = MODULE.parse_observation("accepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue")
         self.assertEqual(partial["kind"], "diagnostic")
         self.assertEqual(full["stages"][0], {"stage": "request_headers", "result": "continue"})
+
+    def test_producer_execution_failure_is_not_reported_as_a_complete_success(self):
+        crate = Path(__file__).with_name("rust-replay")
+        executable = crate / "target/debug/modsec-reference-regression-replay"
+        case = {"rules": ["SecRuleEngine On", "not-a-rule"],
+                "request": {"method": "GET", "uri": "/", "headers": {}}}
+        result = __import__("subprocess").run([str(executable)], input=frame(case)+"\n", text=True,
+                                               capture_output=True, check=True)
+        row = result.stdout.strip().split("\t")
+        self.assertIn(row[0], {"load_error", "ok"})
+        if row[0] == "ok":
+            parsed = MODULE.parse_observation(row[1])
+            self.assertTrue(parsed.get("kind") == "diagnostic" or any(
+                stage.get("result") == "error" for stage in parsed.get("stages", [])))
+        else:
+            self.assertNotEqual(row[0], "ok")
 
 
 class RustBatchFrameTests(unittest.TestCase):
