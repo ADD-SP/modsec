@@ -628,3 +628,58 @@ fn omitted_action_terminal_chain_link_rejects_a_later_rule_but_empty_list_does_n
     );
     assert!(Engine.load(empty).is_ok());
 }
+
+#[test]
+fn omitted_action_boundary_survives_blank_and_comment_before_following_rule() {
+    for boundary in ["\n", " \n# benign boundary comment\n"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7050,phase:1,pass,chain\"\nSecRule REQUEST_METHOD \"@streq GET\"{boundary}SecRule REQUEST_METHOD \"@streq GET\" \"id:7051,phase:1,pass\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {boundary:?}");
+    }
+
+    // Keep the accepted control and its observable effects in this regression:
+    // an actionless final continuation closes the chain and runs its starter.
+    let accepted = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7052,phase:1,pass,log,msg:continued,chain\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\"\n"
+        ))
+        .unwrap();
+    let mut tx = accepted.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 7052);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("continued"));
+}
+
+#[test]
+fn reported_x_fruit_omitted_continuation_and_controls() {
+    let rejected = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq plum\" \"id:6511,phase:1,pass,log,msg:'fruit matched',chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:6512,phase:1,pass,log,msg:'later reader'\"\n"
+    );
+    assert!(Engine.load(rejected).is_err());
+
+    let accepted = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq plum\" \"id:6511,phase:1,pass,log,msg:'fruit matched',chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\"\n"
+    )).unwrap();
+    for (fruit, expected) in [(b"plum".as_slice(), 1), (b"apple".as_slice(), 0)] {
+        let headers = [modsec::Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx = accepted.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), expected);
+        if expected == 1 {
+            assert_eq!(tx.messages()[0].rule_id, 6511);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit matched"));
+        }
+    }
+}

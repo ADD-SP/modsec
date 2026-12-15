@@ -1,0 +1,282 @@
+==== decimal.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000035 AFTER 0.000094 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000118 AFTER 0.000132 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000148 AFTER 0.000171 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100135 AFTER 0.100201 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.903011 AFTER 0.903055 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.200423 AFTER 2.200456 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 3.305309 AFTER 3.305362 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+==== empty.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000033 AFTER 0.000134 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.000160 AFTER 0.000178 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY plum BEFORE 0.000193 AFTER 0.000301 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100446 AFTER 0.100503 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.904568 AFTER 0.905603 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 2.200443 AFTER 2.200524 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.302968 AFTER 3.303048 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+==== missing.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000034 AFTER 0.000105 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.000130 AFTER 0.000148 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY plum BEFORE 0.000164 AFTER 0.000185 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.101180 AFTER 0.101234 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.902632 AFTER 0.902690 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 2.211511 AFTER 2.211574 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.304289 AFTER 3.304378 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+==== negative.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000040 AFTER 0.000221 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000248 AFTER 0.000264 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000281 AFTER 0.000308 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.111148 AFTER 0.111207 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.900253 AFTER 0.900625 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.201693 AFTER 2.201748 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 3.304505 AFTER 3.304550 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+==== noargument.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: noargument.conf. Line: 4. Column: 122. Expecting an action, got:  expirevar"
+==== nodot.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000045 AFTER 0.000125 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000152 AFTER 0.000203 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000223 AFTER 0.000247 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100803 AFTER 0.100849 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.900521 AFTER 0.900964 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.203132 AFTER 2.203195 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 3.300973 AFTER 3.301045 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+==== omitted.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000030 AFTER 0.005494 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.005547 AFTER 0.005570 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY plum BEFORE 0.005587 AFTER 0.005607 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.107997 AFTER 0.108082 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.900306 AFTER 0.900359 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 2.200662 AFTER 2.200712 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.302070 AFTER 3.302146 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+==== overwrite.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000033 AFTER 0.000094 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=orange;pear=cherry
+TX /read KEY peach BEFORE 0.000130 AFTER 0.000143 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=orange;pear=cherry
+TX /read KEY plum BEFORE 0.000159 AFTER 0.000180 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100425 AFTER 0.100506 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=orange;pear=cherry
+TX /read KEY peach BEFORE 0.901453 AFTER 0.901494 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=orange;pear=cherry
+TX /read KEY peach BEFORE 2.200908 AFTER 2.201001 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.303207 AFTER 3.303262 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+==== reset.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000034 AFTER 0.000102 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000133 AFTER 0.000146 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000168 AFTER 0.000191 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100198 AFTER 0.100242 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.900111 AFTER 0.900153 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.201253 AFTER 2.201310 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.305004 AFTER 3.305063 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+==== reverse.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000034 AFTER 0.000134 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000162 AFTER 0.000178 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000196 AFTER 0.000222 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100207 AFTER 0.100270 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.903877 AFTER 0.903947 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.200170 AFTER 2.200254 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.301712 AFTER 3.301765 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+==== seconds.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000054 AFTER 0.000330 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000361 AFTER 0.000375 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000391 AFTER 0.000411 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100176 AFTER 0.100246 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.900153 AFTER 0.900213 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.201937 AFTER 2.202017 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.300493 AFTER 3.300551 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+==== text.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000057 AFTER 0.000209 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000237 AFTER 0.000252 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000268 AFTER 0.000289 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100356 AFTER 0.100447 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.904667 AFTER 0.904718 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.200188 AFTER 2.200247 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 3.300360 AFTER 3.300424 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+==== uppercase.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000034 AFTER 0.000106 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.000130 AFTER 0.000143 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY plum BEFORE 0.000159 AFTER 0.000180 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.101911 AFTER 0.101955 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 0.900765 AFTER 0.908620 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 2.200118 AFTER 2.200164 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+TX /read KEY peach BEFORE 3.310287 AFTER 3.310468 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+==== zero.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+TX /write KEY peach BEFORE 0.000036 AFTER 0.000111 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.000142 AFTER 0.000160 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY plum BEFORE 0.000177 AFTER 0.000200 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+TX /read KEY peach BEFORE 0.100195 AFTER 0.100274 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 0.903197 AFTER 0.903264 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 2.200635 AFTER 2.200691 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
+TX /read KEY peach BEFORE 3.304702 AFTER 3.304757 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=cherry
+MESSAGE 1104 apple absent DATA 
