@@ -191,7 +191,7 @@ class RustStreamingBridgeTests(unittest.TestCase):
             "rules": [
                 "SecRuleEngine On",
                 "SecResponseBodyAccess On",
-                'SecRule RESPONSE_STATUS "@streq 201" "id:74,phase:3,deny,status:421"',
+                'SecRule RESPONSE_STATUS "@streq 200" "id:75,phase:3,deny,status:422"',
                 'SecRule RESPONSE_BODY "@streq body-without-status" "id:73,phase:4,deny,status:420"',
             ],
             "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
@@ -202,7 +202,7 @@ class RustStreamingBridgeTests(unittest.TestCase):
         reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
                                capture_output=True, check=True).stdout.strip()
         self.assertIn("response_headers=continue", reply)
-        self.assertNotIn("response_headers=deny(status=421;rule_id=74)", reply)
+        self.assertNotIn("response_headers=deny(status=422;rule_id=75)", reply)
         self.assertIn("response_body=deny(status=420;rule_id=73)", reply)
 
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
