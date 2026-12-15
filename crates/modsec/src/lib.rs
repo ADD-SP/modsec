@@ -146,6 +146,7 @@ pub struct LoadError {
     message: String,
     byte_range: Option<validation::ByteRangeError>,
     kind: LoadErrorKind,
+    diagnostic_range: Option<Box<source_map::SourceRange>>,
 }
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -161,6 +162,7 @@ impl LoadError {
             message: message.into(),
             byte_range: None,
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -179,6 +181,7 @@ impl LoadError {
             message: format!("invalid byte range: {error}"),
             byte_range: Some(error),
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     /// One-based source line associated with the error.
@@ -188,6 +191,13 @@ impl LoadError {
     /// Stable public classification; independent of the human-readable message.
     pub fn kind(&self) -> LoadErrorKind {
         self.kind
+    }
+    /// Physical source span when the failing parser supplied a trustworthy byte offset.
+    ///
+    /// Byte offsets and columns count UTF-8 bytes; lines and columns are one-based
+    /// and the range end is exclusive. A zero-width range denotes an EOF error.
+    pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
+        self.diagnostic_range.as_deref()
     }
 }
 impl fmt::Display for LoadError {
@@ -310,6 +320,9 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// and non-TX mutations. The callback is synchronous and its byte slice is
     /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
     fn on_tx_assignment(&self, _event: TxAssignment) {}
+    /// Observe a successful ordinary TX deletion only when it removed a value.
+    /// The name is normalized and borrowed for this synchronous callback.
+    fn on_tx_deletion(&self, _event: TxDeletion) {}
     /// Observe an ordinary rule that was actually evaluated. This excludes rules
     /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
     /// The event contains rule identity and the final predicate result; `intervention`
@@ -340,6 +353,19 @@ pub struct TxAssignment<'a> {
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
     pub value: &'a [u8],
+}
+
+/// Effective ordinary transaction-local TX deletion, reported at its action point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxDeletion<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Numeric rule ID, when present.
+    pub rule_id: Option<u32>,
+    /// Normalized, lowercase TX name without its `TX.` prefix.
+    pub name: &'a str,
 }
 
 /// Rule result annotated with a process-local transaction token and evaluation phase.
@@ -407,6 +433,7 @@ pub enum AuditEngineMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogType {
     Serial,
+    Concurrent,
 }
 
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
@@ -1063,10 +1090,11 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecAuditLogType") => {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
+                            "concurrent" => AuditLogType::Concurrent,
                             _ => {
                                 return Err(LoadError::unsupported(
                                     line,
-                                    "unsupported SecAuditLogType (supported: Serial)",
+                                    "unsupported SecAuditLogType (supported: Serial, Concurrent)",
                                 ));
                             }
                         };
@@ -1344,8 +1372,14 @@ impl Engine {
                 });
                 continue;
             }
-            let parsed = statement::parse(text)
-                .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let parsed = statement::parse(text).map_err(|cause| {
+                let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
+                error.diagnostic_range = logical
+                    .map_span(cause.offset..cause.offset, &source_map)
+                    .ok()
+                    .map(Box::new);
+                error
+            })?;
             let operator = parsed.operator;
             let operator = operator
                 .strip_prefix('"')
