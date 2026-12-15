@@ -348,6 +348,9 @@ pub enum Transformation {
     /// This is the v3 `sha1` transform; hexadecimal formatting is a separate
     /// transform (`HexEncode`) and may be composed afterward.
     Sha1,
+    /// Replace the input with the raw 16-byte legacy MD5 digest. This is
+    /// provided for compatibility only and is not suitable for security use.
+    Md5,
     /// Decode a selected set of common HTML named and numeric character references.
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
@@ -404,6 +407,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         ("urlDecodeUni", "urlDecodeUni"),
         ("hexEncode", "hexEncode"),
         ("sha1", "sha1"),
+        ("md5", "md5"),
         ("htmlEntityDecode", "htmlEntityDecode"),
         ("jsDecode", "jsDecode"),
         ("escapeSeqDecode", "escapeSeqDecode"),
@@ -444,6 +448,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "urlDecodeUni" => Transformation::UrlDecodeUni,
         "hexEncode" => Transformation::HexEncode,
         "sha1" => Transformation::Sha1,
+        "md5" => Transformation::Md5,
         "htmlEntityDecode" => Transformation::HtmlEntityDecode,
         "jsDecode" => Transformation::JsDecode,
         "escapeSeqDecode" => Transformation::EscapeSeqDecode,
@@ -527,6 +532,7 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::UrlDecodeUni => url_decode_uni(value, unicode_map),
             Transformation::HexEncode => hex_encode(value),
             Transformation::Sha1 => sha1(value),
+            Transformation::Md5 => md5(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
             Transformation::EscapeSeqDecode => escape_seq_decode(value),
@@ -865,6 +871,11 @@ fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     use sha1::Digest;
     let digest = sha1::Sha1::digest(value.as_ref());
     Cow::Owned(digest.to_vec())
+}
+
+fn md5(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    use md5::Digest;
+    Cow::Owned(md5::Md5::digest(value.as_ref()).to_vec())
 }
 
 fn base64_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1873,6 +1884,28 @@ mod tests {
         assert_eq!(
             apply_transformations(b"abc", &[Transformation::HexEncode, Transformation::Sha1]).len(),
             20
+        );
+    }
+
+    #[test]
+    fn md5_matches_standard_vectors_as_raw_bytes() {
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Md5]).as_ref(),
+            &[
+                0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0, 0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1,
+                0x7f, 0x72
+            ]
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Md5]).as_ref(),
+            &[
+                0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04, 0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8,
+                0x42, 0x7e
+            ]
+        );
+        assert_eq!(
+            apply_transformations(&[0, 0xff], &[Transformation::Md5]).len(),
+            16
         );
     }
 
