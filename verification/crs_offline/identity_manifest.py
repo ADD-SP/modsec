@@ -38,14 +38,14 @@ def build(crs: Path, installed: Path) -> dict:
 
 
 def write_startup_profile(output: Path, crs: Path, installed: Path) -> None:
-    """Write the fixed shared startup directives followed by installed and CRS includes."""
+    """Write fixed includes first, then enforce the shared startup settings."""
     crs, installed = crs.resolve(strict=True), installed.resolve(strict=True)
     includes = [installed, crs / "crs-setup.conf.example"] + [
         crs / "rules" / name for name in profile.RULES]
     for path in includes:
         if not path.is_file():
             raise FileNotFoundError(path)
-    output.write_text("\n".join([*DIRECTIVES, *(f"Include {p}" for p in includes)]) + "\n")
+    output.write_text("\n".join([*(f"Include {p}" for p in includes), *DIRECTIVES]) + "\n")
 
 
 def verify_reads(manifest: dict, reads: list[dict]) -> bool:

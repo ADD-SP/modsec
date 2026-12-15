@@ -30,6 +30,16 @@ class IdentityManifestTests(unittest.TestCase):
         self.assertEqual(manifest["claims"]["native_source_reads"], "not observed")
         self.assertIn("13107200", " ".join(manifest["profile"]))
 
+    def test_startup_profile_overrides_conflicting_included_directives(self):
+        self.installed.write_text("SecRuleEngine DetectionOnly\nSecRequestBodyAccess Off\n")
+        output = self.root / "startup.conf"
+        im.write_startup_profile(output, self.crs, self.installed)
+        lines = output.read_text().splitlines()
+        include_lines = [line for line in lines if line.startswith("Include ")]
+        self.assertEqual(len(include_lines), 29)
+        self.assertEqual(lines[-len(im.DIRECTIVES):], list(im.DIRECTIVES))
+        self.assertGreater(lines.index(im.DIRECTIVES[0]), lines.index(include_lines[0]))
+
     def test_changed_missing_and_reordered_reads_fail(self):
         manifest = im.build(self.crs, self.installed)
         reads = [manifest["installed_source"], *manifest["ordered_profile_sources"]]
