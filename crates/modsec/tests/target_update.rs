@@ -1,13 +1,13 @@
-use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
-fn tag_target_update_is_explicitly_unsupported_by_public_loader() {
-    let error = Engine
-        .load("SecRuleEngine On\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n")
-        .unwrap_err();
-    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
-    assert_eq!(error.line(), 2);
-    assert!(error.to_string().contains("SecRuleUpdateTargetByTag"));
+fn tag_target_update_adds_literal_argument_to_matching_rule_only() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:30001,phase:1,deny,status:403,tag:'fruit-tag'\"\nSecRule ARGS:color \"@streq blue\" \"id:30002,phase:1,deny,status:404,tag:'other-tag'\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n").unwrap();
+    let mut matched = rules.transaction(Request::new("GET").with_arguments(&[Argument { name: b"color", value: b"blue" }, Argument { name: b"fruit", value: b"blue" }]));
+    assert_eq!(matched.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 30001 });
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq blue\" \"id:30003,phase:1,deny,status:405,tag:'other-tag'\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n").unwrap();
+    let mut unrelated = rules.transaction(Request::new("GET").with_arguments(&[Argument { name: b"fruit", value: b"blue" }]));
+    assert_eq!(unrelated.process_request_headers().unwrap(), Outcome::Deny { status: 405, rule_id: 30003 });
 }
 
 #[test]

@@ -63,6 +63,11 @@ pub(super) enum Statement {
         targets: String,
         line: usize,
     },
+    TagTargetUpdate {
+        tag: String,
+        target: String,
+        line: usize,
+    },
     RemoveById {
         operands: String,
         line: usize,
@@ -251,7 +256,7 @@ pub(super) fn compile(
     let (statements, updates): (Vec<_>, Vec<_>) = statements.into_iter().partition(|statement| {
         !matches!(
             statement,
-            Statement::TargetUpdate { .. } | Statement::ActionUpdate { .. }
+            Statement::TargetUpdate { .. } | Statement::TagTargetUpdate { .. } | Statement::ActionUpdate { .. }
         )
     });
     let mut mode = None;
@@ -268,6 +273,7 @@ pub(super) fn compile(
     let mut startup_removals = Vec::new();
     let mut action_updates = Vec::new();
     let mut metadata_removals = Vec::new();
+    let mut tag_target_updates = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
     // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
@@ -589,6 +595,10 @@ pub(super) fn compile(
                         }
                     }
                 }
+            }
+            Statement::TagTargetUpdate { tag, target, line } => {
+                continuation = None;
+                tag_target_updates.push((tag, target, line));
             }
             Statement::RemoveById { operands, line } => {
                 continuation = None;
@@ -2331,6 +2341,26 @@ pub(super) fn compile(
             .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
+    for (tag, target, line) in tag_target_updates {
+        let parsed = crate::target_list::parse(&target)
+            .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+        if parsed.len() != 1 || parsed[0].excluded || parsed[0].selector.is_none()
+            || !matches!(parsed[0].variable.to_ascii_uppercase().as_str(), "ARGS" | "ARGS_GET" | "ARGS_POST")
+        {
+            return Err(LoadError::unsupported(line, "only one positive argument selector is supported for SecRuleUpdateTargetByTag"));
+        }
+        let addition = format!("{}:{}", parsed[0].variable, parsed[0].selector.as_deref().unwrap_or_default());
+        for rule in &mut grouped {
+            if !rule.tags.iter().any(|rule_tag| rule_tag == &tag) { continue; }
+            match &mut rule.condition {
+                RuleCondition::RequestVariables { selectors, compiled_targets, .. } => {
+                    selectors.push(addition.clone());
+                    *compiled_targets = None;
+                }
+                _ => return Err(LoadError::unsupported(line, "tag target update matched a rule with unsupported target form")),
+            }
+        }
+    }
     for rule in &mut grouped {
         // Defaults apply to the completed phase table, including rules
         // declared before their phase's SecDefaultAction. Appended actions
