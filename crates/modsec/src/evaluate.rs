@@ -1414,7 +1414,9 @@ pub(super) fn request_headers(
                                 })
                             }));
                         }
-                        if let Some(message) = message_record.take() {
+                        if let Some(mut message) = message_record.take() {
+                            message.decision = crate::RuleMessageDecision::Deny;
+                            message.status = Some(*status);
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
                             if let Some(observer) = observer {
