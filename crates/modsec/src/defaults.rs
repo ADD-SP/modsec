@@ -24,11 +24,11 @@ impl Phase {
     pub(crate) fn parse(value: &str) -> Option<Self> {
         if value.eq_ignore_ascii_case("REQUEST") || value == "1" {
             Some(Self::RequestHeaders)
-        } else if value.eq_ignore_ascii_case("REQUEST_BODY") || value == "2" {
+        } else if value == "2" {
             Some(Self::RequestBody)
         } else if value.eq_ignore_ascii_case("RESPONSE") || value == "3" {
             Some(Self::ResponseHeaders)
-        } else if value.eq_ignore_ascii_case("RESPONSE_BODY") || value == "4" {
+        } else if value == "4" {
             Some(Self::ResponseBody)
         } else if value.eq_ignore_ascii_case("LOGGING") || value == "5" {
             Some(Self::Logging)
@@ -307,17 +307,20 @@ mod tests {
     }
 
     #[test]
-    fn named_and_numeric_phase_spellings_are_exact_and_case_insensitive() {
+    fn native_named_phase_spellings_and_numeric_phases_are_distinct() {
         for (name, number, expected) in [
             ("REQUEST", "1", Phase::RequestHeaders),
-            ("REQUEST_BODY", "2", Phase::RequestBody),
             ("RESPONSE", "3", Phase::ResponseHeaders),
-            ("RESPONSE_BODY", "4", Phase::ResponseBody),
             ("LOGGING", "5", Phase::Logging),
         ] {
             assert_eq!(Phase::parse(name), Some(expected));
             assert_eq!(Phase::parse(&name.to_ascii_lowercase()), Some(expected));
             assert_eq!(Phase::parse(number), Some(expected));
+        }
+        assert_eq!(Phase::parse("2"), Some(Phase::RequestBody));
+        assert_eq!(Phase::parse("4"), Some(Phase::ResponseBody));
+        for unsupported in ["REQUEST_BODY", "request_body", "RESPONSE_BODY", "response_body"] {
+            assert_eq!(Phase::parse(unsupported), None, "{unsupported}");
         }
         for invalid in ["0", "6", "1tail", "unknown", "REQUESTBODY"] {
             assert_eq!(Phase::parse(invalid), None, "{invalid}");

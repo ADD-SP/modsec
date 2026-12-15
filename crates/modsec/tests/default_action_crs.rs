@@ -68,29 +68,25 @@ fn phase_metadata_order_and_rule_message_are_ordinary() {
 }
 
 #[test]
-fn named_phase_actions_schedule_logged_messages_at_phase_boundaries() {
+fn native_named_phase_spellings_are_not_extended_to_body_aliases() {
     use modsec::{Engine, Request};
 
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7096,phase:REQUEST,pass,log,msg:'fruit request'\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7097,phase:request_body,pass,log,msg:'fruit body'\"\n",
-            "SecDefaultAction \"phase:REQUEST_BODY,pass\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7098,pass,log,msg:'fruit inherited'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7096,phase:ReQuEsT,pass,log,msg:'fruit request'\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
-    assert_eq!(
-        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [7096]
-    );
-    tx.process_request_body().unwrap();
-    assert_eq!(
-        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [7096, 7097, 7098]
-    );
+    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [7096]);
+
+    for (kind, source) in [
+        ("rule", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7097,phase:request_body,pass\"\n"),
+        ("default", "SecDefaultAction \"phase:REQUEST_BODY,pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7098,pass\"\n"),
+    ] {
+        assert!(Engine.load(&format!("SecRuleEngine On\n{source}")).is_err(), "{kind}");
+    }
 }
 
 #[test]
