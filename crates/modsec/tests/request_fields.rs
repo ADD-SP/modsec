@@ -912,7 +912,7 @@ fn json_projection_keeps_query_origin_and_does_not_promote_json_to_post() {
     let rules = modsec::Engine
         .load(concat!(
             "SecRuleEngine On\nSecRequestBodyAccess On\n",
-            "SecRule ARGS_GET:empty \"@streq\" \"id:209984,phase:1,deny,status:404\"\n",
+            "SecRule ARGS_GET:empty \"@rx ^$\" \"id:209984,phase:1,deny,status:404\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(
@@ -2583,7 +2583,7 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:7107,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
             "SecRule REQBODY_ERROR \"@eq 1\" \"id:7109,phase:2,pass,log,msg:'error-flag'\"\n",
             "SecRule REQBODY_ERROR \"@eq 0\" \"id:7110,phase:2,pass,log,msg:'no-error-flag'\"\n",
-            "SecRule REQBODY_ERROR_MSG \"@streq\" \"id:7111,phase:2,pass,log,msg:'empty-diagnostic'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@rx ^$\" \"id:7111,phase:2,pass,log,msg:'empty-diagnostic'\"\n",
             "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7108,phase:2,deny,status:409,log,msg:'diag %{REQBODY_ERROR_MSG}'\"\n",
         ))
         .unwrap();
