@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import subprocess
@@ -129,6 +130,71 @@ def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
     return ledger
 
 
+def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
+    """Check the bridge transcript against calls the host was eligible to make.
+
+    This is deliberately independent of process exit status. The raw transcript
+    is retained by the caller; malformed/truncated records never count as calls.
+    """
+    problems: list[str] = []
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text = raw.decode("utf-8", errors="replace")
+        problems.append("stdout contains malformed UTF-8")
+    if raw and not raw.endswith(b"\n"):
+        problems.append("stdout lacks final LF record terminator")
+    if b"\r" in raw:
+        problems.append("stdout contains CR framing bytes")
+    records = text.splitlines()
+    actual: list[tuple[str, str, str]] = []
+    diagnostics: list[str] = []
+    load_records = 0
+    for line in records:
+        fields = line.split("\t")
+        if fields[0] != "STAGE":
+            diagnostics.append(line)
+            if fields[0] == "LOAD":
+                load_records += 1
+                if fields != ["LOAD", "ok", "1"]:
+                    problems.append("rules load did not report success")
+            elif fields[0] == "FRAME" and len(fields) >= 2 and fields[1] == "error":
+                problems.append("bridge reported a framing error")
+            continue
+        if len(fields) < 5:
+            problems.append("malformed STAGE record")
+            continue
+        actual.append((fields[1], fields[2], fields[3]))
+        if fields[3] == "error":
+            problems.append("stage call reported an error")
+    if load_records != 1:
+        problems.append("missing or duplicate LOAD record")
+    expected: list[tuple[str, str]] = []
+    for stage in case.stages:
+        values = stage.input
+        expected.append((str(stage.index), "HEADERS"))
+        if values.get("data", values.get("body", "")) != "":
+            expected.append((str(stage.index), "BODY"))
+        if values.get("response_status") is not None:
+            expected.append((str(stage.index), "RESPONSE_HEADERS"))
+            if values.get("response_body") is not None:
+                expected.append((str(stage.index), "RESPONSE_BODY"))
+        expected.append((str(stage.index), "LOGGING"))
+    observed = [(stage, phase) for stage, phase, _ in actual]
+    if len(observed) != len(set(observed)):
+        problems.append("duplicate stage/phase record")
+    if observed != expected:
+        problems.append("stage records missing, unknown, or out of lifecycle order")
+    allowed = {"Continue", "Deny {", "RequestBodyRejected {", "ResponseBodyRejected {", "error"}
+    for _, _, status in actual:
+        if status not in allowed and not any(status.startswith(item) for item in allowed if item.endswith("{")):
+            problems.append("unknown stage status")
+            break
+    return {"complete": not problems, "problems": problems,
+            "expected_stage_records": len(expected), "observed_stage_records": len(actual),
+            "diagnostic_records": diagnostics}
+
+
 def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]:
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
     matches = [item for item in cases if str(item.test_id) == test_id]
@@ -240,6 +306,8 @@ def main() -> None:
               "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
               "rules_bytes": len(rules_bytes), "rules_sha256": hashlib.sha256(rules_bytes).hexdigest(),
               "stage_output": output,
+              "stage_output_raw_base64": base64.b64encode(result.stdout).decode("ascii"),
+              "stage_output_assessment": assess_stage_output(selected_case, result.stdout),
               "invocation_ledger": invocation_ledger(selected_case, output),
               "stderr": result.stderr.decode("utf-8", errors="replace"),
               "returncode": result.returncode, "unsupported_or_unobserved": unsupported,
