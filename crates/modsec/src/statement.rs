@@ -132,7 +132,6 @@ peg::parser! {
             target_start:position!() quoted() target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
-        pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule action_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateActionById" ws() id_start:position!()
             digits:$(['0'..='9']+) id_end:position!() ws()
