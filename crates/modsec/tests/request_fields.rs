@@ -2423,3 +2423,98 @@ fn named_argument_names_select_names_without_changing_aggregate_or_values() {
         }
     );
 }
+
+#[test]
+fn configured_separator_splits_automatic_urlencoded_body_without_changing_defaults() {
+    fn run(config: &str, body: &[u8]) -> Outcome {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\n{config}SecRule ARGS:color \"@streq green\" \"id:209930,phase:2,deny,status:409\"\n"
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/labels")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        tx.process_request_body().unwrap()
+    }
+
+    let body = b"fruit=pear:color=green";
+    let denied = Outcome::Deny {
+        status: 409,
+        rule_id: 209930,
+    };
+    assert_eq!(run("SecArgumentSeparator :\n", body), denied);
+    assert_eq!(run("", body), Outcome::Continue);
+    // Explicit inputs supplied by the host remain authoritative and are not reparsed.
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS:color \"@streq green\" \"id:209931,phase:2,deny,status:410\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let args = [Argument {
+        name: b"color",
+        value: b"green",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/labels")
+            .with_headers(&headers)
+            .with_request_body(body)
+            .with_argument_sources(None, Some(&args)),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 410,
+            rule_id: 209931
+        }
+    );
+}
+
+#[test]
+fn configured_body_separator_boundary_and_nonmatching_controls() {
+    let rules = Engine.load("SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS:color \"@streq green\" \"id:209932,phase:2,deny,status:411\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for (body, expected) in [
+        (
+            &b"fruit=pear:color=green"[..],
+            Outcome::Deny {
+                status: 411,
+                rule_id: 209932,
+            },
+        ),
+        (&b"fruit=pear"[..], Outcome::Continue),
+        (&b"fruit=pear&color=green"[..], Outcome::Continue),
+        (&b"fruit=pear:"[..], Outcome::Continue),
+    ] {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/labels")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), expected);
+    }
+    // Public parse_form retains its historical ampersand default.
+    let parsed = modsec::parse_form(
+        b"fruit=pear:color=green",
+        modsec::FormLimits {
+            max_bytes: 100,
+            max_fields: 5,
+        },
+    )
+    .unwrap();
+    assert_eq!(parsed.len(), 1);
+}
