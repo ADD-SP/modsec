@@ -61,7 +61,7 @@ fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
     let args = [
         Argument {
             name: b"apple",
-            value: b"red",
+            value: b"green",
         },
         Argument {
             name: b"pear",
@@ -75,6 +75,34 @@ fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
     let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(*seen.0.lock().unwrap(), vec![30101, 30102, 30103, 30104]);
+
+    // Distinguish real target application from merely parsing and retaining
+    // the directive: only the exact, case-sensitive tag can match the red pear.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS:apple \"@streq red\" \"id:30105,phase:1,deny,status:403,tag:fruit\"\n",
+        "SecRule ARGS:apple \"@streq red\" \"id:30106,phase:1,deny,status:404,tag:Fruit\"\n",
+        "SecRule ARGS:apple \"@streq red\" \"id:30107,phase:1,deny,status:405,tag:fruit-prefix\"\n",
+        "SecRuleUpdateTargetByTag \"fruit\" \"ARGS:pear\"\n",
+    )).unwrap();
+    let args = [
+        Argument {
+            name: b"apple",
+            value: b"green",
+        },
+        Argument {
+            name: b"pear",
+            value: b"red",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 30105
+        }
+    );
 
     // A positive action makes the added selectors observable. Multiple updates
     // append in directive order; duplicate selectors are retained, not deduped.
