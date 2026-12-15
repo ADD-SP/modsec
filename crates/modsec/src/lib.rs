@@ -4098,8 +4098,22 @@ mod persistent_collection_integration_tests {
         assert_eq!(writer.resource_collection_key(), Some("fruit-basket"));
         let mut reader = rules.transaction(Request::new("GET"));
         reader.process_request_headers().unwrap();
-        assert_eq!(reader.bind_resource("fruit-basket").unwrap().get("label").unwrap(), Some(b"pear-label".to_vec()));
-        assert_eq!(reader.bind_resource("other-basket").unwrap().get("label").unwrap(), None);
+        assert_eq!(
+            reader
+                .bind_resource("fruit-basket")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            Some(b"pear-label".to_vec())
+        );
+        assert_eq!(
+            reader
+                .bind_resource("other-basket")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            None
+        );
 
         let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
         let mut unbound = invalid.transaction(Request::new("GET"));
