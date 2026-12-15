@@ -1125,13 +1125,12 @@ fn unsupported_variable_and_operator_are_errors() {
             .load("SecRuleEngine On\nSecRule REQUEST_HEADERS \"@gt 1\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
-    for variable in ["REQUEST_COOKIES:fruit"] {
-        let rule = format!("SecRule {variable} \"@gt 1\" \"id:1,phase:1,deny\"\n");
-        assert!(
-            Engine.load(&rule).is_err(),
-            "unexpected numeric support: {variable}"
-        );
-    }
+    assert!(
+        Engine
+            .load("SecRule REQUEST_COOKIES:fruit \"@gt 1\" \"id:1,phase:1,deny\"\n")
+            .is_err(),
+        "numeric predicates must remain unsupported for request cookies"
+    );
 }
 
 #[test]
