@@ -200,7 +200,10 @@ impl RequestVariables {
 
     /// Fallible request-variable resolution for hosts that need clock errors.
     /// Unlike `resolve`, this does not conflate a clock failure with absence.
-    pub fn try_resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Result<Option<Vec<Value<'a>>>, VariableResolutionError> {
+    pub fn try_resolve<'a>(
+        request: &'a Request<'_>,
+        selector: &[u8],
+    ) -> Result<Option<Vec<Value<'a>>>, VariableResolutionError> {
         if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
             return Self::time_epoch_at(SystemTime::now()).map(Some);
         }

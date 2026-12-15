@@ -417,11 +417,12 @@ pub(super) fn request_headers(
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
                         let candidate_values = if selector.eq_ignore_ascii_case("TIME_EPOCH") {
-                            Some(crate::RequestVariables::try_resolve(request, selector.as_bytes()).map_err(TransactionError::VariableResolution)?
-                                .unwrap_or_default())
-                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
-                            && phase != 3
-                        {
+                            Some(
+                                crate::RequestVariables::try_resolve(request, selector.as_bytes())
+                                    .map_err(TransactionError::VariableResolution)?
+                                    .unwrap_or_default(),
+                            )
+                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL") && phase != 3 {
                             None
                         } else if custom_variables
                             .get(selector_index)
