@@ -48,5 +48,3 @@ Reduced distinguishing RHS: `setvar:TX.result=left%{TX.absent}right`; expected r
 范围限定为非空字面目标 `TX.apple`、这些普通 RHS 情形、合成标签、两个事务及保留消息观测。不涉及动态目标、递归、算术、其他命名空间、安全结果、外部状态或网络流量。先前 artifact `60cbe95e-e66d-40bf-975b-2d6280841092` 和 `5f0da098-92e4-4156-b140-9bf3cc6dbca5` 测量的是目标行为，并非本 RHS 矩阵。
 
 原始混合 RHS：`setvar:TX.result=left%{TX.absent}middle%{TX.absent}right`；预期赋值继续，后续读回 `leftmiddleright`。缩减区分 RHS：`setvar:TX.result=left%{TX.absent}right`；预期读回 `leftright`（旧 Rust 返回缺失变量执行错误）。控制项：存在宏得到 `leftfruitright`；重复缺失宏仍保留两侧字面量；仅缺失宏的 RHS 保存空字节。计算型目标控制仍独立，保留其既有差异/错误行为。Rust 复现命令：`cargo test -p modsec --locked --test setvar_destination_macro`。
-
-原始混合 RHS：`setvar:TX.result=left%{TX.absent}middle%{TX.absent}right`；预期赋值继续，后续读回 `leftmiddleright`。缩减区分 RHS：`setvar:TX.result=left%{TX.absent}right`；预期读回 `leftright`（旧 Rust 返回缺失变量执行错误）。控制项：存在宏得到 `leftfruitright`；仅缺失宏的 RHS 保存空字节。计算型目标控制仍单独处理，并保留既有差异/错误行为。Rust 复现命令：`cargo test -p modsec --locked --test setvar_destination_macro`。
