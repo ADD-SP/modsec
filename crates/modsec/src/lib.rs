@@ -3737,7 +3737,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::Variable(_) => PhaseCallFailure::Variable,
                     TransactionError::Action(_) => PhaseCallFailure::Action,
                     TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
-                    TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
                     TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                     TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                 }),
