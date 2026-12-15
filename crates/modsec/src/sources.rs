@@ -582,6 +582,38 @@ mod tests {
         assert_eq!(source.kind(), LoadErrorKind::Syntax);
         assert_eq!(source.line(), 1);
 
+        // The included-file wrapper must retain the original typed cause,
+        // rather than replacing it with a display-only diagnostic.
+        fs::write(
+            dir.join("child.conf"),
+            "SecRule ARGS \"@validateByteRange 0-300\" \"id:1001,phase:1,pass\"\n",
+        )
+        .unwrap();
+        let ranged = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap_err();
+        let source = ranged
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        assert_eq!(source.kind(), LoadErrorKind::Syntax);
+        assert!(source.source().is_some(), "byte-range cause was lost");
+        assert!(source.to_string().contains("line 1:"));
+
+        fs::write(dir.join("child.conf"), "SecRule ARGS \"unterminated\n").unwrap();
+        let truncated = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap_err();
+        let source = truncated
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        assert_eq!(source.kind(), LoadErrorKind::Syntax);
+        assert_eq!(source.line(), 1);
+        assert!(source.to_string().contains("line 1:"));
+
         fs::write(dir.join("direct.conf"), "SecRequestBodyLimit nope\n").unwrap();
         let numeric = super::super::Engine
             .load_file(dir.join("direct.conf"))
