@@ -134,7 +134,9 @@ pub use extension::{
     Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
     OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
-pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
+pub use extension::{
+    CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
+};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
@@ -251,6 +253,8 @@ pub enum TransactionError {
     Operator(extension::OperatorError),
     /// A registered custom transformation failed while evaluating a request value.
     Transformation(extension::TransformationError),
+    /// A registered custom variable provider failed during request evaluation.
+    Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
     /// A time-derived request variable could not be resolved.
@@ -272,6 +276,7 @@ impl fmt::Display for TransactionError {
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
+            Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
@@ -288,6 +293,7 @@ impl Error for TransactionError {
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
+            Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
@@ -1079,14 +1085,23 @@ impl Engine {
                 ));
             }
             let normalized_text;
-            let text = if original_text
+            let (keyword, _) = original_text
                 .split_once(char::is_whitespace)
-                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
-            {
-                let (_, body) = original_text
-                    .split_once(char::is_whitespace)
-                    .unwrap_or((original_text, ""));
-                normalized_text = format!("SecRuleEngine {body}");
+                .unwrap_or((original_text, ""));
+            let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
+                Some("SecRuleEngine")
+            } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
+                Some("SecWebAppId")
+            } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
+                Some("SecRequestBodyAccess")
+            } else {
+                None
+            };
+            let text = if let Some(canonical) = canonical {
+                // All accepted canonical spellings are ASCII and have exactly
+                // the same byte length as their case variants. Replace only
+                // those bytes, retaining the original separator and offsets.
+                normalized_text = format!("{canonical}{}", &original_text[keyword.len()..]);
                 normalized_text.as_str()
             } else {
                 original_text
@@ -3874,6 +3889,17 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             nonmatching.process_request_headers().unwrap(),
             Outcome::Continue
         ));
+    }
+
+    #[test]
+    fn declaration_keyword_case_variants_preserve_payloads() {
+        let rules = Engine
+            .load("sEcRuLeEnGiNe On\nSeCwEbApPiD fruit-box\nSeCrEqUeStBoDyAcCeSs On\n")
+            .unwrap();
+        assert_eq!(rules.web_app_id(), "fruit-box");
+        assert!(Engine.load("SeCrEqUeStBoDyAcCeSs Maybe\n").is_err());
+        assert!(Engine.load("SecUnknown fruit-box\n").is_err());
+        assert!(Engine.load("sEcDeFaUlTaCtIoN phase:1,pass\n").is_err());
     }
 
     #[test]
