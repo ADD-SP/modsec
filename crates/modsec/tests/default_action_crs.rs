@@ -393,3 +393,39 @@ fn public_engine_loads_unmodified_setup_without_trimming() {
         .load(&setup)
         .expect("unmodified CRS setup should compile through Engine");
 }
+
+#[test]
+fn numeric_response_body_phase_logs_only_after_enabled_plain_response_body() {
+    use modsec::{Engine, Header, Request};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType text/plain\n",
+            "SecDefaultAction \"phase:4,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7099,phase:RESPONSE,pass,log,msg:'fruit response'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7100,phase:4,pass,log,msg:'fruit numeric response'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,pass,log,msg:'fruit default response'\"\n",
+        ))
+        .unwrap();
+    let response_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let response_body = b"ordinary fruit body";
+    let request = Request::new("GET")
+        .with_response_headers(&response_headers)
+        .with_response_body(response_body);
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    assert!(tx.messages().is_empty());
+    tx.process_response_body().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7099, 7100, 7101]
+    );
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit response"));
+}

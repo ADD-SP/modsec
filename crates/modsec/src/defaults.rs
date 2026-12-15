@@ -26,8 +26,10 @@ impl Phase {
             Some(Self::RequestHeaders)
         } else if value == "2" {
             Some(Self::RequestBody)
-        } else if value.eq_ignore_ascii_case("RESPONSE") || value == "3" {
+        } else if value == "3" {
             Some(Self::ResponseHeaders)
+        } else if value.eq_ignore_ascii_case("RESPONSE") || value == "4" {
+            Some(Self::ResponseBody)
         } else if value == "4" {
             Some(Self::ResponseBody)
         } else if value.eq_ignore_ascii_case("LOGGING") || value == "5" {
@@ -310,7 +312,7 @@ mod tests {
     fn native_named_phase_spellings_and_numeric_phases_are_distinct() {
         for (name, number, expected) in [
             ("REQUEST", "1", Phase::RequestHeaders),
-            ("RESPONSE", "3", Phase::ResponseHeaders),
+            ("RESPONSE", "4", Phase::ResponseBody),
             ("LOGGING", "5", Phase::Logging),
         ] {
             assert_eq!(Phase::parse(name), Some(expected));
@@ -318,6 +320,7 @@ mod tests {
             assert_eq!(Phase::parse(number), Some(expected));
         }
         assert_eq!(Phase::parse("2"), Some(Phase::RequestBody));
+        assert_eq!(Phase::parse("3"), Some(Phase::ResponseHeaders));
         assert_eq!(Phase::parse("4"), Some(Phase::ResponseBody));
         for unsupported in [
             "REQUEST_BODY",
