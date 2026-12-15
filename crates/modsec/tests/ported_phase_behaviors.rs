@@ -611,6 +611,76 @@ fn response_mime_type_allow_list_selects_phase_four_content_type() {
 }
 
 #[test]
+fn response_mime_allow_list_normalizes_observed_type_not_configured_labels() {
+    // v3.0.17 lowercases the observed media type before looking it up in the
+    // configured set; configured labels themselves are not case-folded.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType text/plain\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:6401,phase:4,deny,status:464\"\n",
+        ))
+        .unwrap();
+    for (content_type, expected) in [
+        (Some(b"text/plain".as_slice()), true),
+        (Some(b"TEXT/PLAIN; charset=utf-8".as_slice()), true),
+        (Some(b"application/json".as_slice()), false),
+        (None, false),
+    ] {
+        let headers = content_type.map(|value| {
+            [modsec::Header {
+                name: b"Content-Type",
+                value,
+            }]
+        });
+        let request = headers.as_ref().map_or_else(
+            || Request::new("GET").with_response_body(b"fruit"),
+            |headers| {
+                Request::new("GET")
+                    .with_response_headers(headers)
+                    .with_response_body(b"fruit")
+            },
+        );
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.response_body(), Some(&b"fruit"[..]));
+        assert_eq!(
+            tx.process_response_body().unwrap(),
+            if expected {
+                Outcome::Deny {
+                    status: 464,
+                    rule_id: 6401,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+        assert_eq!(tx.response_body(), Some(&b"fruit"[..]));
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        // A fresh transaction does not inherit the previous phase-4 marker.
+        let mut fresh = rules.transaction(Request::new("GET").with_response_body(b"fruit"));
+        assert_eq!(fresh.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(fresh.process_logging().unwrap(), Outcome::Continue);
+    }
+    let mixed_config = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType TEXT/PLAIN\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:6403,phase:4,deny,status:465\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = mixed_config.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_body(b"fruit"),
+    );
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn unquoted_mime_list_and_clear_directive_dispatch_phase_four() {
     let prefix = "SecRuleEngine On\nSecResponseBodyAccess On\n";
     let rule = "SecRule REQUEST_METHOD \"@streq GET\" \"id:65,phase:4,deny,status:465\"\n";
