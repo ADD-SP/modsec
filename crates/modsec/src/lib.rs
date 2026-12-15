@@ -1615,7 +1615,8 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let lines = sources::load(path.as_ref())?;
+        let loaded = sources::load(path.as_ref())?;
+        let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
@@ -1625,11 +1626,8 @@ impl Engine {
             .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         // For a direct file, parse the exact bytes read from disk rather than
         // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
-        let source = if source_is_unexpanded {
-            std::fs::read_to_string(&lines[0].path).map_err(|source| SourceError::Io {
-                path: lines[0].path.clone(),
-                source,
-            })?
+        let source = if let Some(source) = loaded.direct_source {
+            source
         } else {
             lines
                 .iter()

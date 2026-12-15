@@ -54,17 +54,36 @@ pub(super) struct SourceLine {
     pub(super) line: usize,
 }
 
-pub(super) fn load(path: &Path) -> Result<Vec<SourceLine>, SourceError> {
+pub(super) struct LoadedSources {
+    pub(super) lines: Vec<SourceLine>,
+    /// Exact root-file text when no Include directive expanded the input.
+    pub(super) direct_source: Option<String>,
+}
+
+impl std::ops::Deref for LoadedSources {
+    type Target = [SourceLine];
+
+    fn deref(&self) -> &Self::Target {
+        &self.lines
+    }
+}
+
+pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> {
     let mut stack = Vec::new();
     let mut output = Vec::new();
-    expand(path, &mut stack, &mut output)?;
-    Ok(output)
+    let mut expanded = false;
+    let mut root_source = None;
+    expand(path, &mut stack, &mut output, &mut expanded, &mut root_source)?;
+    let direct_source = if expanded { None } else { root_source };
+    Ok(LoadedSources { lines: output, direct_source })
 }
 
 fn expand(
     path: &Path,
     stack: &mut Vec<PathBuf>,
     output: &mut Vec<SourceLine>,
+    expanded: &mut bool,
+    root_source: &mut Option<String>,
 ) -> Result<(), SourceError> {
     let canonical = fs::canonicalize(path).map_err(|source| SourceError::Io {
         path: path.to_owned(),
@@ -77,6 +96,9 @@ fn expand(
         path: canonical.clone(),
         source,
     })?;
+    if stack.is_empty() {
+        *root_source = Some(text.clone());
+    }
     stack.push(canonical.clone());
     for (index, line) in text.lines().enumerate() {
         let trimmed = line.trim();
@@ -84,6 +106,7 @@ fn expand(
             || trimmed.starts_with("Include ")
             || trimmed.starts_with("Include\t")
         {
+            *expanded = true;
             // Keep one expanded-source line for the directive so parser line
             // numbers continue to index the source-origin table.
             output.push(SourceLine {
@@ -166,10 +189,10 @@ fn expand(
                     });
                 }
                 for target in matches {
-                    expand(&target, stack, output)?;
+                    expand(&target, stack, output, expanded, root_source)?;
                 }
             } else {
-                expand(&base.join(include), stack, output)?;
+                expand(&base.join(include), stack, output, expanded, root_source)?;
             }
         } else {
             output.push(SourceLine {
