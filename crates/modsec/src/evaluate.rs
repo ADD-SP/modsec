@@ -89,6 +89,10 @@ pub(super) fn request_headers(
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
         for condition in conditions(&rule.condition) {
+            // A collection selector can yield several independently successful
+            // candidates. Keep all of them as chain-link state; `matched` below
+            // intentionally remains the first context for MATCHED_VAR/captures.
+            let mut leaf_matched_contexts = Vec::new();
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
                 // would indicate a malformed recursive traversal.
@@ -230,6 +234,7 @@ pub(super) fn request_headers(
                                 any |= crate::operators::negate(matched, *negated);
                                 if matched {
                                     matched_context = Some((candidate.to_vec(), name.clone()));
+                                    leaf_matched_contexts.push((candidate.to_vec(), name.clone()));
                                 }
                             }
                             continue;
@@ -453,6 +458,12 @@ pub(super) fn request_headers(
                                         };
                                     if effective_match && matched_context.is_none() {
                                         matched_context = Some((
+                                            candidate.to_vec(),
+                                            selector.as_bytes().to_vec(),
+                                        ));
+                                    }
+                                    if effective_match {
+                                        leaf_matched_contexts.push((
                                             candidate.to_vec(),
                                             selector.as_bytes().to_vec(),
                                         ));
@@ -693,8 +704,12 @@ pub(super) fn request_headers(
                 rule_matches = false;
                 break;
             }
-            if let Some(context) = &leaf_matched {
-                matched_values.push(context.clone());
+            if leaf_matched_contexts.is_empty() {
+                if let Some(context) = &leaf_matched {
+                    matched_values.push(context.clone());
+                }
+            } else {
+                matched_values.extend(leaf_matched_contexts);
             }
             if matched.is_none() {
                 matched = leaf_matched;
