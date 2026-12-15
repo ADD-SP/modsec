@@ -82,6 +82,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_ERROR",
         "REQBODY_PROCESSOR_ERROR",
         "REQBODY_ERROR_MSG",
+        "REQBODY_PROCESSOR_ERROR_MSG",
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
         "REQUEST_METHOD",
