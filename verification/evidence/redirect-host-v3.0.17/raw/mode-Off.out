@@ -1,0 +1,34 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD result=3 error=""
+TX index=0 id=fruit-0 uri=/fruit/apple method=GET
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+TX index=1 id=fruit-1 uri=/fruit/apple method=POST
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+TX index=2 id=fruit-2 uri=/fruit/apple method=GET
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+TX index=3 id=fruit-3 uri=/fruit/apple method=POST
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"

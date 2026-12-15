@@ -461,7 +461,7 @@ fn unmatched_boundary_defaults_to_zero_for_ordinary_requests_and_isolation_holds
 #[test]
 fn repeated_benign_text_fields_are_available_to_keyed_multipart_rule() {
     let rules = Engine
-        .load("SecRule &MULTIPART_PART_HEADERS:fruit \"@eq 4\" \"id:209955,phase:2,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule &MULTIPART_PART_HEADERS:fruit \"@eq 4\" \"id:209955,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -591,7 +591,7 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     );
 
     let missing_rules = modsec::Engine.load(
-        "SecRule &MULTIPART_PART_HEADERS:missing \"@eq 0\" \"id:209921,phase:2,deny,status:403\"\n"
+        "SecRuleEngine On\nSecRule &MULTIPART_PART_HEADERS:missing \"@eq 0\" \"id:209921,phase:2,deny,status:403\"\n"
     ).unwrap();
     let mut missing = missing_rules.transaction(
         Request::new("POST")
@@ -618,7 +618,7 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
 #[test]
 fn multipart_keyed_count_includes_disposition_and_all_distinct_header_names() {
     let rules = Engine
-        .load("SecRule &MULTIPART_PART_HEADERS:plum \"@eq 3\" \"id:209931,phase:2,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule &MULTIPART_PART_HEADERS:plum \"@eq 3\" \"id:209931,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -643,7 +643,7 @@ fn multipart_keyed_count_includes_disposition_and_all_distinct_header_names() {
 #[test]
 fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions() {
     let rules = Engine
-        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 2\" \"id:209929,phase:2,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule &MULTIPART_PART_HEADERS:a \"@eq 2\" \"id:209929,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -673,7 +673,7 @@ fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions(
 #[test]
 fn multipart_header_keyed_count_is_zero_for_nonmultipart_body() {
     let rules = Engine
-        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 0\" \"id:209930,phase:2,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule &MULTIPART_PART_HEADERS:a \"@eq 0\" \"id:209930,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -704,7 +704,7 @@ fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
     let probe = |selector: &str, operator: &str, id: u32| {
         modsec::Engine
             .load(&format!(
-                "SecRule {selector} \"{operator}\" \"id:{id},phase:2,deny,status:418\"\n"
+                "SecRuleEngine On\nSecRule {selector} \"{operator}\" \"id:{id},phase:2,deny,status:418\"\n"
             ))
             .unwrap()
     };

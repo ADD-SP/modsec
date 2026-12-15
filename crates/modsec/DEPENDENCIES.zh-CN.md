@@ -67,4 +67,4 @@ SecRule REQUEST_METHOD "@streq POST"
 SecRule REQUEST_METHOD "@streq POST" "id:92,phase:1,pass"
 ```
 
-原生结果：`-1`；第 4 行解析诊断为 `Expecting an action, got: SecRule REQUEST_METHOD ...`。将中间规则中省略的动作字段替换为显式引号空列表（`""`）则返回 `2`（接受）。没有后续 SecRule 的同一省略动作终端续接在 EOF 可接受，并保留正常继承链效果（见 `actionless_final_continuation_terminates_explicit_chain`）。因此实现保留词法区别：EOF 处接受省略动作终端成员，但其后出现 SecRule 时拒绝；显式空字段不会触发该解析边界。编译器中已有指令/标记会终止续接；正向效果测试覆盖 EOF。此项是基于公共原生加载的 §5.5 兼容性差异/回归，不涉及 CRS 事务或安全规则复现。范围仅限生成式 SecRule 解析来源信息传入编译器链边界诊断，不含文件或规则专用行为。
+原生结果：`-1`；第 4 行解析诊断为 `Expecting an action, got: SecRule REQUEST_METHOD ...`。将中间规则中省略的动作字段替换为显式引号空列表（`""`）则返回 `2`（接受）。没有后续 SecRule 的同一省略动作终端续接在 EOF 可接受，并保留正常继承链效果（见 `actionless_final_continuation_terminates_explicit_chain`）。进一步的公共原生只加载测量区分了边界：actionless continuation 后紧邻的下一物理行出现 SecRule 时拒绝；中间只有注释时也拒绝；若后面先有一个真正空白物理行，再出现规则，则接受。空行后跟注释也接受。continuation 行尾空格不构成空行，仍拒绝。完整 `REQUEST-949-BLOCKING-EVALUATION.conf` 在 actionless child 后恰有此空行分隔，原生加载成功（42，诊断为空）；本修复后 Rust `Engine.load_file` 也成功。因此语法区分的是省略动作后“立即”跟随规则与“先有空行”的情况；显式空动作仍有别。EOF 接受及继承链效果继续覆盖。范围为源 framing 到编译边界检查间的物理空行来源信息，保留生成式 SecRule 解析；不针对文件或规则硬编码。证据仅涉及加载，使用合成果实标签语法控制和提供的完整配置文件；未通过 CRS 执行事务。

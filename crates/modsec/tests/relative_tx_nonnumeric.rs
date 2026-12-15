@@ -56,6 +56,23 @@ fn relative_operand_uses_numeric_prefix_for_plain_and_macro_forms_both_direction
 }
 
 #[test]
+fn relative_update_preserves_hyphenated_rule_tx_name_and_prefix_conversion() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:82830,phase:1,pass,nolog,setvar:TX.fruit-label=5,setvar:TX.fruit-label=+2pears\"\n",
+        "SecRule TX:FRUIT-LABEL \"@streq 7\" \"id:82831,phase:1,deny,status:452\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 452,
+            rule_id: 82831
+        }
+    );
+}
+
+#[test]
 fn relative_update_message_labels_later_phase_match() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
