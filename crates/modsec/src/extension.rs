@@ -241,6 +241,9 @@ pub trait Operator: Send + Sync + fmt::Debug {
     /// Evaluate one candidate value against the compiled parameter.
     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError>;
     /// Execute with an optionally source-preserving failure; default preserves legacy behavior.
+    /// Override this method to return `OperatorFailure::new(your_error)` when
+    /// callers need to downcast the provider's concrete error via
+    /// [`std::error::Error::source`] on [`crate::TransactionError`].
     fn try_evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorFailure> {
         self.evaluate(value, parameter)
             .map_err(OperatorFailure::from_legacy)
