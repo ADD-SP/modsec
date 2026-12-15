@@ -76,11 +76,16 @@ def replay_cases(case_groups, invoke):
     report = []
     for group in case_groups:
         source, cases, category = group[:3]
+        # Sparse projections carry their original file ordinals explicitly;
+        # enumeration here is only the legacy compact-input behavior.
+        source_ordinals = group[4] if len(group) > 4 else range(len(cases))
         # The digest must be captured from the exact source bytes before
         # decoding; never reconstruct or infer it from parsed JSON.
         source_sha256 = group[3] if len(group) > 3 else None
         selected = []
-        for ordinal, case in enumerate(cases):
+        if len(source_ordinals) != len(cases):
+            raise ValueError("source ordinal count does not match projected cases")
+        for ordinal, case in zip(source_ordinals, cases):
             if not isinstance(case, dict):
                 report.append({"source": source, "source_sha256": source_sha256, "category": category,
                                "ordinal": ordinal, "identity": {"source": source, "source_sha256": source_sha256,
