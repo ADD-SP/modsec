@@ -34,6 +34,32 @@ fn server_name_is_host_metadata_and_borrowed() {
 }
 
 #[test]
+fn server_addr_remains_host_supplied_when_server_name_comes_from_host() {
+    let host = b"example.invalid:8080";
+    let host_header = [modsec::Header {
+        name: b"Host",
+        value: host,
+    }];
+    let request = Request::with_uri(b"GET", b"/")
+        .with_headers(&host_header)
+        .with_server_addr(b"192.0.2.20");
+    assert_eq!(request.server_addr(), Some(b"192.0.2.20".as_slice()));
+    assert_eq!(request.server_name(), Some(b"example.invalid".as_slice()));
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule SERVER_ADDR \"@streq 192.0.2.20\" \"id:74324,phase:1,pass,setvar:TX.addr=matched\"\n",
+        "SecRule SERVER_NAME \"@streq example.invalid\" \"id:74325,phase:1,pass,setvar:TX.name=matched\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request);
+    assert_eq!(tx.server_addr(), Some(b"192.0.2.20".as_slice()));
+    assert_eq!(tx.server_name(), Some(b"example.invalid".as_slice()));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("addr").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.tx_get("name").unwrap(), Some(b"matched".as_slice()));
+}
+
+#[test]
 fn absent_server_name_does_not_match_or_affect_next_transaction() {
     let rules = Engine
         .load(&rule("SERVER_NAME", "example.invalid"))
