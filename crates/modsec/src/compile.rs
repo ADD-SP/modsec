@@ -901,6 +901,7 @@ pub(super) fn compile(
                         "MULTIPART_PART_HEADERS",
                         "FILES",
                         "FILES_NAMES",
+                        "FILES_SIZES",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -1510,6 +1511,7 @@ pub(super) fn compile(
                                     | "STATUS"
                                     | "STATUS_LINE"
                                     | "RESPONSE_PROTOCOL"
+                                    | "RESPONSE_CONTENT_TYPE"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
                                     | "RESPONSE_HEADERS_NAMES"
@@ -1538,6 +1540,7 @@ pub(super) fn compile(
                                     | "REQUEST_COOKIES_COUNT"
                                     | "FILES"
                                     | "FILES_NAMES"
+                                    | "FILES_SIZES"
                                     | "ARGS"
                                     | "ARGS_GET"
                                     | "ARGS_POST"
@@ -1570,6 +1573,7 @@ pub(super) fn compile(
                                         | "ARGS_POST"
                                         | "MULTIPART_PART_HEADERS"
                                         | "FILES"
+                                        | "FILES_SIZES"
                                         | "XML"
                                 ));
                         if !supported

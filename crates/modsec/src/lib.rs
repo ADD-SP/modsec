@@ -79,7 +79,7 @@ pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
 mod variables;
-pub use variables::{RequestVariables, Value as VariableValue};
+pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
 mod sources;
 pub use sources::SourceError;
 pub mod cookies;
@@ -222,6 +222,8 @@ pub enum TransactionError {
     Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// A time-derived request variable could not be resolved.
+    VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
     ProcessClock(nix::errno::Errno),
 }
@@ -240,6 +242,7 @@ impl fmt::Display for TransactionError {
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
@@ -255,6 +258,7 @@ impl Error for TransactionError {
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
     }
@@ -306,6 +310,9 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// and non-TX mutations. The callback is synchronous and its byte slice is
     /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
     fn on_tx_assignment(&self, _event: TxAssignment) {}
+    /// Observe a successful ordinary TX deletion only when it removed a value.
+    /// The name is normalized and borrowed for this synchronous callback.
+    fn on_tx_deletion(&self, _event: TxDeletion) {}
     /// Observe an ordinary rule that was actually evaluated. This excludes rules
     /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
     /// The event contains rule identity and the final predicate result; `intervention`
@@ -336,6 +343,19 @@ pub struct TxAssignment<'a> {
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
     pub value: &'a [u8],
+}
+
+/// Effective ordinary transaction-local TX deletion, reported at its action point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxDeletion<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Numeric rule ID, when present.
+    pub rule_id: Option<u32>,
+    /// Normalized, lowercase TX name without its `TX.` prefix.
+    pub name: &'a str,
 }
 
 /// Rule result annotated with a process-local transaction token and evaluation phase.
@@ -1584,7 +1604,7 @@ pub struct Transaction<'s, 'r> {
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
-    request_body_file_sizes: Option<Vec<usize>>,
+    request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,

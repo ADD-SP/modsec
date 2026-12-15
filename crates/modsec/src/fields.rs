@@ -20,7 +20,7 @@ pub struct Request<'a> {
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
     multipart_unmatched_boundary: Option<u8>,
-    multipart_file_sizes: Option<&'a [usize]>,
+    multipart_file_sizes: Option<&'a [(Vec<u8>, usize)]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_body: Option<&'a [u8]>,
@@ -191,12 +191,12 @@ impl<'a> Request<'a> {
         self
     }
 
-    pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [usize]) -> Self {
+    pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [(Vec<u8>, usize)]) -> Self {
         self.multipart_file_sizes = Some(sizes);
         self
     }
 
-    pub(crate) fn multipart_file_sizes(&self) -> Option<&'a [usize]> {
+    pub(crate) fn multipart_file_sizes(&self) -> Option<&'a [(Vec<u8>, usize)]> {
         self.multipart_file_sizes
     }
     pub(crate) fn multipart_arguments(&self) -> Option<&'a [OwnedArgument<'a>]> {

@@ -180,3 +180,27 @@ fn ordinary_rules_execute_new_transformations_and_preserve_order_and_reset() {
     );
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:93307,phase:1,pass,t:notARealTransform\"\n").is_err());
 }
+
+#[test]
+fn sql_hex_decode_runs_through_public_fruit_label_rule() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq Fruit: apple\" \"id:93330,phase:1,deny,status:403,t:sqlHexDecode\"\n")
+        .unwrap();
+    let run_label = |value: &[u8]| {
+        let headers = [Header {
+            name: b"X-Fruit-Label",
+            value,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap()
+    };
+    assert_eq!(
+        run_label(b"Fruit: 0x6170706c65"),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93330
+        }
+    );
+    assert_eq!(run_label(b"Fruit: pear"), Outcome::Continue);
+    assert_eq!(run_label(b""), Outcome::Continue);
+}

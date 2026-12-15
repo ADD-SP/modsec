@@ -416,9 +416,13 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
-                            && phase != 3
-                        {
+                        let candidate_values = if selector.eq_ignore_ascii_case("TIME_EPOCH") {
+                            Some(
+                                crate::RequestVariables::try_resolve(request, selector.as_bytes())
+                                    .map_err(TransactionError::VariableResolution)?
+                                    .unwrap_or_default(),
+                            )
+                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL") && phase != 3 {
                             None
                         } else if custom_variables
                             .get(selector_index)
@@ -1028,6 +1032,26 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    let observed_tx_deletion = if tx_regex_matches.is_empty() && !rule.chain {
+                        expression
+                            .get(..11)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:!TX."))
+                            .map(|_| &expression[11..])
+                            .filter(|name| {
+                                !name.is_empty()
+                                    && name.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                            })
+                            .and_then(|name| std::str::from_utf8(name).ok())
+                            .and_then(|name| crate::state::normalize_name_for_observer(name).ok())
+                            .map(|name| (name, false))
+                    } else {
+                        None
+                    };
+                    let observed_tx_deletion = if let Some((name, _)) = observed_tx_deletion {
+                        Some((name.clone(), state.get(&name)?.is_some()))
+                    } else {
+                        None
+                    };
                     // Observe only literal ordinary TX assignments (no macros,
                     // arithmetic, regex candidates, chains, or other collections).
                     let observed_tx = if tx_regex_matches.is_empty() && !rule.chain {
@@ -1224,6 +1248,17 @@ pub(super) fn request_headers(
                                     }));
                             }
                         }
+                    }
+                    if let (Some((name, true)), Some(observer)) = (observed_tx_deletion, observer) {
+                        let event = crate::TxDeletion {
+                            transaction_id,
+                            phase,
+                            rule_id: Some(rule.id),
+                            name: &name,
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            observer.on_tx_deletion(event)
+                        }));
                     }
                 }
                 RuleAction::Capture => {}
