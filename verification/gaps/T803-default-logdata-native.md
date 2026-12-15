@@ -1,0 +1,9 @@
+# T-803: literal default logdata on ordinary SecRule messages
+
+Reference is the installed, unmodified public ModSecurity 3.0.17 (`pkg-config --modversion modsecurity` = 3.0.17). The probe calls public `RulesSet::loadFromUri`, `Transaction::processURI`, and `processRequestHeaders`, then reads retained `Transaction::m_rulesMessages` fields `m_rule.m_ruleId`, `m_message`, and `m_data` directly; no message formatting or logger callback is used. It uses synthetic GET/PUT requests and synthetic fruit labels only.
+
+Reproduce: `g++ -std=c++17 verification/gaps/T803-default-logdata-native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t803-native && /tmp/t803-native`.
+
+Observed load count 4. With phase-1 `SecDefaultAction ... logdata:'default-pear'`, GET records were rule 1 (`own-apple`, `default-pear`) and rule 2 (`own-apple`, `own-plum`): an ordinary rule's own msg does not suppress inherited literal data, while explicit rule logdata overrides it. POST-only rule did not match GET; PUT yielded zero records. A second independent GET reproduced both exact records. Rule 4 is phase 2 and did not execute during request-header processing. Ruleset places its default after the first rule, establishing declaration-order independence for rule 1. Native callback warnings are separate from the inspected stored messages.
+
+Rust regression `literal_default_logdata_inherits_only_for_matching_logged_rules` asserts message identity, data bytes, explicit override, preceding-rule inheritance, no-match, and repeated independent transactions. A separate absent-default assertion is implicit in the existing broad rule-message suite, but absence remains represented as `None` in internal `Metadata`; no public `DefaultAction` field was added. Scope does not establish macro expansion, non-literal data, non-header phase execution, or SecAction behavior.
