@@ -288,6 +288,15 @@ plus an absent request-row control. The producer does not emit a response-call
 row for this request-only profile; that channel is explicitly checked as
 unavailable rather than fabricated or claimed tested by mutation.
 
+The public native runner also emits additive `PHASE` rows at each actual
+lifecycle call site. Each row includes the transaction's public `m_id`, the
+specific call, and its integer return value; a call skipped after an earlier
+error or because its body was empty is explicitly `unavailable`. This differs
+from the legacy `BOUND/HEADERS` request aggregate, which can include request
+body processing. The dedicated native KAT covers a nonempty request body and
+the unavailable empty-body case. These phase rows are not yet consumed by the
+cross-producer association report.
+
 ## Transaction association KAT (named synthetic cases only)
 
 `association_trial.py --named-fruit-kat` is a producer/consumer association
@@ -311,4 +320,5 @@ python3 verification/crs_offline/association_trial.py --named-fruit-kat \
 These synthetic labels are ordinary local data, not persistent identities. This
 KAT does not prove the general `paired_report.py` schema enforces the association;
 that consumer integration and public response/body phase binding remain outside
-this narrow KAT.
+this narrow KAT. Native per-call observations are currently validated only by
+the dedicated runner KAT, not joined into this association report.

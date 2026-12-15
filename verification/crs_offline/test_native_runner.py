@@ -60,6 +60,31 @@ SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:
         self.assertIn("intervention=1\tstatus=403", result.stdout)
         self.assertEqual(result.stdout.count("rule\t"), 1)
 
+    def test_actual_phase_call_observations_are_separate_from_request_aggregate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "phase.conf"
+            path.write_text("SecRuleEngine On\n")
+            result = subprocess.run([str(self.binary), "--file-profile", str(path)],
+                                    input=self.frame(body=b"synthetic-body"), capture_output=True)
+            empty = subprocess.run([str(self.binary), "--file-profile", str(path)],
+                                   input=self.frame(), capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        phases = [line.decode().split("\t") for line in result.stdout.splitlines()
+                  if line.startswith(b"PHASE\t")]
+        self.assertEqual([row[4] for row in phases],
+                         ["CONNECTION", "URI", "REQUEST_HEADERS", "REQUEST_BODY",
+                          "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"])
+        self.assertTrue(all(row[2] == "native.m_id" and row[3].startswith("fruit-") for row in phases))
+        self.assertTrue(all(row[5] != "unavailable" for row in phases[:4] + phases[-1:]))
+        self.assertEqual([row[5] for row in phases[4:6]], ["unavailable", "unavailable"])
+        self.assertIn(b"BOUND\t1\tHEADERS", result.stdout)
+        # Empty response/request body has no process*Body call; it is explicitly
+        # unavailable rather than pretending the preceding aggregate measured it.
+        self.assertEqual(empty.returncode, 0, empty.stderr.decode())
+        empty_phase = next(line for line in empty.stdout.splitlines()
+                           if line.startswith(b"PHASE\t1\tnative.m_id\t") and b"REQUEST_BODY" in line)
+        self.assertTrue(empty_phase.endswith(b"\tunavailable"))
+
     def test_nonmatch_has_no_rule_identifier_or_log(self) -> None:
         result = self.run_rules('''SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:910002,phase:1,deny,status:403,log,msg:'known match'"

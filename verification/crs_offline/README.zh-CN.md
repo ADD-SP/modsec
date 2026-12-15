@@ -170,6 +170,12 @@ Rust 阶段评估保留每次实际阶段调用结果及独立的终止审计决
 
 静态文件配置 KAT 还会捕获同一双阶段水果生产者的实际原生输出，再仅修改已输出的 request 和 logging 数值字段为无效值，并将这些字节交给回放解析器。测试确认原始行保留且阶段证据无效，并包含缺失 request 行控制。该仅请求配置下生产者不会输出 response 调用行；因此该通道明确标为不可用，不伪造或声称通过变异测试。
 
+原生公开 runner 还在每个实际生命周期调用点输出附加 `PHASE` 行，包含事务公开
+`m_id`、具体调用及其整数返回值。因先前错误或空正文而跳过的调用明确标为
+`unavailable`。这不同于可能包含请求正文处理的旧 `BOUND/HEADERS` 请求聚合。
+专用 native KAT 覆盖非空请求正文及不可用的空正文情况；这些行目前尚未由跨生产者
+关联报告消费。
+
 ## 事务关联 KAT（仅命名合成用例）
 
 `association_trial.py --named-fruit-kat` 是 producer/consumer 关联已知答案
@@ -188,4 +194,5 @@ python3 verification/crs_offline/association_trial.py --named-fruit-kat \\
 
 合成标签只是普通本地数据，不是持久身份。此 KAT 不证明通用
 `paired_report.py` schema 已强制实施该关联；该 consumer 集成和公开响应/正文阶段
-绑定不在此窄 KAT 范围内。
+绑定不在此窄 KAT 范围内。Native 每调用观测目前仅由专用 runner KAT 检查，尚未
+加入此关联报告。
