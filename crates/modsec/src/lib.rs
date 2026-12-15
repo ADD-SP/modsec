@@ -989,10 +989,11 @@ impl Engine {
             .map(Ok)?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
-            if logical.is_continued()
-                && original_text
-                    .split_once(char::is_whitespace)
-                    .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecComponentSignature"))
+            if original_text
+                .split_once(char::is_whitespace)
+                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecComponentSignature"))
+                && logical
+                    .has_continuation_before(original_text.find('"').unwrap_or(original_text.len()))
                 && statement::parse_component_signature(original_text).is_ok()
             {
                 let line = source_map
