@@ -60,6 +60,55 @@ pub fn local_second() -> Result<u8, ClockError> {
     local_component(2)
 }
 
+/// Return local calendar components as (year, month, day, ISO weekday).
+pub fn local_date() -> Result<(i32, u8, u8, u8), ClockError> {
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(ClockError::SystemTime)?
+        .as_secs();
+    let seconds = i64::try_from(seconds).map_err(|_| ClockError::TimestampOutOfRange)?;
+    local_date_at(seconds)
+}
+
+/// Project Unix seconds into (year, month, day, ISO weekday) in the local zone.
+pub fn local_date_at(unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError> {
+    #[cfg(unix)]
+    {
+        let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
+        let offset = zone
+            .find_local_time_type(unix_seconds)
+            .map_err(|error| ClockError::TimeZone(error.into()))?
+            .ut_offset() as i64;
+        let local = unix_seconds
+            .checked_add(offset)
+            .ok_or(ClockError::TimestampOutOfRange)?;
+        civil_date(local.div_euclid(86_400))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = unix_seconds;
+        Err(ClockError::UnsupportedPlatform)
+    }
+}
+
+fn civil_date(days: i64) -> Result<(i32, u8, u8, u8), ClockError> {
+    let z = days
+        .checked_add(719_468)
+        .ok_or(ClockError::TimestampOutOfRange)?;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let mut year = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = mp + if mp < 10 { 3 } else { -9 };
+    year += i64::from(month <= 2);
+    let weekday = (days + 3).rem_euclid(7) + 1;
+    let year = i32::try_from(year).map_err(|_| ClockError::TimestampOutOfRange)?;
+    Ok((year, month as u8, day as u8, weekday as u8))
+}
+
 /// Return one coherent local civil-time reading formatted as `HH:MM:SS`.
 pub fn local_time() -> Result<String, ClockError> {
     let seconds = SystemTime::now()
@@ -163,6 +212,39 @@ mod tests {
         assert!(hour_in_timezone(0, "").is_err());
         assert!(hour_in_timezone(i64::MAX, "JST-9").is_err());
         assert_eq!(hour_in_timezone(i64::MIN, "UTC0").unwrap(), 8);
+    }
+
+    #[test]
+    fn civil_dates_cover_epoch_leap_day_rollover_and_iso_weekdays() {
+        assert_eq!(civil_date(0).unwrap(), (1970, 1, 1, 4));
+        assert_eq!(civil_date(19_782).unwrap(), (2024, 2, 29, 4));
+        assert_eq!(civil_date(19_783).unwrap(), (2024, 3, 1, 5));
+        assert_eq!(civil_date(19_784).unwrap(), (2024, 3, 2, 6));
+    }
+
+    #[test]
+    fn civil_date_rejects_years_outside_public_representation() {
+        let min_days = days_from_civil(i64::from(i32::MIN), 1, 1);
+        let max_days = days_from_civil(i64::from(i32::MAX), 12, 31);
+        assert!(civil_date(min_days).is_ok());
+        assert!(civil_date(max_days).is_ok());
+        assert!(matches!(
+            civil_date(min_days - 1),
+            Err(ClockError::TimestampOutOfRange)
+        ));
+        assert!(matches!(
+            civil_date(max_days + 1),
+            Err(ClockError::TimestampOutOfRange)
+        ));
+    }
+
+    fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+        let adjusted = year - i64::from(month <= 2);
+        let era = adjusted.div_euclid(400);
+        let yoe = adjusted - era * 400;
+        let doy = (153 * (month + if month > 2 { -3 } else { 9 }) + 2) / 5 + day - 1;
+        let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+        era * 146_097 + doe - 719_468
     }
 
     #[test]
