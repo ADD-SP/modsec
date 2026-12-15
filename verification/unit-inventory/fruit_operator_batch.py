@@ -203,8 +203,13 @@ def _rust_rows(bindings):
     return rows
 
 
-def measure():
-    batch = fruit_batch_ledger.discover()
+def measure(snapshots=None):
+    """Run both real producers against a fresh, explicitly bound snapshot.
+
+    ``snapshots`` is an optional mapping of synthetic source names to bytes;
+    no module globals or caller-owned files are modified/read during the run.
+    """
+    batch = fruit_batch_ledger.discover(snapshots)
     try:
         _verify_discovery_sources(batch["discovery"], batch["sources"])
         # Both actual component producers receive the exact five discovery
