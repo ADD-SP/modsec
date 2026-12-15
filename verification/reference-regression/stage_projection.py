@@ -5,8 +5,9 @@ import re
 IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordinal", "base", "stage", "transaction")
 # This first projection intentionally supports only a closed synthetic KAT schema.
 # Extending the schema requires an explicit field contract and corresponding tests.
-ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange"))}
-ACTUAL_TYPES = {"status": (str, int)}
+ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange")),
+                 "intervention": frozenset((True, False))}
+ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
 RUST_BATCH_SCHEMA = "modsec-rust-reference-run-batch/v1"
@@ -43,6 +44,8 @@ def adapt_rust_batch(record, manifest):
             item["original"] = found
             if "status" in found:
                 item["status"] = found["status"]
+            if "intervention" in found:
+                item["intervention"] = found["intervention"]
         projected.append(item)
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
             "root": record.get("root"), "relative_path": record.get("path"),
@@ -95,6 +98,8 @@ def adapt_native_batch(record, manifest):
             # an explicit null; neither is a measured status value.
             if "status" in observed:
                 item["status"] = observed["status"]
+            if "intervention" in observed:
+                item["intervention"] = observed["intervention"]
             item["original"] = observed
         projected.append(item)
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),

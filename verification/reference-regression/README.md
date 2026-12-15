@@ -321,3 +321,16 @@ assertion mismatches. Synthetic KAT: `python3 -m unittest
 verification.reference-regression.test_rust_batch` (see
 `AssertionDispositionTests`). This does not infer that the prerequisite
 failure is environmental or an engine defect.
+
+## Manifest-led paired report (bounded synthetic observations)
+
+`inventory_report.py INVENTORY NATIVE.jsonl RUST.jsonl DECLARATIONS.json` emits a report without launching producers. Both batch producers emit versioned `producer_scope` envelopes. The report joins by exact relative path, source digest, and ordinal; retains duplicate declarations, missing rows, duplicates, and orphans; and validates producer source hashes and declared scope. Native runtime provenance additionally requires the measured runner executable and resolved `libmodsecurity` path/hash with pkg-config version 3.0.17. Rust provenance requires the checked-out crate manifest and the measured executable path/hash emitted by the batch invocation. Missing or mismatched runtime evidence withholds the paired conclusion. Load acceptance is separate from execution; equal rejection is explicitly not execution. Only accepted, uniquely identified, adequately bound rows reach `stage_projection`; ordinary status/intervention are compared independently from fixture assertions. Missing observations remain unavailable. Synthetic fruit fixtures are not corpus/compatibility evidence.
+
+Synthetic controls: `python3 -m unittest verification.reference-regression.test_inventory_report verification.reference-regression.test_stage_projection`. They include end-to-end distinct same-basename paths, failed assertions with independent actuals, load acceptance/rejection/unavailable evidence, intervention/status, and a later sibling. Earlier reports based only on status lack load/intervention conclusions; existing assertions remain fixture verdicts, not actual execution equivalence. Broader batch controls are listed in `verification/gaps/T891-native-request-metadata.md`.
+
+
+### 清单驱动配对报告（范围受限）
+
+运行方式：`python3 verification/reference-regression/inventory_report.py INVENTORY NATIVE.jsonl RUST.jsonl DECLARATIONS.json`。工具不会启动生产器。它按完整相对路径、摘要和序号匹配并保留清单项、重复项、缺项、孤立行及断言。Native 运行身份要求实测 runner 与加载器解析出的 libmodsecurity 路径/摘要及 3.0.17 版本；Rust 要求 crate 清单和本次实际执行文件路径/摘要。缺失或不匹配时不作配对结论。加载接受与事务执行分开；相同拒绝不代表执行。只有唯一、身份完整且加载接受的行才比较 status/intervention。断言、缺失观测及可靠性独立保留。
+
+合成测试：`python3 -m unittest verification/reference-regression.test_inventory_report verification/reference-regression.test_stage_projection`。覆盖同名不同路径、失败断言与不同实际值、状态缺失、加载接受/拒绝/不可用及后续兄弟项。未读取或运行语料，未改动生产器、引擎或依赖。
