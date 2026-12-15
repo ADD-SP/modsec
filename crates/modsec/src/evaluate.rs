@@ -1661,7 +1661,13 @@ pub(super) fn request_headers(
                                         )
                                     })?;
                                 let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
-                                let name = std::str::from_utf8(name).map_err(|_| {
+                                let context = (matched_value.as_slice(), matched_name.as_slice());
+                                let name = state.expand_bytes_with_context(
+                                    name,
+                                    Some(context),
+                                    Some(request.method()),
+                                )?;
+                                let name = std::str::from_utf8(&name).map_err(|_| {
                                     StateError::InvalidSetVar(
                                         String::from_utf8_lossy(expression).into_owned(),
                                     )
@@ -1674,7 +1680,6 @@ pub(super) fn request_headers(
                                     )
                                     .into());
                                 }
-                                let context = (matched_value.as_slice(), matched_name.as_slice());
                                 let expanded = state.expand_bytes_with_context(
                                     operand,
                                     Some(context),
@@ -1718,7 +1723,15 @@ pub(super) fn request_headers(
                                     )
                                 })?;
                             let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
-                            let name = std::str::from_utf8(name).map_err(|_| {
+                            let matched_context = matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()));
+                            let name = state.expand_bytes_with_context(
+                                name,
+                                matched_context,
+                                Some(request.method()),
+                            )?;
+                            let name = std::str::from_utf8(&name).map_err(|_| {
                                 StateError::InvalidSetVar(
                                     String::from_utf8_lossy(expression).into_owned(),
                                 )
@@ -1733,9 +1746,7 @@ pub(super) fn request_headers(
                             }
                             let expanded = state.expand_bytes_with_context(
                                 operand,
-                                matched
-                                    .as_ref()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                matched_context,
                                 Some(request.method()),
                             )?;
                             collections
