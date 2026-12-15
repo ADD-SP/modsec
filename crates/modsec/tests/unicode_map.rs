@@ -117,10 +117,10 @@ fn intact_recommended_config_stops_at_its_existing_unsupported_directive() {
     let error = Engine
         .load_file(root.join("modsecurity.conf-recommended"))
         .expect_err("intact config currently contains unsupported directives");
+    let message = error.to_string();
     assert!(
-        error
-            .to_string()
-            .contains("invalid or unsupported directive syntax"),
+        message.contains("invalid or unsupported directive syntax")
+            || message.contains("unsupported variable"),
         "{error}"
     );
     std::fs::remove_dir_all(root).unwrap();

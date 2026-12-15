@@ -1,0 +1,41 @@
+# Custom variables
+
+`Variable` providers are synchronous, `Send + Sync` values registered on a
+`VariableRegistry` before loading rules. `Engine::load_with_variables` resolves
+registered target names at compile time and retains provider handles in that
+immutable ruleset. Names are ASCII alphanumeric/underscore and case-insensitive.
+An unregistered name remains a load error.
+
+Implement `resolve` for a scalar or unnamed sequence. Its selector is the
+complete byte spelling from the rule (for example `FRUIT` or `FRUIT:green`);
+return `None` for an unknown selector and `Some(vec![])` for a known empty
+collection. Every returned byte vector is tested independently in order.
+Implement `resolve_values` for collections with observable member keys; keys
+and values are arbitrary bytes. The default implementation wraps `resolve`
+results as unkeyed values. Providers and their interior state are shared across
+transactions: use synchronization for mutable state, and keep request-local
+data out of shared provider state. The API intentionally returns owned values
+so rulesets can be shared safely while transactions borrow request data.
+
+```rust
+use modsec::{Engine, Variable, VariableRegistry};
+#[derive(Debug)]
+struct Tenant;
+impl Variable for Tenant {
+    fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+        (selector == b"TENANT").then(|| vec![b"acme".to_vec()])
+    }
+}
+let mut variables = VariableRegistry::new();
+variables.register("tenant", Tenant)?;
+let rules = Engine.load_with_variables(
+    "SecRuleEngine On\nSecRule TENANT \"@streq acme\" \"id:1,phase:1,pass\"",
+    &variables,
+)?;
+# let _ = rules;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Custom variables currently participate in ordinary request-variable rule
+evaluation. They are not transaction mutation APIs; target-update and
+count-target forms that cannot preserve provider semantics are rejected.

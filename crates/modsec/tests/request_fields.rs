@@ -97,11 +97,62 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
 }
 
 #[test]
+fn files_combined_size_counts_only_uploaded_file_payload_bytes_per_transaction() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule FILES_COMBINED_SIZE \"@eq 70\" \"id:209940,phase:2,deny,status:403\"\n"
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    // The uploaded payloads match the benign v3.0.17
+    // variable-FILES_COMBINED_SIZE regression case (33 + 37 bytes).
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"ordinary.txt\"\r\nContent-Type: text/plain\r\n\r\nThis is a very small test file..\r\n--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"ordinary.txt\"\r\nContent-Type: text/plain\r\n\r\nThis is another very small test file..\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209940
+        }
+    );
+
+    let text_body =
+        b"--b\r\nContent-Disposition: form-data; name=\"field\"\r\n\r\nabc\r\n--b--\r\n";
+    let mut next = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(text_body),
+    );
+    next.process_request_headers().unwrap();
+    assert_eq!(
+        next.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"not multipart"),
+    );
+    malformed.process_request_headers().unwrap();
+    assert!(malformed.process_request_body().is_err());
+}
+
+#[test]
 fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     let rules = modsec::Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209920,phase:2,deny,status:403\"\n"
+            "SecRule &MULTIPART_PART_HEADERS:a \"@eq 2\" \"id:209920,phase:2,deny,status:403\"\n"
         ))
         .unwrap();
     let headers = [Header {
@@ -149,9 +200,34 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
 }
 
 #[test]
+fn multipart_keyed_count_includes_disposition_and_all_distinct_header_names() {
+    let rules = Engine
+        .load("SecRule &MULTIPART_PART_HEADERS:plum \"@eq 3\" \"id:209931,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"plum\"\r\nX-One: one\r\nX-Two: two\r\n\r\nvalue\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209931
+        }
+    );
+}
+
+#[test]
 fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions() {
     let rules = Engine
-        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209929,phase:2,deny,status:403\"\n")
+        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 2\" \"id:209929,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -249,7 +325,7 @@ fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
         }
     );
     assert_eq!(
-        run("&MULTIPART_PART_HEADERS:fruit", "@eq 2", 209927),
+        run("&MULTIPART_PART_HEADERS:fruit", "@eq 3", 209927),
         modsec::Outcome::Deny {
             status: 418,
             rule_id: 209927

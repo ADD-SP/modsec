@@ -103,3 +103,29 @@ not a replay of corpus cases, a native-reference comparison, or a compatibility
 claim. The byte protocol is tab-delimited framing with hex payloads; arbitrary
 binary YAML scalar adaptation and general assertion evaluation are out of
 scope.
+
+## Phrase and regex operator bridge
+
+`containsWord` and `strmatch` inventory cases are dispatched to the production
+byte-oriented `StringOperator` implementations. The Python-to-binary test
+exercises positive and negative word-boundary/substr cases with plain fruit
+strings and punctuation, plus empty/missing operands, malformed hex, and an
+unknown operator. Both malformed input and malformed parameter hex are asserted
+as `invalid_hex`; a missing parameter field is separately classified as a
+field-count error. These controls test operator truth values only: this adapter
+does not encode rule-level negation, which is applied above these operator
+methods in the engine. Replay output retains each source/ordinal and distinct
+expected, observed, assertion, and adapter-error fields. Rows eligible for
+execution are not thereby proven conformant; fixture assertion results are
+not official implementation comparisons.
+
+The byte adapter now dispatches `pm`, `rx`, and `unconditionalMatch` to the
+production `PhraseMatcher`, `Regex`, and unconditional implementation. Phrase
+operand and subject data remain byte-oriented; regex operands remain UTF-8
+patterns as required by the production API. Invalid regex patterns and compile/
+match errors are retained as adapter errors, not assertion failures.
+`pmFromFile` remains explicitly unsupported in this
+adapter: inventory operands are fixture-relative paths, and this adapter has
+no safe fixture-root mapping; it does not read them via the working directory.
+The adapter KATs use only synthetic `apple`/`banana` inputs and exercise both
+matches and misses. These observations are not claims of official parity.
