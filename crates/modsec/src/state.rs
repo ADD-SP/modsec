@@ -152,7 +152,10 @@ impl std::fmt::Display for StateError {
 }
 impl std::error::Error for StateError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self { Self::ProcessClock(error) => Some(error), _ => None }
+        match self {
+            Self::ProcessClock(error) => Some(error),
+            _ => None,
+        }
     }
 }
 
@@ -1052,11 +1055,14 @@ impl TransactionState {
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
-            } else if selector.eq_ignore_ascii_case(b"DURATION") {
-                let macro_text = String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
-                let start_time = duration_start.ok_or(StateError::InvalidMacro(macro_text))?
+            } else if selector == b"DURATION" {
+                let macro_text =
+                    String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
+                let start_time = duration_start
+                    .ok_or(StateError::InvalidMacro(macro_text))?
                     .map_err(StateError::ProcessClock)?;
-                let now = crate::process_clock::process_cpu_seconds().map_err(StateError::ProcessClock)?;
+                let now = crate::process_clock::process_cpu_seconds()
+                    .map_err(StateError::ProcessClock)?;
                 output.extend_from_slice(format!("{:.6}", now - start_time).as_bytes());
             } else {
                 let macro_end = start + 2 + end + 1;
@@ -1153,6 +1159,25 @@ pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateErr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn duration_assignment_preserves_typed_clock_error_without_mutation() {
+        let mut state = TransactionState::default();
+        let error = state
+            .apply_setvar_bytes_with_rule_revision(
+                b"setvar:TX.fruit=%{DURATION}",
+                None,
+                None,
+                None,
+                None,
+                None,
+                Err(nix::errno::Errno::EINVAL),
+            )
+            .unwrap_err();
+        assert_eq!(error, StateError::ProcessClock(nix::errno::Errno::EINVAL));
+        assert!(std::error::Error::source(&error).is_some());
+        assert!(state.get("fruit").unwrap().is_none());
+    }
 
     #[test]
     fn typed_lookup_distinguishes_missing_empty_and_present_and_retains_name() {
