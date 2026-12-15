@@ -4333,11 +4333,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_policy
             .inspect_with_no_files_limit(
                 self.request.request_body().unwrap_or_default(),
-                self.request_body_supports_no_files_limit,
+                self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
             );
         self.request_body_decision = Some(decision);
         if decision.inbound_data_error() {
             self.request_body_error = true;
+            if self.request_body_processor == "JSON" {
+                self.state.set_request_body_processor_error(true);
+            }
             self.request_body_error_message = Some("request body exceeded configured limit".into());
         }
         if decision.rejected() {

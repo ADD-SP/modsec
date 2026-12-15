@@ -1217,6 +1217,9 @@ pub(super) fn compile(
                         "ARGS_NAMES",
                         "ARGS_GET",
                         "ARGS_POST",
+                        "REQBODY_ERROR",
+                        "REQBODY_PROCESSOR",
+                        "REQBODY_PROCESSOR_ERROR",
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
                         "REQUEST_HEADERS_NAMES",
@@ -2092,6 +2095,7 @@ pub(super) fn compile(
                                     | "REQBODY_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "REQBODY_ERROR_MSG"
+                                    | "REQBODY_PROCESSOR_ERROR_MSG"
                                     | "RESPONSE_STATUS"
                                     | "STATUS"
                                     | "STATUS_LINE"

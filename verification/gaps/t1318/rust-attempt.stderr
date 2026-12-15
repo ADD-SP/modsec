@@ -1,0 +1,3 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/t1318_json_cap verification/gaps/t1318/common.conf`
+invalid macro `INBOUND_DATA_ERROR`
