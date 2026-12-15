@@ -1,9 +1,12 @@
 import unittest
+import tempfile
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import project_outcomes as projection
+import extract
 
 
 class ProjectionTests(unittest.TestCase):
@@ -24,6 +27,29 @@ class ProjectionTests(unittest.TestCase):
                "adapter_error": None, "assertion": "pass" if expected == observation else "fail"}
         row.update(extra)
         return row
+
+    def test_real_extractor_nested_ledger_projects_cases_and_preserves_unresolved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "operators").mkdir()
+            (root / "transformations").mkdir()
+            (root / "operators" / "fruit.json").write_text('[{"input":"apple","ret":1}, 7]', encoding="utf-8")
+            (root / "operators" / "broken.json").write_text('{bad', encoding="utf-8")
+            _, _, ledger = extract.extract(root)
+        discovered = next(
+            f for f in ledger["files"] if f.get("path") == "operators/fruit.json")
+        row = {"category":"operators", "source":"operators/fruit.json", "ordinal":0,
+               "source_sha256":discovered["sha256"], "expected":True, "observation":True,
+               "effective_input":"hex", "conversion_evidence":"hex", "adapter_error":None,
+               "assertion":"pass"}
+        result = projection.project(ledger, [row])
+        projected = next(r for r in result if r["identity"] and r["identity"]["ordinal"] == 0)
+        self.assertEqual(projected["status"], "comparable")
+        self.assertEqual(projected["source"]["discovery_case"], discovered["cases"][0])
+        self.assertTrue(any(r["status"] == "unresolved_source" and
+                            r["source"].get("case", {}).get("original_value") == 7 for r in result))
+        self.assertTrue(any(r["status"] == "unresolved_source" and
+                            r["source"].get("failure_category") == "malformed_json" for r in result))
 
     def test_reordered_and_duplicate_rows_preserve_identity_and_label(self):
         rows = projection.project(self.discovery, [self.outcome(1, False, False), self.outcome(0), self.outcome(0)])

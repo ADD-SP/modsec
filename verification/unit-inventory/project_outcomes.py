@@ -37,11 +37,44 @@ def project(discovery, outcomes, bindings=None):
     """
     bindings = bindings or {}
     positions = defaultdict(list)
-    for row in discovery.get("cases", []):
-        key = identity(row)
-        if key is not None:
-            positions[key].append(row)
-    unresolved = discovery.get("files", [])
+    unresolved = []
+    # The extractor's authoritative schema nests cases under files. Keep the
+    # file/case originals intact while projecting their stable source identity.
+    if isinstance(discovery, dict) and isinstance(discovery.get("files"), list):
+        for file_record in discovery["files"]:
+            if not isinstance(file_record, dict):
+                unresolved.append(file_record)
+                continue
+            cases = file_record.get("cases")
+            if not isinstance(cases, list) or file_record.get("status") != "discovered":
+                unresolved.append(file_record)
+                if not isinstance(cases, list):
+                    continue
+            for case_record in cases:
+                if not isinstance(case_record, dict) or case_record.get("status") != "discovered":
+                    unresolved.append({"file": file_record, "case": case_record})
+                    continue
+                cid = case_record.get("identity")
+                if not isinstance(cid, dict):
+                    unresolved.append({"file": file_record, "case": case_record})
+                    continue
+                row = {"category": file_record.get("category"),
+                       "source": cid.get("relative_path"), "ordinal": cid.get("ordinal"),
+                       "sha256": cid.get("sha256", file_record.get("sha256")),
+                       "case": case_record.get("case"), "discovery_file": file_record,
+                       "discovery_case": case_record}
+                key = identity(row)
+                if key is None:
+                    unresolved.append({"file": file_record, "case": case_record})
+                else:
+                    positions[key].append(row)
+    else:
+        # Retain legacy input compatibility; the extractor ledger is preferred.
+        for row in discovery.get("cases", []) if isinstance(discovery, dict) else []:
+            key = identity(row)
+            if key is not None:
+                positions[key].append(row)
+        unresolved.extend(discovery.get("files", []) if isinstance(discovery, dict) else [])
     out = []
     consumed = set()
     for key, source_rows in positions.items():
@@ -80,7 +113,8 @@ def project(discovery, outcomes, bindings=None):
                  side.get("conversion_evidence") == side.get("effective_input"))
         target["status"] = "comparable" if valid else "unreliable"
     for file_record in unresolved:
-        if file_record.get("status") != "ok" or file_record.get("failure_category"):
+        status = file_record.get("status") if isinstance(file_record, dict) else None
+        if status != "ok" or (isinstance(file_record, dict) and file_record.get("failure_category")):
             out.append({"identity": None, "source": file_record, "outcomes": [],
                         "status": "unresolved_source"})
     return out
