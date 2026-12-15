@@ -3341,9 +3341,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// generated label owned by this transaction. This host-only readback does
     /// not alter the request's raw `unique_id()` value or variable projection.
     pub fn correlation_id(&self) -> Option<&[u8]> {
-        self.request
-            .effective_unique_id()
-            .or_else(|| self.generated_unique_id.as_ref().map(EffectiveUniqueId::as_bytes))
+        self.request.effective_unique_id().or_else(|| {
+            self.generated_unique_id
+                .as_ref()
+                .map(EffectiveUniqueId::as_bytes)
+        })
     }
 
     /// Read a transaction-local TX value as bytes.
