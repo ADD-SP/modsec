@@ -19,6 +19,29 @@ UPSTREAM_PER_CASE_CONFIG = "SecDebugLogLevel 9\n"
 CHILD_TIMEOUT_SECONDS = 30
 
 
+class JsonNumber(int):
+    """Integer with numeric behavior and its original JSON spelling."""
+    def __new__(cls, token):
+        value = super().__new__(cls, token)
+        value.token = token
+        return value
+
+
+class JsonDecimal(float):
+    """Float with numeric behavior and its original JSON spelling."""
+    def __new__(cls, token):
+        value = super().__new__(cls, token)
+        value.token = token
+        return value
+
+
+def preserve_http_version_token(case):
+    request = case.get("request") if isinstance(case, dict) else None
+    version = request.get("http_version") if isinstance(request, dict) else None
+    if isinstance(version, (JsonNumber, JsonDecimal)):
+        request["http_version"] = version.token
+
+
 def finish_child(child, timeout=CHILD_TIMEOUT_SECONDS):
     """Bound child shutdown and drain every remaining output byte/line."""
     try:
@@ -119,8 +142,20 @@ def fixture_field_dispositions(case):
             result[f"request.{field}"] = "supplied_to_engine" if field in ("method", "uri", "headers", "body") else "supplied_but_not_consumed"
     if isinstance(request, dict):
         for field in request:
-            if field not in ("method", "uri", "headers", "body"):
+            if field == "http_version":
+                result["request.http_version"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
+            elif field not in ("method", "uri", "headers", "body"):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
+                result[f"request.{field}"] = "supplied_but_not_consumed"
+    for section, engine_fields in (("client", {"ip": "remote_addr", "port": "remote_port"}),
+                                   ("server", {"ip": "server_addr", "port": "server_port"})):
+        values = case.get(section)
+        if isinstance(values, dict):
+            for source_field, engine_field in engine_fields.items():
+                if source_field in values:
+                    result[f"{section}.{source_field}"] = (f"supplied_to_engine_as_{engine_field}_bytes"
+                        if isinstance(values[source_field], (str, int)) and not isinstance(values[source_field], bool)
+                        else "supplied_but_not_consumed")
     if "expected" in case:
         result["expected"] = "retained; assertions not evaluated"
     return result
@@ -149,15 +184,22 @@ def frame(case):
     fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
+    # Optional connection and version fields preserve absent versus supplied-empty.
+    client, server = case.get("client", {}), case.get("server", {})
+    def optional_bytes(value):
+        if value is None: return "-"
+        if isinstance(value, (str, int)) and not isinstance(value, bool): return "+" + hx(str(value))
+        raise ValueError("unsupported_connection_field")
+    for obj, keys in ((client, ("ip", "port")), (server, ("ip", "port"))):
+        if not isinstance(obj, dict): raise ValueError("unsupported_connection_object")
+        for key in keys: fields.append(optional_bytes(obj.get(key)))
+    fields.append(optional_bytes(request.get("http_version")))
     body = request.get("body")
-    # regression_test.cc converts each JSON string through a C-string pointer;
-    # retain absent separately from a supplied empty array.
-    if body is None and "body" not in request:
-        fields.extend(("0", ""))
+    # Preserve absent separately from a supplied empty body array.
+    if body is None and "body" not in request: fields.extend(("0", ""))
     elif isinstance(body, list) and all(isinstance(chunk, str) for chunk in body):
         fields.extend(("1", upstream_body_bytes(body).hex()))
-    else:
-        raise ValueError("unsupported_request_body; expected array of strings")
+    else: raise ValueError("unsupported_request_body; expected array of strings")
     return "\t".join(fields)
 
 
@@ -221,9 +263,11 @@ def main():
     for path in sorted(root.rglob("*.json")):
         try:
             raw = path.read_bytes()
-            decoder = json.JSONDecoder()
+            # Preserve token spelling without changing the type of unrelated
+            # numeric fixture values such as expected.http_code.
+            decoder = json.JSONDecoder(parse_float=JsonDecimal, parse_int=JsonNumber)
             source_text = raw.decode("utf-8")
-            records = json.loads(source_text)
+            records = json.loads(source_text, parse_float=JsonDecimal, parse_int=JsonNumber)
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             print(json.dumps({"source": str(path), "disposition": "invalid_fixture", "reason": str(e)}))
             totals["errors"] += 1
@@ -241,6 +285,7 @@ def main():
             continue
         cursor += 1
         for index, case in enumerate(records):
+            preserve_http_version_token(case)
             source_id = f"{path}:{index}"
             while cursor < len(source_text) and (source_text[cursor].isspace() or source_text[cursor] == ","):
                 cursor += 1
