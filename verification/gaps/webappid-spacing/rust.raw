@@ -1,8 +1,5 @@
-Rust public API regression observations (`Engine::load_file`, `RuleSet::web_app_id()`, same committed fixture files):
-1 bytes=6 value=Apple<DQ>
-2 bytes=5 value=Apple
-3 bytes=5 value=Apple
-4 bytes=5 value=Apple
-5 bytes=0 value=
-
-Command: `cargo test -p modsec --test web_app_id quoted_webappid_readback_tracks_ascii_separator_spacing --locked`. The test and recorded native client both load the same committed physical files `fixtures/{1,2,3}.conf` (respectively one, two, three ASCII spaces). The Rust client source is `../../rust_client.rs`; native uses `../native_client.cpp`, `RulesSet::loadFromUri`, and public `RulesSet::m_secWebAppId`.
+1 errors=0 set=1 bytes=6 value=Apple<DQ>
+2 errors=0 set=1 bytes=5 value=Apple
+3 errors=0 set=1 bytes=5 value=Apple
+4 errors=0 set=1 bytes=5 value=Apple
+5 errors=0 set=0 bytes=0 value=
