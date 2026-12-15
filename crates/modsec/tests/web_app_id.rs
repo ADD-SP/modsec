@@ -57,8 +57,20 @@ fn omitted_webappid_matches_empty_and_rejects_invalid_values() {
     );
     assert!(Engine.load("SecWebAppId").is_err());
     assert!(Engine.load("SecWebAppId \"\"").is_ok());
-    assert_eq!(Engine.load("SecWebAppId \"Apple\" # synthetic label").unwrap().web_app_id(), "Apple");
-    assert_eq!(Engine.load("SecWebAppId \"fruit # tag\" # trailing comment").unwrap().web_app_id(), "fruit # tag");
+    assert_eq!(
+        Engine
+            .load("SecWebAppId \"Apple\" # synthetic label")
+            .unwrap()
+            .web_app_id(),
+        "Apple"
+    );
+    assert_eq!(
+        Engine
+            .load("SecWebAppId \"fruit # tag\" # trailing comment")
+            .unwrap()
+            .web_app_id(),
+        "fruit # tag"
+    );
     assert!(Engine.load("SecWebAppId \"Apple\" trailing").is_err());
     assert!(Engine.load("SecWebAppId \"Apple\" \"extra\"").is_err());
 }

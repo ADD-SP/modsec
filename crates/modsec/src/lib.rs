@@ -1154,12 +1154,12 @@ impl Engine {
                         // literal label. Keep the unquoted form unchanged; quotes
                         // are delimiters, not part of the configured value.
                         let value = if value.starts_with('"') {
-                            let quoted = value.strip_prefix('"').ok_or_else(|| {
-                                LoadError::new(line, "invalid SecWebAppId value")
-                            })?;
-                            let end = quoted.find('"').ok_or_else(|| {
-                                LoadError::new(line, "invalid SecWebAppId value")
-                            })?;
+                            let quoted = value
+                                .strip_prefix('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            let end = quoted
+                                .find('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
                             // A trailing configuration comment is outside the literal;
                             // a hash within it remains part of the configured bytes.
                             let suffix = quoted[end + 1..].trim();
