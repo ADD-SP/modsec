@@ -222,8 +222,9 @@ mod fields;
 mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
-    Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    ResponseBodyBuilder, UploadMetadata, parse_form, parse_query, parse_query_with_separator,
+    Argument, ArgumentBytes, ArgumentView, EffectiveUniqueId, EffectiveUniqueIdError, FormError,
+    FormLimits, Header, OwnedArgument, Request, ResponseBodyBuilder, UploadMetadata, parse_form,
+    parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -857,6 +858,13 @@ enum RuleCondition {
     },
     /// Compare an IP persistent collection scalar selected by `initcol`.
     IpValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
+    /// Compare a literal member of the transaction's bound RESOURCE collection.
+    ResourceValue {
         name: String,
         operator: MethodOperator,
         parameter: String,
@@ -4053,7 +4061,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             None
         };
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(request.query_arguments(), Some(arguments))
+            if self.request_body_processor == "JSON" {
+                request.with_json_arguments(arguments)
+            } else {
+                request.with_argument_sources(request.query_arguments(), Some(arguments))
+            }
         } else {
             request
         };

@@ -55,6 +55,11 @@ def decode_expected(case):
 def replay_entry(row, run_adapter):
     """Return one terminal ledger row, even when dispatch or transport fails."""
     case = row["case"]
+    source_path = ROOT / row.get("source_path", row["source"])
+    try:
+        source_sha256 = hashlib.sha256(source_path.read_bytes()).hexdigest()
+    except OSError:
+        source_sha256 = None
     name, value = case.get("name"), case.get("input")
     observation = error = None
     result = {"stdout": b"", "stderr": b"", "returncode": None}
@@ -83,7 +88,7 @@ def replay_entry(row, run_adapter):
                "indeterminate_expectation" if expected_state == "indeterminate_expected_output" else
                "indeterminate_observation" if observation is None else
                "pass" if observation == expected_bytes else "fail")
-    return {"id": f"transformations:{row['source']}#{row['ordinal']}", "category": "transformations", "source": row["source"], "ordinal": row["ordinal"], "source_case": case, "input_hex": input_bytes.hex() if input_bytes is not None else None, "input_sha256": hashlib.sha256(input_bytes).hexdigest() if input_bytes is not None else None, "conversion_evidence": "upstream_json2bin_v1" if input_bytes is not None else None, "expected_output_raw": expected, "expected_output_state": expected_state, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "actual_equals_expected": observation == expected_bytes if observation is not None and expected_bytes is not None else None, "assertion": verdict, "adapter_error": error,
+    return {"id": f"transformations:{row['source']}#{row['ordinal']}", "category": "transformations", "source": row["source"], "ordinal": row["ordinal"], "source_sha256": source_sha256, "source_case": case, "input_hex": input_bytes.hex() if input_bytes is not None else None, "input_sha256": hashlib.sha256(input_bytes).hexdigest() if input_bytes is not None else None, "conversion_evidence": "upstream_json2bin_v1" if input_bytes is not None else None, "expected_output_raw": expected, "expected_output_state": expected_state, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "actual_equals_expected": observation == expected_bytes if observation is not None and expected_bytes is not None else None, "assertion": verdict, "adapter_error": error,
             "adapter_returncode": result.get("returncode") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None,
             "adapter_stderr_base64": base64.b64encode(result.get("stderr", b"")).decode("ascii") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None,
             "adapter_stdout_base64": base64.b64encode(raw).decode("ascii") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None}

@@ -1,0 +1,10 @@
+# COUNT-STRING-OPERATORS-001 — ordinary string operators on decimal counts
+
+- Category: missing load capability; status: implemented, independent Rust confirmation pending.
+- Scope: ordinary byte evaluation of decimal request-header collection counts and keyed TX counts; only `@contains`, `@beginsWith`, and `@endsWith` beyond existing `@streq`. No numeric-path or selector-family changes.
+- Found at: assigned base `99c42617341f6275dd4d71bd41360cf8a4bda9e8`.
+- Source evidence: `verification/evidence/count-string/native-v3.0.17.tar.gz`, `fruit-count-native/rust-load-gap-source.txt` preserves the pre-change `compile.rs:1740-1805` acceptance checks (Numeric or Streq for TX count; Numeric or Streq for request count). Ordinary count evaluation already used the transform, dynamic operand expansion, and string operator path. Unsupported operators were rejected during compilation.
+- Root cause/fix: compiler whitelist did not admit this measured simple-string family on the ordinary count route. Implementation admits exactly these three alongside the existing `@streq`; unrelated/numeric routes remain unchanged.
+- Native evidence: original public local v3.0.17, uninstrumented, synthetic benign fruit inputs; 375 configuration/header pairs, 239 actual retained rule-9001 records and 136 nonmatches; all matched a simple string oracle. Native outcomes and precise limits/reproduction are in `verification/evidence/count-string/README.md` and the archive `REPORT.md`. This is implementer-produced reference evidence, not independent Rust verification.
+- Rust repro: `cargo test -p modsec --test request_count --locked ordinary_string_operators_match_decimal_request_and_tx_counts` in the public API regression. It asserts retained outcomes across operators, request/TX counts, transforms, dynamic RHS, zero/missing and `2` versus `02`; native representative rows are in the evidence README.
+- Confirmation: pending independent Rust confirmation on published PR head. Do not close this record until independently confirmed and regression remains permanent.

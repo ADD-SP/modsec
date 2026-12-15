@@ -165,14 +165,19 @@ class TransformationByteKAT(unittest.TestCase):
 
     def test_real_transformation_producer_fruit_byte_known_answers(self):
         """Exercise replay_entry -> real Rust transformation adapter."""
-        cases = [("lowercase", "APPLE", "apple"), ("none", "pear", "pear"),
+        cases = [("lowercase", "APPLE", "apple"), ("lowercase", r"\x41PPLE", "apple"), ("none", "pear", "pear"),
                  ("hexEncode", "plum", "706c756d"), ("lowercase", "", "")]
-        rows = [replay.replay_entry(
-            {"source": "fruit-kat.json", "ordinal": i,
-             "case": {"name": name, "input": value, "output": expected}},
-            replay.run_adapter) for i, (name, value, expected) in enumerate(cases)]
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            fixture = Path(directory) / "immutable.json"
+            fixture.write_bytes(b"synthetic immutable lowercase KAT source\n")
+            rel = fixture.relative_to(ROOT).as_posix()
+            rows = [replay.replay_entry(
+                {"source": "fruit-kat.json", "source_path": rel, "ordinal": i,
+                 "case": {"name": name, "input": value, "output": expected}},
+                replay.run_adapter) for i, (name, value, expected) in enumerate(cases)]
+            self.assertTrue(all(row["source_sha256"] == hashlib.sha256(fixture.read_bytes()).hexdigest() for row in rows))
         self.assertEqual([bytes.fromhex(row["actual_output_hex"]) for row in rows],
-                         [b"apple", b"pear", b"706c756d", b""])
+                     [b"apple", b"apple", b"pear", b"706c756d", b""])
         for row, (_, value, expected) in zip(rows, cases):
             with self.subTest(input=value):
                 self.assertEqual(row["expected_output_raw"], expected)
@@ -180,6 +185,21 @@ class TransformationByteKAT(unittest.TestCase):
                 self.assertTrue(row["actual_equals_expected"])
                 self.assertEqual(row["assertion"], "pass")
                 self.assertIsNone(row["adapter_error"])
+
+    def test_absent_and_bad_expectations_retain_actual_and_do_not_collapse(self):
+        base = {"source": "missing-source", "ordinal": 1, "case": {"name": "lowercase", "input": "APPLE"}}
+        ok = replay.replay_entry(base, lambda _: (b"6170706c65\n", 0))
+        self.assertEqual(ok["expected_output_state"], "not_asserted")
+        self.assertEqual(ok["actual_output_hex"], b"apple".hex())
+        self.assertEqual(ok["assertion"], "not_asserted")
+        self.assertIsNone(ok["source_sha256"])
+        wrong = replay.replay_entry(dict(base, case={**base["case"], "output": "pear"}), lambda _: (b"6170706c65\n", 0))
+        self.assertEqual(wrong["assertion"], "fail")
+        self.assertEqual(wrong["actual_output_hex"], b"apple".hex())
+        malformed = replay.replay_entry(dict(base, case={**base["case"], "output": 42}), lambda _: (b"6170706c65\n", 0))
+        self.assertEqual(malformed["expected_output_state"], "invalid_expected_output")
+        self.assertEqual(malformed["actual_output_hex"], b"apple".hex())
+        self.assertEqual(replay.parse_adapter_output(b"61 62\n"), (None, "malformed_adapter_output"))
 
 if __name__ == "__main__":
     unittest.main()

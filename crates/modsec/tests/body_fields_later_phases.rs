@@ -151,3 +151,43 @@ fn json_fields_are_retained_for_later_phases() {
         }
     );
 }
+
+#[test]
+fn later_json_projection_remains_combined_only_not_form_membership() {
+    for (target, operator, expected) in [
+        ("ARGS:json.fruit", "@streq pear", true),
+        ("ARGS_POST:json.fruit", "@streq pear", false),
+        ("ARGS_POST_COUNT", "@streq 0", true),
+        ("ARGS_POST_NAMES", "@streq json.fruit", false),
+        ("ARGS_NAMES:json.fruit", "@streq json.fruit", true),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRequestBodyAccess On\nSecRule REQUEST_HEADERS:Content-Type \"@contains application/json\" \"id:219807,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\nSecRule {target} \"{operator}\" \"id:219808,phase:3,deny,status:423\"\n"
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"application/json",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/submit?keep=query")
+                .with_headers(&headers)
+                .with_request_body(b"{\"fruit\":\"pear\"}"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            if expected {
+                Outcome::Deny {
+                    status: 423,
+                    rule_id: 219808,
+                }
+            } else {
+                Outcome::Continue
+            },
+            "target {target}"
+        );
+    }
+}
