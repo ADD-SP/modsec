@@ -57,6 +57,15 @@ pub struct RuleTagTargetUpdate<'a> {
     pub target: &'a str,
 }
 
+/// A target addition selected by an exact literal rule message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMsgTargetUpdate<'a> {
+    /// Exact message literal.
+    pub message: &'a str,
+    /// Quoted target expression.
+    pub target: &'a str,
+}
+
 /// A syntactically valid update to a rule's metadata actions.
 pub struct RuleActionUpdate<'a> {
     /// Rule identifier selected by the directive.
@@ -116,7 +125,7 @@ peg::parser! {
             // PEG ordered choice commits to the first successful literal. Put
             // longer keywords first so a shared prefix cannot steal a token.
             "SecAuditLogRelevantStatus" / "SecDebugLogLevel" / "SecDebugLog" / "SecRequestBodyJsonDepthLimit" /
-            "SecRuleUpdateTargetByTag" / "SecRuleUpdateTargetById" /
+            "SecRuleUpdateTargetByTag" / "SecRuleUpdateTargetById" / "SecRuleUpdateTargetByMsg" /
             "SecRuleRemoveByTag" / "SecRuleRemoveByMsg" /
             "SecRuleRemoveById" /
             "SecRuleUpdateActionById" /
@@ -169,6 +178,11 @@ peg::parser! {
             tag_start:position!() quoted_or_single() tag_end:position!() ws()
             target_start:position!() quoted_or_single() target_end:position!() ws0() ![_]
             { (tag_start, tag_end, target_start, target_end) }
+        pub rule msg_target_update() -> (usize, usize, usize, usize) =
+            ws0() "SecRuleUpdateTargetByMsg" ws()
+            msg_start:position!() quoted_or_single() msg_end:position!() ws()
+            target_start:position!() quoted_or_single() target_end:position!() ws0() ![_]
+            { (msg_start, msg_end, target_start, target_end) }
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule remove_by_msg_selector() -> (usize, usize) =
             ws0() "SecRuleRemoveByMsg" ws()
@@ -351,6 +365,21 @@ pub fn parse_tag_target_update(source: &str) -> Result<RuleTagTargetUpdate<'_>, 
     Ok(RuleTagTargetUpdate {
         tag,
         target: &source[target_start..target_end],
+    })
+}
+
+/// Parse one static-message target update.
+pub fn parse_msg_target_update(source: &str) -> Result<RuleMsgTargetUpdate<'_>, ParseError> {
+    let (ms, me, ts, te) = statement::msg_target_update(source).map_err(|e| ParseError {
+        offset: e.location.column.saturating_sub(1),
+    })?;
+    let message = &source[ms + 1..me - 1];
+    if message.is_empty() {
+        return Err(ParseError { offset: ms });
+    }
+    Ok(RuleMsgTargetUpdate {
+        message,
+        target: &source[ts..te],
     })
 }
 

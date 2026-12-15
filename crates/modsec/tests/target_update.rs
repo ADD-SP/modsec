@@ -1,6 +1,96 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
+fn message_target_update_adds_header_to_exact_message_matches_only() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Color \"@streq red\" \"id:31003,phase:1,deny,status:405,msg:'other label'\"\n",
+        "SecRule REQUEST_HEADERS:X-Color \"@streq red\" \"id:31001,phase:1,deny,status:403,msg:'fruit label'\"\n",
+        "SecRule REQUEST_HEADERS:X-Color \"@streq red\" \"id:31002,phase:1,deny,status:404,msg:'fruit label'\"\n",
+        "SecRuleUpdateTargetByMsg 'fruit label' \"REQUEST_HEADERS:X-Fruit\"\n",
+    )).unwrap();
+    let request = || {
+        Request::new("GET").with_headers(&[
+            Header {
+                name: b"X-Color",
+                value: b"blue",
+            },
+            Header {
+                name: b"X-Fruit",
+                value: b"red",
+            },
+        ])
+    };
+    let mut tx = rules.transaction(request());
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 31001
+        }
+    );
+    let mut original = rules.transaction(Request::new("GET").with_headers(&[Header {
+        name: b"X-Color",
+        value: b"red",
+    }]));
+    assert_eq!(
+        original.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 405,
+            rule_id: 31003
+        }
+    );
+    let mut nonmatching = rules.transaction(Request::new("GET").with_headers(&[Header {
+        name: b"X-Fruit",
+        value: b"red",
+    }]));
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 31001
+        }
+    );
+}
+
+#[test]
+fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() {
+    use modsec::LoadErrorKind;
+
+    for directive in [
+        "SecRuleUpdateTargetByMsg fruit REQUEST_HEADERS:X-Fruit",
+        "SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit",
+    ] {
+        let error = Engine
+            .load(&format!("SecRuleEngine On\n{directive}\n"))
+            .expect_err("malformed message selector must be rejected");
+        assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
+    }
+
+    for target in ["!REQUEST_HEADERS:X-Fruit", "REQUEST_HEADERS", "ARGS:fruit"] {
+        let error = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule TX:fruit \"@streq GET\" \"id:31011,phase:1,pass,msg:'fruit label'\"\nSecRuleUpdateTargetByMsg 'fruit label' \"{target}\"\n"
+            ))
+            .expect_err("unsupported target must be rejected");
+        assert_eq!(
+            error.kind(),
+            LoadErrorKind::Unsupported,
+            "{target}: {error}"
+        );
+    }
+
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:fruit \"@streq GET\" \"id:31012,phase:1,pass,msg:'fruit label'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit label' \"REQUEST_HEADERS:X-Fruit\"\n",
+        ))
+        .expect_err("matching unsupported rule target must be rejected");
+    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+}
+
+#[test]
 fn tag_target_update_adds_literal_argument_to_matching_rule_only() {
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:30001,phase:1,deny,status:403,tag:'fruit-tag'\"\nSecRule ARGS:color \"@streq blue\" \"id:30002,phase:1,deny,status:404,tag:'other-tag'\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n").unwrap();
     let mut matched = rules.transaction(Request::new("GET").with_arguments(&[

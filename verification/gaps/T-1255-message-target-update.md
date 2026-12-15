@@ -1,0 +1,13 @@
+# T-1255 — message-selected additive target (Phase 1)
+
+## Scope and status
+
+The Rust loader now accepts `SecRuleUpdateTargetByMsg` with a nonempty single- or double-quoted literal message and one additive positive `REQUEST_HEADERS:<name>` target. Matching is exact and case-sensitive. Existing request-variable rules retain their original targets; the new candidate is appended. Other target forms and matching non-request-variable rules return structured load errors. No target removal or rule disabling is implemented by this increment.
+
+## Evidence
+
+Rust regression: `cargo test -p modsec --test target_update --locked` on the task revision. Two same-message rules and a different-message control test later-added and original fruit headers; focused negatives assert malformed syntax returns `LoadErrorKind::Syntax`, and exclusion, missing selector, unsupported variable, and matching unsupported rule forms return `LoadErrorKind::Unsupported`.
+
+Paired native design measurement: artifact `a8ee96e0-9778-4d76-ac1c-7e525a0b3b05` (`T-1255-native-message-additive-evidence.tar.gz`, SHA-256 `14ffedcca0beb13421ca7586e5bbef8a80ef2bac7aeea52ab89b0a29a635a4aa`). It preserves three physical configs and native raw results. Installed unchanged ModSecurity and pkg-config both report v3.0.17; native library matches the upstream archive build. Invocation: restore artifact directory `/tmp/t1255-native` and run `./reproduce.sh` (C++17 public `RulesSet::loadFromUri`; `g++ -std=c++17 -Wall -Wextra -Werror client.cc $(pkg-config --cflags --libs modsecurity) -o client`). Baseline, exact `orchard`, and different `orchard-other` configs each load with result 3 and empty parser error. Across isolated new/original/none/both fruit-header transactions, baseline logs IDs `[]/[125501,125502,125503]/[]/[125501,125502,125503]`; exact selector logs `[125501,125502]/[125501,125502,125503]/[]/[125501,125502,125503]`; different selector matches baseline. Thus exact selection applies to both same-message rules, not the different-message rule, and retains the original target and rule order. This is actual native behavior, not source-only inference.
+
+Native limits: ASCII literal messages, phase 1, ordinary request header, three rules, and one post-rule update. It does not cover unsupported-form behavior. Rust/native paired execution used separate harnesses rather than identical binary APIs; request/config semantics and four cases correspond. No removal, exclusion, disabling, attack, or external traffic was tested. Native source path and environment checks are in the artifact README; source inspection corroborates implementation but is not the behavioral conclusion.

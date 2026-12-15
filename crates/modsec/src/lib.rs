@@ -2537,6 +2537,16 @@ impl Engine {
                 });
                 continue;
             }
+            if text.trim_start().starts_with("SecRuleUpdateTargetByMsg") {
+                let update = statement::parse_msg_target_update(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByMsg syntax"))?;
+                statements.push(compile::Statement::MsgTargetUpdate {
+                    message: update.message.to_owned(),
+                    target: update.target.trim_matches(['"', '\'']).to_owned(),
+                    line,
+                });
+                continue;
+            }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
                 let update = statement::parse_action_update(text)
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateActionById syntax"))?;
