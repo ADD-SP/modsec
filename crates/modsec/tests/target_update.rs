@@ -1,7 +1,7 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
-fn startup_remove_by_id_removes_prior_rule_only() {
+fn startup_remove_by_id_applies_to_rules_declared_later_too() {
     let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19101,phase:1,deny,status:403\"\nSecRuleRemoveById 19101\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19102,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(
@@ -27,14 +27,14 @@ fn startup_remove_by_id_supports_ranges_unmatched_and_preserves_unselected_rules
 }
 
 #[test]
-fn startup_remove_by_id_does_not_remove_later_rules() {
+fn startup_remove_by_id_range_removes_later_rules_but_preserves_unselected_rule() {
     let rules = Engine.load("SecRuleEngine On\nSecRuleRemoveById 19120-19121\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19120,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19121,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19122,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(
         tx.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 403,
-            rule_id: 19120
+            rule_id: 19122
         }
     );
 }

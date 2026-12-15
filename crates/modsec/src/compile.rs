@@ -190,6 +190,9 @@ pub(super) fn compile(
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
+    // Startup selectors apply to the completed configuration, regardless of
+    // where their directives occur relative to rule declarations.
+    let mut startup_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
     for statement in statements.into_iter().chain(target_updates) {
@@ -473,7 +476,7 @@ pub(super) fn compile(
                     }
                     selected.push((start, end));
                 }
-                rules.retain(|rule| !selected.iter().any(|(a, b)| (*a..=*b).contains(&rule.id)));
+                startup_removals.extend(selected);
             }
             Statement::Action { actions, line } => {
                 continuation = None;
@@ -1587,6 +1590,11 @@ pub(super) fn compile(
         }
         grouped.push(starter);
     }
+    grouped.retain(|rule| {
+        !startup_removals
+            .iter()
+            .any(|(a, b)| (*a..=*b).contains(&rule.id))
+    });
     Ok((
         mode.unwrap_or(RuleEngineMode::On),
         grouped,
