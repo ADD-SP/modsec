@@ -167,3 +167,103 @@ fn repeated_audit_parts_replace_selection_and_missing_facts_stay_empty() {
     assert_eq!(sections[2].part, AuditLogPart::F);
     assert_eq!(sections[2].response_headers, None);
 }
+
+#[test]
+fn selected_body_sections_borrow_attached_bodies_without_exposing_unselected_facts() {
+    for (parts, expected_request, expected_response) in [
+        ("C", Some(b"apple pear".as_slice()), None),
+        ("E", None, Some(b"mango plum".as_slice())),
+        (
+            "CE",
+            Some(b"apple pear".as_slice()),
+            Some(b"mango plum".as_slice()),
+        ),
+        ("B", None, None),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts {parts}\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_request_body(b"apple pear")
+                .with_response_body(b"mango plum"),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        let sections = tx.audit_sections().unwrap();
+        let c = sections.iter().find(|s| s.part == AuditLogPart::C);
+        let e = sections.iter().find(|s| s.part == AuditLogPart::E);
+        assert_eq!(c.and_then(|s| s.request_body), expected_request, "{parts}");
+        assert_eq!(
+            e.and_then(|s| s.response_body),
+            expected_response,
+            "{parts}"
+        );
+        assert!(
+            sections
+                .iter()
+                .filter(|s| s.part != AuditLogPart::C)
+                .all(|s| s.request_body.is_none())
+        );
+        assert!(
+            sections
+                .iter()
+                .filter(|s| s.part != AuditLogPart::E)
+                .all(|s| s.response_body.is_none())
+        );
+    }
+
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts CE\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_request_body(b"")
+            .with_response_body(b""),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let sections = tx.audit_sections().unwrap();
+    assert_eq!(
+        sections
+            .iter()
+            .find(|s| s.part == AuditLogPart::C)
+            .unwrap()
+            .request_body,
+        Some(&[][..])
+    );
+    assert_eq!(
+        sections
+            .iter()
+            .find(|s| s.part == AuditLogPart::E)
+            .unwrap()
+            .response_body,
+        Some(&[][..])
+    );
+
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts CE\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let sections = tx.audit_sections().unwrap();
+    assert_eq!(
+        sections
+            .iter()
+            .find(|s| s.part == AuditLogPart::C)
+            .unwrap()
+            .request_body,
+        None
+    );
+    assert_eq!(
+        sections
+            .iter()
+            .find(|s| s.part == AuditLogPart::E)
+            .unwrap()
+            .response_body,
+        None
+    );
+}
