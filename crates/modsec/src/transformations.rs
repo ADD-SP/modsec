@@ -925,16 +925,23 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if input.is_empty() {
         return value;
     }
-    // v3.0.17 rejects an incomplete unpadded quartet.
-    if !input.contains(&b'=') && input.len() % 4 != 0 {
+    // Ordinary MIME-style line formatting permits ASCII whitespace between
+    // Base64 symbols. Keep the original bytes for the failure fallback.
+    let compact: Vec<u8> = input
+        .iter()
+        .copied()
+        .filter(|byte| !matches!(byte, b' ' | b'\t' | b'\r' | b'\n' | 0x0b | 0x0c))
+        .collect();
+    let encoded = compact.as_slice();
+    if encoded.is_empty() || (!encoded.contains(&b'=') && encoded.len() % 4 != 0) {
         return value;
     }
-    let mut output = Vec::with_capacity(input.len() * 3 / 4);
+    let mut output = Vec::with_capacity(encoded.len() * 3 / 4);
     let mut accumulator = 0_u32;
     let mut bits = 0_u8;
-    for (index, &byte) in input.iter().enumerate() {
+    for (index, &byte) in encoded.iter().enumerate() {
         if byte == b'=' {
-            let remaining = &input[index..];
+            let remaining = &encoded[index..];
             if remaining.len() > 2
                 || remaining.iter().any(|b| *b != b'=')
                 || !matches!(bits, 2 | 4)
@@ -1619,6 +1626,42 @@ mod tests {
         assert_eq!(
             apply_transformations(b"A", &[Transformation::Base64DecodeExt]).as_ref(),
             b""
+        );
+    }
+
+    #[test]
+    fn base64_decode_accepts_line_whitespace_and_preserves_invalid_input() {
+        for input in [
+            b"YXBwbGU=".as_slice(),
+            b"YXBw
+bGU=",
+            b"YXBw
+bGU=",
+            b"YXBw	 bGU=",
+        ] {
+            assert_eq!(
+                apply_transformations(input, &[Transformation::Base64Decode]).as_ref(),
+                b"apple"
+            );
+        }
+        for invalid in [b"YXBwbGU=Z".as_slice(), b"YXBwbG!=", b"YXBwbGU"] {
+            assert_eq!(
+                apply_transformations(invalid, &[Transformation::Base64Decode]).as_ref(),
+                invalid
+            );
+        }
+        assert_eq!(
+            apply_transformations(b"AP8=", &[Transformation::Base64Decode]).as_ref(),
+            &[0, 255]
+        );
+        assert_eq!(
+            apply_transformations(
+                b"YXBw
+bGU=",
+                &[Transformation::Base64DecodeExt]
+            )
+            .as_ref(),
+            b"apple"
         );
     }
 
