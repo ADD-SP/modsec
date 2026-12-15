@@ -95,11 +95,25 @@ class CoordinatorValidation(unittest.TestCase):
                 return record
         self.assertEqual(project(rust=Ambiguous())[0]["report"]["actual_fields"][0]["disposition"], "not_comparable")
 
-        # Producer protocol KAT intentionally admits only the two assigned expected
-        # outputs, so a mismatched producer result is rejected as unavailable by parse_client.
+        # Syntactically valid measured disagreements survive parsing and projection.
         altered = line.replace(b"messages=1", b"messages=0", 1)
-        with self.assertRaises(SystemExit):
-            coordinator.parse_client("rust", altered, b"", 0, coordinator.EXPECTED_SHA256, 164)
+        changed = coordinator.parse_client("rust", altered, b"diagnostic", 0,
+                                           coordinator.EXPECTED_SHA256, 164)
+        changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
+        fields = {item["field"]: item for item in changed_report["actual_fields"]}
+        self.assertEqual(fields["message_count"]["disposition"], "different")
+        self.assertEqual(fields["message_count"]["rust"], 0)
+        self.assertEqual(changed_report["rust"]["record"]["original"]["stderr"], b"diagnostic")
+        changed_outcome = line.replace(b"outcome=Continue", b"outcome=Stop", 1)
+        changed_outcome = changed_outcome.replace(b"rust_result=Ok(Continue)", b"rust_result=Ok(Stop)", 1)
+        changed = coordinator.parse_client("rust", changed_outcome, b"", 0,
+                                           coordinator.EXPECTED_SHA256, 164)
+        changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
+        fields = {item["field"]: item for item in changed_report["actual_fields"]}
+        self.assertEqual(fields["outcome"]["disposition"], "invalid_or_missing")
+        self.assertEqual(fields["rust_result"]["disposition"], "different")
+        self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["outcome"], "Stop")
+        self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["rust_result"], "Ok(Stop)")
 
 
 if __name__ == "__main__":

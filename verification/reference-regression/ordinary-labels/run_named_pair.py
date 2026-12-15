@@ -98,11 +98,10 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
     if not kat:
         raise SystemExit(f"UNAVAILABLE {name} typed KAT output mismatch: {lines[1]!r}")
     method, outcome, phase_return, rust_result, host_effect, count, rule_id, message, data, tag1, tag2 = kat.groups()
-    if (method, host_effect, int(count), int(rule_id), message, data, tag1, tag2) != (
-            "POST", "continue", 1, 6501, "fruit method", "method-data", "fruit:synthetic", "fruit:ordered") or (phase_return is None) == (rust_result is None):
-        raise SystemExit(f"UNAVAILABLE {name} measured KAT differs: {lines[1]!r}")
+    if method != "POST" or (phase_return is None) == (rust_result is None):
+        raise SystemExit(f"UNAVAILABLE {name} KAT identity/framing differs: {lines[1]!r}")
     nonmatch = re.fullmatch(r"NONMATCH method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+) messages=(\d+)", lines[2])
-    if not nonmatch or nonmatch.group(1, 5, 6) != ("GET", "continue", "0") or ((nonmatch.group(3) is None) == (nonmatch.group(4) is None)):
+    if not nonmatch or nonmatch.group(1) != "GET" or ((nonmatch.group(3) is None) == (nonmatch.group(4) is None)):
         raise SystemExit(f"UNAVAILABLE {name} typed nonmatch output mismatch: {lines[2]!r}")
     return ClientObservation(name, returncode, stdout, stderr,
                              Binding("ordinary-labels/explicit-named-kat", size, digest),
