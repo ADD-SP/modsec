@@ -1,0 +1,35 @@
+use modsec::{Engine, Outcome, Request};
+
+#[test]
+fn relative_updates_replace_nonnumeric_values_and_are_visible_later_without_leaking() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:82801,phase:1,pass,nolog,setvar:TX.fruit=+2,setvar:TX.signed=-3,setvar:TX.missing=+2\"\n",
+            "SecRule TX:fruit \"@streq 2\" \"id:82802,phase:2,pass,nolog,setvar:TX.later=1\"\n",
+        ))
+        .unwrap();
+    let mut first = rules.transaction(Request::with_uri(b"GET", b"/"));
+    first.tx_set("TX.fruit", b"pear").unwrap();
+    first.tx_set("TX.signed", b"pear").unwrap();
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(first.tx_get("TX.fruit").unwrap(), Some(&b"2"[..]));
+    assert_eq!(first.tx_get("TX.signed").unwrap(), Some(&b"-3"[..]));
+    assert_eq!(first.tx_get("TX.missing").unwrap(), Some(&b"2"[..]));
+    assert_eq!(first.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(first.tx_get("TX.later").unwrap(), Some(&b"1"[..]));
+
+    let mut second = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(second.tx_get("TX.fruit").unwrap(), Some(&b"2"[..]));
+    assert_eq!(second.tx_get("TX.later").unwrap(), None);
+}
+
+#[test]
+fn relative_update_error_controls_remain_errors() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:82803,phase:1,pass,nolog,setvar:TX.value=+not-a-number\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert!(tx.process_request_headers().is_err());
+}
