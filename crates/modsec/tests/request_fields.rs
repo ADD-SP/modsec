@@ -3008,7 +3008,8 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
     let rules = modsec::Engine.load("SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:209980,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:209981,phase:5,deny,status:403\"\n").unwrap();
     // Match the historical native fixture's query-bearing URI; the XML value
     // must remain available to actual phase-five rule dispatch, not only readback.
-    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit?query=pear").with_request_body(body));
+    let mut tx =
+        rules.transaction(Request::with_uri(b"POST", b"/fruit?query=pear").with_request_body(body));
     assert_eq!(
         tx.process_request_headers().unwrap(),
         modsec::Outcome::Continue
