@@ -162,10 +162,12 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
             ("t", Some(v)) => {
                 let name = unquote(v);
                 if name == "none" {
-                    transformations.clear();
-                } else {
-                    transformations.push(name.to_owned());
+                    return Err(unsupported_err(
+                        a.span.start,
+                        "`t:none` is not valid in SecDefaultAction",
+                    ));
                 }
+                transformations.push(name.to_owned());
             }
             ("chain", None) | ("skip", Some(_)) | ("skipAfter", Some(_)) => {
                 return Err(unsupported_err(
@@ -300,9 +302,9 @@ mod tests {
     }
     #[test]
     fn rule_override_is_ordered_and_phase_local_value_is_retained() {
-        let d = lower(r#""phase:1,log,pass,t:none""#).unwrap();
+        let d = lower(r#""phase:1,log,pass,t:lowercase""#).unwrap();
         let r = inherit(&d, "t:urlDecodeUni,deny,nolog").unwrap();
-        assert_eq!(r.transformations, ["urlDecodeUni"]);
+        assert_eq!(r.transformations, ["lowercase", "urlDecodeUni"]);
         assert_eq!(r.disruptive, DisruptiveAction::Deny);
         assert!(!r.log);
     }
@@ -354,7 +356,7 @@ mod tests {
         }
     }
     #[test]
-    fn none_resets_inherited_transforms_at_its_position() {
+    fn rule_none_resets_inherited_transforms_at_its_position() {
         let d = lower(r#""phase:1,t:lowercase,t:trim,pass""#).unwrap();
         assert_eq!(d.transformations, ["lowercase", "trim"]);
         assert!(
@@ -367,21 +369,12 @@ mod tests {
             inherit(&d, "t:none,t:lowercase").unwrap().transformations,
             ["lowercase"]
         );
-        assert_eq!(
-            lower(r#""phase:1,t:lowercase,t:none,t:trim,pass""#)
-                .unwrap()
-                .transformations,
-            ["trim"]
-        );
+        assert!(lower(r#""phase:1,t:lowercase,t:none,t:trim,pass""#).is_err());
     }
     #[test]
-    fn accepts_none_and_resolves_repeated_phase_actions_in_order() {
-        assert!(
-            lower(r#""phase:1,t:lowercase,t:none,pass""#)
-                .unwrap()
-                .transformations
-                .is_empty()
-        );
+    fn rejects_default_none_and_resolves_repeated_phase_actions_in_order() {
+        // Native v3.0.17 rejects `t:none` specifically in SecDefaultAction.
+        assert!(lower(r#""phase:1,t:lowercase,t:none,pass""#).is_err());
         assert_eq!(
             lower(r#""phase:1,phase:2,pass""#).unwrap().phase,
             Phase::RequestBody
