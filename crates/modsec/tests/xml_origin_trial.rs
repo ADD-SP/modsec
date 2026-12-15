@@ -156,17 +156,44 @@ fn xml_origin_trial_compares_existing_json_and_form_semantics() {
 
 #[test]
 fn xml_origin_trial_uses_parsed_origin_not_later_selected_processor() {
-    let mut source = rule_source("On", "XML", "xml.fruit.name", false);
-    source += "SecAction \"id:3000,phase:2,pass,nolog,ctl:requestBodyProcessor=JSON\"\n";
-    let rules = Engine.load(&source).unwrap();
-    let mut tx = rules.transaction(Request::new("POST").with_request_body(XML));
-    tx.process_request_headers().unwrap();
-    tx.process_request_body().unwrap();
-    assert_eq!(tx.request_body_processor(), "JSON");
-    assert_phase(&tx, 2, "xml.fruit.name", None);
-    tx.process_response_headers().unwrap();
-    assert_phase(&tx, 3, "xml.fruit.name", None);
-    tx.process_response_body().unwrap();
-    tx.process_logging().unwrap();
-    assert_phase(&tx, 5, "xml.fruit.name", None);
+    for explicit_host_form in [false, true] {
+        let mut source = rule_source("On", "XML", "xml.fruit.name", explicit_host_form);
+        source += "SecAction \"id:3000,phase:2,pass,nolog,ctl:requestBodyProcessor=JSON\"\n";
+        let rules = Engine.load(&source).unwrap();
+        let host = [Argument {
+            name: b"host",
+            value: b"pear",
+        }];
+        let request = Request::new("POST").with_request_body(XML);
+        let request = if explicit_host_form {
+            request.with_argument_sources(None, Some(&host))
+        } else {
+            request
+        };
+        let mut tx = rules.transaction(request);
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.request_body_processor(), "JSON");
+        assert_phase(
+            &tx,
+            2,
+            "xml.fruit.name",
+            explicit_host_form.then_some(b"host"),
+        );
+        tx.process_response_headers().unwrap();
+        assert_phase(
+            &tx,
+            3,
+            "xml.fruit.name",
+            explicit_host_form.then_some(b"host"),
+        );
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        assert_phase(
+            &tx,
+            5,
+            "xml.fruit.name",
+            explicit_host_form.then_some(b"host"),
+        );
+    }
 }
