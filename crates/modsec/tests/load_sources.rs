@@ -26,6 +26,24 @@ fn both_orders_compile_and_fire_rules_from_each_labeled_source() {
 }
 
 #[test]
+fn rule_message_provenance_survives_ordered_sources() {
+    let rules = Engine.load_sources(&[
+        ConfigSource::new("fruit-early.conf", "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:88011,phase:1,deny,status:418,msg:'early fruit'\"\n"),
+        ConfigSource::new("fruit-late.conf", "SecRule REQUEST_METHOD \"@streq PUT\" \"id:88012,phase:1,deny,status:419,msg:'late fruit'\"\n"),
+    ]).unwrap();
+    for (method, message) in [("POST", "early fruit"), ("PUT", "late fruit")] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().iter().any(|record| {
+            record
+                .message
+                .as_deref()
+                .is_some_and(|text| text.contains(message))
+        }));
+    }
+}
+
+#[test]
 fn source_specific_parse_error_and_duplicate_id_are_reported() {
     let err = Engine
         .load_sources(&[
@@ -51,6 +69,46 @@ fn source_specific_parse_error_and_duplicate_id_are_reported() {
                 rule("b.conf")
             ])
             .is_err()
+    );
+}
+
+#[test]
+fn earlier_and_middle_source_errors_keep_their_own_path() {
+    for sources in [
+        vec![
+            ConfigSource::new("early.conf", "NotASecDirective value\n"),
+            ConfigSource::new("later.conf", "SecRuleEngine On\n"),
+        ],
+        vec![
+            ConfigSource::new("first.conf", "SecRuleEngine On\n"),
+            ConfigSource::new("middle.conf", "SecRequestBodyLimit nope\n"),
+            ConfigSource::new("last.conf", "SecRequestBodyLimit 10\n"),
+        ],
+    ] {
+        let error = Engine.load_sources(&sources).unwrap_err();
+        let expected = if sources.len() == 2 {
+            "early.conf"
+        } else {
+            "middle.conf"
+        };
+        assert!(
+            matches!(error, SourceError::RuleAt { ref path, .. } if path.to_string_lossy() == expected),
+            "{error}"
+        );
+    }
+}
+
+#[test]
+fn empty_source_has_no_fabricated_origin_for_later_error() {
+    assert!(Engine.load_sources(&[]).is_ok());
+    let error = Engine
+        .load_sources(&[
+            ConfigSource::new("empty.conf", ""),
+            ConfigSource::new("bad.conf", "NotASecDirective value\n"),
+        ])
+        .unwrap_err();
+    assert!(
+        matches!(error, SourceError::RuleAt { path, .. } if path.to_string_lossy() == "bad.conf")
     );
 }
 

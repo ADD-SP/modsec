@@ -1113,9 +1113,19 @@ impl Engine {
             &config.actions,
             &config.transformations,
         )
-        .map_err(|source| SourceError::RuleAt {
-            path: units.last().map(|u| u.path.clone()).unwrap_or_default(),
-            source,
+        .map_err(|source| {
+            // `load_impl` reports the combined-stream line. Resolve it through
+            // the same origin table supplied to the parser; the final unit is
+            // not necessarily where a semantic or syntax error originated.
+            let path = source
+                .line()
+                .checked_sub(1)
+                .and_then(|line| lines.get(line))
+                .map(|line| line.path.clone());
+            match path {
+                Some(path) => SourceError::RuleAt { path, source },
+                None => SourceError::Rule(source),
+            }
         })
     }
     /// Load supported directives; any unknown directive or option is an error.
