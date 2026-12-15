@@ -95,6 +95,7 @@ mod evaluate;
 pub mod lexer;
 pub mod operators;
 pub mod phrase;
+pub mod process_clock;
 pub mod regex;
 pub mod request_body;
 pub mod source_map;
