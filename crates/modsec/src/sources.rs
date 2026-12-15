@@ -658,6 +658,21 @@ mod tests {
             [8801, 8802],
             "wildcard matches load in path order; the unrelated directory is excluded"
         );
+        fs::write(
+            root.join("duplicate.conf"),
+            "Include apple*/pear/once.conf\nInclude apple*/pear/once.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/once.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8804,phase:1,pass,msg:'direct-include'\"\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(root.join("duplicate.conf")),
+            Err(SourceError::RuleAt { source, .. })
+                if source.to_string().contains("duplicate rule id")
+        ), "repeated direct Include must load the same action twice");
         fs::remove_dir_all(dir).unwrap();
     }
 
