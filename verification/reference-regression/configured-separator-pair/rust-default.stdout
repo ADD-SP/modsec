@@ -1,0 +1,5 @@
+load=accepted
+location=body payload=fruit=pear:color=green headers=Continue body=Continue labels=[fruit_whole_pear]
+location=body payload=fruit=plum:color=blue headers=Continue body=Continue labels=[fruit_whole_plum]
+location=query payload=fruit=pear:color=green headers=Continue body=Continue labels=[fruit_whole_pear]
+location=query payload=fruit=plum:color=blue headers=Continue body=Continue labels=[fruit_whole_plum]

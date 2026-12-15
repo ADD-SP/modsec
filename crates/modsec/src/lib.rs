@@ -1171,9 +1171,29 @@ impl Engine {
                     }
                     "SecWebAppId" => {
                         let value = directive.body.trim();
-                        if value.is_empty() || value.starts_with('"') || value.starts_with('\'') {
+                        // v3.0.17's effective WEBAPPID value retains the closing
+                        // quote, despite accepting the opening quote as syntax.
+                        // Preserve that observed behavior; the opening quote is
+                        // not included in the configured value.
+                        let value = if value.starts_with('"') {
+                            let quoted = value
+                                .strip_prefix('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            let end = quoted
+                                .find('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            // A trailing configuration comment is outside the literal;
+                            // a hash within it remains part of the configured bytes.
+                            let suffix = quoted[end + 1..].trim();
+                            if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
+                                return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                            }
+                            &quoted[..=end]
+                        } else if value.is_empty() || value.starts_with('\'') {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
-                        }
+                        } else {
+                            value
+                        };
                         web_app_id = value.to_owned();
                         continue;
                     }
@@ -2466,12 +2486,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
-            match parse_form(
+            match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: 10_000,
                 },
+                self.ruleset.argument_separator,
             ) {
                 Ok(mut arguments) => {
                     // ModSecurity applies SecArgumentsLimit to the combined
@@ -2565,15 +2586,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(
-                query_arguments
-                    .as_deref()
-                    .or(self.request.query_arguments()),
-                Some(arguments),
-            )
-        } else {
-            request
+        let query_arguments = query_arguments
+            .as_deref()
+            .or(self.request.query_arguments());
+        let request = match (query_arguments, body_arguments.as_deref()) {
+            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+            (Some(query), None) => {
+                request.with_argument_sources(Some(query), self.request.form_arguments())
+            }
+            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+            (None, None) => request,
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))

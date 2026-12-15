@@ -292,6 +292,38 @@ fn logdata_observes_same_rule_tx_write_like_native_v317() {
 }
 
 #[test]
+fn highest_severity_macro_tracks_minimum_and_is_transaction_local() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1170,phase:1,pass,log,msg:'four=%{HIGHEST_SEVERITY}',severity:4\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1171,phase:1,pass,log,msg:'two=%{HIGHEST_SEVERITY}',severity:2\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1172,phase:1,pass,log,msg:'six=%{HIGHEST_SEVERITY}',severity:6\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1173,phase:1,pass,log,msg:'warning=%{HIGHEST_SEVERITY}',severity:WARNING\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1174,phase:1,pass,log,msg:'later=%{HIGHEST_SEVERITY}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1175,phase:1,pass,log,msg:'fresh=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [
+            Some("four=4"),
+            Some("two=2"),
+            Some("six=2"),
+            Some("warning=2"),
+            Some("later=2")
+        ]
+    );
+    let mut fresh = rules.transaction(Request::new("POST"));
+    fresh.process_request_headers().unwrap();
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.messages()[0].message.as_deref(), Some("fresh=255"));
+}
+
+#[test]
 fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
     for (id, actions) in [
         (
