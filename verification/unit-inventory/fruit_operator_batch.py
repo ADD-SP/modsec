@@ -187,24 +187,21 @@ def measure():
     batch = fruit_batch_ledger.discover()
     try:
         _verify_discovery_sources(batch["discovery"], batch["sources"])
-        operator_bindings = [item for item in batch["bindings"]
-                             if item["identity"]["category"] == "operators"]
+        # Both actual component producers receive the exact five discovery
+        # bindings. Their outputs are correlated by source identity, never by
+        # request or response position.
         native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
                   "source_sha256": "per-row",
-                  "rows": _native_rows(batch["discovery"], operator_bindings)}
-        # This scoped delivery measures the real native operator producer only.
-        # In particular, an empty transformation stream is not a measured
-        # identity result: paired_report must retain it as unavailable.
-        rust = {"side": "rust", "producer": None, "source_sha256": None,
-                "rows": [], "availability": "unavailable",
-                "reason": "Rust and transformation producers not run in operator-only scope"}
+                  "rows": _native_rows(batch["discovery"], batch["bindings"])}
+        rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
         _verify_discovery_sources(batch["discovery"], batch["sources"])
         return {"discovery": batch["discovery"], "native": native, "rust": rust,
                 "source_bytes_base64": {path: base64.b64encode(record["bytes"]).decode("ascii")
                                          for path, record in batch["sources"].items()},
                 "report": paired_report.report(batch["discovery"], native, rust),
-                "scope": {"measured": "native contains operator rows only",
-                          "unavailable": ["Rust component", "all transformations"]},
+                "scope": {"measured": "native and Rust contains/lowercase/none component rows",
+                          "unavailable": []},
                 "bindings": batch["bindings"],
                 "_temporary_directory": batch["_temporary_directory"]}
     except BaseException:
