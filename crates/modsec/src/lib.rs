@@ -222,8 +222,9 @@ mod fields;
 mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
-    Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    ResponseBodyBuilder, UploadMetadata, parse_form, parse_query, parse_query_with_separator,
+    Argument, ArgumentBytes, ArgumentView, EffectiveUniqueId, EffectiveUniqueIdError, FormError,
+    FormLimits, Header, OwnedArgument, Request, ResponseBodyBuilder, UploadMetadata, parse_form,
+    parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -862,6 +863,13 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Compare a literal member of the transaction's bound RESOURCE collection.
+    ResourceValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
     /// Apply an operator to values whose TX key matches a compiled regex.
     TxRegex {
         regex: Result<regex::Regex, String>,
@@ -1039,6 +1047,23 @@ pub struct AuditLogSection<'a> {
     pub response_body: Option<&'a [u8]>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
+}
+
+/// Engine-owned, finalized view of selected ordinary audit facts.
+///
+/// This is an in-memory view only: it does not serialize a ModSecurity record,
+/// write a file, or route data to an audit sink. References retain the
+/// transaction's input lifetimes.
+#[derive(Debug, Clone)]
+pub struct FinalizedAuditRecord<'a> {
+    /// The sections actually selected, in canonical section order.
+    pub sections: Vec<AuditLogSection<'a>>,
+    /// Whether request-header processing has completed.
+    pub request_headers_processed: bool,
+    /// Whether response-header processing has completed.
+    pub response_headers_processed: bool,
+    /// Whether the logging phase has finalized eligibility.
+    pub logging_processed: bool,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -3011,6 +3036,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
         )
     }
 
+    /// Return an engine-materialized view of the selected ordinary audit facts.
+    ///
+    /// The view becomes available only after [`Transaction::process_logging`]
+    /// has finalized an eligible decision. Only selected, currently supported
+    /// sections are present; unsupported sections are omitted, not fabricated.
+    /// This does not serialize bytes or change audit routing. All fact data is
+    /// borrowed from this transaction.
+    ///
+    /// ```
+    /// let rules = modsec::Engine.load("SecAuditEngine On\nSecRuleEngine On\n").unwrap();
+    /// let mut tx = rules.transaction(modsec::Request::new("GET"));
+    /// assert!(tx.finalized_audit_record().is_none());
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let view = tx.finalized_audit_record().unwrap();
+    /// assert_eq!(view.sections.first().unwrap().part, modsec::AuditLogPart::A);
+    /// ```
+    pub fn finalized_audit_record(&self) -> Option<FinalizedAuditRecord<'_>> {
+        let sections = self.audit_sections()?;
+        Some(FinalizedAuditRecord {
+            sections,
+            request_headers_processed: self.processed,
+            response_headers_processed: self.response_headers_processed,
+            logging_processed: self.logging_processed,
+        })
+    }
+
     /// Dispatch a caller-produced record when audit selection is eligible.
     /// Serialization is deliberately caller-owned; no filesystem or network access occurs.
     pub fn dispatch_audit_record<S: AuditSink>(
@@ -4009,7 +4061,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             None
         };
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(request.query_arguments(), Some(arguments))
+            if self.request_body_processor == "JSON" {
+                request.with_json_arguments(arguments)
+            } else {
+                request.with_argument_sources(request.query_arguments(), Some(arguments))
+            }
         } else {
             request
         };
