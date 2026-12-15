@@ -600,6 +600,8 @@ pub(super) fn request_headers(
                                 .unwrap_or("")
                                 .to_ascii_uppercase();
                             if family == "ARGS"
+                                || family == "ARGS_GET"
+                                || family == "ARGS_POST"
                                 || family == "ARGS_NAMES"
                                 || family == "ARGS_GET_NAMES"
                                 || family == "ARGS_POST_NAMES"
