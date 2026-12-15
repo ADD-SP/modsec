@@ -985,9 +985,18 @@ impl TransactionState {
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."));
         let name_bytes =
             if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
-                // Native destination expansion treats missing TX members as empty.
-                expanded_name =
-                    self.expand_tx_destination(raw_name, matched, request_method, request)?;
+expanded_name = self.expand_bytes_with_rule_revision(
+                    raw_name,
+                    matched,
+                    request_method,
+                    request,
+                    AssignmentMacroContext {
+                        rule_revision,
+                        rule_id,
+                        duration_start: None,
+                    },
+                    true,
+                )?;
                 expanded_name.as_slice()
             } else {
                 raw_name
@@ -1010,6 +1019,7 @@ impl TransactionState {
                 rule_id,
                 duration_start,
             },
+            allow_rule_hyphen,
         )?;
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
@@ -1043,16 +1053,6 @@ impl TransactionState {
         }
     }
 
-    fn expand_tx_destination(
-        &self,
-        input: &[u8],
-        matched: Option<(&[u8], &[u8])>,
-        request_method: Option<&[u8]>,
-        request: Option<&crate::Request<'_>>,
-    ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, matched, request_method, request, true, None)
-    }
-
     fn expand_bytes_with_rule_revision(
         &self,
         input: &[u8],
@@ -1060,6 +1060,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         macro_context: AssignmentMacroContext<'_>,
+        missing_tx_is_empty: bool,
     ) -> Result<Vec<u8>, StateError> {
         // Expand each macro from the original RHS independently. In particular,
         // bytes supplied by the revision are data, not another macro template.
@@ -1101,12 +1102,20 @@ impl TransactionState {
                 output.extend_from_slice(format!("{:.6}", now - start_time).as_bytes());
             } else {
                 let macro_end = start + 2 + end + 1;
-                output.extend_from_slice(&self.expand_bytes_with_request(
-                    &rest[start..macro_end],
-                    matched,
-                    request_method,
-                    request,
-                )?);
+                let macro_bytes = &rest[start..macro_end];
+                let expanded = if missing_tx_is_empty {
+                    self.expand_bytes_with_context_inner(
+                        macro_bytes,
+                        matched,
+                        request_method,
+                        request,
+                        true,
+                        None,
+                    )?
+                } else {
+                    self.expand_bytes_with_request(macro_bytes, matched, request_method, request)?
+                };
+                output.extend_from_slice(&expanded);
             }
             rest = &after[end + 1..];
         }
