@@ -170,55 +170,6 @@ class BatchIntegrationKats(unittest.TestCase):
 @unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
 class NativeMessageTests(unittest.TestCase):
     def test_native_phase_ledger_from_synthetic_fruit_runs(self):
-        # Exercise actual producer output through its parser using only local,
-        # synthetic fruit cases. Never follow the URL field in observations.
-        cases = [
-            {"title": "fruit pear absent body", "rules": ["SecRuleEngine On",
-             'SecRule REQUEST_URI "@streq /fruit/pear" "id:987681,phase:1,pass,log,msg:\'pear marker\'"'],
-             "request": {"method": "GET", "uri": "/fruit/pear", "headers": {}},
-             "response": {"status": 204}},
-            {"title": "fruit plum supplied body", "rules": ["SecRuleEngine On",
-             'SecRule REQUEST_URI "@streq /fruit/plum" "id:987682,phase:1,deny,status:418,log,msg:\'plum marker\'"'],
-             "request": {"method": "POST", "uri": "/fruit/plum", "headers": {},
-                         "body": ["fruit:plum"]}, "response": {"status": 204}},
-        ]
-        observations = []
-        for case in cases:
-            with tempfile.TemporaryDirectory() as directory:
-                fixture = pathlib.Path(directory) / "fruit.json"
-                fixture.write_text(json.dumps([case]), encoding="utf-8")
-                result = subprocess.run(["python3", str(SCRIPT), str(fixture), "0"],
-                                        text=True, capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            observations.append(json.loads(result.stdout))
-        order = ["request_headers", "request_body", "response_headers",
-                 "response_body", "logging"]
-        self.assertEqual([[call["stage"] for call in row["phase_calls"]]
-                          for row in observations], [order, order])
-        self.assertEqual(observations[0]["phase_calls"][1], {
-            "stage": "request_body", "state": "omitted", "return_code": None,
-            "return_code_availability": "unavailable"})
-        self.assertEqual(observations[1]["phase_calls"][1], {
-            "stage": "request_body", "state": "called", "return_code": 1,
-            "return_code_availability": "available"})
-        for row in observations:
-            self.assertEqual(row["phase_calls"][-1], {
-                "stage": "logging", "state": "called", "return_code": None,
-                "return_code_availability": "unavailable"})
-            self.assertIn(b"marker", base64.b64decode(row["server_log_raw_base64"]))
-        self.assertEqual(observations[0]["http_status_observation"]["source"],
-                         "supplied_host_status")
-        self.assertEqual(observations[0]["observed_http_code"], 204)
-        self.assertIn(b"pear marker", base64.b64decode(
-            observations[0]["server_log_raw_base64"]))
-        self.assertFalse(any(stage["intervention"] for stage in observations[0]["stages"]))
-        self.assertEqual(observations[1]["http_status_observation"]["source"],
-                         "public_intervention")
-        self.assertEqual(observations[1]["observed_http_code"], 418)
-        self.assertTrue(any(stage["intervention"] and stage["status"] == 418
-                            for stage in observations[1]["stages"]))
-
-    def test_native_phase_ledger_from_synthetic_fruit_runs(self):
         # Exercise both ends of the actual producer/consumer boundary. The
         # first transaction has no request-body call; the second supplies a
         # body and receives a real disruptive intervention. No corpus fixture
