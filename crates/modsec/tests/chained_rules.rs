@@ -638,6 +638,15 @@ fn omitted_action_boundary_distinguishes_a_blank_line_from_comment_or_eof() {
         assert!(Engine.load(&source).is_err(), "accepted {boundary:?}");
     }
 
+    let bare_blank = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7055,phase:1,pass,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\"\n",
+        "\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7056,phase:1,pass\"\n"
+    );
+    assert!(Engine.load(bare_blank).is_ok());
+
     let separated = concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:7053,phase:1,pass,chain\"\n",
