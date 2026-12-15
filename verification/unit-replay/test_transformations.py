@@ -92,5 +92,38 @@ class TransformationByteKAT(unittest.TestCase):
         self.assertEqual(len(loaded), 2)
         self.assertEqual([r["assertion"] for r in loaded], ["fail", "indeterminate_observation"])
 
+    def test_terminal_launch_timeout_and_success_rows_keep_raw_evidence(self):
+        import base64
+        import subprocess
+        base = {"source": "mock.json", "ordinal": 7,
+                "case": {"name": "hexEncode", "input": "pear", "output": "pear"}}
+        outcomes = [
+            ({"stdout": b"", "stderr": b"missing", "returncode": None, "failure": "adapter_launch_error"}, "adapter_launch_error", "indeterminate_observation"),
+            ({"stdout": b"partial", "stderr": b"hung", "returncode": None, "failure": "adapter_timeout"}, "adapter_timeout", "indeterminate_observation"),
+            ({"stdout": b"70656172\n", "stderr": b"warning", "returncode": 0}, None, "pass"),
+            ({"stdout": b"partial", "stderr": b"boom", "returncode": 9}, "adapter_process_error", "indeterminate_observation"),
+        ]
+        for result, error, verdict in outcomes:
+            with self.subTest(error=error):
+                row = replay.replay_entry(base, lambda _request: result)
+                self.assertEqual(row["id"], "transformations:mock.json#7")
+                self.assertEqual(row["adapter_error"], error)
+                self.assertEqual(row["assertion"], verdict)
+                self.assertEqual(base64.b64decode(row["adapter_stdout_base64"]), result["stdout"])
+                self.assertEqual(base64.b64decode(row["adapter_stderr_base64"]), result["stderr"])
+
+    def test_launch_oserror_is_converted_and_following_case_continues(self):
+        base = {"source": "mock.json", "ordinal": 8,
+                "case": {"name": "hexEncode", "input": "pear"}}
+        with unittest.mock.patch.object(replay.subprocess, "run", side_effect=PermissionError("EACCES: denied")):
+            failed = replay.replay_entry(base, replay.run_adapter)
+        self.assertEqual(failed["id"], "transformations:mock.json#8")
+        self.assertEqual(failed["adapter_error"], "adapter_launch_error")
+        self.assertIn(b"EACCES", __import__("base64").b64decode(failed["adapter_stderr_base64"]))
+        good = dict(base, ordinal=9)
+        row = replay.replay_entry(good, lambda _request: {"stdout": b"70656172\n", "stderr": b"", "returncode": 0})
+        self.assertEqual(row["id"], "transformations:mock.json#9")
+        self.assertIsNone(row["adapter_error"])
+
 if __name__ == "__main__":
     unittest.main()
