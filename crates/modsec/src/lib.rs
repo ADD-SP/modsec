@@ -1405,7 +1405,7 @@ impl Engine {
             let actions = parsed
                 .actions
                 .strip_prefix('"')
-                .and_then(|s| s.strip_suffix('"'))
+                .map(|s| s.strip_suffix('"').unwrap_or(s))
                 .unwrap_or("");
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
