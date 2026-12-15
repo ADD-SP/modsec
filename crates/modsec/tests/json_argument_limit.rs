@@ -49,17 +49,29 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
     assert_eq!(length, 30);
     assert_eq!(outcome, Outcome::Continue);
     for id in ["982701", "982703", "982705"] {
-        assert!(messages.iter().any(|(actual, _)| actual == id), "{messages:?}");
+        assert!(
+            messages.iter().any(|(actual, _)| actual == id),
+            "{messages:?}"
+        );
     }
-    assert!(!messages.iter().any(|(id, _)| id == "982706"), "{messages:?}");
+    assert!(
+        !messages.iter().any(|(id, _)| id == "982706"),
+        "{messages:?}"
+    );
     assert!(
         messages.iter().any(|(id, _)| id == "982702"),
         "{messages:?}"
     );
     for id in ["982701", "982703", "982705"] {
-        assert!(messages.iter().any(|(actual, _)| actual == id), "{messages:?}");
+        assert!(
+            messages.iter().any(|(actual, _)| actual == id),
+            "{messages:?}"
+        );
     }
-    assert!(!messages.iter().any(|(id, _)| id == "982706"), "{messages:?}");
+    assert!(
+        !messages.iter().any(|(id, _)| id == "982706"),
+        "{messages:?}"
+    );
     let (error, message, length, outcome, messages) =
         run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
     assert!(error);
