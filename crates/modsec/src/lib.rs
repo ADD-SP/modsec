@@ -298,7 +298,7 @@ enum RuleCondition {
     Always,
     /// Every member of an explicit chain must match before its actions run.
     All(Vec<RuleCondition>),
-    /// One chain member's predicate and its independent transformation policy.
+    /// One chain member predicate with its independent transform policy.
     ChainMember {
         condition: Box<RuleCondition>,
         transformations: Vec<Transformation>,

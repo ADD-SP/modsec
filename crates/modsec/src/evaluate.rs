@@ -14,10 +14,25 @@ pub(super) struct EvaluationStage {
 
 /// Iterate grouped predicates in source order. All leaves share the ordinary
 /// condition evaluator below, so captures and candidate contexts are retained.
-fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = &RuleCondition> + '_> {
+type Condition<'a> = (
+    &'a RuleCondition,
+    Option<&'a [crate::Transformation]>,
+    Option<bool>,
+);
+
+fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
     match condition {
         RuleCondition::All(children) => Box::new(children.iter().flat_map(conditions)),
-        leaf => Box::new(std::iter::once(leaf)),
+        RuleCondition::ChainMember {
+            condition,
+            transformations,
+            multi_match,
+        } => {
+            Box::new(conditions(condition).map(move |(leaf, _, _)| {
+                (leaf, Some(transformations.as_slice()), Some(*multi_match))
+            }))
+        }
+        leaf => Box::new(std::iter::once((leaf, None, None))),
     }
 }
 
@@ -88,11 +103,13 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-        for condition in conditions(&rule.condition) {
+        for (condition, member_transformations, member_multi_match) in conditions(&rule.condition) {
+            let transformations = member_transformations.unwrap_or(&rule.transformations);
+            let multi_match = member_multi_match.unwrap_or(rule.multi_match);
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
                 // would indicate a malformed recursive traversal.
-                RuleCondition::All(_) => (false, None),
+                RuleCondition::All(_) | RuleCondition::ChainMember { .. } => (false, None),
                 RuleCondition::Always => (true, None),
                 RuleCondition::Marker { .. } => (false, None),
                 RuleCondition::RequestVariables {
@@ -144,7 +161,7 @@ pub(super) fn request_headers(
                                 let context_name = name.clone();
                                 has_candidate = true;
                                 let transformed =
-                                    crate::apply_transformations(value, &rule.transformations);
+                                    crate::apply_transformations(value, transformations);
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -192,7 +209,7 @@ pub(super) fn request_headers(
                             for (value, name) in &matched_values {
                                 has_candidate = true;
                                 let transformed =
-                                    crate::apply_transformations(value, &rule.transformations);
+                                    crate::apply_transformations(value, transformations);
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -248,7 +265,7 @@ pub(super) fn request_headers(
                                 let transformed =
                                     crate::transformations::apply_transformations_with_unicode_map(
                                         &value,
-                                        &rule.transformations,
+                                        transformations,
                                         unicode_map.map(crate::UnicodeMap::table),
                                     );
                                 let candidate = transformed.as_ref();
@@ -375,16 +392,16 @@ pub(super) fn request_headers(
                         if let Some(values) = candidate_values {
                             for value in values {
                                 has_candidate = true;
-                                let candidates: Vec<Vec<u8>> = if rule.multi_match {
+                                let candidates: Vec<Vec<u8>> = if multi_match {
                                     crate::transformations::transformation_rounds_with_map(
                                         &value.bytes,
-                                        &rule.transformations,
+                                        transformations,
                                         unicode_map,
                                     )
                                 } else {
                                     vec![
                                         crate::transformations::apply_transformations_with_unicode_map(
-                                            &value.bytes, &rule.transformations,
+                                            &value.bytes, transformations,
                                             unicode_map.map(crate::UnicodeMap::table),
                                         )
                                         .into_owned(),
