@@ -1761,6 +1761,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let evaluation_request = evaluation_request
             .without_response_status()
+            .without_response_headers_and_protocol()
             .without_response_body();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
@@ -2131,7 +2132,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
         let request = if phase < 3 {
-            request.without_response_status().without_response_body()
+            request
+                .without_response_status()
+                .without_response_headers_and_protocol()
+                .without_response_body()
         } else if phase == 3 {
             request.without_response_body()
         } else if phase == 5 && !self.response_body_processed {
