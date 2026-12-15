@@ -42,3 +42,15 @@ fn computed_resource_key_rejects_non_tx_macros() {
     assert!(tx.process_request_headers().is_err());
     assert_eq!(tx.resource_collection_key(), None);
 }
+
+#[test]
+fn computed_resource_key_accepts_hyphenated_tx_rule_names() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:99013,phase:1,setvar:tx.fruit-label=red,initcol:resource=fruit-%{TX.fruit-label},pass,nolog\"\n",
+        "SecAction \"id:99014,phase:1,setvar:tx.fruit-label=ripe,initcol:resource=%{TX.fruit-label}--basket,pass,nolog\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some("ripe--basket"));
+}
