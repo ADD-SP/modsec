@@ -152,6 +152,13 @@ peg::parser! {
             target_start:position!() quoted() target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
+        pub rule remove_by_msg_selector() -> (usize, usize) =
+            ws0() "SecRuleRemoveByMsg" ws()
+            start:position!() value:(quoted_value() / legacy_value()) end:position!()
+            ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
+            { let _ = (start, end); value }
+        rule quoted_value() -> (usize, usize) = "\"" start:position!() (!"\"" "\\" [_] / !"\"" [_])* end:position!() "\"" { (start, end) }
+        rule legacy_value() -> (usize, usize) = start:position!() (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+ end:position!() { (start, end) }
         pub rule action_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateActionById" ws() id_start:position!()
             digits:$(['0'..='9']+) id_end:position!() ws()
@@ -324,6 +331,14 @@ pub fn parse_action_update(source: &str) -> Result<RuleActionUpdate<'_>, ParseEr
         rule_id,
         actions: &source[action_start..action_end],
     })
+}
+
+/// Parse the generated syntax for a startup message-removal selector.
+pub(crate) fn parse_remove_by_msg_selector(source: &str) -> Result<&str, ParseError> {
+    let (start, end) = statement::remove_by_msg_selector(source).map_err(|e| ParseError {
+        offset: e.location.column.saturating_sub(1),
+    })?;
+    Ok(&source[start..end])
 }
 
 /// Parse one generated-lexer logical line as a `SecAction` statement.
