@@ -1129,15 +1129,7 @@ impl Engine {
             let (keyword, _) = original_text
                 .split_once(char::is_whitespace)
                 .unwrap_or((original_text, ""));
-            let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
-                Some("SecRuleEngine")
-            } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
-                Some("SecWebAppId")
-            } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
-                Some("SecRequestBodyAccess")
-            } else {
-                None
-            };
+            let canonical = statement::canonical_directive(keyword);
             let text = if let Some(canonical) = canonical {
                 // All accepted canonical spellings are ASCII and have exactly
                 // the same byte length as their case variants. Replace only
@@ -1262,15 +1254,12 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyAccess" => {
-                        request_body_access = match directive.body.trim() {
-                            "On" => request_body::BodyAccess::On,
-                            "Off" => request_body::BodyAccess::Off,
-                            _ => {
-                                return Err(LoadError::new(
-                                    line,
-                                    "invalid SecRequestBodyAccess value",
-                                ));
-                            }
+                        request_body_access = if directive.body.trim().eq_ignore_ascii_case("On") {
+                            request_body::BodyAccess::On
+                        } else if directive.body.trim().eq_ignore_ascii_case("Off") {
+                            request_body::BodyAccess::Off
+                        } else {
+                            return Err(LoadError::new(line, "invalid SecRequestBodyAccess value"));
                         };
                         continue;
                     }
@@ -1440,16 +1429,17 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
-                        request_body_action = match directive.body.trim() {
-                            "Reject" => request_body::BodyLimitAction::Reject,
-                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
-                            _ => {
+                        request_body_action =
+                            if directive.body.trim().eq_ignore_ascii_case("Reject") {
+                                request_body::BodyLimitAction::Reject
+                            } else if directive.body.trim().eq_ignore_ascii_case("ProcessPartial") {
+                                request_body::BodyLimitAction::ProcessPartial
+                            } else {
                                 return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecRequestBodyLimitAction value",
                                 ));
-                            }
-                        };
+                            };
                         continue;
                     }
                     "SecRequestBodyJsonDepthLimit" => {
@@ -1463,15 +1453,15 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyAccess" => {
-                        response_body_access = match directive.body.trim() {
-                            "On" => true,
-                            "Off" => false,
-                            _ => {
-                                return Err(LoadError::new(
-                                    line,
-                                    "invalid SecResponseBodyAccess value",
-                                ));
-                            }
+                        response_body_access = if directive.body.trim().eq_ignore_ascii_case("On") {
+                            true
+                        } else if directive.body.trim().eq_ignore_ascii_case("Off") {
+                            false
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid SecResponseBodyAccess value",
+                            ));
                         };
                         continue;
                     }
@@ -1483,16 +1473,17 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyLimitAction" => {
-                        response_body_limit_action = match directive.body.trim() {
-                            "Reject" => request_body::BodyLimitAction::Reject,
-                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
-                            _ => {
+                        response_body_limit_action =
+                            if directive.body.trim().eq_ignore_ascii_case("Reject") {
+                                request_body::BodyLimitAction::Reject
+                            } else if directive.body.trim().eq_ignore_ascii_case("ProcessPartial") {
+                                request_body::BodyLimitAction::ProcessPartial
+                            } else {
                                 return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecResponseBodyLimitAction value",
                                 ));
-                            }
-                        };
+                            };
                         continue;
                     }
                     "SecResponseBodyMimeTypesClear" => {
@@ -4015,5 +4006,53 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             observer.0.lock().unwrap()[1].result,
             Some(PhaseResult::Error)
         );
+    }
+}
+
+#[cfg(test)]
+mod body_declaration_case_tests {
+    use super::{Engine, LoadErrorKind, request_body};
+
+    #[test]
+    fn mixed_case_body_declarations_and_options_load_with_effective_values() {
+        let rules = Engine
+            .load(
+                "sEcWeBaPpId OrchardBlue\nSeCrEqUeStBoDyAcCeSs oFf\nSeCrEqUeStBoDyLiMiT 12345\nSeCrEqUeStBoDyNoFiLeSlImIt 6789\nSeCrEqUeStBoDyLiMiTaCtIoN pRoCeSsPaRtIaL\nSeCrEsPoNsEbOdYaCcEsS oN\nSeCrEsPoNsEbOdYlImItAcTiOn rEjEcT\nSeCrEsPoNsEbOdYlImIt 54321\n",
+            )
+            .unwrap();
+        assert_eq!(rules.web_app_id(), "OrchardBlue");
+        assert_eq!(
+            rules.request_body_policy.access,
+            request_body::BodyAccess::Off
+        );
+        assert_eq!(rules.request_body_policy.limit, 12345);
+        assert_eq!(rules.request_body_policy.no_files_limit, 6789);
+        assert_eq!(
+            rules.request_body_policy.action,
+            request_body::BodyLimitAction::ProcessPartial
+        );
+        assert!(rules.response_body_access);
+        assert_eq!(rules.response_body_limit, 54321);
+        assert_eq!(
+            rules.response_body_limit_action,
+            request_body::BodyLimitAction::Reject
+        );
+    }
+
+    #[test]
+    fn malformed_option_and_misspelled_keyword_keep_typed_load_errors() {
+        let error = Engine.load("SecRequestBodyAccess maybe\n").unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+        assert_eq!(error.line(), 1);
+
+        let error = Engine
+            .load("SecRequestBodyLimitAction perhaps\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+        assert_eq!(error.line(), 1);
+
+        let error = Engine.load("SecRequestBodyLimti 10\n").unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+        assert_eq!(error.line(), 1);
     }
 }

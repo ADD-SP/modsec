@@ -219,15 +219,7 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
         let text = pending.trim();
         let normalized;
         let (keyword, _) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
-        let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
-            Some("SecRuleEngine")
-        } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
-            Some("SecWebAppId")
-        } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
-            Some("SecRequestBodyAccess")
-        } else {
-            None
-        };
+        let canonical = canonical_directive(keyword);
         let text = if let Some(canonical) = canonical {
             // Canonical declaration keywords and their ASCII case variants
             // have equal byte lengths. Preserve all following source bytes.
@@ -260,6 +252,24 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
         });
     }
     Ok(parsed)
+}
+
+pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
+    const NAMES: &[&str] = &[
+        "SecRuleEngine",
+        "SecWebAppId",
+        "SecRequestBodyAccess",
+        "SecRequestBodyLimit",
+        "SecRequestBodyNoFilesLimit",
+        "SecRequestBodyLimitAction",
+        "SecResponseBodyAccess",
+        "SecResponseBodyLimit",
+        "SecResponseBodyLimitAction",
+    ];
+    NAMES
+        .iter()
+        .copied()
+        .find(|name| keyword.eq_ignore_ascii_case(name))
 }
 
 /// Parse the generated syntax for one quoted component signature.
