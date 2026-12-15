@@ -153,6 +153,45 @@ SecRule IP:bound "@streq kept" "id:912018,phase:1,deny,status:424,nolog"
 }
 
 #[test]
+fn ip_scalar_streq_expands_tx_rhs_at_evaluation_time() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:912040,phase:1,initcol:ip=198.51.100.40,pass,nolog"
+SecAction "id:912041,phase:1,setvar:TX.expected=blue,pass,nolog"
+SecAction "id:912042,phase:1,setvar:IP.fruit=blue,pass,nolog"
+SecRule IP:fruit "@streq %{TX.expected}" "id:912043,phase:1,deny,status:425,nolog"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 425,
+            rule_id: 912043
+        }
+    );
+    assert_eq!(
+        rules
+            .collections()
+            .get(modsec::collections::Collection::Ip, "198.51.100.40:fruit")
+            .unwrap(),
+        Some(b"blue".to_vec())
+    );
+
+    let literal = Engine.load("SecRuleEngine On\nSecAction \"id:912044,phase:1,initcol:ip=literal,pass,nolog\"\nSecAction \"id:912045,phase:1,setvar:IP.fruit=blue,pass,nolog\"\nSecRule IP:fruit \"@streq blue\" \"id:912046,phase:1,deny,status:426,nolog\"\n").unwrap();
+    let mut literal_tx = literal.transaction(Request::new("GET"));
+    assert_eq!(
+        literal_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 426,
+            rule_id: 912046
+        }
+    );
+}
+
+#[test]
 fn prebound_key_change_preserves_write_in_old_key_and_reader_order() {
     let rules = Engine.load(
         r#"SecRuleEngine On
