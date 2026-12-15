@@ -35,4 +35,34 @@ SecRule REQUEST_HEADERS:X-Input "@rx %{TX.label}" "id:710006,phase:1,pass,log,ms
         for (const auto &msg : tx.m_rulesMessages)
             std::cout << "message=" << msg.m_message << " match=" << msg.m_match << "\n";
     }
+
+    const char *missingRules = R"RULES(
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_HEADERS:X-Input "@rx %{TX.absent}" "id:710007,phase:1,pass,log,msg:'MISSING_TX_OPERAND'"
+)RULES";
+    modsecurity::RulesSet missingSet;
+    const int missingLoad = missingSet.load(missingRules);
+    std::cout << "missing_rules_load=" << missingLoad << " error="
+              << missingSet.getParserError() << "\n";
+    if (missingLoad >= 0) {
+        modsecurity::Transaction tx(&engine, &missingSet, nullptr);
+        tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        tx.processURI("/fruit", "GET", "1.1");
+        tx.addRequestHeader(std::string("Host"), std::string("local.invalid"));
+        tx.addRequestHeader(std::string("X-Input"), std::string("apple"));
+        const int headers = tx.processRequestHeaders();
+        std::cout << "missing_tx input=apple headers=" << headers << "\n";
+        for (const auto &msg : tx.m_rulesMessages)
+            std::cout << "missing_tx_message=" << msg.m_message << " match="
+                      << msg.m_match << "\n";
+    }
+
+    modsecurity::RulesSet malformedSet;
+    const int malformedLoad = malformedSet.load(R"RULES(
+SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Input "@rx ([" "id:710008,phase:1,pass,nolog"
+)RULES");
+    std::cout << "malformed_static_load=" << malformedLoad << " error="
+              << malformedSet.getParserError() << "\n";
 }
