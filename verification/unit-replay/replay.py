@@ -53,6 +53,7 @@ def inventory_rows():
         if item["category"] != "operators":
             continue
         case = item["case"]
+        item = {**item, "original_ordinal_zero_based": item.get("ordinal")}
         yield item, case
 
 
@@ -93,10 +94,17 @@ def snapshot_rows(snapshot_path):
                 raise ValueError("digest mismatch")
             parsed = json.loads(raw)
             cases = parsed if isinstance(parsed, list) else parsed.get("cases") if isinstance(parsed, dict) else None
-            ordinal = meta.get("ordinal")
-            if not isinstance(cases, list) or type(ordinal) is not int or ordinal < 1 or ordinal > len(cases):
+            # `ordinal` remains the historical 1-based entry point. New
+            # inventory rows carry an explicitly named zero-based position;
+            # never guess a convention from the numeric value.
+            if "original_ordinal_zero_based" in meta:
+                ordinal = meta["original_ordinal_zero_based"]
+            else:
+                legacy = meta.get("ordinal")
+                ordinal = legacy - 1 if type(legacy) is int and legacy > 0 else None
+            if not isinstance(cases, list) or type(ordinal) is not int or ordinal < 0 or ordinal >= len(cases):
                 raise ValueError("ordinal unavailable")
-            source_case = cases[ordinal - 1]
+            source_case = cases[ordinal]
             if source_case != case or record.get("case") != case:
                 raise ValueError("case differs")
         except (KeyError, ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
@@ -249,8 +257,10 @@ def main():
             counts["missing"] += error == "missing_adapter_result"
             counts["assertion_pass"] += verdict == "pass"
             counts["assertion_fail"] += verdict == "fail"
-            out.write(json.dumps({"id": f"{meta['category']}:{meta['source']}#{meta['ordinal']}",
-                "category": meta["category"], "source": meta["source"], "ordinal": meta["ordinal"],
+            ordinal = meta.get("original_ordinal_zero_based", meta["ordinal"])
+            out.write(json.dumps({"id": f"{meta['category']}:{meta['source']}#{ordinal}",
+                "category": meta["category"], "source": meta["source"], "ordinal": ordinal,
+                "original_ordinal_zero_based": ordinal,
                 "source_sha256": meta.get("source_sha256"), "case": case,
                 "input": case.get("input"), "param": case.get("param"),
                 "effective_input_hex": upstream_input(case.get("input", "")),
