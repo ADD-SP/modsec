@@ -1,5 +1,30 @@
-# SecDebugLogLevel 0 loading discrepancy
+# SecDebugLogLevel 0: scoped load evidence
 
-Observed locally with the supplied v3.0.17 reference: the public report identifies a harmless failure loading `SecDebugLogLevel 0`; this engine's generated directive grammar did not recognize the setting. This scoped change recognizes only value `0` (disabled debugging). Other values remain explicit load errors because no debug logging is implemented. The setting does not suppress retained rule messages or create a debug sink.
+## Exact inputs and reproducibility
 
-Permanent regression: `cargo test -p modsec --test debug_log_level --locked`. It covers disabled configuration with a later retained `fruit` rule message and rejects empty, negative, nonzero, and nonnumeric levels. The regression checks the public transaction message channel; it does not claim native host callback equivalence. This evidence is limited to the reported loading discrepancy and these controls.
+The directive under examination is the single ASCII line `SecDebugLogLevel 0\n`. It has no surrounding directives, include files, or configuration side effects. The same exact line is present in `verification/gaps/evidence/native-unique-id/rules.conf` and in `verification/gaps/t859-native/t859-native/rules.conf`; these are project-retained SecLang inputs.
+
+Native reference provenance: the assigned local source tree `/opt/modsecurity-3.0.17` and installed `pkg-config modsecurity` both identify ModSecurity v3.0.17 (`pkg-config --modversion modsecurity` prints `3.0.17`). The source release archive is `/opt/modsecurity-v3.0.17.tar.gz`, SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50` (assignment-provided provenance). This is offline, local reference testing; no network target or real log is involved.
+
+A standalone native loader check can be reproduced with the ordinary upstream `RulesSet::load` API. In a temporary directory create `rules.conf` containing exactly the line above, and `load.cc`:
+
+```cpp
+#include <iostream>
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+int main() {
+  modsecurity::ModSecurity engine;
+  modsecurity::RulesSet rules;
+  int rc = rules.loadFromUri("rules.conf");
+  std::cout << "load_rc=" << rc << "\\n" << rules.getParserError() << "\\n";
+  return rc < 0 ? 1 : 0;
+}
+```
+
+Build/run from that directory: `c++ -std=c++17 load.cc $(pkg-config --cflags --libs modsecurity) -o load && ./load`. The expected result is a nonnegative load return code and no parser error. Version check: `pkg-config --modversion modsecurity`.
+
+Rust reproduction: from the repository root run `cargo test -p modsec --test debug_log_level --locked`. This regression's input is exactly the same line, followed by controls for empty, negative, nonzero, and malformed values; inspect `crates/modsec/tests/debug_log_level.rs`. The pre-change failure was a generated directive-recognition rejection (the prior generated keyword set omitted this directive); it was not a native rejection. The public report 7740229006 reported a harmless load failure, but its original harness/configuration is not retained here. Therefore this evidence establishes native acceptance of the isolated line and this implementation's load behavior; it does not independently reproduce the original reporter's full harness, nor claim native host callback equivalence.
+
+## Scope and observed behavior
+
+This change recognizes only level `0`, the disabled-debug setting. Other values remain explicit load errors because operational debug levels are not implemented. It adds no debug sink or I/O. The regression also checks that a subsequent synthetic `fruit` rule's message remains observable via the Rust public `Transaction::messages()` API. This does not assert or imply equivalence of native host logging callbacks.
