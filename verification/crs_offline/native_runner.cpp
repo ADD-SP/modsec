@@ -35,6 +35,19 @@ static void logCallback(void *, const void *value) {
                                              << static_cast<unsigned>(byte);
     std::cout << std::dec << "\n";
 }
+static std::string fruitHex(const std::string &value) {
+    const char *digits="0123456789abcdef";
+    std::string out;
+    for (unsigned char c : value) { out += digits[c >> 4]; out += digits[c & 15]; }
+    return out;
+}
+// Additive observation of the actual public lifecycle-call return value.
+// This is deliberately separate from the older request aggregate projection.
+static void phaseResult(uint32_t stage, const std::string &transaction,
+                        const char *phase, bool called, int result) {
+    std::cout << "PHASE\t" << stage << "\tnative.m_id\t" << transaction << "\t"
+              << phase << "\t" << (called ? std::to_string(result) : "unavailable") << "\n";
+}
 static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSet &rules, uint32_t stage, const char *initial_magic=nullptr) {
     char magic[4]; std::string method,uri,version;
     if ((initial_magic ? (std::copy(initial_magic, initial_magic+4, magic), false) : !std::cin.read(magic,4)) || (std::string(magic,4)!="MRQ1" && std::string(magic,4)!="MRQ2" && std::string(magic,4)!="MRQ3" && std::string(magic,4)!="MRQ4") || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
@@ -50,7 +63,10 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
         }
     }
     uint32_t count; if (!readU32(count) || count>100000) { std::cerr << "invalid_header_count\n"; return 2; }
-    modsecurity::Transaction tx(&engine,&rules,nullptr);
+    // Synthetic KAT label, not an ordinal and not a persistent request identity.
+    const std::string label = "fruit-" + fruitHex(uri);
+    modsecurity::Transaction tx(&engine,&rules,label.c_str(),nullptr);
+    std::cout << "TX\t" << stage << "\tnative.m_id\t" << tx.m_id << "\t" << fruitHex(uri) << "\n";
     // Read the public getter immediately after transaction construction, before
     // connection setup or any other lifecycle operation can alter state.
     const int initial_engine_state = tx.getRuleEngineState();
@@ -58,16 +74,24 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
         initial_engine_state == 1 ? "Enabled" : initial_engine_state == 2 ? "DetectionOnly" : "unavailable";
     std::cout << "ENGINE_STATE\t" << stage << "\tinitial\tnative.getRuleEngineState\t"
               << initial_engine_state << "\t" << initial_engine_name << "\n";
-    int rc=tx.processConnection("127.0.0.1",12345,dest_addr.c_str(),dest_port);
+    std::cout << "BIND\t" << stage << "\tinitial\tnative.getRuleEngineState\t" << tx.m_id
+              << "\t" << initial_engine_state << "\t" << initial_engine_name << "\n";
+    const int connection_rc=tx.processConnection("127.0.0.1",12345,dest_addr.c_str(),dest_port);
+    phaseResult(stage, tx.m_id, "CONNECTION", true, connection_rc);
+    int rc=connection_rc;
     std::string api_version;
     try { api_version=apiVersion(version); } catch (...) { std::cerr << "invalid_http_version\n"; return 2; }
-    if (rc>=0) rc=tx.processURI(uri.c_str(),method.c_str(),api_version.c_str());
+    if (rc>=0) { rc=tx.processURI(uri.c_str(),method.c_str(),api_version.c_str()); phaseResult(stage, tx.m_id, "URI", true, rc); }
+    else phaseResult(stage, tx.m_id, "URI", false, 0);
     for(uint32_t i=0;rc>=0 && i<count;i++) { std::string k,v; if(!readBytes(k)||!readBytes(v)){std::cerr<<"truncated_header\n";return 2;} rc=tx.addRequestHeader(reinterpret_cast<const unsigned char*>(k.data()),k.size(),reinterpret_cast<const unsigned char*>(v.data()),v.size()); }
     std::string body; if(!readBytes(body)){std::cerr<<"truncated_body\n";return 2;}
-    if(rc>=0) rc=tx.processRequestHeaders();
+    if(rc>=0) { rc=tx.processRequestHeaders(); phaseResult(stage, tx.m_id, "REQUEST_HEADERS", true, rc); }
+    else phaseResult(stage, tx.m_id, "REQUEST_HEADERS", false, 0);
     if(rc>=0 && !body.empty()) rc=tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()),body.size());
-    if(rc>=0 && !body.empty()) rc=tx.processRequestBody();
+    if(rc>=0 && !body.empty()) { rc=tx.processRequestBody(); phaseResult(stage, tx.m_id, "REQUEST_BODY", true, rc); }
+    else phaseResult(stage, tx.m_id, "REQUEST_BODY", false, 0);
     modsecurity::ModSecurityIntervention intervention{}; bool disrupted=tx.intervention(&intervention);
+    std::cout << "BOUND\t" << stage << "\tHEADERS\tnative.m_id\t" << tx.m_id << "\t" << rc << "\tintervention=" << disrupted << "\tstatus=" << (disrupted?intervention.status:0) << "\n";
     std::cout << "request\t" << rc << "\tintervention=" << disrupted << "\tstatus=" << (disrupted?intervention.status:0) << "\n";
     if (framed_response) {
         uint32_t response_status, response_count;
@@ -79,15 +103,26 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
             rc=tx.addResponseHeader(reinterpret_cast<const unsigned char*>(key.data()),key.size(),reinterpret_cast<const unsigned char*>(value.data()),value.size());
         }
         if (!readBytes(response_body)) { std::cerr << "truncated_response_body\n"; return 2; }
-        if (rc>=0) rc=tx.processResponseHeaders(static_cast<int>(response_status),response_proto);
+        if (rc>=0) { rc=tx.processResponseHeaders(static_cast<int>(response_status),response_proto); phaseResult(stage, tx.m_id, "RESPONSE_HEADERS", true, rc); }
+        else phaseResult(stage, tx.m_id, "RESPONSE_HEADERS", false, 0);
         if (rc>=0 && !response_body.empty()) rc=tx.appendResponseBody(reinterpret_cast<const unsigned char*>(response_body.data()),response_body.size());
-        if (rc>=0 && !response_body.empty()) rc=tx.processResponseBody();
+        if (rc>=0 && !response_body.empty()) { rc=tx.processResponseBody(); phaseResult(stage, tx.m_id, "RESPONSE_BODY", true, rc); }
+        else phaseResult(stage, tx.m_id, "RESPONSE_BODY", false, 0);
         modsecurity::ModSecurityIntervention response_intervention{}; bool response_disrupted=tx.intervention(&response_intervention);
         std::cout << "response\t" << rc << "\tintervention=" << response_disrupted << "\tstatus=" << (response_disrupted?response_intervention.status:0) << "\n";
+    } else {
+        phaseResult(stage, tx.m_id, "RESPONSE_HEADERS", false, 0);
+        phaseResult(stage, tx.m_id, "RESPONSE_BODY", false, 0);
     }
     // Logging is the transaction's phase 5. Observe stored messages only after
     // that lifecycle call, while callback records remain a separate channel.
     const int logging_rc = tx.processLogging();
+    phaseResult(stage, tx.m_id, "LOGGING", true, logging_rc);
+    std::cout << "BOUND\t" << stage << "\tLOGGING\tnative.m_id\t" << tx.m_id << "\t" << logging_rc << "\n";
+    for (const auto &m : tx.m_rulesMessages)
+        std::cout << "RETAIN\t" << stage << "\tLOGGING\tnative.RuleMessage.m_transaction.m_id\t"
+                  << m.m_transaction.m_id << "\t" << m.m_rule.m_ruleId << "\t" << m.getPhase()
+                  << "\t" << fruitHex(m.m_message) << "\n";
     // Explicit lifecycle evidence: an empty following rule list is meaningful
     // only when this call completed and the enclosing stage boundary arrives.
     std::cout << "logging\t" << stage << "\t" << logging_rc << "\tstored_channel=observed\n";
