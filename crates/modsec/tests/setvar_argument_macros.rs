@@ -204,7 +204,10 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
             rule_id: 91310
         }
     );
-    assert_eq!(query_tx.tx_get("size").unwrap(), Some(b"9.000000".as_slice()));
+    assert_eq!(
+        query_tx.tx_get("size").unwrap(),
+        Some(b"9.000000".as_slice())
+    );
 
     let empty_value = parse_urlencoded(b"fruit=");
     let mut empty_tx = rules.transaction(
@@ -217,7 +220,10 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
             rule_id: 91312
         }
     );
-    assert_eq!(empty_tx.tx_get("size").unwrap(), Some(b"5.000000".as_slice()));
+    assert_eq!(
+        empty_tx.tx_get("size").unwrap(),
+        Some(b"5.000000".as_slice())
+    );
 
     let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
@@ -292,7 +298,10 @@ fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
         with_form.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(with_form.tx_get("size").unwrap(), Some(b"10.000000".as_slice()));
+    assert_eq!(
+        with_form.tx_get("size").unwrap(),
+        Some(b"10.000000".as_slice())
+    );
     assert_eq!(
         with_form.tx_get("size_label").unwrap(),
         Some(b"phase1_ten".as_slice())
