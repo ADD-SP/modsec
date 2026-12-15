@@ -1,7 +1,7 @@
 # NAMED-PHASE-ALIASES-001
 
 - Category: compatibility difference / bounded behavior
-- Status: implemented aliases; remaining native default-action behavior documented, not claimed as compatible
+- Status: named aliases implemented; implicit rule scheduling corrected to measured native behavior
 - Scope: named `REQUEST`, `RESPONSE`, and `LOGGING` phase spellings in the tested rule/action parsing paths.
 - Found at: `273f3d4918206754e091ef70acaabd571b4470c9`
 - Evidence: `verification/probes/named_phase_native.cpp` and `verification/probes/named_phase_native.raw`; Rust regression coverage in `crates/modsec/tests/default_action_crs.rs`.
@@ -19,24 +19,28 @@ Numeric 6 was rejected for both tested SecRule and SecAction forms. The two test
 `REQUEST_BODY` and `RESPONSE_BODY` were rejected. Unknown `bogus` was rejected.
 These are only the tested forms and scenarios, not general alias compatibility.
 
-Separate native `SecDefaultAction` probes covered the listed name case variants,
+Separate native `SecDefaultAction` probes covered tested name case variants,
 numeric 0–5, numeric 6, unknown name, and the two uppercase underscore names.
-Accepted values loaded, but a rule without its own `phase` action logged at
-request headers for all accepted default-action values. The probe therefore
-does not establish that the `SecDefaultAction` phase selects rule scheduling;
-the values did not produce the requested distinct timing observations. No
-native parity claim is made for Rust default-phase selection. Preserve the
-raw output as evidence; do not infer default-action semantics from SecAction
-or from the explicitly phased SecRule results.
+Accepted values loaded, and a rule with no own `phase` action but inherited
+`pass,log,msg` produced its first message at request headers for all accepted
+default-action values. This establishes the measured scheduling boundary for
+that implicit-rule scenario; it does not imply that a rule explicitly assigned
+to another phase should be scheduled at headers. Preserve the raw output as
+evidence; do not infer default-action semantics from SecAction.
 
 The Rust implementation maps the three supported names through the same typed
 `Phase::parse` path used for phase resolution and default-action interpretation.
-Rust integration tests assert REQUEST timing at request body, RESPONSE timing
-at eligible response-body processing, numeric RESPONSE equivalence, inherited
-default behavior, and the preserved public `DefaultAction` struct-literal
-shape. Unsupported underscore aliases and unknown names are rejected by the
-parser tests. Numeric phase 0 was not broadened by this change.
+Rust integration tests assert REQUEST at request body and explicit named and
+numeric RESPONSE rules at eligible response-body processing, with each
+inheriting the phase-4 default. An implicit rule inherits its named RESPONSE
+default's message/logging actions but is first observed at request headers,
+matching the separate native default-action probe. A regression also keeps
+phase-default selection distinct from scheduling: explicit rules in phase 2
+use that phase's defaults, while omitted rule phases do not get scheduled in
+the latest declared phase. Unsupported underscore aliases and unknown names
+are rejected by parser tests. Numeric phase 0 was not broadened.
 
-Remaining limitation: native `SecDefaultAction` selection/timing parity is
-unresolved by these probes. Other known gaps remain separately indexed in this
-directory; this entry and its tests do not establish broad phase compatibility.
+Remaining limitation: native selection behavior for other rule shapes and
+default-action side effects beyond the tested logged message is not established
+here. Other known gaps remain separately indexed in this directory; this entry
+and its tests do not establish broad phase compatibility.

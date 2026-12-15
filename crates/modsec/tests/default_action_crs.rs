@@ -104,14 +104,16 @@ fn native_named_phase_spellings_use_measured_schedule_boundaries() {
 }
 
 #[test]
-fn repeated_and_distinct_default_phases_select_the_last_phase_in_engine() {
+fn phase_defaults_do_not_schedule_rules_without_an_explicit_phase() {
     use modsec::{Engine, Request};
 
-    for (metadata, expected_phase) in [("phase:1,phase:1", "headers"), ("phase:1,phase:2", "body")]
-    {
+    for (metadata, expected_phase, rule_phase) in [
+        ("phase:1,phase:1", "headers", "phase:1"),
+        ("phase:1,phase:2", "body", "phase:2"),
+    ] {
         let rules = Engine
             .load(&format!(
-                "SecRuleEngine On\nSecDefaultAction \"{metadata},pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7019,msg:'fruit apple'\"\n"
+            "SecRuleEngine On\nSecDefaultAction \"{metadata},pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7019,{rule_phase},msg:'fruit apple'\"\n"
             ))
             .unwrap();
         let mut tx = rules.transaction(Request::new("GET"));
@@ -358,7 +360,7 @@ fn omitted_and_repeated_default_phases_resolve_like_v3() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecDefaultAction \"phase:1,phase:2,deny,status:419\"\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7094,block\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7094,phase:2,block\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
@@ -397,7 +399,7 @@ fn public_engine_loads_unmodified_setup_without_trimming() {
 }
 
 #[test]
-fn numeric_response_body_phase_logs_only_after_enabled_plain_response_body() {
+fn explicit_response_phase_defaults_and_implicit_phase_schedule_separately() {
     use modsec::{Engine, Header, Request};
 
     let rules = Engine
@@ -405,10 +407,10 @@ fn numeric_response_body_phase_logs_only_after_enabled_plain_response_body() {
             "SecRuleEngine On\n",
             "SecResponseBodyAccess On\n",
             "SecResponseBodyMimeType text/plain\n",
-            "SecDefaultAction \"phase:RESPONSE,pass\"\n",
+            "SecDefaultAction \"phase:RESPONSE,pass,log,msg:'fruit default'\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:7099,phase:RESPONSE,pass,log,msg:'fruit response'\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:7100,phase:4,pass,log,msg:'fruit numeric response'\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,pass,log,msg:'fruit default response'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101\"\n",
         ))
         .unwrap();
     let response_headers = [Header {
@@ -423,13 +425,16 @@ fn numeric_response_body_phase_logs_only_after_enabled_plain_response_body() {
     tx.process_request_headers().unwrap();
     tx.process_request_body().unwrap();
     tx.process_response_headers().unwrap();
-    assert!(tx.messages().is_empty());
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7101]
+    );
     tx.process_response_body().unwrap();
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [7099, 7100, 7101]
+        [7101, 7099, 7100]
     );
-    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit response"));
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit default"));
 }
 
 #[test]

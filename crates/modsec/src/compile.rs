@@ -956,13 +956,12 @@ pub(super) fn compile(
                     .iter()
                     .find(|a| a.name == "phase")
                     .and_then(|a| a.argument)
-                    .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
-                    .filter(|p| (1..=5).contains(p));
-                // Resolve the same effective phase used below before selecting
-                // phase-scoped defaults. An omitted rule phase follows the most
-                // recently declared default phase (not always phase 1).
+                    .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
+                    .map(|phase| phase as u8);
+                // Phase-scoped defaults are selected independently from rule
+                // scheduling: an implicit rule may inherit the latest declared
+                // phase default, but remains scheduled in request headers.
                 let effective_phase = requested_phase
-                    .map(|phase| phase as u8)
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
                     .or_else(|| {
                         phase_defaults
@@ -1456,15 +1455,8 @@ pub(super) fn compile(
                 };
                 let phase = phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| {
-                        phase_defaults
-                            .iter()
-                            .rev()
-                            .flatten()
-                            .next()
-                            .map(|d| d.0.phase as u8)
-                    })
                     .or_else(|| actionless.then_some(1))
+                    .or(Some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
                 // explicit rule-level block; it is not an implicit action
