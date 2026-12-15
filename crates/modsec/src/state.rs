@@ -452,6 +452,20 @@ impl TransactionState {
                 // Native's retained m_data is empty for these selectors even
                 // when revision metadata is present. `revision` remains an
                 // argument for API-call compatibility but is not projected.
+            } else if selector
+                .get(..5)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS:"))
+            {
+                if selector.len() == 5 {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                if let Some(values) = crate::variables::RequestVariables::resolve(request, selector)
+                    && let Some(value) = values.first()
+                {
+                    staged.extend_from_slice(&value.bytes);
+                }
             } else if let Some(member) = selector
                 .get(..3)
                 .filter(|prefix| {
@@ -617,29 +631,6 @@ impl TransactionState {
                 output.extend_from_slice(
                     request_method.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?,
                 );
-                remaining = &after[end + 1..];
-                continue;
-            }
-            // Retained message metadata may interpolate a keyed request
-            // argument. Resolve through the same source-aware variable
-            // implementation used by rule evaluation (including JSON's
-            // `json.` argument names), rather than only consulting the
-            // transaction macro store.
-            if reference
-                .get(..5)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case("ARGS:"))
-                && let Some(request) = request
-            {
-                if reference.len() == 5 {
-                    return Err(StateError::InvalidMacro(reference.to_owned()));
-                }
-                if let Some(values) =
-                    crate::variables::RequestVariables::resolve(request, reference.as_bytes())
-                {
-                    if let Some(value) = values.first() {
-                        output.extend_from_slice(&value.bytes);
-                    }
-                }
                 remaining = &after[end + 1..];
                 continue;
             }
