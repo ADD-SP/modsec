@@ -1,0 +1,97 @@
+use std::sync::Arc;
+
+use modsec::{Engine, Header, Outcome, Request};
+
+#[test]
+fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() {
+    fn rules(id: u32, label: &str) -> modsec::RuleSet {
+        Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,setvar:tx.version={label}\"\nSecRule RESPONSE_BODY \"@contains S\" \"id:{},phase:4,deny,status:{}\"\n",
+                id + 1,
+                if label == "old" { 418 } else { 419 }
+            ))
+            .unwrap()
+    }
+
+    let old_rules = Arc::new(rules(7101, "old"));
+    let replacement = Arc::new(rules(7201, "new"));
+    let method = b"GET";
+    let uri = b"/bytes?raw=%ff";
+    let request_body = [0xff, 0x00, b'R'];
+    let response_body = [0xfe, 0x00, b'S'];
+    let request_headers: [Header<'_>; 1] = [Header {
+        name: b"X-Raw",
+        value: &[0xfd, 0, b'Q'],
+    }];
+    let response_headers: [Header<'_>; 1] = [Header {
+        name: b"X-Response",
+        value: &[0xfc, 0, b'P'],
+    }];
+    let request = Request::with_uri(method, uri)
+        .with_headers(&request_headers)
+        .with_request_body(&request_body)
+        .with_response_headers(&response_headers)
+        .with_response_body(&response_body);
+
+    std::thread::scope(|scope| {
+        let mut old_tx = old_rules.transaction(request);
+        assert_eq!(old_tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(old_tx.messages().iter().any(|m| m.rule_id == 7101));
+
+        // A newly loaded version is independently usable while the old TX lives.
+        let replacement_tx = replacement.transaction(Request::new("GET"));
+        drop(replacement_tx);
+        let request_body_ptr = request_body.as_ptr() as usize;
+        let request_headers_ptr = request_headers.as_ptr() as usize;
+        let response_body_ptr = response_body.as_ptr() as usize;
+        let response_headers_ptr = response_headers.as_ptr() as usize;
+
+        let worker = scope.spawn(move || {
+            assert_eq!(
+                old_tx.request_body().unwrap().as_ptr() as usize,
+                request_body_ptr
+            );
+            assert_eq!(
+                old_tx.request_headers().as_ptr() as usize,
+                request_headers_ptr
+            );
+            assert_eq!(
+                old_tx.response_headers().unwrap().as_ptr() as usize,
+                response_headers_ptr
+            );
+            assert_eq!(
+                old_tx.response_body().unwrap().as_ptr() as usize,
+                response_body_ptr
+            );
+            assert_eq!(old_tx.request_body().unwrap(), &request_body);
+            assert_eq!(old_tx.request_headers()[0].value, request_headers[0].value);
+            assert_eq!(
+                old_tx.response_headers().unwrap()[0].value,
+                response_headers[0].value
+            );
+            assert_eq!(old_tx.response_body().unwrap(), &response_body);
+            assert_eq!(
+                old_tx.process_response_headers().unwrap(),
+                Outcome::Continue
+            );
+            assert_eq!(old_tx.process_response_body().unwrap(), Outcome::Continue);
+            assert_eq!(old_tx.process_logging().unwrap(), Outcome::Continue);
+            old_tx
+        });
+
+        let old_tx = worker.join().unwrap();
+        assert!(!old_tx.messages().iter().any(|m| m.rule_id == 7201));
+
+        let mut new_tx = replacement.transaction(Request::new("GET"));
+        assert_eq!(new_tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            new_tx.process_response_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(new_tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(new_tx.process_logging().unwrap(), Outcome::Continue);
+        assert!(new_tx.messages().iter().any(|m| m.rule_id == 7201));
+        assert!(!new_tx.messages().iter().any(|m| m.rule_id == 7101));
+    });
+}
