@@ -35,7 +35,7 @@ verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用�
 
 ### Rust 公共 Engine 批量回放
 
-运行 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`，通过独立 Rust 适配器回放未修改的本地 JSON 回归记录。每条结果保留源路径/索引及完整原始记录（`original_record`）。Rust 加载拒绝与各阶段观测分别报告，均不等同于与原生实现断言兼容。请求/响应正文和 fixture 预期被保留，但适配器尚未消费这些字段。本工具不宣称完整 fixture 语义覆盖。
+运行 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`，通过独立 Rust 适配器回放未修改的本地 JSON 回归记录。每条结果保留源路径/索引及完整原始记录（`original_record`）。Rust 加载拒绝与各阶段观测分别报告，均不等同于与原生实现断言兼容。请求正文和响应数据会分别传输并在对应阶段消费；fixture 预期仍保留在原始记录中。本工具不宣称完整 fixture 语义覆盖。
 
 
 ### Rust 适配器的回放忠实度与范围
