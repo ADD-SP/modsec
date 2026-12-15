@@ -47,8 +47,11 @@ fn literal_destination_and_unknown_macro_controls() {
     let missing = Engine.load("SecRuleEngine On\nSecAction \"id:99813,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=value\"\n").unwrap();
     let mut tx = missing.transaction(Request::with_uri(b"GET", b"/"));
     assert!(tx.process_request_headers().is_err());
-    // Native rejects computed unset at load time; Rust currently accepts it.
+    // Native rejects both forms at load; Rust currently accepts them.
     assert!(Engine.load("SecRuleEngine On\nSecAction \"id:99814,phase:1,pass,nolog,setvar:!TX.%{TX.kind}\"\n").is_ok());
+    assert!(Engine
+        .load("SecRuleEngine On\nSecAction \"id:99817,phase:1,pass,nolog,setvar:TX.%{FRUIT:pear}=peach\"\n")
+        .is_ok());
 }
 
 #[test]
