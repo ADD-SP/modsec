@@ -143,6 +143,16 @@ protocol/status, or validate status codes/header syntax: the host supplies
 already-separated fields. Transactions are `Send` and may carry non-`'static`
 borrows to a scoped worker thread, provided those borrows remain valid.
 
+After `process_response_headers` completes, a host may revise a staged status
+with `Transaction::update_response_status` before response-body processing or
+logging. This is separate from the attach-once `attach_response_status` call:
+phase 3 sees the original status, while later phases, the accessor, and
+status-dependent logging use the revision. Revisions accept 100–599 and fail
+without changing the current value when out of range or outside that lifecycle
+window. A transaction without an initial status may also set one at this point.
+This API changes host-supplied metadata only; it is not a rule intervention and
+does not write response bytes or logs.
+
 `target_list::Compiled` provides a standalone selector over borrowed request
 headers and arguments. Compile a target list once, then call `select` on each
 `Request`; positive targets are unioned and exclusions are applied to that
@@ -158,6 +168,13 @@ evaluation; other target families and update-by-ID controls are outside scope.
 HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语法；宿主须提供
 已分离的字段。`Transaction` 可安全地发送到作用域线程，并可携带非 `'static`
 借用，前提是被借用数据在事务使用期间持续有效。
+
+`process_response_headers` 完成后，宿主可在响应体处理或日志处理开始前，使用
+`Transaction::update_response_status` 修订已暂存的状态码。该操作不同于仅可附加一次
+的 `attach_response_status`：第 3 阶段仍看到原状态，后续阶段、访问器及依赖状态码的
+日志选择则使用修订值。修订范围为 100–599；超出范围或不在此生命周期窗口内时会失败，
+且不会改变当前值。即使事务最初未提供状态码，也可在此时设置。该 API 只更新宿主提供的
+元数据，不构成规则干预，也不会写入响应字节或日志。
 
 `target_list::Compiled` 提供独立的借用请求头和参数选择器。可预编译目标列表，
 并对每个 `Request` 调用 `select`；正向目标取并集，再统一应用排除项。支持精确
