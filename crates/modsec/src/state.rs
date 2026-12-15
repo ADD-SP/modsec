@@ -67,6 +67,17 @@ impl<'a> TxReference<'a> {
     /// Parse `TX:key` or `&TX:key`; collection and key matching are
     /// case-insensitive, while the original key spelling is retained.
     pub fn parse(reference: &'a str) -> Result<Self, StateError> {
+        Self::parse_with_name_validator(reference, normalize_name)
+    }
+
+    pub(crate) fn parse_rule(reference: &'a str) -> Result<Self, StateError> {
+        Self::parse_with_name_validator(reference, normalize_rule_name_unprefixed)
+    }
+
+    fn parse_with_name_validator(
+        reference: &'a str,
+        validate: fn(&str) -> Result<String, StateError>,
+    ) -> Result<Self, StateError> {
         let (reference, count) = reference
             .strip_prefix('&')
             .map_or((reference, false), |s| (s, true));
@@ -77,7 +88,7 @@ impl<'a> TxReference<'a> {
         else {
             return Err(StateError::InvalidName(reference.to_owned()));
         };
-        normalize_rule_name(name)?;
+        validate(name)?;
         Ok(Self { name, count })
     }
 
@@ -944,6 +955,9 @@ fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
         || !name
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        || name.starts_with('-')
+        || name.ends_with('-')
+        || name.contains("--")
     {
         return Err(StateError::InvalidName(name.to_owned()));
     }
@@ -992,7 +1006,7 @@ mod tests {
         state.apply_setvar("setvar:TX.fruit-label=apple").unwrap();
         assert_eq!(
             state
-                .lookup(TxReference::parse("TX:FRUIT-LABEL").unwrap())
+                .lookup(TxReference::parse_rule("TX:FRUIT-LABEL").unwrap())
                 .unwrap()
                 .value,
             TxValue::Present(b"apple")
@@ -1000,13 +1014,23 @@ mod tests {
         state.apply_setvar("setvar:TX.Fruit-Label=pear").unwrap();
         assert_eq!(
             state
-                .lookup(TxReference::parse("TX:fruit-label").unwrap())
+                .lookup(TxReference::parse_rule("TX:fruit-label").unwrap())
                 .unwrap()
                 .value,
             TxValue::Present(b"pear")
         );
         assert!(matches!(
-            TxReference::parse("TX:fruit--label!"),
+            TxReference::parse_rule("TX:fruit--label"),
+            Err(StateError::InvalidName(_))
+        ));
+        for malformed in ["-fruit-label", "fruit-label-", "fruit--label"] {
+            assert!(matches!(
+                TxReference::parse_rule(&format!("TX:{malformed}")),
+                Err(StateError::InvalidName(_))
+            ));
+        }
+        assert!(matches!(
+            TxReference::parse("TX:fruit-label"),
             Err(StateError::InvalidName(_))
         ));
     }

@@ -1,8 +1,7 @@
 # GAP-0127: ordinary hyphenated rule-language TX names
 
 - **Category / status:** Rule-language behavior difference; bounded ordinary
-  hyphen support implemented in PR #525; independent review and fixed-main
-  confirmation pending.
+  hyphen support implemented in PR #525; review requested-changes in progress.
 - **Found at:** `85d7ee1c2eb57d83197827b6a168feef78901bca`.
 - **Native evidence:** Participating designer's isolated probe of the
   unmodified ModSecurity v3.0.17 archive (SHA-256
@@ -30,11 +29,17 @@
   with rule log messages and expanded logdata confirming later selectors and
   readback. Test exclusively used synthetic offline data.
 - **Repair / regression:** The rule-language TX parser/assignment normalization
-  accepts letters, digits, `_`, and internal `-`, case-insensitively. The host
-  state setter retains its old stricter rule; malformed names continue to
-  error. See `crates/modsec/tests/tx_hyphenated_names.rs` and state unit tests.
+  accepts letters, digits, `_`, and single non-leading/non-trailing `-`,
+  case-insensitively. The public `TxReference::parse` and host state setter
+  retain their old stricter grammar. Leading, trailing, repeated hyphens and
+  malformed names continue to error. See `crates/modsec/tests/tx_hyphenated_names.rs`
+  and state unit tests.
   Re-run with `cargo test --workspace --locked`.
-- **Reconciliation:** Existing negative assertions remain: `TransactionState`
-  host API rejects `bad-name`; rule parser rejects `fruit--label!`. A negative
-  assertion that rejects ordinary `fruit-label` is not a valid compatibility
-  control under the measured native behavior and must not be retained as such.
+- **Reconciliation:** Existing negative controls remain but are precisely
+  separated: host setter rejects `bad-name`, public `TxReference::parse`
+  rejects `fruit-label`, while rule-language parser rejects `fruit--label`,
+  `-fruit-label`, and `fruit-label-`. The earlier `fruit--label!` assertion
+  was insufficient because `!` alone invalidated that spelling; malformed
+  hyphens are now tested without that confound. An assertion rejecting
+  ordinary rule-language `fruit-label` is not compatible with measured native
+  behavior.
