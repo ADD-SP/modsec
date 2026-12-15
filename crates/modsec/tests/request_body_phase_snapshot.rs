@@ -67,6 +67,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
     // Paired with verification/gaps/evidence/T971-native-request-body-phase-evidence.tar.gz.
     // Sample each stage into TX so later processing cannot hide the earlier view.
     for (label, body, limit, expected_body, expected_len) in [
+        ("absent", None, 1024, b"".as_slice(), b"".as_slice()),
         (
             "empty",
             Some(b"".as_slice()),
@@ -93,6 +94,10 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit {limit}\nSecRequestBodyLimitAction ProcessPartial\n"
         );
         for phase in 1..=5 {
+            source.push_str(&format!(
+                "SecRule REQUEST_METHOD \"@unconditionalMatch\" \"id:{},phase:{phase},pass,setvar:TX.macro_b{phase}=%{{REQUEST_BODY}}\"\n",
+                971130 + phase
+            ));
             source.push_str(&format!(
                 "SecRule REQUEST_BODY \"@unconditionalMatch\" \"id:{},phase:{phase},pass,setvar:TX.b{phase}=%{{MATCHED_VAR}},setvar:TX.direct_b{phase}=%{{MATCHED_VAR}}\"\n",
                 971110 + phase
@@ -136,6 +141,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
             Some(b"".as_slice()),
             "{label} direct empty length selector"
         );
+        assert_eq!(tx.tx_get("TX.macro_b1").unwrap(), Some(b"".as_slice()), "{label} phase1 macro");
         assert_eq!(
             tx.process_request_body().unwrap(),
             Outcome::Continue,
@@ -146,6 +152,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
             ("TX.l2", rust_length),
             ("TX.direct_b2", expected_body),
             ("TX.direct_l2", rust_length),
+            ("TX.macro_b2", expected_body),
         ] {
             let actual = tx.tx_get(key).unwrap();
             assert_eq!(actual, Some(expected), "{label} {key}");
@@ -198,6 +205,10 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
                     } else {
                         rust_length
                     },
+                ),
+                (
+                    format!("TX.macro_b{phase}"),
+                    if phase == 1 { b"".as_slice() } else { expected_body },
                 ),
             ] {
                 let actual = tx.tx_get(&key).unwrap();
