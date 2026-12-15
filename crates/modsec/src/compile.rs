@@ -1155,7 +1155,10 @@ pub(super) fn compile(
                     ("@rx", operator)
                 };
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
-                    return Err(LoadError::new(line, "@streq requires a non-empty parameter"));
+                    return Err(LoadError::new(
+                        line,
+                        "@streq requires a non-empty parameter",
+                    ));
                 }
                 // The v3.0.17 built-in operator scanner compares names
                 // without case sensitivity. Canonicalize only recognized
