@@ -198,6 +198,23 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
     }
 }
 
+fn ordinary_debug_rule(rule: &Rule) -> bool {
+    !rule.chain
+        && !rule.continuation_member
+        && !rule.multi_match
+        && !matches!(
+            rule.condition,
+            RuleCondition::All(_)
+                | RuleCondition::ChainMember { .. }
+                | RuleCondition::Always
+                | RuleCondition::Marker { .. }
+        )
+        && rule
+            .actions
+            .iter()
+            .all(|action| matches!(action, RuleAction::Pass))
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -232,6 +249,7 @@ pub(super) fn request_headers(
     message_tag_bytes: &mut Vec<Option<Vec<Vec<u8>>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
+    mut rule_outcomes: Option<&mut Vec<(u64, bool)>>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if *mode == RuleEngineMode::Off {
@@ -1672,6 +1690,11 @@ pub(super) fn request_headers(
             }
         }
         if !rule_matches {
+            if ordinary_debug_rule(rule)
+                && let Some(outcomes) = rule_outcomes.as_deref_mut()
+            {
+                outcomes.push((rule.id, false));
+            }
             if let Some(observer) = observer {
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     observer.on_rule_context(crate::RuleObservation {
@@ -2632,6 +2655,11 @@ pub(super) fn request_headers(
                 })
             }));
         }
+        if ordinary_debug_rule(rule)
+            && let Some(outcomes) = rule_outcomes.as_deref_mut()
+        {
+            outcomes.push((rule.id, true));
+        }
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
@@ -2827,6 +2855,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Deny {
@@ -2870,6 +2899,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Continue
@@ -2910,6 +2940,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Continue
@@ -3010,6 +3041,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Deny {
@@ -3090,6 +3122,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             ),
             Ok(Outcome::Continue)
         ));
