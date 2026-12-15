@@ -58,6 +58,43 @@ class PairedReportTests(unittest.TestCase):
         r["rows"].append(dict(r["rows"][0]))
         self.assertTrue(any(x["status"] == "ambiguous" for x in paired_report.report(self.discovery, n, r)["comparisons"]))
 
+    def test_duplicate_on_native_left_is_ambiguous(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        n["rows"].append(dict(n["rows"][0]))
+        op = next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")
+        self.assertEqual(op["status"], "ambiguous")
+
+    def test_literal_operator_input_must_match_converted_fixture_bytes(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        n["rows"][0]["effective_input_hex"] = b"\\x61pple".hex()
+        n["rows"][0]["observation"] = r["rows"][0]["observation"] = False
+        n["rows"][0]["assertion"] = r["rows"][0]["assertion"] = "fail"
+        op = next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")
+        self.assertEqual(op["status"], "unavailable")
+        self.assertIsNone(op["actuals_equal"])
+
+    def test_empty_transformation_output_is_distinct_from_absent_output(self):
+        discovery = {"cases": [{"category": "transformations", "source": "transformations/empty.json", "ordinal": 0,
+            "sha256": "empty-hash", "case": {"name": "identity", "input": "x", "output": ""}}]}
+        def stream(side):
+            row = {"id": "transformations:transformations/empty.json#0", "category": "transformations",
+                "source": "transformations/empty.json", "ordinal": 0, "input_hex": b"x".hex(),
+                "input_sha256": __import__("hashlib").sha256(b"x").hexdigest(),
+                "conversion_evidence": "upstream_json2bin_v1", "expected_output_hex": "", "expected_output_raw": "",
+                "expected_output_state": "assertable", "actual_output_hex": "", "actual_equals_expected": True,
+                "assertion": "pass", "adapter_error": None}
+            return {"side": side, "producer": paired_report.PRODUCERS[side], "source_sha256": "empty-hash", "rows": [row]}
+        n, r = stream("native"), stream("rust")
+        compared = paired_report.report(discovery, n, r)["comparisons"][0]
+        self.assertEqual(compared["status"], "compared")
+        self.assertEqual(compared["native_actual"], "")
+        del r["rows"][0]["actual_output_hex"]
+        absent = paired_report.report(discovery, n, r)["comparisons"][0]
+        self.assertEqual(absent["status"], "unavailable")
+        self.assertIsNone(absent["actuals_equal"])
+
 
 if __name__ == "__main__":
     unittest.main()
