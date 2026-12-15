@@ -444,9 +444,15 @@ impl TransactionState {
                 // Native v3.0.17 expands a zero-sized ARGS_COMBINED_SIZE
                 // assignment to an empty scalar (while direct target
                 // evaluation remains numeric zero).
-                if !reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE")
-                    || values[0].bytes.as_ref() != b"0"
-                {
+                if reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE") {
+                    // The native macro formatter exposes the nonzero byte
+                    // count as a floating-point value with six decimals.
+                    // Zero is the special empty expansion documented below.
+                    if values[0].bytes.as_ref() != b"0" {
+                        output.extend_from_slice(&values[0].bytes);
+                        output.extend_from_slice(b".000000");
+                    }
+                } else {
                     output.extend_from_slice(&values[0].bytes);
                 }
                 remaining = &after[end + 1..];

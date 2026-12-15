@@ -90,7 +90,7 @@ fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local(
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:91307,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
-            "SecRule TX:size \"@streq 10\" \"id:91308,phase:1,deny,status:422\"\n",
+            "SecRule TX:size \"@streq 10.000000\" \"id:91308,phase:1,deny,status:422\"\n",
         ))
         .unwrap();
     let args = [
@@ -112,7 +112,7 @@ fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local(
             rule_id: 91308
         }
     );
-    assert_eq!(tx.tx_get("size").unwrap(), Some(b"10".as_slice()));
+    assert_eq!(tx.tx_get("size").unwrap(), Some(b"10.000000".as_slice()));
 
     let mut empty = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
@@ -163,8 +163,8 @@ fn combined_size_rhs_is_observed_across_ordered_request_phases() {
     let phase1 = tx.tx_get("phase1").unwrap().unwrap().to_vec();
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     let phase2 = tx.tx_get("phase2").unwrap().unwrap().to_vec();
-    assert_eq!(phase1, b"9");
-    assert_eq!(phase2, b"10");
+    assert_eq!(phase1, b"9.000000");
+    assert_eq!(phase2, b"10.000000");
 }
 
 #[test]
@@ -173,9 +173,9 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:91309,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
-            "SecRule TX:size \"@streq 9\" \"id:91310,phase:1,deny,status:423\"\n",
-            "SecRule TX:size \"@streq 10\" \"id:91311,phase:1,deny,status:424\"\n",
-            "SecRule TX:size \"@streq 5\" \"id:91312,phase:1,deny,status:425\"\n",
+            "SecRule TX:size \"@streq 9.000000\" \"id:91310,phase:1,deny,status:423\"\n",
+            "SecRule TX:size \"@streq 10.000000\" \"id:91311,phase:1,deny,status:424\"\n",
+            "SecRule TX:size \"@streq 5.000000\" \"id:91312,phase:1,deny,status:425\"\n",
         ))
         .unwrap();
     let query = parse_urlencoded(b"fruit=pear");
@@ -191,7 +191,7 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
             rule_id: 91311
         }
     );
-    assert_eq!(both.tx_get("size").unwrap(), Some(b"10".as_slice()));
+    assert_eq!(both.tx_get("size").unwrap(), Some(b"10.000000".as_slice()));
 
     let only_query = parse_urlencoded(b"fruit=pear");
     let mut query_tx = rules.transaction(
@@ -204,7 +204,7 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
             rule_id: 91310
         }
     );
-    assert_eq!(query_tx.tx_get("size").unwrap(), Some(b"9".as_slice()));
+    assert_eq!(query_tx.tx_get("size").unwrap(), Some(b"9.000000".as_slice()));
 
     let empty_value = parse_urlencoded(b"fruit=");
     let mut empty_tx = rules.transaction(
@@ -217,7 +217,7 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
             rule_id: 91312
         }
     );
-    assert_eq!(empty_tx.tx_get("size").unwrap(), Some(b"5".as_slice()));
+    assert_eq!(empty_tx.tx_get("size").unwrap(), Some(b"5.000000".as_slice()));
 
     let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
@@ -263,8 +263,8 @@ fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:91317,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
-            "SecRule TX:size \"@streq 9\" \"id:91318,phase:1,pass,nolog,setvar:TX.size_label=phase1_nine\"\n",
-            "SecRule TX:size \"@streq 10\" \"id:91319,phase:1,pass,nolog,setvar:TX.size_label=phase1_ten\"\n",
+            "SecRule TX:size \"@streq 9.000000\" \"id:91318,phase:1,pass,nolog,setvar:TX.size_label=phase1_nine\"\n",
+            "SecRule TX:size \"@streq 10.000000\" \"id:91319,phase:1,pass,nolog,setvar:TX.size_label=phase1_ten\"\n",
         ))
         .unwrap();
     let args = [Argument {
@@ -275,7 +275,7 @@ fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
         Request::with_uri(b"GET", b"/?fruit=pear").with_argument_sources(Some(&args), None),
     );
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("size").unwrap(), Some(b"9".as_slice()));
+    assert_eq!(tx.tx_get("size").unwrap(), Some(b"9.000000".as_slice()));
     assert_eq!(
         tx.tx_get("size_label").unwrap(),
         Some(b"phase1_nine".as_slice())
@@ -292,7 +292,7 @@ fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
         with_form.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(with_form.tx_get("size").unwrap(), Some(b"10".as_slice()));
+    assert_eq!(with_form.tx_get("size").unwrap(), Some(b"10.000000".as_slice()));
     assert_eq!(
         with_form.tx_get("size_label").unwrap(),
         Some(b"phase1_ten".as_slice())
