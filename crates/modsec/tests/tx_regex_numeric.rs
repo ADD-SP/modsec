@@ -87,3 +87,27 @@ fn regex_numeric_state_is_transaction_local_and_ordinary_tx_numeric_still_works(
         assert_eq!(tx.process_request_headers().unwrap(), expected);
     }
 }
+
+#[test]
+fn static_regex_operand_matches_and_rejects_ordinary_fruit_labels() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:9231,phase:1,pass,nolog,setvar:TX.label=apple\"\nSecRule TX:label \"@rx ^apple$\" \"id:9232,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+    for expected in [
+        Outcome::Deny { status: 403, rule_id: 9232 },
+        Outcome::Deny { status: 403, rule_id: 9232 },
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+
+    let negative = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:9233,phase:1,pass,nolog,setvar:TX.label=pear\"\nSecRule TX:label \"@rx ^apple$\" \"id:9234,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+    let mut tx = negative.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
