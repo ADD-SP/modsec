@@ -27,3 +27,7 @@ The author-only native archive above contains exact config fixtures, native clie
 | Invalid absolute, scheme-relative and relative-path operands | archive records invalid/empty controls rejected; does not assert every Rust-rejected spelling | `redirect_rejects_absolute_and_scheme_relative_destinations` (Rust boundary only) |
 
 The native matrix also records remove-by-ID, ctl mode changes, GET/POST/GET/POST reuse, parser errors, source-rule messages, and deny control. Those cases are not all implemented or paired by this bounded Rust API. In particular, per-transaction `ctl:ruleEngine` mode changes and exact native parser acceptance boundaries remain unsupported/unpaired; no compatibility-complete claim is made. Native evidence is author-side, not independent verification. Source rule observer and typed redirect observer coexist; redirect does not become `Deny`.
+
+## Repository-resident evidence update
+
+For reproducibility without private artifact access, the relevant plain-text native source, environment, fixtures, raw observations and tabular summary are now checked in under `verification/evidence/redirect-host-v3.0.17/`; the supplied executable was intentionally excluded. That directory's README gives exact native build/run commands and the Rust test command. Native data originated with participating designer agent-2134 and is not an independent result. The paired table above remains a bounded case map; unsupported/unpaired parser boundaries and transaction ctl behavior remain open. No §5.5 closure is claimed.
