@@ -311,6 +311,7 @@ pub(super) fn compile(
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
                             | "MULTIPART_BOUNDARY_QUOTED"
+                            | "MULTIPART_UNMATCHED_BOUNDARY"
                             | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
@@ -1444,6 +1445,7 @@ pub(super) fn compile(
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
+                                    | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
                                     | "TIME_EPOCH"
                             ) && target.selector.is_none()

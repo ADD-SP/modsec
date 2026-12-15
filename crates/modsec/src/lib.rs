@@ -683,6 +683,7 @@ impl RuleSet {
             request_body_error_message: None,
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
+            request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
             query_arguments: None,
             collections: self.collections.clone(),
@@ -1468,6 +1469,7 @@ pub struct Transaction<'s, 'r> {
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
+    request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<usize>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
@@ -1921,7 +1923,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, quoted_boundary, file_sizes) =
+            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
                 multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
                     |error| {
                         TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
@@ -1930,6 +1932,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_arguments = Some(arguments);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
+            self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
         }
         let request = if self.request.request_body().is_some() {
@@ -1977,6 +1980,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
@@ -2138,6 +2145,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
         let processed = match phase {
             2 => &mut self.body_processed,
