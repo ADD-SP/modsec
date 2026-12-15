@@ -1,7 +1,3 @@
-   Compiling modsec v0.1.0 (/workspace/crates/modsec)
-    Finished `test` profile [unoptimized] target(s) in 0.36s
-     Running tests/request_fields.rs (target/debug/build/modsec/e77f18af8f8e90d7/out/request_fields-e77f18af8f8e90d7)
-
 running 1 test
 XML-STAGES phase=2 request_body=Deny { status: 403, rule_id: 209962 }
 XML-STAGES phase=2 host ARGS:xml.root.fruit=[(Some([120, 109, 108, 46, 114, 111, 111, 116, 46, 102, 114, 117, 105, 116]), [97, 112, 112, 108, 101])]; ARGS_POST count=0
