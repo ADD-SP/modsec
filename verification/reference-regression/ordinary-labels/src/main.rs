@@ -36,7 +36,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }];
         let mut tx =
             rules.transaction(Request::with_uri(b"POST", b"/fruit/item").with_headers(&headers));
-        let outcome = tx.process_request_headers()?;
+        let result = tx.process_request_headers();
+        let outcome = match &result {
+            Ok(outcome) => *outcome,
+            Err(error) => {
+                println!("KAT method=POST rust_result={result:?} host_effect=unavailable messages=0 id=0 msg= data= tags=,");
+                return Err(error.into());
+            }
+        };
         let messages = tx.messages();
         assert_eq!(messages.len(), 1);
         let m = &messages[0];
@@ -47,7 +54,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
         assert_eq!(outcome, Outcome::Continue);
         println!(
-            "KAT method=POST outcome={outcome:?} rust_result=Ok(Continue) host_effect=continue messages={} id={} msg={} data={} tags={}",
+            "KAT method=POST outcome={outcome:?} rust_result={result:?} host_effect=continue messages={} id={} msg={} data={} tags={}",
             messages.len(),
             m.rule_id,
             m.message.as_deref().unwrap_or(""),
@@ -55,9 +62,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             m.tags.join(",")
         );
         let mut miss = rules.transaction(Request::with_uri(b"GET", b"/fruit/item"));
-        assert_eq!(miss.process_request_headers()?, Outcome::Continue);
+        let miss_result = miss.process_request_headers();
+        let miss_outcome = match &miss_result {
+            Ok(outcome) => *outcome,
+            Err(error) => {
+                println!("NONMATCH method=GET rust_result={miss_result:?} host_effect=unavailable messages=0");
+                return Err(error.into());
+            }
+        };
+        assert_eq!(miss_outcome, Outcome::Continue);
         assert!(miss.messages().is_empty());
-        println!("NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0");
+        println!("NONMATCH method=GET outcome={miss_outcome:?} rust_result={miss_result:?} host_effect=continue messages=0");
         return Ok(());
     }
     let engine = Engine;
