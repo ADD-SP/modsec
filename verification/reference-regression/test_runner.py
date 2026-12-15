@@ -355,3 +355,26 @@ class RunnerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class DispositionReliabilityTests(unittest.TestCase):
+    def test_every_unavailable_path_still_validates_unknown_and_malformed_keys(self):
+        from run_batch import unavailable_expected_keys
+        got = unavailable_expected_keys({"http_code": True, "parser_error": "[", "mystery": 3,
+                                         "redirect_url": ""})
+        self.assertEqual(got["http_code"]["assertion"], "malformed_input")
+        self.assertEqual(got["parser_error"]["assertion"], "malformed_input")
+        self.assertEqual(got["mystery"]["assertion"], "unknown_expectation")
+        self.assertEqual(got["redirect_url"]["assertion"], "malformed_input")
+        self.assertEqual(unavailable_expected_keys({}) , {})
+        self.assertEqual(unavailable_expected_keys(None)["assertion"], "malformed_input")
+
+    def test_parser_error_disposition_has_single_completed_outcome(self):
+        completed = account_expected_keys({"parser_error": "expected"}, {})
+        self.assertEqual(completed["parser_error"]["assertion"], "mismatch")
+        rejected = account_expected_keys({"parser_error": "expected"},
+                                         {"actual_parser_error": "expected parse failure"},
+                                         load_rejected=True)
+        self.assertEqual(rejected["parser_error"]["assertion"], "matched")
+        invalid = account_expected_keys({"parser_error": "["},
+                                        {"actual_parser_error": "failure"}, load_rejected=True)
+        self.assertEqual(invalid["parser_error"]["assertion"], "malformed_input")
