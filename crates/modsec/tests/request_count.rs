@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
 fn run(rule: &str, request: Request<'_>) -> Outcome {
     Engine
@@ -627,13 +627,67 @@ fn added_word_string_operators_run_on_both_decimal_count_kinds() {
         Outcome::Continue
     );
 
-    assert!(
-        Engine
-            .load(
-                "SecRuleEngine On\nSecRule &TX:fruit \"@unknownString 1\" \"id:165,phase:1,pass\"\n"
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule &TX:fruit \"@unknownString 1\" \"id:165,phase:1,pass\"\n")
+        .unwrap_err();
+    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+}
+
+#[test]
+fn native_v3_count_string_matrix_matches_phase_one_rule_records() {
+    let rules = Engine
+        .load(include_str!("data/count-string/shared.conf"))
+        .unwrap();
+    let fixtures = include_str!("data/count-string/fixtures.tsv");
+    let expected = include_str!("data/count-string/native-expected.tsv");
+    let expected = expected
+        .lines()
+        .skip(1)
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            let (name, ids) = line.split_once('\t').unwrap();
+            (
+                name,
+                ids.split(',')
+                    .filter_map(|id| id.parse::<u64>().ok())
+                    .collect::<Vec<_>>(),
             )
-            .is_err()
-    );
+        })
+        .collect::<Vec<_>>();
+    for row in fixtures.lines().skip(1).filter(|line| !line.is_empty()) {
+        let mut columns = row.split('\t');
+        let name = columns.next().unwrap();
+        let count = columns.next().unwrap().parse::<usize>().unwrap();
+        let value = columns.next().unwrap();
+        let set = columns.next().unwrap();
+        let rhs = columns.next().unwrap();
+        let expected_ids = &expected
+            .iter()
+            .find(|(expected_name, _)| *expected_name == name)
+            .unwrap()
+            .1;
+        let mut owned = vec![(b"X-RHS".to_vec(), rhs.as_bytes().to_vec())];
+        owned.extend((0..count).map(|_| (b"X-Fruit".to_vec(), value.as_bytes().to_vec())));
+        if set != "-" {
+            owned.push((b"X-Set".to_vec(), set.as_bytes().to_vec()));
+        }
+        let headers = owned
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect::<Vec<_>>();
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{row}"
+        );
+        let ids = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>();
+        assert_eq!(ids, *expected_ids, "native phase-1 message IDs for {row}");
+    }
 }
 
 #[test]
