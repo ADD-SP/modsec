@@ -319,8 +319,12 @@ python3 verification/crs_offline/association_trial.py --named-fruit-kat \
   --out /tmp/fruit-association
 ```
 
-These synthetic labels are ordinary local data, not persistent identities. This
-KAT does not prove the general `paired_report.py` schema enforces the association;
-that consumer integration and public response/body phase binding remain outside
-this narrow KAT. Native per-call observations are currently validated only by
-the dedicated runner KAT, not joined into this association report.
+The producer consumer feeds the validated phase/value receipts into
+`paired_report.py`; the emitted `paired_report` keeps each client's transaction
+ID, raw phase results and retained-message records, while pairing only on
+fixture/stage identity. Raw outcomes remain distinct from expected-predicate
+verdicts. A complete/equal report is possible only after both client-bound
+logging observations pass association validation. Synthetic fruit labels are
+ordinary local data, not persistent identities. Public response/body phase
+binding remains outside this narrow KAT; it makes no claim about any official
+suite run.
