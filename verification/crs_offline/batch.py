@@ -10,10 +10,17 @@ TERMINAL = {"observed", "not_called", "failed", "timed_out"}
 
 def batch(inventory: Any, records: Any, *, root: str, digest_source: str,
           source_path: str, config_path: str, output_dir: str) -> dict[str, Any]:
-    source_digest = hashlib.sha256(Path(source_path).read_bytes()).hexdigest()
     config_digest = hashlib.sha256(Path(config_path).read_bytes()).hexdigest()
     if not isinstance(inventory, dict) or not isinstance(inventory.get("files"), list):
         raise ValueError("malformed inventory: files array required")
+    inventory_bytes = Path(source_path).read_bytes()
+    source_digest = hashlib.sha256(inventory_bytes).hexdigest()
+    try:
+        consumed_inventory = json.loads(inventory_bytes)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("inventory source is not valid JSON") from error
+    if consumed_inventory != inventory:
+        raise ValueError("inventory source digest does not identify the supplied inventory")
     if not isinstance(records, list):
         raise ValueError("producer records must be a JSON array")
     bound = ingress(inventory, records, root=root, digest_source=digest_source)

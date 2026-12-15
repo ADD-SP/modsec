@@ -10,6 +10,8 @@ class BatchKat(unittest.TestCase):
             digest='a'*64
             def test(path): return {'ordinal':0,'test_id':'fruit','identity':{'path':path,'ordinal':0,'sha256':digest},'stages':[{'ordinal':i} for i in range(2)]}
             inv={'files':[{'path':'a/same.yaml','sha256':digest,'tests':[test('a/same.yaml')]},{'path':'b/same.yaml','sha256':digest,'tests':[test('b/same.yaml')]}]}
+            import json
+            src.write_text(json.dumps(inv))
             def record(path,stage,status): return {'root_binding':d,'digest_binding':'v1','path':path,'ordinal':0,'stage_ordinal':stage,'sha256':digest,'status':status,'raw_output_ref':f'raw/{path}/{stage}'}
             out=batch(inv,[record('a/same.yaml',0,'observed'),record('a/same.yaml',1,'timed_out'),record('b/same.yaml',0,'failed')],root=d,digest_source='v1',source_path=str(src),config_path=str(cfg),output_dir='raw')
             self.assertEqual([s['status'] for s in out['tests'][0]['stages']],['observed','timed_out'])
@@ -22,8 +24,13 @@ class BatchKat(unittest.TestCase):
             kw=dict(root=d,digest_source='v',source_path=str(src),config_path=str(cfg),output_dir='raw')
             with self.assertRaises(ValueError): batch({},[],**kw)
             inv={'files':[{'path':'x','sha256':'b'*64,'tests':[{'ordinal':0,'stages':[{'ordinal':0}]}]}]}
+            import json
+            src.write_text(json.dumps(inv))
             r={'root_binding':d,'digest_binding':'v','path':'x','ordinal':0,'stage_ordinal':0,'sha256':'c'*64,'status':'observed'}
             out=batch(inv,[r],**kw)
             self.assertEqual(out['tests'][0]['stages'][0]['status'],'missing')
             self.assertIn('digest_mismatch_or_orphan',out['ingress']['records'][0]['reasons'])
+            src.write_text('{"files":[]}')
+            with self.assertRaisesRegex(ValueError, 'digest does not identify'):
+                batch(inv,[],**kw)
 if __name__=='__main__': unittest.main()
