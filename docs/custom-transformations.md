@@ -1,0 +1,22 @@
+# Custom transformations
+
+Register synchronous, byte-oriented transformations in `EngineConfig` before compiling rules. The immutable ruleset retains the registered `Send + Sync` implementation; later configuration changes do not affect it.
+
+```rust
+use modsec::{CustomTransformation, Engine, EngineConfig, TransformationError};
+#[derive(Debug)] struct Fruit;
+impl CustomTransformation for Fruit {
+    fn transform(&self, input: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        Ok([b"fruit:".as_slice(), input].concat())
+    }
+}
+let mut config = EngineConfig::new();
+config.transformations_mut().register("fruit", Fruit)?;
+let rules = Engine.load_with_config(
+    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq fruit:pear\" \"id:1,phase:1,deny,t:fruit\"\n",
+    &config,
+)?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Names use ASCII letters, digits, and underscore, without `t:`; duplicate and invalid registrations fail. Built-in names are resolved as built-ins and cannot be shadowed. Unknown names fail rule loading. Transformations run in source order; `t:none` resets prior transformations. Runtime failures become `TransactionError::Transformation` and stop evaluation. This support applies to ordinary rules, including rule-chain transform policies. `multiMatch` applies the prepared sequence to its candidate rounds. Default-action transformations remain unsupported and are rejected rather than ignored.

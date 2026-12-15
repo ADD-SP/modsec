@@ -155,6 +155,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
+        "@rxglobal" => "@rxGlobal",
         "@streq" => "@streq",
         "@validatebyterange" => "@validateByteRange",
         "@validateurlencoding" => "@validateUrlEncoding",
@@ -179,6 +180,7 @@ pub(super) fn compile(
     operators: &crate::OperatorRegistry,
     variables: &crate::VariableRegistry,
     action_registry: &crate::ActionRegistry,
+    transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -311,6 +313,7 @@ pub(super) fn compile(
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
                             | "MULTIPART_BOUNDARY_QUOTED"
+                            | "MULTIPART_UNMATCHED_BOUNDARY"
                             | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
@@ -876,12 +879,13 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
-                    "@rx" => MethodOperator::Regex {
+                    "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
                             pcre_match_limit,
                         )
                         .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        global: name == "@rxGlobal",
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
@@ -1032,12 +1036,8 @@ pub(super) fn compile(
                         match value.unwrap_or("") {
                             t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
-                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
-                                    LoadError::new(
-                                        line,
-                                        format!("unsupported transformation `{t}`"),
-                                    )
-                                })?,
+                                crate::transformations::prepare(t, transformation_registry)
+                                    .map_err(|message| LoadError::new(line, message))?,
                             ),
                         }
                     } else if action == "multiMatch" {
@@ -1444,6 +1444,7 @@ pub(super) fn compile(
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
+                                    | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
                                     | "TIME_EPOCH"
                             ) && target.selector.is_none()

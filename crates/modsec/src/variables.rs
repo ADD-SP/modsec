@@ -247,6 +247,15 @@ impl RequestVariables {
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
                 .unwrap_or(None),
+            b"MULTIPART_UNMATCHED_BOUNDARY" => {
+                request
+                    .multipart_unmatched_boundary()
+                    .and_then(|status| match status {
+                        0 => one(b"0"),
+                        2 => one(b"2"),
+                        _ => None,
+                    })
+            }
             // This bounded aggregate currently represents only the parser's
             // real quoted-boundary fact; it is not a complete native flag set.
             b"MULTIPART_STRICT_ERROR" => request
