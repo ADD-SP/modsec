@@ -1412,7 +1412,7 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures, declaration_lines) = compile::compile(
+        let compiled = compile::compile(
             statements,
             operators,
             variables,
@@ -1420,7 +1420,8 @@ impl Engine {
             transformations,
             pcre_match_limit,
         )?;
-        let rule_origins = declaration_lines
+        let rule_origins = compiled
+            .declaration_lines
             .into_iter()
             .filter_map(|(id, line)| {
                 let origin = origins?.get(line.checked_sub(1)?)?;
@@ -1433,7 +1434,7 @@ impl Engine {
                 ))
             })
             .collect();
-        let body_mode = match mode {
+        let body_mode = match compiled.mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
             RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
@@ -1450,10 +1451,10 @@ impl Engine {
             audit_log_parts,
             audit_destination,
             audit_relevant_status,
-            rules,
+            rules: compiled.rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
-            component_signatures,
+            component_signatures: compiled.component_signatures,
             response_body_access,
             response_body_limit,
             response_body_limit_action,

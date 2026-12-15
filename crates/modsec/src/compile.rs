@@ -196,6 +196,13 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     })
 }
 
+pub(super) struct CompiledRules {
+    pub(super) mode: RuleEngineMode,
+    pub(super) rules: Vec<Rule>,
+    pub(super) component_signatures: Vec<String>,
+    pub(super) declaration_lines: std::collections::HashMap<u32, usize>,
+}
+
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
@@ -203,15 +210,7 @@ pub(super) fn compile(
     action_registry: &crate::ActionRegistry,
     transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
-) -> Result<
-    (
-        RuleEngineMode,
-        Vec<Rule>,
-        Vec<String>,
-        std::collections::HashMap<u32, usize>,
-    ),
-    LoadError,
-> {
+) -> Result<CompiledRules, LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
     // compiled so a positive update can refer forward as well as backward.
@@ -1791,10 +1790,10 @@ pub(super) fn compile(
             .any(|(a, b)| (*a..=*b).contains(&rule.id))
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
-    Ok((
-        mode.unwrap_or(RuleEngineMode::On),
-        grouped,
+    Ok(CompiledRules {
+        mode: mode.unwrap_or(RuleEngineMode::On),
+        rules: grouped,
         component_signatures,
         declaration_lines,
-    ))
+    })
 }
