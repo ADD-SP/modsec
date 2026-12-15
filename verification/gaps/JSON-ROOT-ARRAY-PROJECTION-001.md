@@ -31,7 +31,7 @@ g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/JSON-ROOT-AR
 /tmp/json-array
 ```
 
-Raw output is preserved in `JSON-ROOT-ARRAY-PROJECTION-001-native.out`:
+The exact native client is retained as `JSON-ROOT-ARRAY-PROJECTION-001-probe.cpp`; its raw output is retained in `JSON-ROOT-ARRAY-PROJECTION-001-native.out`. The client builds the same four independent rule sets/transactions described above. Raw output:
 
 ```text
 ARGS:json.array_0.label expected=apple load=2 body=1 hit=1 status=403

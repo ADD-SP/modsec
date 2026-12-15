@@ -29,7 +29,7 @@ g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/JSON-ROOT-AR
 /tmp/json-array
 ```
 
-原始输出保存在 `JSON-ROOT-ARRAY-PROJECTION-001-native.out`：
+原始输出保存在 原生客户端源码保存在 `JSON-ROOT-ARRAY-PROJECTION-001-probe.cpp`，原始输出保存在 `JSON-ROOT-ARRAY-PROJECTION-001-native.out`；客户端按上述流程构造四组独立规则和事务。原始输出：
 
 ```text
 ARGS:json.array_0.label expected=apple load=2 body=1 hit=1 status=403
