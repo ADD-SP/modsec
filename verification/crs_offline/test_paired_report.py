@@ -97,6 +97,33 @@ class PairedReportTests(unittest.TestCase):
         row = paired_report(inventory(), [native, native], [rust])["rows"][0]
         self.assertEqual(row["actual_ids_comparison"], "unavailable")
 
+    def test_overlapping_ordinals_are_bound_to_distinct_source_files_and_reordered_rows(self):
+        inv = inventory()
+        first = inv["files"][0]
+        second = {**first, "path": "pear.yaml", "sha256": "pear-digest"}
+        second_test = {**first["tests"][0], "identity": {"path": "pear.yaml", "sha256": "pear-digest", "ordinal": 0}}
+        second["tests"] = [second_test]
+        inv["files"].append(second)
+        pear = observation("rust", 0, [99])
+        pear.update(path="pear.yaml", sha256="pear-digest")
+        apple = observation("rust", 0, [41])
+        result = paired_report(inv, [], [pear, apple])
+        self.assertEqual(result["rows"][0]["rust"][0]["actual_ordered_ids"], [41])
+        self.assertEqual(result["rows"][2]["rust"][0]["actual_ordered_ids"], [99])
+
+    def test_failures_preserve_actuals_even_when_assertion_outcomes_match(self):
+        inv = inventory()
+        stage = inv["files"][0]["tests"][0]["stages"][0]
+        stage["expectation"] = {"log": {"expect_ids": [41, 42]}}
+        left, right = observation("native", 0, [99]), observation("rust", 0, [99])
+        row = paired_report(inv, [left], [right])["rows"][0]
+        self.assertEqual(row["actual_ids_comparison"], "equal")
+        self.assertEqual([p["disposition"] for p in row["native"][0]["assertions"]], ["failed", "failed"])
+        right["actual_ordered_ids"] = [98]
+        row = paired_report(inv, [left], [right])["rows"][0]
+        self.assertEqual(row["actual_ids_comparison"], "different")
+        self.assertEqual([p["disposition"] for p in row["native"][0]["assertions"]], ["failed", "failed"])
+
 
 if __name__ == "__main__":
     unittest.main()
