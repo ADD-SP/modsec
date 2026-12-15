@@ -1028,6 +1028,73 @@ impl Engine {
         )
     }
 
+    /// Load in-memory rules with a caller-supplied local source path.
+    ///
+    /// The path supplies the origin for relative local resources such as
+    /// `SecUnicodeMapFile`; it is not read as a rules file and `Include`
+    /// directives are not expanded. Diagnostics retain the source path and
+    /// line. Without this method, [`Engine::load`] remains originless.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-doc-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// let rules = Engine.load_with_source("SecRuleEngine On\n", dir.join("memory.conf"))?;
+    /// let _ = rules;
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<RuleSet, SourceError> {
+        self.load_with_source_and_config(source, path, &EngineConfig::default())
+    }
+
+    /// Like [`Engine::load_with_source`], using caller-supplied extension registries.
+    pub fn load_with_source_and_config(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let path = path.as_ref().to_owned();
+        let backing: Arc<str> = Arc::from(source);
+        let mut offset = 0;
+        let lines = source
+            .split_inclusive('\n')
+            .enumerate()
+            .map(|(index, physical)| {
+                let text = physical
+                    .strip_suffix('\n')
+                    .unwrap_or(physical)
+                    .strip_suffix('\r')
+                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                let start = offset;
+                offset += physical.len();
+                sources::SourceLine {
+                    text: text.to_owned(),
+                    path: path.clone(),
+                    line: index + 1,
+                    bytes: start..start + text.len(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                }
+            })
+            .collect::<Vec<_>>();
+        self.load_impl(
+            source,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+        )
+        .map_err(|source| SourceError::RuleAt { path, source })
+    }
+
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
     pub fn load_with_variables(
         &self,
@@ -1177,9 +1244,8 @@ impl Engine {
             let line = source_map
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
-            let source_path = origins
-                .and_then(|items| items.get(line.saturating_sub(1)))
-                .map(|item| item.path.clone());
+            let source_line = origins.and_then(|items| items.get(line.saturating_sub(1)));
+            let source_path = source_line.map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
@@ -1689,6 +1755,24 @@ impl Engine {
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let mut rule_source_path = source_path.clone();
+            if source_line.is_some_and(|origin| origin.memory_reference)
+                && let Some((name, operand)) = operator.split_once(char::is_whitespace)
+                && name.eq_ignore_ascii_case("@pmFromFile")
+            {
+                let path = std::path::Path::new(operand.trim_matches(['\'', '"']));
+                if !path.is_absolute()
+                    && std::env::current_dir()
+                        .ok()
+                        .is_some_and(|cwd| cwd.join(path).is_file())
+                {
+                    // Native v3.0.17 checks the process CWD before the in-memory
+                    // source reference directory for this measured operator.
+                    rule_source_path = std::env::current_dir()
+                        .ok()
+                        .map(|cwd| cwd.join("memory.conf"));
+                }
+            }
             let actions = parsed
                 .actions
                 .strip_prefix('"')
@@ -1699,7 +1783,7 @@ impl Engine {
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
-                source_path,
+                source_path: rule_source_path,
             });
         }
 

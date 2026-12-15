@@ -56,6 +56,8 @@ pub(super) struct SourceLine {
     pub(super) bytes: std::ops::Range<usize>,
     /// Exact contents of the physical file (shared by its line records).
     pub(super) source: std::sync::Arc<str>,
+    /// Only in-memory references preserve native phrase-file CWD precedence.
+    pub(super) memory_reference: bool,
 }
 
 pub(super) struct LoadedSources {
@@ -143,6 +145,7 @@ fn expand(
                 line: index + 1,
                 bytes: bytes.clone(),
                 source: physical_source.clone(),
+                memory_reference: false,
             });
             let tokens = super::lexer::lex(line).ok();
             let include = tokens.as_ref().and_then(|tokens| {
@@ -231,6 +234,7 @@ fn expand(
                 line: index + 1,
                 bytes,
                 source: physical_source.clone(),
+                memory_reference: false,
             });
         }
     }
