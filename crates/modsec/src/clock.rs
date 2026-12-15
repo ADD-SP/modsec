@@ -60,6 +60,22 @@ pub fn local_second() -> Result<u8, ClockError> {
     local_component(2)
 }
 
+/// Return one coherent local civil-time reading formatted as `HH:MM:SS`.
+pub fn local_time() -> Result<String, ClockError> {
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(ClockError::SystemTime)?
+        .as_secs();
+    let seconds = i64::try_from(seconds).map_err(|_| ClockError::TimestampOutOfRange)?;
+    local_time_at(seconds)
+}
+
+/// Project Unix seconds through the host local zone as `HH:MM:SS`.
+pub fn local_time_at(unix_seconds: i64) -> Result<String, ClockError> {
+    let (hour, minute, second) = local_components_at(unix_seconds)?;
+    Ok(format!("{hour:02}:{minute:02}:{second:02}"))
+}
+
 fn local_component(component: u8) -> Result<u8, ClockError> {
     let seconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -82,10 +98,23 @@ pub fn local_second_at(unix_seconds: i64) -> Result<u8, ClockError> {
 }
 
 fn local_component_at(unix_seconds: i64, component: u8) -> Result<u8, ClockError> {
+    let (hour, minute, second) = local_components_at(unix_seconds)?;
+    Ok(match component {
+        0 => hour,
+        1 => minute,
+        _ => second,
+    })
+}
+
+fn local_components_at(unix_seconds: i64) -> Result<(u8, u8, u8), ClockError> {
     #[cfg(unix)]
     {
         let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
-        component_for_zone(&zone, unix_seconds, component)
+        Ok((
+            component_for_zone(&zone, unix_seconds, 0)?,
+            component_for_zone(&zone, unix_seconds, 1)?,
+            component_for_zone(&zone, unix_seconds, 2)?,
+        ))
     }
     #[cfg(not(unix))]
     {

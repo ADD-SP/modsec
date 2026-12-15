@@ -426,6 +426,7 @@ pub(super) fn request_headers(
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
                         let candidate_values = if selector.eq_ignore_ascii_case("TIME_EPOCH")
+                            || selector.eq_ignore_ascii_case("TIME")
                             || selector.eq_ignore_ascii_case("TIME_HOUR")
                             || selector.eq_ignore_ascii_case("TIME_MIN")
                             || selector.eq_ignore_ascii_case("TIME_SEC")

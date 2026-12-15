@@ -229,6 +229,13 @@ impl RequestVariables {
         if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
             return Self::time_epoch_at(SystemTime::now()).map(Some);
         }
+        if selector.eq_ignore_ascii_case(b"TIME") {
+            let value = crate::clock::local_time().map_err(VariableResolutionError::LocalTime)?;
+            return Ok(Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(value.into_bytes()),
+            }]));
+        }
         if selector.eq_ignore_ascii_case(b"TIME_HOUR") {
             let hour = crate::clock::local_hour().map_err(VariableResolutionError::LocalTime)?;
             return Ok(Some(vec![Value {
