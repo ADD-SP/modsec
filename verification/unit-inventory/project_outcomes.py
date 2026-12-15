@@ -147,39 +147,47 @@ def project(discovery, outcomes, bindings=None):
                  side["conversion_evidence"] == side["effective_input"])
         if key[0] == "transformations":
             try:
-                input_bytes = bytes.fromhex(side["input_hex"])
-                expected_bytes = bytes.fromhex(side["expected_output_hex"])
-                actual_bytes = bytes.fromhex(side["actual_output_hex"])
-                source_case = source.get("case") or {}
-                source_input = source_case.get("input") if isinstance(source_case, dict) else None
-                source_input_bytes = (source_input.encode("utf-8") if isinstance(source_input, str) else None)
+                def strict_hex(value):
+                    if not isinstance(value, str) or len(value) % 2 or re.fullmatch(r"[0-9a-fA-F]*", value) is None:
+                        return None
+                    return bytes.fromhex(value)
+                input_bytes = strict_hex(side.get("input_hex"))
+                actual_bytes = strict_hex(side.get("actual_output_hex"))
+                expected_state = side.get("expected_output_state")
                 expected_raw = side.get("expected_output_raw")
-                source_expected = source_case.get("output") if isinstance(source_case, dict) else None
-                input_valid = (hashlib.sha256(input_bytes).hexdigest() == side.get("input_sha256")
-                               and source_input_bytes == input_bytes
+                source_case = source.get("case") or {}
+                source_input_bytes = _upstream_bytes(source_case.get("input"))
+                source_expected_bytes = _upstream_bytes(source_case.get("output")) if "output" in source_case else None
+                expected_bytes = strict_hex(side.get("expected_output_hex"))
+                input_valid = (input_bytes is not None and source_input_bytes == input_bytes
+                               and hashlib.sha256(input_bytes).hexdigest() == side.get("input_sha256")
                                and side.get("id") == f"transformations:{key[1]}#{key[2]}")
-                expected_valid = (side.get("expected_output_state") == "assertable"
-                                  and isinstance(expected_raw, str)
-                                  and expected_raw == source_expected
-                                  and expected_raw.encode("utf-8") == expected_bytes)
+                if "output" not in source_case:
+                    expectation_valid = expected_state == "not_asserted" and expected_bytes is None and expected_raw is None
+                else:
+                    expectation_valid = (expected_state == "assertable" and isinstance(source_case.get("output"), str)
+                                         and expected_raw == source_case.get("output")
+                                         and expected_bytes is not None and expected_bytes == source_expected_bytes)
+                valid = (isinstance(source_digest, str) and side_digest == source_digest
+                         and side.get("adapter_error") is None and input_valid
+                         and side.get("conversion_evidence") == "upstream_json2bin_v1"
+                         and actual_bytes is not None and expectation_valid)
+                if valid and expected_bytes is not None:
+                    valid = (side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
+                             and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
+                elif valid:
+                    valid = side.get("actual_equals_expected") is None and side.get("assertion") == "not_asserted"
             except (KeyError, TypeError, ValueError):
-                input_valid = expected_valid = False
+                valid = False
                 expected_bytes = actual_bytes = None
-            valid = (isinstance(source_digest, str) and side_digest == source_digest
-                     and side.get("adapter_error") is None and input_valid
-                     and side.get("conversion_evidence") == "upstream_json2bin_v1"
-                     and expected_bytes is not None and actual_bytes is not None
-                     and expected_valid
-                     and side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
-                     and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
-            target["actual_equality"] = (actual_bytes == expected_bytes) if valid else None
+            target["actual_output_hex"] = actual_bytes.hex() if valid and actual_bytes is not None else None
+            target["actual_equality"] = (actual_bytes == expected_bytes) if valid and expected_bytes is not None else None
             target["assertion"] = side.get("assertion")
         else:
             source_case = source.get("case") or {}
             raw_expected = source_case.get("ret") if isinstance(source_case, dict) else None
             try:
                 # Match the replay producer's documented unit_test.cc byte conversions.
-                import re
                 def upstream(value):
                     if not isinstance(value, str): return None
                     def sub(match, width):
