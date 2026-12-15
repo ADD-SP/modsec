@@ -47,7 +47,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "RESPONSE_STATUS",
         "STATUS",
         "STATUS_LINE",
-        "RESPONSE_PROTOCOL"
+        "RESPONSE_PROTOCOL",
         "UNIQUE_ID",
         "WEBAPPID",
         "REMOTE_ADDR",
