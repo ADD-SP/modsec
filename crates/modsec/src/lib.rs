@@ -3590,9 +3590,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .without_response_headers_and_protocol()
             .without_response_body();
         let first_new_message = self.messages.len();
-        let evaluation_request = self.generated_unique_id.as_ref().map_or(evaluation_request, |id| {
-            evaluation_request.with_effective_unique_id(id.as_bytes())
-        });
+        let evaluation_request = self
+            .generated_unique_id
+            .as_ref()
+            .map_or(evaluation_request, |id| {
+                evaluation_request.with_effective_unique_id(id.as_bytes())
+            });
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
