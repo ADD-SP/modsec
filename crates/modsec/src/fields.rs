@@ -312,6 +312,12 @@ impl<'a> Request<'a> {
         self.response_status
     }
 
+    /// Hide the host's staged response status from request-phase rule evaluation.
+    pub(crate) fn without_response_status(mut self) -> Self {
+        self.response_status = None;
+        self
+    }
+
     /// Response protocol/version bytes, or None when omitted.
     pub fn response_protocol(&self) -> Option<&'a [u8]> {
         self.response_protocol
