@@ -250,6 +250,67 @@ fn named_custom_exclusion_filters_loaded_provider_values() {
 }
 
 #[derive(Debug)]
+struct RequestFruit;
+impl Variable for RequestFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, _: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        None
+    }
+    fn resolve_values_with_request(
+        &self,
+        selector: &[u8],
+        request: &Request<'_>,
+    ) -> Option<Vec<CustomVariableValue>> {
+        (selector == b"FRUIT").then(|| {
+            vec![CustomVariableValue {
+                key: Some(b"member".to_vec()),
+                value: if request.uri() == b"/deny" {
+                    b"pear".to_vec()
+                } else {
+                    b"plum".to_vec()
+                },
+            }]
+        })
+    }
+}
+
+#[test]
+fn custom_named_exclusion_ruleset_reuse_keeps_transactions_isolated() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", RequestFruit)
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:other \"@streq pear\" \"id:9991,phase:1,deny,status:403,nolog\"\n",
+        &config,
+    ).unwrap();
+    let mut denied = rules.transaction(Request::with_uri(b"GET", b"/deny"));
+    assert_eq!(
+        denied.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9991
+        }
+    );
+    let mut allowed = rules.transaction(Request::with_uri(b"GET", b"/allow"));
+    assert_eq!(
+        allowed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut denied_again = rules.transaction(Request::with_uri(b"GET", b"/deny"));
+    assert_eq!(
+        denied_again.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9991
+        }
+    );
+}
+
+#[derive(Debug)]
 struct CountedFruit(Arc<AtomicUsize>, Vec<CustomVariableValue>);
 impl Variable for CountedFruit {
     fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
