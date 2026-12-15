@@ -435,6 +435,16 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             request = request.with_response_body(body);
         }
         let mut tx = set.transaction(request);
+        // Emit transaction-owned startup provenance before invoking any phase.
+        // Keep raw configuration presence separate from effective readback.
+        println!(
+            "ENGINE_STATE\t{id}\tinitial\trust.rule_engine_mode_setting\t{:?}",
+            tx.rule_engine_mode_setting()
+        );
+        println!(
+            "ENGINE_STATE\t{id}\tinitial\trust.rule_engine_mode\t{:?}",
+            tx.rule_engine_mode()
+        );
         match tx.process_request_headers() {
             Ok(outcome) => println!(
                 "STAGE\t{id}\tHEADERS\t{:?}\t{}",
