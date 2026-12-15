@@ -1,0 +1,39 @@
+"""Synthetic end-to-end checks for paired native and Rust transform observations."""
+import unittest
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paired_transforms import CASES, paired_report
+
+
+class PairedTransformTests(unittest.TestCase):
+    def test_same_fixed_inputs_produce_measured_bytes_including_empty(self):
+        report = paired_report()
+        rows = report["rows"]
+        self.assertEqual([r["ordinal"] for r in rows], [0, 1, 2])
+        self.assertEqual([r["native"]["actual_hex"] for r in rows], ["6170706c65", "50654172", ""])
+        self.assertEqual([r["rust"]["actual_hex"] for r in rows], ["6170706c65", "50654172", ""])
+        self.assertTrue(all(r["actuals_equal"] is True for r in rows))
+
+    def test_equal_actuals_do_not_hide_mismatched_expectations(self):
+        wrong = [b"pear", CASES[1][2], CASES[2][2]]
+        row = paired_report(expected=wrong)["rows"][0]
+        self.assertEqual(row["native"]["actual_hex"], row["rust"]["actual_hex"])
+        self.assertTrue(row["actuals_equal"])
+        self.assertFalse(row["comparisons"]["native_expectation"])
+        self.assertFalse(row["comparisons"]["rust_expectation"])
+
+    def test_transport_failures_are_unavailable_with_evidence(self):
+        def fail(_request):
+            return {"stdout": b"partial", "stderr": b"synthetic transport error", "returncode": 8}
+        row = paired_report(rust_invoke=fail)["rows"][0]
+        self.assertIsNone(row["rust"]["actual_hex"])
+        self.assertIsNone(row["actuals_equal"])
+        self.assertEqual(row["availability"], "unavailable")
+        self.assertIsNotNone(row["rust"]["transport_error"])
+        self.assertTrue(row["rust"]["raw_stdout_base64"])
+        self.assertTrue(row["rust"]["raw_stderr_base64"])
+
+
+if __name__ == "__main__":
+    unittest.main()
