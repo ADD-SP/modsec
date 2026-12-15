@@ -1746,15 +1746,16 @@ pub(super) fn compile(
                     }
                     let count_operator = match operator {
                         MethodOperator::Numeric(_) => operator,
-                        MethodOperator::String(crate::StringOperator::Streq)
-                            if family.starts_with("REQUEST_HEADERS") =>
-                        {
-                            operator
-                        }
+                        MethodOperator::String(
+                            crate::StringOperator::Streq
+                            | crate::StringOperator::Contains
+                            | crate::StringOperator::BeginsWith
+                            | crate::StringOperator::EndsWith,
+                        ) if family.starts_with("REQUEST_HEADERS") => operator,
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "request collection count supports numeric operators and @streq",
+                                "request header count supports numeric operators, @streq, @contains, @beginsWith, and @endsWith",
                             ));
                         }
                     };
@@ -1784,11 +1785,16 @@ pub(super) fn compile(
                     if !matches!(
                         operator,
                         MethodOperator::Numeric(_)
-                            | MethodOperator::String(crate::StringOperator::Streq)
+                            | MethodOperator::String(
+                                crate::StringOperator::Streq
+                                | crate::StringOperator::Contains
+                                | crate::StringOperator::BeginsWith
+                                | crate::StringOperator::EndsWith,
+                            )
                     ) {
                         return Err(LoadError::new(
                             line,
-                            "TX count requires a numeric operator or @streq",
+                            "TX count requires a numeric operator, @streq, @contains, @beginsWith, or @endsWith",
                         ));
                     }
                     crate::state::TxReference::parse_rule(&format!("TX:{name}"))
