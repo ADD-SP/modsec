@@ -2042,6 +2042,15 @@ pub struct RuleMessageContext {
 pub enum MatchReason {
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
+    /// A successful method string comparison, retaining its subject identity,
+    /// original and transformed bytes, operator spelling, and literal operand.
+    RequestMethodMatch {
+        subject_name: String,
+        original: Vec<u8>,
+        transformed: Vec<u8>,
+        operator: String,
+        operand: Vec<u8>,
+    },
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
