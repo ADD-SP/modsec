@@ -264,6 +264,14 @@ mod prepared_extension_tests {
                 Err(crate::extension::TransformationFailure::new(FruitError))
             }
         }
+        #[derive(Debug)]
+        struct Count(Arc<AtomicUsize>);
+        impl crate::extension::Transformation for Count {
+            fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                Ok(b"counted".to_vec())
+            }
+        }
         let calls = Arc::new(AtomicUsize::new(0));
         let fail = PreparedTransformation::Custom(Arc::new(Fail(calls.clone())));
         assert_eq!(
@@ -290,28 +298,24 @@ mod prepared_extension_tests {
             "fruit failed"
         );
         assert_eq!(calls.load(Ordering::SeqCst), 2);
-        calls.store(0, Ordering::SeqCst);
         for failing_index in [0, 1, 2] {
-            let sequence = [
-                PreparedTransformation::Custom(Arc::new(Prefix)),
-                PreparedTransformation::Custom(Arc::new(Prefix)),
-                PreparedTransformation::Custom(Arc::new(Prefix)),
-            ];
-            let sequence = sequence
-                .into_iter()
-                .enumerate()
-                .map(|(index, item)| {
+            let invocations = Arc::new(AtomicUsize::new(0));
+            let sequence = (0..3)
+                .map(|index| {
                     if index == failing_index {
-                        PreparedTransformation::Custom(Arc::new(Fail(calls.clone())))
+                        PreparedTransformation::Custom(Arc::new(Fail(invocations.clone())))
                     } else {
-                        item
+                        PreparedTransformation::Custom(Arc::new(Count(invocations.clone())))
                     }
                 })
                 .collect::<Vec<_>>();
-            let before = calls.load(Ordering::SeqCst);
             let error = try_apply_prepared_sequence(b"pear", &sequence, None).unwrap_err();
             assert_eq!(error.source().unwrap().to_string(), "fruit failed");
-            assert_eq!(calls.load(Ordering::SeqCst), before + 1);
+            assert_eq!(
+                invocations.load(Ordering::SeqCst),
+                failing_index + 1,
+                "providers through the failing position run exactly once; later providers stop"
+            );
         }
         assert_eq!(
             try_apply_prepared_sequence(b"pear", &[], None).unwrap(),
