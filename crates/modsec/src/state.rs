@@ -604,10 +604,19 @@ impl TransactionState {
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
             if reference.eq_ignore_ascii_case("MATCHED_VAR") {
-                let value = matched
-                    .map(|(value, _)| value)
-                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let (value, name) =
+                    matched.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
+                // v3.0.17's textual matched-variable projection formats this
+                // aggregate numeric scalar as a floating-point value. Keep
+                // the underlying byte-valued variable (and numeric operators)
+                // unchanged; this applies only at the macro boundary.
+                if name.eq_ignore_ascii_case(b"ARGS_COMBINED_SIZE")
+                    && !value.is_empty()
+                    && value.iter().all(u8::is_ascii_digit)
+                {
+                    output.extend_from_slice(b".000000");
+                }
                 remaining = &after[end + 1..];
                 continue;
             }
@@ -889,14 +898,16 @@ impl TransactionState {
                     remaining = &after[end + 1..];
                     continue;
                 }
-                // Native v3.0.17 expands a zero-sized ARGS_COMBINED_SIZE
-                // assignment to an empty scalar (while direct target
-                // evaluation remains numeric zero).
+                // Native v3.0.17 formats a present zero-sized argument
+                // collection as 0.000000, but keeps an empty collection's
+                // scalar macro expansion empty.
                 if reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE") {
-                    // The native macro formatter exposes the nonzero byte
-                    // count as a floating-point value with six decimals.
-                    // Zero is the special empty expansion documented below.
-                    if values[0].bytes.as_ref() != b"0" {
+                    let query_has_assignment = request
+                        .uri()
+                        .iter()
+                        .position(|byte| *byte == b'?')
+                        .is_some_and(|index| request.uri()[index + 1..].contains(&b'='));
+                    if values[0].bytes.as_ref() != b"0" || query_has_assignment {
                         output.extend_from_slice(&values[0].bytes);
                         output.extend_from_slice(b".000000");
                     }

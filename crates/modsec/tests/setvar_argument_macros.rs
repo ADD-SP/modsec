@@ -216,6 +216,70 @@ fn combined_size_rhs_is_observed_across_ordered_request_phases() {
 }
 
 #[test]
+fn combined_size_matched_macro_text_reaches_phase_two_consumers() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/ARGS-COMBINED-SIZE-MATCHED-001.conf"
+        ))
+        .unwrap();
+    for (uri, body) in [
+        (b"/fruit".as_slice(), b"".as_slice()),
+        (b"/fruit?".as_slice(), b"".as_slice()),
+        (b"/fruit?=".as_slice(), b"".as_slice()),
+        (b"/fruit?fruit=pear".as_slice(), b"".as_slice()),
+        (b"/fruit".as_slice(), b"fruit=pear".as_slice()),
+    ] {
+        let headers = [
+            modsec::Header {
+                name: b"Content-Type",
+                value: b"application/x-www-form-urlencoded",
+            },
+            modsec::Header {
+                name: b"Content-Length",
+                value: if body.is_empty() { b"0" } else { b"10" },
+            },
+        ];
+        let request = Request::with_uri(b"POST", uri)
+            .with_headers(&headers)
+            .with_request_body(body);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+
+        let messages = tx.messages();
+        let observed_ids: Vec<_> = messages.iter().map(|message| message.rule_id).collect();
+        let expected_ids: &[u64] = match (uri, body) {
+            (b"/fruit", b"") | (b"/fruit?", b"") => &[933600, 933605],
+            (b"/fruit?=", b"") => &[933600, 933605],
+            _ => &[933600, 933601, 933602, 933603, 933606, 933607],
+        };
+        assert_eq!(observed_ids, expected_ids);
+        for id in [
+            933600, 933601, 933602, 933603, 933605, 933606, 933607, 933611,
+        ] {
+            if !observed_ids.contains(&id) {
+                continue;
+            }
+            let message = messages
+                .iter()
+                .find(|message| message.rule_id == id)
+                .unwrap();
+            assert_eq!(
+                message.logdata.as_deref(),
+                Some(match id {
+                    933600 if expected_ids.contains(&933601) => "size=9.000000",
+                    933600 if uri == b"/fruit?=" => "size=0.000000",
+                    933600 => "size=",
+                    933605 => "",
+                    _ => "9.000000",
+                }),
+                "rule {id}"
+            );
+        }
+    }
+}
+
+#[test]
 fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates() {
     let rules = Engine
         .load(concat!(
