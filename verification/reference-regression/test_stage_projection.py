@@ -74,6 +74,38 @@ class ProjectionTests(unittest.TestCase):
         self.assertFalse(out["mapping"]["one_to_one"])
         self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable")
 
+    def test_multi_row_same_basename_candidates_require_exact_identity(self):
+        # A candidate inventory contains both same-basename files. Pairing may
+        # not take the first basename match (or use an unrelated candidate's
+        # apparently matching actual status) when the declared path/hash point
+        # to the other row. The later exact candidate must remain selectable.
+        n, r, d = records(451, 452)
+        sibling_native, sibling_rust, sibling_d = records(451, 451)
+        sibling_native["relative_path"] = "nested/pear.json"
+        sibling_rust["relative_path"] = "nested/pear.json"
+        sibling_native["source_sha256"] = "b" * 64
+        sibling_rust["source_sha256"] = "b" * 64
+        # Simulate a manifest-backed inventory in encounter order: basename
+        # collision first, then the intended row. A naïve basename join would
+        # compare the wrong actuals (and could incorrectly report equality).
+        inventory = [sibling_rust, r]
+        wanted = next((row for row in inventory
+                       if row["relative_path"] == d["relative_path"]
+                       and row["source_sha256"] == d["source_sha256"]
+                       and row["ordinal"] == d["ordinal"]), None)
+        self.assertIs(wanted, r)
+        self.assertEqual(Path(sibling_rust["relative_path"]).name,
+                         Path(wanted["relative_path"]).name)
+        out = project_pair(n, wanted, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["native"], 451)
+        self.assertEqual(out["actual_fields"][0]["rust"], 452)
+        self.assertEqual(out["actual_fields"][0]["disposition"], "different")
+        # If only the wrong basename candidate exists, fail closed, not equal.
+        out = project_pair(n, sibling_rust, d, ["status"])
+        self.assertFalse(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable")
+
     def test_bool_is_not_integer(self):
         n, r, d = records(True, "apple")
         self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
