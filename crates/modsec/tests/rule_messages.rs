@@ -1276,3 +1276,33 @@ fn contexts_attribute_messages_to_their_matching_phase_and_transaction() {
     assert!(other.message_contexts().is_empty());
     assert_ne!(other.observer_transaction_id(), first_id);
 }
+
+#[test]
+fn saved_contexts_keep_matching_transactions_distinct() {
+    use modsec::RuleMessageDecision;
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1210,phase:1,deny,status:418,msg:'fruit'\"\n",
+        ))
+        .unwrap();
+
+    let mut first = rules.transaction(Request::new("POST"));
+    let mut second = rules.transaction(Request::new("POST"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Deny { status: 418, rule_id: 1210 });
+    assert_eq!(second.process_request_headers().unwrap(), Outcome::Deny { status: 418, rule_id: 1210 });
+    assert_eq!(first.message_contexts().len(), 1);
+    assert_eq!(second.message_contexts().len(), 1);
+    let first_context = &first.message_contexts()[0];
+    let second_context = &second.message_contexts()[0];
+    assert_eq!(first_context.phase, 1);
+    assert_eq!(second_context.phase, 1);
+    assert_eq!(first_context.decision, RuleMessageDecision::Deny);
+    assert_eq!(second_context.decision, RuleMessageDecision::Deny);
+    assert_eq!(first_context.status, Some(418));
+    assert_eq!(second_context.status, Some(418));
+    assert_eq!(first_context.transaction_id, first.observer_transaction_id());
+    assert_eq!(second_context.transaction_id, second.observer_transaction_id());
+    assert_ne!(first_context.transaction_id, second_context.transaction_id);
+}
