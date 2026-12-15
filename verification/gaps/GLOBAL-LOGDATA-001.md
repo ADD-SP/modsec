@@ -31,7 +31,11 @@ Public API tests are in `crates/modsec/tests/rule_messages.rs`:
 Commands run:
 
 - `cargo test -p modsec --test rule_messages --locked -q` — passed, 61 tests.
-- Remaining required clean locked workspace build/test, Clippy (`-D warnings`), and nightly fmt are pending at this record's creation and will be listed with their results in the PR.
+- `RUSTFLAGS='-D warnings' cargo test --workspace --locked` — passed (all workspace tests and doctests).
+- `RUSTFLAGS='-D warnings' cargo build --workspace --locked` — passed.
+- `RUSTFLAGS='-D warnings' cargo clippy --workspace --all-targets --locked -- -D warnings` — passed.
+- `cargo +nightly fmt --all -- --check` — passed.
+- `git diff --check` — passed.
 
 No independent post-fix native or fixed-main replay is claimed here. Preserve this finding open until independent main recheck as required by §5.5.
 
