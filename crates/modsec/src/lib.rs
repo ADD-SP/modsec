@@ -146,7 +146,7 @@ pub struct LoadError {
     message: String,
     byte_range: Option<validation::ByteRangeError>,
     kind: LoadErrorKind,
-    diagnostic_range: Option<source_map::SourceRange>,
+    diagnostic_range: Option<Box<source_map::SourceRange>>,
 }
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -197,7 +197,7 @@ impl LoadError {
     /// Byte offsets and columns count UTF-8 bytes; lines and columns are one-based
     /// and the range end is exclusive. A zero-width range denotes an EOF error.
     pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
-        self.diagnostic_range.as_ref()
+        self.diagnostic_range.as_deref()
     }
 }
 impl fmt::Display for LoadError {
@@ -1276,7 +1276,16 @@ impl Engine {
                 .is_ok_and(|directive| directive.name.eq_ignore_ascii_case("SecComponentSignature"))
             {
                 let value = statement::parse_component_signature(text)
-                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
+                    .map_err(|_| {
+                        let mut error = LoadError::new(line, "invalid SecComponentSignature syntax");
+                        if let Some(offset) = text.find('"') {
+                            // The parser's actual failing position is the missing closing quote (EOF).
+                            let at = offset + text[offset + 1..].find('"').unwrap_or(text.len() - offset - 1) + 1;
+                            let span = logical.map_span(at..at, &source_map).ok();
+                            error.diagnostic_range = span.map(Box::new);
+                        }
+                        error
+                    })?;
                 if value.is_empty() {
                     return Err(LoadError::new(
                         line,
