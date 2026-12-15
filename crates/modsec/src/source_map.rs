@@ -168,6 +168,10 @@ impl LogicalLine {
     pub fn start_byte(&self) -> usize {
         self.start
     }
+    /// Whether this logical line was assembled across physical lines.
+    pub fn is_continued(&self) -> bool {
+        self.origins.windows(2).any(|pair| pair[1] > pair[0] + 1)
+    }
     pub fn map_span(
         &self,
         span: Range<usize>,
