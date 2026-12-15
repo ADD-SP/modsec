@@ -395,12 +395,37 @@ impl From<regex::RegexError> for TransactionError {
 }
 
 /// A decision made at request-header phase.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
     /// No supported rule denied this request at the request-header phase.
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: RuleId },
+    /// A matched `redirect` rule requests that the host use this literal relative path.
+    /// The engine does not construct a response or contact/follow the destination.
+    ///
+    /// ```
+    /// use modsec::{Engine, Outcome, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:9901,phase:1,redirect:/fruit/pear\"\n",
+    /// ))?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// match tx.process_request_headers()? {
+    ///     Outcome::Redirect { status, path, .. } => {
+    ///         assert_eq!(status, 302);
+    ///         assert_eq!(path, "/fruit/pear");
+    ///         // Host decides how to respond; this engine never follows the path.
+    ///     }
+    ///     other => panic!("unexpected outcome: {other:?}"),
+    /// }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    Redirect {
+        status: u16,
+        rule_id: RuleId,
+        path: String,
+    },
     /// The configured request-body limit rejected the request before phase-two rules.
     RequestBodyRejected { status: u16 },
     /// The configured response-body limit rejected response processing (host should return this status).
@@ -452,6 +477,9 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a matched redirect action as a host-only destination request.
+    /// The path is borrowed for this synchronous callback; no response is sent.
+    fn on_redirect(&self, _event: RedirectObservation<'_>) {}
     /// Observe a message only after it has been retained by the transaction.
     /// `occurrence` is its zero-based position in that transaction's `messages()`
     /// sequence, including messages from earlier phases. Called after the matching
@@ -564,6 +592,21 @@ pub struct RuleObservation {
     pub phase: u8,
     /// Existing rule result payload.
     pub rule: RuleEvent,
+}
+
+/// A matched redirect action associated with its source rule and transaction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RedirectObservation<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the source rule matched.
+    pub phase: u8,
+    /// Source rule identifier.
+    pub rule_id: RuleId,
+    /// Selected HTTP status (302 when no status action is specified).
+    pub status: u16,
+    /// Literal origin-relative path, borrowed only during the callback.
+    pub path: &'a str,
 }
 
 /// Result of evaluating one ordinary rule. Short-circuited rules produce no event.
@@ -733,6 +776,11 @@ enum RuleAction {
     },
     /// Stop request processing with the configured status.
     Deny {
+        status: u16,
+    },
+    /// Request a host-side redirect to a validated literal relative path.
+    Redirect {
+        path: String,
         status: u16,
     },
     /// Apply a compiled TX setvar expression after a rule matches.

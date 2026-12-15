@@ -1,0 +1,1954 @@
+[
+  {
+    "fixture": "ctl-detection",
+    "load": "LOAD result=4 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "ctl-off",
+    "load": "LOAD result=4 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "default",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "deny-control",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=403 disruptive=1 pause=0 url=\"<null>\" log=\"[client ] ModSecurity: Access denied with code 403 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=403 disruptive=1 pause=0 url=\"<null>\" log=\"[client ] ModSecurity: Access denied with code 403 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "empty-status",
+    "load": "LOAD result=-1 error=\"Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 124. Expecting an action, got:  status:\\\"\"",
+    "transactions": []
+  },
+  {
+    "fixture": "empty-unquoted",
+    "load": "LOAD result=-1 error=\"Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 205. Expecting an action, got:  @streq POST\\\" \\\"id:9202,phase:1,pass,log,msg:'fruit-subsequent',logdata:'plum'\\\"\"",
+    "transactions": []
+  },
+  {
+    "fixture": "empty",
+    "load": "LOAD result=-1 error=\"Rules error. File: <<reference missing or not informed>>. Line: 4. Column: 7. syntax error, unexpected DIRECTIVE \"",
+    "transactions": []
+  },
+  {
+    "fixture": "engine-unspecified",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "inherited-status",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=307 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 307 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"4\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=307 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 307 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"4\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "invalid-status",
+    "load": "LOAD result=-1 error=\"Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 128. Expecting an action, got:  status:pear\\\"\"",
+    "transactions": []
+  },
+  {
+    "fixture": "missing-operand",
+    "load": "LOAD result=-1 error=\"Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 102. Expecting an action, got:  redirect\\\"\"",
+    "transactions": []
+  },
+  {
+    "fixture": "mode-DetectionOnly",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "mode-Off",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      }
+    ]
+  },
+  {
+    "fixture": "no-disruption-control",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=0 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "nonmatch",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "quoted-relative",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=303 disruptive=1 pause=0 url=\"/fruit/plum\" log=\"[client ] ModSecurity: Access denied with code 303 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=303 disruptive=1 pause=0 url=\"/fruit/plum\" log=\"[client ] ModSecurity: Access denied with code 303 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "remove-id",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=headers-second-read rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9202 phase=1 disruptive=0 message=\"fruit-subsequent\" data=\"plum\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-200-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-200-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-300-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-300-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-301-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=301 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 301 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=301 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 301 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-301-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=301 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 301 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=301 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 301 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-302-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-302-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-303-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=303 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 303 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=303 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 303 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-303-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=303 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 303 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=303 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 303 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-304-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=304 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 304 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=304 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 304 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-304-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=304 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 304 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=304 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 304 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-305-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=305 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 305 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=305 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 305 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-305-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=305 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 305 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=305 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 305 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-306-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=306 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 306 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=306 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 306 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-306-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=306 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 306 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=306 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 306 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-307-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=307 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 307 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=307 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 307 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-307-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=307 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 307 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=307 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 307 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-308-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-308-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-403-after",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "status-403-before",
+    "load": "LOAD result=3 error=\"\"",
+    "transactions": [
+      {
+        "input": "TX index=0 id=fruit-0 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=1 id=fruit-1 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-1\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      },
+      {
+        "input": "TX index=2 id=fruit-2 uri=/fruit/apple method=GET",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": []
+      },
+      {
+        "input": "TX index=3 id=fruit-3 uri=/fruit/apple method=POST",
+        "stages": {
+          "uri": "OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "headers": "OBS stage=headers returned=1 status=302 disruptive=1 pause=0 url=\"/fruit/pear\" log=\"[client ] ModSecurity: Access denied with code 302 (phase 1). Matched \\\"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \\\"<<reference missing or not informed>>\\\"] [line \\\"3\\\"] [id \\\"9201\\\"] [rev \\\"\\\"] [msg \\\"fruit-source\\\"] [data \\\"pear\\\"] [severity \\\"0\\\"] [ver \\\"\\\"] [maturity \\\"0\\\"] [accuracy \\\"0\\\"] [hostname \\\"\\\"] [uri \\\"/fruit/apple\\\"] [unique_id \\\"fruit-3\\\"] [ref \\\"v0,4\\\"]\"",
+          "headers-second-read": "OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\"",
+          "body": "OBS stage=body returned=0 status=200 disruptive=0 pause=0 url=\"<null>\" log=\"<null>\""
+        },
+        "messages": [
+          "MSG stage=headers rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9201 phase=1 disruptive=1 message=\"fruit-source\" data=\"pear\"",
+          "MSG stage=body rule=9203 phase=2 disruptive=0 message=\"fruit-body\" data=\"apple\""
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "unknown-action",
+    "load": "LOAD result=-1 error=\"Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 129. Expecting an action, got:  fruitunknown\\\"\"",
+    "transactions": []
+  }
+]
