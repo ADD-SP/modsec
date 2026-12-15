@@ -81,3 +81,30 @@ fn repeated_webappid_uses_last_declaration_for_match_and_miss() {
     assert_eq!(miss.web_app_id(), "pear");
     assert_eq!(outcome(&miss), Outcome::Continue);
 }
+
+#[test]
+fn webappid_setvar_expands_from_its_ruleset_for_later_tx_rules() {
+    let first = Engine.load("SecRuleEngine On\nSecWebAppId mango\nSecRule REQUEST_METHOD \"@streq GET\" \"id:908,phase:1,pass,setvar:tx.app=%{WEBAPPID}\"\nSecRule TX:app \"@streq mango\" \"id:909,phase:1,deny,status:409\"").unwrap();
+    let second = Engine.load("SecRuleEngine On\nSecWebAppId guava\nSecRule REQUEST_METHOD \"@streq GET\" \"id:910,phase:1,pass,setvar:tx.app=%{WEBAPPID}\"\nSecRule TX:app \"@streq guava\" \"id:911,phase:1,deny,status:410\"").unwrap();
+    assert_eq!(
+        outcome(&first),
+        Outcome::Deny {
+            rule_id: 909,
+            status: 409
+        }
+    );
+    assert_eq!(
+        outcome(&second),
+        Outcome::Deny {
+            rule_id: 911,
+            status: 410
+        }
+    );
+    assert_eq!(
+        outcome(&first),
+        Outcome::Deny {
+            rule_id: 909,
+            status: 409
+        }
+    );
+}

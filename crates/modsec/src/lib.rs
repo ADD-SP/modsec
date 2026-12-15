@@ -733,6 +733,8 @@ impl RuleSet {
     /// # Ok::<(), modsec::LoadError>(())
     /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
+        let mut state = state::TransactionState::default();
+        state.set_web_app_id(self.web_app_id.as_bytes());
         Transaction {
             ruleset: self,
             request,
@@ -746,7 +748,7 @@ impl RuleSet {
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
-            state: state::TransactionState::default(),
+            state,
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
