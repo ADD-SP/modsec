@@ -1068,7 +1068,7 @@ impl Engine {
                 LoadError::configuration(1, format!("invalid default audit status regex: {error}"))
             })
             .map(Ok)?;
-        for logical in source_map.logical_lines() {
+        for logical in source_map.component_signature_lines() {
             let original_text = logical.text();
             if original_text
                 .split_once(char::is_whitespace)
@@ -1079,7 +1079,7 @@ impl Engine {
             {
                 let line = source_map
                     .position(logical.start_byte())
-                    .map_or(1, |position| position.line);
+                    .map_or(1, |p| p.line);
                 return Err(LoadError::new(
                     line,
                     "SecComponentSignature cannot use physical line continuation",
@@ -1114,6 +1114,20 @@ impl Engine {
                 .and_then(|items| items.get(line.saturating_sub(1)))
                 .map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
+                continue;
+            }
+            if keyword.eq_ignore_ascii_case("SecComponentSignature") {
+                let value = statement::parse_component_signature(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
+                if value.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "SecComponentSignature must not be empty",
+                    ));
+                }
+                statements.push(compile::Statement::ComponentSignature {
+                    value: value.to_owned(),
+                });
                 continue;
             }
             if text.trim() == "SecResponseBodyMimeTypesClear" {
