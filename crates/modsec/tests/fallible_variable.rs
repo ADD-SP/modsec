@@ -156,7 +156,11 @@ fn provider_is_used_for_include_loaded_rules_and_scoped_threads() {
                         );
                     } else {
                         assert_eq!(result.unwrap(), Outcome::Continue);
-                        let expected: &[&str] = if method == "GET" { &["matched", "later"] } else { &["later"] };
+                        let expected: &[&str] = if method == "GET" {
+                            &["matched", "later"]
+                        } else {
+                            &["later"]
+                        };
                         assert_eq!(tx.labels(), expected);
                     }
                 })
