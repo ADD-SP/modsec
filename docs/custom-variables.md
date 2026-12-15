@@ -23,20 +23,6 @@ The default delegates to `resolve_values`, preserving existing providers.
 This supports request-dependent selectors in later phases without global or
 thread-local handoff. Missing input should return `None` for unknown, while a
 present input with no members may return `Some(vec![])`.
-For request-derived values, override `resolve_values_with_request(selector,
-request)`. It receives the current transaction's borrowed `Request` only for the
-synchronous resolution call. Do not retain it; returned values remain owned.
-The default delegates to `resolve_values`, preserving existing providers.
-This supports request-dependent selectors in later phases without global or
-thread-local handoff. Missing input should return `None` for unknown, while a
-present input with no members may return `Some(vec![])`.
-For request-derived values, override `resolve_values_with_request(selector,
-request)`. It receives the current transaction's borrowed `Request` only for the
-synchronous resolution call. Do not retain it; returned values remain owned.
-The default delegates to `resolve_values`, preserving existing providers.
-This supports request-dependent selectors in later phases without global or
-thread-local handoff. Missing input should return `None` for unknown, while a
-present input with no members may return `Some(vec![])`.
 
 ```rust
 use modsec::{Engine, Variable, VariableRegistry};
