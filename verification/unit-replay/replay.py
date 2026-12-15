@@ -43,7 +43,7 @@ def upstream_input(value):
     return value.encode("utf-8", "surrogateescape").hex()
 
 
-def rows():
+def inventory_rows():
     # Split only on JSONL's LF delimiter; str.splitlines also splits Unicode
     # NEL/line-separator characters that may occur inside JSON string data.
     for line in INVENTORY.read_text(encoding="utf-8").split("\n"):
@@ -53,9 +53,56 @@ def rows():
         if item["category"] != "operators":
             continue
         case = item["case"]
-        # Bind each position to the exact fixture bytes, not just its display path.
-        digest = hashlib.sha256((INVENTORY.parent / item["source"]).read_bytes()).hexdigest()
-        yield {**item, "source_sha256": digest}, case
+        yield item, case
+
+
+def _safe_source_path(source):
+    # Snapshot paths are identifiers only; they are never opened as filesystem paths.
+    if not isinstance(source, str) or not source.startswith("operators/") or \
+            source.count("/") != 1 or source.endswith("/") or source in ("operators/..", "operators/."):
+        return False
+    return source.endswith(".json") and all(part not in ("", ".", "..") for part in source.split("/"))
+
+
+def snapshot_rows(snapshot_path):
+    """Bind inventory positions to explicit immutable source bytes in a supplied snapshot."""
+    inventory = list(inventory_rows())
+    try:
+        snapshot = json.loads(snapshot_path.read_bytes())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("source_snapshot_unavailable: unreadable snapshot") from exc
+    records = snapshot.get("sources") if isinstance(snapshot, dict) else None
+    if not isinstance(records, list):
+        raise ValueError("source_snapshot_unavailable: expected sources array")
+    grouped = {}
+    for record in records:
+        if not isinstance(record, dict) or record.get("category") != "operators" or not _safe_source_path(record.get("source")):
+            continue
+        grouped.setdefault(record["source"], []).append(record)
+    for meta, case in inventory:
+        src = meta.get("source")
+        matches = grouped.get(src, [])
+        if len(matches) != 1:
+            yield {**meta, "source_sha256": None}, case, "source_snapshot_unavailable: missing_or_ambiguous_source"
+            continue
+        record = matches[0]
+        try:
+            raw = base64.b64decode(record["bytes_base64"], validate=True)
+            digest = hashlib.sha256(raw).hexdigest()
+            if digest != record.get("sha256"):
+                raise ValueError("digest mismatch")
+            parsed = json.loads(raw)
+            cases = parsed if isinstance(parsed, list) else parsed.get("cases") if isinstance(parsed, dict) else None
+            ordinal = meta.get("ordinal")
+            if not isinstance(cases, list) or type(ordinal) is not int or ordinal < 1 or ordinal > len(cases):
+                raise ValueError("ordinal unavailable")
+            source_case = cases[ordinal - 1]
+            if source_case != case or record.get("case") != case:
+                raise ValueError("case differs")
+        except (KeyError, ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
+            yield {**meta, "source_sha256": None}, case, "source_snapshot_unavailable: changed_or_invalid_evidence"
+            continue
+        yield {**meta, "source_sha256": digest}, case, None
 
 
 def decode_expectation(raw):
@@ -118,10 +165,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--mode", choices=("stream", "batch"), default="batch")
+    parser.add_argument("--source-snapshot", required=True, type=Path,
+                        help="explicit JSON snapshot with category/source/sha256/bytes_base64/case records")
     args = parser.parse_args()
-    entries = list(rows())
+    entries = [entry if len(entry) == 3 else (*entry, None) for entry in snapshot_rows(args.source_snapshot)]
     requests, results = [], {}
-    for index, (meta, case) in enumerate(entries):
+    for index, (meta, case, unavailable) in enumerate(entries):
+        if unavailable:
+            results[index] = {"observation": None, "adapter_error": unavailable}
+            continue
         op, inp, param = case.get("name"), upstream_input(case.get("input", "")), encode(case.get("param"))
         if op not in SUPPORTED:
             results[index] = {"observation": None, "adapter_error": "unsupported_operator"}
@@ -180,7 +232,7 @@ def main():
     counts = {"total": len(entries), "supported": 0, "unsupported": 0, "invalid_data": 0,
               "observed": 0, "assertion_pass": 0, "assertion_fail": 0, "missing": 0}
     with args.output.open("w", encoding="utf-8") as out:
-        for index, (meta, case) in enumerate(entries):
+        for index, (meta, case, _) in enumerate(entries):
             result = results.get(index, {"observation": None, "adapter_error": "missing_adapter_result"})
             observation = result["observation"]
             error = result["adapter_error"]

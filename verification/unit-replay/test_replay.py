@@ -71,12 +71,12 @@ class ExpectationTests(unittest.TestCase):
     def test_stream_call_path_rejects_extra_record(self):
         # Exercise the actual stream invocation and result assignment, not only
         # the response parser helper.
-        with patch.object(replay, "rows", return_value=iter([
+        with patch.object(replay, "snapshot_rows", return_value=iter([
                 ({"category": "operators", "source": "x", "ordinal": 1},
                  {"name": "contains", "input": "a", "param": "a", "ret": 1})])), \
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"observed\t1\n\n", stderr=b"", returncode=0)), \
-             patch("sys.argv", ["replay.py", "--mode", "stream", "--output", "/tmp/unit-replay-kat.jsonl"]):
+             patch("sys.argv", ["replay.py", "--mode", "stream", "--output", "/tmp/unit-replay-kat.jsonl", "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         import json
         result = json.loads(Path("/tmp/unit-replay-kat.jsonl").read_text())
@@ -96,9 +96,9 @@ class ExpectationTests(unittest.TestCase):
             result = next(calls)
             if isinstance(result, BaseException): raise result
             return result
-        with patch.object(replay, "rows", return_value=iter(entries)), \
+        with patch.object(replay, "snapshot_rows", return_value=iter(entries)), \
              patch.object(replay.subprocess, "run", side_effect=invoke), \
-             patch("sys.argv", ["replay.py", "--mode", "stream", "--output", str(output)]):
+             patch("sys.argv", ["replay.py", "--mode", "stream", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         rows = [json.loads(line) for line in output.read_text().splitlines()]
         self.assertEqual([row["id"] for row in rows], ["operators:fault#1", "operators:ok#2"])
@@ -116,10 +116,10 @@ class ExpectationTests(unittest.TestCase):
              {"name": "streq", "input": "b", "param": "b", "ret": 1}),
         ]
         output = Path("/tmp/unit-replay-batch-kat.jsonl")
-        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+        with patch.object(replay, "snapshot_rows", return_value=iter(fixtures)), \
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"observed\t1\nobserved\t0\n", stderr=b"", returncode=0)) as run, \
-             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         run.assert_called_once()
         valid = [json.loads(line) for line in output.read_text().splitlines()]
@@ -127,10 +127,10 @@ class ExpectationTests(unittest.TestCase):
         self.assertEqual([row["assertion"] for row in valid], ["pass", "fail"])
 
         output.unlink()
-        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+        with patch.object(replay, "snapshot_rows", return_value=iter(fixtures)), \
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"observed\t1\nobserved\t0\nextra\n", stderr=b"", returncode=0)) as run, \
-             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         run.assert_called_once()
         invalid = [json.loads(line) for line in output.read_text().splitlines()]
@@ -142,10 +142,10 @@ class ExpectationTests(unittest.TestCase):
         self.assertEqual([row["adapter_error"] for row in invalid], ["adapter_cardinality_error"] * 2)
 
         output.unlink()
-        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+        with patch.object(replay, "snapshot_rows", return_value=iter(fixtures)), \
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"observed\t1\n", stderr=b"", returncode=0)), \
-             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         short = [json.loads(line) for line in output.read_text().splitlines()]
         self.assertEqual([row["adapter_error"] for row in short], ["adapter_cardinality_error"] * 2)
@@ -156,10 +156,10 @@ class ExpectationTests(unittest.TestCase):
         fixtures = [({"category": "operators", "source": "skip", "ordinal": 4},
                      {"name": "notYetSupported", "input": "x", "param": "y", "ret": 0})]
         output = Path("/tmp/unit-replay-empty-kat.jsonl")
-        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+        with patch.object(replay, "snapshot_rows", return_value=iter(fixtures)), \
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"", stderr=b"", returncode=0)) as run, \
-             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         run.assert_called_once()
         row = json.loads(output.read_text())
@@ -176,10 +176,10 @@ class ExpectationTests(unittest.TestCase):
              {"name": "contains", "input": f"v{n}", "param": "v", "ret": n % 2})
             for n in (1, 2)]
         output = Path("/tmp/unit-replay-process-kat.jsonl")
-        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+        with patch.object(replay, "snapshot_rows", return_value=iter(fixtures)), \
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"observed\t1\n", stderr=b"synthetic failure", returncode=7)), \
-             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         rows = [json.loads(line) for line in output.read_text().splitlines()]
         self.assertEqual([row["ordinal"] for row in rows], [1, 2])
@@ -200,9 +200,9 @@ class ExpectationTests(unittest.TestCase):
                     subprocess.TimeoutExpired("cargo", 1, output=b"observed\t1\n", stderr=b"timed out")):
             with self.subTest(error=type(exc).__name__):
                 output = Path("/tmp/unit-replay-invocation-kat.jsonl")
-                with patch.object(replay, "rows", return_value=iter(fixtures)), \
+                with patch.object(replay, "snapshot_rows", return_value=iter(fixtures)), \
                      patch.object(replay.subprocess, "run", side_effect=exc), \
-                     patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+                     patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
                     replay.main()
                 rows = [json.loads(line) for line in output.read_text().splitlines()]
                 self.assertEqual([row["ordinal"] for row in rows], [1, 2])
@@ -224,10 +224,10 @@ class ExpectationTests(unittest.TestCase):
              {"name": "strmatch", "input": "pear", "param": "apple", "ret": 1}),
         ]
         output = Path("/tmp/unit-replay-word-provenance.jsonl")
-        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+        with patch.object(replay, "snapshot_rows", return_value=iter(fixtures)), \
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"observed\t1\nobserved\t0\n", stderr=b"", returncode=0)), \
-             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output), "--source-snapshot", "/tmp/snapshot.json"]):
             replay.main()
         rows = [json.loads(line) for line in output.read_text().splitlines()]
         self.assertEqual([(row["source"], row["ordinal"]) for row in rows], [
