@@ -229,6 +229,7 @@ pub mod action_list;
 pub mod collections;
 mod compile;
 pub mod defaults;
+mod detector;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
@@ -381,6 +382,8 @@ pub enum TransactionError {
     Action(extension::ActionError),
     /// A custom action failure raised through the source-preserving opt-in hook.
     ActionFailure(extension::ActionFailure),
+    /// The selected native detection backend returned an error result.
+    DetectorBackend(&'static str),
     /// A time-derived request variable could not be resolved.
     VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
@@ -426,6 +429,9 @@ impl fmt::Display for TransactionError {
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
+            Self::DetectorBackend(operator) => {
+                write!(f, "native detector returned an error for {operator}")
+            }
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
@@ -447,6 +453,7 @@ impl Error for TransactionError {
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::ActionFailure(error) => Some(error),
+            Self::DetectorBackend(_) => None,
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
@@ -615,6 +622,8 @@ pub enum PhaseCallFailure {
     RequestBodyProcessing,
     Operator,
     OperatorFailure,
+    /// A native detection backend failed during evaluation.
+    DetectorBackend,
     Transformation,
     TransformationFailure,
     Variable,
@@ -873,6 +882,8 @@ enum MethodOperator {
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
     IpMatch(crate::operators::IpMatch),
+    DetectSqli,
+    DetectXss,
     Regex {
         regex: regex::Regex,
         negated: bool,
@@ -3664,6 +3675,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                     TransactionError::Operator(_) => PhaseCallFailure::Operator,
                     TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                    TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
                     TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                     TransactionError::TransformationFailure(_) => {
                         PhaseCallFailure::TransformationFailure
