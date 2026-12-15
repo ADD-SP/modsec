@@ -604,6 +604,7 @@ pub(super) fn request_headers(
                                 || family == "ARGS_GET_NAMES"
                                 || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
+                                || family == "RESPONSE_HEADERS"
                                 || family == "REQUEST_HEADERS_NAMES"
                                 || family == "RESPONSE_HEADERS_NAMES"
                                 || family == "REQUEST_COOKIES"

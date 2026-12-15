@@ -1634,6 +1634,8 @@ pub(super) fn compile(
                             )
                             && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
                                 && target.selector.is_some())
+                            && !(target.variable.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                && target.selector.is_some())
                             && !(target
                                 .variable
                                 .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
