@@ -6,6 +6,27 @@ use crate::{
 };
 
 /// Syntax values emitted by the generated PEG frontend.
+/// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
+fn parse_stoi_prefix(value: &str) -> Option<i32> {
+    let value = value.trim_start_matches(char::is_whitespace);
+    let bytes = value.as_bytes();
+    let sign = match bytes.first() {
+        Some(b'-') => -1_i64,
+        Some(b'+') => 1_i64,
+        _ => 1_i64,
+    };
+    let start = usize::from(matches!(bytes.first(), Some(b'-' | b'+')));
+    let end = bytes[start..]
+        .iter()
+        .position(|b| !b.is_ascii_digit())
+        .map_or(bytes.len(), |n| n + start);
+    if end == start {
+        return None;
+    }
+    let magnitude = value[start..end].parse::<i64>().ok()?;
+    i32::try_from(sign * magnitude).ok()
+}
+
 pub(super) enum Statement {
     Engine {
         value: String,
@@ -255,6 +276,8 @@ pub(super) fn compile(
                     version: None,
                     revision: None,
                     severity: None,
+                    accuracy: None,
+                    maturity: None,
                     audit_logging: None,
                 });
             }
@@ -278,6 +301,7 @@ pub(super) fn compile(
                         "MATCHED_VAR"
                             | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
+                            | "RESPONSE_PROTOCOL"
                             | "RESPONSE_BODY"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
@@ -533,6 +557,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
+                let (mut accuracy, mut maturity) = (None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -611,6 +636,21 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if action == "accuracy" || action == "maturity" {
+                        let v = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, format!("{action} requires a value"))
+                        })?;
+                        let parsed = parse_stoi_prefix(v)
+                            .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
+                        // v3.0.17 exposes only the first accuracy/maturity action
+                        // on a rule message; later metadata actions do not replace it.
+                        if accuracy.is_none() && maturity.is_none() {
+                            if action == "accuracy" {
+                                accuracy = Some(parsed);
+                            } else {
+                                maturity = Some(parsed);
+                            }
+                        }
                     } else if (action.eq_ignore_ascii_case("t")
                         && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
                         || action
@@ -737,6 +777,8 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    accuracy,
+                    maturity,
                     audit_logging,
                 });
             }
@@ -955,6 +997,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
+                let (mut accuracy, mut maturity) = (None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -1080,6 +1123,20 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if action == "accuracy" || action == "maturity" {
+                        let v = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, format!("{action} requires a value"))
+                        })?;
+                        let parsed = parse_stoi_prefix(v)
+                            .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
+                        // Match the first-metadata-action projection of v3.0.17.
+                        if accuracy.is_none() && maturity.is_none() {
+                            if action == "accuracy" {
+                                accuracy = Some(parsed);
+                            } else {
+                                maturity = Some(parsed);
+                            }
+                        }
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
@@ -1405,6 +1462,7 @@ pub(super) fn compile(
                                     | "REQBODY_ERROR"
                                     | "REQBODY_ERROR_MSG"
                                     | "RESPONSE_STATUS"
+                                    | "RESPONSE_PROTOCOL"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
                                     | "RESPONSE_HEADERS_NAMES"
@@ -1448,6 +1506,7 @@ pub(super) fn compile(
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
+                                    | "WEBAPPID"
                                     | "TIME_EPOCH"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
@@ -1601,6 +1660,8 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    accuracy,
+                    maturity,
                     audit_logging: audit_logging.or_else(|| {
                         inherited
                             .as_ref()

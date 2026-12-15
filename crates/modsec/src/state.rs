@@ -374,7 +374,10 @@ impl TransactionState {
             return self.remove(name).map(|_| ());
         }
         let Some(separator) = expression.iter().position(|byte| *byte == b'=') else {
-            return Err(StateError::InvalidSetVar(display_action()));
+            // ModSecurity's setvar grammar treats a bare variable as set-to-one.
+            let name = std::str::from_utf8(expression)
+                .map_err(|_| StateError::InvalidName(display_action()))?;
+            return self.set(name, "1");
         };
         let name = std::str::from_utf8(&expression[..separator])
             .map_err(|_| StateError::InvalidName(display_action()))?;
@@ -491,9 +494,11 @@ mod tests {
             state.expand("%{TX.absent}"),
             Err(StateError::MissingVariable(_))
         ));
+        state.apply_setvar("setvar:TX.x").unwrap();
+        assert_eq!(state.get("x").unwrap(), Some(b"1".as_slice()));
         assert!(matches!(
-            state.apply_setvar("setvar:TX.x"),
-            Err(StateError::InvalidSetVar(_))
+            state.apply_setvar("setvar:TX."),
+            Err(StateError::InvalidName(_))
         ));
         assert!(matches!(
             state.set("bad-name", "x"),
