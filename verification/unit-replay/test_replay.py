@@ -1,6 +1,10 @@
 import importlib.util
 import unittest
 import subprocess
+import base64
+import hashlib
+import json
+import tempfile
 from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
@@ -11,6 +15,69 @@ SPEC.loader.exec_module(replay)
 
 
 class ExpectationTests(unittest.TestCase):
+    def test_snapshot_binding_kat_matrix_on_synthetic_sources(self):
+        """Public snapshot path accepts only byte-bound ordinal evidence."""
+        cases = [
+            {"name": "contains", "input": "apple", "param": "app", "ret": 1},
+            {"name": "contains", "input": "pear", "param": "pea", "ret": 1},
+        ]
+        sources = {
+            "operators/fruit/first.json": {"cases": cases},
+            "operators/other/first.json": {"cases": [
+                {"name": "contains", "input": "plum", "param": "plu", "ret": 1}]},
+        }
+
+        def make_record(path, case, ordinal=1, changed=False):
+            data = sources[path]
+            raw = json.dumps(data, separators=(",", ":")).encode()
+            if changed:
+                # Same ordinal, changed actual source bytes and digest: the old
+                # inventory case cannot be authenticated against this snapshot.
+                data = {"cases": [{**case, "input": "banana"}]}
+                raw = json.dumps(data, separators=(",", ":")).encode()
+            return {"category": "operators", "source": path,
+                    "sha256": hashlib.sha256(raw).hexdigest(),
+                    "bytes_base64": base64.b64encode(raw).decode(),
+                    "ordinal": ordinal, "case": case}
+
+        inventory = [
+            ({"category": "operators", "source": "operators/fruit/first.json", "ordinal": 1}, cases[0]),
+            ({"category": "operators", "source": "operators/fruit/first.json", "ordinal": 9}, cases[1]),
+            ({"category": "operators", "source": "operators/missing.json", "ordinal": 1}, cases[0]),
+            ({"category": "operators", "source": "operators/fruit/first.json", "ordinal": 1}, cases[0]),
+            ({"category": "operators", "source": "operators/other/first.json", "ordinal": 1}, sources["operators/other/first.json"]["cases"][0]),
+            ({"category": "operators", "source": "operators/fruit/first.json", "ordinal": 2}, cases[1]),
+        ]
+        records = [make_record("operators/fruit/first.json", cases[0]),
+                   make_record("operators/other/first.json", sources["operators/other/first.json"]["cases"][0])]
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory) / "snapshot.json"
+            snapshot.write_text(json.dumps({"sources": records}), encoding="utf-8")
+            with patch.object(replay, "inventory_rows", return_value=iter(inventory)):
+                rows = list(replay.snapshot_rows(snapshot))
+        self.assertEqual([r[0]["source"] for r in rows], [x[0]["source"] for x in inventory])
+        self.assertIsNotNone(rows[0][0]["source_sha256"])
+        self.assertEqual(rows[1][2], "source_snapshot_unavailable: changed_or_invalid_evidence")
+        self.assertEqual(rows[2][2], "source_snapshot_unavailable: missing_or_ambiguous_source")
+        self.assertIsNotNone(rows[3][0]["source_sha256"])
+        self.assertIsNotNone(rows[4][0]["source_sha256"])
+        self.assertIsNone(rows[5][0]["source_sha256"])
+
+    def test_changed_snapshot_same_ordinal_is_terminal_unavailability(self):
+        case = {"name": "contains", "input": "apple", "param": "app", "ret": 1}
+        raw = json.dumps({"cases": [{**case, "input": "pear"}]}).encode()
+        record = {"category": "operators", "source": "operators/fruit.json",
+                  "sha256": hashlib.sha256(raw).hexdigest(),
+                  "bytes_base64": base64.b64encode(raw).decode(), "case": case}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.json"
+            path.write_text(json.dumps({"sources": [record]}))
+            with patch.object(replay, "inventory_rows", return_value=iter([
+                    ({"category": "operators", "source": record["source"], "ordinal": 1}, case)])):
+                row = next(replay.snapshot_rows(path))
+        self.assertEqual(row[2], "source_snapshot_unavailable: changed_or_invalid_evidence")
+        self.assertIsNone(row[0]["source_sha256"])
+
     def test_production_binary_word_boundary_and_substring_controls(self):
         # Invoke the production adapter binary, preserving operands as encoded bytes.
         requests = [

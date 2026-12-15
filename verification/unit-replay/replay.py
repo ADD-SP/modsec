@@ -59,7 +59,7 @@ def inventory_rows():
 def _safe_source_path(source):
     # Snapshot paths are identifiers only; they are never opened as filesystem paths.
     if not isinstance(source, str) or not source.startswith("operators/") or \
-            source.count("/") != 1 or source.endswith("/") or source in ("operators/..", "operators/."):
+            source.endswith("/"):
         return False
     return source.endswith(".json") and all(part not in ("", ".", "..") for part in source.split("/"))
 
