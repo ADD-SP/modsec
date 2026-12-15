@@ -528,7 +528,9 @@ pub(super) fn compile(
                         });
                     } else if (action.eq_ignore_ascii_case("t")
                         && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
-                        || action.get(..2).is_some_and(|prefix| prefix.eq_ignore_ascii_case("t:"))
+                        || action
+                            .get(..2)
+                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("t:"))
                     {
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = argument else {
@@ -942,8 +944,7 @@ pub(super) fn compile(
                         match value.unwrap_or("") {
                             t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
-                                crate::transformations::resolve_builtin(t)
-                                .ok_or_else(|| {
+                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
                                     LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
