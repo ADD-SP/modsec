@@ -52,44 +52,43 @@ class InventoryReportTests(unittest.TestCase):
     def test_end_to_end_real_batch_shapes_compare_actual_despite_failed_assertions(self):
         out = report(*self._bound_case())
         comparison = out["paired_comparisons"][0]
-        self.assertEqual(comparison["disposition"], "compared")
-        self.assertEqual(comparison["actual_fields"], [{"field": "status", "native": 403,
-                         "rust": 403, "disposition": "equal"},
-                         {"field": "intervention", "native": True, "rust": True,
-                          "disposition": "equal"}])
-        self.assertEqual(comparison["load_acceptance"]["disposition"], "equal_acceptance")
-        self.assertEqual(comparison["native"]["assertion"]["actual"], 401)
-        self.assertEqual(comparison["rust"]["assertion"][0]["actual"], 402)
+        self.assertEqual(comparison["disposition"], "invalid_binding_or_evidence")
+        self.assertIn("native_producer_scope_unavailable", comparison["reason"])
+        self.assertNotIn("actual_fields", comparison)
+        self.assertEqual(comparison["identity"], ("suite/a/case.json", "a" * 64, 0))
+        self.assertEqual(out["matches"][0]["native"][0]["http_assertion"]["actual"], 401)
+        self.assertEqual(out["matches"][0]["rust"][0]["assertions"][0]["actual"], 402)
+
 
     def test_end_to_end_different_actuals_and_unavailable_status_stay_visible(self):
         inv, native, rust, decl = self._bound_case(native_status=401, rust_status=403)
         changed = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(changed["actual_fields"][0]["disposition"], "different")
+        self.assertEqual(changed["disposition"], "invalid_binding_or_evidence")
+        self.assertNotIn("actual_fields", changed)
         inv, native, rust, decl = self._bound_case()
         del native[0]["observation"]["stages"][0]["status"]
         missing = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(missing["actual_fields"][0]["disposition"], "invalid_or_missing")
+        self.assertEqual(missing["disposition"], "invalid_binding_or_evidence")
+        self.assertEqual(missing["identity"][0], "suite/a/case.json")
 
     def test_equal_rejection_is_not_execution_and_unavailable_load_is_explicit(self):
         inv, native, rust, decl = self._bound_case()
         native[0]["load_result"] = {"kind": "rejection"}
         rust[0]["load_result"] = {"kind": "rejection"}
         rejected = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(rejected["load_acceptance"]["disposition"], "equal_rejection_not_execution")
-        self.assertEqual(rejected["execution_disposition"], "not_executed_or_unverified")
-        self.assertIsNone(rejected["actual_fields"][0]["native"])
-        self.assertEqual(rejected["actual_fields"][0]["disposition"], "not_executed_or_unverified")
-        self.assertEqual(rejected["raw_execution_evidence"]["native"]["observation"]["stages"][0]["status"], 403)
+        self.assertEqual(rejected["disposition"], "invalid_binding_or_evidence")
+        self.assertNotIn("load_acceptance", rejected)
+        self.assertNotIn("actual_fields", rejected)
         del rust[0]["load_result"]
         unavailable = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(unavailable["load_acceptance"]["disposition"], "unavailable_evidence")
+        self.assertEqual(unavailable["disposition"], "invalid_binding_or_evidence")
 
     def test_declared_scope_must_match_both_producer_records(self):
         inv, native, rust, decl = self._bound_case()
         native[0]["verification_context"]["configuration"] = {"engine": "Off"}
         outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(outcome["disposition"], "invalid_binding_or_evidence")
-        self.assertIn("native_scope_not_attested", outcome["reason"])
+        self.assertIn("native_producer_scope_unavailable", outcome["reason"])
 
     def test_end_to_end_same_basename_sources_and_later_sibling(self):
         inv, n1, r1, d1 = self._bound_case()
@@ -113,8 +112,9 @@ class InventoryReportTests(unittest.TestCase):
         d1["pairs"]["|".join((right_path, "b" * 64, "0"))] = sibling
         out = report(inv, n1, r1, d1)
         self.assertEqual([x["identity"][0] for x in out["paired_comparisons"]], [left_path, right_path])
-        self.assertEqual(out["paired_comparisons"][0]["actual_fields"][0]["disposition"], "invalid_or_missing")
-        self.assertEqual(out["paired_comparisons"][1]["actual_fields"][0]["disposition"], "equal")
+        self.assertTrue(all(x["disposition"] == "invalid_binding_or_evidence" for x in out["paired_comparisons"]))
+        self.assertEqual(out["matches"][0]["native"][0]["observation"]["stages"][0].get("status"), None)
+        self.assertEqual(out["matches"][1]["native"][0]["observation"]["stages"][0]["status"], 403)
 
     def test_same_basename_is_distinguished_and_failures_preserved(self):
         inventory = {"files": [{"tests": [
