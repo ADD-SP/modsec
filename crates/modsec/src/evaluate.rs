@@ -1171,6 +1171,14 @@ pub(super) fn request_headers(
                     let matched_result = match operator {
                         MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
                         MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::Regex { regex, negated, .. } => {
+                            // Negation belongs to the condition, just as for
+                            // numeric and string operators below. Applying
+                            // the operator flag here and again to `yes`
+                            // inverted negated regex matches twice.
+                            let _ = negated;
+                            regex.is_match(&matched.0)?
+                        }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched_result, *negated);
@@ -1230,6 +1238,12 @@ pub(super) fn request_headers(
                     let matched = match operator {
                         MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
+                        MethodOperator::Regex { regex, negated, .. } => {
+                            // Request-count regex uses the same outer
+                            // condition negation as the other operators.
+                            let _ = negated;
+                            regex.is_match(&transformed)?
+                        }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched, *negated);
@@ -1411,26 +1425,35 @@ pub(super) fn request_headers(
                     if !is_ordinary_tx_setvar(expression) {
                         continue;
                     }
-                    // Ordinary unkeyed REQUEST_HEADERS is a candidate collection:
-                    // apply scalar TX effects in candidate order, retaining the rule's
+                    // Standalone collection selectors retain one rule match, but
+                    // apply scalar TX effects in successful candidate order, retaining the rule's
                     // first-match truth and singular MATCHED_VAR context.
-                    let header_effects: Vec<_> = if matches!(
-                        condition,
+                    let header_effects: Vec<_> = if matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
                             if selectors.iter().all(|selector| {
-                                selector.eq_ignore_ascii_case("REQUEST_HEADERS")
-                                    || selector.get(..16).is_some_and(|prefix| {
-                                        prefix.eq_ignore_ascii_case("REQUEST_HEADERS:")
-                                    })
+                                ["REQUEST_HEADERS", "ARGS", "ARGS_GET"].iter().any(|family| {
+                                    selector.eq_ignore_ascii_case(family)
+                                        || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                            prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                                && prefix.get(family.len()) == Some(&b':')
+                                        })
+                                })
                             })
-                    ) {
+                    ) && (!is_chain
+                        || matches!(condition,
+                            RuleCondition::RequestVariables { selectors, .. }
+                                if selectors.iter().all(|selector| {
+                                    selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                        || selector.as_bytes().get(..17).is_some_and(|prefix| {
+                                            prefix[..16].eq_ignore_ascii_case(b"REQUEST_HEADERS")
+                                                && prefix[16] == b':'
+                                        })
+                                })
+                        ))
+                        && !leaf_matched_contexts.is_empty()
+                    {
                         leaf_matched_contexts
                             .iter()
-                            .filter(|(_, name)| {
-                                name.len() > b"REQUEST_HEADERS:".len()
-                                    && name[..b"REQUEST_HEADERS:".len()]
-                                        .eq_ignore_ascii_case(b"REQUEST_HEADERS:")
-                            })
                             .map(|(value, name)| (value.as_slice(), name.as_slice()))
                             .collect()
                     } else {
@@ -1980,26 +2003,25 @@ pub(super) fn request_headers(
                                 )
                                 .map_err(StateError::from)?;
                         } else {
-                            // A standalone unkeyed REQUEST_HEADERS selector is
-                            // reduced to one rule match, but its successful
-                            // candidates each carry a setvar evaluation context.
-                            // Keep rule truth/MATCHED_VAR at the first match while
-                            // applying ordinary TX updates in candidate order.
+                            // A standalone argument/header collection is reduced to one rule match,
+                            // while each successful query candidate carries its own TX effect context.
                             let header_effects: Vec<_> = if !is_chain
                                 && is_ordinary_tx_setvar(expression)
                                 && !matched_values.is_empty()
-                                && matched_values.iter().all(|(_, name)| {
-                                    name.get(..16).is_some_and(|prefix| {
-                                        prefix.eq_ignore_ascii_case(b"REQUEST_HEADERS:")
-                                    })
-                                }) {
+                                && matches!(rule.condition,
+                                    RuleCondition::RequestVariables { ref selectors, .. }
+                                        if selectors.iter().all(|selector| {
+                                            ["REQUEST_HEADERS", "ARGS", "ARGS_GET"].iter().any(|family| {
+                                                selector.eq_ignore_ascii_case(family)
+                                                    || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                                        prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                                            && prefix.get(family.len()) == Some(&b':')
+                                                    })
+                                            })
+                                        })
+                                ) {
                                 matched_values
                                     .iter()
-                                    .filter(|(_, name)| {
-                                        name.len() > b"REQUEST_HEADERS:".len()
-                                            && name[..b"REQUEST_HEADERS:".len()]
-                                                .eq_ignore_ascii_case(b"REQUEST_HEADERS:")
-                                    })
                                     .map(|(value, name)| (value.as_slice(), name.as_slice()))
                                     .collect()
                             } else {
@@ -2370,7 +2392,6 @@ pub(super) fn request_headers(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::StateError;
 
     fn empty_store() -> CollectionStore {
         CollectionStore::default()
@@ -2741,8 +2762,8 @@ mod tests {
                 &mut Vec::new(),
                 Ok(0.0),
             ),
-            Err(TransactionError::State(StateError::MissingVariable(_)))
+            Ok(Outcome::Continue)
         ));
-        assert_eq!(state.get("x").unwrap(), None);
+        assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
     }
 }

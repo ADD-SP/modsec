@@ -1073,6 +1073,9 @@ pub struct AuditLogSection<'a> {
     pub response_status: Option<u16>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
+    /// Effective ordered producer component values in selected section H.
+    /// This is source-configured metadata, not an inferred engine/connector identity.
+    pub producer_components: Option<&'a [String]>,
 }
 
 /// Engine-owned, finalized view of selected ordinary audit facts.
@@ -1378,6 +1381,14 @@ impl Engine {
         mode_unit: ConfigSource<'_>,
         method_unit: ConfigSource<'_>,
     ) -> Result<RuleSet, SourceError> {
+        self.load_method_sources(&[mode_unit, method_unit])
+    }
+
+    /// Compile an ordered collection of labeled units in the bounded method-rule subset.
+    /// Each unit may contain one simple engine mode and ordinary REQUEST_METHOD rules.
+    /// The first explicit mode wins; rules compile once in input order and retain origins.
+    /// This does not model repeated native RulesSet loads or permit other directives.
+    pub fn load_method_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
         fn mode_of(
             text: &str,
             path: &std::path::Path,
@@ -1463,10 +1474,15 @@ impl Engine {
             }
             Ok(mode)
         }
-        let first_mode = mode_of(mode_unit.text, &mode_unit.path, true)?;
-        let second_mode = mode_of(method_unit.text, &method_unit.path, true)?;
-        let strip_mode = |unit: &ConfigSource<'_>| -> String {
-            unit.text
+        let mut selected_mode = None;
+        let mut stripped = Vec::with_capacity(units.len());
+        for unit in units {
+            let mode = mode_of(unit.text, &unit.path, true)?;
+            if selected_mode.is_none() {
+                selected_mode = mode;
+            }
+            let text = unit
+                .text
                 .lines()
                 .map(|line| {
                     if line
@@ -1480,17 +1496,16 @@ impl Engine {
                     }
                 })
                 .collect::<Vec<_>>()
-                .join("\n")
-        };
-        let first_text = strip_mode(&mode_unit);
-        let second_text = strip_mode(&method_unit);
-        let mut rules = self.load_sources(&[
-            ConfigSource::new(&mode_unit.path, &first_text),
-            ConfigSource::new(&method_unit.path, &second_text),
-        ])?;
-        rules.mode = first_mode
-            .or(second_mode)
-            .unwrap_or(RuleEngineMode::DetectionOnly);
+                .join("\n");
+            stripped.push(text);
+        }
+        let sources: Vec<_> = units
+            .iter()
+            .zip(&stripped)
+            .map(|(unit, text)| ConfigSource::new(&unit.path, text))
+            .collect();
+        let mut rules = self.load_sources(&sources)?;
+        rules.mode = selected_mode.unwrap_or(RuleEngineMode::DetectionOnly);
         Ok(rules)
     }
     /// Load several in-memory rule units in order as one compilation.
@@ -3097,6 +3112,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .then(|| self.response_status())
                         .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
+                    producer_components: (part == AuditLogPart::H)
+                        .then_some(self.ruleset.component_signatures.as_slice()),
                 })
                 .collect(),
         )
