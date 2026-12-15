@@ -46,6 +46,23 @@ class ReconcileTests(unittest.TestCase):
         result = reconcile([row()], [row(content="left")], [row(content="right")], "complete")
         self.assertIn("content_mismatch", [issue["type"] for issue in result["issues"]])
 
+    def test_missing_content_hash_on_both_sides_is_not_a_comparison(self):
+        left, right = row(), row()
+        del left["content_hash"]
+        del right["content_hash"]
+        result = reconcile([row()], [left], [right], "partial")
+        issues = [issue for issue in result["issues"] if issue["type"] == "invalid_content_hash"]
+        self.assertEqual({issue["side"] for issue in issues}, {"left", "right"})
+        self.assertEqual(result["usable_comparisons"], 0)
+
+    def test_missing_content_hash_on_one_side_is_not_a_comparison(self):
+        left = row()
+        del left["content_hash"]
+        result = reconcile([row()], [left], [row()], "partial")
+        issues = [issue for issue in result["issues"] if issue["type"] == "invalid_content_hash"]
+        self.assertEqual([issue["side"] for issue in issues], ["left"])
+        self.assertEqual(result["usable_comparisons"], 0)
+
     def test_terminal_error(self):
         result = reconcile([row()], [row(error="runner failure")], [row()], "partial")
         self.assertIn("error", [issue["type"] for issue in result["issues"]])

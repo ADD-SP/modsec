@@ -61,8 +61,17 @@ def reconcile(inventory, left, right, discovery):
                 continue
             observations[side] = row
         if len(observations) == 2:
+            hashes = {side: observations[side].get("content_hash") for side in ("left", "right")}
+            invalid_hashes = [side for side, value in hashes.items()
+                              if not isinstance(value, str) or not value.strip()]
+            for side in invalid_hashes:
+                report["issues"].append({"type": "invalid_content_hash", "side": side,
+                                         "identity": list(k),
+                                         "detail": "missing or empty output content_hash"})
+            if invalid_hashes:
+                continue
             report["usable_comparisons"] += 1
-            if observations["left"].get("content_hash") != observations["right"].get("content_hash"):
+            if hashes["left"] != hashes["right"]:
                 report["issues"].append({"type": "content_mismatch", "identity": list(k)})
     # Explicitly distinguish a revision disagreement from unrelated missing rows.
     for side, rows in sides.items():
