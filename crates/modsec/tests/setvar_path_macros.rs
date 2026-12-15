@@ -1,4 +1,5 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::state::StateError;
+use modsec::{Engine, Outcome, Request, TransactionError};
 
 #[test]
 fn filename_and_basename_assignment_macros_feed_later_label_rules() {
@@ -44,20 +45,39 @@ fn empty_and_absent_basename_expand_empty_and_transactions_do_not_leak() {
 }
 
 #[test]
-fn error_and_repeated_transactions_preserve_isolation() {
+fn invalid_path_macro_assignment_returns_typed_error_and_preserves_isolation() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:91305,phase:1,pass,nolog,setvar:TX.filename=%{REQUEST_FILENAME},setvar:TX.basename=%{REQUEST_BASENAME}\"\n",
     )).unwrap();
     let mut first = rules.transaction(Request::with_uri(b"GET", b"/fruit/apple"));
-    first.process_request_headers().unwrap();
-    let mut missing = rules.transaction(Request::new("GET"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(first.tx_get("basename").unwrap(), Some(b"apple".as_slice()));
+
+    let bad_rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:91306,phase:1,pass,nolog,setvar:TX.filename=%{REQUEST_FILENAME},setvar:TX.basename=%{REQUEST_BASENMAE}\"\n",
+    )).unwrap();
+    let mut failing = bad_rules.transaction(Request::with_uri(b"GET", b"/fruit/orange"));
+    assert!(matches!(
+        failing.process_request_headers(),
+        Err(TransactionError::State(StateError::InvalidMacro(name))) if name == "REQUEST_BASENMAE"
+    ));
+    // Earlier assignment is observable, while the failing assignment is not applied.
     assert_eq!(
-        missing.process_request_headers().unwrap(),
-        Outcome::Continue
+        failing.tx_get("filename").unwrap(),
+        Some(b"/fruit/orange".as_slice())
     );
-    assert_eq!(missing.tx_get("filename").unwrap(), Some(b"".as_slice()));
+    assert_eq!(failing.tx_get("basename").unwrap(), None);
+    assert!(matches!(
+        failing.process_request_headers(),
+        Err(TransactionError::State(StateError::PreviousExecutionFailed))
+    ));
     let mut last = rules.transaction(Request::with_uri(b"GET", b"/fruit/pear"));
-    last.process_request_headers().unwrap();
+    assert_eq!(last.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        last.tx_get("filename").unwrap(),
+        Some(b"/fruit/pear".as_slice())
+    );
     assert_eq!(last.tx_get("basename").unwrap(), Some(b"pear".as_slice()));
 }
