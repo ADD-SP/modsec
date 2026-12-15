@@ -1001,6 +1001,7 @@ pub(super) fn compile(
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
+                        || variables.get(family).is_some()
                 });
                 let tx_value = variable
                     .strip_prefix("TX:")
@@ -1536,6 +1537,7 @@ pub(super) fn compile(
                     };
                     RuleCondition::RequestCount {
                         selector: family.to_owned(),
+                        custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: numeric,
                         parameter: parameter.to_owned(),
                         negated,
