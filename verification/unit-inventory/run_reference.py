@@ -120,24 +120,7 @@ def replay_cases(case_groups, invoke):
                 row["error"] = "response count exceeded request count"
     return report
 
-def main():
-    # Load declared inputs before building so a broken reference build can still
-    # produce identity-preserving unreliable/not-run rows for every input.
-    fixtures = SOURCE / "test/test-cases/secrules-language-tests"
-    groups = []
-    for category, folder in (("transformations", "transformations"), ("operators", "operators")):
-        for path in sorted((fixtures / folder).rglob("*.json")):
-            groups.append((str(path.relative_to(fixtures)), json.loads(path.read_text(encoding="utf-8")), category))
-    try:
-        build_runner()
-    except Exception as exc:
-        failure = f"{type(exc).__name__}: {exc}"
-        def unavailable(_lines):
-            raise RuntimeError(f"reference build failed: {failure}")
-        for row in replay_cases(groups, unavailable):
-            print(json.dumps(row, ensure_ascii=True, sort_keys=True))
-        return
-    # Smoke KATs above remain independent from corpus reporting.
+def run_kats():
     rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
             + encode_row(("op", "contains", "ell", "Hello", "0"))
             + encode_row(("op", "contains", "ell", "Hello", "1"))
@@ -168,6 +151,36 @@ def main():
     if control_out != b"OK\t6109620a007a\n":
         raise SystemExit(f"control-byte round trip failed: {control_out!r}")
     print(actual, end="")
+
+def main():
+    # Load declared inputs before building so a broken reference build can still
+    # produce identity-preserving unreliable/not-run rows for every input.
+    fixtures = SOURCE / "test/test-cases/secrules-language-tests"
+    groups = []
+    for category, folder in (("transformations", "transformations"), ("operators", "operators")):
+        for path in sorted((fixtures / folder).rglob("*.json")):
+            groups.append((str(path.relative_to(fixtures)), json.loads(path.read_text(encoding="utf-8")), category))
+    try:
+        build_runner()
+    except Exception as exc:
+        failure = f"{type(exc).__name__}: {exc}"
+        def unavailable(_lines):
+            raise RuntimeError(f"reference build failed: {failure}")
+        for row in replay_cases(groups, unavailable):
+            print(json.dumps(row, ensure_ascii=True, sort_keys=True))
+        return
+    try:
+        run_kats()
+    except Exception as exc:
+        failure = f"{type(exc).__name__}: KAT preflight/launch failed: {exc}"
+        def unavailable(_lines):
+            raise RuntimeError(failure)
+        for row in replay_cases(groups, unavailable):
+            if row["status"] != "unsupported-type":
+                row["status"] = "unreliable-not-run"
+                row["error"] = failure
+            print(json.dumps(row, ensure_ascii=True, sort_keys=True))
+        return
 
     def invoke(lines):
         return subprocess.run([str(BINARY)], input="".join(lines).encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout

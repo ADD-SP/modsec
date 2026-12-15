@@ -50,6 +50,27 @@ class ReportTests(unittest.TestCase):
         self.assertEqual([r["expectation_state"] for r in rows], ["declared", "declared", "missing"])
         self.assertIn("build failed", rows[0]["error"])
 
+    def test_kat_launch_failure_reports_every_input_without_comparison(self):
+        cases = [{"type": "op", "name": "A", "ret": True},
+                 {"type": "op", "name": "B"},
+                 {"type": "other", "name": "unsupported"}]
+        with tempfile.TemporaryDirectory() as directory:
+            fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
+            fixtures.mkdir(parents=True)
+            (fixtures / "labels.json").write_text(json.dumps(cases), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(runner, "SOURCE", pathlib.Path(directory)), \
+                 patch.object(runner, "build_runner"), \
+                 patch.object(runner.subprocess, "run", side_effect=OSError("runner launch failed")), \
+                 contextlib.redirect_stdout(output):
+                runner.main()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["name"] for r in rows], ["A", "B", "unsupported"])
+        self.assertEqual([r["status"] for r in rows], ["unreliable-not-run", "unreliable-not-run", "unsupported-type"])
+        self.assertEqual([r["expectation_state"] for r in rows], ["declared", "missing", "missing"])
+        self.assertTrue(all(r["raw_observation"] is None and "comparison" not in r for r in rows))
+        self.assertIn("KAT preflight/launch failed", rows[0]["error"])
+
     def test_expectations_independent_and_errors_not_run(self):
         cases = [{"type": "op", "name": "missing"}, {"type": "op", "name": "unknown", "ret": None}]
         rows = runner.replay_cases([("mock", cases, "operators")], lambda _: "MATCH\tx\nERROR\tunknown operator")
