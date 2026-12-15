@@ -31,6 +31,7 @@ class Stage:
     request_bytes: Mapping[str, bytes]
     response_bytes: Mapping[str, bytes]
     predictions: Any
+    predictions_present: bool
 
 
 @dataclass(frozen=True)
@@ -92,7 +93,7 @@ def parse_fixture(raw: bytes, source: str = "<bytes>") -> tuple[Case, ...]:
             if isinstance(input_record.get("response_status"), str):
                 response["response_status"] = input_record["response_status"].encode("utf-8")
             stages.append(Stage(source, root.get("rule_id"), test.get("test_id"), index,
-                                dict(input_record), request, response, stage.get("output")))
+                                dict(input_record), request, response, stage.get("output"), "output" in stage))
         cases.append(Case(source, root.get("rule_id"), test.get("test_id"), tuple(stages)))
     return tuple(cases)
 

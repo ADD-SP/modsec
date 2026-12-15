@@ -57,6 +57,39 @@ fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
 }
 
 #[test]
+fn descriptive_metadata_action_names_are_ascii_case_insensitive() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1141,phase:1,pass,MsG:'red apple',LoGdAtA:'orchard',TaG:'fruit:red',TAG:'color:red',VeR:'v1',SeVeRiTy:CrItIcAl\"\n",
+        "SecAction \"id:1142,phase:1,pass,MSG:'green pear',LOGDATA:'basket',TAG:'fruit:green',VER:'v2',SEVERITY:WaRnInG\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    let messages = post.messages();
+    assert_eq!(messages.len(), 2);
+    assert_eq!(messages[0].rule_id, 1141);
+    assert_eq!(messages[0].message.as_deref(), Some("red apple"));
+    assert_eq!(messages[0].logdata.as_deref(), Some("orchard"));
+    assert_eq!(messages[0].tags, ["fruit:red", "color:red"]);
+    assert_eq!(messages[0].version.as_deref(), Some("v1"));
+    assert_eq!(messages[0].severity, Some(modsec::Severity::Critical));
+    assert_eq!(messages[1].rule_id, 1142);
+    assert_eq!(messages[1].message.as_deref(), Some("green pear"));
+    assert_eq!(messages[1].logdata.as_deref(), Some("basket"));
+    assert_eq!(messages[1].tags, ["fruit:green"]);
+    assert_eq!(messages[1].version.as_deref(), Some("v2"));
+    assert_eq!(messages[1].severity, Some(modsec::Severity::Warning));
+}
+
+#[test]
+fn mixed_case_metadata_does_not_make_other_action_names_case_insensitive() {
+    let error = Engine
+        .load("SecRuleEngine On\nSecAction \"id:1143,phase:1,pass,LoGdAta:'x',UnknownAction\"\n")
+        .unwrap_err();
+    assert!(error.to_string().contains("UnknownAction"));
+}
+
+#[test]
 fn revision_requires_a_nonempty_value() {
     for directive in [
         "SecAction \"id:1,phase:1,rev\"",
@@ -96,6 +129,43 @@ fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
     let mut next = rules.transaction(Request::new("POST"));
     assert_eq!(next.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(next.messages().len(), 2);
+}
+
+#[test]
+fn secaction_log_and_nolog_follow_last_action_in_source_order() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:830,phase:1,nolog,log,msg:'red apple',pass\"\n",
+            "SecAction \"id:831,phase:1,log,nolog,msg:'green pear',pass\"\n",
+            "SecAction \"id:832,phase:1,nolog,log,nolog,log,msg:'yellow plum',pass\"\n",
+            "SecAction \"id:833,phase:1,pass,msg:'neighbor',log\"\n",
+        ))
+        .unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        first
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [830, 832, 833]
+    );
+
+    let mut independent = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        independent.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        independent
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [830, 832, 833]
+    );
 }
 
 #[test]

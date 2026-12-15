@@ -3,6 +3,33 @@ use modsec::{Engine, Header, Outcome, Request};
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
+fn rule_id_variable_is_current_rule_local_and_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RULE:id \"@eq 1001\" \"id:1001,phase:1,pass\"\n",
+            "SecRule RULE:id \"@eq 1002\" \"id:1002,phase:1,deny,status:451\"\n",
+        ))
+        .unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        first.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 1002
+        }
+    );
+    let mut second = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 1002
+        }
+    );
+}
+
+#[test]
 fn engine_applies_transform_order_and_t_none_reset_per_rule_and_transaction() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

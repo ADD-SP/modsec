@@ -46,6 +46,23 @@ class EngineStageTests(unittest.TestCase):
             "RESPONSE_STATUS\t0\t200", "RESPONSE_HEADER\t0\t58\t6f6b", "RESPONSE_BODY\t0\t66696e65"])
         self.assertEqual(unsupported, [])
 
+    def test_prepared_stages_keep_distinct_identity_and_empty_expectation(self):
+        from engine_stage import stage_expectations
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "synthetic-fruit.yaml"
+            fixture.write_text('''rule_id: fruit-demo\ntests:\n- test_id: apples\n  stages:\n  - input: {method: GET, headers: {X-Fruit: apple}, extension: {unknown: seed}}\n    output: {}\n  - input: {method: POST, data: pear}\n    output: {status: 202}\n''')
+            cases = parse_fixture(fixture.read_bytes(), fixture.name)
+            prepared = stage_expectations(cases[0])
+            wire, unsupported = encode(b"", fixture, "apples")
+        self.assertEqual([stage["stage_index"] for stage in prepared], [0, 1])
+        self.assertEqual([stage["rule_id"] for stage in prepared], ["fruit-demo"] * 2)
+        self.assertEqual(prepared[0]["expectation"], {})
+        self.assertEqual(prepared[0]["assertion_status"], "unevaluated")
+        self.assertEqual(prepared[1]["expectation"], {"status": 202})
+        self.assertTrue(prepared[0]["expectation_present"])
+        self.assertIn("stage_0:input.extension.unknown", unsupported)
+
 
 if __name__ == "__main__":
     unittest.main()

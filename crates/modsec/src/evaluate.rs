@@ -12,15 +12,10 @@ use crate::{
 /// their established built-in representation at this stage.
 fn apply_rule_transformations<'a>(
     input: &'a [u8],
-    transformations: &[crate::Transformation],
+    transformations: &[crate::transformations::PreparedTransformation],
     unicode_map: Option<&crate::UnicodeMap>,
 ) -> Result<std::borrow::Cow<'a, [u8]>, TransactionError> {
-    let prepared: Vec<_> = transformations
-        .iter()
-        .cloned()
-        .map(crate::transformations::PreparedTransformation::BuiltIn)
-        .collect();
-    crate::transformations::apply_prepared_sequence(input, &prepared, unicode_map)
+    crate::transformations::apply_prepared_sequence(input, transformations, unicode_map)
         .map_err(TransactionError::Transformation)
 }
 
@@ -33,7 +28,7 @@ pub(super) struct EvaluationStage {
 /// condition evaluator below, so captures and candidate contexts are retained.
 type Condition<'a> = (
     &'a RuleCondition,
-    Option<&'a [crate::Transformation]>,
+    Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
 );
 
@@ -215,7 +210,14 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = regex.captures(candidate)?;
+                                        let found = if matches!(
+                                            operator,
+                                            MethodOperator::Regex { global: true, .. }
+                                        ) {
+                                            regex.captures_global(candidate)?
+                                        } else {
+                                            regex.captures(candidate)?
+                                        };
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -266,7 +268,14 @@ pub(super) fn request_headers(
                                         .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = regex.captures(candidate)?;
+                                        let found = if matches!(
+                                            operator,
+                                            MethodOperator::Regex { global: true, .. }
+                                        ) {
+                                            regex.captures_global(candidate)?
+                                        } else {
+                                            regex.captures(candidate)?
+                                        };
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -324,7 +333,14 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = regex.captures(candidate)?;
+                                        let found = if matches!(
+                                            operator,
+                                            MethodOperator::Regex { global: true, .. }
+                                        ) {
+                                            regex.captures_global(candidate)?
+                                        } else {
+                                            regex.captures(candidate)?
+                                        };
                                         let matched = found.is_some();
                                         if matched && captures.is_none() {
                                             captures = found;
@@ -429,6 +445,14 @@ pub(super) fn request_headers(
                                     request_body_error_message,
                                 )
                             }
+                        } else if selector.eq_ignore_ascii_case("RULE:id") {
+                            // RULE:id is evaluated against the identity of the
+                            // rule whose condition is currently being evaluated.
+                            // Keep it local to this rule; it is not transaction state.
+                            Some(vec![crate::variables::Value {
+                                key: Some(b"RULE:id"),
+                                bytes: std::borrow::Cow::Owned(rule.id.to_string().into_bytes()),
+                            }])
                         } else {
                             crate::RequestVariables::resolve_with_processor(
                                 request,
@@ -442,11 +466,12 @@ pub(super) fn request_headers(
                             for value in values {
                                 has_candidate = true;
                                 let candidates: Vec<Vec<u8>> = if multi_match {
-                                    crate::transformations::transformation_rounds_with_map(
+                                    crate::transformations::prepared_transformation_rounds_with_map(
                                         &value.bytes,
                                         transformations,
                                         unicode_map,
                                     )
+                                    .map_err(crate::TransactionError::Transformation)?
                                 } else {
                                     vec![
                                         apply_rule_transformations(
@@ -485,7 +510,14 @@ pub(super) fn request_headers(
                                             matcher.evaluate(candidate)
                                         }
                                         MethodOperator::Regex { regex, .. } => {
-                                            let found = regex.captures(candidate)?;
+                                            let found = if matches!(
+                                                operator,
+                                                MethodOperator::Regex { global: true, .. }
+                                            ) {
+                                                regex.captures_global(candidate)?
+                                            } else {
+                                                regex.captures(candidate)?
+                                            };
                                             let matched = found.is_some();
                                             if matched && captures.is_none() {
                                                 captures = found;
@@ -568,9 +600,14 @@ pub(super) fn request_headers(
                                 MethodOperator::Regex {
                                     regex,
                                     negated: op_negated,
+                                    global,
                                 } => {
                                     if !op_negated {
-                                        captures = regex.captures(value)?;
+                                        captures = if *global {
+                                            regex.captures_global(value)?
+                                        } else {
+                                            regex.captures(value)?
+                                        };
                                         if captures.is_some() {
                                             capture_subject = Some(value.to_vec());
                                         }

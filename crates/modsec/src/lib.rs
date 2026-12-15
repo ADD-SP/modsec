@@ -357,7 +357,7 @@ enum RuleCondition {
     /// One chain member predicate with its independent transform policy.
     ChainMember {
         condition: Box<RuleCondition>,
-        transformations: Vec<Transformation>,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
     },
     /// Apply an operator to every value resolved from request selectors.
@@ -425,6 +425,7 @@ enum MethodOperator {
     Regex {
         regex: regex::Regex,
         negated: bool,
+        global: bool,
     },
 }
 
@@ -496,7 +497,7 @@ struct Rule {
     continuation_member: bool,
     id: u32,
     phase: u8,
-    transformations: Vec<Transformation>,
+    transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
     log: bool,
     message: Option<String>,
@@ -682,6 +683,7 @@ impl RuleSet {
             request_body_error_message: None,
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
+            request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
             query_arguments: None,
             collections: self.collections.clone(),
@@ -719,6 +721,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -734,6 +737,7 @@ impl Engine {
             &OperatorRegistry::new(),
             variables,
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -750,6 +754,7 @@ impl Engine {
             operators,
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -765,6 +770,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             actions,
+            &TransformationRegistry::new(),
         )
     }
 
@@ -782,6 +788,7 @@ impl Engine {
             &config.operators,
             &config.variables,
             &config.actions,
+            &config.transformations,
         )
     }
 
@@ -792,6 +799,7 @@ impl Engine {
         operators: &OperatorRegistry,
         variables: &VariableRegistry,
         actions: &ActionRegistry,
+        transformations: &TransformationRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -1255,8 +1263,14 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, variables, actions, pcre_match_limit)?;
+        let (mode, rules, component_signatures) = compile::compile(
+            statements,
+            operators,
+            variables,
+            actions,
+            transformations,
+            pcre_match_limit,
+        )?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1323,6 +1337,7 @@ impl Engine {
             &config.operators,
             &config.variables,
             &config.actions,
+            &config.transformations,
         )
         .map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
@@ -1340,8 +1355,8 @@ impl Engine {
 /// Registries and compile-time extension settings for one Engine load.
 ///
 /// Custom operators and actions are resolved during compilation and retained
-/// by the immutable ruleset. Transformations are exposed through separate
-/// preparation APIs; registration alone does not enable them in Engine rules.
+/// by the immutable ruleset. Registered transformations are compiled into
+/// ordinary SecRule transformation sequences and run synchronously.
 ///
 /// ```
 /// use modsec::{Action, ActionContext, ActionError, Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
@@ -1413,9 +1428,7 @@ impl EngineConfig {
         self
     }
 
-    /// Access transformation registrations for APIs that support compiling and
-    /// executing custom transformations. Registration alone does not enable
-    /// transformation syntax in the current Engine loader.
+    /// Access transformation registrations used by `Engine::load_with_config`.
     pub fn transformations_mut(&mut self) -> &mut TransformationRegistry {
         &mut self.transformations
     }
@@ -1428,8 +1441,8 @@ impl EngineConfig {
 
     /// Replace the custom transformation registry.
     ///
-    /// This stores registrations but does not make unsupported transformation
-    /// syntax executable by the current Engine loader.
+    /// These registrations are available while compiling rules with
+    /// `Engine::load_with_config`.
     pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
         self.transformations = transformations;
         self
@@ -1467,6 +1480,7 @@ pub struct Transaction<'s, 'r> {
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
+    request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<usize>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
@@ -1920,7 +1934,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, quoted_boundary, file_sizes) =
+            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
                 multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
                     |error| {
                         TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
@@ -1929,6 +1943,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_arguments = Some(arguments);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
+            self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
         }
         let request = if self.request.request_body().is_some() {
@@ -1976,6 +1991,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
@@ -2137,6 +2156,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
         let processed = match phase {
             2 => &mut self.body_processed,
