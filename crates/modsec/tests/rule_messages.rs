@@ -23,13 +23,13 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
     );
     assert_eq!(post.messages()[0].logdata, None);
     assert_eq!(post.messages()[0].phase, 1);
-    assert_ne!(post.messages()[0].transaction_id, 0);
+    assert_ne!(post.message_contexts()[0].transaction_id, 0);
     assert_eq!(
         post.messages()[0].decision,
         modsec::RuleMessageDecision::Deny
     );
     assert_eq!(post.messages()[0].status, Some(402));
-    assert!(post.messages()[0].origin.is_none());
+    assert!(post.message_contexts()[0].origin.is_none());
     assert_eq!(
         post.message_match_reason(0),
         Some(&MatchReason::RequestMethodEquals {

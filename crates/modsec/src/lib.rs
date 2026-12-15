@@ -1812,16 +1812,12 @@ impl Error for ResponseAttachmentError {}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
-    /// Process-local identity of the transaction that produced this record.
-    pub transaction_id: u64,
     /// ModSecurity phase in which the matching rule ran (1–5).
     pub phase: u8,
     /// Effective result attributable to this message, not an inherited action.
     pub decision: RuleMessageDecision,
     /// Status requested by an effective deny action, if any.
     pub status: Option<u16>,
-    /// Known source declaration for this rule; absent when source provenance is unavailable.
-    pub origin: Option<RuleMessageOrigin>,
     /// Identifier of the rule that emitted this record.
     pub rule_id: u32,
     /// Optional `msg` action argument.
@@ -1884,16 +1880,18 @@ pub enum MatchReason {
 
 impl<'s, 'r> Transaction<'s, 'r> {
     fn refresh_message_contexts(&mut self) {
-        self.message_contexts = self
-            .messages
-            .iter()
-            .map(|message| RuleMessageContext {
-                transaction_id: message.transaction_id,
+        self.message_contexts = self.messages.iter().map(|message| {
+            RuleMessageContext {
+                transaction_id: self.observer_transaction_id,
                 phase: message.phase,
                 decision: message.decision,
                 status: message.status,
-                origin: message.origin.clone(),
-            })
+                origin: self.ruleset.rule_origin(message.rule_id).map(|origin| RuleMessageOrigin {
+                    path: origin.path().to_path_buf(),
+                    line: origin.line(),
+                }),
+            }
+        })
             .collect();
     }
 
@@ -2320,17 +2318,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
-        for message in &mut self.messages {
-            if message.transaction_id == self.observer_transaction_id
-                && message.origin.is_none()
-                && let Some(origin) = self.ruleset.rule_origin(message.rule_id)
-            {
-                message.origin = Some(RuleMessageOrigin {
-                    path: origin.path().to_path_buf(),
-                    line: origin.line(),
-                });
-            }
-        }
         self.refresh_message_contexts();
         let outcome = match evaluated {
             Ok(result) => result,

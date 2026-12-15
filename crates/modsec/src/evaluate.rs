@@ -1035,11 +1035,9 @@ pub(super) fn request_headers(
                         .transpose()
                 };
             Some(crate::RuleMessage {
-                transaction_id,
                 phase,
                 decision: crate::RuleMessageDecision::Ordinary,
                 status: None,
-                origin: None,
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
                 // Keep the starter's metadata available when a chained
@@ -1832,11 +1830,9 @@ mod tests {
             messages,
             vec![
                 crate::RuleMessage {
-                    transaction_id: 0,
                     phase: 1,
                     decision: crate::RuleMessageDecision::Ordinary,
                     status: None,
-                    origin: None,
                     rule_id: 1,
                     message: None,
                     logdata: None,
@@ -1849,11 +1845,9 @@ mod tests {
                     audit_logging: None,
                 },
                 crate::RuleMessage {
-                    transaction_id: 0,
                     phase: 1,
                     decision: crate::RuleMessageDecision::Deny,
                     status: Some(403),
-                    origin: None,
                     rule_id: 2,
                     message: None,
                     logdata: None,
