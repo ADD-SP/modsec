@@ -260,6 +260,19 @@ impl<'a> Request<'a> {
     pub fn server_port(&self) -> Option<&'a [u8]> {
         self.server_port
     }
+    /// SERVER_NAME as derived by v3 from the Host request header.
+    pub fn server_name(&self) -> Option<&'a [u8]> {
+        self.headers
+            .iter()
+            .find(|header| header.name.eq_ignore_ascii_case(b"Host"))
+            .map(|header| {
+                header
+                    .value
+                    .split(|byte| *byte == b':')
+                    .next()
+                    .unwrap_or(header.value)
+            })
+    }
     /// Per-transaction identity supplied by the host, or `None` when omitted.
     pub fn unique_id(&self) -> Option<&'a [u8]> {
         self.unique_id

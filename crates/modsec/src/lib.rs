@@ -131,6 +131,7 @@ peg::parser! {
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+        pub rule rule_remove_by_id_line() = is(lexer::Token::SecRuleRemoveById) number() eol()
     }
 }
 
@@ -1202,6 +1203,21 @@ impl Engine {
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name.eq_ignore_ascii_case("SecRuleRemoveById")
+            {
+                statements.push(compile::Statement::RemoveById {
+                    operands: directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned(),
+                    line,
+                });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -1678,6 +1694,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the host-supplied server port, if available.
     pub fn server_port(&self) -> Option<&'r [u8]> {
         self.request.server_port()
+    }
+    /// Borrow the host-supplied server name, if available.
+    pub fn server_name(&self) -> Option<&'r [u8]> {
+        self.request.server_name()
     }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {

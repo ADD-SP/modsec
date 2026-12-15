@@ -10,6 +10,8 @@ pub struct Entry<'a> {
     pub name: &'a str,
     /// Optional argument after the first colon, with surrounding whitespace removed.
     pub argument: Option<&'a str>,
+    /// Whether the argument was preceded by whitespace after its separator.
+    pub argument_has_leading_whitespace: bool,
     /// Source byte range covering the trimmed entry.
     pub span: std::ops::Range<usize>,
 }
@@ -64,12 +66,19 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
                 Some(colon) => (trim[..colon].trim(), Some(trim[colon + 1..].trim())),
                 None => (trim, None),
             };
+            let argument_has_leading_whitespace = trim.find(':').is_some_and(|colon| {
+                trim[colon + 1..]
+                    .chars()
+                    .next()
+                    .is_some_and(char::is_whitespace)
+            });
             if name.is_empty() || argument.is_some_and(str::is_empty) {
                 return Err(ParseError { offset: begin });
             }
             Ok(Entry {
                 name,
                 argument,
+                argument_has_leading_whitespace,
                 span: begin..finish,
             })
         })

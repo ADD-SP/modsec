@@ -56,6 +56,34 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn transformation_action_syntax_matches_v3_argument_boundaries() {
+    // The public v3.0.17 RulesSet::load control accepts the canonical builtin,
+    // but rejects empty/quoted arguments, whitespace after the separator,
+    // quoting the label, and an extra trailing parameter.
+    let valid = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:81001,phase:1,pass,t:lowercase\"\n")
+        .unwrap();
+    let mut tx = valid.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    for (id, action) in [
+        (81002, "t:lowercase:"),
+        (81003, "t:lowercase:\"x\""),
+        (81004, "t: lowercase"),
+        (81005, "t:\"lowercase\""),
+        (81006, "t:lowercase,extra"),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{action}\"\n"
+        );
+        assert!(
+            Engine.load(&source).is_err(),
+            "unexpected acceptance: {action}"
+        );
+    }
+}
+
+#[test]
 fn builtin_transform_spellings_and_reset_are_ascii_case_insensitive() {
     let rules = Engine
         .load(concat!(
