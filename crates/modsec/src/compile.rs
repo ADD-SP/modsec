@@ -1463,7 +1463,14 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported && variables.get(&family).is_none() {
+                        if !supported
+                            && !(target.variable.eq_ignore_ascii_case("RULE")
+                                && target
+                                    .selector
+                                    .as_ref()
+                                    .is_some_and(|s| s.eq_ignore_ascii_case("id")))
+                            && variables.get(&family).is_none()
+                        {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
