@@ -93,7 +93,7 @@ class BatchIntegrationKats(unittest.TestCase):
     def child(self, stdout="", stderr="", code=0):
         return subprocess.CompletedProcess(["synthetic-child"], code, stdout, stderr)
 
-    def test_http_mismatch_keeps_other_predicates_and_exit_evidence(self):
+    def test_nonzero_child_json_is_process_failure_not_observation(self):
         observation = {"stages": [{"intervention": True, "url": ""}],
                        "observed_http_code": 418, "http_assertion": "mismatch",
                        "server_log_raw_base64": base64.b64encode(b"fruit").decode()}
@@ -105,11 +105,12 @@ class BatchIntegrationKats(unittest.TestCase):
             rows, summary = self.invoke_batch(root, [self.child(json.dumps(observation), code=7)])
         row = rows[0]
         self.assertEqual(row["status"], "failure")
-        self.assertEqual(row["child_exit_code"], 7)
-        self.assertEqual(row["observation"], observation)
-        self.assertEqual(row["expected_key_dispositions"]["http_code"]["assertion"], "mismatch")
-        self.assertEqual(row["expected_key_dispositions"]["error_log"]["assertion"], "matched")
-        self.assertEqual(row["expected_key_dispositions"]["redirect_url"]["assertion"], "matched")
+        self.assertEqual(row["execution"], "child_nonzero_exit")
+        self.assertNotIn("observation", row)
+        self.assertEqual(row["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
+        self.assertEqual(row["expected_key_dispositions"]["error_log"]["assertion"], "not_evaluated")
+        self.assertNotIn(row["expected_key_dispositions"]["redirect_url"]["assertion"],
+                         {"matched", "mismatch"})
         self.assertEqual(row["expected_key_dispositions"]["extra"]["assertion"], "unknown_expectation")
         self.assertEqual(summary["failures"], 1)
 
@@ -142,7 +143,8 @@ class BatchIntegrationKats(unittest.TestCase):
                 {"expected": {}}, {"expected": {"http_code": 200}}]), encoding="utf8")
             timeout = subprocess.TimeoutExpired(["synthetic-child"], 1, output="partial")
             rows, _ = self.invoke_batch(root, [self.child("{incomplete", code=0), timeout])
-        self.assertEqual(rows[0]["execution_disposition"], "execution_failed")
+        self.assertEqual(rows[0]["category"], "malformed_child_result")
+        self.assertEqual(rows[0]["failure_scope"], "case")
         self.assertEqual(rows[0]["expected_key_dispositions"], {})
         self.assertEqual(rows[1]["category"], "child_timeout")
         self.assertEqual(rows[1]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
@@ -399,7 +401,11 @@ class RunnerTests(unittest.TestCase):
         record["expected"]["http_code"] = 403
         result = self.run_record(record)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("expected HTTP 403, observed 400", result.stderr)
+        self.assertEqual(result.stderr, "")
+        observed = json.loads(result.stdout)
+        self.assertEqual(observed["expected_http_code"], 403)
+        self.assertEqual(observed["observed_http_code"], 400)
+        self.assertEqual(observed["http_assertion"], "mismatch")
 
     def test_actual_response_status_reaches_native_phase(self):
         record = json.loads(FIXTURE.read_text())[1]

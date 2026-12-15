@@ -1146,6 +1146,24 @@ fn secaction_audit_policy_absence_and_default_inheritance_are_distinct() {
 }
 
 #[test]
+fn literal_default_message_is_inherited_and_explicit_message_wins() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,msg:'default apple'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:813\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:814,msg:'own pear'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:815\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("default apple"));
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("own pear"));
+}
+
+#[test]
 fn secaction_audit_argument_is_a_load_error() {
     // Valid bare forms on neighboring real lines prove the parser reaches
     // action argument validation rather than rejecting the ruleset framing.

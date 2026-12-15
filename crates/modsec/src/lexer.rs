@@ -22,7 +22,7 @@ pub enum Token {
     #[token("SecRuleRemoveById")]
     SecRuleRemoveById,
     /// The `Include` directive keyword.
-    #[token("Include")]
+    #[regex(r"(?i:Include)")]
     Include,
     /// A `SecAction` directive keyword.
     #[token("SecAction")]
@@ -111,6 +111,14 @@ mod tests {
     fn lexes_secaction_keyword_for_parser_lowering() {
         let got = lex("SecAction \"pass\"").unwrap();
         assert_eq!(got[0].token, Token::SecAction);
+    }
+
+    #[test]
+    fn lexes_ascii_mixed_case_include_without_changing_source_text() {
+        let got = lex("iNcLuDe fruit.conf\n").unwrap();
+        assert_eq!(got[0].token, Token::Include);
+        assert_eq!(got[0].text, "iNcLuDe");
+        assert_eq!(got[1].text, "fruit.conf");
     }
 
     #[test]

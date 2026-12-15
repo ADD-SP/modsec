@@ -293,8 +293,8 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            // Response metadata is transaction-owned and becomes available only
-            // in phases whose request view retains it (phase 3 onward).
+            // Response metadata is transaction-owned. The evaluator applies
+            // selector-specific phase visibility before resolving targets.
             if reference.eq_ignore_ascii_case("RESPONSE_STATUS")
                 || reference.eq_ignore_ascii_case("STATUS")
                 || reference.eq_ignore_ascii_case("STATUS_LINE")
@@ -381,12 +381,25 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            if reference.eq_ignore_ascii_case("TIME_EPOCH") {
+            if [
+                "TIME_EPOCH",
+                "TIME",
+                "TIME_HOUR",
+                "TIME_MIN",
+                "TIME_SEC",
+                "TIME_YEAR",
+                "TIME_MON",
+                "TIME_DAY",
+                "TIME_WDAY",
+            ]
+            .iter()
+            .any(|name| reference.eq_ignore_ascii_case(name))
+            {
                 let Some(request) = request else {
                     return Err(StateError::MissingVariable(reference.to_owned()));
                 };
-                let values = crate::RequestVariables::try_resolve(request, b"TIME_EPOCH")
-                    .map_err(|error| StateError::InvalidMacro(format!("TIME_EPOCH: {error}")))?
+                let values = crate::RequestVariables::try_resolve(request, reference.as_bytes())
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 let value = values
                     .first()
