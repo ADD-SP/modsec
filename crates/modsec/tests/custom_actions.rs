@@ -77,6 +77,45 @@ fn action_failure_is_typed_and_stops_action_chain() {
 }
 
 #[test]
+fn action_error_keeps_prior_messages_but_not_failing_or_later_messages() {
+    let mut a = ActionRegistry::new();
+    a.register("fail", Fail).unwrap();
+    let rules = Engine
+        .load_with_actions(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:8840,phase:1,pass,log,msg:'first fruit'\"\n",
+                "SecAction \"id:8841,phase:1,pass,log,msg:'failing fruit',fail\"\n",
+                "SecAction \"id:8842,phase:1,pass,log,msg:'later fruit'\"\n",
+            ),
+            &a,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert!(matches!(&error, modsec::TransactionError::Action(e) if e.0 == "synthetic failure"));
+    assert_eq!(
+        std::error::Error::source(&error).unwrap().to_string(),
+        "synthetic failure"
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [8840]
+    );
+    assert!(tx.process_request_headers().is_err());
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [8840]
+    );
+}
+
+#[test]
 fn shared_ruleset_runs_custom_actions_concurrently_without_transaction_leaks() {
     let calls = Arc::new(AtomicUsize::new(0));
     let actions = registry("shared", calls.clone());
