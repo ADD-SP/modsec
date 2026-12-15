@@ -44,6 +44,7 @@ pub fn summarize(source: &str) -> Result<(RuleSet, EnrollmentSummary), modsec::L
 pub struct FixedProfileSummary {
     pub groups: usize,
     pub by_phase_id: BTreeMap<(u8, u64), usize>,
+    pub multiset_sha256: Option<String>,
     pub missing_ids: usize,
     pub chain_starters: usize,
     pub engine_on: Option<bool>,
@@ -88,7 +89,7 @@ pub fn compare_aggregates(
 /// Verify the reviewed fixed root identity before invoking the public file loader.
 /// This function intentionally accepts no caller-selected path.
 pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
-    const ROOT: &str = "verification/crs_offline/generated-load-profile.conf";
+    const ROOT: &str = "verification/crs_offline/fixed-startup-profile.conf";
     const EXPECTED_SHA: &str = "0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165";
     let path = Path::new(ROOT);
     let bytes = std::fs::read(path).map_err(|_| "fixed_profile_unavailable".to_owned())?;
@@ -98,9 +99,12 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
     let root = path
         .canonicalize()
         .map_err(|_| "fixed_profile_unavailable".to_owned())?;
-    let rules = Engine
-        .load_file(root)
+    let (rules, receipts) = Engine
+        .load_file_with_receipt(&root)
         .map_err(|_| "public_load_failed".to_owned())?;
+    if receipts.len() != 29 || receipts.first().is_none_or(|read| read.bytes != bytes) {
+        return Err("fixed_profile_read_receipt_mismatch".to_owned());
+    }
     let mut summary = FixedProfileSummary::default();
     for entry in rules.enrolled_rules() {
         summary.groups += 1;
@@ -110,6 +114,15 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
             summary.missing_ids += 1;
         }
         summary.chain_starters += usize::from(entry.chain_starter);
+    }
+    let normalized = summary
+        .by_phase_id
+        .iter()
+        .map(|((phase, id), count)| format!("{phase}:{id}:{count}\n"))
+        .collect::<String>();
+    summary.multiset_sha256 = sha256(normalized.as_bytes());
+    if summary.multiset_sha256.is_none() {
+        return Err("aggregate_digest_unavailable".to_owned());
     }
     summary.engine_on = Some(matches!(
         rules.rule_engine_mode_setting(),

@@ -17,4 +17,6 @@ cargo run -p enrollment-readback --locked
 
 ## 固定 CRS 仅加载模式
 
-运行 `cargo run -p enrollment-readback --locked -- fixed-crs-load-only`，先核验唯一固定根文件的 2165 字节精确身份，再调用 `Engine::load_file`。该根文件引用审核过的离线 setup 与 27 个有序规则文件；不接受路径参数，也不执行阶段。输出仅包含聚合值，不输出单个 ID、规则或内容。比较所需 ID 多重性仅在内存中使用。身份或加载失败表示不可用，绝不视为相等。本模式不证明原生读取收据或完整配置行为兼容性。
+运行 `cargo run -p enrollment-readback --locked -- fixed-crs-load-only`，先核验唯一固定根 `verification/crs_offline/fixed-startup-profile.conf`（2165 字节，SHA-256 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`），再调用公开 API `Engine::load_file_with_receipt`。该可信根保留 `/opt/owasp-crs-4.31.0` 的 setup 和 27 个有序 Includes，随后追加五项固定启动设置，响应体访问最后。要求恰有 29 个成功读取收据，且根文件收据字节与预先核验字节相同。不接受调用方指定路径，也不执行阶段。
+
+输出仅包含聚合值：读取收据数、保留组数、已登记 `(phase, 声明的数字 ID)` 桶数、缺失 ID 数、链起始规则数，以及从返回的同一 `RuleSet` 读取的五项有效设置。ID 多重集摘要为排序后的 `phase:id:multiplicity` 行（每行 LF 结尾）UTF-8 拼接字节的 SHA-256；不输出任何单个 ID。源文件不可用、身份/收据不符、加载失败或摘要不可用均为不可用并非零退出，绝不能将失败观察视为相等。本模式仅是加载观察，不证明完整配置行为兼容性。
