@@ -12,3 +12,7 @@ SecUnicodeMapFile unicode.mapping 20127
 属于对应规则集，因此并行使用的独立规则集可以安全地采用不同映射。映射
 用于 `t:urlDecodeUni`，包括 `multiMatch` 各轮。未显式提供映射的独立转换
 API 保留原有默认行为。
+
+`RuleSet::unicode_map_code_page()` 在选择映射时返回 `Some(page)`，未配置指令时返回
+`None`。它仅报告已存储元数据中的有效十进制代码页，不会公开路径或映射表。例如，
+包含 `20127` 节和 `0041:41` 条目的无害映射会选择 ASCII 代码页 20127。

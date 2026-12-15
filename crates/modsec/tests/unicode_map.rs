@@ -23,9 +23,12 @@ fn configured_maps_are_relative_and_ruleset_local_including_multi_match() {
     let engine = Engine;
     let first = engine.load_file(&first).unwrap();
     let second = engine.load_file(&second).unwrap();
+    assert_eq!(first.unicode_map_code_page(), Some(1252));
+    assert_eq!(second.unicode_map_code_page(), Some(1252));
     let default = engine
         .load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /efruit\" \"id:4,phase:1,deny,t:urlDecodeUni\"\n")
         .unwrap();
+    assert_eq!(default.unicode_map_code_page(), None);
     let mut tx = first.transaction(Request::with_uri(b"GET", b"/%u00e9fruit"));
     assert_eq!(
         tx.process_request_headers().unwrap(),
@@ -94,6 +97,7 @@ fn included_configuration_resolves_its_own_mapping_path() {
     )
     .unwrap();
     let rules = Engine.load_file(root.join("main.conf")).unwrap();
+    assert_eq!(rules.unicode_map_code_page(), Some(1252));
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/%u00e9fruit"));
     assert_eq!(
         tx.process_request_headers().unwrap(),

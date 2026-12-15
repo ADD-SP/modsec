@@ -1203,6 +1203,8 @@ pub(super) fn request_headers(
                         usize::from(rule.revision.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:severity") {
                         usize::from(rule.severity.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                        usize::from(rule.logdata.is_some())
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_values_with_request(selector.as_bytes(), request)

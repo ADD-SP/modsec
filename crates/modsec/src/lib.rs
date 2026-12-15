@@ -1163,6 +1163,22 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
+    ///
+    /// This reports configuration metadata only; it does not expose the mapping file
+    /// path or table, and does not alter transformations. In-memory configuration
+    /// without a mapping reports `None`.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// assert_eq!(rules.unicode_map_code_page(), None);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn unicode_map_code_page(&self) -> Option<u32> {
+        self.unicode_map.as_ref().map(UnicodeMap::code_page)
+    }
+
     /// Inspect the finalized static labels for an ordinary compiled statement.
     ///
     /// This returns raw templates, not runtime-expanded message or log data. It
