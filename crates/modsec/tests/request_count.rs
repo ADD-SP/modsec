@@ -272,3 +272,27 @@ fn request_header_name_count_is_transformed_before_numeric_matching() {
         Outcome::Continue
     );
 }
+
+#[test]
+fn request_header_count_string_equality_uses_decimal_bytes_and_transformations() {
+    let headers = [
+        Header { name: b"X-fruit-one", value: b"pear" },
+        Header { name: b"X-fruit-two", value: b"plum" },
+    ];
+    let request = || Request::new("GET").with_headers(&headers);
+    assert_eq!(run(r#"SecRule &REQUEST_HEADERS "@streq 2" "id:115,phase:1,deny,status:461""#, request()), Outcome::Deny { status: 461, rule_id: 115 });
+    assert_eq!(run(r#"SecRule &REQUEST_HEADERS "@streq 02" "id:116,phase:1,deny""#, request()), Outcome::Continue);
+    assert_eq!(run(r#"SecRule &REQUEST_HEADERS "@streq 1" "id:117,phase:1,deny,status:462,t:length""#, request()), Outcome::Deny { status: 462, rule_id: 117 });
+    assert_eq!(run(r#"SecRule &REQUEST_HEADERS "@streq 2" "id:118,phase:1,deny,t:length""#, request()), Outcome::Continue);
+
+    let engine = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule &REQUEST_HEADERS "@streq %{TX.expected}" "id:119,phase:1,deny,status:463""#,
+        "\n",
+    )).unwrap();
+    // Operand macro resolution follows normal operator evaluation; preceding rule
+    // sets the count operand for a subsequent transaction evaluation.
+    let mut tx = engine.transaction(request());
+    tx.tx_set("expected", b"2").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 463, rule_id: 119 });
+}
