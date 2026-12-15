@@ -284,8 +284,7 @@ pub(super) fn compile(
         if let Statement::DefaultAction { body, .. } = statement
             && let Ok((default, _)) = crate::defaults::lower_with_metadata(body)
         {
-            future_phase_transforms[default.phase as usize - 1] =
-                Some(default.transformations);
+            future_phase_transforms[default.phase as usize - 1] = Some(default.transformations);
         }
     }
     let mut mode = None;
@@ -1331,11 +1330,14 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
-                let future_transforms = inherited_default.is_none().then(|| {
-                    effective_phase
-                        .and_then(|phase| future_phase_transforms[phase as usize - 1].as_ref())
-                        .or_else(|| future_phase_transforms[0].as_ref())
-                }).flatten();
+                let future_transforms = inherited_default
+                    .is_none()
+                    .then(|| {
+                        effective_phase
+                            .and_then(|phase| future_phase_transforms[phase as usize - 1].as_ref())
+                            .or_else(|| future_phase_transforms[0].as_ref())
+                    })
+                    .flatten();
                 let prepared_future_transforms = future_transforms
                     .into_iter()
                     .flatten()
