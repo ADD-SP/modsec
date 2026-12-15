@@ -3,6 +3,7 @@ use modsec::{
     TransactionError,
 };
 use std::{error::Error, fmt};
+use std::sync::{Arc, Mutex};
 #[derive(Debug)]
 struct Cause;
 impl fmt::Display for Cause {
@@ -26,6 +27,18 @@ impl Action for Fails {
         Err(ActionFailure::new(Cause))
     }
 }
+#[derive(Debug)]
+struct Trace(Arc<Mutex<Vec<&'static str>>>, &'static str, bool);
+impl Action for Trace {
+    fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        self.0.lock().unwrap().push(self.1);
+        if self.2 {
+            Err(ActionError("legacy failure".into()))
+        } else {
+            Ok(())
+        }
+    }
+}
 #[test]
 fn typed_cause_survives_actual_loaded_rule_execution() {
     let mut actions = ActionRegistry::new();
@@ -40,6 +53,26 @@ fn typed_cause_survives_actual_loaded_rule_execution() {
     let error = tx.process_request_headers().unwrap_err();
     assert!(matches!(error, TransactionError::ActionFailure(_)));
     assert!(error.source().unwrap().source().unwrap().is::<Cause>());
+}
+
+#[test]
+fn failure_preserves_prior_action_effect_and_stops_later_rules() {
+    let trace = Arc::new(Mutex::new(Vec::new()));
+    let mut actions = ActionRegistry::new();
+    actions.register("prior", Trace(trace.clone(), "prior", false)).unwrap();
+    actions.register("fails", Trace(trace.clone(), "fails", true)).unwrap();
+    actions.register("later", Trace(trace.clone(), "later", false)).unwrap();
+    let rules = Engine.load_with_actions(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:770,phase:1,pass,prior\"\n",
+        "SecAction \"id:771,phase:1,pass,fails\"\n",
+        "SecAction \"id:772,phase:1,pass,later\"\n",
+    ), &actions).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert!(matches!(error, TransactionError::Action(ref e) if e.0 == "legacy failure"));
+    assert_eq!(*trace.lock().unwrap(), ["prior", "fails"]);
+    assert!(tx.messages().iter().all(|message| message.rule_id != 772));
 }
 
 #[test]
