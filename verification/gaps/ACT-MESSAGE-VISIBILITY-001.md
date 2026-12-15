@@ -83,3 +83,18 @@ Both passed (one test each). Native explicitly confirmed that tag-only, explicit
 The exact native probe above was rerun against the current main checkout's installed unmodified v3.0.17: `empty-msg load=-1` with `syntax error, unexpected ","`; the tag-only, absent-msg explicit/default-log controls load and expose no transaction message, while nonempty `msg` remains visible. Consequently Rust `SecAction msg:''` acceptance was the incompatible behavior. Compiler validation now rejects an explicitly empty SecAction message; absence remains distinct and does not create a message record. Whitespace-only (`msg:' '`) and ordinary nonempty values remain accepted and preserved. The SecAction rule-message regression keeps tag-only absence separate from load rejection and verifies order and message values. SecRule behavior was not changed; analogous SecRule empty-message behavior was not promoted to a shared root cause. Evidence and scope remain limited to the listed SecAction cases; status stays open until integration recheck.
 
 Commands: native probe as above; `cargo test --locked -p modsec --test rule_messages`; `cargo test --workspace --locked`; `cargo build --workspace --locked`; `cargo clippy --workspace --all-targets --locked -- -D warnings`; `cargo +nightly fmt --all -- --check`. Installed rustc is 1.100.1; explicit `cargo +stable` was unavailable, so build/test/clippy used that installed stable compiler. Tests, build, and Clippy passed; formatting was applied and rechecked.
+
+## `log` / `nolog` source-order compatibility confirmation (T-467 / PR #284)
+
+A fresh public-API probe against the installed, unmodified ModSecurity 3.0.17 used one synthetic unconditional `SecAction` with the same ordinary message (`fruit label`), varied only action order, loaded each ruleset, and inspected `Transaction::m_rulesMessages` after a synthetic `GET /probe` request. It used no custom logger or external destination. Exact native outcomes:
+
+| Actions in source order | Load | Transaction message records |
+| --- | ---: | ---: |
+| `log,nolog` | 1 | 0 |
+| `nolog,log` | 1 | 1 (`fruit label`) |
+| `log,nolog,log` | 1 | 1 (`fruit label`) |
+| `nolog,log,nolog` | 1 | 0 |
+| `log,log` | 1 | 1 (`fruit label`) |
+| `nolog,nolog` | 1 | 0 |
+
+Reproduction used a temporary C++ probe linked with `$(pkg-config --cflags --libs modsecurity)` (`pkg-config --modversion modsecurity` reported `3.0.17`); the observable was the public transaction message list, not stderr. This confirms last-action-wins visibility for the tested `log`/`nolog` sequences. PR #284's Rust regression covers these sequences alongside defaults, neighboring actions, and independent transactions; native evidence is limited to the listed ordinary `SecAction` cases and does not establish backend logger or audit-log parity.

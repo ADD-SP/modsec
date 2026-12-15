@@ -89,6 +89,29 @@ impl Regex {
             }))
     }
 
+    /// Return global captures using PCRE2's safe iterator, retaining the first
+    /// participating value for each capture slot across repeated matches.
+    pub(super) fn captures_global(
+        &self,
+        subject: &[u8],
+    ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
+        let mut first: Option<Vec<Option<Range<usize>>>> = None;
+        for result in self.0.captures_iter(subject) {
+            let captures = result.map_err(RegexError)?;
+            if first.is_none() {
+                first = Some(vec![None; captures.len()]);
+            }
+            if let Some(slots) = first.as_mut() {
+                for (index, slot) in slots.iter_mut().enumerate() {
+                    if slot.is_none() {
+                        *slot = captures.get(index).map(|m| m.start()..m.end());
+                    }
+                }
+            }
+        }
+        Ok(first)
+    }
+
     /// Return all non-overlapping captures in subject order.
     ///
     /// Offsets index the original byte subject and unmatched groups are `None`,

@@ -19,6 +19,8 @@ pub enum Token {
     /// A `SecRule` directive keyword.
     #[token("SecRule")]
     SecRule,
+    #[token("SecRuleRemoveById")]
+    SecRuleRemoveById,
     /// The `Include` directive keyword.
     #[token("Include")]
     Include,

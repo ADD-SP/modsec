@@ -14,16 +14,23 @@ pub(crate) fn parse<'a>(
     body: &'a [u8],
     content_type: &[u8],
 ) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
-    parse_with_headers(body, content_type).map(|(arguments, _, _)| arguments)
+    parse_with_headers(body, content_type).map(|(arguments, _, _, _, _)| arguments)
 }
 
-type ParsedMultipart<'a> = (Vec<OwnedArgument<'a>>, Vec<Option<&'a [u8]>>, Vec<usize>);
+type ParsedMultipart<'a> = (
+    Vec<OwnedArgument<'a>>,
+    Vec<Option<&'a [u8]>>,
+    bool,
+    Vec<usize>,
+    u8,
+);
 
 pub(crate) fn parse_with_headers<'a>(
     body: &'a [u8],
     content_type: &[u8],
 ) -> Result<ParsedMultipart<'a>, MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
+    let quoted_boundary = boundary.starts_with(b"\"");
     let boundary = match boundary.strip_prefix(b"\"") {
         Some(quoted) => quoted
             .strip_suffix(b"\"")
@@ -49,7 +56,7 @@ pub(crate) fn parse_with_headers<'a>(
     let mut file_sizes = Vec::new();
     if data.starts_with(b"--") {
         return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() {
-            Ok((result, part_headers, file_sizes))
+            Ok((result, part_headers, quoted_boundary, file_sizes, 0))
         } else {
             Err(MultipartError::MalformedPart)
         };
@@ -94,7 +101,7 @@ pub(crate) fn parse_with_headers<'a>(
             if !tail.is_empty() {
                 return Err(MultipartError::MalformedPart);
             }
-            return Ok((result, part_headers, file_sizes));
+            return Ok((result, part_headers, quoted_boundary, file_sizes, 2));
         }
         data = after
             .strip_prefix(b"\r\n")

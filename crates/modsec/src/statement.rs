@@ -48,6 +48,15 @@ pub struct RuleTargetUpdate<'a> {
     pub targets: &'a str,
 }
 
+/// A syntactically valid update to a rule's metadata actions.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleActionUpdate<'a> {
+    /// Rule identifier selected by the directive.
+    pub rule_id: u32,
+    /// Quoted action-list spelling, including delimiters.
+    pub actions: &'a str,
+}
+
 /// One active, syntactically recognized statement in a configuration file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Statement {
@@ -91,6 +100,8 @@ peg::parser! {
             // longer keywords first so a shared prefix cannot steal a token.
             "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
             "SecRuleUpdateTargetById" /
+            "SecRuleRemoveById" /
+            "SecRuleUpdateActionById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / "SecComponentSignature" /
@@ -120,6 +131,12 @@ peg::parser! {
             digits:$(['0'..='9']+) id_end:position!() ws()
             target_start:position!() quoted() target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
+        pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
+        pub rule action_update() -> (usize, usize, usize, usize) =
+            ws0() "SecRuleUpdateActionById" ws() id_start:position!()
+            digits:$(['0'..='9']+) id_end:position!() ws()
+            action_start:position!() quoted() action_end:position!() ws0() ![_]
+            { let _ = digits; (id_start, id_end, action_start, action_end) }
     }
 }
 
@@ -248,6 +265,21 @@ pub fn parse_target_update(source: &str) -> Result<RuleTargetUpdate<'_>, ParseEr
     Ok(RuleTargetUpdate { rule_id, targets })
 }
 
+/// Parse a generated-grammar `SecRuleUpdateActionById` statement.
+pub fn parse_action_update(source: &str) -> Result<RuleActionUpdate<'_>, ParseError> {
+    let (id_start, id_end, action_start, action_end) =
+        statement::action_update(source).map_err(|e| ParseError {
+            offset: e.location.column.saturating_sub(1),
+        })?;
+    let rule_id = source[id_start..id_end]
+        .parse()
+        .map_err(|_| ParseError { offset: id_start })?;
+    Ok(RuleActionUpdate {
+        rule_id,
+        actions: &source[action_start..action_end],
+    })
+}
+
 /// Parse one generated-lexer logical line as a `SecAction` statement.
 pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
     let (start, end) = statement::sec_action(source).map_err(|e| ParseError {
@@ -298,6 +330,22 @@ mod tests {
             assert!(parsed.targets.starts_with('&') || parsed.targets == "REQUEST_URI");
             assert!(parsed.operator.starts_with('"'));
             assert!(parsed.actions.contains("id:"));
+        }
+    }
+
+    #[test]
+    fn parses_action_update_ids_and_rejects_malformed_syntax() {
+        let update =
+            parse_action_update(r#"SecRuleUpdateActionById 123 "msg:'fruit label'""#).unwrap();
+        assert_eq!(update.rule_id, 123);
+        assert_eq!(update.actions, r#""msg:'fruit label'""#);
+        for input in [
+            r#"SecRuleUpdateActionById nope "msg:x""#,
+            r#"SecRuleUpdateActionById 1"#,
+            r#"SecRuleUpdateActionById 1 "msg:x" trailing"#,
+            r#"SecRuleUpdateActionById 4294967296 "msg:x""#,
+        ] {
+            assert!(parse_action_update(input).is_err(), "accepted {input:?}");
         }
     }
 

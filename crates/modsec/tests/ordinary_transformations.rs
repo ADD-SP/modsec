@@ -79,6 +79,16 @@ SecRule REQUEST_HEADERS:X-Fruit-Label "{expected}" "id:{id},phase:1,deny,t:urlEn
 
 #[test]
 fn ordinary_rules_execute_new_transformations_and_preserve_order_and_reset() {
+    assert_eq!(
+        run(
+            "SecRule REQUEST_METHOD \"@streq 900150983cd24fb0d6963f7d28e17f72\" \"id:93319,phase:1,deny,status:403,t:md5,t:hexEncode\"",
+            b"abc"
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93319
+        }
+    );
     for (id, transformation) in [
         (93320, "parityEven7bit,t:parityZero7bit"),
         (93321, "parityOdd7bit,t:parityZero7bit"),

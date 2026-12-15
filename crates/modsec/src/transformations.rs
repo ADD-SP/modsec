@@ -348,6 +348,9 @@ pub enum Transformation {
     /// This is the v3 `sha1` transform; hexadecimal formatting is a separate
     /// transform (`HexEncode`) and may be composed afterward.
     Sha1,
+    /// Replace the input with the raw 16-byte legacy MD5 digest. This is
+    /// provided for compatibility only and is not suitable for security use.
+    Md5,
     /// Decode a selected set of common HTML named and numeric character references.
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
@@ -388,9 +391,50 @@ pub enum Transformation {
 }
 
 /// Resolve a SecLang transformation name to its built-in implementation.
-/// Names are matched case-sensitively, as in rule action parsing.
+/// Built-in spellings use the ASCII case-insensitive matching of the v3 SecLang scanner.
 pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
-    Some(match name {
+    let canonical = [
+        ("lowercase", "lowercase"),
+        ("uppercase", "uppercase"),
+        ("trimLeft", "trimLeft"),
+        ("trimRight", "trimRight"),
+        ("replaceNulls", "replaceNulls"),
+        ("utf8toUnicode", "utf8toUnicode"),
+        ("trim", "trim"),
+        ("removeWhitespace", "removeWhitespace"),
+        ("removeNulls", "removeNulls"),
+        ("urlDecode", "urlDecode"),
+        ("urlDecodeUni", "urlDecodeUni"),
+        ("hexEncode", "hexEncode"),
+        ("sha1", "sha1"),
+        ("md5", "md5"),
+        ("htmlEntityDecode", "htmlEntityDecode"),
+        ("jsDecode", "jsDecode"),
+        ("escapeSeqDecode", "escapeSeqDecode"),
+        ("cssDecode", "cssDecode"),
+        ("normalizePath", "normalizePath"),
+        ("normalisePath", "normalisePath"),
+        ("normalizePathWin", "normalizePathWin"),
+        ("normalisePathWin", "normalisePathWin"),
+        ("base64Decode", "base64Decode"),
+        ("base64DecodeExt", "base64DecodeExt"),
+        ("base64Encode", "base64Encode"),
+        ("hexDecode", "hexDecode"),
+        ("urlEncode", "urlEncode"),
+        ("length", "length"),
+        ("parityEven7bit", "parityEven7bit"),
+        ("parityOdd7bit", "parityOdd7bit"),
+        ("parityZero7bit", "parityZero7bit"),
+        ("compressWhitespace", "compressWhitespace"),
+        ("cmdLine", "cmdLine"),
+        ("replaceComments", "replaceComments"),
+        ("removeCommentsChar", "removeCommentsChar"),
+        ("removeComments", "removeComments"),
+    ]
+    .iter()
+    .find(|(spelling, _)| spelling.eq_ignore_ascii_case(name))?
+    .1;
+    Some(match canonical {
         "lowercase" => Transformation::Lowercase,
         "uppercase" => Transformation::Uppercase,
         "trimLeft" => Transformation::TrimLeft,
@@ -404,6 +448,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "urlDecodeUni" => Transformation::UrlDecodeUni,
         "hexEncode" => Transformation::HexEncode,
         "sha1" => Transformation::Sha1,
+        "md5" => Transformation::Md5,
         "htmlEntityDecode" => Transformation::HtmlEntityDecode,
         "jsDecode" => Transformation::JsDecode,
         "escapeSeqDecode" => Transformation::EscapeSeqDecode,
@@ -487,6 +532,7 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::UrlDecodeUni => url_decode_uni(value, unicode_map),
             Transformation::HexEncode => hex_encode(value),
             Transformation::Sha1 => sha1(value),
+            Transformation::Md5 => md5(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
             Transformation::EscapeSeqDecode => escape_seq_decode(value),
@@ -518,6 +564,7 @@ fn parity_7bit(value: Cow<'_, [u8]>, even: bool) -> Cow<'_, [u8]> {
     })
 }
 
+#[allow(dead_code)]
 pub(crate) fn transformation_rounds_with_map(
     input: &[u8],
     transformations: &[Transformation],
@@ -538,6 +585,33 @@ pub(crate) fn transformation_rounds_with_map(
         rounds.push(current.clone());
     }
     rounds
+}
+
+pub(crate) fn prepared_transformation_rounds_with_map(
+    input: &[u8],
+    transformations: &[PreparedTransformation],
+    map: Option<&UnicodeMap>,
+) -> Result<Vec<Vec<u8>>, crate::extension::TransformationError> {
+    let mut rounds = Vec::with_capacity(transformations.len() + 1);
+    rounds.push(input.to_vec());
+    let mut current = input.to_vec();
+    let start = transformations
+        .iter()
+        .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
+        .map_or(0, |index| index + 1);
+    for transformation in &transformations[start..] {
+        current = match transformation {
+            PreparedTransformation::BuiltIn(t) => apply_transformations_with_unicode_map(
+                &current,
+                std::slice::from_ref(t),
+                map.map(UnicodeMap::table),
+            )
+            .into_owned(),
+            PreparedTransformation::Custom(_) => apply_prepared(&current, transformation)?,
+        };
+        rounds.push(current.clone());
+    }
+    Ok(rounds)
 }
 
 fn replace_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -825,6 +899,11 @@ fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     use sha1::Digest;
     let digest = sha1::Sha1::digest(value.as_ref());
     Cow::Owned(digest.to_vec())
+}
+
+fn md5(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    use md5::Digest;
+    Cow::Owned(md5::Md5::digest(value.as_ref()).to_vec())
 }
 
 fn base64_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1833,6 +1912,28 @@ mod tests {
         assert_eq!(
             apply_transformations(b"abc", &[Transformation::HexEncode, Transformation::Sha1]).len(),
             20
+        );
+    }
+
+    #[test]
+    fn md5_matches_standard_vectors_as_raw_bytes() {
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Md5]).as_ref(),
+            &[
+                0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0, 0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1,
+                0x7f, 0x72
+            ]
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Md5]).as_ref(),
+            &[
+                0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04, 0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8,
+                0x42, 0x7e
+            ]
+        );
+        assert_eq!(
+            apply_transformations(&[0, 0xff], &[Transformation::Md5]).len(),
+            16
         );
     }
 
