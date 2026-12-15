@@ -3,7 +3,7 @@
 **Status:** fixed; self-tested, awaiting independent review and fixed-main verification.
 **Category:** semantic difference. **Scope:** ordinary matching `SecRule` setvar RHS only.
 
-## Reproduction and paired observation
+## Native observations and Rust regression evidence
 
 The unmodified v3.0.17 C++ public-API probe and output are preserved in
 `T737-rule-rev-probe.cc`, `T737-rule-rev-native-summary.txt`, and
@@ -16,11 +16,13 @@ bytes (`7`, `007`, `Pear`), or empty bytes if absent. `RULE:REV` and
 `RULE.rev` are distinct spellings and expand empty; key/separator spelling is
 not normalized. Earlier rule revision values do not leak into a later rule.
 
-The native artifacts preserve the official-side raw output; Rust-side observations
-are retained as executable regression assertions rather than a separate raw
-transcript. The prior Rust observation was that the triggering current revision
-expanded empty instead of to the configured literal; the exact old-run output
-was not retained, so this report does not claim a preserved paired raw transcript.
+The native artifacts preserve the official-side raw output. Rust-side fixed
+behavior is covered by executable regression assertions, but no Rust raw
+transcript or exact pre-fix run output was retained. Therefore this record does
+not preserve a paired Rust/native reproduction, and the pre-fix mismatch is not
+independently reproducible from the retained artifacts alone. The native results
+above document the observed v3.0.17 behavior; the regression establishes the
+current implementation's asserted behavior only.
 Root cause: setvar RHS expansion received transaction and match
 context, but not the current rule's revision metadata. The fix passes revision
 as call-scoped context only from matching rule evaluation and expands only the
@@ -36,8 +38,9 @@ case-sensitive selector, alternate separator and rendered values. It executes
 GET / POST / GET as three independent transactions, checking no-match and that
 the second GET reproduces the first GET's values without leaked state. Existing
 `RULE:id` tests remain intact. This is
-focused paired evidence, not a claim of complete compatibility; independent
-review/replay and broader compatibility testing remain due.
+focused implementation regression evidence, not a claim of paired verification
+or complete compatibility; independent review/replay and broader compatibility
+testing remain due.
 
 Reproduce Rust checks with `cargo test -p modsec --test rule_messages --locked`
 and `cargo test --workspace --locked`.
