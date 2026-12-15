@@ -1390,6 +1390,7 @@ pub(super) fn compile(
                                     | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
                                     | "XML"
+                                    | "TIME_EPOCH"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')

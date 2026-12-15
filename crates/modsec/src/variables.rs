@@ -222,6 +222,18 @@ impl RequestVariables {
         };
         match name {
             b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            // Native TIME_EPOCH is sampled when the variable is evaluated, not
+            // when the rule set is compiled. Keep the clock read transaction-local.
+            b"TIME_EPOCH" => {
+                let seconds = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs();
+                Some(vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(seconds.to_string().into_bytes()),
+                }])
+            }
             b"REQBODY_ERROR_MSG" => request_body_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
