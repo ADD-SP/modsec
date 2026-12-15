@@ -2316,34 +2316,42 @@ pub(super) fn request_headers(
                         .map_err(|_| invalid())?
                         .parse::<u64>()
                         .map_err(|_| invalid())?;
-                    let now = std::time::SystemTime::now();
-                    let member = String::from_utf8_lossy(name).to_ascii_lowercase();
-                    let ttl = std::time::Duration::from_secs(seconds);
-                    if namespace.eq_ignore_ascii_case(b"ip") {
-                        collections
-                            .set_expiry_after(
-                                Collection::Ip,
-                                format!("{}:{member}", ip_collection_key.as_deref().unwrap_or("")),
-                                now,
-                                ttl,
-                            )
-                            .map_err(StateError::from)?;
-                    } else if namespace.eq_ignore_ascii_case(b"global") {
-                        global_binding
-                            .set_expiry_after(
-                                global_collection_key.as_deref().unwrap_or(""),
-                                &member,
-                                now,
-                                ttl,
-                            )
-                            .map_err(StateError::from)?;
-                    } else {
-                        let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
-                        crate::collections::ResourceCollection::from_store(collections.clone())
-                            .bind(key)
-                            .map_err(|_| invalid())?
-                            .set_expiry_after(&member, now, ttl)
-                            .map_err(StateError::from)?;
+                    // ModSecurity v3.0.17 recognizes the GLOBAL expiry
+                    // namespace only in lowercase. Other action namespaces
+                    // retain their existing case-insensitive handling.
+                    if !(namespace.eq_ignore_ascii_case(b"global") && namespace != b"global") {
+                        let now = std::time::SystemTime::now();
+                        let member = String::from_utf8_lossy(name).to_ascii_lowercase();
+                        let ttl = std::time::Duration::from_secs(seconds);
+                        if namespace.eq_ignore_ascii_case(b"ip") {
+                            collections
+                                .set_expiry_after(
+                                    Collection::Ip,
+                                    format!(
+                                        "{}:{member}",
+                                        ip_collection_key.as_deref().unwrap_or("")
+                                    ),
+                                    now,
+                                    ttl,
+                                )
+                                .map_err(StateError::from)?;
+                        } else if namespace.eq_ignore_ascii_case(b"global") {
+                            global_binding
+                                .set_expiry_after(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &member,
+                                    now,
+                                    ttl,
+                                )
+                                .map_err(StateError::from)?;
+                        } else {
+                            let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
+                            crate::collections::ResourceCollection::from_store(collections.clone())
+                                .bind(key)
+                                .map_err(|_| invalid())?
+                                .set_expiry_after(&member, now, ttl)
+                                .map_err(StateError::from)?;
+                        }
                     }
                 }
                 RuleAction::Capture => {}
