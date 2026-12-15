@@ -2194,7 +2194,13 @@ fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
         b':'
     );
     // A comment still counts as a trailing token for setting application.
-    assert_eq!(Engine.load("SecArgumentSeparator \":\" # separator\n").unwrap().argument_separator(), b'&');
+    assert_eq!(
+        Engine
+            .load("SecArgumentSeparator \":\" # separator\n")
+            .unwrap()
+            .argument_separator(),
+        b'&'
+    );
 }
 
 #[test]
