@@ -16,7 +16,11 @@ fn submission_reports_reject_and_retained_view_before_phase_four() {
         value: b"text/plain",
     }];
     let original = *b"banana";
-    let mut transaction = rules.transaction(Request::new("GET").with_response_headers(&selected));
+    let mut transaction = rules.transaction(
+        Request::new("GET")
+            .with_response_status(200)
+            .with_response_headers(&selected),
+    );
     assert_eq!(
         transaction.process_response_headers().unwrap(),
         Outcome::Continue
@@ -24,6 +28,7 @@ fn submission_reports_reject_and_retained_view_before_phase_four() {
     let submitted = transaction.submit_response_body(&original).unwrap();
     assert_eq!(submitted.intervention_status, Some(403));
     assert_eq!(submitted.retained_len, 0);
+    assert_eq!(transaction.response_status(), Some(200));
     assert_eq!(transaction.response_body(), Some(&original[..]));
     assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
     assert_eq!(original, *b"banana");
