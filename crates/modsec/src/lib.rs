@@ -3516,6 +3516,20 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    fn expirevar_zero_expires_only_the_bound_ip_member() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900006,phase:1,initcol:ip=fruit-a,setvar:IP.color=green,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        writer.process_request_headers().unwrap();
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "fruit-a:color")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn same_rule_initcol_is_not_visible_to_setvar_until_the_next_rule() {
         let rules = Engine.load(
             "SecRuleEngine On\nSecAction \"id:900004,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900005,phase:1,deny,status:403\"\n",

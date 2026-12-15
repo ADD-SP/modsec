@@ -850,7 +850,12 @@ pub(super) fn compile(
                         .get(..9)
                         .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
                     {
-                        let value = action.get(10..).unwrap_or("").trim_end_matches('\'');
+                        let value = if action.eq_ignore_ascii_case("expirevar") {
+                            argument.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
                         if value.is_empty() {
                             return Err(LoadError::new(line, "invalid expirevar action"));
                         }
@@ -1420,7 +1425,12 @@ pub(super) fn compile(
                         .get(..9)
                         .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
                     {
-                        let expression = action.get(10..).unwrap_or("").trim_matches(['\'', '"']);
+                        let expression = if action.eq_ignore_ascii_case("expirevar") {
+                            value.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
                         if expression.is_empty() {
                             return Err(LoadError::new(line, "invalid expirevar action"));
                         }
