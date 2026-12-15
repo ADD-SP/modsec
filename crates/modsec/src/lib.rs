@@ -1277,14 +1277,7 @@ impl Engine {
             {
                 let value = statement::parse_component_signature(text)
                     .map_err(|_| {
-                        let mut error = LoadError::new(line, "invalid SecComponentSignature syntax");
-                        if let Some(offset) = text.find('"') {
-                            // The parser's actual failing position is the missing closing quote (EOF).
-                            let at = offset + text[offset + 1..].find('"').unwrap_or(text.len() - offset - 1) + 1;
-                            let span = logical.map_span(at..at, &source_map).ok();
-                            error.diagnostic_range = span.map(Box::new);
-                        }
-                        error
+                        LoadError::new(line, "invalid SecComponentSignature syntax")
                     })?;
                 if value.is_empty() {
                     return Err(LoadError::new(
@@ -1359,8 +1352,14 @@ impl Engine {
                 });
                 continue;
             }
-            let parsed = statement::parse(text)
-                .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let parsed = statement::parse(text).map_err(|cause| {
+                let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
+                error.diagnostic_range = logical
+                    .map_span(cause.offset..cause.offset, &source_map)
+                    .ok()
+                    .map(Box::new);
+                error
+            })?;
             let operator = parsed.operator;
             let operator = operator
                 .strip_prefix('"')
