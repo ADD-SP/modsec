@@ -315,11 +315,14 @@ pub(super) fn compile(
                         "MATCHED_VAR"
                             | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
+                            | "REQUEST_PROTOCOL"
+                            | "REQUEST_LINE"
                             | "RESPONSE_STATUS"
                             | "STATUS"
                             | "STATUS_LINE"
                             | "RESPONSE_PROTOCOL"
                             | "RESPONSE_BODY"
+                            | "RESPONSE_CONTENT_TYPE"
                             | "RESPONSE_CONTENT_LENGTH"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
@@ -368,6 +371,7 @@ pub(super) fn compile(
                             | "ARGS_POST"
                             | "MULTIPART_PART_HEADERS"
                             | "ARGS_NAMES"
+                            | "RESPONSE_HEADERS"
                     );
                     let supported = if selector.is_some() {
                         collection
@@ -381,6 +385,22 @@ pub(super) fn compile(
                         ));
                     }
                     let exclusion = if target.excluded { "!" } else { "" };
+                    // In the v3.0.17 public-API probe, these ordinary metadata
+                    // targets are accepted in update directives but never become
+                    // effective candidates. Preserve that observable behavior;
+                    // direct rule targets remain supported by the evaluator.
+                    if !target.excluded
+                        && selector.is_none()
+                        && matches!(
+                            family.as_str(),
+                            "REQUEST_PROTOCOL" | "REQUEST_LINE" | "RESPONSE_CONTENT_TYPE"
+                        )
+                    {
+                        continue;
+                    }
+                    if !target.excluded && family == "RESPONSE_HEADERS" && selector.is_some() {
+                        continue;
+                    }
                     additions.push(selector.map_or_else(
                         || format!("{exclusion}{}", target.variable),
                         |s| format!("{exclusion}{}:{s}", target.variable),
@@ -405,6 +425,8 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -426,6 +448,8 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -455,6 +479,8 @@ pub(super) fn compile(
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -490,6 +516,8 @@ pub(super) fn compile(
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -948,6 +976,8 @@ pub(super) fn compile(
                         "ARGS_POST",
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
+                        "REQUEST_HEADERS_NAMES",
+                        "RESPONSE_HEADERS_NAMES",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "FILES",
@@ -1512,7 +1542,9 @@ pub(super) fn compile(
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
+                                | "REQUEST_HEADERS_NAMES"
                                 | "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
                                 | "REQUEST_COOKIES"
                                 | "ARGS"
                                 | "ARGS_GET"
@@ -1555,6 +1587,14 @@ pub(super) fn compile(
                                     | "ARGS_POST_NAMES"
                             )
                             && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                && target.selector.is_some())
+                            && !(target
+                                .variable
+                                .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                && target.selector.is_some())
+                            && !(target
+                                .variable
+                                .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
                                 && target.selector.is_some())
                         {
                             return Err(LoadError::new(
@@ -1658,7 +1698,9 @@ pub(super) fn compile(
                                 && matches!(
                                     family.as_str(),
                                     "REQUEST_HEADERS"
+                                        | "REQUEST_HEADERS_NAMES"
                                         | "RESPONSE_HEADERS"
+                                        | "RESPONSE_HEADERS_NAMES"
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
                                         | "ARGS_NAMES"
@@ -1696,6 +1738,7 @@ pub(super) fn compile(
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
                                     "REQUEST_HEADERS"
+                                        | "REQUEST_HEADERS_NAMES"
                                         | "ARGS"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
@@ -1725,6 +1768,8 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -1749,6 +1794,8 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
