@@ -2569,7 +2569,29 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
-        self.process_phase_once_with_request(phase, self.request)
+        // URI-derived arguments are owned once by the transaction. Rebuild only
+        // the borrowed field descriptors for this evaluation; never decode or
+        // copy the argument bytes again. Explicit caller-provided sources remain
+        // on the original Request and take precedence.
+        let owned_query_arguments = self.query_arguments.take();
+        let query_arguments: Vec<Argument<'_>> = owned_query_arguments
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .map(|argument| Argument {
+                name: argument.name.as_bytes(),
+                value: argument.value.as_bytes(),
+            })
+            .collect();
+        let request = if owned_query_arguments.is_some() {
+            self.request
+                .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
+        } else {
+            self.request
+        };
+        let result = self.process_phase_once_with_request(phase, request);
+        self.query_arguments = owned_query_arguments;
+        result
     }
 
     fn process_phase_once_with_request(
