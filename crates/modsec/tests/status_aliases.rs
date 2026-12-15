@@ -88,11 +88,22 @@ fn host_status_revision_fails_atomically_outside_lifecycle_or_range() {
         Err(ResponseAttachmentError::PhaseAlreadyProcessed)
     );
     assert_eq!(before_phase_three.response_status(), Some(200));
+    let mut no_prior_status = rules.transaction(Request::new("GET"));
+    no_prior_status.process_response_headers().unwrap();
+    assert_eq!(no_prior_status.update_response_status(202), Ok(()));
+    assert_eq!(no_prior_status.response_status(), Some(202));
+
     let mut tx = rules.transaction(Request::new("GET").with_response_status(200));
     tx.process_response_headers().unwrap();
     assert_eq!(
         tx.update_response_status(99),
         Err(ResponseAttachmentError::InvalidStatus)
+    );
+    assert_eq!(tx.response_status(), Some(200));
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.update_response_status(202),
+        Err(ResponseAttachmentError::PhaseAlreadyProcessed)
     );
     assert_eq!(tx.response_status(), Some(200));
 }
