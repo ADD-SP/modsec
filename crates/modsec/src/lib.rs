@@ -1600,13 +1600,8 @@ impl Engine {
                             .trim()
                             .parse::<u8>()
                             .ok()
-                            .filter(|value| *value == 0 || *value == 2)
-                            .ok_or_else(|| {
-                                LoadError::new(
-                                    line,
-                                    "invalid SecCookieFormat value (supported values: 0, 2)",
-                                )
-                            })?;
+                            .filter(|value| *value == 0 || *value == 2 || *value == 3)
+                            .ok_or_else(|| LoadError::new(line, "invalid SecCookieFormat value"))?;
                         continue;
                     }
                     "SecRequestBodyAccess" => {
@@ -3665,13 +3660,13 @@ mod persistent_collection_integration_tests {
 
     #[test]
     fn cookie_format_accepts_observed_values_and_rejects_unsupported_values() {
-        for (format, expected) in [("0", 0), ("2", 2)] {
+        for (format, expected) in [("0", 0), ("00", 0), ("2", 2), ("3", 3)] {
             let rules = Engine
                 .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
                 .unwrap();
             assert_eq!(rules.cookie_format(), expected);
         }
-        for format in ["1", "-1", "x", "3"] {
+        for format in ["1", "-1", "x"] {
             assert!(
                 Engine
                     .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))

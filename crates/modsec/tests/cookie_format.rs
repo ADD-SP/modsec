@@ -15,9 +15,10 @@ fn accepted_formats_resolve_the_same_borrowed_cookie_collection() {
         name: b"Cookie",
         value: b"color=green; fruit=pear; color=blue; empty=",
     }];
-    for (format, id) in [(0, 1), (2, 2)] {
+    // Public v3.0.17 projection evidence exists for all three values.
+    for (format, id) in [(0, 1), (2, 2), (3, 3)] {
         let source = format!(
-            "SecCookieFormat {format}\nSecRuleEngine On\nSecRule REQUEST_COOKIES:color \"@streq blue\" \"id:{id},phase:1,deny\""
+            "SecCookieFormat {format}\nSecRuleEngine On\nSecRule REQUEST_COOKIES:fruit \"@streq pear\" \"id:{id},phase:1,deny\""
         );
         assert_eq!(
             run(&source, Request::new("GET").with_headers(&headers)),
@@ -78,11 +79,21 @@ fn sequential_transactions_on_one_ruleset_do_not_leak_cookie_values() {
 
 #[test]
 fn malformed_and_unsupported_values_are_load_errors() {
-    for format in ["1", "-1", "invalid"] {
+    for format in ["1", "-1", "fruit", ""] {
         assert!(
             Engine
                 .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
                 .is_err()
         );
+    }
+}
+
+#[test]
+fn numeric_cookie_format_subset_and_leading_zero_are_retained() {
+    for (format, expected) in [("0", 0), ("00", 0), ("2", 2), ("3", 3)] {
+        let rules = Engine
+            .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
+            .unwrap();
+        assert_eq!(rules.cookie_format(), expected);
     }
 }
