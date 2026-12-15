@@ -72,23 +72,36 @@ fn keyed_argument_name_target_omission_and_invalid_selector_controls() {
     // Explicit borrowed query arguments exercise the same public transaction path
     // without relying on URI parsing to manufacture the view.
     let query = [
-        Argument { name: b"other", value: b"color" },
-        Argument { name: b"color", value: b"blue" },
-        Argument { name: b"color", value: b"red" },
+        Argument {
+            name: b"other",
+            value: b"color",
+        },
+        Argument {
+            name: b"color",
+            value: b"blue",
+        },
+        Argument {
+            name: b"color",
+            value: b"red",
+        },
     ];
-    let mut tx = rules.transaction(
-        Request::with_uri(b"GET", b"/").with_argument_sources(Some(&query), None),
+    let mut tx = rules
+        .transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&query), None));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209972,
+        }
     );
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny {
-        status: 403,
-        rule_id: 209972,
-    });
 
     let absent: [Argument<'_>; 0] = [];
-    let mut omitted = rules.transaction(
-        Request::with_uri(b"GET", b"/").with_argument_sources(Some(&absent), None),
+    let mut omitted = rules
+        .transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&absent), None));
+    assert_eq!(
+        omitted.process_request_headers().unwrap(),
+        Outcome::Continue
     );
-    assert_eq!(omitted.process_request_headers().unwrap(), Outcome::Continue);
     assert!(Engine
         .load("SecRuleEngine On\nSecRule ARGS_GET_NAMES: \"@streq color\" \"id:209973,phase:1,deny,status:403\"\n")
         .is_err());

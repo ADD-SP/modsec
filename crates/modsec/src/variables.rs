@@ -225,7 +225,9 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"ARGS_GET_NAMES") {
                 return Some(
-                    request.query_arguments().unwrap_or(&[])
+                    request
+                        .query_arguments()
+                        .unwrap_or(&[])
                         .iter()
                         .filter(|argument| argument.name.eq_ignore_ascii_case(key))
                         .map(|argument| Value {
@@ -237,7 +239,9 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"ARGS_POST_NAMES") {
                 return Some(
-                    request.form_arguments().unwrap_or(&[])
+                    request
+                        .form_arguments()
+                        .unwrap_or(&[])
                         .iter()
                         .filter(|argument| argument.name.eq_ignore_ascii_case(key))
                         .map(|argument| Value {
