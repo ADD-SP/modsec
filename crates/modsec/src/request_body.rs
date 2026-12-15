@@ -55,8 +55,10 @@ pub(crate) fn parse_json_arguments(
                 if path.len() >= max_depth {
                     return Err("JSON object depth limit exceeded".to_owned());
                 }
-                path.push(next_array_key(&mut arrays, key.take())
-                    .ok_or_else(|| "JSON array has no key".to_owned())?);
+                path.push(
+                    next_array_key(&mut arrays, key.take())
+                        .ok_or_else(|| "JSON array has no key".to_owned())?,
+                );
                 arrays.push(0);
             }
             JsonEvent::EndArray if !arrays.is_empty() => {
@@ -70,12 +72,18 @@ pub(crate) fn parse_json_arguments(
                 }
             }
             JsonEvent::ObjectKey(k) if !path.is_empty() => key = Some(k),
-            JsonEvent::String(v) if !path.is_empty() => {
-                push_json_arg(&mut arguments, &path, next_array_key(&mut arrays, key.take()), v)?
-            }
-            JsonEvent::Number(v) if !path.is_empty() => {
-                push_json_arg(&mut arguments, &path, next_array_key(&mut arrays, key.take()), v)?
-            }
+            JsonEvent::String(v) if !path.is_empty() => push_json_arg(
+                &mut arguments,
+                &path,
+                next_array_key(&mut arrays, key.take()),
+                v,
+            )?,
+            JsonEvent::Number(v) if !path.is_empty() => push_json_arg(
+                &mut arguments,
+                &path,
+                next_array_key(&mut arrays, key.take()),
+                v,
+            )?,
             JsonEvent::Boolean(v) if !path.is_empty() => push_json_arg(
                 &mut arguments,
                 &path,
@@ -112,7 +120,6 @@ fn next_array_key<'a>(arrays: &mut [usize], key: Option<Cow<'a, str>>) -> Option
         None
     }
 }
-
 
 fn push_json_arg<'a>(
     out: &mut Vec<crate::OwnedArgument<'a>>,
@@ -285,16 +292,20 @@ mod tests {
 
     #[test]
     fn json_arrays_project_container_and_nested_indexes() {
-        let args = parse_json_arguments(
-            br#"{"fruit":[{"label":"apple"},[],["pear"],"plum"]}"#,
-            10,
-        ).unwrap();
-        let pairs = args.iter().map(|a| (a.name.as_bytes(), a.value.as_bytes())).collect::<Vec<_>>();
-        assert_eq!(pairs, vec![
-            (b"json.fruit.array_0.label".as_slice(), b"apple".as_slice()),
-            (b"json.fruit.array_2.array_0", b"pear"),
-            (b"json.fruit.array_3", b"plum"),
-        ]);
+        let args = parse_json_arguments(br#"{"fruit":[{"label":"apple"},[],["pear"],"plum"]}"#, 10)
+            .unwrap();
+        let pairs = args
+            .iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            pairs,
+            vec![
+                (b"json.fruit.array_0.label".as_slice(), b"apple".as_slice()),
+                (b"json.fruit.array_2.array_0", b"pear"),
+                (b"json.fruit.array_3", b"plum"),
+            ]
+        );
     }
     #[test]
     fn json_parser_extracts_flat_object_scalars_and_checks_depth() {
