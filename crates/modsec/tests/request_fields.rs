@@ -8,6 +8,29 @@ fn unqualified_argument_selectors_preserve_member_identity() {
 }
 
 #[test]
+fn ordinary_argument_match_names_keep_member_keys_across_sources_and_phases() {
+    let rules = Engine.load("SecRuleEngine On\nSecParseXmlIntoArgs OnlyArgs\nSecAction \"id:220010,phase:1,pass,nolog,ctl:requestBodyProcessor=XML\"\nSecRule ARGS \"@streq apple\" \"id:220011,phase:2,pass,nolog,setvar:TX.arg2=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220012,phase:2,pass,nolog,setvar:TX.name2=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220013,phase:3,pass,nolog,setvar:TX.arg3=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220014,phase:3,pass,nolog,setvar:TX.name3=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220015,phase:5,pass,nolog,setvar:TX.arg5=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220016,phase:5,pass,nolog,setvar:TX.name5=%{MATCHED_VAR_NAME}\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:220017,phase:5,pass,nolog,setvar:TX.keyed=%{MATCHED_VAR_NAME}\"\n").unwrap();
+    for body in [&b"<root><fruit>apple</fruit></root>"[..], &b"<root><fruit>pear</fruit></root>"[..]] {
+        let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        let expected = if body.windows(5).any(|window| window == b"apple") {
+            Some(b"ARGS:xml.root.fruit".as_slice())
+        } else { None };
+        for key in [b"TX:arg2".as_slice(), b"TX:name2", b"TX:arg3", b"TX:name3", b"TX:arg5", b"TX:name5", b"TX:keyed"] {
+            let values = tx.readback(key).unwrap().unwrap();
+            let expected = expected.map(|_| if key.starts_with(b"TX:name") {
+                &b"ARGS_NAMES:xml.root.fruit"[..]
+            } else { &b"ARGS:xml.root.fruit"[..] });
+            assert_eq!(values.first().map(|value| value.bytes.as_ref()), expected, "{key:?} body={body:?}");
+        }
+    }
+}
+
+#[test]
 fn request_fields_borrow_bytes_and_preserve_duplicates() {
     let uri = b"/p%2Fq?x=1&x=2";
     let headers = [

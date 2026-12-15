@@ -969,10 +969,17 @@ pub(super) fn request_headers(
                                         {
                                             key.to_vec()
                                         }
+                                        _ if !selector.contains(':')
+                                            && selector.eq_ignore_ascii_case("ARGS_NAMES") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(candidate);
+                                            name
+                                        }
                                         Some(key)
                                             if !selector.contains(':')
-                                                && (selector.eq_ignore_ascii_case("ARGS")
-                                                    || selector.eq_ignore_ascii_case("ARGS_NAMES")) =>
+                                                && selector.eq_ignore_ascii_case("ARGS") =>
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
