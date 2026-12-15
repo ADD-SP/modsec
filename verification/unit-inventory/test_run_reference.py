@@ -164,7 +164,7 @@ class ReportTests(unittest.TestCase):
         sent = []
         def invoke(lines):
             sent.extend(lines)
-            return b"MATCH\t\n" if len(lines) == 1 else b""
+            return b"MATCH\t\n"
         rows = runner.replay_cases([("fruit", cases, "operators")], invoke)
         self.assertEqual([row["status"] for row in rows], ["invalid-input", "unsupported-param", "pass"])
         self.assertEqual(len(sent), 1)
@@ -175,5 +175,19 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(rows[1]["input_state"], "missing")
         self.assertEqual(rows[2]["input_state"], "valid")
         self.assertEqual(rows[2]["effective_input_hex"], "")
+
+    def test_param_conversion_accounts_for_delivered_bytes(self):
+        # Ordinary synthetic fruit text distinguishes raw JSON fixture spelling
+        # from the bytes delivered after the documented upstream conversion.
+        sent = []
+        def invoke(lines):
+            sent.extend(lines)
+            return b"MATCH\t\n"
+        row = runner.replay_cases([("fruit", [{"type": "op", "name": "contains",
+                    "param": r"p\x65ar", "input": "pear", "ret": 1}], "operators")], invoke)[0]
+        self.assertEqual(row["raw_param_hex"], r"p\x65ar".encode().hex())
+        self.assertEqual(row["effective_param_hex"], b"pear".hex())
+        self.assertIn("\t70656172\t", sent[0])
+        self.assertEqual(row["status"], "pass")
 
 if __name__ == "__main__": unittest.main()

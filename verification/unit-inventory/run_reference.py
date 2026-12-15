@@ -82,7 +82,7 @@ def replay_cases(case_groups, invoke):
                    "capture_state": "missing" if "capture" not in case else ("valid" if type(case["capture"]) is bool else "malformed"),
                    "input_state": "missing" if "input" not in case else ("valid" if isinstance(case["input"], str) else "malformed"),
                    "param_state": "missing" if "param" not in case else ("valid" if isinstance(case["param"], str) else "malformed"),
-                   "effective_param_hex": None, "effective_input_hex": None, "conversion_id": "upstream-json2bin-v1",
+                   "raw_param_hex": None, "effective_param_hex": None, "effective_input_hex": None, "conversion_id": "upstream-json2bin-v1",
                    "raw_observation": None, "actual": None,
                    "unresolved_fields": (["capture semantics"] if case.get("capture", False) else []) +
                        [f"unsupported key: {key}" for key in case if key not in
@@ -111,10 +111,16 @@ def replay_cases(case_groups, invoke):
                 continue
             value = upstream_json2bin(case.get("input", ""))
             value_bytes = value.encode("utf-8", "surrogateescape")
-            param_bytes = case["param"].encode("utf-8", "surrogateescape")
+            # The upstream unit fixture converts both operator parameters and
+            # input text with json2bin before dispatch. Keep raw and delivered
+            # forms distinct so the report never labels source text as bytes sent.
+            raw_param_bytes = case["param"].encode("utf-8", "surrogateescape")
+            param = upstream_json2bin(case["param"])
+            param_bytes = param.encode("utf-8", "surrogateescape")
+            row["raw_param_hex"] = raw_param_bytes.hex()
             row["effective_input_hex"] = value_bytes.hex()
             row["effective_param_hex"] = param_bytes.hex()
-            selected.append((row, encode_row((typ, case.get("name", ""), case.get("param", ""), value, "1" if case.get("capture", False) else "0"))))
+            selected.append((row, encode_row((typ, case.get("name", ""), param, value, "1" if case.get("capture", False) else "0"))))
         if not selected:
             continue
         try:
