@@ -1455,7 +1455,7 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                             global_binding,
-                            global_key.as_deref().unwrap_or(""),
+                            global_collection_key.as_deref().unwrap_or(""),
                         )?;
                         global_binding
                             .set_for(
