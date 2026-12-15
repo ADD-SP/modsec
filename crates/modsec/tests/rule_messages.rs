@@ -5,7 +5,7 @@ use modsec::{Engine, MatchReason, Outcome, Request, Severity};
 fn ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule REQUEST_URI \"@streq /fruit\" \"id:41991,phase:1,pass,setvar:TX.value=%{RULE:id},setvar:TX.combo=ID%{RULE:id}REV%{RULE:rev}\"\n",
+        "SecRule REQUEST_URI \"@streq /fruit\" \"id:41991,rev:'007',phase:1,pass,setvar:TX.value=%{RULE:id},setvar:TX.combo=ID%{RULE:id}REV%{RULE:rev}\"\n",
         "SecRule TX:value \"@streq 41991\" \"id:41992,phase:1,deny,status:451\"\n",
         "SecRule TX:combo \"@streq ID41991REV007\" \"id:41993,phase:1,deny,status:452\"\n",
     )).unwrap();
@@ -17,6 +17,8 @@ fn ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion() {
             rule_id: 41992
         }
     );
+    assert_eq!(first.tx_get("value").unwrap(), Some(&b"41991"[..]));
+    assert_eq!(first.tx_get("combo").unwrap(), Some(&b"ID41991REV007"[..]));
     let mut miss = rules.transaction(Request::with_uri(b"POST", b"/other"));
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
     let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
