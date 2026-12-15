@@ -8,7 +8,10 @@ fn tx_destination_macro_is_expanded_at_each_action_execution() {
             "SecAction \"id:99801,phase:1,pass,nolog,setvar:TX.kind=fruit\"\n",
             "SecAction \"id:99802,phase:1,pass,nolog,setvar:TX.fruit_apple=old\"\n",
             "SecAction \"id:99803,phase:1,pass,nolog,setvar:TX.%{TX.kind}_apple=ripe\"\n",
-            "SecRule TX:fruit_apple \"@streq ripe\" \"id:99804,phase:1,deny,status:451\"\n",
+            "SecAction \"id:99804,phase:1,pass,nolog,setvar:TX.kind=pear\"\n",
+            "SecAction \"id:99805,phase:1,pass,nolog,setvar:TX.%{TX.kind}_apple=plum\"\n",
+            "SecRule TX:fruit_apple \"@streq ripe\" \"id:99806,phase:1,deny,status:451\"\n",
+            "SecRule TX:pear_apple \"@streq plum\" \"id:99807,phase:1,deny,status:451\"\n",
         ))
         .unwrap();
     for _ in 0..2 {
@@ -17,16 +20,17 @@ fn tx_destination_macro_is_expanded_at_each_action_execution() {
             tx.process_request_headers().unwrap(),
             Outcome::Deny {
                 status: 451,
-                rule_id: 99804
+                rule_id: 99806
             }
         );
         assert_eq!(tx.tx_get("fruit_apple").unwrap(), Some(b"ripe".as_slice()));
-        assert_eq!(tx.tx_get("kind").unwrap(), Some(b"fruit".as_slice()));
+        assert_eq!(tx.tx_get("kind").unwrap(), Some(b"pear".as_slice()));
+        assert_eq!(tx.tx_get("pear_apple").unwrap(), Some(b"plum".as_slice()));
     }
 }
 
 #[test]
-fn literal_destination_and_unknown_macro_keep_existing_behavior() {
+fn literal_destination_and_unknown_macro_controls() {
     let literal = Engine.load("SecRuleEngine On\nSecAction \"id:99811,phase:1,pass,nolog,setvar:TX.literal=value\"\nSecRule TX:literal \"@streq value\" \"id:99812,phase:1,deny,status:452\"\n").unwrap();
     let mut tx = literal.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(
@@ -36,7 +40,13 @@ fn literal_destination_and_unknown_macro_keep_existing_behavior() {
             rule_id: 99812
         }
     );
-    let unknown = Engine.load("SecRuleEngine On\nSecAction \"id:99813,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=value\"\n").unwrap();
-    let mut tx = unknown.transaction(Request::with_uri(b"GET", b"/"));
+    let deletion = Engine.load("SecRuleEngine On\nSecAction \"id:99815,phase:1,pass,nolog,setvar:TX.apple=peach,setvar:!TX.apple\"\n").unwrap();
+    let mut tx = deletion.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("apple").unwrap(), None);
+    let missing = Engine.load("SecRuleEngine On\nSecAction \"id:99813,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=value\"\n").unwrap();
+    let mut tx = missing.transaction(Request::with_uri(b"GET", b"/"));
     assert!(tx.process_request_headers().is_err());
+    // Native rejects computed unset at load time; Rust currently accepts it.
+    assert!(Engine.load("SecRuleEngine On\nSecAction \"id:99814,phase:1,pass,nolog,setvar:!TX.%{TX.kind}\"\n").is_ok());
 }
