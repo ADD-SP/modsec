@@ -80,6 +80,7 @@ fn hex(byte: u8) -> Option<u8> {
 pub(crate) fn supports_name(name: &str) -> bool {
     const NAMES: &[&str] = &[
         "REQBODY_ERROR",
+        "REQBODY_PROCESSOR_ERROR",
         "REQBODY_ERROR_MSG",
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
@@ -433,6 +434,9 @@ impl RequestVariables {
         };
         match name {
             b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            // Kept as an independent native variable. Transaction-level
+            // processor status is threaded separately from REQBODY_ERROR.
+            b"REQBODY_PROCESSOR_ERROR" => one(b"0"),
             // Native TIME_EPOCH is sampled when the variable is evaluated, not
             // when the rule set is compiled. Keep the clock read transaction-local.
             b"TIME_EPOCH" => {
