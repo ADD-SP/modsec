@@ -110,6 +110,50 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
 }
 
 #[test]
+fn single_quoted_webappid_matches_native_delimiter_edge_cases() {
+    let cases = [
+        ("'Apple'", "Apple", 5),
+        ("' Apple '", " Apple ", 7),
+        ("''", "", 0),
+        ("'Apple", "'Apple", 6),
+        ("'Apple' Pear", "'Apple' Pear", 12),
+        ("red apple", "red apple", 9),
+        ("'Apple' # fruit", "'Apple' # fruit", 15),
+        ("Apple # fruit", "Apple # fruit", 13),
+    ];
+    for (input, expected, byte_len) in cases {
+        let rules = Engine.load(&format!("SecWebAppId {input}")).unwrap();
+        assert_eq!(rules.web_app_id(), expected, "input {input:?}");
+        assert_eq!(rules.web_app_id().len(), byte_len, "input {input:?}");
+    }
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecWebAppId 'Apple'\n\
+             SecRule WEBAPPID \"@streq Apple\" \"id:919,phase:1,deny,status:419\"",
+        )
+        .unwrap();
+    assert_eq!(
+        outcome(&rules),
+        Outcome::Deny {
+            rule_id: 919,
+            status: 419
+        }
+    );
+}
+
+#[test]
+fn single_quoted_webappid_has_identical_file_and_memory_load_bytes() {
+    let input = "SecWebAppId 'Apple' # fruit\n";
+    let memory = Engine.load(input).unwrap();
+    let path = std::env::temp_dir().join(format!("modsec-webappid-{}.conf", std::process::id()));
+    std::fs::write(&path, input).unwrap();
+    let file = Engine.load_file(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(memory.web_app_id().as_bytes(), b"'Apple' # fruit");
+    assert_eq!(file.web_app_id().as_bytes(), memory.web_app_id().as_bytes());
+}
+
+#[test]
 fn repeated_webappid_uses_last_declaration_for_match_and_miss() {
     let rules = Engine
         .load(
