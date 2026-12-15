@@ -114,6 +114,8 @@ fn process_line(line: &str) -> String {
             "validateUtf8Encoding" => invalid_utf8_encoding(&input),
             "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
             "contains" => StringOperator::Contains.evaluate(&input, &param),
+            "containsWord" => StringOperator::ContainsWord.evaluate(&input, &param),
+            "strmatch" => StringOperator::Strmatch.evaluate(&input, &param),
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
             "within" => StringOperator::Within.evaluate(&input, &param),
             "streq" => StringOperator::Streq.evaluate(&input, &param),
