@@ -53,7 +53,9 @@ fn process_line(line: &str) -> String {
             "parityOdd7bit" => Some(Transformation::ParityOdd7bit),
             "parityZero7bit" => Some(Transformation::ParityZero7bit),
             "replaceComments" => Some(Transformation::ReplaceComments),
+            "removeComments" => Some(Transformation::RemoveComments),
             "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
+            "base64DecodeExt" => Some(Transformation::Base64DecodeExt),
             _ => None,
         };
         return match (transform, decode(fields[1])) {
