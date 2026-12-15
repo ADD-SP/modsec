@@ -89,6 +89,42 @@ pub trait Variable: Send + Sync + fmt::Debug {
     ) -> Result<Option<Vec<CustomVariableValue>>, VariableError> {
         Ok(self.resolve_values_with_request(selector, request))
     }
+
+    /// Resolve using the current transaction's read-only custom action context.
+    /// The default delegates to the existing fallible request-aware method, so
+    /// existing implementations (including overrides) retain their behavior.
+    ///
+    /// ```
+    /// use modsec::{CustomVariableValue, ExtensionContext, Request, Variable, VariableError};
+    /// #[derive(Debug)] struct FromAction;
+    /// impl Variable for FromAction {
+    ///     fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+    ///     fn try_resolve_values_with_context(
+    ///         &self, selector: &[u8], _: &Request<'_>, context: &ExtensionContext,
+    ///     ) -> Result<Option<Vec<CustomVariableValue>>, VariableError> {
+    ///         Ok((selector == b"FROM_ACTION").then(|| {
+    ///             context.values(b"payload").unwrap_or_default().iter()
+    ///                 .map(|value| CustomVariableValue { key: None, value: value.clone() }).collect()
+    ///         }))
+    ///     }
+    /// }
+    /// let mut context = ExtensionContext::new();
+    /// context.set_values(b"payload", vec![b"\xff".to_vec()]);
+    /// let values = FromAction.try_resolve_values_with_context(
+    ///     b"FROM_ACTION", &Request::new("GET"), &context,
+    /// )?.unwrap();
+    /// assert_eq!(values[0].value, b"\xff");
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn try_resolve_values_with_context(
+        &self,
+        selector: &[u8],
+        request: &crate::Request<'_>,
+        context: &ExtensionContext,
+    ) -> Result<Option<Vec<CustomVariableValue>>, VariableError> {
+        let _ = context;
+        self.try_resolve_values_with_request(selector, request)
+    }
 }
 
 /// An operational failure reported by a custom variable provider.

@@ -608,7 +608,11 @@ pub(super) fn request_headers(
                             .and_then(|variable| variable.as_ref())
                             .map(|variable| {
                                 variable
-                                    .try_resolve_values_with_request(selector.as_bytes(), request)
+                                    .try_resolve_values_with_context(
+                                        selector.as_bytes(),
+                                        request,
+                                        extension_context,
+                                    )
                                     .map_err(TransactionError::Variable)
                             })
                             .transpose()?
@@ -1254,7 +1258,11 @@ pub(super) fn request_headers(
                         usize::from(rule.logdata.is_some())
                     } else if let Some(provider) = custom_provider {
                         provider
-                            .try_resolve_values_with_request(selector.as_bytes(), request)
+                            .try_resolve_values_with_context(
+                                selector.as_bytes(),
+                                request,
+                                extension_context,
+                            )
                             .map_err(TransactionError::Variable)?
                             .map_or(0, |values| values.len())
                     } else {
