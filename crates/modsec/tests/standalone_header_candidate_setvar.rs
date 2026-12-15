@@ -2,7 +2,7 @@ use modsec::{Engine, Header, Outcome, Request};
 
 const RULES: &str =
     include_str!("../../../verification/reference-regression/header-candidate-count.rules");
-type RecordedMessage = (u32, Option<String>, Option<String>);
+type RecordedMessage = (u64, Option<String>, Option<String>);
 
 fn run(
     rules: &modsec::RuleSet,

@@ -30,7 +30,7 @@ type Condition<'a> = (
     &'a RuleCondition,
     Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
-    Option<(&'a [crate::RuleAction], u32)>,
+    Option<(&'a [crate::RuleAction], crate::RuleId)>,
 );
 
 fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
@@ -237,10 +237,10 @@ pub(super) fn request_headers(
             continue;
         }
         if removed_rule_ids.iter().any(|(ids, ranges)| {
-            ids.contains(&rule.id)
+            ids.iter().any(|id| u64::from(*id) == rule.id)
                 || ranges
                     .iter()
-                    .any(|(start, end)| (*start..=*end).contains(&rule.id))
+                    .any(|(start, end)| (u64::from(*start)..=u64::from(*end)).contains(&rule.id))
         }) {
             continue;
         }

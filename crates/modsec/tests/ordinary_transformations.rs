@@ -16,7 +16,7 @@ fn trim_family_matches_c_locale_ascii_whitespace_without_touching_interior_bytes
         ("trimRight", b"\x0b pear\t\x0b", b"\x0b pear", b"plum"),
     ];
     for (offset, (name, input, expected, miss)) in cases.into_iter().enumerate() {
-        let id = 234100 + offset as u32;
+        let id = 234100 + offset as u64;
         let rules = Engine
             .load(&format!(
                 "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq {}\" \"id:{id},phase:1,deny,status:403,t:{name}\"\n",
