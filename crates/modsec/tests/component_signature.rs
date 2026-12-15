@@ -18,9 +18,9 @@ fn reads_ordered_effective_component_signatures() {
 #[test]
 fn component_signature_keyword_is_ascii_case_insensitive() {
     let rules = Engine
-        .load("sEcCoMpOnEnTsIgNaTuRe \"ordinary/1\"\n")
+        .load("sEcCoMpOnEnTsIgNaTuRe \"ordinary#literal/1\"   # trailing note\n")
         .unwrap();
-    assert_eq!(rules.component_signatures(), &["ordinary/1"]);
+    assert_eq!(rules.component_signatures(), &["ordinary#literal/1"]);
 }
 
 #[test]

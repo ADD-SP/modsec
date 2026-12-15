@@ -128,7 +128,7 @@ peg::parser! {
         pub rule component_signature() -> (usize, usize) =
             ws0() component_signature_keyword() ws()
             "\"" value_start:position!() (!"\"" "\\" [_] / !"\"" [_])* value_end:position!() "\""
-            ws0() ![_] { (value_start, value_end) }
+            ws0() ("#" (!['\n'] [_])*)? ws0() ![_] { (value_start, value_end) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
         pub rule rule_engine_value() =
             ws0() ("On" / "on" / "ON" / "Off" / "off" / "OFF" / "DetectionOnly" / "detectiononly" / "DETECTIONONLY") ws0() ![_]
