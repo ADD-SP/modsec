@@ -1696,16 +1696,54 @@ pub(super) fn request_headers(
                                 )
                                 .map_err(StateError::from)?;
                         } else {
-                            state.apply_setvar_bytes_with_rule_revision(
-                                expression,
-                                matched
-                                    .as_ref()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                Some(request.method()),
-                                Some(request),
-                                rule.revision.as_deref().map(str::as_bytes),
-                                Some(rule.id),
-                            )?;
+                            // A standalone unkeyed REQUEST_HEADERS selector is
+                            // reduced to one rule match, but its successful
+                            // candidates each carry a setvar evaluation context.
+                            // Keep rule truth/MATCHED_VAR at the first match while
+                            // applying ordinary TX updates in candidate order.
+                            let header_effects: Vec<_> = if !is_chain
+                                && is_ordinary_tx_setvar(expression)
+                                && matches!(
+                                    &rule.condition,
+                                    RuleCondition::RequestVariables { selectors, .. }
+                                        if selectors.len() == 1
+                                            && selectors[0].eq_ignore_ascii_case("REQUEST_HEADERS")
+                                ) {
+                                matched_values
+                                    .iter()
+                                    .filter(|(_, name)| {
+                                        name.len() > b"REQUEST_HEADERS:".len()
+                                            && name[..b"REQUEST_HEADERS:".len()]
+                                                .eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                                    })
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                    .collect()
+                            } else {
+                                Vec::new()
+                            };
+                            if header_effects.is_empty() {
+                                state.apply_setvar_bytes_with_rule_revision(
+                                    expression,
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    Some(request.method()),
+                                    Some(request),
+                                    rule.revision.as_deref().map(str::as_bytes),
+                                    Some(rule.id),
+                                )?;
+                            } else {
+                                for context in header_effects {
+                                    state.apply_setvar_bytes_with_rule_revision(
+                                        expression,
+                                        Some(context),
+                                        Some(request.method()),
+                                        Some(request),
+                                        rule.revision.as_deref().map(str::as_bytes),
+                                        Some(rule.id),
+                                    )?;
+                                }
+                            }
                         }
                     }
                     if let (Some((name, _)), Some(observer)) = (observed_tx, observer) {
