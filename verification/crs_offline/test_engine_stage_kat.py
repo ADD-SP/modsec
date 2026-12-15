@@ -46,6 +46,39 @@ class StageKatTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing method"):
                 encode(b"", path, "x")
 
+    def test_phase_five_runs_after_prior_intervention_and_load_failure_is_distinct(self):
+        root = Path(__file__).resolve().parents[2]
+        runner = root / "target/debug/modsec-unit-replay"
+        if not runner.is_file():
+            self.skipTest("build verification/unit-replay before running KAT")
+        source = b"""tests:
+- test_id: logging
+  stages:
+  - input: {method: POST, uri: /}
+"""
+        rules = (b'SecRuleEngine On\n'
+                 b'SecRule REQUEST_METHOD "@streq POST" "id:73901,phase:1,deny,status:403"\n'
+                 b'SecRule REQUEST_METHOD "@streq POST" "id:73902,phase:5,pass,log"\n')
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "case.yaml"
+            fixture.write_bytes(source)
+            wire, unsupported = encode(rules, fixture, "logging")
+            self.assertEqual(unsupported, [])
+            result = subprocess.run([str(runner), "--stage"], input=wire, capture_output=True, check=False)
+            failed = subprocess.run(
+                [str(runner), "--stage"],
+                input=b"RULES\t" + b"53656352756c65456e67696e65204f6e0a53656352756c6520626164" + b"\n",
+                capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        output = result.stdout.decode()
+        self.assertIn("STAGE\t0\tHEADERS\tDeny", output)
+        self.assertIn("STAGE\t0\tLOGGING\t", output)
+        self.assertIn("audit=false", output)
+        self.assertIn("73901,73902", output)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn(b"LOAD\terror\t", failed.stdout)
+        self.assertNotIn(b"STAGE\t0\tLOGGING", failed.stdout)
+
     def test_orphan_response_and_unknown_fields_are_not_lost(self):
         raw = b"""tests:
 - test_id: x
