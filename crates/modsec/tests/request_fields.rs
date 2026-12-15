@@ -1651,6 +1651,47 @@ fn xml_parse_into_args_defaults_and_rejects_invalid_mode() {
 }
 
 #[test]
+fn xml_parse_into_args_handles_body_limit_boundary_and_transaction_reuse() {
+    let body = b"<root><fruit>apple</fruit><fruit>pear</fruit></root>";
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecParseXmlIntoArgs On\n",
+            "SecRequestBodyLimit 24\n",
+            "SecRequestBodyLimitAction Reject\n",
+            "SecAction \"id:209933,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+        ))
+        .unwrap();
+
+    // Reusing one immutable ruleset creates independent transactions; a body
+    // cut inside the second leaf remains a visible XML processing error.
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::RequestBodyRejected { status: 403 }
+        );
+        assert_eq!(tx.request_body_arguments(), None);
+    }
+
+    let complete = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecParseXmlIntoArgs OnlyArgs\n",
+            "SecAction \"id:209934,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+        ))
+        .unwrap();
+    let mut tx = complete.transaction(Request::new("POST").with_request_body(body));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(args.len(), 2);
+    assert_eq!(args[0].value.as_bytes(), b"apple");
+    assert_eq!(args[1].value.as_bytes(), b"pear");
+}
+
+#[test]
 fn query_parser_distinguishes_absence_and_empty_and_decodes_bytes() {
     use modsec::{FormLimits, parse_query};
     let limits = FormLimits {
