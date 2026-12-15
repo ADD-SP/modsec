@@ -823,6 +823,22 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
 }
 
 #[test]
+fn json_projection_keeps_query_origin_and_does_not_promote_json_to_post() {
+    let rules = modsec::Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:209980,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule ARGS_GET:fruit \"@streq query\" \"id:209981,phase:2,deny,status:401\"\n",
+        "SecRule ARGS_POST:fruit \"@streq body\" \"id:209982,phase:2,deny,status:402\"\n",
+    )).unwrap();
+    let uri = b"/?fruit=query&soil=earth";
+    let headers = [Header { name: b"Content-Type", value: b"application/json" }];
+    let body = br#"{"fruit":"body","color":"green"}"#;
+    let mut tx = rules.transaction(Request::with_uri(b"POST", uri).with_headers(&headers).with_request_body(body));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Deny { status: 401, rule_id: 209981 });
+}
+
+#[test]
 fn reqbody_error_rule_observes_selected_json_failure_in_phase_two() {
     let rules = modsec::Engine
         .load(concat!(
