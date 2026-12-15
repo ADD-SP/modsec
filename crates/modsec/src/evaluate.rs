@@ -1656,8 +1656,9 @@ pub(super) fn request_headers(
                 }
             }
         }
-        // Trial: schedule only adjacent ordinary TX assignments for standalone
-        // query collections. Other actions retain their original dispatch slot.
+        // Native v3.0.17 applies each adjacent ordinary TX assignment for each
+        // successful query candidate before proceeding to the next assignment.
+        // Other actions retain their original dispatch slot.
         let replay_query = !is_chain
             && matched_values.len() > 1
             && matches!(rule.condition,
