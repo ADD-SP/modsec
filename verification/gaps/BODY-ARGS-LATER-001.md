@@ -16,3 +16,9 @@ The Rust regression is `crates/modsec/tests/body_fields_later_phases.rs` and is 
 ## Implementation
 
 After successful parse, later phase request views borrow the transaction-retained parsed name/value bytes without parsing the body again. Existing supplied form arguments take precedence. Body parsing status and errors are not changed by the projection.
+
+## JSON source-membership regression follow-up
+
+The later-phase projection previously attached retained JSON arguments as form arguments. This preserved aggregate `ARGS` but incorrectly populated `ARGS_POST`, `ARGS_POST_NAMES`, and the form count. The projection now retains the JSON source via `with_json_arguments`; URL-encoded projection and explicit form-source precedence are unchanged. No body reparse or parser/message/observer behavior was changed.
+
+`crates/modsec/tests/body_fields_later_phases.rs::later_json_projection_remains_combined_only_not_form_membership` uses synthetic `{"fruit":"pear"}` JSON and checks phase-3 combined `ARGS`/`ARGS_NAMES` positive selection, `ARGS_POST`/`ARGS_POST_NAMES` negative selection, and zero `ARGS_POST_COUNT`. Existing tests retain JSON later-phase visibility, URL-encoded later-phase behavior, repeated controls, and host-supplied form precedence. Focused test command: `cargo test --locked -p modsec --test body_fields_later_phases` (4 tests) and `cargo test --locked -p modsec --test json_args_membership` (1 test). These are local implementation regressions, not an independent native comparison; native v3.0.17 follow-up remains assigned separately.
