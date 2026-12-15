@@ -2,10 +2,36 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from engine_stage import encode
+from engine_stage import encode, invocation_ledger
+from engine_stage import assess_stage_output
 
 
 class EngineStageTests(unittest.TestCase):
+    def test_stage_output_assessment_requires_complete_ordered_transcript(self):
+        from adapter import parse_fixture
+        case = parse_fixture(b'''tests:\n- test_id: x\n  stages:\n  - input: {method: GET, data: abc}\n  - input: {method: GET}\n''')[0]
+        good = (b"LOAD\tok\t1\nSTAGE\t0\tHEADERS\tContinue\t\n"
+                b"STAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n"
+                b"STAGE\t1\tHEADERS\tContinue\t\nSTAGE\t1\tLOGGING\tContinue\taudit=false\t\n")
+        self.assertTrue(assess_stage_output(case, good)["complete"])
+        for bad in (
+            good[:-1],
+            good.replace(b"STAGE\t1\tLOGGING", b"STAGE\t1\tHEADERS"),
+            good + b"STAGE\t9\tHEADERS\tContinue\t\n",
+            good + b"STAGE\t1\tLOGGING\tContinue\t\n",
+            good.replace(b"LOAD\tok\t1", b"LOAD\terror\tload failed"),
+            good.replace(b"STAGE\t0\tBODY\tContinue", b"STAGE\t0\tBODY\terror"),
+            good.replace(b"STAGE\t0\tHEADERS\tContinue", b"STAGE\t0\tBOGUS\tContinue"),
+            good + b"STAGE\t0\tHEADERS\tContinue\t\n",
+        ):
+            self.assertFalse(assess_stage_output(case, bad)["complete"], bad)
+        malformed = good.replace(b"LOAD\tok\t1", b"LOAD\tok\t\xff")
+        self.assertIn("stdout contains malformed UTF-8", assess_stage_output(case, malformed)["problems"])
+        partial = b"LOAD\terror\tfailed\nSTAGE\t0\tHEADERS\terror\tcall failed\n"
+        assessment = assess_stage_output(case, partial)
+        self.assertFalse(assessment["complete"])
+        self.assertIn("LOAD\terror\tfailed", assessment["diagnostic_records"])
+
     def test_encodes_uri_ordered_duplicate_and_empty_headers_and_body(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"
@@ -19,6 +45,44 @@ class EngineStageTests(unittest.TestCase):
             "HEADER\t0\t582d4c6162656c\t636f6c6f72",
             "BODY\t0\t70656172",
         ])
+
+
+    def test_invocation_ledger_distinguishes_absent_empty_and_nonempty_body(self):
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "synthetic.yaml"
+            fixture.write_text('''tests:\n- test_id: x\n  stages:\n  - input: {method: GET}\n  - input: {method: GET, data: ""}\n  - input: {method: GET, data: pear}\n''')
+            case = parse_fixture(fixture.read_bytes(), fixture.name)[0]
+        ledger = invocation_ledger(case, "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=unavailable\t\n")
+        body_rows = [row for row in ledger if row["phase"] == "BODY"]
+        self.assertEqual([row["status"] for row in body_rows], ["not_called", "not_called", "unobserved"])
+        self.assertNotEqual(body_rows[0]["reason"], body_rows[1]["reason"])
+        self.assertEqual(body_rows[2]["reason"], "no bridge observation")
+        self.assertEqual([row["call_index"] for row in ledger], list(range(len(ledger))))
+        self.assertEqual(ledger[0]["status"], "outcome")
+
+    def test_eligible_missing_row_is_unobserved_not_not_called(self):
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "case.yaml"
+            fixture.write_text('''tests:\n- test_id: x\n  stages:\n  - input: {method: GET}\n''')
+            case = parse_fixture(fixture.read_bytes(), fixture.name)[0]
+        ledger = invocation_ledger(case, "")
+        self.assertEqual(ledger[0]["status"], "unobserved")
+        self.assertEqual(ledger[0]["reason"], "no bridge observation")
+        self.assertEqual(ledger[-1]["status"], "unobserved")
+
+    def test_bridge_caller_error_and_unknown_status_are_not_successful_outcomes(self):
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "case.yaml"
+            fixture.write_text('''tests:\n- test_id: x\n  stages:\n  - input: {method: GET}\n''')
+            case = parse_fixture(fixture.read_bytes(), fixture.name)[0]
+        ledger = invocation_ledger(case, "STAGE\t0\tHEADERS\terror\tcaller_error\nSTAGE\t0\tLOGGING\tunexpected\n")
+        self.assertEqual(ledger[0]["status"], "error")
+        self.assertEqual(ledger[0]["result"], "caller_error")
+        self.assertEqual(ledger[-1]["status"], "error")
+        self.assertIn("unrecognized bridge status", ledger[-1]["result"])
 
     def test_unsupported_fields_and_assertions_are_not_hidden(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -58,7 +122,7 @@ class EngineStageTests(unittest.TestCase):
         self.assertEqual([stage["stage_index"] for stage in prepared], [0, 1])
         self.assertEqual([stage["rule_id"] for stage in prepared], ["fruit-demo"] * 2)
         self.assertEqual(prepared[0]["expectation"], {})
-        self.assertEqual(prepared[0]["assertion_status"], "unevaluated")
+        self.assertEqual(prepared[0]["assertion_status"], "not_evaluated")
         self.assertEqual(prepared[1]["expectation"], {"status": 202})
         self.assertTrue(prepared[0]["expectation_present"])
         self.assertIn("stage_0:input.extension.unknown", unsupported)

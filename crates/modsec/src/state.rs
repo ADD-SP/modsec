@@ -272,7 +272,9 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            if reference.eq_ignore_ascii_case("REMOTE_ADDR") {
+            if reference.eq_ignore_ascii_case("REMOTE_ADDR")
+                || reference.eq_ignore_ascii_case("REMOTE_HOST")
+            {
                 let value = request
                     .and_then(crate::Request::remote_addr)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
@@ -432,6 +434,10 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_ascii_lowercase())
+}
+
+pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateError> {
+    normalize_name(name)
 }
 
 #[cfg(test)]

@@ -235,8 +235,13 @@ pub(super) fn compile(
             }
             Statement::DefaultAction { body, line } => {
                 continuation = None;
-                let default = crate::defaults::lower(&body)
-                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                let default = crate::defaults::lower(&body).map_err(|e| {
+                    if e.unsupported {
+                        LoadError::unsupported(line, e.to_string())
+                    } else {
+                        LoadError::new(line, e.to_string())
+                    }
+                })?;
                 if !default.transformations.is_empty() {
                     return Err(LoadError::new(
                         line,
@@ -301,6 +306,8 @@ pub(super) fn compile(
                         "MATCHED_VAR"
                             | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
+                            | "STATUS"
+                            | "STATUS_LINE"
                             | "RESPONSE_PROTOCOL"
                             | "RESPONSE_BODY"
                             | "RESPONSE_HEADERS"
@@ -308,6 +315,7 @@ pub(super) fn compile(
                             | "RESPONSE_HEADERS_COUNT"
                             | "UNIQUE_ID"
                             | "REMOTE_ADDR"
+                            | "REMOTE_HOST"
                             | "REMOTE_PORT"
                             | "SERVER_ADDR"
                             | "SERVER_PORT"
@@ -528,23 +536,47 @@ pub(super) fn compile(
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 let mut message = None;
+                let mut severity = None;
                 for entry in parsed {
-                    if !entry.name.eq_ignore_ascii_case("msg") {
+                    if entry.name.eq_ignore_ascii_case("msg") {
+                        let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "msg requires a non-empty value"));
+                        }
+                        message = Some(value.to_owned());
+                    } else if entry.name.eq_ignore_ascii_case("severity") {
+                        let value = entry.argument.unwrap_or("");
+                        severity = Some(match value.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                value
+                                    .parse()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
+                    } else {
                         return Err(LoadError::new(
                             line,
                             format!("unsupported rule-update action `{}`", entry.name),
                         ));
                     }
-                    let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
-                    if value.is_empty() {
-                        return Err(LoadError::new(line, "msg requires a non-empty value"));
-                    }
-                    message = Some(value.to_owned());
                 }
-                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id)
-                    && !explicit_message_ids.contains(&rule_id)
-                {
-                    rule.message = message;
+                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+                    if let Some(message) = message
+                        && !explicit_message_ids.contains(&rule_id)
+                    {
+                        rule.message = Some(message);
+                    }
+                    if let Some(severity) = severity {
+                        rule.severity = Some(severity);
+                    }
                 }
             }
             Statement::Action { actions, line } => {
@@ -683,7 +715,10 @@ pub(super) fn compile(
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
-                            return Err(LoadError::new(line, "unsupported request body processor"));
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported request body processor",
+                            ));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("forceRequestBodyVariable")
                         }) {
@@ -697,12 +732,15 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
-                    } else if action == "setvar" || action.starts_with("setvar:") {
-                        let normalized = if action == "setvar" {
+                    } else if action.eq_ignore_ascii_case("setvar")
+                        || action
+                            .get(..7)
+                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
+                    {
+                        let normalized = if action.eq_ignore_ascii_case("setvar") {
                             format!("setvar:{}", argument.unwrap_or(""))
                         } else {
-                            action
-                                .replace("setvar:'", "setvar:")
+                            format!("setvar:{}", &action[7..])
                                 .trim_end_matches('\'')
                                 .to_owned()
                         };
@@ -744,13 +782,13 @@ pub(super) fn compile(
                         if let Some(custom) = action_registry.get(entry.name) {
                             compiled.push(RuleAction::Custom(custom));
                         } else {
-                            return Err(LoadError::new(
+                            return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
                     } else {
-                        return Err(LoadError::new(
+                        return Err(LoadError::unsupported(
                             line,
                             format!("unsupported action `{action}`"),
                         ));
@@ -977,8 +1015,8 @@ pub(super) fn compile(
                     _ if name.starts_with('@') => operators
                         .get(&name[1..])
                         .map(MethodOperator::Custom)
-                        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?,
-                    _ => return Err(LoadError::new(line, "unsupported operator")),
+                        .ok_or_else(|| LoadError::unsupported(line, "unsupported operator"))?,
+                    _ => return Err(LoadError::unsupported(line, "unsupported operator")),
                 };
                 let parsed = parsed_actions;
                 let (
@@ -1163,7 +1201,10 @@ pub(super) fn compile(
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
-                            return Err(LoadError::new(line, "unsupported request body processor"));
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported request body processor",
+                            ));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("forceRequestBodyVariable")
                         }) {
@@ -1177,7 +1218,7 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
-                    } else if action == "setvar" {
+                    } else if action.eq_ignore_ascii_case("setvar") {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
@@ -1220,13 +1261,13 @@ pub(super) fn compile(
                         if let Some(custom) = action_registry.get(entry.name) {
                             compiled_actions.push(RuleAction::Custom(custom));
                         } else {
-                            return Err(LoadError::new(
+                            return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
                     } else {
-                        return Err(LoadError::new(
+                        return Err(LoadError::unsupported(
                             line,
                             format!("unsupported action `{action}`"),
                         ));
@@ -1325,7 +1366,7 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if variable.starts_with('&') && tx_count.is_none() {
-                    return Err(LoadError::new(line, "unsupported count target"));
+                    return Err(LoadError::unsupported(line, "unsupported count target"));
                 } else if let Some(name) = ip_value {
                     if name.is_empty()
                         || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
@@ -1462,6 +1503,8 @@ pub(super) fn compile(
                                     | "REQBODY_ERROR"
                                     | "REQBODY_ERROR_MSG"
                                     | "RESPONSE_STATUS"
+                                    | "STATUS"
+                                    | "STATUS_LINE"
                                     | "RESPONSE_PROTOCOL"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
@@ -1469,6 +1512,7 @@ pub(super) fn compile(
                                     | "RESPONSE_HEADERS_COUNT"
                                     | "UNIQUE_ID"
                                     | "REMOTE_ADDR"
+                                    | "REMOTE_HOST"
                                     | "REMOTE_PORT"
                                     | "SERVER_ADDR"
                                     | "SERVER_PORT"
@@ -1526,13 +1570,12 @@ pub(super) fn compile(
                                 ));
                         if !supported
                             && !(target.variable.eq_ignore_ascii_case("RULE")
-                                && target
-                                    .selector
-                                    .as_ref()
-                                    .is_some_and(|s| s.eq_ignore_ascii_case("id")))
+                                && target.selector.as_ref().is_some_and(|s| {
+                                    s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")
+                                }))
                             && variables.get(&family).is_none()
                         {
-                            return Err(LoadError::new(line, "unsupported variable"));
+                            return Err(LoadError::unsupported(line, "unsupported variable"));
                         }
                     }
                     RuleCondition::RequestVariables {

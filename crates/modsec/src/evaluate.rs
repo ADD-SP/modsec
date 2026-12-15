@@ -32,6 +32,50 @@ type Condition<'a> = (
     Option<bool>,
 );
 
+/// Common `@rx` execution boundary for every evaluator dispatch site. Returning
+/// capture ranges here keeps the operator backend and byte-offset semantics
+/// centralized while callers retain their existing capture/negation policies.
+fn match_regex(
+    regex: &crate::regex::Regex,
+    subject: &[u8],
+) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    Ok(regex.captures(subject)?)
+}
+
+/// Preserve the operator's global-capture mode while sharing regex dispatch.
+fn match_regex_operator(
+    operator: &MethodOperator,
+    regex: &crate::regex::Regex,
+    subject: &[u8],
+) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    match operator {
+        MethodOperator::Regex { global: true, .. } => Ok(regex.captures_global(subject)?),
+        _ => match_regex(regex, subject),
+    }
+}
+
+/// Evaluate an `@rx` operand after transaction macro expansion. The compiled
+/// expression on the rule remains the fast path for an unchanged literal.
+fn match_regex_operand(
+    operator: &MethodOperator,
+    compiled: &crate::regex::Regex,
+    original: &[u8],
+    expanded: &[u8],
+    subject: &[u8],
+) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    // Dynamic RHS expansion is scoped to ordinary @rx. Keep @rxGlobal on
+    // its pre-existing compiled-operand behavior; it is a separate operator.
+    if matches!(operator, MethodOperator::Regex { global: true, .. }) {
+        return match_regex_operator(operator, compiled, subject);
+    }
+    if original == expanded {
+        return match_regex_operator(operator, compiled, subject);
+    }
+    let pattern = String::from_utf8_lossy(expanded);
+    let regex = crate::regex::Regex::new(&pattern)?;
+    match_regex_operator(operator, &regex, subject)
+}
+
 fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
     match condition {
         RuleCondition::All(children) => Box::new(children.iter().flat_map(conditions)),
@@ -48,7 +92,7 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
-/// Evaluate phase-one rules in source order; each matching rule runs until deny.
+/// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
     stage: EvaluationStage,
@@ -69,6 +113,7 @@ pub(super) fn request_headers(
     unicode_map: Option<&crate::UnicodeMap>,
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
+    transaction_id: u64,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -144,7 +189,8 @@ pub(super) fn request_headers(
                     // evaluation time so preceding rules' setvar actions are visible.
                     let expanded_parameter = if matches!(
                         operator,
-                        MethodOperator::String(_)
+                        MethodOperator::Regex { .. }
+                            | MethodOperator::String(_)
                             | MethodOperator::Numeric(_)
                             | MethodOperator::Custom(_)
                     ) {
@@ -211,14 +257,13 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = if matches!(
+                                        let found = match_regex_operand(
                                             operator,
-                                            MethodOperator::Regex { global: true, .. }
-                                        ) {
-                                            regex.captures_global(candidate)?
-                                        } else {
-                                            regex.captures(candidate)?
-                                        };
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -269,14 +314,13 @@ pub(super) fn request_headers(
                                         .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = if matches!(
+                                        let found = match_regex_operand(
                                             operator,
-                                            MethodOperator::Regex { global: true, .. }
-                                        ) {
-                                            regex.captures_global(candidate)?
-                                        } else {
-                                            regex.captures(candidate)?
-                                        };
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -334,14 +378,13 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = if matches!(
+                                        let found = match_regex_operand(
                                             operator,
-                                            MethodOperator::Regex { global: true, .. }
-                                        ) {
-                                            regex.captures_global(candidate)?
-                                        } else {
-                                            regex.captures(candidate)?
-                                        };
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
                                         let matched = found.is_some();
                                         if matched && captures.is_none() {
                                             captures = found;
@@ -370,7 +413,9 @@ pub(super) fn request_headers(
                         let custom_resolved = custom_variables
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
-                            .and_then(|variable| variable.resolve_values(selector.as_bytes()));
+                            .and_then(|variable| {
+                                variable.resolve_values_with_request(selector.as_bytes(), request)
+                            });
                         let candidate_values = if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
                             && phase != 3
                         {
@@ -459,6 +504,16 @@ pub(super) fn request_headers(
                                 key: Some(b"RULE:id"),
                                 bytes: std::borrow::Cow::Owned(rule.id.to_string().into_bytes()),
                             }])
+                        } else if selector.eq_ignore_ascii_case("RULE:msg") {
+                            // The official v3.0.17 variable-RULE regression checks
+                            // RULE:msg on the same rule that declares msg. It is
+                            // current-rule metadata, not state carried from a prior rule.
+                            rule.message.as_deref().map(|message| {
+                                vec![crate::variables::Value {
+                                    key: Some(b"RULE:msg"),
+                                    bytes: std::borrow::Cow::Borrowed(message.as_bytes()),
+                                }]
+                            })
                         } else {
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
@@ -517,14 +572,13 @@ pub(super) fn request_headers(
                                             matcher.evaluate(candidate)
                                         }
                                         MethodOperator::Regex { regex, .. } => {
-                                            let found = if matches!(
+                                            let found = match_regex_operand(
                                                 operator,
-                                                MethodOperator::Regex { global: true, .. }
-                                            ) {
-                                                regex.captures_global(candidate)?
-                                            } else {
-                                                regex.captures(candidate)?
-                                            };
+                                                regex,
+                                                parameter.as_bytes(),
+                                                operator_parameter,
+                                                candidate,
+                                            )?;
                                             let matched = found.is_some();
                                             if matched && captures.is_none() {
                                                 captures = found;
@@ -539,17 +593,36 @@ pub(super) fn request_headers(
                                         } else {
                                             crate::operators::negate(matched, *negated)
                                         };
+                                    // Preserve identity for the selected candidate. The
+                                    // ordinary unkeyed REQUEST_HEADERS selector gets its
+                                    // field name from the real request candidate; other
+                                    // built-in families retain their existing projection.
+                                    let matched_name = match value.key {
+                                        Some(key) if custom_resolved.is_some() => {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector
+                                                    .eq_ignore_ascii_case("REQUEST_HEADERS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        _ => selector.as_bytes().to_vec(),
+                                    };
                                     if effective_match && matched_context.is_none() {
-                                        matched_context = Some((
-                                            candidate.to_vec(),
-                                            selector.as_bytes().to_vec(),
-                                        ));
+                                        matched_context =
+                                            Some((candidate.to_vec(), matched_name.clone()));
                                     }
                                     if effective_match {
-                                        leaf_matched_contexts.push((
-                                            candidate.to_vec(),
-                                            selector.as_bytes().to_vec(),
-                                        ));
+                                        leaf_matched_contexts
+                                            .push((candidate.to_vec(), matched_name));
                                     }
                                     // ModSecurity applies regex negation to each candidate
                                     // before reducing a collection with OR.
@@ -607,21 +680,30 @@ pub(super) fn request_headers(
                                 MethodOperator::Regex {
                                     regex,
                                     negated: op_negated,
-                                    global,
+                                    global: _,
                                 } => {
                                     if !op_negated {
-                                        captures = if *global {
-                                            regex.captures_global(value)?
-                                        } else {
-                                            regex.captures(value)?
-                                        };
+                                        captures = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            &rhs,
+                                            value,
+                                        )?;
                                         if captures.is_some() {
                                             capture_subject = Some(value.to_vec());
                                         }
                                         captures.is_some()
                                     } else {
                                         crate::operators::negate(
-                                            regex.is_match(value)?,
+                                            match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                &rhs,
+                                                value,
+                                            )?
+                                            .is_some(),
                                             *op_negated,
                                         )
                                     }
@@ -675,7 +757,14 @@ pub(super) fn request_headers(
                                     crate::validation::invalid_utf8_encoding(value)
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                                MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                                MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                    operator,
+                                    regex,
+                                    parameter.as_bytes(),
+                                    &rhs,
+                                    value,
+                                )?
+                                .is_some(),
                             };
                             matched |= current;
                             if current {
@@ -782,7 +871,14 @@ pub(super) fn request_headers(
                                 crate::validation::invalid_utf8_encoding(value)
                             }
                             MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                            MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                operator,
+                                regex,
+                                parameter.as_bytes(),
+                                parameter.as_bytes(),
+                                value,
+                            )?
+                            .is_some(),
                         },
                     };
                     let yes = if matches!(operator, MethodOperator::UnconditionalMatch)
@@ -821,10 +917,14 @@ pub(super) fn request_headers(
         if !rule_matches {
             if let Some(observer) = observer {
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_rule(crate::RuleEvent {
-                        rule_id: rule.id,
-                        matched: false,
-                        intervention: None,
+                    observer.on_rule_context(crate::RuleObservation {
+                        transaction_id,
+                        phase,
+                        rule: crate::RuleEvent {
+                            rule_id: rule.id,
+                            matched: false,
+                            intervention: None,
+                        },
                     })
                 }));
             }
@@ -960,6 +1060,26 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    // Observe only literal ordinary TX assignments (no macros,
+                    // arithmetic, regex candidates, chains, or other collections).
+                    let observed_tx = if tx_regex_matches.is_empty() && !rule.chain {
+                        expression
+                            .get(..7)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                            .map(|_| &expression[7..])
+                            .filter(|tail| {
+                                tail.get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"TX."))
+                            })
+                            .and_then(|tail| {
+                                tail.iter()
+                                    .position(|b| *b == b'=')
+                                    .map(|sep| (&tail[..sep], &tail[sep + 1..]))
+                            })
+                            .filter(|(_, value)| !value.windows(2).any(|w| w == b"%{"))
+                    } else {
+                        None
+                    };
                     let global_setvar =
                         [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
                             .into_iter()
@@ -1116,6 +1236,27 @@ pub(super) fn request_headers(
                             )?;
                         }
                     }
+                    if let (Some((name, _)), Some(observer)) = (observed_tx, observer) {
+                        let name = std::str::from_utf8(name).ok();
+                        if let Some(name) = name
+                            && let Ok(normalized) = crate::state::normalize_name_for_observer(name)
+                        {
+                            // Report the expanded bytes now available in TX state.
+                            if let Some(value) = state.get(&normalized)? {
+                                let event = crate::TxAssignment {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(rule.id),
+                                    name: &normalized,
+                                    value,
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_tx_assignment(event)
+                                    }));
+                            }
+                        }
+                    }
                 }
                 RuleAction::Capture => {}
                 RuleAction::InitIp { key } => {
@@ -1147,10 +1288,14 @@ pub(super) fn request_headers(
                         }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                observer.on_rule(crate::RuleEvent {
-                                    rule_id: rule.id,
-                                    matched: true,
-                                    intervention: Some(*status),
+                                observer.on_rule_context(crate::RuleObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule: crate::RuleEvent {
+                                        rule_id: rule.id,
+                                        matched: true,
+                                        intervention: Some(*status),
+                                    },
                                 })
                             }));
                         }
@@ -1231,10 +1376,14 @@ pub(super) fn request_headers(
         }
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                observer.on_rule(crate::RuleEvent {
-                    rule_id: rule.id,
-                    matched: true,
-                    intervention: None,
+                observer.on_rule_context(crate::RuleObservation {
+                    transaction_id,
+                    phase,
+                    rule: crate::RuleEvent {
+                        rule_id: rule.id,
+                        matched: true,
+                        intervention: None,
+                    },
                 })
             }));
         }
@@ -1365,6 +1514,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1396,6 +1546,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1424,6 +1575,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1507,6 +1659,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap(),
             (
@@ -1573,6 +1726,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));

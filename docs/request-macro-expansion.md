@@ -20,6 +20,9 @@ spellings are `%{REQUEST_HEADERS.<name>}`, `%{REQUEST_HEADERS:<name>}`, and
   last matching borrowed header. This is macro-specific; general
   `RequestVariables` multi-value ordering/representation is unchanged.
 - `REMOTE_ADDR` resolves from active connection context.
+- `REMOTE_HOST` resolves to the same host-supplied remote address bytes as
+  `REMOTE_ADDR`; it does not perform DNS lookup. If the host omits that input,
+  both selectors are missing. This value is borrowed from the request.
 - An absent request header reference expands to zero bytes, including between
   adjacent literal bytes. A present empty header also contributes zero bytes.
   This is specific to a syntactically valid request-header reference; unknown

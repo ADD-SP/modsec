@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import subprocess
 import unittest
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +48,82 @@ class TransformationByteKAT(unittest.TestCase):
     def test_indeterminate_fixture_escape_is_not_guessed(self):
         self.assertTrue(replay.has_indeterminate(r"\xG1"))
         self.assertEqual(replay.upstream_json2bin(r"\xG1"), r"\xG1")
+
+    def test_transport_records_are_terminal_and_strict(self):
+        self.assertEqual(replay.parse_adapter_output(b"70656172\n"), (b"pear", None))
+        self.assertEqual(replay.parse_adapter_output(b"70656172\n", 2), (None, "adapter_process_error"))
+        self.assertEqual(replay.parse_adapter_output(b"70656172"), (None, "malformed_or_truncated_adapter_output"))
+        self.assertEqual(replay.parse_adapter_output(b"70656172\nextra\n"), (None, "malformed_or_truncated_adapter_output"))
+        self.assertEqual(replay.parse_adapter_output(b"zz\n"), (None, "malformed_adapter_output"))
+
+    def test_expected_output_states_are_not_collapsed(self):
+        # A fixture without output is not asserted; malformed and ambiguous
+        # expectations remain distinct and retain their source value.
+        self.assertEqual(replay.decode_expected({}), ("not_asserted", None))
+        self.assertEqual(replay.decode_expected({"output": 7}), ("invalid_expected_output", None))
+        self.assertEqual(replay.decode_expected({"output": r"\xG1"}), ("indeterminate_expected_output", None))
+        self.assertEqual(replay.decode_expected({"output": r"ordinary\x41"}), ("assertable", b"ordinaryA"))
+
+    def test_integration_failure_and_framing_rows_keep_identity_and_raw_expectation(self):
+        base = {"source": "synthetic.json", "ordinal": 12,
+                "case": {"name": "hexEncode", "input": "pear", "output": "expected"}}
+        for response, code, error in ((b"4142", 0, "malformed_or_truncated_adapter_output"),
+                                      (b"4142\n", 9, "adapter_process_error")):
+            with self.subTest(error=error):
+                row = replay.replay_entry(base, lambda _request: (response, code))
+                self.assertEqual(row["id"], "transformations:synthetic.json#12")
+                self.assertEqual(row["source_case"], base["case"])
+                self.assertEqual(row["expected_output_raw"], "expected")
+                self.assertEqual(row["assertion"], "indeterminate_observation")
+                self.assertEqual(row["adapter_error"], error)
+                self.assertIsNone(row["actual_output_hex"])
+
+    def test_results_writer_creates_missing_directory_and_keeps_counts(self):
+        rows = [
+            replay.replay_entry({"source": "x", "ordinal": 1, "case": {"name": "hexEncode", "input": "pear", "output": "70656172"}}, lambda _: (b"70656172\n", 0)),
+            replay.replay_entry({"source": "x", "ordinal": 2, "case": {"name": "hexEncode", "input": "pear", "output": "70656172"}}, lambda _: (b"bad\n", 0)),
+        ]
+        self.assertEqual([r["assertion"] for r in rows], ["fail", "indeterminate_observation"])
+        self.assertEqual([r["id"] for r in rows], ["transformations:x#1", "transformations:x#2"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "missing" / "results.jsonl"
+            replay.write_results(rows, path)
+            loaded = [__import__("json").loads(line) for line in path.read_text().splitlines()]
+        self.assertEqual(len(loaded), 2)
+        self.assertEqual([r["assertion"] for r in loaded], ["fail", "indeterminate_observation"])
+
+    def test_terminal_launch_timeout_and_success_rows_keep_raw_evidence(self):
+        import base64
+        import subprocess
+        base = {"source": "mock.json", "ordinal": 7,
+                "case": {"name": "hexEncode", "input": "pear", "output": "pear"}}
+        outcomes = [
+            ({"stdout": b"", "stderr": b"missing", "returncode": None, "failure": "adapter_launch_error"}, "adapter_launch_error", "indeterminate_observation"),
+            ({"stdout": b"partial", "stderr": b"hung", "returncode": None, "failure": "adapter_timeout"}, "adapter_timeout", "indeterminate_observation"),
+            ({"stdout": b"70656172\n", "stderr": b"warning", "returncode": 0}, None, "pass"),
+            ({"stdout": b"partial", "stderr": b"boom", "returncode": 9}, "adapter_process_error", "indeterminate_observation"),
+        ]
+        for result, error, verdict in outcomes:
+            with self.subTest(error=error):
+                row = replay.replay_entry(base, lambda _request: result)
+                self.assertEqual(row["id"], "transformations:mock.json#7")
+                self.assertEqual(row["adapter_error"], error)
+                self.assertEqual(row["assertion"], verdict)
+                self.assertEqual(base64.b64decode(row["adapter_stdout_base64"]), result["stdout"])
+                self.assertEqual(base64.b64decode(row["adapter_stderr_base64"]), result["stderr"])
+
+    def test_launch_oserror_is_converted_and_following_case_continues(self):
+        base = {"source": "mock.json", "ordinal": 8,
+                "case": {"name": "hexEncode", "input": "pear"}}
+        with unittest.mock.patch.object(replay.subprocess, "run", side_effect=PermissionError("EACCES: denied")):
+            failed = replay.replay_entry(base, replay.run_adapter)
+        self.assertEqual(failed["id"], "transformations:mock.json#8")
+        self.assertEqual(failed["adapter_error"], "adapter_launch_error")
+        self.assertIn(b"EACCES", __import__("base64").b64decode(failed["adapter_stderr_base64"]))
+        good = dict(base, ordinal=9)
+        row = replay.replay_entry(good, lambda _request: {"stdout": b"70656172\n", "stderr": b"", "returncode": 0})
+        self.assertEqual(row["id"], "transformations:mock.json#9")
+        self.assertIsNone(row["adapter_error"])
 
 if __name__ == "__main__":
     unittest.main()

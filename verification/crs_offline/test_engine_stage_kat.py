@@ -5,10 +5,44 @@ import unittest
 from pathlib import Path
 
 from adapter import FixtureError, parse_fixture
-from engine_stage import encode
+from engine_stage import encode, stage_expectations
 
 
 class StageKatTests(unittest.TestCase):
+    def test_all_stage_expectations_keep_identity_and_predicate_state(self):
+        raw = b'''rule_id: 71\ntests:\n- test_id: labels\n  stages:\n  - input: {method: GET}\n    output: {status: 200}\n  - input: {method: POST}\n    output: {outer: {nested: 3}, status: 201}\n'''
+        case = parse_fixture(raw, "synthetic.yaml")[0]
+        records = stage_expectations(case)
+        self.assertEqual([item["stage_index"] for item in records], [0, 1])
+        self.assertTrue(all(item["source"] == "synthetic.yaml" and item["rule_id"] == 71 and item["test_id"] == "labels" for item in records))
+        self.assertEqual(records[0]["expectation"], {"status": 200})
+        self.assertEqual(records[0]["predicate_states"], [{"path": "output.status", "state": "supported"}])
+        states = {item["path"]: item["state"] for item in records[1]["predicate_states"]}
+        self.assertEqual(states, {"output.outer.nested": "unknown", "output.status": "supported"})
+        self.assertEqual(records[1]["assertion_status"], "not_evaluated")
+
+    def test_nested_unknown_and_malformed_known_predicates_are_classified(self):
+        raw = b'''tests:\n- test_id: nested\n  stages:\n  - input: {method: GET}\n    output: {log: {future_predicate: {nested: true}, expect_id: "not-an-id", expect_ids: [71, bad]}}\n'''
+        record = stage_expectations(parse_fixture(raw, "synthetic.yaml")[0])[0]
+        states = {item["path"]: item["state"] for item in record["predicate_states"]}
+        self.assertEqual(states, {
+            "output.log.future_predicate.nested": "unknown",
+            "output.log.expect_id": "invalid",
+            "output.log.expect_ids": "invalid",
+        })
+        self.assertEqual(record["assertion_status"], "not_evaluated")
+
+    def test_empty_expectation_is_not_missing_and_input_channel_presence_is_retained(self):
+        case = parse_fixture(b"tests: [{test_id: x, stages: [{input: {method: GET}, output: {}}] }]")[0]
+        record = stage_expectations(case)[0]
+        self.assertTrue(record["expectation_present"])
+        self.assertEqual(record["expectation"], {})
+        self.assertEqual(record["predicate_states"], [])
+        self.assertEqual(record["assertion_status"], "not_evaluated")
+        absent = stage_expectations(parse_fixture(b"tests: [{test_id: x, stages: [{input: {method: GET}}] }]")[0])[0]
+        self.assertFalse(absent["expectation_present"])
+        self.assertEqual(absent["assertion_status"], "missing")
+
     def test_valid_round_trips_through_adapter_encoder_and_rust(self):
         root = Path(__file__).resolve().parents[2]
         runner = root / "target/debug/modsec-unit-replay"

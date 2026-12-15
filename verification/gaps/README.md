@@ -7,6 +7,7 @@ Evidence artifacts retain full raw inputs and results; this index distinguishes
 engine behavior from verification-adapter faults.
 
 - [MULTIPART-TYPED-ERROR-001](MULTIPART-TYPED-ERROR-001.md) — one benign malformed multipart fixture has differing public Rust/native v3.0.17 outcomes; open.
+- [MULTIPART-UNMATCHED-DEFAULT-001](MULTIPART-UNMATCHED-DEFAULT-001.md) — narrow ordinary-request default correction and evidence limits.
 
 - [IP-001](IP-001.md) — SecAction IP write visible to later IP reader (open).
 - [PCRE-LIMIT-001](PCRE-LIMIT-001.md) — PCRE match-limit directives: backend enforcement boundary (open).
@@ -23,3 +24,4 @@ engine behavior from verification-adapter faults.
   fixture/adapter/reference cause, not an established engine difference.
 - [TRANSFORM-CMDLINE-CASE-001](TRANSFORM-CMDLINE-CASE-001.md) — case-insensitive built-in spelling dispatch; paired same-target synthetic comparison passed, broader transform compatibility remains unverified.
 - [CHAIN-MEMBER-TRANSFORMS-001](CHAIN-MEMBER-TRANSFORMS-001.md) — heterogeneous chain-member transformation settings differ from native v3.0.17; local fix and synthetic evidence recorded, independent re-verification pending.
+- [VERIF-RESPONSE-LABELS-001](VERIF-RESPONSE-LABELS-001.md) — withdrawn phase-comparison setups excluded; corrected narrow five-case synthetic response header/body evidence and limits recorded.

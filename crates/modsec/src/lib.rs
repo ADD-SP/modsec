@@ -65,13 +65,16 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+pub mod clock;
 mod transformations;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
     error::Error,
     fmt,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::Arc,
 };
+static NEXT_OBSERVER_TRANSACTION_ID: AtomicU64 = AtomicU64::new(1);
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -95,6 +98,7 @@ mod evaluate;
 pub mod lexer;
 pub mod operators;
 pub mod phrase;
+pub mod process_clock;
 pub mod regex;
 pub mod request_body;
 pub mod source_map;
@@ -141,6 +145,14 @@ pub struct LoadError {
     line: usize,
     message: String,
     byte_range: Option<validation::ByteRangeError>,
+    kind: LoadErrorKind,
+}
+/// Stable category for a rule-loading failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoadErrorKind {
+    Syntax,
+    Unsupported,
+    Configuration,
 }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
@@ -148,18 +160,34 @@ impl LoadError {
             line,
             message: message.into(),
             byte_range: None,
+            kind: LoadErrorKind::Syntax,
         }
+    }
+    fn unsupported(line: usize, message: impl Into<String>) -> Self {
+        let mut error = Self::new(line, message);
+        error.kind = LoadErrorKind::Unsupported;
+        error
+    }
+    fn configuration(line: usize, message: impl Into<String>) -> Self {
+        let mut error = Self::new(line, message);
+        error.kind = LoadErrorKind::Configuration;
+        error
     }
     fn with_byte_range(line: usize, error: validation::ByteRangeError) -> Self {
         Self {
             line,
             message: format!("invalid byte range: {error}"),
             byte_range: Some(error),
+            kind: LoadErrorKind::Syntax,
         }
     }
     /// One-based source line associated with the error.
     pub fn line(&self) -> usize {
         self.line
+    }
+    /// Stable public classification; independent of the human-readable message.
+    pub fn kind(&self) -> LoadErrorKind {
+        self.kind
     }
 }
 impl fmt::Display for LoadError {
@@ -194,6 +222,8 @@ pub enum TransactionError {
     Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// The operating system could not read process CPU time.
+    ProcessClock(nix::errno::Errno),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -210,6 +240,7 @@ impl fmt::Display for TransactionError {
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
 }
@@ -224,6 +255,7 @@ impl Error for TransactionError {
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::ProcessClock(error) => Some(error),
         }
     }
 }
@@ -263,21 +295,63 @@ pub struct PhaseEvent {
     pub result: Option<PhaseResult>,
 }
 
-/// Synchronous, read-only recipient of transaction phase events.
+/// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe a successful literal assignment to a transaction-local `TX` name.
+    /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
+    /// and non-TX mutations. The callback is synchronous and its byte slice is
+    /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
+    fn on_tx_assignment(&self, _event: TxAssignment) {}
     /// Observe an ordinary rule that was actually evaluated. This excludes rules
     /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
     /// The event contains rule identity and the final predicate result; `intervention`
     /// is set only when this rule itself caused a deny. No request bytes are exposed.
     fn on_rule(&self, _event: RuleEvent) {}
+    /// Observe a rule result with transaction and phase attribution. Existing
+    /// observers remain compatible: by default this forwards to [`on_rule`].
+    /// The default forwards to [`Observer::on_rule`], preserving existing implementations.
+    fn on_rule_context(&self, event: RuleObservation) {
+        self.on_rule(event.rule);
+    }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
+}
+
+/// Successful ordinary transaction-local TX assignment, reported at its action point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxAssignment<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Numeric rule ID, when present.
+    pub rule_id: Option<u32>,
+    /// Normalized, lowercase TX name without its `TX.` prefix.
+    pub name: &'a str,
+    /// Newly assigned value, borrowed only during callback.
+    pub value: &'a [u8],
+}
+
+/// Rule result annotated with a process-local transaction token and evaluation phase.
+///
+/// The token correlates callbacks from one transaction, including when transactions
+/// interleave on a shared observer. It is not stable across processes or runs and is
+/// unrelated to request data. Rule observations cover ordinary evaluated rules in
+/// phases 1–5 (including `SecAction`); chains are represented by their top-level rule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleObservation {
+    /// Stable for this transaction; distinct among transactions in this process.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the rule was evaluated (1–5).
+    pub phase: u8,
+    /// Existing rule result payload.
+    pub rule: RuleEvent,
 }
 
 /// Result of evaluating one ordinary rule. Short-circuited rules produce no event.
@@ -630,6 +704,7 @@ impl RuleSet {
         Transaction {
             ruleset: self,
             request,
+            observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
             body_processed: false,
             request_body_decision: None,
@@ -698,6 +773,7 @@ impl RuleSet {
             audit_override: None,
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
+            process_cpu_start: crate::process_clock::process_cpu_seconds(),
         }
     }
 
@@ -843,7 +919,7 @@ impl Engine {
         let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
-                LoadError::new(1, format!("invalid default audit status regex: {error}"))
+                LoadError::configuration(1, format!("invalid default audit status regex: {error}"))
             })
             .map(Ok)?;
         for logical in source_map.logical_lines() {
@@ -984,7 +1060,7 @@ impl Engine {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecAuditLogType (supported: Serial)",
                                 ));
@@ -1089,14 +1165,17 @@ impl Engine {
                     }
                     "SecRequestBodyLimit" => {
                         request_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecRequestBodyLimit value")
+                            LoadError::configuration(line, "invalid SecRequestBodyLimit value")
                         })?;
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
                         request_body_no_files_limit =
                             directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecRequestBodyNoFilesLimit value")
+                                LoadError::configuration(
+                                    line,
+                                    "invalid SecRequestBodyNoFilesLimit value",
+                                )
                             })?;
                         continue;
                     }
@@ -1105,7 +1184,7 @@ impl Engine {
                             "Reject" => request_body::BodyLimitAction::Reject,
                             "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecRequestBodyLimitAction value",
                                 ));
@@ -1116,7 +1195,10 @@ impl Engine {
                     "SecRequestBodyJsonDepthLimit" => {
                         request_body_json_depth_limit =
                             directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecRequestBodyJsonDepthLimit value")
+                                LoadError::configuration(
+                                    line,
+                                    "invalid SecRequestBodyJsonDepthLimit value",
+                                )
                             })?;
                         continue;
                     }
@@ -1135,7 +1217,7 @@ impl Engine {
                     }
                     "SecResponseBodyLimit" => {
                         response_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecResponseBodyLimit value")
+                            LoadError::configuration(line, "invalid SecResponseBodyLimit value")
                         })?;
                         continue;
                     }
@@ -1144,7 +1226,7 @@ impl Engine {
                             "Reject" => request_body::BodyLimitAction::Reject,
                             "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecResponseBodyLimitAction value",
                                 ));
@@ -1181,7 +1263,7 @@ impl Engine {
                 continue;
             }
             if statement::parse_directive(text)
-                .is_ok_and(|directive| directive.name == "SecComponentSignature")
+                .is_ok_and(|directive| directive.name.eq_ignore_ascii_case("SecComponentSignature"))
             {
                 let value = statement::parse_component_signature(text)
                     .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
@@ -1361,7 +1443,10 @@ impl Engine {
             match source_line {
                 Some(line) => SourceError::RuleAt {
                     path: line.path.clone(),
-                    source: LoadError::new(line.line, error.message),
+                    source: LoadError {
+                        line: line.line,
+                        ..error
+                    },
                 },
                 None => SourceError::Rule(error),
             }
@@ -1473,6 +1558,7 @@ impl EngineConfig {
 pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
+    observer_transaction_id: u64,
     processed: bool,
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
@@ -1506,6 +1592,7 @@ pub struct Transaction<'s, 'r> {
     audit_override: Option<AuditEngineMode>,
     global_binding: collections::GlobalBinding,
     labels: Vec<String>,
+    process_cpu_start: Result<f64, nix::errno::Errno>,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1535,6 +1622,20 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Elapsed process CPU seconds since this transaction was created.
+    ///
+    /// This is process-wide CPU time (not wall time); precision is limited by
+    /// the platform clock and `f64`. Clock read errors are returned as typed
+    /// transaction errors.
+    pub fn elapsed_cpu_seconds(&self) -> Result<f64, TransactionError> {
+        let start = self
+            .process_cpu_start
+            .map_err(TransactionError::ProcessClock)?;
+        let now =
+            crate::process_clock::process_cpu_seconds().map_err(TransactionError::ProcessClock)?;
+        Ok((now - start).max(0.0))
+    }
+
     /// Read-only labels added by matched custom actions.
     pub fn labels(&self) -> &[String] {
         &self.labels
@@ -1840,6 +1941,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
+            self.observer_transaction_id,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -2232,6 +2334,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
+            self.observer_transaction_id,
         );
         match evaluated {
             Ok((outcome, messages)) => {
@@ -2266,10 +2369,44 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
 #[cfg(test)]
 mod persistent_collection_integration_tests {
+    use super::LoadErrorKind;
+
+    #[test]
+    fn unsupported_load_features_have_stable_kind() {
+        for source in [
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:910001,phase:1,unsupported_action\"\n",
+            "SecRuleEngine On\nSecRule UNKNOWN_VARIABLE \"@streq x\" \"id:910002,phase:1,pass\"\n",
+            "SecRequestBodyLimitAction Partial\n",
+        ] {
+            let error = super::Engine.load(source).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{error}");
+        }
+        let error = super::Engine
+            .load("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,notImplemented\"\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{error}");
+    }
     use super::{
         Engine, Header, Observer, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,
         collections::{Collection, CollectionStore},
     };
+
+    #[test]
+    fn elapsed_cpu_is_transaction_local_and_can_be_observed_after_thread_transfer() {
+        let rules = Engine.load("SecRuleEngine On\n").unwrap();
+        let first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("GET"));
+        let elapsed = first.elapsed_cpu_seconds().unwrap();
+        assert!(elapsed.is_finite() && elapsed >= 0.0);
+        assert!(second.elapsed_cpu_seconds().unwrap().is_finite());
+        let moved = std::thread::scope(|scope| {
+            scope
+                .spawn(move || first.elapsed_cpu_seconds().unwrap())
+                .join()
+                .unwrap()
+        });
+        assert!(moved.is_finite() && moved >= elapsed);
+    }
 
     #[test]
     fn cookie_format_accepts_observed_values_and_rejects_unsupported_values() {

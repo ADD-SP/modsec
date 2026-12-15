@@ -178,6 +178,17 @@ mapping, and provenance for the original JSON expectation and available public
 Rust observation. No assertion key is silently treated as mapped to a similarly
 named phase result. A non-object expectation is marked `not_comparable`. This is
 not full assertion coverage or native-runner parity.
+
+### Ordered stage evidence
+
+For a load rejection the bridge records `attempted=load`, no completed engine
+phases, every uncalled phase as skipped, and the load error reason. For a
+stage error it records the attempted phase, successful earlier outcomes in
+order (including deny/reject versus continue), the failed phase/reason, and
+later phases explicitly skipped. Legacy or malformed diagnostics retain their
+text but have unknown attempt/completion state; the adapter does not infer it.
+Frame errors occur before loading and do not claim an Engine call. These
+backwards-compatible fields are evidence, not fixture assertion results.
 # Assertion comparison boundary
 
 For the narrow observable mapping currently supported, a fixture `expected.http_code` is compared only when the Rust public API reports `Outcome::Deny { status, .. }`; the row records expected and actual status and `matched`/`mismatched`. `Continue` does not imply HTTP 200: the public API has not supplied a response status, so that assertion remains `not_evaluated`. Debug/audit-log assertions and all other unmapped fields remain not evaluated. This is not native-runner parity or full fixture execution.
