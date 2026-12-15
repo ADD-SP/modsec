@@ -77,11 +77,13 @@ def _rust_rows(bindings):
         ident = item["identity"]
         case = item["case"]
         input_hex = item["input_bytes"].hex()
+        request_id = f"id:{ident['category']}:{ident['path']}#{ident['ordinal']}"
         if ident["category"] == "operators":
             param_hex = case["param"].encode("utf-8").hex()
-            requests.append(f"{case['name']}\t{input_hex}\t{param_hex}\n")
+            request = f"{case['name']}\t{input_hex}\t{param_hex}"
         else:
-            requests.append(f"transform-{case['name']}\t{input_hex}\n")
+            request = f"transform-{case['name']}\t{input_hex}"
+        requests.append(f"{request_id}\t{request}\n")
     completed = subprocess.run(
         ["cargo", "run", "--quiet", "--manifest-path",
          str(HERE.parent / "unit-replay" / "Cargo.toml")],
@@ -90,12 +92,20 @@ def _rust_rows(bindings):
     output = completed.stdout
     if output and not output.endswith(b"\n"):
         raise ValueError("truncated Rust component output")
-    responses = output[:-1].split(b"\n") if output else []
-    if len(responses) != len(bindings):
-        raise ValueError("Rust component response count mismatch")
+    response_lines = output[:-1].split(b"\n") if output else []
+    responses = {}
+    for line in response_lines:
+        identity, separator, raw = line.partition(b"\t")
+        if not separator or identity in responses:
+            raise ValueError("Rust component response missing or duplicate identity")
+        responses[identity.decode("ascii")] = raw
+    expected_ids = {f"id:{x['identity']['category']}:{x['identity']['path']}#{x['identity']['ordinal']}" for x in bindings}
+    if set(responses) != expected_ids:
+        raise ValueError("Rust component response identities do not match requests")
     rows = []
-    for item, response in zip(bindings, responses, strict=True):
+    for item in bindings:
         ident = item["identity"]
+        response = responses[f"id:{ident['category']}:{ident['path']}#{ident['ordinal']}"]
         case = item["case"]
         common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
                   "category": ident["category"], "source": ident["path"],
@@ -109,6 +119,7 @@ def _rust_rows(bindings):
             param_bytes = case["param"].encode("utf-8")
             rows.append({**common, "expected_raw": case["ret"], "expected": bool(case["ret"]),
                          "raw_observation": response.decode("ascii"),
+                         "raw_response_base64": base64.b64encode(response).decode("ascii"),
                          "observation": observed,
                          "assertion": "pass" if observed is bool(case["ret"]) else "fail",
                          "effective_input_hex": input_bytes.hex(),
@@ -126,6 +137,7 @@ def _rust_rows(bindings):
                          "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "conversion_evidence": "upstream_json2bin_v1",
                          "raw_observation": response.decode("ascii"),
+                         "raw_response_base64": base64.b64encode(response).decode("ascii"),
                          "expected_output_hex": expected_bytes.hex(),
                          "expected_output_raw": case["output"],
                          "expected_output_state": "assertable", "actual_output_hex": actual,
