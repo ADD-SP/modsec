@@ -87,3 +87,63 @@ fn regex_numeric_state_is_transaction_local_and_ordinary_tx_numeric_still_works(
         assert_eq!(tx.process_request_headers().unwrap(), expected);
     }
 }
+
+#[test]
+fn static_regex_operand_matches_and_rejects_ordinary_fruit_labels() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:9231,phase:1,pass,nolog,setvar:TX.label=apple\"\nSecRule TX:label \"@rx ^apple$\" \"id:9232,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+    for expected in [
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9232,
+        },
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9232,
+        },
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+
+    let negative = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:9233,phase:1,pass,nolog,setvar:TX.label=pear\"\nSecRule TX:label \"@rx ^apple$\" \"id:9234,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+    let mut tx = negative.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn dynamic_regex_operand_uses_transaction_pattern_and_preserves_literal_control() {
+    let positive = Engine.load("SecRuleEngine On\nSecAction \"id:9241,phase:1,pass,nolog,setvar:TX.pattern=^apple$,setvar:TX.label=apple\"\nSecRule TX:label \"@rx %{TX.pattern}\" \"id:9242,phase:1,deny,status:403\"\n").unwrap();
+    let negative = Engine.load("SecRuleEngine On\nSecAction \"id:9243,phase:1,pass,nolog,setvar:TX.pattern=^apple$,setvar:TX.label=pear\"\nSecRule TX:label \"@rx %{TX.pattern}\" \"id:9244,phase:1,deny,status:403\"\n").unwrap();
+    for (rules, expected) in [
+        (
+            &positive,
+            Outcome::Deny {
+                status: 403,
+                rule_id: 9242,
+            },
+        ),
+        (&negative, Outcome::Continue),
+    ] {
+        for _ in 0..2 {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+            assert_eq!(tx.process_request_headers().unwrap(), expected);
+        }
+    }
+}
+
+#[test]
+fn malformed_expanded_regex_is_a_runtime_error() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:9245,phase:1,pass,nolog,setvar:TX.pattern=[,setvar:TX.label=apple\"\nSecRule TX:label \"@rx %{TX.pattern}\" \"id:9246,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert!(tx.process_request_headers().is_err());
+}

@@ -50,23 +50,51 @@ separated IDs are rejected to match v3.0.17 action tokenization. Both are transa
 not mutate the shared ruleset, and are runtime controls rather than load-time
 configuration directives. Other ctl controls are rejected explicitly.
 
-## Bootstrap design and parser-generator evaluation
+## Loader architecture and parser-generator evaluation
 
-The initial boundary is `Engine -> RuleSet -> Transaction`; loading and
-execution are synchronous. Request data is borrowed, while compiled rule data
-is owned by the immutable ruleset. Logos 0.14.4 generates the lexer and `peg`
-0.8.4 generates the parser. The Logos lexer emits spanned tokens; the PEG
-grammar consumes those tokens and accepts complete directive lines. There is no
-handwritten syntax-parser fallback. Semantic checks compile the accepted
-subset into the ruleset.
+The public text path is `Engine::load(&str) -> Result<RuleSet, LoadError>`;
+`load_file(path)` first expands local includes and retains each expanded line's
+source path/line for diagnostics, then enters the same compiler. In
+`load_impl`, `SourceMap` joins backslash continuations into logical lines and
+maps them to original source locations. Each line is lexed by generated Logos
+`Token::lexer` into borrowed `Lexeme`s (text plus byte span). The main PEG
+grammar in `lib.rs` consumes token slices for selected bootstrap forms such as
+`SecRuleEngine`, `Include`, `SecAction`, `SecRule`, and `SecRuleRemoveById`.
+This is not the whole statement route: other directive and SecRule shape
+recognition uses the generated string PEG grammar in `statement.rs`; target
+lists and comma-separated action payloads are separately parsed by the PEG
+grammars in `target_list.rs` and `action_list.rs`. These are syntax recognizers,
+not semantic acceptance: compiler dispatch validates directive names,
+variables, operators, action names/arguments, registries and configuration,
+then builds the owned immutable `RuleSet`. No handwritten syntax-parser
+fallback silently accepts unsupported input.
 
-Logos is preferred for compile-time lexer generation and borrowed source
-spans. PEG was selected over the credible LALRPOP 0.23.2 alternative because
-its token-slice interface and inline semantic actions keep this deliberately
-small bootstrap parser compact and avoid a separate parser build script.
-LALRPOP remains viable if ambiguity or diagnostics justify migration; no
-performance superiority is claimed. Neither generator implies broad SecLang
-support. No project-written unsafe or FFI is used.
+Include handling is source preprocessing only on `load_file`: `sources.rs`
+recognizes the Include line using Logos plus the token-slice PEG, expands local
+paths relative to the containing file, then sends the expanded source to the
+ordinary compiler. `Engine::load` does not read or expand includes. Thus source
+mapping/continuation normalization and Include expansion are distinct from
+generator parsing; Include is not a grammar-driven filesystem action during
+rule compilation.
+
+Logos was chosen for generated lexing with borrowed source slices and spans.
+PEG was selected over evaluated LALRPOP 0.23.2 because these parsers need both
+token-slice matching (the bootstrap route) and compact inline span-producing
+recognizers over strings (statement, target and action payloads); PEG's
+procedural grammar keeps these distinct jobs in library modules without a
+separate parser build script. LALRPOP can also generate a parser, but its
+grammar/build integration was not justified for this small, staged grammar.
+No comparative performance claim is made. Generators do not imply broad
+SecLang support.
+
+Reproduce a representative public path with
+`cargo run --locked -p modsec --example three_transactions`: it calls
+`Engine.load(source)`, creates `RuleSet::transaction(Request::with_uri(...))`
+for each method, then calls `process_request_headers`; expected output is
+GET Continue, POST Deny 403/rule 1001, GET Continue. The §2.1 integration test
+also asserts these results. For file preprocessing,
+the `Engine::load_file` tests under `sources` cover relative nested Includes,
+ordering, cycles and missing matches.
 
 ## Dependencies and verification
 
@@ -164,17 +192,35 @@ Ordinary rule message retention remains independent of this decision.
 b"/example"))` 在事务生命周期内借用请求字节；`process_request_headers` 返回 `Continue` 或
 `Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。第一阶段规则保留其有序 `tag` 元数据；匹配规则可通过 `ctl:ruleRemoveByTag=TAG` 在当前事务中跳过之后带有完全相同标签的规则，也可通过 `ctl:ruleRemoveById=ID` 跳过之后的指定 ID。ID 支持单个 ID 或含端点的 `START-END` 范围；为兼容 v3.0.17 动作词法，拒绝空白分隔列表。控制仅作用于当前事务，不会修改共享规则集，也不是加载期配置指令。其他 ctl 控制会明确报错。
 
-### 引导版本设计与生成器评估
+### 加载器架构与生成器评估
 
-初始接口边界为 `Engine -> RuleSet -> Transaction`；加载和执行均为同步操作。
-请求数据采用借用，已编译规则由不可变规则集持有。Logos 0.14.4 生成词法分析器，
-`peg` 0.8.4 生成语法解析器：前者输出带跨度的 token，后者消费该 token 切片并识别
-完整指令行，不存在手写语法解析回退。语义检查将支持子集编译到规则集。
+公开文本加载路径为 `Engine::load(&str) -> Result<RuleSet, LoadError>`；
+`load_file(path)` 先展开本地 Include 并保留展开行的源文件/行号，再进入同一编译器。
+`load_impl` 中的 `SourceMap` 将反斜杠续行合并为逻辑行，并映射回原始位置。每行由
+生成的 Logos `Token::lexer` 词法化为借用的 `Lexeme`（文本及字节跨度）。`lib.rs` 主 PEG
+语法对 token 切片识别部分引导形式，如 `SecRuleEngine`、`Include`、`SecAction`、
+`SecRule` 和 `SecRuleRemoveById`。其并非唯一语句路径：其他指令及 SecRule 形态由
+`statement.rs` 的生成式字符串 PEG 语法识别；目标列表和逗号分隔动作载荷则分别由
+`target_list.rs` 与 `action_list.rs` 的 PEG 语法解析。这些都只识别语法，不等于语义接受：
+编译器分派会验证指令名、变量、操作符、动作名/参数、注册表及配置，再构建自有的不可变
+`RuleSet`。没有手写语法解析回退来静默接受不支持输入。
 
-选择 Logos 是因为它可在编译期生成 lexer 并保留借用的源码跨度。与 LALRPOP 0.23.2
-相比，PEG 的 token-slice 接口及内嵌语义动作更适合当前刻意保持精简的引导解析器，
-无需额外 parser 构建脚本。若歧义或诊断需求证明有必要，仍可重新评估 LALRPOP；不声称
-性能优越。生成器不代表支持完整 SecLang。项目未自写 unsafe 或 FFI。
+Include 仅在 `load_file` 的源预处理中处理：`sources.rs` 用 Logos 与 token-slice PEG
+识别 Include 行，按包含文件相对路径展开，再将展开文本送入普通编译器。`Engine::load`
+不会读取或展开 Include。因此 SourceMap/续行规范化与 Include 展开均不同于生成器语法解析；
+Include 不是规则编译期间触发文件系统操作的语义动作。
+
+选择 Logos 是因为它能生成词法分析器并提供借用源码切片和跨度。PEG 相比评估过的
+LALRPOP 0.23.2，既可匹配引导路径的 token 切片，也能紧凑地生成字符串输入上的语句、
+目标及动作跨度识别器；其过程式语法无需独立 parser 构建脚本。LALRPOP 同样能生成解析器，
+但对这个小型分阶段语法，尚无充分理由引入其文法/构建集成。不声称性能优越；生成器不
+代表支持完整 SecLang。
+
+使用 `cargo run --locked -p modsec --example three_transactions` 复现公开调用路径：示例
+调用 `Engine.load(source)`，为每个方法创建 `RuleSet::transaction(Request::with_uri(...))`，
+再调用 `process_request_headers`；预期依次为 GET Continue、POST Deny 403/规则 1001、
+GET Continue。§2.1 集成测试也断言这些结果。文件预处理路径可由
+`sources` 下 `Engine::load_file` 测试复现，覆盖相对嵌套 Include、排序、循环及无匹配。
 
 ### 依赖与验证
 
