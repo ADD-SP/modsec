@@ -1176,7 +1176,7 @@ pub(super) fn request_headers(
                     matched_values.push(context.clone());
                 }
             } else {
-                matched_values.extend(leaf_matched_contexts);
+                matched_values.extend(leaf_matched_contexts.iter().cloned());
             }
             // Each successful chain member advances the singular match context. A later MATCHED_VAR(_NAME) condition therefore tests the immediately preceding successful member, not the starter.
             if leaf_matched.is_some() {
@@ -1204,14 +1204,51 @@ pub(super) fn request_headers(
                     if !is_ordinary_tx_setvar(expression) {
                         continue;
                     }
-                    state.apply_setvar_bytes_with_request(
-                        expression,
-                        matched
-                            .as_ref()
-                            .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                        Some(request.method()),
-                        Some(request),
-                    )?;
+                    // Ordinary unkeyed REQUEST_HEADERS is a candidate collection:
+                    // ModSecurity applies scalar TX setvar effects in candidate
+                    // order for each successful header, while the rule's truth and
+                    // singular MATCHED_VAR context remain the existing first match.
+                    // Keep this narrow; keyed selectors and other collections have
+                    // their own established action semantics.
+                    let header_effects: Vec<_> = if matches!(
+                        condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.len() == 1
+                                && selectors[0].eq_ignore_ascii_case("REQUEST_HEADERS")
+                    ) {
+                        leaf_matched_contexts
+                            .iter()
+                            .filter(|(_, name)| {
+                                name.len() > b"REQUEST_HEADERS:".len()
+                                    && name[..b"REQUEST_HEADERS:".len()]
+                                        .eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                            })
+                            .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                            .collect()
+                    } else {
+                        Vec::new()
+                    };
+                    if header_effects.is_empty() {
+                        state.apply_setvar_bytes_with_rule_revision(
+                            expression,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            Some(request),
+                            rule.revision.as_deref().map(str::as_bytes),
+                        )?;
+                    } else {
+                        for effect_context in header_effects {
+                            state.apply_setvar_bytes_with_rule_revision(
+                                expression,
+                                Some(effect_context),
+                                Some(request.method()),
+                                Some(request),
+                                rule.revision.as_deref().map(str::as_bytes),
+                            )?;
+                        }
+                    }
                     if !is_chain
                         && let Some(observer) = observer
                         && let Some((name, _)) = literal_tx_assignment(expression)
@@ -1451,6 +1488,32 @@ pub(super) fn request_headers(
                     } else {
                         None
                     };
+                    let global_delete = expression
+                        .get(..15)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
+                        .map(|_| &expression[15..]);
+                    if let Some(name) = global_delete {
+                        let name = std::str::from_utf8(name).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        global_binding
+                            .delete_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                &name.to_ascii_lowercase(),
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
                     let global_setvar =
                         [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
                             .into_iter()
@@ -1542,11 +1605,12 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                                 continue;
                             }
-                            state.apply_setvar_bytes_with_request(
+                            state.apply_setvar_bytes_with_rule_revision(
                                 expression,
                                 Some((matched_value.as_slice(), matched_name.as_slice())),
                                 Some(request.method()),
                                 Some(request),
+                                rule.revision.as_deref().map(str::as_bytes),
                             )?;
                         }
                         continue;
@@ -1597,13 +1661,14 @@ pub(super) fn request_headers(
                                 )
                                 .map_err(StateError::from)?;
                         } else {
-                            state.apply_setvar_bytes_with_request(
+                            state.apply_setvar_bytes_with_rule_revision(
                                 expression,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 Some(request),
+                                rule.revision.as_deref().map(str::as_bytes),
                             )?;
                         }
                     }
