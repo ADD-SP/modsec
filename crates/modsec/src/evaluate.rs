@@ -229,6 +229,7 @@ pub(super) fn request_headers(
     message_contexts: &mut Vec<crate::RuleMessageContext>,
     message_logdata_bytes: &mut Vec<Option<Vec<u8>>>,
     message_text_bytes: &mut Vec<Option<Vec<u8>>>,
+    message_tag_bytes: &mut Vec<Option<Vec<Vec<u8>>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -2397,6 +2398,7 @@ pub(super) fn request_headers(
                             messages.push(message);
                             message_logdata_bytes.push(None);
                             message_text_bytes.push(None);
+                            message_tag_bytes.push(None);
                             message_contexts.push(crate::RuleMessageContext {
                                 transaction_id,
                                 phase,
@@ -2471,6 +2473,7 @@ pub(super) fn request_headers(
         // a setvar on this rule is visible in its own message.
         let mut retained_logdata_bytes = None;
         let mut retained_message_bytes = None;
+        let mut retained_tags_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
@@ -2537,6 +2540,7 @@ pub(super) fn request_headers(
                 });
             }
             if !rule.tags.is_empty() {
+                let mut tag_octets = Vec::with_capacity(rule.tags.len());
                 message.tags = rule
                     .tags
                     .iter()
@@ -2550,9 +2554,15 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 request,
                             )
-                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                            .map(|bytes| {
+                                tag_octets.push(bytes.clone());
+                                String::from_utf8_lossy(&bytes).into_owned()
+                            })
                     })
                     .collect::<Result<Vec<_>, _>>()?;
+                if phase == 1 {
+                    retained_tags_bytes = Some(tag_octets);
+                }
             }
             Some(message)
         } else {
@@ -2576,6 +2586,7 @@ pub(super) fn request_headers(
             messages.push(message);
             message_logdata_bytes.push(retained_logdata_bytes);
             message_text_bytes.push(retained_message_bytes);
+            message_tag_bytes.push(retained_tags_bytes);
             message_contexts.push(crate::RuleMessageContext {
                 transaction_id,
                 phase,
