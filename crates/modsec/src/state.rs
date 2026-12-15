@@ -620,14 +620,6 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            // Native v3.0.17's selected JSON cap observations expose this
-            // scalar as empty across below/equal/over-limit cases. Keep this
-            // macro projection separate from REQBODY_PROCESSOR_ERROR's
-            // tri-state marker; the empty value is still present natively.
-            if reference.eq_ignore_ascii_case("REQBODY_PROCESSOR_ERROR_MSG") {
-                remaining = &after[end + 1..];
-                continue;
-            }
             if reference.eq_ignore_ascii_case("WEBAPPID") {
                 let value = self
                     .web_app_id

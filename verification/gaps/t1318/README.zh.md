@@ -2,7 +2,7 @@
 
 ## 有界配对缩减夹具（作者自测）
 
-上文完整 `common.conf` 在 Rust 加载时仍因 `INBOUND_DATA_ERROR` 失败；原始原版证据与 Rust 加载失败均原样保留。为避免把解析缺口与请求体策略混淆，另有 `minimal-rust.conf`，双方客户端逐字节使用同一物理文件（SHA-256：`77cd9c7a6f0c2fe537542c4c082eacccc78e7da9fb8b862d3cbf9d04a4edb831`）。它保留显式总上限1024、非文件上限16、阶段1 JSON 选择、阶段2快照/计数探针及原有六个普通请求。仅移除两个 Rust 不支持的快照插值：`INBOUND_DATA_ERROR` 与 `ARGS_NAMES`；没有删除请求或预期结果。此文件是额外缩减夹具，不替代完整原始夹具。
+上文完整 `common.conf` 在 Rust 加载时仍因 `INBOUND_DATA_ERROR` 失败；原始原版证据与 Rust 加载失败均原样保留。为避免把解析缺口与请求体策略混淆，另有 `minimal-rust.conf`，双方客户端逐字节使用同一物理文件（SHA-256：`369c903b960cd3b40a613f42a6e5dc81ce5f3fe6ccea67f267396577b7f2d274`）。它保留显式总上限1024、非文件上限16、阶段1 JSON 选择、阶段2快照/计数探针及原有六个普通请求。仅移除两个 Rust 不支持的快照插值：`INBOUND_DATA_ERROR` 与 `ARGS_NAMES`；没有删除请求或预期结果。此文件是额外缩减夹具，不替代完整原始夹具。
 
 从仓库根目录运行：
 
@@ -101,8 +101,20 @@ cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318
 
 Rust 客户端本身可以编译，但尚未对该夹具执行六个事务。保留的已有 Rust 事务回归为 `request_fields::explicit_json_processor_obeys_no_files_limit_and_is_transaction_local`。原生比较仅限 v3.0.17、上述显式设置及普通合成 JSON；不覆盖省略/默认设置、XML、多部分/文件、表单或其他媒体类型。
 
+## 有界缩减夹具配对（作者侧）
+
+完整 `common.conf` 仍因 Rust 不支持 `INBOUND_DATA_ERROR` 而无法加载；原始原版证据与失败记录仍保留。另有缩减 `minimal-rust.conf`，双方都直接读取同一物理文件，SHA-256 `369c903b960cd3b40a613f42a6e5dc81ce5f3fe6ccea67f267396577b7f2d274`。保留显式 total1024/no-files16、阶段1 JSON 选择器、阶段2快照/计数探针及全部六个普通请求。仅从快照删除三个不支持插值：`INBOUND_DATA_ERROR`、`ARGS_NAMES`、`REQBODY_PROCESSOR_ERROR_MSG`，未删请求或预期结果。最后一项因原版仅有限范围观察到空值，而 Rust 尚不支持该宏，故不作无条件空值投影。
+
+从仓库根目录运行 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/minimal-rust.conf`，原版用随附 v3.0.17 公共 C++ 客户端运行同一文件。双方均观察到低于/等于上限的 JSON 字段可见、超一字节字段不可见、查询标签保留及新事务状态重置；Rust 超限继续且不拒绝。原版公开宿主调用返回1且无干预/status200。实际原始输出为 `minimal-rust-rust.{stdout,stderr}` 与 `minimal-rust-native.{stdout,stderr}`。具体错误变量及字段值仅限报告表述的范围。不能据此关闭完整夹具缺口，也不推论默认值、其他处理器、总上限触发或参数准入。
+
 ## 作者侧 Rust 检查
 
 在 Rust 检查点 `cbdef071`（完整 SHA `cbdef071920e29a0b1bca1a826140b9d9d954bcc`）分别执行：`cargo test --workspace --locked` 通过；`cargo clippy --workspace --all-targets --locked -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过；全新目标目录下 `CARGO_TARGET_DIR=/tmp/t1318-clean-final RUSTFLAGS='-D warnings' cargo build --workspace --locked` 通过。定向测试 `request_fields::explicit_json_processor_obeys_no_files_limit_and_is_transaction_local` 与新增的 `request_body_marker_collection_counts_compile_and_match` 在此版本通过（后一项在 workspace 测试前单独运行）。上述客户端调用是独立的兼容性观察失败：Engine.load 返回记录的 unsupported macro；这不是测试套件失败。未新增依赖、FFI 或 unsafe 变更。
 
 在上述记录提交之后，Rust 检查点 `90c86897771bb398662a2ab5d8f9ea9793c88620` 新增定向宿主决策回归：total=100、no-files=13、选定 JSON 正文 14 字节时，phase 2 继续；超限决策 `inbound_data_error=true` 且 `rejected=false`；JSON 字段不可见，JSON 标签规则不匹配。该检查点执行的 `cargo test --workspace --locked`、`cargo clippy --workspace --all-targets --locked -- -D warnings` 和 `cargo +nightly fmt --all -- --check` 均通过。此前的 clean warnings build 仍适用，因为本增量只改集成测试。
+
+## 对审查意见 #6361876147 的增量处理
+
+已删除 `%{REQBODY_PROCESSOR_ERROR_MSG}` 的推测性无条件空值投影：Rust 宏展开器并未支持此宏，不能依据一次有限原版观测而静默返回空字符串。因此，配对缩减夹具省略此快照插值但保留全部请求；双方客户端已使用完全相同的物理 `minimal-rust.conf` 重新运行。新捕获输出替代先前的缩减配对输出，上方夹具 SHA 为准。六个案例中 Rust 阶段1至5均返回 `Continue`；原版输出保留宿主返回值和干预记录。完整原始夹具仍保留，Rust 加载仍因 `INBOUND_DATA_ERROR` 失败；这不构成完整文件配对。不对 Rust 的处理器错误消息行为作出结论。
+
+增量源代码版本的 Rust 配对客户端命令为 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/minimal-rust.conf`；从缩减证据规则中移除此不支持宏后，命令成功。提交前的针对性测试 `cargo test -p modsec --test request_fields explicit_json_processor_obeys_no_files_limit_and_is_transaction_local -- --exact` 通过。上文记录的前一版本干净锁定构建、工作区测试、Clippy 和 nightly 格式结果不能证明增量版本通过；须在新检查点重跑适用检查。
