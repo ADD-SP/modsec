@@ -144,9 +144,16 @@ def main():
                         "execution": "not_started", "raw_case": record, "reason": str(error)}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
-            if result.returncode == 0:
+            # A completed native transcript is useful evidence even when the
+            # fixture's HTTP predicate fails. The child's exit code remains
+            # attached as evidence; transport/adapter errors have no JSON.
+            try:
+                parsed_child = json.loads(result.stdout) if result.stdout.strip() else None
+            except json.JSONDecodeError:
+                parsed_child = None
+            if isinstance(parsed_child, dict) and "stages" in parsed_child:
                 try:
-                    observation = json.loads(result.stdout)
+                    observation = parsed_child
                     if not isinstance(observation, dict):
                         raise ValueError("child result is not a JSON object")
                 except (json.JSONDecodeError, ValueError) as error:
@@ -159,7 +166,11 @@ def main():
                     print(json.dumps(item, sort_keys=True)); continue
                 item = {"source": source, **identity, "status": "observed", "execution": "child_result_valid",
                         "raw_case": record,
-                        "observation": observation}
+                        "observation": observation,
+                        "child_exit_code": result.returncode,
+                        "http_assertion": observation.get("http_assertion")}
+                if observation.get("http_assertion") == "mismatch":
+                    item.update({"status": "failure", "category": "http_assertion_mismatch"})
                 expected = record.get("expected", {}) if isinstance(record, dict) else {}
                 parser_error = expected.get("parser_error") if isinstance(expected, dict) else None
                 if isinstance(parser_error, str) and parser_error:
