@@ -171,8 +171,8 @@ pub mod xml;
 
 mod extension;
 pub use extension::{
-    Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
-    OperatorError, OperatorRegistrationError, OperatorRegistry,
+    Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
+    Operator, OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
@@ -297,6 +297,8 @@ pub enum TransactionError {
     Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// A custom action failure raised through the source-preserving opt-in hook.
+    ActionFailure(extension::ActionFailure),
     /// A time-derived request variable could not be resolved.
     VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
@@ -318,6 +320,7 @@ impl fmt::Display for TransactionError {
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
@@ -335,6 +338,7 @@ impl Error for TransactionError {
             Self::Transformation(error) => Some(error),
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::ActionFailure(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
@@ -1203,11 +1207,25 @@ impl Engine {
                         continue;
                     }
                     "SecArgumentSeparator" => {
-                        let bytes = directive.body.trim().as_bytes();
+                        // v3.0.17 only applies this setting when the argument
+                        // consists of one token. A trailing token is accepted
+                        // by the loader but leaves the prior setting intact.
+                        let mut tokens = directive.body.split_ascii_whitespace();
+                        let value = tokens.next().unwrap_or("");
+                        let value = if (value.starts_with('\'') && value.ends_with('\''))
+                            || (value.starts_with('"') && value.ends_with('"'))
+                        {
+                            &value[1..value.len() - 1]
+                        } else {
+                            value
+                        };
+                        let bytes = value.as_bytes();
                         if bytes.len() != 1 || !bytes[0].is_ascii() {
                             return Err(LoadError::new(line, "invalid SecArgumentSeparator value"));
                         }
-                        argument_separator = bytes[0];
+                        if tokens.next().is_none() {
+                            argument_separator = bytes[0];
+                        }
                         continue;
                     }
                     "SecArgumentsLimit" => {
@@ -1237,7 +1255,17 @@ impl Engine {
                                 return Err(LoadError::new(line, "invalid SecWebAppId value"));
                             }
                             &quoted[..=end]
-                        } else if value.is_empty() || value.starts_with('\'') {
+                        } else if value.starts_with('\'') {
+                            // The native directive parser treats a matched single-quoted
+                            // label as delimited, but an unmatched opening quote as data.
+                            // Unlike the double-quoted path, the matched delimiters are
+                            // both removed and an empty single-quoted label is valid.
+                            if value.len() >= 2 && value.ends_with('\'') {
+                                &value[1..value.len() - 1]
+                            } else {
+                                value
+                            }
+                        } else if value.is_empty() {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
                         } else {
                             value

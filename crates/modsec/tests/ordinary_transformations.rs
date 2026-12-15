@@ -8,6 +8,46 @@ fn run(rule: &str, value: &[u8]) -> Outcome {
 }
 
 #[test]
+fn trim_family_matches_c_locale_ascii_whitespace_without_touching_interior_bytes() {
+    type TrimCase = (&'static str, &'static [u8], &'static [u8], &'static [u8]);
+    let cases: [TrimCase; 3] = [
+        ("trim", b"\x0b pear\t\x0b", b"pear", b"plum"),
+        ("trimLeft", b"\x0b pear\t\x0b", b"pear\t\x0b", b"plum"),
+        ("trimRight", b"\x0b pear\t\x0b", b"\x0b pear", b"plum"),
+    ];
+    for (offset, (name, input, expected, miss)) in cases.into_iter().enumerate() {
+        let id = 234100 + offset as u32;
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq {}\" \"id:{id},phase:1,deny,status:403,t:{name}\"\n",
+                String::from_utf8_lossy(expected)
+            ))
+            .unwrap();
+        let mut matching = rules.transaction(Request::with_uri(input, b"/"));
+        assert_eq!(
+            matching.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+        let mut nonmatching = rules.transaction(Request::with_uri(miss, b"/"));
+        assert_eq!(
+            nonmatching.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        let mut isolated = rules.transaction(Request::with_uri(input, b"/"));
+        assert_eq!(
+            isolated.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+    }
+}
+
+#[test]
 fn url_encode_public_rule_matches_published_fruit_label_reproducer() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq a%2db%2ec%5fd\" \"id:234001,phase:1,deny,status:403,t:urlEncode\"\n")
