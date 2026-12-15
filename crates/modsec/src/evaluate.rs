@@ -628,26 +628,16 @@ pub(super) fn request_headers(
                                 MethodOperator::Regex {
                                     regex,
                                     negated: op_negated,
-                                    global,
+                                    global: _,
                                 } => {
                                     if !op_negated {
-                                        captures = if *global {
-                                            match_regex_operand(
-                                                operator,
-                                                regex,
-                                                parameter.as_bytes(),
-                                                &rhs,
-                                                value,
-                                            )?
-                                        } else {
-                                            match_regex_operand(
-                                                operator,
-                                                regex,
-                                                parameter.as_bytes(),
-                                                &rhs,
-                                                value,
-                                            )?
-                                        };
+                                        captures = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            &rhs,
+                                            value,
+                                        )?;
                                         if captures.is_some() {
                                             capture_subject = Some(value.to_vec());
                                         }
