@@ -1,6 +1,6 @@
 use modsec::{ConfigSource, Engine, Outcome, Request};
 
-const METHOD: &str = r#"SecRule "REQUEST_METHOD, REQUEST_URI" "@streq POST" "id:990101,phase:1,pass,log,msg:'fruit method'""#;
+const METHOD: &str = r#"SecRule "REQUEST_METHOD,REQUEST_URI" "@streq POST" "id:990101,phase:1,pass,log,msg:'fruit method'""#;
 const URI: &str = r#"SecRule "REQUEST_METHOD|REQUEST_URI" "@streq /fruit" "id:990102,phase:1,pass,log,msg:'fruit uri'""#;
 
 fn assert_effect(rules: &modsec::RuleSet, method: &[u8], uri: &[u8], expected: &[&str]) {
@@ -46,6 +46,7 @@ fn comma_and_pipe_outer_quoted_targets_match_method_and_uri_across_sources() {
 fn malformed_outer_quoted_separators_are_rejected() {
     for targets in [
         "REQUEST_METHOD,,REQUEST_URI",
+        "REQUEST_METHOD, REQUEST_URI",
         "REQUEST_METHOD,",
         ",REQUEST_URI",
         "REQUEST_METHOD||REQUEST_URI",
