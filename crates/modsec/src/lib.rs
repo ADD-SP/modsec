@@ -3355,8 +3355,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Return the effective correlation label, including an automatically
-    /// generated label owned by this transaction. This host-only readback does
-    /// not alter the request's raw `unique_id()` value or variable projection.
+    /// generated label owned by this transaction. On the opt-in
+    /// `transaction_with_correlation` path, ordinary `UNIQUE_ID` reads and
+    /// retained rule text use that generated value. The raw request
+    /// `unique_id()` remains unchanged; ordinary transaction creation remains
+    /// unchanged as well.
     pub fn correlation_id(&self) -> Option<&[u8]> {
         self.request.effective_unique_id().or_else(|| {
             self.generated_unique_id

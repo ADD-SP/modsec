@@ -34,8 +34,9 @@ through `correlation_id()`, while the legacy raw `unique_id()` remains `None`.
 Explicit labels, including empty labels, and effective override precedence are
 unchanged. The generated label is stable across interleaved transactions and
 borrows no caller buffer. Allocation exhaustion is returned as
-`EffectiveUniqueIdError`. This first host-only API does **not** project the
-owned fallback into `UNIQUE_ID` variable/macro reads or retained rule text;
-that remains a separately scoped compatibility gap. The label is ordinary
+`EffectiveUniqueIdError`. On this opt-in path, ordinary `UNIQUE_ID` variable
+and macro reads, TX expansion, and retained rule text use the same generated
+label. The raw request `unique_id()` remains absent, and ordinary transaction
+creation does not generate a fallback. The label is ordinary
 local correlation only, not a secret or authentication/session/tracking value.
 See regression `transaction_correlation` (Gap follow-up under §5.5).
