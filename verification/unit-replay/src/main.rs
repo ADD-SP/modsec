@@ -161,14 +161,14 @@ fn main() {
     for line in io::stdin().lock().lines() {
         match line {
             Ok(line) => {
-                if let Some((identity, request)) = line.split_once('\t') {
-                    if identity.starts_with("id:") {
-                        println!("{}\t{}", identity, process_line(request));
-                        continue;
-                    }
+                if let Some((identity, request)) = line.split_once('\t')
+                    && identity.starts_with("id:")
+                {
+                    println!("{}\t{}", identity, process_line(request));
+                    continue;
                 }
                 println!("{}", process_line(&line));
-            },
+            }
             Err(_) => break,
         }
     }
