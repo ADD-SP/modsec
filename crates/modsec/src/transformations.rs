@@ -371,6 +371,8 @@ pub enum Transformation {
     Base64Encode,
     /// Decode pairs of hexadecimal digits; invalid input is preserved unchanged.
     HexDecode,
+    /// Decode hexadecimal byte runs introduced by a `0x`/`0X` marker.
+    SqlHexDecode,
     /// Percent-encode bytes using the v3 urlEncode safe set.
     UrlEncode,
     /// Replace the input with its decimal byte length in ASCII.
@@ -420,6 +422,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         ("base64DecodeExt", "base64DecodeExt"),
         ("base64Encode", "base64Encode"),
         ("hexDecode", "hexDecode"),
+        ("sqlHexDecode", "sqlHexDecode"),
         ("urlEncode", "urlEncode"),
         ("length", "length"),
         ("parityEven7bit", "parityEven7bit"),
@@ -459,6 +462,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "base64DecodeExt" => Transformation::Base64DecodeExt,
         "base64Encode" => Transformation::Base64Encode,
         "hexDecode" => Transformation::HexDecode,
+        "sqlHexDecode" => Transformation::SqlHexDecode,
         "urlEncode" => Transformation::UrlEncode,
         "length" => Transformation::Length,
         "parityEven7bit" => Transformation::ParityEven7bit,
@@ -543,6 +547,7 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::Base64DecodeExt => base64_decode_ext(value),
             Transformation::Base64Encode => base64_encode(value),
             Transformation::HexDecode => hex_decode(value),
+            Transformation::SqlHexDecode => sql_hex_decode(value),
             Transformation::UrlEncode => url_encode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
             Transformation::ParityEven7bit => parity_7bit(value, true),
@@ -562,6 +567,36 @@ fn parity_7bit(value: Cow<'_, [u8]>, even: bool) -> Cow<'_, [u8]> {
         let odd_ones = low.count_ones() % 2 != 0;
         if odd_ones == even { low | 0x80 } else { low }
     })
+}
+
+fn sql_hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut output = Vec::with_capacity(input.len());
+    let mut index = 0;
+    let mut changed = false;
+    while index < input.len() {
+        if index + 3 < input.len()
+            && input[index] == b'0'
+            && input[index + 1].eq_ignore_ascii_case(&b'x')
+            && input[index + 2].is_ascii_hexdigit()
+            && input[index + 3].is_ascii_hexdigit()
+        {
+            changed = true;
+            index += 2;
+            while index + 1 < input.len() {
+                if !input[index].is_ascii_hexdigit() || !input[index + 1].is_ascii_hexdigit() {
+                    break;
+                }
+                let (high, low) = (hex_digit(input[index]), hex_digit(input[index + 1]));
+                output.push((high << 4) | low);
+                index += 2;
+            }
+        } else {
+            output.push(input[index]);
+            index += 1;
+        }
+    }
+    if changed { Cow::Owned(output) } else { value }
 }
 
 #[allow(dead_code)]
@@ -1485,6 +1520,27 @@ mod tests {
         assert_eq!(
             apply_transformations(b"4869", &[Transformation::HexDecode]).as_ref(),
             b"Hi"
+        );
+        assert_eq!(
+            resolve_builtin("sqlHexDecode"),
+            Some(Transformation::SqlHexDecode)
+        );
+        assert_eq!(
+            resolve_builtin("SQLHEXDECODE"),
+            Some(Transformation::SqlHexDecode)
+        );
+        assert_eq!(resolve_builtin("notSqlHexDecode"), None);
+        assert_eq!(
+            apply_transformations(b"Fruit: 0x6170706c65", &[Transformation::SqlHexDecode]).as_ref(),
+            b"Fruit: apple"
+        );
+        assert_eq!(
+            apply_transformations(b"Fruit: apple", &[Transformation::SqlHexDecode]).as_ref(),
+            b"Fruit: apple"
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::SqlHexDecode]).as_ref(),
+            b""
         );
         assert_eq!(
             apply_transformations(b"4", &[Transformation::HexDecode]).as_ref(),
