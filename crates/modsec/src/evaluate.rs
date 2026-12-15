@@ -31,6 +31,7 @@ type Condition<'a> = (
     Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
     bool,
+    bool,
 );
 
 /// Common `@rx` execution boundary for every evaluator dispatch site. Returning
@@ -85,15 +86,16 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
             transformations,
             multi_match,
             capture,
-        } => Box::new(conditions(condition).map(move |(leaf, _, _, _)| {
+        } => Box::new(conditions(condition).map(move |(leaf, _, _, _, _)| {
             (
                 leaf,
                 Some(transformations.as_slice()),
                 Some(*multi_match),
                 *capture,
+                true,
             )
         })),
-        leaf => Box::new(std::iter::once((leaf, None, None, true))),
+        leaf => Box::new(std::iter::once((leaf, None, None, true, false))),
     }
 }
 
@@ -105,7 +107,7 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
         return None;
     }
     let mut leaves = conditions(&rule.condition);
-    let (leaf, transformations, _, _) = leaves.next()?;
+    let (leaf, transformations, _, _, _) = leaves.next()?;
     if leaves.next().is_some() {
         return None;
     }
@@ -206,12 +208,12 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-        for (condition, member_transformations, member_multi_match, member_capture) in
+        for (condition, member_transformations, member_multi_match, member_capture, chain_member) in
             conditions(&rule.condition)
         {
             let prior_captures = captures.clone();
             let prior_capture_subject = capture_subject.clone();
-            if member_capture {
+            if member_capture && chain_member {
                 captures = None;
                 capture_subject = None;
             }
@@ -324,7 +326,10 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if member_capture && yes {
+                                        if member_capture
+                                            && yes
+                                            && (chain_member || captures.is_none())
+                                        {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -381,7 +386,10 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if member_capture && yes {
+                                        if member_capture
+                                            && yes
+                                            && (chain_member || captures.is_none())
+                                        {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -445,7 +453,10 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let matched = found.is_some();
-                                        if member_capture && matched {
+                                        if member_capture
+                                            && matched
+                                            && (chain_member || captures.is_none())
+                                        {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -669,7 +680,10 @@ pub(super) fn request_headers(
                                                 candidate,
                                             )?;
                                             let matched = found.is_some();
-                                            if member_capture && matched {
+                                            if member_capture
+                                                && matched
+                                                && (chain_member || captures.is_none())
+                                            {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
                                             }
@@ -780,7 +794,10 @@ pub(super) fn request_headers(
                                             value,
                                         )?;
                                         let found_matches = found.is_some();
-                                        if member_capture && found_matches {
+                                        if member_capture
+                                            && found_matches
+                                            && (chain_member || captures.is_none())
+                                        {
                                             captures = found;
                                             capture_subject = Some(value.to_vec());
                                         }
@@ -991,12 +1008,14 @@ pub(super) fn request_headers(
                 }
             };
             if !leaf_matches {
-                captures = prior_captures;
-                capture_subject = prior_capture_subject;
+                if member_capture && chain_member {
+                    captures = prior_captures;
+                    capture_subject = prior_capture_subject;
+                }
                 rule_matches = false;
                 break;
             }
-            if captures.is_none() {
+            if member_capture && chain_member && captures.is_none() {
                 captures = prior_captures;
                 capture_subject = prior_capture_subject;
             }
