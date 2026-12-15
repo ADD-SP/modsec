@@ -25,4 +25,20 @@ int main() {
     for (const auto &m:tx.m_rulesMessages) std::cout << " rule=" << m.m_rule.m_ruleId;
     std::cout << '\n';
   }
+  // An independent phase-1 rule set demonstrates that the variable is not
+  // visible before response headers are processed (even if supplied later).
+  RulesSet early_rules;
+  const char *early_text = "SecRuleEngine On\n"
+    "SecRule RESPONSE_CONTENT_TYPE \"@streq text/pear\" \"id:71604,phase:1,deny,status:464\"\n";
+  if (early_rules.load(early_text) < 0) { std::cerr << early_rules.m_parserError.str() << '\n'; return 2; }
+  Transaction early(&engine, &early_rules, nullptr);
+  int early_rc=early.processConnection("127.0.0.1",12345,"127.0.0.1",80);
+  if (early_rc>=0) early_rc=early.processURI("/synthetic","GET","1.1");
+  if (early_rc>=0) early_rc=early.processRequestHeaders();
+  ModSecurityIntervention early_i{}; bool early_blocked=early.intervention(&early_i);
+  std::cout << "early-before-response request=" << early_rc
+    << " intervention=" << early_blocked << " status=" << (early_blocked?early_i.status:0) << '\n';
+  if (early_rc>=0) early_rc=early.addResponseHeader("Content-Type","text/pear");
+  if (early_rc>=0) early_rc=early.processResponseHeaders(200,"HTTP/1.1");
+  std::cout << "early-after-response response=" << early_rc << '\n';
 }

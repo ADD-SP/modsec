@@ -1,6 +1,6 @@
-Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `text/pear' against variable `RESPONSE_CONTENT_TYPE' (Value: `text/pear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "71601"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179732001447.237776"] [ref "v0,9"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179732001447.237776"]
 value=text/pear request=1 intervention=1 status=462 rule=71601 rule=71602
-Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `text/pear' against variable `RESPONSE_CONTENT_TYPE' (Value: `text/pear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "71601"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179732001435.512684"] [ref "v0,9"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179732001435.512684"]
 value=text/pear; charset=utf-8 request=1 intervention=1 status=462 rule=71601 rule=71602
 value=text/plum; charset=utf-8 request=1 intervention=1 status=463 rule=71603
 value=<absent> request=1 intervention=0 status=0
+early-before-response request=1 intervention=0 status=0
+early-after-response response=1
