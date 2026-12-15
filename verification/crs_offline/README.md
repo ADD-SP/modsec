@@ -143,6 +143,15 @@ configuration-presence readback remains unavailable; no FNV observation is
 promoted to SHA-256. Raw phase records are retained. This limited trial does not
 prove engine file-read provenance or full profile admission.
 
+The generic `paired_report` consumer validates that receipt when an inventory
+stage declares `load_identity`: the producer's load instance and logical profile
+identity must match exactly, and startup observations must be present. Missing or
+cross-profile receipts make the observation unusable for IDs and predicates.
+Stages without a declared load identity retain legacy reporting behavior and
+report the binding as unavailable. Effective measurements and declaration
+presence remain separate evidence; absent, explicitly unset, unknown, and a
+measured false value must not be collapsed.
+
 ### Rust Engine stage bridge (limited known-answer path)
 
 `engine_stage.py` consumes the same parsed stage records as the offline adapter

@@ -204,3 +204,9 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 （不是 native 实际读取摘要）、生产者专属 load instance，以及彼此分开的声明设置和
 实测设置字段。Native 配置存在性 getter 仍不可用；不会把 FNV 观测提升为 SHA-256。
 原始阶段记录予以保留。此有限测试不证明引擎实际文件读取来源，也不证明完整配置已加载。
+
+通用 `paired_report` consumer 在 inventory 阶段声明 `load_identity` 时会验证收据：
+生产者 load instance 与逻辑配置身份必须精确匹配，且必须存在启动观测。缺失或跨配置
+收据会使观测不能用于规则 ID 或断言。未声明 load identity 的旧阶段仍可报告，但绑定
+状态明确为不可用。有效测量和配置声明存在性是不同证据；缺失、明确未设置、未知及
+实测为 false 不得混为一谈。

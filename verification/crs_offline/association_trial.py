@@ -118,8 +118,14 @@ def consume(native, rust, uris, expected_stages=None, profile_bytes=None, logica
     # Client transaction IDs remain producer-specific; stage association is the
     # shared key, never equality of those IDs.
     identity = {'path': 'named-fruit.yaml', 'sha256': hashlib.sha256(b'named-fruit').hexdigest(), 'ordinal': 0}
+    require(isinstance(profile_bytes, bytes), 'missing synthetic declaration bytes')
+    profile_id = hashlib.sha256(profile_bytes).hexdigest()
+    load_identity = {producer: {'load_instance': f'{producer}:{logical_profile}:{profile_id}',
+                    'profile_identity': {'logical_profile': logical_profile, 'sha256': profile_id}}
+                     for producer in ('native', 'rust')}
     expected_stages = expected_stages or [[74001, 74002], []]
     stages = [{'ordinal': i, 'identity': {**identity, 'stage_ordinal': i},
+               'load_identity': load_identity,
                'expectation': {'log': ({'expect_ids': ids} if ids else
                                        {'no_expect_ids': [74001, 74002]})}}
               for i, ids in enumerate(expected_stages)]
@@ -129,8 +135,6 @@ def consume(native, rust, uris, expected_stages=None, profile_bytes=None, logica
     # transaction IDs are local to each producer and never serve as a join key.
     # Hash only the bytes supplied by this synthetic declaration producer.
     # This is not evidence of what either engine read from disk.
-    require(isinstance(profile_bytes, bytes), 'missing synthetic declaration bytes')
-    profile_id = hashlib.sha256(profile_bytes).hexdigest()
     def observations(producer, names):
         rows = []
         for index, name in enumerate(names):
