@@ -79,13 +79,25 @@ fn native_named_phase_spellings_are_not_extended_to_body_aliases() {
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [7096]);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7096]
+    );
 
     for (kind, source) in [
-        ("rule", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7097,phase:request_body,pass\"\n"),
-        ("default", "SecDefaultAction \"phase:REQUEST_BODY,pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7098,pass\"\n"),
+        (
+            "rule",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7097,phase:request_body,pass\"\n",
+        ),
+        (
+            "default",
+            "SecDefaultAction \"phase:REQUEST_BODY,pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7098,pass\"\n",
+        ),
     ] {
-        assert!(Engine.load(&format!("SecRuleEngine On\n{source}")).is_err(), "{kind}");
+        assert!(
+            Engine.load(&format!("SecRuleEngine On\n{source}")).is_err(),
+            "{kind}"
+        );
     }
 }
 

@@ -319,7 +319,12 @@ mod tests {
         }
         assert_eq!(Phase::parse("2"), Some(Phase::RequestBody));
         assert_eq!(Phase::parse("4"), Some(Phase::ResponseBody));
-        for unsupported in ["REQUEST_BODY", "request_body", "RESPONSE_BODY", "response_body"] {
+        for unsupported in [
+            "REQUEST_BODY",
+            "request_body",
+            "RESPONSE_BODY",
+            "response_body",
+        ] {
             assert_eq!(Phase::parse(unsupported), None, "{unsupported}");
         }
         for invalid in ["0", "6", "1tail", "unknown", "REQUESTBODY"] {
