@@ -24,6 +24,60 @@ def has_indeterminate(value):
 
 def byte_string(value):
     return upstream_json2bin(value).encode("utf-8", "surrogateescape")
+
+def parse_adapter_output(raw, returncode=0):
+    """Accept exactly one complete hex-byte record; retain transport failures."""
+    if returncode:
+        return None, "adapter_process_error"
+    if not raw or not raw.endswith(b"\n") or raw.count(b"\n") != 1 or b"\r" in raw:
+        return None, "malformed_or_truncated_adapter_output"
+    try:
+        record = raw[:-1].decode("ascii")
+        if len(record) % 2 or any(c not in "0123456789abcdefABCDEF" for c in record):
+            raise ValueError
+        return bytes.fromhex(record), None
+    except (ValueError, UnicodeDecodeError):
+        return None, "malformed_adapter_output"
+
+def decode_expected(case):
+    """Classify expectation independently from whether this case asserts output."""
+    if "output" not in case:
+        return "not_asserted", None
+    value = case["output"]
+    if not isinstance(value, str):
+        return "invalid_expected_output", None
+    if has_indeterminate(value):
+        return "indeterminate_expected_output", None
+    return "assertable", byte_string(value)
+
+def replay_entry(row, run_adapter):
+    """Return one terminal ledger row, even when dispatch or transport fails."""
+    case = row["case"]
+    name, value = case.get("name"), case.get("input")
+    observation = error = None
+    dispatch_name = ALIASES.get(name, name)
+    if dispatch_name not in SUPPORTED:
+        error = "unsupported_transformation"
+    elif not isinstance(value, str):
+        error = "invalid_fixture_input"
+    elif has_indeterminate(value):
+        error = "indeterminate_upstream_json2bin"
+    else:
+        request = f"transform-{dispatch_name}\t{byte_string(value).hex()}\n".encode()
+        raw, returncode = run_adapter(request)
+        observation, error = parse_adapter_output(raw, returncode)
+    expected = case.get("output")
+    expected_state, expected_bytes = decode_expected(case)
+    verdict = ("not_asserted" if expected_state == "not_asserted" else
+               "invalid_expectation" if expected_state == "invalid_expected_output" else
+               "indeterminate_expectation" if expected_state == "indeterminate_expected_output" else
+               "indeterminate_observation" if observation is None else
+               "pass" if observation == expected_bytes else "fail")
+    return {"id": f"transformations:{row['source']}#{row['ordinal']}", "source": row["source"], "ordinal": row["ordinal"], "source_case": case, "expected_output_raw": expected, "expected_output_state": expected_state, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "assertion": verdict, "adapter_error": error}
+
+def write_results(output, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(x, ensure_ascii=True) + "\n" for x in output), encoding="utf-8")
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
 SUPPORTED = {"none", "lowercase", "utf8toUnicode", "trim", "compressWhitespace", "cmdLine", "removeWhitespace", "removeNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode", "escapeSeqDecode", "cssDecode", "normalizePath", "normalizePathWin", "base64Decode", "base64DecodeExt", "length", "replaceComments", "removeComments", "removeCommentsChar", "parityEven7bit", "parityOdd7bit", "parityZero7bit"}
 
@@ -35,35 +89,12 @@ ALIASES = {"cmd_line": "cmdLine", "normalisePath": "normalizePath",
 def main():
     entries = [json.loads(line) for line in INVENTORY.read_text(encoding="utf-8").split("\n") if line]
     entries = [row for row in entries if row["category"] == "transformations"]
-    output = []
-    for row in entries:
-        case = row["case"]
-        name, value = case.get("name"), case.get("input")
-        observation = error = None
-        dispatch_name = ALIASES.get(name, name)
-        if dispatch_name not in SUPPORTED:
-            error = "unsupported_transformation"
-        elif not isinstance(value, str):
-            error = "invalid_fixture_input"
-        elif has_indeterminate(value):
-            error = "indeterminate_upstream_json2bin"
-        else:
-            request = f"transform-{dispatch_name}\t{byte_string(value).hex()}\n".encode()
-            proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True)
-            raw = proc.stdout
-            if proc.returncode or not raw.endswith(b"\n") or raw.count(b"\n") != 1:
-                error = "adapter_process_or_framing_error"
-            else:
-                try:
-                    observation = bytes.fromhex(raw[:-1].decode("ascii"))
-                except (ValueError, UnicodeDecodeError):
-                    error = "adapter_output_error"
-        expected = case.get("output")
-        expected_bytes = byte_string(expected) if isinstance(expected, str) and not has_indeterminate(expected) else None
-        verdict = "not_asserted" if observation is None or expected_bytes is None else ("pass" if observation == expected_bytes else "fail")
-        output.append({"id": f"transformations:{row['source']}#{row['ordinal']}", "source": row["source"], "ordinal": row["ordinal"], "case": case, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "assertion": verdict, "adapter_error": error})
+    def run_adapter(request):
+        proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True)
+        return proc.stdout, proc.returncode
+    output = [replay_entry(row, run_adapter) for row in entries]
     path = ROOT / "verification/unit-replay/results/transformations.jsonl"
-    path.write_text("".join(json.dumps(x, ensure_ascii=True) + "\n" for x in output), encoding="utf-8")
+    write_results(output, path)
     from collections import Counter
     print(json.dumps({"total": len(output), **Counter(x["assertion"] for x in output), "unsupported": sum(x["adapter_error"] == "unsupported_transformation" for x in output), "result": str(path)}, sort_keys=True))
 
