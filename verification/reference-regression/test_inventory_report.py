@@ -36,8 +36,13 @@ class InventoryReportTests(unittest.TestCase):
                        "transaction_order": [0], "phase_order": ["phase1"], "fixture_identity": {"source_root": root,
                            "relative_path": path, "source_sha256": digest, "ordinal": 0}},
                    "http_assertion": {"disposition": "failed", "actual": 401},
-                   "observation": {"stages": [{"phase": "request_headers", "status": native_status,
-                                                "intervention": True}]}}]
+                   "observation": {"stages": [{"stage": "request_headers", "status": native_status,
+                                                "intervention": True}], "phase_calls": [
+                       {"stage": "request_headers", "state": "called", "return_code": 0, "return_code_availability": "available"},
+                       {"stage": "request_body", "state": "omitted", "return_code": None, "return_code_availability": "unavailable"},
+                       {"stage": "response_headers", "state": "called", "return_code": 0, "return_code_availability": "available"},
+                       {"stage": "response_body", "state": "called", "return_code": 0, "return_code_availability": "available"},
+                       {"stage": "logging", "state": "called", "return_code": None, "return_code_availability": "unavailable"}]}}]
         rust = [{"root": root, "path": path, "source_file_sha256": digest, "ordinal": 0,
                  "disposition": rust_disposition,
                  "producer_scope": {"schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py", "producer_sha256": rust_producer,
@@ -62,7 +67,7 @@ class InventoryReportTests(unittest.TestCase):
                    "initial_state": {"native": native[0]["producer_scope"]["initial_state"], "rust": rust[0]["producer_scope"]["initial_state"]},
                    "transaction_order": {"native": [0], "rust": [0]}, "phase_order": {"native": ["phase1"], "rust": ["phase1"]},
                    "native_manifest": {**common, "producer_schema": "modsec-reference-run-batch/v1",
-                       "source_root": root, "stage_bindings": [{"source_index": 0, "source_phase": "request_headers", "stage": "request_headers", "transaction": "tx0"}]},
+                       "source_root": root, "stage_bindings": [{"source_index": 0, "source_stage": "request_headers", "stage": "request_headers", "transaction": "tx0"}]},
                    "rust_manifest": {**common, "producer_schema": "modsec-rust-reference-run-batch/v1",
                        "stage_bindings": [{"source_index": 0, "source_stage": "request_headers", "stage": "request_headers", "transaction": "tx0"}]},
                    "correspondence": {**common, "stage": "request_headers", "transaction": "tx0",
@@ -91,7 +96,7 @@ class InventoryReportTests(unittest.TestCase):
         del native[0]["observation"]["stages"][0]["status"]
         missing = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(missing["disposition"], "compared")
-        self.assertEqual(missing["actual_fields"][0]["disposition"], "invalid_or_missing")
+        self.assertEqual(missing["actual_fields"][0]["disposition"], "not_comparable")
         self.assertEqual(missing["identity"][0], "suite/a/case.json")
 
     def test_equal_rejection_is_not_execution_and_unavailable_load_is_explicit(self):

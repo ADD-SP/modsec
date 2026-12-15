@@ -277,6 +277,17 @@ pub(super) fn compile(
                 | Statement::ActionUpdate { .. }
         )
     });
+    // A phase default can occur after a rule declaration. Keep its transform
+    // list available to rule lowering, while the ordered pass below remains
+    // responsible for validating declarations and duplicate defaults.
+    let mut future_phase_transforms: [Option<Vec<String>>; 5] = std::array::from_fn(|_| None);
+    for statement in &statements {
+        if let Statement::DefaultAction { body, .. } = statement
+            && let Ok((default, _)) = crate::defaults::lower_with_metadata(body)
+        {
+            future_phase_transforms[default.phase as usize - 1] = Some(default.transformations);
+        }
+    }
     let mut mode = None;
     let mut rules = Vec::new();
     let mut declaration_lines = std::collections::HashMap::new();
@@ -1320,6 +1331,22 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
+                let future_transforms = inherited_default
+                    .is_none()
+                    .then(|| {
+                        effective_phase
+                            .and_then(|phase| future_phase_transforms[phase as usize - 1].as_ref())
+                            .or_else(|| future_phase_transforms[0].as_ref())
+                    })
+                    .flatten();
+                let prepared_future_transforms = future_transforms
+                    .into_iter()
+                    .flatten()
+                    .map(|name| {
+                        crate::transformations::prepare(name, transformation_registry)
+                            .map_err(|message| LoadError::new(line, message))
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
                 let mut transformations = inherited
                     .as_ref()
                     .map(|default| {
@@ -1333,7 +1360,7 @@ pub(super) fn compile(
                             .collect::<Result<Vec<_>, _>>()
                     })
                     .transpose()?
-                    .unwrap_or_default();
+                    .unwrap_or(prepared_future_transforms);
                 let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
@@ -1777,6 +1804,11 @@ pub(super) fn compile(
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if family.starts_with("REQUEST_HEADERS") => operator,
+                        MethodOperator::Regex { global: false, .. }
+                            if family.starts_with("REQUEST_HEADERS") =>
+                        {
+                            operator
+                        }
                         _ => {
                             return Err(LoadError::new(
                                 line,
@@ -1828,10 +1860,11 @@ pub(super) fn compile(
                                     | crate::StringOperator::BeginsWith
                                     | crate::StringOperator::EndsWith,
                             )
+                            | MethodOperator::Regex { global: false, .. }
                     ) {
                         return Err(LoadError::new(
                             line,
-                            "TX count requires a numeric operator, @streq, @contains, @beginsWith, or @endsWith",
+                            "TX count requires a numeric, string, or non-global regex operator",
                         ));
                     }
                     crate::state::TxReference::parse_rule(&format!("TX:{name}"))
@@ -2488,6 +2521,9 @@ pub(super) fn compile(
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)
         {
+            if rule.message.is_none() {
+                rule.message.clone_from(&metadata.message);
+            }
             if rule.logdata.is_none() {
                 rule.logdata.clone_from(&metadata.logdata);
             }

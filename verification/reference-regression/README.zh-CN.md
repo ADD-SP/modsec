@@ -120,3 +120,7 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 合成控制：`python3 -m unittest verification.reference-regression.test_inventory_report verification.reference-regression.test_stage_projection`。测试端到端覆盖不同目录下同名文件、实际值不同的失败断言、加载接受/拒绝/证据缺失、干预/状态及后续兄弟用例。旧的仅状态报告不支持加载或干预结论；既有断言仍是夹具判定，不代表实际执行等价。更多批次控制见 `verification/gaps/T891-native-request-metadata.md`。
 
 阶段投影 KAT 还会对固定合成 POST/GET 水果夹具调用本地锁定版 Rust 批处理生产器。测试将每个实际 phase-1 结果显式绑定到来源身份和阶段：类型化 `deny(status=418)` 投影为 418，而 `continue` 不会被伪造为状态码。加载拒绝及不可用/启动错误行仍标记不可靠。该测试仅覆盖生产器与投影，不是原生生产器对照或一般兼容性结论。
+
+### Native 干预状态证据与当前验证故障
+
+`adapt_native_batch` 仅在生产者明确标记发生干预，且值为精确的 Python 整数（不含 `bool`）并处于生产者约定的 100–999 闭区间时，才将阶段状态视为 HTTP 状态。干预状态缺失、为 null、非整数或超出范围时，native 记录标记为不可靠；原始记录和生命周期账本仍予保留，兄弟阶段的状态仍可见，但不能用于证明配对可靠。未发生干预时 FFI 返回码 0 仍是非 HTTP 证据，不会使其他完整记录失效。配对比较采用相同的 100–999 状态范围。此处仅为合成 KAT 覆盖，并非语料证据。未关闭的验证故障 `VERIF-REF-REGRESSION-KAT-001` 跟踪针对 [PR #606](https://github.com/ADD-SP/modsec/pull/606) 的发现，包括补充发现 #6358310815。独立审查 #6358216319 早于 #606 合并；合并时另有请求尚未完成；发现 #6358310815 则在合并后提出。这里不声称追溯批准或关闭。
