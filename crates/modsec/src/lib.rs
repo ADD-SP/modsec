@@ -4033,6 +4033,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
+            None,
         );
         self.enrich_message_context_origins(first_new_message);
         match evaluated {
@@ -4146,6 +4147,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(evaluation_request, |id| {
                 evaluation_request.with_effective_unique_id(id.as_bytes())
             });
+        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -4181,18 +4183,32 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
+            rule_outcomes.as_mut(),
         );
         self.enrich_message_context_origins(first_new_message);
+        let mut debug_write_error = None;
+        if let Some(outcomes) = rule_outcomes {
+            for (rule_id, matched) in outcomes {
+                if let Err(error) = self.write_debug_event(&format!(
+                    "rule_evaluated:phase:1:rule:{rule_id}:matched:{matched}"
+                )) {
+                    debug_write_error = Some(error);
+                    break;
+                }
+            }
+        }
         // Emit only records the evaluator actually retained. This gives the
         // diagnostic sink a stable association without inventing a match,
         // policy outcome, or rendering rule-controlled message text.
         for occurrence in first_new_message..self.messages.len() {
             let message = &self.messages[occurrence];
             let context = &self.message_contexts[occurrence];
-            self.write_debug_event(&format!(
+            if let Err(error) = self.write_debug_event(&format!(
                 "message_retained:phase:{}:rule:{}:occurrence:{}",
                 context.phase, message.rule_id, occurrence
-            ))?;
+            )) {
+                debug_write_error.get_or_insert(error);
+            }
         }
         let outcome = match evaluated {
             Ok(result) => result,
@@ -4202,6 +4218,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Err(error);
             }
         };
+        if let Some(error) = debug_write_error {
+            self.processing_failed = true;
+            self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
+            return Err(error);
+        }
         self.request_headers_intervened = !matches!(outcome, Outcome::Continue);
         self.observe_phase(
             PhaseBoundary::Finished,
@@ -4972,6 +4993,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
+            None,
         );
         self.enrich_message_context_origins(first_new_message);
         match evaluated {

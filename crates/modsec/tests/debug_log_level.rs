@@ -86,7 +86,7 @@ fn level_four_writes_measured_phase_events_for_matching_and_nonmatching_transact
             .count(),
         1
     );
-    assert_eq!(output.lines().count(), 5);
+    assert_eq!(output.lines().count(), 7);
     assert!(!output.contains("fruit"));
     assert!(output.lines().all(|line| line.starts_with("transaction:")));
     fs::remove_dir_all(directory).unwrap();
@@ -98,24 +98,24 @@ fn level_four_pairs_fruit_message_markers_with_the_matching_transaction() {
     fs::create_dir(&directory).unwrap();
     let path = directory.join("debug.log");
     let source = format!(
-        "SecDebugLogLevel 4\nSecDebugLog {}\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:731101,phase:1,pass,log,msg:'apple marker'\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:731102,phase:1,pass,log,msg:'pear marker'\"\n",
+        "SecDebugLogLevel 4\nSecDebugLog {}\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PUT\" \"id:731101,phase:1,pass,log,msg:'apple marker'\"\nSecRule REQUEST_METHOD \"@streq PATCH\" \"id:731102,phase:1,pass,log,msg:'pear marker'\"\n",
         path.display()
     );
     let rules = Engine.load(&source).unwrap();
-    for method in ["GET", "POST"] {
+    for method in ["PUT", "GET", "PATCH"] {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
-        let expected = if method == "GET" {
-            "apple marker"
-        } else {
-            "pear marker"
+        let expected: Vec<&str> = match method {
+            "PUT" => vec!["apple marker"],
+            "PATCH" => vec!["pear marker"],
+            _ => vec![],
         };
         assert_eq!(
             tx.messages()
                 .iter()
                 .filter_map(|message| message.message.as_deref())
                 .collect::<Vec<_>>(),
-            [expected]
+            expected
         );
     }
     let output = fs::read_to_string(&path).unwrap();
@@ -133,6 +133,66 @@ fn level_four_pairs_fruit_message_markers_with_the_matching_transaction() {
     );
     assert!(!output.contains("apple marker"));
     assert!(!output.contains("pear marker"));
-    assert_eq!(output.lines().count(), 6);
+    let evaluation_records = output
+        .lines()
+        .filter(|line| line.contains("rule_evaluated:"))
+        .map(|line| {
+            let (_, event) = line.split_once(' ').unwrap();
+            (
+                line.split_whitespace().next().unwrap().to_owned(),
+                event.to_owned(),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(evaluation_records.len(), 6);
+    assert!(
+        evaluation_records[0]
+            .1
+            .ends_with("rule:731101:matched:true")
+    );
+    assert!(
+        evaluation_records[1]
+            .1
+            .ends_with("rule:731102:matched:false")
+    );
+    assert!(
+        evaluation_records[2]
+            .1
+            .ends_with("rule:731101:matched:false")
+    );
+    assert!(
+        evaluation_records[3]
+            .1
+            .ends_with("rule:731102:matched:false")
+    );
+    assert!(
+        evaluation_records[4]
+            .1
+            .ends_with("rule:731101:matched:false")
+    );
+    assert!(
+        evaluation_records[5]
+            .1
+            .ends_with("rule:731102:matched:true")
+    );
+    assert_ne!(evaluation_records[0].0, evaluation_records[2].0);
+    assert_ne!(evaluation_records[2].0, evaluation_records[4].0);
+    assert_eq!(output.lines().count(), 14);
+    assert!(!output.contains("GET"));
+    assert!(!output.contains("PUT"));
+    assert!(!output.contains("PATCH"));
     fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn absent_debug_destination_keeps_default_silence() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:51803,phase:1,pass,log,msg:'private marker'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
 }
