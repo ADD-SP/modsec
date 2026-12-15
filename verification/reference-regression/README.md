@@ -10,9 +10,12 @@ there is no listener or network traffic.
 The adapter frames the request as method, URI, and HTTP version (`1.1`); the native call follows `processURI(uri, method, version)`. This order is checked with compiled public-API predicates for POST versus GET and the protocol version. The upstream v3.0.17 implementation confirms that signature and stores the second argument as `REQUEST_METHOD`. The adapter passes request and response headers, the fixture response status (default 200 only when absent), and string-array body chunks to
 the native public API. It records the return code and intervention (presence,
 status, and URL) after request headers, request body when supplied, response
-headers, and response body. Fixture `http_code` is compared with the last
-observed intervention (or 200 when none occurred); stage observations are
-printed for diagnosis. Unsupported shapes and malformed runner output fail
+headers, and response body. Fixture `http_code` is evaluated separately from
+actual observations. `http_status_observation` identifies the status source:
+public intervention, explicitly supplied host status, or unavailable host
+status. A harness default is identified separately, never promoted to an
+observed host result. Stage and raw evidence do not depend on expectations.
+Unsupported shapes and malformed runner output fail
 closed. The first regression record in
 `action-block.json` is intentionally a parser-error case, so the second record
 is used to exercise successful loading, transactions, and the fixture's

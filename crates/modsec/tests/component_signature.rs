@@ -24,6 +24,40 @@ fn component_signature_keyword_is_ascii_case_insensitive() {
 }
 
 #[test]
+fn raw_lf_and_crlf_are_retained_and_unknown_directive_is_not_swallowed() {
+    for (source, expected) in [
+        ("SecComponentSignature \"Apple\nPear/1\"\n", "Apple\nPear/1"),
+        (
+            "SecComponentSignature \"Apple\r\nPear/1\"\n",
+            "Apple\r\nPear/1",
+        ),
+    ] {
+        assert_eq!(
+            Engine.load(source).unwrap().component_signatures(),
+            &[expected]
+        );
+        let path = std::env::temp_dir().join(format!(
+            "modsec-signature-{}-{}",
+            std::process::id(),
+            source.len()
+        ));
+        std::fs::write(&path, source).unwrap();
+        assert_eq!(
+            Engine.load_file(&path).unwrap().component_signatures(),
+            &[expected]
+        );
+        std::fs::remove_file(path).unwrap();
+    }
+    let following = "SecComponentSignature \"Apple\nPear/1\"\nSecUnknownDirective On\n";
+    let error = Engine.load(following).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("invalid or unsupported directive syntax")
+    );
+}
+
+#[test]
 fn rejects_malformed_or_empty_component_signatures() {
     for directive in [
         "SecComponentSignature",

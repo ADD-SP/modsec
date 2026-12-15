@@ -151,6 +151,69 @@ impl<'a> SourceMap<'a> {
         }
         result
     }
+
+    /// Frame quoted `SecComponentSignature` records across raw physical lines.
+    /// Other directives retain ordinary logical-line framing.
+    pub(crate) fn component_signature_lines(&self) -> Vec<LogicalLine> {
+        let lines = self.logical_lines();
+        let mut out: Vec<LogicalLine> = Vec::with_capacity(lines.len());
+        let mut pending: Option<LogicalLine> = None;
+        for line in lines {
+            if let Some(mut record) = pending.take() {
+                let offset = record.text.len();
+                // Preserve the actual physical line break, including CRLF.
+                let prior_end = record.origins.last().map_or(record.start, |v| v + 1);
+                let next_start = line.start;
+                record.text.push_str(&self.source[prior_end..next_start]);
+                record.origins.extend(prior_end..next_start);
+                record.text.push_str(&line.text);
+                record.origins.extend(line.origins);
+                record.eof_origin = line.eof_origin;
+                let _ = offset;
+                if signature_quote_open(&record.text) {
+                    pending = Some(record);
+                } else {
+                    out.push(record);
+                }
+                continue;
+            }
+            let is_signature = line
+                .text
+                .split_once(char::is_whitespace)
+                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecComponentSignature"));
+            if is_signature && signature_quote_open(&line.text) {
+                pending = Some(line);
+            } else {
+                out.push(line);
+            }
+        }
+        if let Some(record) = pending {
+            out.push(record);
+        }
+        out
+    }
+}
+
+fn signature_quote_open(text: &str) -> bool {
+    let Some((_, body)) = text.split_once(char::is_whitespace) else {
+        return false;
+    };
+    let Some(start) = body.find('"') else {
+        return false;
+    };
+    let mut escaped = false;
+    for ch in body[start + 1..].chars() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        if ch == '\\' {
+            escaped = true;
+        } else if ch == '"' {
+            return false;
+        }
+    }
+    true
 }
 
 /// Logical text plus byte origins for every UTF-8 byte.
@@ -212,5 +275,43 @@ impl LogicalLine {
                 + 1
         };
         source.range(start..end)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SourceMap;
+
+    #[test]
+    fn component_signature_framing_preserves_raw_newline_and_other_lines() {
+        let src = "SecComponentSignature \"Apple\nPear/1\"\nSecRuleEngine On\r\n";
+        let map = SourceMap::new(src);
+        let lines = map.component_signature_lines();
+        assert_eq!(lines.len(), 2);
+        assert_eq!(lines[0].text(), "SecComponentSignature \"Apple\nPear/1\"");
+        assert_eq!(lines[1].text(), "SecRuleEngine On");
+        let at = lines[0].text().find("Pear").unwrap();
+        let range = lines[0].map_span(at..at + 4, &map).unwrap();
+        assert_eq!((range.start.line, range.start.column), (2, 1));
+
+        let crlf = "SecComponentSignature \"Apple\r\nPear/1\"\n";
+        let lines = SourceMap::new(crlf).component_signature_lines();
+        assert!(lines[0].text().contains("Apple\r\nPear"));
+        assert_eq!(
+            lines[0]
+                .map_span(0..lines[0].text().len(), &SourceMap::new(crlf))
+                .unwrap()
+                .end
+                .line,
+            2
+        );
+
+        let ordinary = SourceMap::new(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \\
+  \"@streq GET\"\n",
+        )
+        .logical_lines();
+        assert_eq!(ordinary.len(), 2);
+        assert_eq!(ordinary[1].text(), "SecRule REQUEST_METHOD \"@streq GET\"");
     }
 }
