@@ -903,6 +903,7 @@ impl RuleSet {
             request,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
+            request_headers_intervened: false,
             body_processed: false,
             request_body_decision: None,
             response_headers_processed: false,
@@ -1918,6 +1919,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     observer_transaction_id: u64,
     processed: bool,
+    request_headers_intervened: bool,
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
@@ -2328,10 +2330,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// tx.set_request_body(&bytes).unwrap();
     /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
     /// ```
+    /// A body cannot be attached after an early intervention or when the engine
+    /// is disabled. The failed call leaves the absent body unchanged.
+    /// ```compile_fail
+    /// use modsec::{Engine, Request};
+    /// fn return_transaction<'s>(rules: &'s modsec::RuleSet) -> modsec::Transaction<'s, 's> {
+    ///     let bytes = *b"pear";
+    ///     let mut tx = rules.transaction(Request::new("POST"));
+    ///     tx.process_request_headers().unwrap();
+    ///     tx.set_request_body(&bytes).unwrap();
+    ///     tx
+    /// }
+    /// ```
     pub fn set_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
         let error = if self.request.request_body().is_some() {
             Some(RequestBodyAttachError::AlreadyPresent)
-        } else if self.processing_failed {
+        } else if self.processing_failed
+            || self.request_headers_intervened
+            || self.ruleset.mode == RuleEngineMode::Off
+        {
             Some(RequestBodyAttachError::TooLate)
         } else if !self.processed {
             Some(RequestBodyAttachError::HeadersNotProcessed)
@@ -2533,6 +2550,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Err(error);
             }
         };
+        self.request_headers_intervened = !matches!(outcome, Outcome::Continue);
         self.observe_phase(
             PhaseBoundary::Finished,
             Some(match outcome {
