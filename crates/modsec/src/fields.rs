@@ -19,6 +19,7 @@ pub struct Request<'a> {
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
+    multipart_unmatched_boundary: Option<u8>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_body: Option<&'a [u8]>,
@@ -47,6 +48,7 @@ impl<'a> Request<'a> {
             multipart_arguments: None,
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
+            multipart_unmatched_boundary: None,
             request_body: None,
             response_headers: None,
             response_body: None,
@@ -177,6 +179,13 @@ impl<'a> Request<'a> {
     }
     pub(crate) fn with_multipart_boundary_quoted(mut self, quoted: bool) -> Self {
         self.multipart_boundary_quoted = Some(quoted);
+        self
+    }
+    pub(crate) fn multipart_unmatched_boundary(&self) -> Option<u8> {
+        self.multipart_unmatched_boundary
+    }
+    pub(crate) fn with_multipart_unmatched_boundary(mut self, status: u8) -> Self {
+        self.multipart_unmatched_boundary = Some(status);
         self
     }
 

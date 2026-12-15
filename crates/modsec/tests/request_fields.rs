@@ -124,6 +124,54 @@ fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
 }
 
 #[test]
+fn multipart_unmatched_boundary_exposes_only_observed_terminal_state() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_UNMATCHED_BOUNDARY \"@eq 2\" \"id:209960,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let complete =
+        b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(complete),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209960
+        }
+    );
+
+    let empty = b"--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(empty),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+
+    let missing_final = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(missing_final),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::RequestBodyProcessing(_))
+    ));
+}
+
+#[test]
 fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     let rules = modsec::Engine
         .load(concat!(
