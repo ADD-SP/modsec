@@ -1,7 +1,7 @@
 """Ordinary synthetic fruit-only pairing controls; no corpus or runner access."""
 import unittest
 
-from paired_report import paired_report
+from paired_report import native_observations, paired_report, rust_observations
 
 
 def inventory():
@@ -24,6 +24,23 @@ def observation(producer, stage, ids):
 
 
 class PairedReportTests(unittest.TestCase):
+    def test_actual_producer_adapters_keep_channel_completion_and_raw_transcript(self):
+        native = native_observations({"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
+            "ordinal": 0, "callback_observation": "registered", "native_output": "raw",
+            "native_returncode": 0, "stage_observations": [{"stage": 1,
+                "logging_completed": True, "stage_boundary": True,
+                "stored_channel_observed": True, "observed_log_ids": [41, 41],
+                "native_result": "0"}]})
+        rust = rust_observations({"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0},
+            {"raw_output": "rust raw", "stage_records": [{"logging_completed": True,
+             "stage_boundary": True, "stored_channel_observed": True,
+             "actual_ordered_ids": []}]})
+        result = paired_report(inventory(), native, rust)
+        self.assertEqual(result["rows"][0]["native"][0]["actual_ordered_ids"], [41, 41])
+        self.assertEqual(result["rows"][0]["rust"][0]["actual_ordered_ids"], [])
+        self.assertEqual(result["rows"][0]["native"][0]["raw"]["callback_observation"], "registered")
+        self.assertEqual(result["rows"][0]["rust"][0]["raw"]["raw_output"], "rust raw")
+
     def test_two_stage_actual_ids_pair_by_digest_ordinal_stage_and_producer(self):
         result = paired_report(inventory(),
             [observation("native", 0, [41, 41]), observation("native", 1, [42])],

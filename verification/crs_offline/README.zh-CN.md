@@ -1,5 +1,15 @@
 # 离线 CRS 回归适配器
 
+## 配对 producer 报告（仅合成控制）
+
+`paired_report.py` 的 `native_observations(replay_json)` 与
+`rust_observations(identity, assessment)` 将实际 producer 记录适配为配对报告输入，
+再由 `paired_report(inventory, native, rust)` 按路径、源 SHA-256、用例序号、阶段
+序号和 producer 关联。保留每条原始 transcript。已完成的空存储通道为 `[]`；缺少
+完成、通道或阶段边界证据均为不可用，不会当作空值。回调、宿主阶段状态分别报告，
+重复记录不会合并。仅在日志完成且阶段边界确认后评估存储通道 ID。该工具不运行
+CRS corpus；仅适用于本地合成良性控制。
+
 ## Rust 公开 API 生命周期控制（部分）
 
 `cargo test -p modsec-unit-replay --locked` 包含通过公开 `Engine`、

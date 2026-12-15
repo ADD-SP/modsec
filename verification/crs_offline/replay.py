@@ -220,8 +220,12 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "status_assertion": status_assertion,
             "missing_observations": (["host_response_status"] if status_assertion and status_assertion["result"] == "missing_observation" else []),
             "unsupported_predicates": unsupported_predicates,
+            "fixture_sha256": __import__("hashlib").sha256(fixture.read_bytes()).hexdigest(),
             "stage_observations": [{"stage": i + 1, "observed_log_records": records,
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
+                                    "logging_completed": any(line.startswith("logging\t") and len(line.split("\t")) >= 3 and line.split("\t")[2] == "stored_channel=observed" for line in stdout.splitlines()),
+                                    "stored_channel_observed": records is not None,
+                                    "stage_boundary": (len(case.stages) == 1 and result.stdout.endswith(b"\n")) or any(line.startswith(f"stage\t{i+1}\t") for line in stdout.splitlines()),
                                     "log_assertion_failures": evaluate_log_ids(case.stages[i].predictions, {r["id"] for r in records} if records is not None else None),
                                     "status_assertion": evaluate_status(case.stages[i].predictions, None),
                                     "native_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None)}
