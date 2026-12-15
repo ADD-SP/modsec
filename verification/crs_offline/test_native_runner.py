@@ -260,7 +260,7 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
                 with patch.object(replay.subprocess,'run',side_effect=altered):
                     observation=replay.replay(fp,rp,self.binary,'fruit')
                 native=native_observations(observation)
-                report=paired_report(fixture_inventory('fruit.yaml',observation['fixture_sha256']),native,[])
+                report=paired_report(fixture_inventory(observation['fixture'],observation['fixture_sha256']),native,[])
                 return observation, report
         good, report=run()
         rows=report['rows']
@@ -334,6 +334,10 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
                          ['complete','complete'])
         self.assertEqual(rust_report['rows'][0]['rust'][0]['actual_ordered_ids'], [912101])
         self.assertEqual(rust_report['rows'][1]['rust'][0]['actual_ordered_ids'], [912102])
+        self.assertEqual([item['disposition'] for item in rust_report['rows'][0]['rust'][0]['assertions']],
+                         ['passed', 'passed', 'passed'])
+        self.assertEqual([item['disposition'] for item in rust_report['rows'][1]['rust'][0]['assertions']],
+                         ['passed', 'passed'])
         self.assertEqual(rust_report['rows'][0]['rust'][0]['raw']['raw_output'],
                          rust_result.stdout.decode())
 
