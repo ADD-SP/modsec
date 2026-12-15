@@ -52,7 +52,7 @@ fn reports_each_phase_three_invocation_without_changing_results() {
 }
 
 #[test]
-fn reports_typed_prior_failure_and_does_not_expose_error_text() {
+fn repeated_successful_calls_are_each_reported() {
     let events = Events::default();
     let rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_HEADERS:X \"@streq apple\" \"id:802,phase:3,deny\"\n")
         .unwrap().with_phase_observer(events.clone());
@@ -69,4 +69,20 @@ fn reports_typed_prior_failure_and_does_not_expose_error_text() {
     assert_eq!(got.len(), 2);
     assert_eq!(got[0].result, PhaseCallResult::Continue);
     assert_eq!(got[1].result, PhaseCallResult::Continue);
+}
+
+#[test]
+fn reports_redirect_decision_variant() {
+    let events = Events::default();
+    let rules = Engine.load("SecRuleEngine On\\nSecRule RESPONSE_CONTENT_TYPE \\\"@streq apple\\\" \\\"id:803,phase:3,redirect:/fruit/pear,status:307\\\"\\n")
+        .unwrap().with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&[Header {
+        name: b"Content-Type",
+        value: b"apple",
+    }]));
+    assert!(matches!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Redirect { .. }
+    ));
+    assert_eq!(events.0.lock().unwrap()[0].result, PhaseCallResult::Redirect);
 }
