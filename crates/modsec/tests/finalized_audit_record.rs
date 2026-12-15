@@ -156,3 +156,31 @@ fn finalized_view_is_gated_selected_ordered_and_transaction_local() {
     assert_eq!(separate_f.response_protocol, None);
     assert_eq!(separate_f.response_status, None);
 }
+
+
+#[derive(Debug, PartialEq, Eq)]
+struct SinkFailure(u32);
+struct FailingFacts;
+impl modsec::AuditFactsSink for FailingFacts {
+    type Error = SinkFailure;
+    fn write_facts(
+        &mut self,
+        destination: &modsec::AuditDestination,
+        facts: &modsec::FinalizedAuditRecord<'_>,
+    ) -> Result<(), Self::Error> {
+        assert_eq!(destination.path, "fruit.log");
+        assert!(!facts.sections.is_empty());
+        Err(SinkFailure(73))
+    }
+}
+
+#[test]
+fn eligible_facts_sink_error_is_returned_unchanged() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\nSecRuleEngine On")
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.dispatch_audit_facts(&mut FailingFacts), Some(Err(SinkFailure(73))));
+}

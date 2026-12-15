@@ -3112,6 +3112,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// until logging finalized an eligible decision or when no destination is configured.
     /// The borrowed view is valid only during this call (and while this transaction
     /// remains borrowed); the sink must copy any facts it needs to retain.
+    ///
+    /// ```
+    /// use modsec::{AuditFactsSink, AuditDestination, Engine, FinalizedAuditRecord, Request};
+    /// struct Host(Vec<Vec<u8>>);
+    /// impl AuditFactsSink for Host {
+    ///     type Error = &'static str;
+    ///     fn write_facts(&mut self, destination: &AuditDestination,
+    ///         facts: &FinalizedAuditRecord<'_>) -> Result<(), Self::Error> {
+    ///         assert_eq!(destination.path, "fruit.log");
+    ///         // Copy selected bytes because `facts` is borrowed only for this call.
+    ///         self.0.extend(facts.sections.iter().filter_map(|s| s.request_uri.map(<[u8]>::to_vec)));
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\nSecRuleEngine On").unwrap();
+    /// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let mut host = Host(Vec::new());
+    /// assert_eq!(tx.dispatch_audit_facts(&mut host), Some(Ok(())));
+    /// assert_eq!(host.0, [b"/fruit".to_vec()]);
+    /// ```
     pub fn dispatch_audit_facts<S: AuditFactsSink>(
         &self,
         sink: &mut S,
