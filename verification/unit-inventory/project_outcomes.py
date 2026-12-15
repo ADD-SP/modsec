@@ -195,6 +195,8 @@ def project(discovery, outcomes, bindings=None):
                          and side.get("conversion_evidence") == "upstream_json2bin_v1"
                          and actual_bytes is not None)
                 valid = measured_valid and expectation_valid
+                target["measurement_valid"] = measured_valid
+                target["expected_assertion_valid"] = expectation_valid
                 if valid and expected_bytes is not None:
                     valid = (side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
                              and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
@@ -247,6 +249,11 @@ def project(discovery, outcomes, bindings=None):
                          type(side.get("observation")) is bool and "adapter_error" in side and side["adapter_error"] is None)
                 expected_valid = (expected is not None and type(side.get("expected_raw")) is int
                                   and side.get("expected_raw") == raw_expected and side.get("expected") is expected)
+                target["measurement_valid"] = measurement_valid
+                # Fixture assertability is a property of the immutable declaration,
+                # not whether this producer supplied a matching expectation.
+                target["expected_assertion_valid"] = expected is not None
+                target["producer_expectation_valid"] = expected_valid
                 producer_agrees = side.get("assertion") == ("pass" if side.get("observation") == expected else "fail") if expected_valid else None
                 valid = measurement_valid
                 target["operator_comparison"] = {
@@ -273,14 +280,22 @@ def declaration_view(discovery, outcomes=(), bindings=None):
     """Reusable ordinal-preserving declarations and validity denominators."""
     rows = project(discovery, outcomes, bindings)
     declared = [row for row in rows if row.get("identity") is not None]
+    def expectation_valid(row):
+        if "expected_assertion_valid" in row:
+            return bool(row["expected_assertion_valid"])
+        source = row.get("source") or {}
+        case = source.get("case") or {}
+        if row["identity"]["category"] == "operators":
+            value = case.get("ret")
+            return type(value) is int and value in (0, 1)
+        if row["identity"]["category"] == "transformations":
+            return "output" in case and _upstream_bytes(case.get("output")) is not None
+        return False
     return {"rows": rows, "denominators": {
         "declared_positions": len(declared),
-        "measurement_valid": sum(row.get("status") == "comparable" and
-                                  row.get("operator_comparison", {}).get("measurement_valid", True)
+        "measurement_valid": sum(row.get("measurement_valid", False)
                                   for row in declared),
-        "expected_assertion_valid": sum(row.get("status") == "comparable" and
-                                        row.get("operator_comparison", {}).get("expectation_status") == "assertable"
-                                        for row in declared),
+        "expected_assertion_valid": sum(expectation_valid(row) for row in declared),
         "unresolved_files": sum(row.get("status") == "unresolved_source" for row in rows)}}
 
 

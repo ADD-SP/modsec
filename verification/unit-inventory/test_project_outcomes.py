@@ -122,6 +122,27 @@ class ProjectionTests(unittest.TestCase):
             "case": {"input": r"p\xG1", "param": "pear", "ret": 1}}]}
         self.assertNotEqual(projection.project(malformed_source, [row])[0]["status"], "comparable")
 
+    def test_denominators_keep_measurement_and_fixture_assertability_independent(self):
+        # No producer means no measurement, but an ordinary declared 0/1
+        # expectation remains assertable in the immutable fixture denominator.
+        view = projection.declaration_view(self.discovery)
+        self.assertEqual(view["denominators"]["measurement_valid"], 0)
+        self.assertEqual(view["denominators"]["expected_assertion_valid"], 2)
+
+        discovered = {"cases": [{"category": "transformations", "source": "transformations/fruit.json",
+            "ordinal": 0, "sha256": "digest", "case": {"name": "lowercase", "input": "APPLE", "output": "apple"}}]}
+        producer = {"category": "transformations", "source": "transformations/fruit.json",
+            "ordinal": 0, "source_sha256": "digest", "id": "transformations:transformations/fruit.json#0",
+            "input_hex": b"APPLE".hex(), "input_sha256": hashlib.sha256(b"APPLE").hexdigest(),
+            "conversion_evidence": "upstream_json2bin_v1", "expected_output_hex": None,
+            "expected_output_raw": "mismatch", "expected_output_state": "invalid_expected_output",
+            "actual_output_hex": b"apple".hex(), "actual_equals_expected": None,
+            "assertion": "invalid_expectation", "adapter_error": None}
+        row = projection.declaration_view(discovered, [producer])["rows"][0]
+        self.assertTrue(row["measurement_valid"])
+        self.assertFalse(row["expected_assertion_valid"])
+        self.assertEqual(row["status"], "unreliable")
+
     def test_paired_operator_actual_verdicts_survive_two_failed_assertions(self):
         discovery = {"cases": [
             {"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
