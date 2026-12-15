@@ -251,7 +251,8 @@ pub mod xml;
 mod extension;
 pub use extension::{
     Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
-    Operator, OperatorError, OperatorFailure, OperatorRegistrationError, OperatorRegistry,
+    ExtensionContext, Operator, OperatorError, OperatorFailure, OperatorRegistrationError,
+    OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
@@ -1363,6 +1364,7 @@ impl RuleSet {
             resource_collection_key: None,
             global_collection_key: None,
             state,
+            extension_context: crate::ExtensionContext::default(),
             messages: Vec::new(),
             message_contexts: Vec::new(),
             message_logdata_bytes: Vec::new(),
@@ -2967,6 +2969,8 @@ pub struct Transaction<'s, 'r> {
     global_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
+    /// Owned extension bytes, isolated to this transaction.
+    extension_context: crate::ExtensionContext,
     messages: Vec<RuleMessage>,
     /// Transaction-owned attribution parallel to the compatibility message records.
     message_contexts: Vec<RuleMessageContext>,
@@ -3925,6 +3929,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &evaluation_request,
             &mut self.state,
+            &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
@@ -4631,6 +4636,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &request,
             &mut self.state,
+            &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,

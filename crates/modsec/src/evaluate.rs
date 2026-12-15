@@ -205,6 +205,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
+    extension_context: &mut crate::ExtensionContext,
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     removed_targets_by_tag: &mut Vec<(String, String)>,
@@ -1819,7 +1820,11 @@ pub(super) fn request_headers(
             match action {
                 RuleAction::Pass => {}
                 RuleAction::Custom { action, argument } => {
-                    let context = &mut crate::ActionContext::new(rule.id, labels);
+                    let context = &mut crate::ActionContext::with_extension(
+                        rule.id,
+                        labels,
+                        extension_context,
+                    );
                     let action_request = if matches!(rule.condition, RuleCondition::Always) {
                         None
                     } else {
@@ -2719,6 +2724,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2759,6 +2765,7 @@ mod tests {
                 &rules,
                 &Request::new("GET"),
                 &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2796,6 +2803,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2890,6 +2898,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut state,
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2967,6 +2976,7 @@ mod tests {
                 &bad,
                 &Request::new("POST"),
                 &mut state,
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),

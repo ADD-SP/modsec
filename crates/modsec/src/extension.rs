@@ -1,6 +1,32 @@
 //! Per-loader registrations for user-defined rule extensions.
 use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
 
+/// Owned byte labels scoped to one transaction's extension evaluation.
+///
+/// This deliberately exposes only named byte values, not engine state. The
+/// context is owned by a transaction; values cannot borrow request input.
+#[derive(Debug, Default, Clone)]
+pub struct ExtensionContext {
+    values: BTreeMap<Vec<u8>, Vec<Vec<u8>>>,
+}
+
+impl ExtensionContext {
+    /// Create an empty transaction-local context.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Replace the values stored for a label, copying the supplied bytes.
+    pub fn set_values(&mut self, label: impl AsRef<[u8]>, values: Vec<Vec<u8>>) {
+        self.values.insert(label.as_ref().to_vec(), values);
+    }
+
+    /// Read values for a label. `None` means absent; an empty slice is present-empty.
+    pub fn values(&self, label: &[u8]) -> Option<&[Vec<u8>]> {
+        self.values.get(label).map(Vec::as_slice)
+    }
+}
+
 /// Synchronous custom variable provider. Providers are stored in the compiled
 /// ruleset and must be safe to share across transactions. Returned bytes are
 /// owned for the complete synchronous evaluation. A scalar provider implements
@@ -629,11 +655,27 @@ pub trait Action: Send + Sync + fmt::Debug {
 pub struct ActionContext<'a> {
     rule_id: crate::RuleId,
     labels: &'a mut Vec<String>,
+    extension: Option<&'a mut ExtensionContext>,
 }
 impl<'a> ActionContext<'a> {
     /// Create an action context for the matching rule.
     pub fn new(rule_id: crate::RuleId, labels: &'a mut Vec<String>) -> Self {
-        Self { rule_id, labels }
+        Self {
+            rule_id,
+            labels,
+            extension: None,
+        }
+    }
+    pub(crate) fn with_extension(
+        rule_id: crate::RuleId,
+        labels: &'a mut Vec<String>,
+        extension: &'a mut ExtensionContext,
+    ) -> Self {
+        Self {
+            rule_id,
+            labels,
+            extension: Some(extension),
+        }
     }
     /// ID of the rule that matched.
     pub fn rule_id(&self) -> crate::RuleId {
@@ -642,6 +684,51 @@ impl<'a> ActionContext<'a> {
     /// Add a transaction-local label.
     pub fn add_label(&mut self, label: impl Into<String>) {
         self.labels.push(label.into());
+    }
+    /// Store owned byte values under a name for later registered actions in this transaction.
+    /// Values are isolated per transaction and are not persisted or visible to native variables.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+    /// #[derive(Debug)] struct Produce;
+    /// impl Action for Produce {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         c.set_extension_values(b"FRUIT", vec![b"pear".to_vec()]);
+    ///         Ok(())
+    ///     }
+    /// }
+    /// #[derive(Debug)] struct Consume(std::sync::Arc<std::sync::Mutex<Vec<Vec<u8>>>>);
+    /// impl Action for Consume {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         if let Some(values) = c.extension_values(b"FRUIT") {
+    ///             self.0.lock().unwrap().extend_from_slice(values);
+    ///         }
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let observed = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    /// let mut actions = ActionRegistry::new();
+    /// actions.register("produce", Produce)?;
+    /// actions.register("consume", Consume(observed.clone()))?;
+    /// let rules = Engine.load_with_actions(r#"SecRuleEngine On
+    /// SecRule REQUEST_METHOD "@streq POST" "id:99001,phase:1,pass,produce"
+    /// SecRule REQUEST_METHOD "@streq POST" "id:99002,phase:2,pass,consume""#, &actions)?;
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// tx.process_request_body()?;
+    /// assert_eq!(*observed.lock().unwrap(), vec![b"pear".to_vec()]);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn set_extension_values(&mut self, name: impl AsRef<[u8]>, values: Vec<Vec<u8>>) {
+        if let Some(extension) = self.extension.as_deref_mut() {
+            extension.set_values(name, values);
+        }
+    }
+    /// Read values stored by an earlier registered action in this transaction.
+    pub fn extension_values(&self, name: &[u8]) -> Option<&[Vec<u8>]> {
+        self.extension
+            .as_deref()
+            .and_then(|extension| extension.values(name))
     }
 }
 
