@@ -296,6 +296,44 @@ fn accuracy_maturity_are_numeric_rule_message_metadata() {
 }
 
 #[test]
+fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:886,phase:1,pass,msg:'reversed action',maturity:5,accuracy:8\"\n",
+        "SecAction \"id:887,phase:1,pass,msg:'repeated actions',accuracy:2,accuracy:4,maturity:3,maturity:6\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:888,phase:1,pass,msg:'reversed rule',maturity:5,accuracy:8\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:889,phase:1,pass,msg:'repeated rule',accuracy:2,accuracy:4,maturity:3,maturity:6\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 4);
+    for (message, expected) in tx.messages().iter().zip([
+        (886, Some(0), Some(5)),
+        (887, Some(2), Some(0)),
+        (888, Some(0), Some(5)),
+        (889, Some(2), Some(0)),
+    ]) {
+        assert_eq!(message.rule_id, expected.0);
+        assert_eq!(
+            (message.accuracy, message.maturity),
+            (expected.1, expected.2)
+        );
+    }
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [
+            Some("reversed action"),
+            Some("repeated actions"),
+            Some("reversed rule"),
+            Some("repeated rule")
+        ]
+    );
+}
+
+#[test]
 fn accuracy_maturity_reject_missing_empty_and_non_integer_operands() {
     for action in ["accuracy", "maturity"] {
         for operand in ["", "nope", "2147483648", "-2147483649"] {
