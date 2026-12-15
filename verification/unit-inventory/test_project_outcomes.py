@@ -21,9 +21,13 @@ class ProjectionTests(unittest.TestCase):
         ]}
 
     def outcome(self, ordinal, expected=True, observation=True, **extra):
+        case = self.discovery["cases"][ordinal]["case"]
+        raw = int(expected)
         row = {"category": "operators", "source": "operators/fruit.json", "ordinal": ordinal,
-               "source_sha256": "digest", "expected": expected, "observation": observation,
-               "effective_input": b"apple".hex(), "conversion_evidence": b"apple".hex(),
+               "id": f"operators:operators/fruit.json#{ordinal}", "source_sha256": "digest",
+               "expected_raw": raw, "expected": expected, "observation": observation,
+               "effective_input_hex": case["input"].encode().hex(), "effective_param_hex": "",
+               "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
                "adapter_error": None, "assertion": "pass" if expected == observation else "fail"}
         row.update(extra)
         return row
@@ -39,8 +43,10 @@ class ProjectionTests(unittest.TestCase):
         discovered = next(
             f for f in ledger["files"] if f.get("path") == "operators/fruit.json")
         row = {"category":"operators", "source":"operators/fruit.json", "ordinal":0,
+               "id":"operators:operators/fruit.json#0", "expected_raw":1,
                "source_sha256":discovered["sha256"], "expected":True, "observation":True,
-               "effective_input":"hex", "conversion_evidence":"hex", "adapter_error":None,
+               "effective_input_hex":"apple".encode().hex(), "effective_param_hex":"",
+               "conversion_evidence":"unit_test_upstream_input_v1+utf8_param_v1", "adapter_error":None,
                "assertion":"pass"}
         result = projection.project(ledger, [row])
         projected = next(r for r in result if r["identity"] and r["identity"]["ordinal"] == 0)
@@ -62,8 +68,8 @@ class ProjectionTests(unittest.TestCase):
         for row in (self.outcome(0, observation=1), self.outcome(0, source_sha256="stale"),
                     self.outcome(0, conversion_evidence="different"),
                     self.outcome(0, conversion_evidence=None),
-                    self.outcome(0, conversion_evidence=None, effective_input=None),
-                    self.outcome(0, conversion_evidence="", effective_input=""),
+                    self.outcome(0, effective_input_hex=None),
+                    self.outcome(0, effective_input_hex=""),
                     self.outcome(0, adapter_error="unavailable"),
                     {k: v for k, v in self.outcome(0).items() if k != "adapter_error"}):
             result = projection.project(self.discovery, [row])
@@ -76,6 +82,31 @@ class ProjectionTests(unittest.TestCase):
         rows = projection.project(self.discovery, [{"category":"operators", "source":"elsewhere.json", "ordinal":0}])
         self.assertEqual(rows[-1]["status"], "orphan")
         self.assertTrue(any(r["status"] == "missing" for r in rows))
+
+    def test_paired_operator_actual_verdicts_survive_two_failed_assertions(self):
+        discovery = {"cases": [
+            {"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
+             "sha256": "digest", "case": {"name": "streq", "input": "apple", "param": "pear", "ret": 1}},
+            {"category": "operators", "source": "operators/fruit.json", "ordinal": 1,
+             "sha256": "digest", "case": {"name": "streq", "input": "pear", "param": "apple", "ret": 0}}]}
+        def row(i, observation):
+            expected = bool(discovery["cases"][i]["case"]["ret"])
+            return {"id": f"operators:operators/fruit.json#{i}", "category": "operators",
+                    "source": "operators/fruit.json", "ordinal": i, "source_sha256": "digest",
+                    "expected_raw": int(expected), "expected": expected, "observation": observation,
+                    "assertion": "pass" if observation == expected else "fail", "adapter_error": None,
+                    "effective_input_hex": discovery["cases"][i]["case"]["input"].encode().hex(),
+                    "effective_param_hex": discovery["cases"][i]["case"]["param"].encode().hex(),
+                    "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"}
+        projected = projection.project(discovery, [row(0, False), row(1, True)])
+        self.assertTrue(all(p["status"] == "comparable" and p["operator_comparison"]["valid"] for p in projected))
+        self.assertEqual([p["operator_comparison"]["observations_equal_fixture_expectation"] for p in projected], [False, False])
+        self.assertEqual([p["outcomes"][0]["observation"] for p in projected], [False, True])
+        for broken in (row(0, False) | {"source_sha256": "wrong"},
+                       row(0, False) | {"ordinal": 1},
+                       row(0, False) | {"expected_raw": True},
+                       row(0, False) | {"effective_input_hex": "00"}):
+            self.assertNotEqual(projection.project(discovery, [broken])[0]["status"], "comparable")
 
     def test_duplicate_discovery_identities_are_both_retained_and_flagged(self):
         duplicate = dict(self.discovery["cases"][0])
