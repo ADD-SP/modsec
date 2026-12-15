@@ -940,7 +940,7 @@ pub(super) fn compile(
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=... and initcol:global=... are supported",
+                                "only literal initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
                     } else {
@@ -1531,7 +1531,7 @@ pub(super) fn compile(
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only initcol:ip=... and literal initcol:global=... are supported",
+                                "only initcol:ip=..., literal initcol:global=..., and literal initcol:resource=... are supported",
                             ));
                         }
                     } else {
