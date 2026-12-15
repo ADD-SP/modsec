@@ -1,4 +1,5 @@
 import sys
+import hashlib
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,7 @@ class PairedReportTests(unittest.TestCase):
         operator = {"id": "operators:operators/fruit.json#0", "category": "operators", "source": "operators/fruit.json", "ordinal": 0,
             "expected_raw": 1, "expected": True, "observation": obs, "assertion": "pass" if obs else "fail",
             "effective_input_hex": b"apple".hex(), "effective_param_hex": b"pear".hex(),
+            "effective_input_sha256": hashlib.sha256(b"apple").hexdigest(),
             "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1", "adapter_error": None}
         trans = {"id": "transformations:transformations/fruit.json#0", "category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
             "input_hex": b"APPLE".hex(), "input_sha256": __import__("hashlib").sha256(b"APPLE").hexdigest(),
@@ -129,6 +131,7 @@ class PairedReportTests(unittest.TestCase):
                 "expected": bool(expected), "observation": observed,
                 "assertion": "pass" if observed == bool(expected) else "fail",
                 "effective_input_hex": ("ripe pear" if path.endswith("pear.json") else "ripe apple").encode().hex(),
+                "effective_input_sha256": hashlib.sha256(("ripe pear" if path.endswith("pear.json") else "ripe apple").encode()).hexdigest(),
                 "effective_param_hex": b"pear".hex(),
                 "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1", "adapter_error": None}
         streams = {}

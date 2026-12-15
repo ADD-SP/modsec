@@ -160,7 +160,13 @@ def project(discovery, outcomes, bindings=None):
                     if not isinstance(value, str): return None
                     def sub(match, width):
                         digits = re.match(r"[0-9a-fA-F]+", match.group(1))
-                        return match.group(0) if digits is None else chr(int(digits.group(0)[:width], 16) & 0xff)
+                        if digits is None:
+                            return match.group(0)
+                        byte = int(digits.group(0)[:width], 16) & 0xff
+                        return chr(byte) if byte < 0x80 else chr(0xDC00 + byte)
+                    if any(re.match(r"[0-9a-fA-F]+", m.group(1)) is None
+                           for m in re.finditer(r"\\[xu]([a-z0-9A-Z]{2}|[a-z0-9A-Z]{4})", value)):
+                        return None
                     value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: sub(m, 2), value)
                     value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: sub(m, 4), value)
                     return value.encode("utf-8", "surrogateescape").hex()
@@ -169,7 +175,8 @@ def project(discovery, outcomes, bindings=None):
                                 if isinstance(source_case.get("param", ""), str) else None)
                 expected = bool(raw_expected) if type(raw_expected) is int and raw_expected in (0, 1) else None
                 operator_id = f"operators:{key[1]}#{key[2]}"
-                conversions_match = (side.get("effective_input_hex") == source_input and
+                conversions_match = (source_input is not None and side.get("effective_input_hex") == source_input and
+                                     side.get("effective_input_sha256") == (hashlib.sha256(bytes.fromhex(source_input)).hexdigest() if source_input is not None else None) and
                                      side.get("effective_param_hex") == source_param and
                                      side.get("conversion_evidence") == "unit_test_upstream_input_v1+utf8_param_v1")
                 assertion = "pass" if side.get("observation") == expected else "fail"

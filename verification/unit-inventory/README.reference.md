@@ -147,3 +147,22 @@ to `pear` and matches parameter `pear`. Plain positive, negative, and empty-valu
 cases are asserted independently. These checks cover ordinary `contains`
 behavior only; malformed `sscanf` conversion semantics and corpus behavior are
 not established.
+
+## Source-bound paired projection
+
+On caller-supplied source fixtures, create a discovery ledger using
+`python3 verification/unit-inventory/extract.py FIXTURE_ROOT --output /tmp/unit-discovery`, then project prepared
+native and Rust producer stream JSON files (each a side/producer/source_sha256/rows object):
+
+```sh
+python3 verification/unit-inventory/paired_report.py /tmp/unit-discovery/discovery.json native.json rust.json
+```
+
+Each producer row must bind to discovery by category, relative path, ordinal,
+and exact source-file digest. Recorded conversion evidence must also validate;
+operator effective bytes require their SHA-256. Missing, unsupported, malformed,
+duplicate, or stale evidence remains non-comparable. Actual observations are
+compared separately from fixture assertions, including when both assertions
+fail. This command only converts and validates prepared records; it does not
+launch or authenticate producer binaries. Use synthetic caller-supplied
+fixtures for conformance, not an official corpus run.
