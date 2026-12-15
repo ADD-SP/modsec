@@ -1,10 +1,10 @@
 {
-  "availability": "Installed engine runtime setup/configuration not independently queried by this source-only manifest; effective applied settings unavailable. Fail closed for claims of applied state.",
+  "availability": "Installed engine runtime setup/configuration not independently queried; effective applied settings unavailable. Fail closed for claims of applied state.",
   "crs_version": "4.31.0",
-  "generated_load_profile_difference": "Generated load profile includes setup example then 27 ordered rule files. Official FTW harness specifies DetectionOnly and SecAction 900005 tuning but does not establish that these settings are applied in the generated native profile; no substitution/application is claimed.",
+  "generated_load_profile_difference": "Generated profile includes setup example then 27 ordered rule files. Harness documents DetectionOnly and SecAction 900005 tuning, but does not establish these are applied in generated profile.",
   "generated_profile_sha256": "026a9c9394acb0e17d07b0ed2be0bacf37c5318150bc5707eaceaecfcc311f7f",
   "official_harness_configuration": {
-    "harness_setup_injection": "documented in README as a rule to add to crs-setup.conf; presence/application in installed setup unavailable and not inferred",
+    "harness_setup_injection": "README documents adding this action to crs-setup.conf; presence/application in installed setup unavailable and not inferred",
     "initial_settings": {
       "arg_length": "400",
       "arg_name_length": "100",
@@ -13,13 +13,12 @@
       "crs_validate_utf8_encoding": "1",
       "max_file_size": "64100",
       "max_num_args": "255",
-      "remove_rule_id": "910000",
       "rule_engine": "DetectionOnly",
       "total_arg_length": "64000"
     },
     "log_location_linux": "tests/logs/modsec3-nginx/error.log",
-    "provenance": "tests/regression/README.md requirements and SecAction 900005; conftest.py --config default; config.ini selected modsec3-nginx section",
-    "selected_profile": "modsec3-nginx (explicitly selected for this manifest; upstream default is modsec2-apache)",
+    "provenance": "README.md documents SecAction 900005; conftest.py defaults to modsec2-apache; this manifest explicitly selects config.ini's modsec3-nginx section.",
+    "selected_profile": "modsec3-nginx (explicitly selected; upstream FTW default is modsec2-apache)",
     "source_rule_id": "900005",
     "source_sha256": {
       "tests/regression/README.md": "fb8bd3fa6fd208148ac576dbd5ba58d5ee7ee2e8b989909d2cfe9656d0d3d907",

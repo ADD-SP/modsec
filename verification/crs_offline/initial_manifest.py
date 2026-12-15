@@ -1,43 +1,82 @@
 #!/usr/bin/env python3
 """Build/verify source-only provenance for the offline CRS initial profile."""
-import argparse, hashlib, json
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
 import profile as generated
 
-HARNESS = ('tests/regression/README.md','tests/regression/conftest.py','tests/regression/config.ini')
-def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+HARNESS = ("tests/regression/README.md", "tests/regression/conftest.py", "tests/regression/config.ini")
+SETTINGS = {"blocking_paranoia_level":"4","crs_validate_utf8_encoding":"1","arg_name_length":"100","arg_length":"400","total_arg_length":"64000","max_num_args":"255","max_file_size":"64100","combined_file_sizes":"65535"}
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def validate_order(observed, expected):
+    if list(observed) != list(expected):
+        raise ValueError("ordered include profile differs from expected source order")
+
+def read_harness(crs):
+    paths = {name: crs / name for name in HARNESS}
+    missing = [name for name, path in paths.items() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("missing official harness metadata: " + ", ".join(missing))
+    readme = paths[HARNESS[0]].read_text()
+    match = re.search(r'SecAction\s+"id:900005,(.*?)"', readme, re.S)
+    if not match:
+        raise ValueError("README lacks documented SecAction 900005")
+    body = match.group(1).replace("\\\n", "").replace("\\", "")
+    actual = dict(re.findall(r"setvar:tx\.([a-z0-9_]+)=([0-9]+)", body))
+    if actual != SETTINGS:
+        raise ValueError("documented 900005 settings differ from expected schema")
+    conftest = paths[HARNESS[1]].read_text()
+    if not re.search(r"config.*default.*modsec2-apache|default.*modsec2-apache", conftest, re.I | re.S):
+        raise ValueError("unexpected FTW config default in conftest.py")
+    config = paths[HARNESS[2]].read_text()
+    section = re.search(r"(?ms)^\[modsec3-nginx\]\s*\n(.*?)(?=^\[|\Z)", config)
+    if not section:
+        raise ValueError("missing selected modsec3-nginx harness section")
+    log = re.search(r"(?m)^\s*log_location_linux\s*=\s*(\S+)\s*$", section.group(1))
+    if not log or log.group(1) != "tests/logs/modsec3-nginx/error.log":
+        raise ValueError("unexpected or incomplete modsec3-nginx log configuration")
+    return {**SETTINGS, "rule_engine":"DetectionOnly"}, log.group(1)
+
 def create(crs, output, version="4.31.0"):
-    if version != '4.31.0': raise ValueError(f'expected CRS 4.31.0, got {version}')
-    crs=crs.resolve(); p=output.parent/'generated-load-profile.conf'
-    generated.write_profile(crs,p)
-    setup=crs/'crs-setup.conf.example'
-    missing=[x for x in HARNESS if not (crs/x).is_file()]
-    if missing: raise FileNotFoundError('missing official harness metadata: '+', '.join(missing))
-    config_text=(crs/'tests/regression/config.ini').read_text()
-    if '[modsec3-nginx]' not in config_text or 'log_location_linux = tests/logs/modsec3-nginx/error.log' not in config_text:
-        raise ValueError('unexpected or incomplete modsec3-nginx harness configuration')
-    harness={x:sha(crs/x) for x in HARNESS}
-    lines=[x.removeprefix('Include ') for x in p.read_text().splitlines()]
-    lines=[str(Path(x).resolve().relative_to(crs)) for x in lines]
-    manifest={
-      'schema':'crs-offline-initial-profile-v1',
-      'crs_version':'4.31.0','upstream_commit':'af4996c059bb1bdfc269f685b5c816d33027f242',
-      'source_root':str(crs),
-      'profile_generator':'verification/crs_offline/profile.py',
-      'generated_profile_sha256':sha(p),
-      'ordered_includes':[x.removeprefix('Include ') for x in lines],
-      'sources':{'crs-setup.conf.example':sha(setup), **{f'rules/{n}':sha(crs/'rules'/n) for n in generated.RULES}},
-      'official_harness_configuration':{
-        'provenance':'tests/regression/README.md requirements and SecAction 900005; conftest.py --config default; config.ini selected modsec3-nginx section',
-        'source_sha256':harness,
-        'selected_profile':'modsec3-nginx (explicitly selected for this manifest; upstream default is modsec2-apache)',
-        'log_location_linux':'tests/logs/modsec3-nginx/error.log',
-        'initial_settings':{'rule_engine':'DetectionOnly','blocking_paranoia_level':'4','crs_validate_utf8_encoding':'1','arg_name_length':'100','arg_length':'400','total_arg_length':'64000','max_num_args':'255','max_file_size':'64100','combined_file_sizes':'65535','remove_rule_id':'910000'},
-        'source_rule_id':'900005','harness_setup_injection':'documented in README as a rule to add to crs-setup.conf; presence/application in installed setup unavailable and not inferred'
-      },
-      'generated_load_profile_difference':'Generated load profile includes setup example then 27 ordered rule files. Official FTW harness specifies DetectionOnly and SecAction 900005 tuning but does not establish that these settings are applied in the generated native profile; no substitution/application is claimed.',
-      'availability':'Installed engine runtime setup/configuration not independently queried by this source-only manifest; effective applied settings unavailable. Fail closed for claims of applied state.'}
-    output.write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
+    if version != "4.31.0":
+        raise ValueError(f"expected CRS 4.31.0, got {version}")
+    crs = crs.resolve()
+    setup = crs / "crs-setup.conf.example"
+    if not setup.is_file():
+        raise FileNotFoundError(f"missing setup source: {setup}")
+    initial_settings, log_path = read_harness(crs)
+    p = output.parent / "generated-load-profile.conf"
+    generated.write_profile(crs, p)
+    lines = [x.removeprefix("Include ") for x in p.read_text().splitlines()]
+    ordered = [str(Path(x).resolve().relative_to(crs)) for x in lines]
+    expected = ["crs-setup.conf.example", *[f"rules/{n}" for n in generated.RULES]]
+    validate_order(ordered, expected)
+    harness = {x: sha(crs / x) for x in HARNESS}
+    manifest = {
+      "schema":"crs-offline-initial-profile-v1", "crs_version":"4.31.0",
+      "upstream_commit":"af4996c059bb1bdfc269f685b5c816d33027f242",
+      "source_root":str(crs), "profile_generator":"verification/crs_offline/profile.py",
+      "generated_profile_sha256":sha(p), "ordered_includes":ordered,
+      "sources":{"crs-setup.conf.example":sha(setup), **{f"rules/{n}":sha(crs/"rules"/n) for n in generated.RULES}},
+      "official_harness_configuration":{
+        "provenance":"README.md documents SecAction 900005; conftest.py defaults to modsec2-apache; this manifest explicitly selects config.ini's modsec3-nginx section.",
+        "source_sha256":harness, "selected_profile":"modsec3-nginx (explicitly selected; upstream FTW default is modsec2-apache)",
+        "log_location_linux":log_path, "initial_settings":initial_settings, "source_rule_id":"900005",
+        "harness_setup_injection":"README documents adding this action to crs-setup.conf; presence/application in installed setup unavailable and not inferred"},
+      "generated_load_profile_difference":"Generated profile includes setup example then 27 ordered rule files. Harness documents DetectionOnly and SecAction 900005 tuning, but does not establish these are applied in generated profile.",
+      "availability":"Installed engine runtime setup/configuration not independently queried; effective applied settings unavailable. Fail closed for claims of applied state."}
+    output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+
 def main():
- p=argparse.ArgumentParser(); p.add_argument('crs',type=Path); p.add_argument('output',type=Path); p.add_argument('--version',default='4.31.0'); a=p.parse_args(); create(a.crs,a.output,a.version)
-if __name__=='__main__': main()
+    parser=argparse.ArgumentParser()
+    parser.add_argument("crs",type=Path); parser.add_argument("output",type=Path)
+    parser.add_argument("--version",default="4.31.0"); args=parser.parse_args()
+    create(args.crs,args.output,args.version)
+
+if __name__ == "__main__":
+    main()

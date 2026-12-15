@@ -127,4 +127,4 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manife
 
 清单记录 setup、按序包含的规则源文件以及上游回归 README/conftest/config.ini 的哈希。它复用 `profile.py`，记录其 27 个文件的加载顺序，并与 FTW 文档中的 DetectionOnly 及 SecAction 900005 设置区分。上游 `conftest.py` 默认 modsec2-apache；本记录明确选择 `modsec3-nginx` 元数据节及其日志路径。README 说明应将调优规则加入 setup，但不能证明该规则已注入或应用于本地生成配置。此环境无法取得已安装运行时的有效 setup，故明确标记不可用，不按文件名推断应用状态。CRS 版本及提交号是任务指定元数据，无法从本地 git 元数据独立验证。
 
-KAT 仅使用临时合成文件，检查包含顺序及缺失 harness 元数据时失败关闭；不运行场景或规则。顺序/错误版本或配置控制仅为合成清单控制，不代表引擎行为证据。
+生成器从 README 提取并校验 900005 文档设置，并校验 conftest 默认值及所选配置节；事实变更或缺失时失败关闭。它还会校验观察到的生成包含顺序。KAT 仅使用临时合成水果数据，覆盖正确顺序、重排/缺失漂移拒绝、元数据缺失、错误版本、设置变更及错误 harness 选择；不运行场景或规则，也不构成引擎行为证据。
