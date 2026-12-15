@@ -292,6 +292,48 @@ def parse_observation(observation):
             "stages": parsed_stages}
 
 
+def parse_stage_error(diagnostic):
+    """Parse ordered bridge evidence without converting skipped phases to calls."""
+    fields = dict(part.split("=", 1) for part in diagnostic.split(";") if "=" in part)
+    attempted = fields.get("attempted")
+    try:
+        completed = bytes.fromhex(fields.get("completed_hex", "")).decode("utf-8")
+    except (ValueError, UnicodeError):
+        completed = ""
+        malformed_completed = True
+    else:
+        malformed_completed = False
+    skipped = fields.get("skipped", "")
+    if not attempted:
+        return {"kind": "stage_execution_error", "diagnostic": diagnostic,
+                "attempted": None, "completed": [], "skipped": [], "failed": None}
+    if malformed_completed:
+        return {"kind": "stage_execution_error", "diagnostic": diagnostic,
+                "attempted": None, "completed": [], "skipped": [], "failed": None}
+    padding = "|".join(name + "=continue" for name in ["request_headers", "request_body", "response_headers", "response_body", "logging"][len(completed.split("|")):] if completed)
+    normalized = completed + ("|" + padding if padding else "")
+    parsed_completed = parse_observation("accepted=" + ("false" if "=deny(" in completed else "true") + ";stages=" + normalized) if completed else {"stages": []}
+    if "stages" not in parsed_completed:
+        return {"kind": "stage_execution_error", "diagnostic": diagnostic,
+                "attempted": None, "completed": [], "skipped": [], "failed": None}
+    return {"kind": "stage_execution_error", "attempted": attempted,
+            "completed": parsed_completed["stages"][:len(completed.split("|"))] if completed else [],
+            "failed": fields.get("failed") or fields.get("reason"),
+            "skipped": skipped.split(",") if skipped else [],
+            "diagnostic": diagnostic}
+
+
+def parse_load_error(diagnostic):
+    fields = dict(part.split("=", 1) for part in diagnostic.split(";") if "=" in part)
+    if fields.get("attempted") != "load":
+        return {"kind": "load_rejection", "diagnostic": diagnostic,
+                "attempted": None, "completed": [], "skipped": [], "reason": diagnostic}
+    skipped = fields.get("skipped", "")
+    return {"kind": "load_rejection", "diagnostic": diagnostic,
+            "attempted": "load", "completed": [], "skipped": skipped.split(",") if skipped else [],
+            "reason": fields.get("reason", "load_failed")}
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: run_rust_batch.py REGRESSION_DIRECTORY")
@@ -381,7 +423,9 @@ def main():
                     status, _, observation = line.partition("\t")
                     if status != "observed":
                         kinds = {"frame_error": "frame_error", "load_error": "load_rejection", "execution_error": "stage_execution_error"}
-                        actual = {"kind": kinds[status], "diagnostic": observation}
+                        actual = (parse_load_error(observation) if status == "load_error" else
+                                  parse_stage_error(observation) if status == "execution_error" else
+                                  {"kind": kinds[status], "diagnostic": observation})
                         disposition = "rust_rejected" if status == "load_error" else "adapter_error"
                     else:
                         actual = parse_observation(observation)
