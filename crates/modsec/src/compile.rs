@@ -604,6 +604,7 @@ pub(super) fn compile(
                     (Vec::new(), None, None, None);
                 let (mut accuracy, mut maturity) = (None, None);
                 let mut accuracy_was_quoted = None;
+                let mut unquoted_metadata_seen = false;
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -704,11 +705,19 @@ pub(super) fn compile(
                                 "quoted maturity following unquoted accuracy is invalid",
                             ));
                         }
-                        if quoted || (accuracy.is_none() && maturity.is_none()) {
+                        if quoted {
                             if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy.get_or_insert(parsed);
                             } else {
                                 maturity.get_or_insert(parsed);
+                            }
+                        } else if !unquoted_metadata_seen {
+                            // Native uses a single first-action slot for
+                            // unquoted operands; an initial maturity occupies
+                            // it without populating either exposed field.
+                            unquoted_metadata_seen = true;
+                            if action.eq_ignore_ascii_case("accuracy") {
+                                accuracy = Some(parsed);
                             }
                         }
                     } else if (action.eq_ignore_ascii_case("t")
@@ -1066,6 +1075,7 @@ pub(super) fn compile(
                     (Vec::new(), None, None, None);
                 let (mut accuracy, mut maturity) = (None, None);
                 let mut accuracy_was_quoted = None;
+                let mut unquoted_metadata_seen = false;
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -1213,11 +1223,19 @@ pub(super) fn compile(
                                 "quoted maturity following unquoted accuracy is invalid",
                             ));
                         }
-                        if quoted || (accuracy.is_none() && maturity.is_none()) {
+                        if quoted {
                             if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy.get_or_insert(parsed);
                             } else {
                                 maturity.get_or_insert(parsed);
+                            }
+                        } else if !unquoted_metadata_seen {
+                            // Native uses a single first-action slot for
+                            // unquoted operands; an initial maturity occupies
+                            // it without populating either exposed field.
+                            unquoted_metadata_seen = true;
+                            if action.eq_ignore_ascii_case("accuracy") {
+                                accuracy = Some(parsed);
                             }
                         }
                     } else if action.eq_ignore_ascii_case("ctl") {

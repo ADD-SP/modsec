@@ -557,7 +557,7 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
         ("mAtUrItY:'7',AcCuRaCy:'8'", Some(8), Some(7)),
         ("maturity:'8',accuracy:'7'", Some(7), Some(8)),
         ("accuracy:7,maturity:8", Some(7), Some(0)),
-        ("maturity:8,accuracy:7", Some(0), Some(8)),
+        ("maturity:8,accuracy:7", Some(0), Some(0)),
         ("accuracy:'7',maturity:8", Some(7), Some(0)),
         ("accuracy:'7'", Some(7), Some(0)),
         ("maturity:'8'", Some(0), Some(8)),
