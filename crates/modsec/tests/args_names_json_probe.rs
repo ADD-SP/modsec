@@ -29,7 +29,11 @@ fn json_argument_name_selector_and_prefix_observation() {
         Outcome::Continue
     );
     assert_eq!(
-        json_selector_outcome("ARGS_NAMES:json.fruit", "json.fruit", br#"{"fruit":"ripe"}"#),
+        json_selector_outcome(
+            "ARGS_NAMES:json.fruit",
+            "json.fruit",
+            br#"{"fruit":"ripe"}"#
+        ),
         Outcome::Deny {
             status: 403,
             rule_id: 209981
