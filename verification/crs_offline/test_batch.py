@@ -47,4 +47,3 @@ class BatchKat(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'does not identify'):
                 batch(inv,[],root=d,digest_source='v',source_path=str(claimed),config_path=str(cfg),output_dir='raw')
 if __name__=='__main__': unittest.main()
-
