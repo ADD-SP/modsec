@@ -1,6 +1,20 @@
 use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, Request};
 use std::sync::{Arc, Mutex};
 
+#[derive(Clone, Debug, Default)]
+struct Both {
+    typed: Events,
+    legacy: Arc<Mutex<Vec<modsec::PhaseEvent>>>,
+}
+impl Observer for Both {
+    fn on_phase(&self, event: modsec::PhaseEvent) {
+        self.legacy.lock().unwrap().push(event);
+    }
+    fn on_phase_call(&self, event: PhaseCallObservation) {
+        self.typed.on_phase_call(event);
+    }
+}
+
 #[derive(Debug)]
 struct Fail;
 impl modsec::Action for Fail {
@@ -100,7 +114,7 @@ fn reports_redirect_decision_variant() {
 
 #[test]
 fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events() {
-    let events = Events::default();
+    let events = Both::default();
     let rules = Engine.load("SecRuleEngine On\nSecResponseBodyAccess On\nSecRule RESPONSE_BODY \"@streq apple\" \"id:804,phase:4,deny,status:403\"\nSecRule RESPONSE_BODY \"@streq pear\" \"id:805,phase:5,deny,status:403\"\n")
         .unwrap().with_phase_observer(events.clone());
     let mut a = rules.transaction(Request::new("GET").with_response_body(b"apple"));
@@ -119,7 +133,7 @@ fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events()
         a.process_response_body().unwrap(),
         modsec::Outcome::Continue
     );
-    let got = events.0.lock().unwrap().clone();
+    let got = events.typed.0.lock().unwrap().clone();
     assert_eq!(
         got.iter()
             .map(|e| (e.transaction_id, e.invocation, e.result))
@@ -132,12 +146,20 @@ fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events()
             (a.observer_transaction_id(), 2, PhaseCallResult::Continue),
         ]
     );
+    let legacy = events.legacy.lock().unwrap();
+    assert_eq!(legacy.iter().map(|e| (e.phase, e.boundary)).collect::<Vec<_>>(), vec![
+        (4, modsec::PhaseBoundary::Started), (4, modsec::PhaseBoundary::Finished),
+        (5, modsec::PhaseBoundary::Started), (5, modsec::PhaseBoundary::Finished),
+        (5, modsec::PhaseBoundary::Started), (5, modsec::PhaseBoundary::Finished),
+        (4, modsec::PhaseBoundary::Started), (4, modsec::PhaseBoundary::Finished),
+        (4, modsec::PhaseBoundary::Started), (4, modsec::PhaseBoundary::Finished),
+    ]);
 }
 
 #[test]
 fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
     for (phase, response_body) in [(4, true), (5, false)] {
-        let events = Events::default();
+        let events = Both::default();
         let mut actions = modsec::ActionRegistry::new();
         actions.register("fail", Fail).unwrap();
         let rules = Engine.load_with_actions(
@@ -164,7 +186,7 @@ fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
                 modsec::state::StateError::PreviousExecutionFailed
             ))
         ));
-        let got = events.0.lock().unwrap();
+        let got = events.typed.0.lock().unwrap();
         assert_eq!(got.len(), 2);
         assert_eq!(got[0].invocation, 1);
         assert_eq!(
@@ -178,5 +200,12 @@ fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
         );
         assert_eq!(got[0].transaction_id, tx.observer_transaction_id());
         assert_eq!(got[1].transaction_id, tx.observer_transaction_id());
+        let legacy = events.legacy.lock().unwrap();
+        assert_eq!(legacy.iter().map(|e| (e.phase, e.boundary)).collect::<Vec<_>>(), vec![
+            (phase, modsec::PhaseBoundary::Started), (phase, modsec::PhaseBoundary::Finished),
+            (phase, modsec::PhaseBoundary::Started), (phase, modsec::PhaseBoundary::Finished),
+        ]);
+        assert_eq!(legacy[1].result, Some(modsec::PhaseResult::Error));
+        assert_eq!(legacy[3].result, Some(modsec::PhaseResult::Error));
     }
 }
