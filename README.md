@@ -56,7 +56,7 @@ scope and PCRE2 dependency boundaries.
 borrows request bytes for the transaction lifetime. Calling
 `process_request_headers` evaluates the rules and returns `Result<Outcome, RuntimeError>`; successful outcomes are `Continue` or `Deny { status, rule_id }`. PCRE2 execution errors are propagated. The example exercises
 GET, POST, GET with one compiled ruleset and independent transactions. Phase-one
-rules retain their ordered `tag` metadata. A matching rule can use
+rules retain their ordered `tag` metadata. Explicit phase-zero `SecAction` rules run through the optional synchronous `process_connection` lifecycle call; see [English](docs/connection-phase.md) and [简体中文](docs/connection-phase.zh-CN.md). A matching rule can use
 `ctl:ruleRemoveByTag=TAG` to skip later rules with that exact tag, or
 `ctl:ruleRemoveById=ID` to skip later rules by ID. The latter accepts a single ID or an inclusive `START-END` range; whitespace-
 separated IDs are rejected to match v3.0.17 action tokenization. Both are transaction-local, do
@@ -163,7 +163,7 @@ evaluation; other target families and update-by-ID controls are outside scope.
 
 `Request` 以借用方式接收请求方法、目标、协议字节、请求头和请求体。
 响应协议、状态码、响应头及响应体通过独立的 `with_response_*` 方法设置，
-事务提供对应的只读访问器。字节切片和请求头顺序保持原样，不进行 UTF-8
+事务提供对应的只读访问器。阶段 0 的普通 `SecAction` 可通过可选的 `process_connection` 同步执行，详见[中文说明](docs/connection-phase.zh-CN.md)和[英文说明](docs/connection-phase.md)。字节切片和请求头顺序保持原样，不进行 UTF-8
 解码或复制。`None` 表示未提供，空切片表示已提供的空值。此 API 不解析
 HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语法；宿主须提供
 已分离的字段。`Transaction` 可安全地发送到作用域线程，并可携带非 `'static`
