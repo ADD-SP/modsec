@@ -85,6 +85,17 @@ SecRule REQUEST_URI "@streq /mark" "id:71002,phase:1,pass,log"
         self.assertEqual(rules_seen,[b"rule\t71001\tphase=1",b"rule\t71002\tphase=1"])
         self.assertIn(b"stage\t3\tresult=0",result.stdout)
 
+    def test_time_epoch_assignment_is_visible_to_later_native_rule(self) -> None:
+        result = self.run_rules('''SecRuleEngine On
+SecRule TIME_EPOCH "@rx ^[0-9]+$" "id:950001,phase:1,pass,nolog,setvar:TX.fruit=%{TIME_EPOCH}"
+SecRule TX:fruit "@rx ^[0-9]+$" "id:950002,phase:1,deny,status:403,nolog"
+''')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("load\t2", result.stdout)
+        # nolog deliberately hides rule-message evidence; the intervention
+        # proves the later TX predicate consumed the assigned epoch value.
+        self.assertIn("intervention=1\tstatus=403", result.stdout)
+
     def test_two_stage_native_known_answer(self) -> None:
         """One loaded profile evaluates independent POST then GET transactions."""
         rules='''SecRuleEngine On
