@@ -92,7 +92,6 @@ peg::parser! {
             "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
             "SecRuleUpdateTargetById" /
             "SecRuleRemoveById" /
-            "SecRuleRemoveById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / "SecComponentSignature" /

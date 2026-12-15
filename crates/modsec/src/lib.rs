@@ -1150,7 +1150,14 @@ impl Engine {
                 && directive.name.eq_ignore_ascii_case("SecRuleRemoveById")
             {
                 statements.push(compile::Statement::RemoveById {
-                    operands: directive.body.split('#').next().unwrap_or("").trim().to_owned(), line,
+                    operands: directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned(),
+                    line,
                 });
                 continue;
             }

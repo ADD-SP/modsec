@@ -38,7 +38,10 @@ pub(super) enum Statement {
         targets: String,
         line: usize,
     },
-    RemoveById { operands: String, line: usize },
+    RemoveById {
+        operands: String,
+        line: usize,
+    },
 }
 
 /// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
@@ -451,13 +454,26 @@ pub(super) fn compile(
                 let mut selected = Vec::new();
                 for part in operands.split(',') {
                     let part = part.trim();
-                    let (a, b) = part.split_once('-').map_or((part, None), |(a,b)| (a,Some(b)));
-                    let start = a.parse::<u32>().map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
-                    let end = b.map(|v| v.parse::<u32>().map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById range"))).transpose()?.unwrap_or(start);
-                    if start > end { return Err(LoadError::new(line, "invalid SecRuleRemoveById range")); }
-                    selected.push((start,end));
+                    let (a, b) = part
+                        .split_once('-')
+                        .map_or((part, None), |(a, b)| (a, Some(b)));
+                    let start = a
+                        .parse::<u32>()
+                        .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
+                    let end = b
+                        .map(|v| {
+                            v.parse::<u32>().map_err(|_| {
+                                LoadError::new(line, "invalid SecRuleRemoveById range")
+                            })
+                        })
+                        .transpose()?
+                        .unwrap_or(start);
+                    if start > end {
+                        return Err(LoadError::new(line, "invalid SecRuleRemoveById range"));
+                    }
+                    selected.push((start, end));
                 }
-                rules.retain(|rule| !selected.iter().any(|(a,b)| (*a..=*b).contains(&rule.id)));
+                rules.retain(|rule| !selected.iter().any(|(a, b)| (*a..=*b).contains(&rule.id)));
             }
             Statement::Action { actions, line } => {
                 continuation = None;
