@@ -462,7 +462,7 @@ def main():
     root = pathlib.Path(sys.argv[1]).resolve()
     # Build failures must not erase the input inventory. Emit one retained row
     # per decodable source record before returning, with stable source identity.
-    build = subprocess.run(["cargo", "build", "--quiet", "--manifest-path", str(CRATE / "Cargo.toml")],
+    build = subprocess.run(["cargo", "build", "--locked", "--quiet", "--manifest-path", str(CRATE / "Cargo.toml")],
                            text=True, capture_output=True)
     if build.returncode:
         for path in sorted(root.rglob("*.json")):
@@ -495,7 +495,14 @@ def main():
                                   "prior_evidence": None}, sort_keys=True, ensure_ascii=False))
         print(build.stderr, file=sys.stderr)
         return build.returncode
-    binary = CRATE.parents[2] / "target/debug/modsec-reference-regression-replay"
+    target_dir = pathlib.Path(os.environ.get("CARGO_TARGET_DIR", CRATE.parents[2] / "target"))
+    binary = target_dir / "debug/modsec-reference-regression-replay"
+    executable_identity = {
+        "binary_path": str(binary.resolve()) if binary.is_file() else None,
+        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None,
+        "cargo_locked": True,
+        "lockfile_sha256": hashlib.sha256((CRATE.parents[2] / "Cargo.lock").read_bytes()).hexdigest(),
+    }
     # Keep one public-Engine process for the entire inventory. Each framed line
     # still creates an independent transaction in the adapter.
     runner_error = None
@@ -623,6 +630,7 @@ def main():
                 "producer_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
                 "crate_manifest": str(CRATE / "Cargo.toml"),
                 "crate_manifest_sha256": hashlib.sha256((CRATE / "Cargo.toml").read_bytes()).hexdigest(),
+                "runtime_identity": executable_identity,
                 "fixture_identity": {"root": str(root), "path": str(path.relative_to(root)),
                                      "source_file_sha256": hashlib.sha256(raw).hexdigest(), "ordinal": index},
                 "configuration": {"upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
