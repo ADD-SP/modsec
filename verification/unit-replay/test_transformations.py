@@ -78,6 +78,39 @@ class TransformationByteKAT(unittest.TestCase):
                 self.assertEqual(row["adapter_error"], error)
                 self.assertIsNone(row["actual_output_hex"])
 
+    def test_dispatched_operator_producer_fruit_byte_kat(self):
+        """Exercise replay.main -> real Rust operator adapter, not just input helper."""
+        import json
+        import sys
+        import replay as producer
+        cases = [
+            ("literal_param_escape", "apple", r"\x61pple", 0),
+            ("converted_input_escape", r"\x61pple", "apple", 1),
+            ("plain_positive", "apple", "apple", 1),
+            ("plain_negative", "pear", "apple", 0),
+            ("empty_input", "", "apple", 0),
+            ("empty_param", "apple", "", 1),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            inventory = Path(directory) / "synthetic.jsonl"
+            output = Path(directory) / "results.jsonl"
+            inventory.write_text("".join(json.dumps({
+                "category": "operators", "source": "fruit-kat.json", "ordinal": i,
+                "case": {"name": "contains", "input": inp, "param": param, "ret": expected},
+            }) + "\n" for i, (_, inp, param, expected) in enumerate(cases, 1)))
+            with unittest.mock.patch.object(producer, "INVENTORY", inventory), \
+                 unittest.mock.patch.object(sys, "argv", ["replay.py", "--output", str(output), "--mode", "batch"]):
+                producer.main()
+            rows = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([row["id"] for row in rows],
+                         [f"operators:fruit-kat.json#{i}" for i in range(1, 7)])
+        for row, (name, _inp, _param, expected) in zip(rows, cases):
+            with self.subTest(case=name):
+                self.assertEqual(row["expected"], bool(expected))
+                self.assertEqual(row["observation"], bool(expected))
+                self.assertEqual(row["assertion"], "pass")
+                self.assertIsNone(row["adapter_error"])
+
     def test_results_writer_creates_missing_directory_and_keeps_counts(self):
         rows = [
             replay.replay_entry({"source": "x", "ordinal": 1, "case": {"name": "hexEncode", "input": "pear", "output": "70656172"}}, lambda _: (b"70656172\n", 0)),

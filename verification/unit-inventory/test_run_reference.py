@@ -22,6 +22,13 @@ def replay(groups, invoke):
     return runner.replay_cases(normalized, invoke)
 
 class ReportTests(unittest.TestCase):
+    def test_upstream_json2bin_known_answers_and_indeterminate_control(self):
+        self.assertEqual(runner.upstream_json2bin(r"p\x65ar"), "pear")
+        self.assertEqual(runner.upstream_json2bin(r"p\u0065ar"), "pear")
+        self.assertEqual(runner.upstream_json2bin(r"\xG1"), r"\xG1")
+        self.assertTrue(runner.has_indeterminate_json2bin_token(r"\xG1"))
+        self.assertFalse(runner.has_indeterminate_json2bin_token(r"\x41"))
+
     def test_identity_reordering_unsupported_and_raw(self):
         # Input order is the protocol's association rule: deliberately submit
         # B before A and verify responses remain attached to those identities.
@@ -176,9 +183,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(rows[2]["input_state"], "valid")
         self.assertEqual(rows[2]["effective_input_hex"], "")
 
-    def test_param_conversion_accounts_for_delivered_bytes(self):
-        # Ordinary synthetic fruit text distinguishes raw JSON fixture spelling
-        # from the bytes delivered after the documented upstream conversion.
+    def test_param_backslash_escape_is_literal_upstream(self):
         sent = []
         def invoke(lines):
             sent.extend(lines)
@@ -186,8 +191,7 @@ class ReportTests(unittest.TestCase):
         row = runner.replay_cases([("fruit", [{"type": "op", "name": "contains",
                     "param": r"p\x65ar", "input": "pear", "ret": 1}], "operators")], invoke)[0]
         self.assertEqual(row["raw_param_hex"], r"p\x65ar".encode().hex())
-        self.assertEqual(row["effective_param_hex"], b"pear".hex())
-        self.assertIn("\t70656172\t", sent[0])
-        self.assertEqual(row["status"], "pass")
+        self.assertEqual(row["effective_param_hex"], r"p\x65ar".encode().hex())
+        self.assertIn("\t705c7836356172\t", sent[0])
 
 if __name__ == "__main__": unittest.main()
