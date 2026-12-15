@@ -531,23 +531,47 @@ pub(super) fn compile(
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 let mut message = None;
+                let mut severity = None;
                 for entry in parsed {
-                    if !entry.name.eq_ignore_ascii_case("msg") {
+                    if entry.name.eq_ignore_ascii_case("msg") {
+                        let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "msg requires a non-empty value"));
+                        }
+                        message = Some(value.to_owned());
+                    } else if entry.name.eq_ignore_ascii_case("severity") {
+                        let value = entry.argument.unwrap_or("");
+                        severity = Some(match value.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                value
+                                    .parse()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
+                    } else {
                         return Err(LoadError::new(
                             line,
                             format!("unsupported rule-update action `{}`", entry.name),
                         ));
                     }
-                    let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
-                    if value.is_empty() {
-                        return Err(LoadError::new(line, "msg requires a non-empty value"));
-                    }
-                    message = Some(value.to_owned());
                 }
-                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id)
-                    && !explicit_message_ids.contains(&rule_id)
-                {
-                    rule.message = message;
+                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+                    if let Some(message) = message
+                        && !explicit_message_ids.contains(&rule_id)
+                    {
+                        rule.message = Some(message);
+                    }
+                    if let Some(severity) = severity {
+                        rule.severity = Some(severity);
+                    }
                 }
             }
             Statement::Action { actions, line } => {
@@ -700,12 +724,15 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
-                    } else if action == "setvar" || action.starts_with("setvar:") {
-                        let normalized = if action == "setvar" {
+                    } else if action.eq_ignore_ascii_case("setvar")
+                        || action
+                            .get(..7)
+                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
+                    {
+                        let normalized = if action.eq_ignore_ascii_case("setvar") {
                             format!("setvar:{}", argument.unwrap_or(""))
                         } else {
-                            action
-                                .replace("setvar:'", "setvar:")
+                            format!("setvar:{}", &action[7..])
                                 .trim_end_matches('\'')
                                 .to_owned()
                         };
@@ -1180,7 +1207,7 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
-                    } else if action == "setvar" {
+                    } else if action.eq_ignore_ascii_case("setvar") {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
@@ -1532,10 +1559,9 @@ pub(super) fn compile(
                                 ));
                         if !supported
                             && !(target.variable.eq_ignore_ascii_case("RULE")
-                                && target
-                                    .selector
-                                    .as_ref()
-                                    .is_some_and(|s| s.eq_ignore_ascii_case("id")))
+                                && target.selector.as_ref().is_some_and(|s| {
+                                    s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")
+                                }))
                             && variables.get(&family).is_none()
                         {
                             return Err(LoadError::new(line, "unsupported variable"));

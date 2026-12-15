@@ -104,7 +104,7 @@ peg::parser! {
             "SecRuleUpdateActionById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
-            "SecResponseBodyMimeType" / "SecComponentSignature" /
+            "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" /
             "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
@@ -119,10 +119,16 @@ peg::parser! {
             ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
             { let _ = body; (s, body_start, e) }
 
+        rule component_signature_keyword() =
+            ("S" / "s") ("e" / "E") ("c" / "C") ("C" / "c")
+            ("o" / "O") ("m" / "M") ("p" / "P") ("o" / "O")
+            ("n" / "N") ("e" / "E") ("n" / "N") ("t" / "T")
+            ("S" / "s") ("i" / "I") ("g" / "G") ("n" / "N")
+            ("a" / "A") ("t" / "T") ("u" / "U") ("r" / "R") ("e" / "E")
         pub rule component_signature() -> (usize, usize) =
-            ws0() "SecComponentSignature" ws()
+            ws0() component_signature_keyword() ws()
             "\"" value_start:position!() (!"\"" "\\" [_] / !"\"" [_])* value_end:position!() "\""
-            ws0() ![_] { (value_start, value_end) }
+            ws0() ("#" (!['\n'] [_])*)? ws0() ![_] { (value_start, value_end) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
         pub rule rule_engine_value() =
             ws0() ("On" / "on" / "ON" / "Off" / "off" / "OFF" / "DetectionOnly" / "detectiononly" / "DETECTIONONLY") ws0() ![_]

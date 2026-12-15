@@ -198,6 +198,8 @@ pub enum TransactionError {
     Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// The operating system could not read process CPU time.
+    ProcessClock(nix::errno::Errno),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -214,6 +216,7 @@ impl fmt::Display for TransactionError {
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
 }
@@ -228,6 +231,7 @@ impl Error for TransactionError {
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::ProcessClock(error) => Some(error),
         }
     }
 }
@@ -725,6 +729,7 @@ impl RuleSet {
             audit_override: None,
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
+            process_cpu_start: crate::process_clock::process_cpu_seconds(),
         }
     }
 
@@ -1208,7 +1213,7 @@ impl Engine {
                 continue;
             }
             if statement::parse_directive(text)
-                .is_ok_and(|directive| directive.name == "SecComponentSignature")
+                .is_ok_and(|directive| directive.name.eq_ignore_ascii_case("SecComponentSignature"))
             {
                 let value = statement::parse_component_signature(text)
                     .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
@@ -1534,6 +1539,7 @@ pub struct Transaction<'s, 'r> {
     audit_override: Option<AuditEngineMode>,
     global_binding: collections::GlobalBinding,
     labels: Vec<String>,
+    process_cpu_start: Result<f64, nix::errno::Errno>,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1563,6 +1569,20 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Elapsed process CPU seconds since this transaction was created.
+    ///
+    /// This is process-wide CPU time (not wall time); precision is limited by
+    /// the platform clock and `f64`. Clock read errors are returned as typed
+    /// transaction errors.
+    pub fn elapsed_cpu_seconds(&self) -> Result<f64, TransactionError> {
+        let start = self
+            .process_cpu_start
+            .map_err(TransactionError::ProcessClock)?;
+        let now =
+            crate::process_clock::process_cpu_seconds().map_err(TransactionError::ProcessClock)?;
+        Ok((now - start).max(0.0))
+    }
+
     /// Read-only labels added by matched custom actions.
     pub fn labels(&self) -> &[String] {
         &self.labels
@@ -2300,6 +2320,23 @@ mod persistent_collection_integration_tests {
         Engine, Header, Observer, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,
         collections::{Collection, CollectionStore},
     };
+
+    #[test]
+    fn elapsed_cpu_is_transaction_local_and_can_be_observed_after_thread_transfer() {
+        let rules = Engine.load("SecRuleEngine On\n").unwrap();
+        let first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("GET"));
+        let elapsed = first.elapsed_cpu_seconds().unwrap();
+        assert!(elapsed.is_finite() && elapsed >= 0.0);
+        assert!(second.elapsed_cpu_seconds().unwrap().is_finite());
+        let moved = std::thread::scope(|scope| {
+            scope
+                .spawn(move || first.elapsed_cpu_seconds().unwrap())
+                .join()
+                .unwrap()
+        });
+        assert!(moved.is_finite() && moved >= elapsed);
+    }
 
     #[test]
     fn cookie_format_accepts_observed_values_and_rejects_unsupported_values() {

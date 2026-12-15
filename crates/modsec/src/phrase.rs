@@ -76,6 +76,14 @@ impl PhraseMatcher {
             .map(|line| line.strip_suffix(b"\r").unwrap_or(line))
             .map(trim_ascii)
             .filter(|line| !line.is_empty() && !line.starts_with(b"#"));
+        let phrases: Vec<_> = phrases.collect();
+        // ModSecurity accepts an empty or comment-only @pmFromFile source;
+        // the resulting operator simply has no possible match.
+        if phrases.is_empty() {
+            return Ok(Self {
+                phrases: Vec::new(),
+            });
+        }
         Self::from_phrases(phrases)
     }
 

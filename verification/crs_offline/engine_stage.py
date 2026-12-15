@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import subprocess
@@ -26,20 +27,55 @@ def _unknown_paths(value: object, prefix: str) -> list[str]:
 
 
 def stage_expectations(case: object) -> list[dict[str, object]]:
-    """Preserve each source expectation and identify assertion evaluation honestly."""
+    """Keep decoded predicates, identity and support assessment separate from verdicts."""
     stages = case.stages
     result = []
     for stage in stages:
+        predicates = stage.predictions
+        predicate_states = _predicate_states(predicates)
         result.append({
             "source": stage.source, "rule_id": stage.rule_id, "test_id": stage.test_id,
             "stage_index": stage.index, "input": dict(stage.input),
             "expectation_present": stage.predictions_present,
-            "expectation": stage.predictions,
-            "assertion_status": "missing" if not stage.predictions_present else "unevaluated",
+            "expectation": predicates,
+            "predicate_states": predicate_states,
+            "assertion_status": "missing" if not stage.predictions_present else "not_evaluated",
         })
     return result
 
 
+def _predicate_states(value: object, path: str = "output") -> list[dict[str, str]]:
+    """Classify predicates the bridge understands without claiming any verdict."""
+    if not isinstance(value, dict):
+        return [{"path": path, "state": "invalid"}]
+    states: list[dict[str, str]] = []
+
+    def classify(key: str, child: object, child_path: str) -> None:
+        if key == "status":
+            state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
+            states.append({"path": child_path, "state": state})
+        elif key in {"expect_id", "no_expect_id"}:
+            state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
+            states.append({"path": child_path, "state": state})
+        elif key in {"expect_ids", "no_expect_ids"}:
+            valid = isinstance(child, list) and all(isinstance(item, int) and not isinstance(item, bool) for item in child)
+            states.append({"path": child_path, "state": "supported" if valid else "invalid"})
+        elif isinstance(child, dict):
+            if not child:
+                states.append({"path": child_path, "state": "unknown"})
+            else:
+                for nested_key, nested in child.items():
+                    classify(str(nested_key), nested, f"{child_path}.{nested_key}")
+        else:
+            states.append({"path": child_path, "state": "unknown"})
+
+    for key, child in value.items():
+        child_path = f"{path}.{key}"
+        if key == "log" and not isinstance(child, dict):
+            states.append({"path": child_path, "state": "invalid"})
+        else:
+            classify(str(key), child, child_path)
+    return states
 def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
     """Index host phase calls in order; distinguish omitted phases from empty data.
 
@@ -92,6 +128,71 @@ def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
                 row.update({"status": "unobserved", "reason": "no bridge observation"})
             ledger.append(row)
     return ledger
+
+
+def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
+    """Check the bridge transcript against calls the host was eligible to make.
+
+    This is deliberately independent of process exit status. The raw transcript
+    is retained by the caller; malformed/truncated records never count as calls.
+    """
+    problems: list[str] = []
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text = raw.decode("utf-8", errors="replace")
+        problems.append("stdout contains malformed UTF-8")
+    if raw and not raw.endswith(b"\n"):
+        problems.append("stdout lacks final LF record terminator")
+    if b"\r" in raw:
+        problems.append("stdout contains CR framing bytes")
+    records = text.splitlines()
+    actual: list[tuple[str, str, str]] = []
+    diagnostics: list[str] = []
+    load_records = 0
+    for line in records:
+        fields = line.split("\t")
+        if fields[0] != "STAGE":
+            diagnostics.append(line)
+            if fields[0] == "LOAD":
+                load_records += 1
+                if fields != ["LOAD", "ok", "1"]:
+                    problems.append("rules load did not report success")
+            elif fields[0] == "FRAME" and len(fields) >= 2 and fields[1] == "error":
+                problems.append("bridge reported a framing error")
+            continue
+        if len(fields) < 5:
+            problems.append("malformed STAGE record")
+            continue
+        actual.append((fields[1], fields[2], fields[3]))
+        if fields[3] == "error":
+            problems.append("stage call reported an error")
+    if load_records != 1:
+        problems.append("missing or duplicate LOAD record")
+    expected: list[tuple[str, str]] = []
+    for stage in case.stages:
+        values = stage.input
+        expected.append((str(stage.index), "HEADERS"))
+        if values.get("data", values.get("body", "")) != "":
+            expected.append((str(stage.index), "BODY"))
+        if values.get("response_status") is not None:
+            expected.append((str(stage.index), "RESPONSE_HEADERS"))
+            if values.get("response_body") is not None:
+                expected.append((str(stage.index), "RESPONSE_BODY"))
+        expected.append((str(stage.index), "LOGGING"))
+    observed = [(stage, phase) for stage, phase, _ in actual]
+    if len(observed) != len(set(observed)):
+        problems.append("duplicate stage/phase record")
+    if observed != expected:
+        problems.append("stage records missing, unknown, or out of lifecycle order")
+    allowed = {"Continue", "Deny {", "RequestBodyRejected {", "ResponseBodyRejected {", "error"}
+    for _, _, status in actual:
+        if status not in allowed and not any(status.startswith(item) for item in allowed if item.endswith("{")):
+            problems.append("unknown stage status")
+            break
+    return {"complete": not problems, "problems": problems,
+            "expected_stage_records": len(expected), "observed_stage_records": len(actual),
+            "diagnostic_records": diagnostics}
 
 
 def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]:
@@ -205,6 +306,8 @@ def main() -> None:
               "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
               "rules_bytes": len(rules_bytes), "rules_sha256": hashlib.sha256(rules_bytes).hexdigest(),
               "stage_output": output,
+              "stage_output_raw_base64": base64.b64encode(result.stdout).decode("ascii"),
+              "stage_output_assessment": assess_stage_output(selected_case, result.stdout),
               "invocation_ledger": invocation_ledger(selected_case, output),
               "stderr": result.stderr.decode("utf-8", errors="replace"),
               "returncode": result.returncode, "unsupported_or_unobserved": unsupported,

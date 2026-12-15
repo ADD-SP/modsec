@@ -1,0 +1,30 @@
+runtime=ModSecurity v3.0.17 (Linux)
+rules_begin
+
+SecRuleEngine On
+SecAuditEngine Off
+SecAction "id:710001,phase:1,pass,nolog,setvar:'tx.label=%{REQUEST_HEADERS:X-Label}'"
+SecRule TX:label "@streq apple" "id:710002,phase:1,pass,log,msg:'TX_APPLE'"
+SecRule TX:label "@streq pear" "id:710003,phase:1,pass,log,msg:'TX_PEAR'"
+SecRule REQUEST_HEADERS:X-Input "@rx apple" "id:710004,phase:1,pass,log,msg:'LITERAL_MATCH'"
+SecRule REQUEST_HEADERS:X-Input "@rx pear" "id:710005,phase:1,pass,log,msg:'LITERAL_MISS'"
+SecRule REQUEST_HEADERS:X-Input "@rx %{TX.label}" "id:710006,phase:1,pass,log,msg:'TX_OPERAND_MATCH'"
+rules_end
+load=6 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:label' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "5"] [id "710002"] [rev ""] [msg "TX_APPLE"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014572.788337"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014572.788337"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "7"] [id "710004"] [rev ""] [msg "LITERAL_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014572.788337"] [ref "o0,5v64,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014572.788337"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "9"] [id "710006"] [rev ""] [msg "TX_OPERAND_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014572.788337"] [ref "o0,5v64,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014572.788337"]
+tx label=apple input=apple connection=1 uri=1 headers=1
+message=TX_APPLE match=Matched "Operator `StrEq' with parameter `apple' against variable `TX:label' (Value: `apple' )
+message=LITERAL_MATCH match=Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' )
+message=TX_OPERAND_MATCH match=Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' )
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `pear' against variable `TX:label' (Value: `pear' ) [file "<<reference missing or not informed>>"] [line "6"] [id "710003"] [rev ""] [msg "TX_PEAR"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014576.399935"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014576.399935"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "7"] [id "710004"] [rev ""] [msg "LITERAL_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014576.399935"] [ref "o0,5v63,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014576.399935"]
+tx label=pear input=apple connection=1 uri=1 headers=1
+message=TX_PEAR match=Matched "Operator `StrEq' with parameter `pear' against variable `TX:label' (Value: `pear' )
+message=LITERAL_MATCH match=Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' )
+missing_rules_load=1 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "4"] [id "710007"] [rev ""] [msg "MISSING_TX_OPERAND"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014573.737286"] [ref "o0,5v49,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973014573.737286"]
+missing_tx input=apple headers=1
+missing_tx_message=MISSING_TX_OPERAND match=Matched "Operator `Rx' with parameter `' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' )
+malformed_static_load=-1 error=Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 31. Invalid regular expression: ([

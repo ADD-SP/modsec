@@ -1,0 +1,165 @@
+use modsec::{
+    Action, ActionContext, ActionError, CustomTransformation, Engine, EngineConfig, Observer,
+    Operator, OperatorError, Outcome, PhaseEvent, Request, RuleEvent, TransformationError,
+    Variable,
+};
+use std::sync::{Arc, Mutex};
+
+// A host-owned byte collection exposed as a rule variable.
+#[derive(Debug)]
+struct FruitCollection;
+impl Variable for FruitCollection {
+    fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+        (selector == b"FRUIT").then(|| vec![b"pear".to_vec(), b"plum".to_vec()])
+    }
+}
+#[derive(Debug)]
+struct Prefix;
+impl CustomTransformation for Prefix {
+    fn transform(&self, bytes: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        Ok([b"fruit:".as_slice(), bytes].concat())
+    }
+}
+#[derive(Debug)]
+struct ByteEqual;
+impl Operator for ByteEqual {
+    fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+        Ok(value == parameter)
+    }
+}
+#[derive(Debug)]
+struct Mark(&'static str);
+impl Action for Mark {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.add_label(self.0);
+        Ok(())
+    }
+}
+#[derive(Clone, Debug, Default)]
+struct Events(Arc<Mutex<Vec<String>>>);
+impl Observer for Events {
+    fn on_phase(&self, event: PhaseEvent) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("phase:{}:{:?}", event.phase, event.boundary));
+    }
+    fn on_rule(&self, event: RuleEvent) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("rule:{}:{}", event.rule_id, event.matched));
+    }
+}
+
+fn configured() -> (modsec::RuleSet, Events) {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", FruitCollection)
+        .unwrap();
+    config
+        .transformations_mut()
+        .register("prefix", Prefix)
+        .unwrap();
+    config
+        .operators_mut()
+        .register("byteeq", ByteEqual)
+        .unwrap();
+    config
+        .actions_mut()
+        .register("first", Mark("first"))
+        .unwrap();
+    config
+        .actions_mut()
+        .register("second", Mark("second"))
+        .unwrap();
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule FRUIT \"@byteeq pear\" \"id:9980,phase:1,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq fruit:GET\" \"id:9982,phase:1,pass,nolog,t:prefix\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:9981,phase:1,first,second,deny,status:429\"\n",
+    );
+    let events = Events::default();
+    let rules = Engine
+        .load_with_config(source, &config)
+        .unwrap()
+        .with_phase_observer(events.clone());
+    (rules, events)
+}
+
+#[test]
+fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replacement() {
+    let (old, events) = configured();
+    let (replacement, _) = configured();
+    let old = Arc::new(old);
+    let replacement = Arc::new(replacement);
+    // These stack-owned buffers deliberately do not have `'static` lifetime:
+    // workers borrow them from the enclosing scoped-thread call.
+    let hit_method = *b"GET";
+    let miss_method = *b"other";
+    let uri = *b"/";
+    std::thread::scope(|scope| {
+        for _ in 0..2 {
+            let rules = Arc::clone(&old);
+            let hit_method = &hit_method;
+            let miss_method = &miss_method;
+            let uri = &uri;
+            scope.spawn(move || {
+                let mut hit = rules.transaction(Request::with_uri(hit_method, uri));
+                assert_eq!(
+                    hit.process_request_headers().unwrap(),
+                    Outcome::Deny {
+                        status: 429,
+                        rule_id: 9981
+                    }
+                );
+                assert_eq!(hit.labels(), ["first", "second"]);
+                let mut miss = rules.transaction(Request::with_uri(miss_method, uri));
+                assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+                assert!(miss.labels().is_empty());
+            });
+        }
+    });
+    // Misses are observed during the concurrent phase; assert before clearing
+    // its log. Per-transaction event order is tested below in isolation, without
+    // assuming callbacks from separate workers are adjacent.
+    assert!(
+        events
+            .0
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|e| e == "rule:9982:false")
+    );
+    // Replacement does not mutate the immutable ruleset already in use.
+    events.0.lock().unwrap().clear();
+    let mut old_tx = old.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        old_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 429,
+            rule_id: 9981
+        }
+    );
+    let mut new_tx = replacement.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        new_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 429,
+            rule_id: 9981
+        }
+    );
+    let observed = events.0.lock().unwrap();
+    assert!(observed.iter().any(|e| e == "rule:9981:true"));
+    assert!(
+        observed
+            .windows(2)
+            .any(|w| w == ["rule:9982:true", "rule:9981:true"])
+    );
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:9982,phase:1,pass\"")
+            .is_err()
+    );
+}
