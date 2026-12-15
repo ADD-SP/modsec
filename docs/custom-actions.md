@@ -1,0 +1,28 @@
+# Custom synchronous actions
+
+Custom actions are ordinary caller-supplied Rust values. They are resolved while rules load, then shared by the immutable ruleset; an action must therefore implement `Send + Sync + Debug`. Execution is synchronous and receives only the matched rule ID and transaction-local labels. It cannot execute commands or access engine internals.
+
+```rust
+use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+#[derive(Debug)] struct Label;
+impl Action for Label {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.add_label(format!("rule-{}", context.rule_id()));
+        Ok(())
+    }
+}
+let mut actions = ActionRegistry::new();
+actions.register("mark", Label)?;
+let rules = Engine.load_with_actions(
+    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:9001,phase:1,pass,mark\"\n",
+    &actions,
+)?;
+let mut tx = rules.transaction(Request::new("POST"));
+tx.process_request_headers()?;
+assert_eq!(tx.labels(), &["rule-9001"]);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Names are ASCII alphanumeric/underscore, unique per registry, and may not shadow built-in actions. Unknown actions are load errors. The matched rule's ordered action sequence invokes the implementation only after all chain predicates match; deny short-circuit and failed chains do not execute it. Effects are isolated to each transaction. Errors are returned as `TransactionError::Action`, retaining the typed `ActionError` source.
+
+Concurrent processing is supported when the action itself honors `Send + Sync`; mutable per-request state belongs in the supplied context, not shared mutable global state. Keep implementations deterministic where compatibility matters.

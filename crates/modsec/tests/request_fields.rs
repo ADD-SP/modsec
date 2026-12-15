@@ -283,7 +283,7 @@ fn multipart_rejects_malformed_quoted_boundary() {
 #[test]
 fn json_body_arguments_are_extracted_and_errors_are_observable() {
     let rules = modsec::Engine
-        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:209900,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:209900,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule ARGS:json.fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -309,9 +309,9 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
             .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
             .collect::<Vec<_>>(),
         vec![
-            (b"fruit".as_slice(), b"pear".as_slice()),
-            (b"color", b"green"),
-            (b"count", b"2")
+            (b"json.fruit".as_slice(), b"pear".as_slice()),
+            (b"json.color", b"green"),
+            (b"json.count", b"2")
         ]
     );
 
@@ -452,7 +452,7 @@ fn json_depth_limit_bounds_nested_object_fields() {
         (
             modsec::Outcome::Continue,
             false,
-            Some(vec![(b"grove.plum".to_vec(), b"ripe".to_vec())])
+            Some(vec![(b"json.grove.plum".to_vec(), b"ripe".to_vec())])
         )
     );
     assert_eq!(
@@ -474,7 +474,7 @@ fn nested_json_objects_expose_native_argument_paths_per_request() {
         .load(
             r#"SecRuleEngine On
 SecAction "id:209903,phase:1,pass,ctl:requestBodyProcessor=JSON"
-SecRule ARGS:orchard.plum "@streq yellow" "id:209904,phase:2,deny,status:403"
+SecRule ARGS:json.orchard.plum "@streq yellow" "id:209904,phase:2,deny,status:403"
 SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
 "#,
         )
@@ -508,10 +508,10 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
             .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
             .collect::<Vec<_>>(),
         vec![
-            (b"orchard.plum".as_slice(), b"yellow".as_slice()),
-            (b"orchard.empty", b""),
-            (b"bare", b""),
-            (b"count", b"3")
+            (b"json.orchard.plum".as_slice(), b"yellow".as_slice()),
+            (b"json.orchard.empty", b""),
+            (b"json.bare", b""),
+            (b"json.count", b"3")
         ]
     );
     let mut independent = make!(br#"{"orchard":{"plum":"purple"}}"#);

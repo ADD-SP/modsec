@@ -280,3 +280,43 @@ fn actionless_final_continuation_terminates_explicit_chain() {
         Outcome::Continue
     );
 }
+
+#[test]
+fn each_chain_member_uses_its_own_transformation_policy() {
+    let lower_then_none = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:98501,phase:1,deny,status:457,t:lowercase,chain\"\n",
+            "SecRule MATCHED_VAR \"@streq PEAR\" \"t:none\"\n",
+        ))
+        .unwrap();
+    let mut should_not_match =
+        lower_then_none.transaction(Request::new("GET").with_headers(&[modsec::Header {
+            name: b"X-Fruit",
+            value: b"PEAR",
+        }]));
+    assert_eq!(
+        should_not_match.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let none_then_lower = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq PEAR\" \"id:98502,phase:1,deny,status:458,t:none,chain\"\n",
+            "SecRule MATCHED_VAR \"@streq pear\" \"t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut should_match =
+        none_then_lower.transaction(Request::new("GET").with_headers(&[modsec::Header {
+            name: b"X-Fruit",
+            value: b"PEAR",
+        }]));
+    assert_eq!(
+        should_match.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 458,
+            rule_id: 98502
+        }
+    );
+}

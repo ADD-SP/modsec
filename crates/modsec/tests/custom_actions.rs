@@ -1,0 +1,102 @@
+use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+use std::sync::{
+    Arc,
+    atomic::{AtomicUsize, Ordering},
+};
+#[derive(Debug)]
+struct Label(&'static str, Arc<AtomicUsize>);
+impl Action for Label {
+    fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        self.1.fetch_add(1, Ordering::SeqCst);
+        c.add_label(self.0);
+        Ok(())
+    }
+}
+fn registry(name: &'static str, calls: Arc<AtomicUsize>) -> ActionRegistry {
+    let mut r = ActionRegistry::new();
+    r.register("mark", Label(name, calls)).unwrap();
+    r
+}
+#[test]
+fn custom_action_runs_only_for_matched_rule_and_is_transaction_local() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let actions = registry("pear", calls.clone());
+    let rules=Engine.load_with_actions("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8801,phase:1,pass,mark\"\n",&actions).unwrap();
+    let mut no = rules.transaction(Request::new("GET"));
+    no.process_request_headers().unwrap();
+    assert!(no.labels().is_empty());
+    let mut yes = rules.transaction(Request::new("POST"));
+    yes.process_request_headers().unwrap();
+    assert_eq!(yes.labels(), &["pear"]);
+    let mut another = rules.transaction(Request::new("GET"));
+    another.process_request_headers().unwrap();
+    assert!(another.labels().is_empty());
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+}
+#[test]
+fn custom_action_observes_short_circuit_and_chained_match() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let actions = registry("matched", calls.clone());
+    let rules=Engine.load_with_actions("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8810,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8811,phase:1,pass,mark\"\n",&actions).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.labels().is_empty());
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    let chained=Engine.load_with_actions("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8812,phase:1,chain,pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"t:none,mark\"\n",&actions).unwrap();
+    let mut tx = chained.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.labels().is_empty());
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+
+    let fully_matched = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8813,phase:1,chain,pass\"\nSecRule REQUEST_METHOD \"@streq POST\" \"t:none,mark\"\n",
+            &actions,
+        )
+        .unwrap();
+    let mut tx = fully_matched.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.labels(), &["matched"]);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+}
+#[derive(Debug)]
+struct Fail;
+impl Action for Fail {
+    fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        Err(ActionError("synthetic failure".into()))
+    }
+}
+#[test]
+fn action_failure_is_typed_and_stops_action_chain() {
+    let mut a = ActionRegistry::new();
+    a.register("fail", Fail).unwrap();
+    let rules=Engine.load_with_actions("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8820,phase:1,pass,fail\"\n",&a).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    let err = tx.process_request_headers().unwrap_err();
+    assert!(matches!(err,modsec::TransactionError::Action(ref e) if e.0=="synthetic failure"));
+}
+
+#[test]
+fn shared_ruleset_runs_custom_actions_concurrently_without_transaction_leaks() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let actions = registry("shared", calls.clone());
+    let rules = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8830,phase:1,pass,mark\"\n",
+            &actions,
+        )
+        .unwrap();
+
+    std::thread::scope(|scope| {
+        for _ in 0..8 {
+            let rules = &rules;
+            scope.spawn(move || {
+                let mut tx = rules.transaction(Request::new("POST"));
+                tx.process_request_headers().unwrap();
+                assert_eq!(tx.labels(), &["shared"]);
+            });
+        }
+    });
+
+    assert_eq!(calls.load(Ordering::SeqCst), 8);
+}
