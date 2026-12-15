@@ -3322,3 +3322,34 @@ fn request_body_marker_collection_counts_compile_and_match() {
     );
     assert!(ids.contains(&98133), "REQBODY_PROCESSOR count: {ids:?}");
 }
+
+#[test]
+fn over_cap_selected_json_sets_error_without_automatic_host_rejection() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n\
+             SecRequestBodyLimit 100\nSecRequestBodyNoFilesLimit 13\n\
+             SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98140,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n\
+             SecRule ARGS:json.label \"@streq x\" \"id:98141,phase:2,deny,status:418\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{ "label":"x"}"#),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let decision = tx.request_body_decision().unwrap();
+    assert!(decision.inbound_data_error());
+    assert!(!decision.rejected());
+    assert!(
+        tx.request_body_arguments()
+            .is_none_or(|args| args.is_empty())
+    );
+    assert!(tx.messages().is_empty());
+}
