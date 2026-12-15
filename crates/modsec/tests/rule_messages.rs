@@ -22,9 +22,7 @@ fn rule_severity_and_logdata_are_current_rule_members_only() {
         messages.contains(&"matched"),
         "the adjacent RULE:logdata rule should select its own logdata"
     );
-    assert!(
-        messages.contains(&"empty members")
-    );
+    assert!(messages.contains(&"empty members"));
     assert!(
         !messages.contains(&"missing"),
         "the rule without severity must not inherit the preceding rule's value"
