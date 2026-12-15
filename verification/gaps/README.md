@@ -1,5 +1,7 @@
 # Compatibility gaps
 
+- [HTML-ENTITY-ORDINARY-FRUIT-001](HTML-ENTITY-ORDINARY-FRUIT-001.md) — bounded named/numeric HTML entity observations on synthetic fruit labels; regression coverage added.
+
 - [MATCHED-VAR-TARGET-001](MATCHED-VAR-TARGET-001.md) — native v3.0.17 and Rust do not match a subsequent `MATCHED_VAR` target in the measured ordinary-rule case; broader lifecycle semantics remain open.
 
 This directory records reproducible behavior differences by stable identifier.

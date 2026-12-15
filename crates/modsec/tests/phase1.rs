@@ -236,11 +236,17 @@ fn html_entity_decode_is_available_for_ordinary_fruit_uri_labels() {
         "SecRule REQUEST_URI_RAW \"@streq /fruit/pear&apple\" \"id:98210,phase:1,deny,t:htmlEntityDecode\"\n",
         "SecRule REQUEST_URI_RAW \"@streq /fruit/pear.apple\" \"id:98211,phase:1,deny,t:htmlEntityDecode\"\n",
         "SecRule REQUEST_URI_RAW \"@streq /fruit/pear\" \"id:98212,phase:1,deny,t:htmlEntityDecode\"\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/pe&ar\" \"id:98213,phase:1,deny,t:htmlEntityDecode\"\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/pe&unknown;ar\" \"id:98214,phase:1,deny,t:htmlEntityDecode\"\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/pe&ampar\" \"id:98215,phase:1,deny,t:htmlEntityDecode\"\n",
     )).unwrap();
     for (input, id) in [
         ("/fruit/pear&amp;apple", 98210),
         ("/fruit/pear&period;apple", 98211),
         ("/fruit/pe&#97;r", 98212),
+        ("/fruit/pe&AMP;ar", 98213),
+        ("/fruit/pe&unknown;ar", 98214),
+        ("/fruit/pe&ampar", 98215),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", input.as_bytes()));
         assert_eq!(
