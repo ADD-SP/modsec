@@ -128,6 +128,25 @@ fn logdata_observes_same_rule_tx_write_like_native_v317() {
 }
 
 #[test]
+fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
+    for (id, actions) in [
+        (1154, "logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}',setvar:TX.berry=grape"),
+        (1155, "setvar:TX.berry=grape,logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}'"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{actions}\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let record = &tx.messages()[0];
+        assert_eq!(record.logdata.as_deref(), Some("literal-log=grape"));
+        assert_eq!(record.tags, ["literal-tag=grape"]);
+    }
+}
+
+#[test]
 fn revision_requires_a_nonempty_value() {
     for directive in [
         "SecAction \"id:1,phase:1,rev\"",
