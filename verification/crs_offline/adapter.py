@@ -32,6 +32,10 @@ class Stage:
     response_bytes: Mapping[str, bytes]
     predictions: Any
     predictions_present: bool
+    # Original decoded metadata records, retained without interpreting keys.
+    fixture_metadata: Mapping[str, Any]
+    test_metadata: Mapping[str, Any]
+    stage_metadata: Mapping[str, Any]
 
 
 @dataclass(frozen=True)
@@ -93,7 +97,8 @@ def parse_fixture(raw: bytes, source: str = "<bytes>") -> tuple[Case, ...]:
             if isinstance(input_record.get("response_status"), str):
                 response["response_status"] = input_record["response_status"].encode("utf-8")
             stages.append(Stage(source, root.get("rule_id"), test.get("test_id"), index,
-                                dict(input_record), request, response, stage.get("output"), "output" in stage))
+                                dict(input_record), request, response, stage.get("output"), "output" in stage,
+                                dict(root), dict(test), dict(stage)))
         cases.append(Case(source, root.get("rule_id"), test.get("test_id"), tuple(stages)))
     return tuple(cases)
 
