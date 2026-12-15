@@ -176,6 +176,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
+        "@rxglobal" => "@rxGlobal",
         "@streq" => "@streq",
         "@validatebyterange" => "@validateByteRange",
         "@validateurlencoding" => "@validateUrlEncoding",
@@ -916,12 +917,13 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
-                    "@rx" => MethodOperator::Regex {
+                    "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
                             pcre_match_limit,
                         )
                         .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        global: name == "@rxGlobal",
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
