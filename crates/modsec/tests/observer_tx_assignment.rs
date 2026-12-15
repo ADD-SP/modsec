@@ -1,4 +1,7 @@
-use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request, TxAssignment, TxDeletion};
+use modsec::{
+    Engine, MessageObservation, Observer, PhaseEvent, Request, RuleObservation, TxAssignment,
+    TxDeletion,
+};
 use std::sync::{Arc, Mutex};
 
 type Recorded = (u64, u8, Option<u32>, String, Vec<u8>);
@@ -43,6 +46,41 @@ impl Observer for Messages {
             event.message.message.clone(),
         ));
     }
+}
+
+#[derive(Clone, Default, Debug)]
+struct Order(Arc<Mutex<Vec<String>>>);
+impl Observer for Order {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_rule_context(&self, event: RuleObservation) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("rule:{}", event.rule.rule_id));
+    }
+    fn on_message(&self, event: MessageObservation<'_>) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("message:{}", event.message.rule_id));
+    }
+}
+
+#[test]
+fn deny_and_ordinary_message_callbacks_follow_rule_results() {
+    let observer = Order::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:610,phase:1,pass,msg:'ordinary'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:611,phase:1,deny,status:403,msg:'denied'\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        *observer.0.lock().unwrap(),
+        ["rule:610", "message:610", "rule:611", "message:611"]
+    );
+    assert_eq!(tx.messages().len(), 2);
 }
 
 #[test]
