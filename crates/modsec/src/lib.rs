@@ -1077,14 +1077,20 @@ impl Engine {
                 ));
             }
             let normalized_text;
-            let text = if original_text
+            let (keyword, body) = original_text
                 .split_once(char::is_whitespace)
-                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
-            {
-                let (_, body) = original_text
-                    .split_once(char::is_whitespace)
-                    .unwrap_or((original_text, ""));
-                normalized_text = format!("SecRuleEngine {body}");
+                .unwrap_or((original_text, ""));
+            let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
+                Some("SecRuleEngine")
+            } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
+                Some("SecWebAppId")
+            } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
+                Some("SecRequestBodyAccess")
+            } else {
+                None
+            };
+            let text = if let Some(canonical) = canonical {
+                normalized_text = format!("{canonical} {body}");
                 normalized_text.as_str()
             } else {
                 original_text
@@ -3872,6 +3878,17 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             nonmatching.process_request_headers().unwrap(),
             Outcome::Continue
         ));
+    }
+
+    #[test]
+    fn declaration_keyword_case_variants_preserve_payloads() {
+        let rules = Engine
+            .load("sEcRuLeEnGiNe On\nSeCwEbApPiD fruit-box\nSeCrEqUeStBoDyAcCeSs On\n")
+            .unwrap();
+        assert_eq!(rules.web_app_id(), "fruit-box");
+        assert!(Engine.load("SeCrEqUeStBoDyAcCeSs Maybe\n").is_err());
+        assert!(Engine.load("SecUnknown fruit-box\n").is_err());
+        assert!(Engine.load("sEcDeFaUlTaCtIoN phase:1,pass\n").is_err());
     }
 
     #[test]

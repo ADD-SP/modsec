@@ -231,7 +231,7 @@ mod tests {
         fs::create_dir_all(dir.join("nested")).unwrap();
         fs::write(
             dir.join("main.conf"),
-            "SecRuleEngine On\nInclude nested/rules.conf\n",
+            "SecRuleEngine On\niNcLuDe nested/rules.conf\n",
         )
         .unwrap();
         fs::write(

@@ -22,7 +22,7 @@ pub enum Token {
     #[token("SecRuleRemoveById")]
     SecRuleRemoveById,
     /// The `Include` directive keyword.
-    #[token("Include")]
+    #[regex(r"(?i:Include)")]
     Include,
     /// A `SecAction` directive keyword.
     #[token("SecAction")]
