@@ -1,4 +1,4 @@
-//! Local ordered rule-file loading and relative include expansion.
+//! Local ordered rule-file loading and include expansion.
 use std::{
     error::Error,
     fmt, fs,
@@ -182,9 +182,7 @@ fn expand(
                     || components.iter().any(|part| {
                         matches!(
                             part,
-                            std::path::Component::ParentDir
-                                | std::path::Component::RootDir
-                                | std::path::Component::Prefix(_)
+                            std::path::Component::ParentDir | std::path::Component::Prefix(_)
                         )
                     })
                 {
@@ -193,7 +191,7 @@ fn expand(
                         path: canonical.clone(),
                         source: super::LoadError::new(
                             index + 1,
-                            "Include wildcard paths support only relative normal components",
+                            "Include wildcard paths support local paths without parent traversal",
                         ),
                     });
                 }
@@ -201,8 +199,13 @@ fn expand(
                 // process working directory, then falls back to the including
                 // file's directory. Prefer the first location only when the
                 // complete pattern has at least one regular-file match.
-                let mut matches = expand_pattern(Path::new("."), &components)?;
-                if matches.is_empty() && base != Path::new(".") {
+                let (pattern_root, pattern_components) = if pattern.is_absolute() {
+                    (Path::new("/"), &components[1..])
+                } else {
+                    (Path::new("."), &components[..])
+                };
+                let mut matches = expand_pattern(pattern_root, pattern_components)?;
+                if matches.is_empty() && !pattern.is_absolute() && base != Path::new(".") {
                     matches = expand_pattern(base, &components)?;
                 }
                 if matches.is_empty() {
@@ -738,6 +741,53 @@ mod tests {
             mixed.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
             [8807, 8807],
             "native v3.0.17 permits a SecAction ID matching a SecRule ID"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn expands_absolute_nested_wildcard_in_sorted_rule_order_and_logs_ids() {
+        use super::super::{Outcome, Request};
+        let dir = directory();
+        let tree = dir.join("absolute-fruit");
+        fs::create_dir_all(tree.join("apple-tree/pear")).unwrap();
+        fs::create_dir_all(tree.join("apple-tree-b/pear")).unwrap();
+        fs::write(
+            tree.join("main.conf"),
+            format!(
+                "SecRuleEngine On\nInclude {}/apple*/pear/rule-?.conf\n",
+                tree.display()
+            ),
+        )
+        .unwrap();
+        for (path, id, label) in [
+            ("apple-tree-b/pear/rule-b.conf", 8822, "banana"),
+            ("apple-tree/pear/rule-a.conf", 8821, "apple"),
+        ] {
+            fs::write(tree.join(path), format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'fruit-{label}'\"\n")).unwrap();
+        }
+        let rules = super::super::Engine
+            .load_file(tree.join("main.conf"))
+            .unwrap();
+        assert_eq!(
+            rules.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            [8821, 8822]
+        );
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [8821, 8822]
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.message.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            ["fruit-apple", "fruit-banana"]
         );
         fs::remove_dir_all(dir).unwrap();
     }
