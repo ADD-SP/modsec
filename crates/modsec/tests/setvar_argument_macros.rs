@@ -250,6 +250,9 @@ fn combined_size_zero_assignment_has_a_framed_public_value_and_later_control() {
     }];
     let mut zero_arg = rules
         .transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&empty), None));
-    assert_eq!(zero_arg.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        zero_arg.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(zero_arg.tx_get("size").unwrap(), Some(b"".as_slice()));
 }
