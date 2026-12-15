@@ -1449,6 +1449,41 @@ impl Engine {
         units: &[ConfigSource<'_>],
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
+        self.load_sources_internal(units, config, None)
+    }
+
+    /// Compile sources and return receipts for successful phrase-file reads.
+    /// Receipts contain the exact bytes used to compile each matcher, in rule
+    /// order; ordinary loading remains unchanged and stores none by default.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine};
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-receipt-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::write(dir.join("labels"), b"amber\n")?;
+    /// let source = ConfigSource::new(dir.join("rules.conf"), r#"SecRule REQUEST_METHOD "@pmFromFile labels" "id:99801,phase:1,deny""#);
+    /// let (_, receipts) = Engine.load_sources_with_phrase_receipts(&[source])?;
+    /// assert_eq!(receipts[0].contents(), b"amber\n");
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources_with_phrase_receipts(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<(RuleSet, Vec<phrase::PhraseResourceReceipt>), SourceError> {
+        let mut receipts = Vec::new();
+        let rules =
+            self.load_sources_internal(units, &EngineConfig::default(), Some(&mut receipts))?;
+        Ok((rules, receipts))
+    }
+
+    fn load_sources_internal(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+        receipts: Option<&mut Vec<phrase::PhraseResourceReceipt>>,
+    ) -> Result<RuleSet, SourceError> {
         let mut text = String::new();
         let mut lines = Vec::new();
         for unit in units {
@@ -1484,6 +1519,7 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            receipts,
         )
         .map_err(|source| {
             // `load_impl` reports the combined-stream line. Resolve it through
@@ -1514,6 +1550,7 @@ impl Engine {
             &VariableRegistry::new(),
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1580,6 +1617,7 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            None,
         )
         .map_err(|source| SourceError::RuleAt { path, source })
     }
@@ -1597,6 +1635,7 @@ impl Engine {
             variables,
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1614,6 +1653,7 @@ impl Engine {
             &VariableRegistry::new(),
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1630,6 +1670,7 @@ impl Engine {
             &VariableRegistry::new(),
             actions,
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1648,9 +1689,13 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            None,
         )
     }
 
+    // Keep the existing registry arguments explicit; the optional receipt
+    // sink is a narrow compile-time observation and not persistent Engine state.
+    #[allow(clippy::too_many_arguments)]
     fn load_impl(
         &self,
         source: &str,
@@ -1659,6 +1704,7 @@ impl Engine {
         variables: &VariableRegistry,
         actions: &ActionRegistry,
         transformations: &TransformationRegistry,
+        phrase_receipts: Option<&mut Vec<phrase::PhraseResourceReceipt>>,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -2317,6 +2363,7 @@ impl Engine {
             actions,
             transformations,
             pcre_match_limit,
+            phrase_receipts,
         )?;
         let rule_origins = compiled
             .declaration_lines
@@ -2437,6 +2484,7 @@ impl Engine {
                 &config.variables,
                 &config.actions,
                 &config.transformations,
+                None,
             )
             .map_err(|error| {
                 let source_line = lines.get(error.line.saturating_sub(1));
