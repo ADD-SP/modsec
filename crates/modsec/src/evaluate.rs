@@ -238,11 +238,18 @@ pub(super) fn request_headers(
             conditions(&rule.condition)
         {
             let chain_member = member_actions.is_some();
-            let member_capture = member_actions.is_some_and(|(actions, _)| {
-                actions
-                    .iter()
-                    .any(|action| matches!(action, crate::RuleAction::Capture))
-            });
+            let member_capture = member_actions.map_or_else(
+                || {
+                    rule.actions
+                        .iter()
+                        .any(|action| matches!(action, crate::RuleAction::Capture))
+                },
+                |(actions, _)| {
+                    actions
+                        .iter()
+                        .any(|action| matches!(action, crate::RuleAction::Capture))
+                },
+            );
             let prior_captures = captures.clone();
             let prior_capture_subject = capture_subject.clone();
             if member_capture && chain_member {
