@@ -1034,7 +1034,10 @@ fn host_readback_reports_transaction_owned_startup_mode_across_phases() {
     assert_eq!(audit.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
     assert_eq!(audit.messages().len(), 1);
-    assert_eq!(omitted.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        omitted.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
     assert_eq!(omitted.messages().len(), 1);
 
