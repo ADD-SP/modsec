@@ -96,8 +96,14 @@ fn static_regex_operand_matches_and_rejects_ordinary_fruit_labels() {
         )
         .unwrap();
     for expected in [
-        Outcome::Deny { status: 403, rule_id: 9232 },
-        Outcome::Deny { status: 403, rule_id: 9232 },
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9232,
+        },
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9232,
+        },
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
         assert_eq!(tx.process_request_headers().unwrap(), expected);

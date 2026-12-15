@@ -5,24 +5,6 @@ use crate::{
     StringOperator,
 };
 
-/// Whether an operator operand refers to transaction-time data and therefore
-/// cannot be compiled into the immutable rule set during loading.
-pub(super) fn operand_is_dynamic(operand: &str) -> bool {
-    operand.contains("%{")
-}
-
-#[cfg(test)]
-mod operand_tests {
-    use super::operand_is_dynamic;
-
-    #[test]
-    fn distinguishes_literal_and_tx_macro_operands() {
-        assert!(!operand_is_dynamic("^apple$"));
-        assert!(operand_is_dynamic("^%{TX.label}$"));
-        assert!(operand_is_dynamic("%{TX.missing}"));
-    }
-}
-
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
     Engine {
