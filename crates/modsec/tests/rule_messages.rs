@@ -90,6 +90,107 @@ fn mixed_case_metadata_does_not_make_other_action_names_case_insensitive() {
 }
 
 #[test]
+fn logdata_and_tags_expand_tx_at_message_time_within_each_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1150,phase:1,pass,setvar:TX.label=before\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1151,phase:1,pass,logdata:'prior-%{TX.label}',tag:'fruit:%{TX.label}',setvar:TX.label=after,tag:'again:%{TX.label}',tag:'again:%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1152,phase:1,pass,logdata:'missing-%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+    )).unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    first.process_request_headers().unwrap();
+    let record = first.messages().iter().find(|m| m.rule_id == 1151).unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("prior-after"));
+    assert_eq!(record.tags, ["fruit:after", "again:after", "again:after"]);
+
+    let mut second = rules.transaction(Request::new("POST"));
+    second.process_request_headers().unwrap();
+    let record = second
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1152)
+        .unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("missing-"));
+    assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
+fn logdata_observes_same_rule_tx_write_like_native_v317() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1153,phase:1,pass,msg:'literal-msg=%{TX.berry}',logdata:'literal-log=%{TX.berry}',setvar:TX.berry=grape\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let record = &tx.messages()[0];
+    assert_eq!(record.message.as_deref(), Some("literal-msg=grape"));
+    assert_eq!(record.logdata.as_deref(), Some("literal-log=grape"));
+}
+
+#[test]
+fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
+    for (id, actions) in [
+        (
+            1154,
+            "logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}',setvar:TX.berry=grape",
+        ),
+        (
+            1155,
+            "setvar:TX.berry=grape,logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}'",
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{actions}\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let record = &tx.messages()[0];
+        assert_eq!(record.logdata.as_deref(), Some("literal-log=grape"));
+        assert_eq!(record.tags, ["literal-tag=grape"]);
+    }
+}
+
+#[test]
+fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1156,phase:1,pass,setvar:TX.label=café\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1157,phase:1,pass,logdata:'fruit=%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1158,phase:1,pass,logdata:'fruit=%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+    )).unwrap();
+    let mut populated = rules.transaction(Request::new("GET"));
+    populated.process_request_headers().unwrap();
+    let record = populated
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1157)
+        .unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("fruit=café"));
+    assert_eq!(record.tags, ["fruit:café"]);
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    let record = absent
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1158)
+        .unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("fruit="));
+    assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
+fn malformed_metadata_macro_returns_transaction_error() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1159,phase:1,pass,logdata:'fruit=%{TX.label',tag:'fruit:%{TX.label'\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+}
+
+#[test]
 fn revision_requires_a_nonempty_value() {
     for directive in [
         "SecAction \"id:1,phase:1,rev\"",
