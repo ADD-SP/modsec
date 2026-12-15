@@ -1410,9 +1410,9 @@ pub(super) fn request_headers(
                                     global_binding,
                                     global_collection_key.as_deref().unwrap_or(""),
                                     rule.revision.as_deref(),
+                                    collections,
+                                    ip_collection_key.as_deref(),
                                 ),
-                                collections,
-                                ip_collection_key.as_deref(),
                             )
                             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
                     })
@@ -2000,9 +2000,9 @@ pub(super) fn request_headers(
                                 global_binding,
                                 global_collection_key.as_deref().unwrap_or(""),
                                 rule.revision.as_deref(),
+                                collections,
+                                ip_collection_key.as_deref(),
                             ),
-                            collections,
-                            ip_collection_key.as_deref(),
                         )
                         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
                 );

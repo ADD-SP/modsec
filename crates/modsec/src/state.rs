@@ -290,11 +290,15 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
-        context: (&crate::collections::GlobalBinding, &str, Option<&str>),
-        collections: &crate::collections::CollectionStore,
-        ip_key: Option<&str>,
+        context: (
+            &crate::collections::GlobalBinding,
+            &str,
+            Option<&str>,
+            &crate::collections::CollectionStore,
+            Option<&str>,
+        ),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, _revision) = context;
+        let (global, scope, _revision, collections, ip_key) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -1180,9 +1184,7 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None),
-                &collections,
-                Some("melon"),
+                (&globals.bind(), "", None, &collections, Some("melon")),
             )
         };
         assert_eq!(expand(b"%{IP:color}").unwrap(), b"");
