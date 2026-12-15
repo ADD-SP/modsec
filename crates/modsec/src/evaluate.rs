@@ -151,6 +151,7 @@ pub(super) fn request_headers(
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
+    message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
@@ -1029,7 +1030,6 @@ pub(super) fn request_headers(
                 };
             Some(crate::RuleMessage {
                 rule_id: rule.id,
-                match_reason: method_streq_reason(rule, request.method()),
                 message: expand_message(&rule.message)?,
                 // Keep the starter's metadata available when a chained
                 // terminal rule carries no replacement; ordinary rules
@@ -1391,6 +1391,7 @@ pub(super) fn request_headers(
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         if let Some(message) = message_record.take() {
+                            message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
                         }
                         if let Some(observer) = observer {
@@ -1476,6 +1477,7 @@ pub(super) fn request_headers(
                     })
                     .collect::<Result<Vec<_>, _>>()?;
             }
+            message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
         }
         if let Some(observer) = observer {
@@ -1621,6 +1623,7 @@ mod tests {
                 None,
                 0,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1655,6 +1658,7 @@ mod tests {
                 None,
                 0,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1685,6 +1689,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
             )
@@ -1773,6 +1778,7 @@ mod tests {
                 None,
                 0,
                 &mut messages,
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1786,10 +1792,6 @@ mod tests {
             vec![
                 crate::RuleMessage {
                     rule_id: 1,
-                    match_reason: Some(crate::MatchReason::RequestMethodEquals {
-                        method: b"POST".to_vec(),
-                        expected: b"POST".to_vec(),
-                    }),
                     message: None,
                     logdata: None,
                     tags: Vec::new(),
@@ -1802,10 +1804,6 @@ mod tests {
                 },
                 crate::RuleMessage {
                     rule_id: 2,
-                    match_reason: Some(crate::MatchReason::RequestMethodEquals {
-                        method: b"POST".to_vec(),
-                        expected: b"POST".to_vec(),
-                    }),
                     message: None,
                     logdata: None,
                     tags: Vec::new(),
@@ -1851,6 +1849,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
             ),

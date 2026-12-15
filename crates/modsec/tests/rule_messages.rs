@@ -23,8 +23,8 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
     );
     assert_eq!(post.messages()[0].logdata, None);
     assert_eq!(
-        post.messages()[0].match_reason,
-        Some(MatchReason::RequestMethodEquals {
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
             method: b"POST".to_vec(),
             expected: b"POST".to_vec(),
         })
@@ -47,8 +47,8 @@ fn reason_belongs_to_saved_record_even_without_msg_text() {
     assert_eq!(post.messages().len(), 1);
     assert_eq!(post.messages()[0].message, None);
     assert_eq!(
-        post.messages()[0].match_reason,
-        Some(MatchReason::RequestMethodEquals {
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
             method: b"POST".to_vec(),
             expected: b"POST".to_vec(),
         })
@@ -72,7 +72,7 @@ fn omits_raw_byte_reason_when_rule_transforms_the_method() {
         Outcome::Continue
     );
     assert_eq!(transaction.messages().len(), 1);
-    assert_eq!(transaction.messages()[0].match_reason, None);
+    assert_eq!(transaction.message_match_reason(0), None);
 }
 
 #[test]
