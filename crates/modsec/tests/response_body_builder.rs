@@ -11,10 +11,20 @@ fn assemble_split_response_body_and_attach_once() {
     body.push(b"le");
     let mut tx = rules.transaction(Request::new("GET"));
     tx.attach_response_status(200).unwrap();
-    tx.attach_response_headers(&[modsec::Header { name: b"Content-Type", value: b"text/plain" }]).unwrap();
+    tx.attach_response_headers(&[modsec::Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }])
+    .unwrap();
     tx.attach_response_body(body.as_slice()).unwrap();
     assert_eq!(tx.response_body(), Some(&b"apple"[..]));
-    assert_eq!(tx.process_response_body().unwrap(), modsec::Outcome::Deny { status: 409, rule_id: 98202 });
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 409,
+            rule_id: 98202
+        }
+    );
     assert!(tx.attach_response_body(b"again").is_err());
     assert!(tx.attach_response_body(b"late").is_err());
 }
@@ -29,8 +39,14 @@ fn empty_builder_remains_a_present_body() {
     assert_eq!(tx.response_body(), Some(&[][..]));
     let mut absent = rules.transaction(Request::new("GET"));
     assert_eq!(absent.response_body(), None);
-    assert_eq!(absent.process_response_body().unwrap(), modsec::Outcome::Continue);
-    assert_eq!(tx.process_response_body().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(
+        absent.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
 }
 
 #[test]
@@ -39,7 +55,13 @@ fn configured_limit_applies_after_builder_attachment() {
     let mut body = ResponseBodyBuilder::new();
     body.push(b"abc");
     body.push(b"d");
-    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&[modsec::Header { name: b"Content-Type", value: b"text/plain" }]));
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&[modsec::Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }]));
     tx.attach_response_body(body.as_slice()).unwrap();
-    assert_eq!(tx.process_response_body().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
 }
