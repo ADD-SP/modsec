@@ -2786,6 +2786,27 @@ SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
     }
 
     #[test]
+    fn matched_var_name_target_matches_multibyte_argument_label() {
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS:café \"@streq green\" \"id:900100,phase:1,deny,status:463,chain\"\nSecRule MATCHED_VAR_NAME \"@streq ARGS:café\"\n",
+            )
+            .unwrap();
+        let args = [crate::Argument {
+            name: "café".as_bytes(),
+            value: b"green",
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_arguments(&args));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 463,
+                rule_id: 900100
+            }
+        );
+    }
+
+    #[test]
     fn matched_var_absence_and_nonmatching_rules_do_not_invent_context() {
         let rules = Engine
             .load(
