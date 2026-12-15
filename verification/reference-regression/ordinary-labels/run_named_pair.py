@@ -4,6 +4,7 @@ import hashlib
 import pathlib
 import subprocess
 import sys
+import re
 from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -43,6 +44,24 @@ class ClientObservation:
     kat: KatObservation
     nonmatch: NonmatchObservation
 
+    def stage_record(self, side, identity):
+        """Map the two emitted transactions to explicit logical KAT stages.
+
+        Stage labels describe protocol records, not an engine phase claim. The
+        clients do not emit their internal phase number, so it remains absent.
+        """
+        stages = [
+            {"stage": "named_post_kat", "transaction": "post", "message_count": self.kat.messages,
+             "outcome": self.kat.outcome},
+            {"stage": "fresh_get_nonmatch", "transaction": "fresh_get",
+             "message_count": self.nonmatch.messages, "outcome": self.nonmatch.outcome},
+        ]
+        return {**identity, "reliability": "reliable", "raw_reference": f"{side}:stdout",
+                "original": {"stdout": self.stdout, "stderr": self.stderr,
+                             "returncode": self.returncode, "binding": self.binding},
+                "assertion": None,
+                ("observation" if side == "native" else "actual"): {"stages": stages}}
+
 def parse_client(name, stdout, stderr, returncode, digest, size):
     # Keep exact streams at the boundary; decode only for validating the protocol.
     try:
@@ -55,15 +74,43 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
     binding = f"READ binding=ordinary-labels/explicit-named-kat bytes={size} bytes_hex={EXPECTED.hex()}"
     if lines[0] != binding:
         raise SystemExit(f"UNAVAILABLE {name} read binding/identity mismatch: {lines[0]!r}")
-    if lines[1] != "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method data=method-data tags=fruit:synthetic,fruit:ordered":
+    kat = re.fullmatch(r"KAT method=(\S+) outcome=(\S+) messages=(\d+) id=(\d+) msg=(.*?) data=(.*?) tags=(\S+),(\S+)", lines[1])
+    if not kat:
         raise SystemExit(f"UNAVAILABLE {name} typed KAT output mismatch: {lines[1]!r}")
-    if lines[2] != "NONMATCH method=GET outcome=Continue messages=0":
+    method, outcome, count, rule_id, message, data, tag1, tag2 = kat.groups()
+    if (method, outcome, int(count), int(rule_id), message, data, tag1, tag2) != (
+            "POST", "Continue", 1, 6501, "fruit method", "method-data", "fruit:synthetic", "fruit:ordered"):
+        raise SystemExit(f"UNAVAILABLE {name} measured KAT differs: {lines[1]!r}")
+    nonmatch = re.fullmatch(r"NONMATCH method=(\S+) outcome=(\S+) messages=(\d+)", lines[2])
+    if not nonmatch or nonmatch.groups() != ("GET", "Continue", "0"):
         raise SystemExit(f"UNAVAILABLE {name} typed nonmatch output mismatch: {lines[2]!r}")
     return ClientObservation(name, returncode, stdout, stderr,
                              Binding("ordinary-labels/explicit-named-kat", size, digest),
-                             KatObservation("POST", "Continue", 1, 6501, "fruit method",
-                                            "method-data", ("fruit:synthetic", "fruit:ordered")),
+                             KatObservation(method, outcome, int(count), int(rule_id),
+                                            message, data, (tag1, tag2)),
                              NonmatchObservation("GET", "Continue", 0))
+
+def project_pair(native, rust, fixture):
+    """Use the existing report projector with per-client measured output."""
+    sys.path.insert(0, str(ROOT.parent))
+    from stage_projection import IDENTITY, project_pair as report_pair
+    digest = hashlib.sha256(fixture).hexdigest()
+    common = dict(zip(IDENTITY, ("ordinary-labels", "local-kat-v1", str(ROOT),
+                  "fixtures.rules", digest, 0, "native-rust", "named_post_kat", "post")))
+    base = {key: common[key] for key in IDENTITY if key not in ("stage", "transaction")}
+    n = native.stage_record("native", base)
+    r = rust.stage_record("rust", base)
+    reports = []
+    for stage, transaction in (("named_post_kat", "post"),
+                               ("fresh_get_nonmatch", "fresh_get")):
+        declaration = {**common, "stage": stage, "transaction": transaction,
+                       "bindings": {
+                           "native": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction},
+                           "rust": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction}}}
+        report = report_pair(n, r, declaration, ["message_count"])
+        reports.append({"stage": stage, "transaction": transaction, "report": report})
+    return {"stages": reports,
+            "limitations": ["engine phase identity is not emitted by either KAT client"]}
 
 def main():
     if len(sys.argv) != 3:
@@ -93,6 +140,7 @@ def main():
               f"returncode={observation.returncode} stdout={observation.stdout!r} "
               f"stderr={observation.stderr!r} binding={observation.binding!r} "
               f"kat={observation.kat!r} nonmatch={observation.nonmatch!r}")
+    print(f"stage_projection={project_pair(results[0], results[1], before)!r}")
     print(f"binding=ordinary-labels/explicit-named-kat fixture={fixture.name} bytes={len(before)} sha256={digest}")
 
 if __name__ == "__main__":

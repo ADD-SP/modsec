@@ -19,6 +19,12 @@ is limited to rule target parsing: it does not relax host-side getters or
 other variable grammars. See [TX member spelling evidence](../verification/gaps/TX-MEMBER-SPELLING-001.md)
 for reconstructed cases and the measured v3.0.17 matrix.
 
+Retained ordinary `msg`, `logdata`, and `tag` text also expands `%{TX:member}`
+at the same action point as `%{TX.member}`. A prior phase-1 `setvar` is visible;
+an absent member contributes an empty string. This applies to dynamic rule text,
+not static templates or host-side variable APIs. See [retained text evidence](../verification/gaps/T-1175-retained-tx-colon-text.md)
+for the scoped native comparison and controls.
+
 ## 事务变量名称
 
 规则语言中的 `TX` 目标和选择器支持 ASCII 字母、数字、下划线及普通内部连字符
@@ -33,3 +39,8 @@ Measured native v3.0.17 evidence and reconstructed fixtures are recorded in
 [TX member spelling evidence](../verification/gaps/TX-MEMBER-SPELLING-001.md).
 The historical artifacts were unavailable, so those fixtures are not claimed
 as exact reproductions; independent mainline verification remains pending.
+
+保留的普通 `msg`、`logdata` 和 `tag` 文本也会在相同动作时机展开
+`%{TX:member}` 与 `%{TX.member}`。较早的 phase-1 `setvar` 可见；缺失成员展开为空字符串。
+此行为适用于动态规则文本，不适用于静态模板，也不改变宿主变量 API。范围内原生对照和
+控制用例见[保留文本证据](../verification/gaps/T-1175-retained-tx-colon-text.zh-CN.md)。
