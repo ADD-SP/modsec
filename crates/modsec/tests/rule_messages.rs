@@ -130,8 +130,14 @@ fn logdata_observes_same_rule_tx_write_like_native_v317() {
 #[test]
 fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
     for (id, actions) in [
-        (1154, "logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}',setvar:TX.berry=grape"),
-        (1155, "setvar:TX.berry=grape,logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}'"),
+        (
+            1154,
+            "logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}',setvar:TX.berry=grape",
+        ),
+        (
+            1155,
+            "setvar:TX.berry=grape,logdata:'literal-log=%{TX.berry}',tag:'literal-tag=%{TX.berry}'",
+        ),
     ] {
         let rules = Engine
             .load(&format!(
