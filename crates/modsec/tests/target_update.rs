@@ -523,7 +523,7 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
     use modsec::{Observer, PhaseEvent, RuleObservation};
     use std::sync::{Arc, Mutex};
     #[derive(Clone, Debug, Default)]
-    struct Events(Arc<Mutex<Vec<(u8, u32)>>>);
+    struct Events(Arc<Mutex<Vec<(u8, modsec::RuleId)>>>);
     impl Observer for Events {
         fn on_phase(&self, _: PhaseEvent) {}
         fn on_rule_context(&self, event: RuleObservation) {
@@ -557,7 +557,7 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
 fn startup_remove_by_metadata_supports_unmatched_and_repeated_selectors_and_rejects_empty() {
     let events = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     #[derive(Clone, Debug)]
-    struct Ids(std::sync::Arc<std::sync::Mutex<Vec<u32>>>);
+    struct Ids(std::sync::Arc<std::sync::Mutex<Vec<modsec::RuleId>>>);
     impl modsec::Observer for Ids {
         fn on_phase(&self, _: modsec::PhaseEvent) {}
         fn on_rule_context(&self, event: modsec::RuleObservation) {
