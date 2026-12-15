@@ -1031,14 +1031,19 @@ fn host_readback_reports_transaction_owned_startup_mode_across_phases() {
     assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
     assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
 
-    for tx in [&mut audit, &mut omitted] {
-        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(tx.rule_engine_mode(), RuleEngineMode::DetectionOnly);
-        assert_eq!(tx.messages().len(), 1);
-        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-        assert_eq!(tx.rule_engine_mode(), RuleEngineMode::DetectionOnly);
-        assert_eq!(tx.messages().len(), 2);
-    }
+    assert_eq!(audit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(audit.messages().len(), 1);
+    assert_eq!(omitted.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(omitted.messages().len(), 1);
+
+    assert_eq!(audit.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(audit.messages().len(), 2);
+    assert_eq!(omitted.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(omitted.messages().len(), 2);
     assert_ne!(audit.messages().as_ptr(), omitted.messages().as_ptr());
 
     let fresh = restricted.transaction(Request::new("POST"));
