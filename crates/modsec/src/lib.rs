@@ -2911,7 +2911,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .collect(),
             ));
         }
-        let mut values = RequestVariables::resolve(&self.request, selector);
+        // Phase 1 parses the URI query into transaction-owned arguments for
+        // evaluation. Readback must expose that same parsed source (including
+        // decoded bytes and duplicates), rather than only host-injected values.
+        // Before phase 1, do not parse implicitly: explicit host sources remain
+        // readable and absent query input remains distinguishable from `?`.
+        let parsed_query: Option<Vec<VariableValue<'_>>> =
+            self.query_arguments.as_deref().map(|arguments| {
+                arguments
+                    .iter()
+                    .filter(|argument| {
+                        name.is_none_or(|name| argument.name.as_bytes().eq_ignore_ascii_case(name))
+                    })
+                    .map(|argument| VariableValue {
+                        key: Some(argument.name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
+                    })
+                    .collect()
+            });
+        let mut values = if upper == b"ARGS_GET" || upper.starts_with(b"ARGS_GET:") {
+            if self.request.query_arguments().is_some() || self.request.has_legacy_arguments() {
+                RequestVariables::resolve(&self.request, selector)
+            } else {
+                parsed_query
+            }
+        } else if is_args {
+            let mut query = if self.request.query_arguments().is_some()
+                || self.request.has_legacy_arguments()
+            {
+                RequestVariables::resolve(&self.request, selector)
+            } else {
+                parsed_query
+            };
+            if query.is_none() && self.request.form_arguments().is_some() {
+                query = Some(Vec::new());
+            }
+            query
+        } else {
+            RequestVariables::resolve(&self.request, selector)
+        };
         if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
             let selected = arguments
                 .iter()
