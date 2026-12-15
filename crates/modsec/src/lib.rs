@@ -1133,6 +1133,22 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
+    ///
+    /// This reports configuration metadata only; it does not expose the mapping file
+    /// path or table, and does not alter transformations. In-memory configuration
+    /// without a mapping reports `None`.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// assert_eq!(rules.unicode_map_code_page(), None);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn unicode_map_code_page(&self) -> Option<u32> {
+        self.unicode_map.as_ref().map(UnicodeMap::code_page)
+    }
+
     /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
     ///
     /// This is opt-in: ordinary independent loads have isolated GLOBAL state.
