@@ -155,8 +155,24 @@ fn form_value_matches_increment_tx_once_per_matching_argument() {
     );
     one.process_request_headers().unwrap();
     one.process_request_body().unwrap();
+    assert_eq!(one.readback(b"ARGS_POST").unwrap().unwrap().len(), 2);
+    assert_eq!(one.readback(b"ARGS").unwrap().unwrap().len(), 2);
     assert_eq!(one.tx_get("TX.post_count").unwrap(), Some(b"1".as_slice()));
     assert_eq!(one.tx_get("TX.all_count").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        one.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("post-fruit"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        one.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("all-fruit"))
+            .count(),
+        1
+    );
 
     let mut none = rules.transaction(
         Request::with_uri(b"POST", b"/fruit?")
@@ -165,6 +181,8 @@ fn form_value_matches_increment_tx_once_per_matching_argument() {
     );
     none.process_request_headers().unwrap();
     none.process_request_body().unwrap();
+    assert_eq!(none.readback(b"ARGS_POST").unwrap().unwrap().len(), 2);
+    assert_eq!(none.readback(b"ARGS").unwrap().unwrap().len(), 2);
     assert_eq!(none.tx_get("TX.post_count").unwrap(), None);
     assert_eq!(none.tx_get("TX.all_count").unwrap(), None);
     assert!(none.messages().is_empty());
