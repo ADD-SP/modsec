@@ -87,3 +87,5 @@ Rust 客户端本身可以编译，但尚未对该夹具执行六个事务。保
 ## 作者侧 Rust 检查
 
 在 Rust 检查点 `cbdef071`（完整 SHA `cbdef071920e29a0b1bca1a826140b9d9d954bcc`）分别执行：`cargo test --workspace --locked` 通过；`cargo clippy --workspace --all-targets --locked -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过；全新目标目录下 `CARGO_TARGET_DIR=/tmp/t1318-clean-final RUSTFLAGS='-D warnings' cargo build --workspace --locked` 通过。定向测试 `request_fields::explicit_json_processor_obeys_no_files_limit_and_is_transaction_local` 与新增的 `request_body_marker_collection_counts_compile_and_match` 在此版本通过（后一项在 workspace 测试前单独运行）。上述客户端调用是独立的兼容性观察失败：Engine.load 返回记录的 unsupported macro；这不是测试套件失败。未新增依赖、FFI 或 unsafe 变更。
+
+在上述记录提交之后，Rust 检查点 `90c86897771bb398662a2ab5d8f9ea9793c88620` 新增定向宿主决策回归：total=100、no-files=13、选定 JSON 正文 14 字节时，phase 2 继续；超限决策 `inbound_data_error=true` 且 `rejected=false`；JSON 字段不可见，JSON 标签规则不匹配。该检查点执行的 `cargo test --workspace --locked`、`cargo clippy --workspace --all-targets --locked -- -D warnings` 和 `cargo +nightly fmt --all -- --check` 均通过。此前的 clean warnings build 仍适用，因为本增量只改集成测试。
