@@ -13,11 +13,17 @@ from pathlib import Path
 from typing import Any
 
 
-def extract(path: Path) -> list[dict[str, Any]]:
+def extract(path: Path, root: Path | None = None) -> list[dict[str, Any]]:
+    """Extract one file. Case-shape errors reject this file; I/O/JSON errors
+    are file-level failures. The caller supplies a stable inventory root when
+    available; direct legacy calls use the file's parent.
+    """
     raw = path.read_bytes()
     fixtures = json.loads(raw)
     if not isinstance(fixtures, list):
         raise ValueError(f"{path}: top-level fixture must be a JSON array")
+    source = path.resolve().relative_to((root or path.parent).resolve()).as_posix()
+    source_hash = hashlib.sha256(raw).hexdigest()
     records = []
     for index, fixture in enumerate(fixtures, start=1):
         if not isinstance(fixture, dict):
@@ -25,9 +31,10 @@ def extract(path: Path) -> list[dict[str, Any]]:
         if "expected" not in fixture:
             raise ValueError(f"{path}: case {index} has no upstream expected assertion")
         records.append({
-            "case_id": f"{path.name}:{index}",
-            "source": str(path),
-            "source_sha256": hashlib.sha256(raw).hexdigest(),
+            "case_id": f"{source}#{index}",
+            "source": source,
+            "source_sha256": source_hash,
+            "ordinal": index,
             "input": {key: fixture.get(key) for key in ("rules", "client", "server", "request", "response")},
             "expected": fixture["expected"],
             # Retain every upstream field (including execution controls and
@@ -45,13 +52,24 @@ def main() -> int:
     parser.add_argument("fixtures", nargs="+", type=Path)
     parser.add_argument("--output", type=Path, help="write JSONL records (default: stdout)")
     args = parser.parse_args()
-    records = [record for fixture in args.fixtures for record in extract(fixture)]
+    # A shared root makes IDs unique across nested directories and stable
+    # across invocation from different working directories.
+    paths = sorted((path.resolve() for path in args.fixtures), key=lambda p: p.as_posix())
+    root = Path(__import__("os").path.commonpath([str(path.parent) for path in paths])) if paths else Path.cwd()
+    records: list[dict[str, Any]] = []
+    failures = 0
+    for fixture in paths:
+        try:
+            records.extend(extract(fixture, root))
+        except (OSError, ValueError, json.JSONDecodeError) as error:
+            print(f"{fixture}: file failure: {error}", file=__import__("sys").stderr)
+            failures += 1
     rendered = "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
     else:
         print(rendered, end="")
-    return 0
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
