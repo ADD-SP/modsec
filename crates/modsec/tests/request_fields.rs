@@ -2204,6 +2204,31 @@ fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
 }
 
 #[test]
+fn sec_argument_separator_trailing_tokens_file_backed_reproducer() {
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let unique = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("modsec-separator-{}-{unique}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let accepted = dir.join("single-quoted.conf");
+    let rejected = dir.join("double-quoted.conf");
+    fs::write(&accepted, "SecArgumentSeparator ':' trailing\n").unwrap();
+    fs::write(&rejected, r#"SecArgumentSeparator ":" trailing\n"#).unwrap();
+    let engine = Engine;
+    assert_eq!(
+        engine.load_file(&accepted).unwrap().argument_separator(),
+        b'&'
+    );
+    assert!(engine.load_file(&rejected).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn quoted_separator_retains_native_query_field_split_and_marker_controls() {
     use modsec::{Engine, Outcome, Request};
     for (separator, label) in [
