@@ -14,6 +14,7 @@ pub struct TransactionState {
     web_app_id: Option<Vec<u8>>,
     highest_severity: i32,
     request_body_processor_error: Option<bool>,
+    inbound_data_error: Option<bool>,
 }
 
 impl Default for TransactionState {
@@ -25,6 +26,7 @@ impl Default for TransactionState {
             web_app_id: None,
             highest_severity: 255,
             request_body_processor_error: None,
+            inbound_data_error: None,
         }
     }
 }
@@ -38,6 +40,10 @@ impl TransactionState {
     /// Returns the body processor outcome, preserving unset versus false.
     pub(crate) fn request_body_processor_error(&self) -> Option<bool> {
         self.request_body_processor_error
+    }
+
+    pub(crate) fn set_inbound_data_error(&mut self, value: bool) {
+        self.inbound_data_error = Some(value);
     }
 
     /// Project the ordinary, unkeyed DURATION macro in retained diagnostic
@@ -631,6 +637,17 @@ impl TransactionState {
             }
             if reference.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                 output.extend_from_slice(self.highest_severity.to_string().as_bytes());
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("INBOUND_DATA_ERROR") {
+                // Native v3 exposes the macro as empty before body inspection,
+                // then as the literal numeric marker `0` or `1`.
+                match self.inbound_data_error {
+                    None => {}
+                    Some(false) => output.extend_from_slice(b"0"),
+                    Some(true) => output.extend_from_slice(b"1"),
+                }
                 remaining = &after[end + 1..];
                 continue;
             }
