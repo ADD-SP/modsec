@@ -30,6 +30,7 @@ type Condition<'a> = (
     &'a RuleCondition,
     Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
+    bool,
 );
 
 /// Common `@rx` execution boundary for every evaluator dispatch site. Returning
@@ -83,12 +84,16 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
             condition,
             transformations,
             multi_match,
-        } => {
-            Box::new(conditions(condition).map(move |(leaf, _, _)| {
-                (leaf, Some(transformations.as_slice()), Some(*multi_match))
-            }))
-        }
-        leaf => Box::new(std::iter::once((leaf, None, None))),
+            capture,
+        } => Box::new(conditions(condition).map(move |(leaf, _, _, _)| {
+            (
+                leaf,
+                Some(transformations.as_slice()),
+                Some(*multi_match),
+                *capture,
+            )
+        })),
+        leaf => Box::new(std::iter::once((leaf, None, None, true))),
     }
 }
 
@@ -100,7 +105,7 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
         return None;
     }
     let mut leaves = conditions(&rule.condition);
-    let (leaf, transformations, _) = leaves.next()?;
+    let (leaf, transformations, _, _) = leaves.next()?;
     if leaves.next().is_some() {
         return None;
     }
@@ -201,7 +206,9 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-        for (condition, member_transformations, member_multi_match) in conditions(&rule.condition) {
+        for (condition, member_transformations, member_multi_match, member_capture) in
+            conditions(&rule.condition)
+        {
             let transformations = member_transformations.unwrap_or(&rule.transformations);
             let multi_match = member_multi_match.unwrap_or(rule.multi_match);
             // A collection selector can yield several independently successful
@@ -311,7 +318,7 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if yes && captures.is_none() {
+                                        if member_capture && yes && captures.is_none() {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -368,7 +375,7 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if yes && captures.is_none() {
+                                        if member_capture && yes && captures.is_none() {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -432,7 +439,7 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let matched = found.is_some();
-                                        if matched && captures.is_none() {
+                                        if member_capture && matched && captures.is_none() {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -656,7 +663,7 @@ pub(super) fn request_headers(
                                                 candidate,
                                             )?;
                                             let matched = found.is_some();
-                                            if matched && captures.is_none() {
+                                            if member_capture && matched && captures.is_none() {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
                                             }
@@ -759,17 +766,19 @@ pub(super) fn request_headers(
                                     global: _,
                                 } => {
                                     if !op_negated {
-                                        captures = match_regex_operand(
+                                        let found = match_regex_operand(
                                             operator,
                                             regex,
                                             parameter.as_bytes(),
                                             &rhs,
                                             value,
                                         )?;
-                                        if captures.is_some() {
+                                        let found_matches = found.is_some();
+                                        if member_capture && found_matches && captures.is_none() {
+                                            captures = found;
                                             capture_subject = Some(value.to_vec());
                                         }
-                                        captures.is_some()
+                                        found_matches
                                     } else {
                                         crate::operators::negate(
                                             match_regex_operand(

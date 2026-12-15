@@ -1883,6 +1883,10 @@ pub(super) fn compile(
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
                 multi_match: starter.multi_match,
+                capture: starter
+                    .actions
+                    .iter()
+                    .any(|action| matches!(action, RuleAction::Capture)),
             }];
             if !rules
                 .get(index)
@@ -1895,6 +1899,10 @@ pub(super) fn compile(
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
                     multi_match: member.multi_match,
+                    capture: member
+                        .actions
+                        .iter()
+                        .any(|action| matches!(action, RuleAction::Capture)),
                 });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());

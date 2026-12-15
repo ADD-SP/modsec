@@ -106,6 +106,27 @@ fn grouped_conditions_capture_only_on_complete_match() {
 }
 
 #[test]
+fn chained_member_capture_is_owned_by_the_matching_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7092,phase:1,pass,chain\"\n",
+            "SecRule REQUEST_METHOD \"@rx ^(POST)$\" \"capture\"\n",
+            "SecRule TX:1 \"@streq POST\" \"id:7093,phase:1,deny,status:460\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 460,
+            rule_id: 7093
+        }
+    );
+    assert_eq!(tx.tx_get("1").unwrap(), Some(&b"POST"[..]));
+}
+
+#[test]
 fn disruptive_actions_on_chain_children_are_rejected() {
     for action in ["deny", "pass", "block"] {
         let source = format!(
