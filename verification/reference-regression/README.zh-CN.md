@@ -67,3 +67,20 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 
 首版实际字段采用封闭模式：仅支持 `status`，其值仅可为 `apple`、`banana` 或 `orange`；未知字段或任意同类型值均无效，不能据此判定相等。扩展模式须增加明确字段契约及 KAT。使用 `python3 -m unittest verification/reference-regression/test_stage_projection.py` 运行合成水果标签 KAT；不执行语料回放。
 原生适配器的 `http_code` 断言与实际观测分离。`http_status_observation` 标明状态来源：公共干预、明确提供的宿主状态，或宿主状态不可用。测试夹具默认值另行标识，不会伪装成已观测宿主结果。无论预期缺失、匹配或失败，阶段记录和原始证据均保持一致。
+
+### Native `run_batch.py` 输入（v1）
+
+`adapt_native_batch` 仅在显式的 `modsec-reference-run-batch/v1` 清单与真实
+`run_batch.py` 单用例记录的根目录、相对路径、源摘要及从零开始的序号一致时接受。
+生产者本身没有 schema 标签，适配器不会伪称其存在。阶段绑定明确指定原始阶段列表
+索引、来源 phase、投影阶段及事务。缺失阶段仍缺失；子进程失败仍不可靠；原始记录与
+断言分别保留。本测试不会调用语料或 runner。
+
+### 已准备 Rust 生产者入口（v1）
+
+`stage_projection.py` 中的 `adapt_rust_batch` 仅在显式的
+`modsec-rust-reference-run-batch/v1` 清单绑定记录根目录、相对路径、精确源文件摘要及序号时，
+才接受 `run_rust_batch.py` 记录。每个阶段绑定明确给出源列表索引和阶段标签，以及投影阶段与事务；
+不会按位置推断事务，也不会虚构缺失或跳过的观测。生产者阶段记录和断言处置均予保留。
+未观测或绑定不符的记录不产生实际值；非完整阶段观测的记录证据标记为不可靠。此功能仅用于报告，
+测试使用合成标签，不读取语料。

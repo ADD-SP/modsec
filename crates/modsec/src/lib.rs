@@ -171,15 +171,15 @@ pub mod xml;
 
 mod extension;
 pub use extension::{
-    Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
-    OperatorError, OperatorRegistrationError, OperatorRegistry,
+    Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
+    Operator, OperatorError, OperatorFailure, OperatorRegistrationError, OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
 };
 pub use extension::{
-    Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
-    TransformationRegistry,
+    Transformation as CustomTransformation, TransformationError, TransformationFailure,
+    TransformationRegistrationError, TransformationRegistry,
 };
 pub use transformations::{
     PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
@@ -279,6 +279,8 @@ impl Error for LoadError {
 /// A transaction execution failure, preserving its typed underlying cause.
 #[derive(Debug)]
 pub enum TransactionError {
+    /// A request body cannot be attached in the transaction's current lifecycle state.
+    RequestBodyUnavailable(RequestBodyAttachError),
     /// A transaction-state expression or lookup failed.
     State(state::StateError),
     /// A compiled regular expression failed during matching.
@@ -291,20 +293,45 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A custom operator failed with a provider-defined typed cause.
+    OperatorFailure(extension::OperatorFailure),
     /// A registered custom transformation failed while evaluating a request value.
     Transformation(extension::TransformationError),
+    /// A custom transformation failed with a provider-defined typed cause.
+    TransformationFailure(extension::TransformationFailure),
     /// A registered custom variable provider failed during request evaluation.
     Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// A custom action failure raised through the source-preserving opt-in hook.
+    ActionFailure(extension::ActionFailure),
     /// A time-derived request variable could not be resolved.
     VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
     ProcessClock(nix::errno::Errno),
 }
+
+/// Why a host could not attach the complete request body before phase two.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RequestBodyAttachError {
+    /// The request already supplied a body, including a present empty body.
+    AlreadyPresent,
+    /// Header processing has not completed successfully.
+    HeadersNotProcessed,
+    /// Phase two or a later phase has started, or the transaction is terminal.
+    TooLate,
+}
+
+impl fmt::Display for RequestBodyAttachError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "request body cannot be attached: {self:?}")
+    }
+}
+impl Error for RequestBodyAttachError {}
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::RequestBodyUnavailable(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
@@ -315,9 +342,14 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::OperatorFailure(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
+            Self::TransformationFailure(error) => {
+                write!(f, "custom transformation failed: {error}")
+            }
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
@@ -331,10 +363,14 @@ impl Error for TransactionError {
             Self::InvalidTxSelector(_) => None,
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
+            Self::RequestBodyUnavailable(error) => Some(error),
             Self::Operator(error) => Some(error),
+            Self::OperatorFailure(error) => Some(error),
             Self::Transformation(error) => Some(error),
+            Self::TransformationFailure(error) => Some(error),
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::ActionFailure(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
@@ -576,6 +612,7 @@ enum RuleCondition {
     RequestVariables {
         selectors: Vec<String>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
+        custom_exclusions: Vec<Vec<Vec<u8>>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
@@ -877,6 +914,7 @@ impl RuleSet {
             request,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
+            request_headers_intervened: false,
             body_processed: false,
             request_body_decision: None,
             response_headers_processed: false,
@@ -1607,6 +1645,21 @@ impl Engine {
                 });
                 continue;
             }
+            if let Ok(directive) = statement::parse_directive(text)
+                && (directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag")
+                    || directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg"))
+            {
+                let selector = directive.body.split('#').next().unwrap_or("").trim();
+                if selector.is_empty() || selector.split_whitespace().count() != 1 {
+                    return Err(LoadError::new(line, "invalid rule metadata selector"));
+                }
+                statements.push(compile::Statement::RemoveByMetadata {
+                    selector: selector.to_owned(),
+                    by_tag: directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag"),
+                    line,
+                });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -1892,6 +1945,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     observer_transaction_id: u64,
     processed: bool,
+    request_headers_intervened: bool,
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
@@ -2285,6 +2339,62 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.request_body()
     }
 
+    /// Attach the complete borrowed body after successful header processing and before phase two.
+    ///
+    /// The slice is retained without copying for the transaction lifetime. The host
+    /// must keep it alive and immutable until the transaction is dropped. This API
+    /// accepts one complete body; streaming and chunk delivery are not supported.
+    /// A body supplied to [`Request`] at construction counts as already present.
+    ///
+    /// # Example
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    /// let bytes = [b'f', b'r', b'u', b'i', b't', 0, 0xff];
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers().unwrap();
+    /// tx.set_request_body(&bytes).unwrap();
+    /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
+    /// ```
+    /// A body cannot be attached after an early intervention or when the engine
+    /// is disabled. The failed call leaves the absent body unchanged.
+    /// ```compile_fail
+    /// use modsec::{Engine, Request};
+    /// fn return_transaction<'s>(rules: &'s modsec::RuleSet) -> modsec::Transaction<'s, 's> {
+    ///     let bytes = *b"pear";
+    ///     let mut tx = rules.transaction(Request::new("POST"));
+    ///     tx.process_request_headers().unwrap();
+    ///     tx.set_request_body(&bytes).unwrap();
+    ///     tx
+    /// }
+    /// ```
+    pub fn set_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_headers_intervened
+            || self.ruleset.mode == RuleEngineMode::Off
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        self.request = self.request.with_request_body(body);
+        Ok(())
+    }
+
     /// Return the body-policy result after request-body processing has begun.
     /// The result borrows the original request bytes and reports inspected bytes,
     /// size errors, and any host rejection decision without copying the body.
@@ -2466,6 +2576,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Err(error);
             }
         };
+        self.request_headers_intervened = !matches!(outcome, Outcome::Continue);
         self.observe_phase(
             PhaseBoundary::Finished,
             Some(match outcome {
@@ -2670,13 +2781,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let query_arguments = query_arguments
             .as_deref()
             .or(self.request.query_arguments());
-        let request = match (query_arguments, body_arguments.as_deref()) {
-            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
-            (Some(query), None) => {
-                request.with_argument_sources(Some(query), self.request.form_arguments())
+        let is_json = self.request_body_processor == "JSON";
+        let request = if is_json {
+            match (query_arguments, body_arguments.as_deref()) {
+                (Some(_query), Some(body)) => request.with_json_arguments(body),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
+                (None, Some(body)) => request.with_json_arguments(body),
+                (None, None) => request,
             }
-            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
-            (None, None) => request,
+        } else {
+            match (query_arguments, body_arguments.as_deref()) {
+                (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
+                (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+                (None, None) => request,
+            }
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
@@ -2880,6 +3003,30 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Multipart parse facts belong to the transaction, not just the temporary
         // phase-2 request view. Reapply them to every phase-specific request so
         // rules and macro expansion observe the same retained status.
+        // Successfully parsed request-body arguments are transaction state, not
+        // a phase-2-only view. Re-project their borrowed byte slices for every
+        // later phase; never parse the body again. Host-supplied form arguments
+        // remain authoritative when present.
+        let body_arguments = if phase > 2
+            && request.form_arguments().is_none()
+            && matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED")
+        {
+            self.request_body_arguments.as_deref().map(|args| {
+                args.iter()
+                    .map(|arg| Argument {
+                        name: arg.name.as_bytes(),
+                        value: arg.value.as_bytes(),
+                    })
+                    .collect::<Vec<_>>()
+            })
+        } else {
+            None
+        };
+        let request = if let Some(arguments) = body_arguments.as_deref() {
+            request.with_argument_sources(request.query_arguments(), Some(arguments))
+        } else {
+            request
+        };
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
@@ -3667,6 +3814,58 @@ SecRule MATCHED_VARS "@streq apple"
         let mut fresh = rules.transaction(Request::new("GET"));
         assert_eq!(
             fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_plural_literal_keys_select_chain_values_and_names() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:keyI "@streq value" "id:900105,phase:1,deny,status:463,chain"
+SecRule ARGS:keyII "@streq other_value" "chain"
+SecRule MATCHED_VARS:ARGS:keyII "@streq other_value" "chain"
+SecRule MATCHED_VARS_NAMES:ARGS:keyI "@streq ARGS:keyI"
+"#,
+            )
+            .unwrap();
+        let request = || Request::with_uri(b"GET", b"/?keyI=value&keyII=other_value");
+        let mut tx = rules.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 463,
+                rule_id: 900105
+            }
+        );
+
+        // The keyed selector is empty outside a chain, and the chain context is
+        // discarded before a subsequent ordinary rule and a fresh transaction.
+        let absent = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule MATCHED_VARS:ARGS:keyII "@streq other_value" "id:900106,phase:1,deny,status:464"
+"#,
+            )
+            .unwrap();
+        let mut tx = absent.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let missing = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:keyI "@streq value" "id:900107,phase:1,deny,status:465,chain"
+SecRule ARGS:keyII "@streq other_value" "chain"
+SecRule MATCHED_VARS:ARGS:missing "@streq other_value"
+"#,
+            )
+            .unwrap();
+        let mut tx = missing.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
     }

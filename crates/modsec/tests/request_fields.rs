@@ -1028,17 +1028,36 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
     assert!(malformed.request_body_error());
     assert!(malformed.request_body_error_message().is_some());
     assert!(malformed.request_body_arguments().is_none());
-    let mut array = make!(br#"{"orchard":["plum"]}"#);
+    let mut array = make!(br#"{"orchard":["apple",17,2.50,1e2,true,false,null,"",{"label":"pear"},["plum"]],"empty":[]}"#);
     assert_eq!(
         array.process_request_body().unwrap(),
-        modsec::Outcome::Deny {
-            status: 421,
-            rule_id: 209905
-        }
+        modsec::Outcome::Continue
     );
-    assert!(array.request_body_error());
-    assert!(array.request_body_error_message().is_some());
-    assert!(array.request_body_arguments().is_none());
+    assert!(!array.request_body_error());
+    let array_args = array.request_body_arguments().unwrap();
+    assert_eq!(
+        array_args
+            .iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>(),
+        vec![
+            (b"json.orchard.array_0".as_slice(), b"apple".as_slice()),
+            (b"json.orchard.array_1", b"17"),
+            (b"json.orchard.array_2", b"2.50"),
+            (b"json.orchard.array_3", b"1e2"),
+            (b"json.orchard.array_4", b"true"),
+            (b"json.orchard.array_5", b"false"),
+            (b"json.orchard.array_6", b""),
+            (b"json.orchard.array_7", b""),
+            (b"json.orchard.array_8.label", b"pear"),
+            (b"json.orchard.array_9.array_0", b"plum"),
+        ]
+    );
+    assert!(
+        !array_args
+            .iter()
+            .any(|a| a.name.as_bytes() == b"json.empty")
+    );
 }
 
 #[test]
@@ -2176,6 +2195,58 @@ fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
             .argument_separator(),
         b'&'
     );
+    // The native generated parser has a different trailing-token path for
+    // double-quoted values: it rejects the directive before settings apply.
+    for config in [
+        "SecArgumentSeparator \":\" trailing\n",
+        "SecArgumentSeparator \";\" tail\n",
+        "SecArgumentSeparator \";\"\tignored\n",
+        "secargumentseparator \":\" trailing\n",
+        "sEcArGuMeNtSePaRaToR \";\" tail\n",
+    ] {
+        assert!(Engine.load(config).is_err(), "accepted {config:?}");
+    }
+    // Whitespace is not an extra token.
+    assert_eq!(
+        Engine
+            .load("SecArgumentSeparator \":\"   \n")
+            .unwrap()
+            .argument_separator(),
+        b':'
+    );
+    // A comment still counts as a trailing token for setting application.
+    assert_eq!(
+        Engine
+            .load("SecArgumentSeparator \":\" # separator\n")
+            .unwrap()
+            .argument_separator(),
+        b'&'
+    );
+}
+
+#[test]
+fn sec_argument_separator_trailing_tokens_file_backed_reproducer() {
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let unique = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("modsec-separator-{}-{unique}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let accepted = dir.join("single-quoted.conf");
+    let rejected = dir.join("double-quoted.conf");
+    fs::write(&accepted, "SecArgumentSeparator ':' trailing\n").unwrap();
+    fs::write(&rejected, "SecArgumentSeparator \":\" trailing\n").unwrap();
+    let engine = Engine;
+    assert_eq!(
+        engine.load_file(&accepted).unwrap().argument_separator(),
+        b'&'
+    );
+    assert!(engine.load_file(&rejected).is_err());
+    fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

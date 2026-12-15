@@ -1005,18 +1005,11 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     while i < bytes.len() {
         if bytes[i] == b'&' {
             let rest = &bytes[i..];
-            let named: &[(&[u8], u8)] = &[
-                (b"&quot;", b'"'),
-                (b"&apos;", b'\''),
-                (b"&lt;", b'<'),
-                (b"&gt;", b'>'),
-                (b"&amp;", b'&'),
-            ];
-            if let Some((entity, decoded)) =
-                named.iter().find(|(entity, _)| rest.starts_with(entity))
+            if let Some(end) = rest.iter().position(|byte| *byte == b';')
+                && let Some(decoded) = decode_named_entity(&rest[1..end])
             {
-                out.push(*decoded);
-                i += entity.len();
+                out.push(decoded);
+                i += end + 1;
                 continue;
             }
             if rest.starts_with(b"&#") {
@@ -1034,7 +1027,7 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
                     }
                     end += 1;
                 }
-                if end > start && rest.get(end) == Some(&b';') {
+                if end > start && (!hex_mode || rest.get(end) == Some(&b';')) {
                     let digits = &rest[start..end];
                     let parsed = if hex_mode {
                         u32::from_str_radix(std::str::from_utf8(digits).unwrap_or(""), 16).ok()
@@ -1045,7 +1038,7 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
                     };
                     if let Some(cp) = parsed.filter(|cp| *cp <= 0xff) {
                         out.push(cp as u8);
-                        i += end + 1;
+                        i += end + usize::from(rest.get(end) == Some(&b';'));
                         continue;
                     }
                 }
@@ -1055,6 +1048,60 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         i += 1;
     }
     if out == bytes { value } else { Cow::Owned(out) }
+}
+
+// ModSecurity 3.0.17 recognizes this single-byte name set case-insensitively.
+// Preserve byte semantics; unknown and multi-byte names remain unchanged.
+fn decode_named_entity(name: &[u8]) -> Option<u8> {
+    const ENTITIES: &[(&[u8], u8)] = &[
+        (b"amp", b'&'),
+        (b"apos", b'\''),
+        (b"ast", b'*'),
+        (b"bsol", b'\\'),
+        (b"colon", b':'),
+        (b"comma", b','),
+        (b"commat", b'@'),
+        (b"diacriticalgrave", b'`'),
+        (b"dollar", b'$'),
+        (b"equals", b'='),
+        (b"excl", b'!'),
+        (b"grave", b'`'),
+        (b"gt", b'>'),
+        (b"hat", b'^'),
+        (b"lbrace", b'{'),
+        (b"lbrack", b'['),
+        (b"lcub", b'{'),
+        (b"lowbar", b'_'),
+        (b"lpar", b'('),
+        (b"lsqb", b'['),
+        (b"lt", b'<'),
+        (b"midast", b'*'),
+        (b"nbsp", 0xa0),
+        (b"newline", b'\n'),
+        (b"nonbreakingspace", 0xa0),
+        (b"num", b'#'),
+        (b"percnt", b'%'),
+        (b"period", b'.'),
+        (b"plus", b'+'),
+        (b"quest", b'?'),
+        (b"quot", b'"'),
+        (b"rbrace", b'}'),
+        (b"rbrack", b']'),
+        (b"rcub", b'}'),
+        (b"rpar", b')'),
+        (b"rsqb", b']'),
+        (b"semi", b';'),
+        (b"shy", 0xad),
+        (b"sol", b'/'),
+        (b"tab", b'\t'),
+        (b"underbar", b'_'),
+        (b"verbar", b'|'),
+        (b"vert", b'|'),
+        (b"verticalline", b'|'),
+    ];
+    ENTITIES.iter().find_map(|(entity, value)| {
+        (entity.len() == name.len() && entity.eq_ignore_ascii_case(name)).then_some(*value)
+    })
 }
 
 fn escape_seq_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1177,35 +1224,60 @@ fn js_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b'\\' && i + 1 < bytes.len() {
-            let decoded = match bytes[i + 1] {
-                b'\\' => Some(b'\\'),
-                b'\'' => Some(b'\''),
-                b'"' => Some(b'"'),
-                b'/' => Some(b'/'),
-                b'n' => Some(b'\n'),
-                b'r' => Some(b'\r'),
-                b't' => Some(b'\t'),
-                b'b' => Some(8),
-                b'f' => Some(12),
-                _ => None,
-            };
-            if let Some(byte) = decoded {
-                out.push(byte);
-                i += 2;
-                continue;
-            }
-            if bytes[i + 1] == b'x'
-                && i + 3 < bytes.len()
-                && let (Some(a), Some(b)) = (hex(bytes[i + 2]), hex(bytes[i + 3]))
-            {
-                out.push((a << 4) | b);
-                i += 4;
-                continue;
-            }
+        if bytes[i] != b'\\' || i + 1 == bytes.len() {
+            out.push(bytes[i]);
+            i += 1;
+            continue;
         }
-        out.push(bytes[i]);
-        i += 1;
+        let next = bytes[i + 1];
+        if next == b'u'
+            && i + 5 < bytes.len()
+            && let (Some(a), Some(b), Some(c), Some(d)) = (
+                hex(bytes[i + 2]),
+                hex(bytes[i + 3]),
+                hex(bytes[i + 4]),
+                hex(bytes[i + 5]),
+            )
+        {
+            let high = (a << 4) | b;
+            let mut low = (c << 4) | d;
+            if low > 0 && low < 0x5f && high.eq_ignore_ascii_case(&0xff) {
+                low += 0x20;
+            }
+            out.push(low);
+            i += 6;
+        } else if next == b'x'
+            && i + 3 < bytes.len()
+            && let (Some(a), Some(b)) = (hex(bytes[i + 2]), hex(bytes[i + 3]))
+        {
+            out.push((a << 4) | b);
+            i += 4;
+        } else if (b'0'..=b'7').contains(&next) {
+            let mut end = i + 1;
+            while end < bytes.len() && end < i + 4 && (b'0'..=b'7').contains(&bytes[end]) {
+                end += 1;
+            }
+            if end - (i + 1) == 3 && bytes[i + 1] > b'3' {
+                end -= 1;
+            }
+            let decoded = bytes[i + 1..end]
+                .iter()
+                .fold(0u16, |acc, digit| acc * 8 + u16::from(digit - b'0'));
+            out.push(decoded as u8);
+            i = end;
+        } else {
+            out.push(match next {
+                b'a' => 7,
+                b'b' => 8,
+                b'f' => 12,
+                b'n' => 10,
+                b'r' => 13,
+                b't' => 9,
+                b'v' => 11,
+                other => other,
+            });
+            i += 2;
+        }
     }
     if out == bytes { value } else { Cow::Owned(out) }
 }
@@ -2147,7 +2219,35 @@ mod tests {
         );
         assert_eq!(
             apply_transformations(br"a\\n\x41\q", &[Transformation::JsDecode]).as_ref(),
-            b"a\\nA\\q"
+            b"a\\nAq"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\u0061\u0070\u0070\u006c\u0065",
+                &[Transformation::JsDecode]
+            )
+            .as_ref(),
+            b"apple"
+        );
+        assert_eq!(
+            apply_transformations(br"\141\160\160\154\145", &[Transformation::JsDecode]).as_ref(),
+            b"apple"
+        );
+        assert_eq!(
+            apply_transformations(br"\p\p\l\e", &[Transformation::JsDecode]).as_ref(),
+            b"pple"
+        );
+        assert_eq!(
+            apply_transformations(br"\x61\x70\x70\x6c\x65", &[Transformation::JsDecode]).as_ref(),
+            b"apple"
+        );
+        assert_eq!(
+            apply_transformations(br"\400\777\08", &[Transformation::JsDecode]).as_ref(),
+            &[32, b'0', 63, 55, 0, b'8']
+        );
+        assert_eq!(
+            apply_transformations(br"\uZZZZ\xZZ\u", &[Transformation::JsDecode]).as_ref(),
+            b"uZZZZxZZu"
         );
         assert_eq!(
             apply_transformations(b"plain", &[Transformation::JsDecode]),

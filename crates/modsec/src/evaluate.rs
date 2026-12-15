@@ -38,6 +38,7 @@ fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
         .get(..7)
         .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
         .map(|_| &expression[7..])?;
+    let rest = rest.strip_prefix(b"!").unwrap_or(rest);
     rest.get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
         .map(|_| &rest[3..])
@@ -272,6 +273,7 @@ pub(super) fn request_headers(
                 RuleCondition::RequestVariables {
                     selectors,
                     custom_variables,
+                    custom_exclusions,
                     compiled_targets,
                     operator,
                     parameter,
@@ -337,8 +339,8 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -383,19 +385,31 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
+                        let matched_plural = selector.split_once(':').filter(|(family, _)| {
+                            family.eq_ignore_ascii_case("MATCHED_VARS")
+                                || family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                        });
                         if selector.eq_ignore_ascii_case("MATCHED_VARS")
                             || selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                            || matched_plural.is_some()
                         {
                             // Plural values accumulate across successful links
                             // in this chain; the singular target above continues
                             // to use only its existing preceding-link context.
+                            let keyed_name = matched_plural.map(|(_, name)| name.as_bytes());
                             for (value, name) in &matched_values {
-                                let candidate_source =
-                                    if selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
-                                        name.as_slice()
-                                    } else {
-                                        value.as_slice()
-                                    };
+                                if keyed_name.is_some_and(|key| !name.eq_ignore_ascii_case(key)) {
+                                    continue;
+                                }
+                                let candidate_source = if selector
+                                    .eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    || matched_plural.is_some_and(|(family, _)| {
+                                        family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    }) {
+                                    name.as_slice()
+                                } else {
+                                    value.as_slice()
+                                };
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
                                     candidate_source,
@@ -423,8 +437,8 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Custom(operator) => operator
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
                                             operator,
@@ -472,8 +486,8 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -537,7 +551,23 @@ pub(super) fn request_headers(
                                     .map_err(TransactionError::Variable)
                             })
                             .transpose()?
-                            .flatten();
+                            .flatten()
+                            .map(|values| {
+                                let excluded = custom_exclusions
+                                    .get(selector_index)
+                                    .map(Vec::as_slice)
+                                    .unwrap_or_default();
+                                values
+                                    .into_iter()
+                                    .filter(|value| {
+                                        value.key.as_ref().is_none_or(|key| {
+                                            !excluded
+                                                .iter()
+                                                .any(|name| name.eq_ignore_ascii_case(key))
+                                        })
+                                    })
+                                    .collect::<Vec<_>>()
+                            });
                         let candidate_values = if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
                         {
                             Some(vec![crate::variables::Value {
@@ -722,8 +752,8 @@ pub(super) fn request_headers(
                                 for candidate in &candidates {
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
-                                            .evaluate(candidate, operator_parameter)
-                                            .map_err(crate::TransactionError::Operator)?,
+                                            .try_evaluate(candidate, operator_parameter)
+                                            .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => true,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
@@ -877,8 +907,10 @@ pub(super) fn request_headers(
                                 let subject = candidate.as_slice();
                                 let current = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(subject, &rhs)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(subject, &rhs)
+                                        .map_err(
+                                        crate::extension::OperatorFailure::into_transaction_error,
+                                    )?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
@@ -1205,11 +1237,8 @@ pub(super) fn request_headers(
                         continue;
                     }
                     // Ordinary unkeyed REQUEST_HEADERS is a candidate collection:
-                    // ModSecurity applies scalar TX setvar effects in candidate
-                    // order for each successful header, while the rule's truth and
-                    // singular MATCHED_VAR context remain the existing first match.
-                    // Keep this narrow; keyed selectors and other collections have
-                    // their own established action semantics.
+                    // apply scalar TX effects in candidate order, retaining the rule's
+                    // first-match truth and singular MATCHED_VAR context.
                     let header_effects: Vec<_> = if matches!(
                         condition,
                         RuleCondition::RequestVariables { selectors, .. }
@@ -1237,6 +1266,7 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                             rule.revision.as_deref().map(str::as_bytes),
+                            Some(rule.id),
                         )?;
                     } else {
                         for effect_context in header_effects {
@@ -1246,6 +1276,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                     }
@@ -1414,16 +1445,16 @@ pub(super) fn request_headers(
                         _ => crate::defaults::Phase::Logging,
                     };
                     if let Some(argument) = argument {
-                        action.execute_with_argument_and_view(
+                        action.try_execute_with_argument_and_view(
                             context,
                             argument,
                             action_request,
                             phase,
                         )
                     } else {
-                        action.execute_with_view(context, action_request, phase)
+                        action.try_execute_with_view(context, action_request, phase)
                     }
-                    .map_err(crate::TransactionError::Action)?;
+                    .map_err(crate::ActionFailure::into_transaction_error)?;
                 }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
@@ -1542,12 +1573,15 @@ pub(super) fn request_headers(
                             )
                             .into());
                         }
-                        let value = state.expand_bytes_with_context(
+                        let value = state.expand_global_setvar_value(
                             &rest[separator + 1..],
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
+                            Some(request),
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
                         )?;
                         global_binding
                             .set_for(
@@ -1611,6 +1645,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                         continue;
@@ -1669,6 +1704,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                     }
@@ -1904,6 +1940,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1931,6 +1968,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1958,6 +1996,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -2095,6 +2134,7 @@ mod tests {
         let make = |id, actions| Rule {
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
+                custom_exclusions: vec![Vec::new()],
                 selectors: vec!["REQUEST_METHOD".into()],
                 compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
