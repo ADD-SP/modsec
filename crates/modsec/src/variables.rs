@@ -164,13 +164,26 @@ impl RequestVariables {
     }
 
     pub(crate) fn resolve_with_web_app_id<'a>(
-        request: &'a Request<'_>, selector: &[u8], processor: &'a str,
-        request_body_error: bool, request_body_error_message: Option<&'a str>, web_app_id: &'a str,
+        request: &'a Request<'_>,
+        selector: &[u8],
+        processor: &'a str,
+        request_body_error: bool,
+        request_body_error_message: Option<&'a str>,
+        web_app_id: &'a str,
     ) -> Option<Vec<Value<'a>>> {
         if selector.eq_ignore_ascii_case(b"WEBAPPID") {
-            return Some(vec![Value { key: None, bytes: Cow::Borrowed(web_app_id.as_bytes()) }]);
+            return Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(web_app_id.as_bytes()),
+            }]);
         }
-        Self::resolve_with_processor(request, selector, processor, request_body_error, request_body_error_message)
+        Self::resolve_with_processor(
+            request,
+            selector,
+            processor,
+            request_body_error,
+            request_body_error_message,
+        )
     }
 
     pub(crate) fn resolve_with_processor<'a>(
