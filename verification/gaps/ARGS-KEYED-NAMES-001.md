@@ -1,0 +1,12 @@
+# ARGS keyed name projections: ARGS-KEYED-NAMES-001
+
+- **Category/status:** confirmed compatibility gap; fixed in the current PR, pending independent review and fixed-main verification.
+- **Scope:** ordinary SecRule target labels `ARGS_GET_NAMES:<name>` and `ARGS_POST_NAMES:<name>`; query and URL-encoded form argument views only. Does not cover cookies, regular expressions, security testing, or additional decoding.
+- **Discovered at:** `0ac000b626ddabc014c2b474f66bb6b96a6b55e8` (failing public query regression).
+- **Expected:** a keyed name-projection target selects repeated argument members by their argument name, then evaluates the selected name bytes (not the argument values). Query and form sources remain independent.
+- **Observed:** the unkeyed name projections existed, but `RequestVariables::resolve` did not dispatch keyed `ARGS_GET_NAMES` or `ARGS_POST_NAMES`; the keyed target resolved to no candidates. Public query regression returned `Continue` instead of `Deny { status: 403, rule_id: 209970 }` for `/?color=blue&color=red`.
+- **Root cause:** keyed variable resolution handled `ARGS_NAMES`, `ARGS_GET`, and `ARGS_POST` but omitted the two source-specific name projection families.
+- **Fix:** generated target grammar already recognizes ordinary `family:name` syntax; typed keyed resolution now filters the appropriate borrowed source arguments and returns each matching name as the candidate bytes. Existing bare projections and `ARGS_NAMES` remain unchanged.
+- **Regression/evidence:** `crates/modsec/tests/request_fields.rs::keyed_argument_name_targets_select_names_from_query_and_form` exercises actual public rule loading and transaction phases for repeated query and form fields. The companion omitted/invalid control verifies explicit empty source continues and empty keyed syntax fails loading; another explicit query source checks argument values cannot accidentally satisfy the name projection. Author-side native probe evidence: artifact `47392f5a-7cc8-4962-b261-3ad24f1a9037`, SHA-256 `90fca948065ee9b85dcdb64d0d7b2e30e58f3427ea462ef5f447de84c7dc658e`; 576 unchanged raw native outputs and 576 assertions, with the stated scope limitations.
+- **Reproduction:** `cargo test -p modsec --test request_fields keyed_argument_name_targets_select_names_from_query_and_form -- --nocapture` failed before the fix and passed after it. Full locked workspace and mandated lint/format checks are reported in the PR.
+- **Independent recheck:** pending.
