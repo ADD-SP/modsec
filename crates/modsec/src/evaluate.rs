@@ -12,15 +12,10 @@ use crate::{
 /// their established built-in representation at this stage.
 fn apply_rule_transformations<'a>(
     input: &'a [u8],
-    transformations: &[crate::Transformation],
+    transformations: &[crate::transformations::PreparedTransformation],
     unicode_map: Option<&crate::UnicodeMap>,
 ) -> Result<std::borrow::Cow<'a, [u8]>, TransactionError> {
-    let prepared: Vec<_> = transformations
-        .iter()
-        .cloned()
-        .map(crate::transformations::PreparedTransformation::BuiltIn)
-        .collect();
-    crate::transformations::apply_prepared_sequence(input, &prepared, unicode_map)
+    crate::transformations::apply_prepared_sequence(input, transformations, unicode_map)
         .map_err(TransactionError::Transformation)
 }
 
@@ -33,7 +28,7 @@ pub(super) struct EvaluationStage {
 /// condition evaluator below, so captures and candidate contexts are retained.
 type Condition<'a> = (
     &'a RuleCondition,
-    Option<&'a [crate::Transformation]>,
+    Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
 );
 
@@ -442,11 +437,12 @@ pub(super) fn request_headers(
                             for value in values {
                                 has_candidate = true;
                                 let candidates: Vec<Vec<u8>> = if multi_match {
-                                    crate::transformations::transformation_rounds_with_map(
+                                    crate::transformations::prepared_transformation_rounds_with_map(
                                         &value.bytes,
                                         transformations,
                                         unicode_map,
                                     )
+                                    .map_err(crate::TransactionError::Transformation)?
                                 } else {
                                     vec![
                                         apply_rule_transformations(
