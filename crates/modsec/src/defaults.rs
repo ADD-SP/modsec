@@ -97,15 +97,24 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
 }
 
 pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata), Error> {
-    let args = quoted_args(body)?;
+    let (leading_phase, args) = quoted_args(body)?;
     if args.is_empty() || args.len() > 2 {
         return Err(err(
             0,
             "expected one action list and optional transformation list",
         ));
     }
+    // The native directive form also accepts a distinct leading phase token.
+    // Fold it into the same generated action-list grammar, preserving order.
+    let combined;
+    let action_source = if let Some(phase) = leading_phase {
+        combined = format!("phase:{phase},{}", args[0]);
+        combined.as_str()
+    } else {
+        args[0]
+    };
     let mut actions =
-        action_list::parse(args[0]).map_err(|e| err(e.offset, "malformed action list"))?;
+        action_list::parse(action_source).map_err(|e| err(e.offset, "malformed action list"))?;
     if args.len() == 2 {
         actions.extend(
             action_list::parse(args[1])
@@ -285,10 +294,29 @@ fn unsupported_err(offset: usize, message: &str) -> Error {
         unsupported: true,
     }
 }
-fn quoted_args(s: &str) -> Result<Vec<&str>, Error> {
+fn quoted_args(s: &str) -> Result<(Option<&str>, Vec<&str>), Error> {
     let mut out = Vec::new();
     let b = s.as_bytes();
     let mut i = 0;
+    let mut leading_phase = None;
+    while i < b.len() && b[i].is_ascii_whitespace() {
+        i += 1;
+    }
+    if !s[i..].starts_with('"') {
+        let start = i;
+        while i < b.len() && !b[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        let token = &s[start..i];
+        if let Some(phase) = token.strip_prefix("phase:") {
+            leading_phase = Some(phase);
+        } else {
+            return Err(err(
+                start,
+                "expected quoted argument or leading phase selector",
+            ));
+        }
+    }
     while i < b.len() {
         while i < b.len() && b[i].is_ascii_whitespace() {
             i += 1;
@@ -310,7 +338,7 @@ fn quoted_args(s: &str) -> Result<Vec<&str>, Error> {
         out.push(&s[start..i]);
         i += 1;
     }
-    Ok(out)
+    Ok((leading_phase, out))
 }
 
 #[cfg(test)]
@@ -335,6 +363,24 @@ mod tests {
             let d = lower(line).unwrap();
             assert!(d.log && d.audit_log);
             assert_eq!(d.disruptive, DisruptiveAction::Pass);
+        }
+    }
+    #[test]
+    fn lowers_separate_leading_phase_operand_without_relaxing_neighbors() {
+        let d = lower(r#"phase:1 "pass,log,t:lowercase""#).unwrap();
+        assert_eq!(d.phase, Phase::RequestHeaders);
+        assert_eq!(d.disruptive, DisruptiveAction::Pass);
+        assert!(d.log);
+        assert_eq!(d.transformations, ["lowercase"]);
+        assert_eq!(lower(r#""phase:1,pass,log,t:lowercase""#).unwrap(), d);
+        for invalid in [
+            r#"phase:1 "pass,not-a-real-action""#,
+            r#"phase:6 "pass,log""#,
+            r#"phase:1 pass,log"#,
+            r#"other:1 "pass,log""#,
+            r#"phase:1 "pass,log" "t:none" trailing"#,
+        ] {
+            assert!(lower(invalid).is_err(), "{invalid}");
         }
     }
     #[test]
