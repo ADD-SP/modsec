@@ -22,6 +22,7 @@ class ExpectationTests(unittest.TestCase):
             "containsWord\t6170706c65\t\n",               # empty word
             "containsWord\t6170706c65\n",                  # missing parameter field
             "strmatch\tzz\t61\n",                         # malformed encoded input
+            "containsWord\t61\tzz\n",                     # malformed encoded parameter
             "unknown\t61\t61\n",                           # unknown operator stays explicit
         ]
         proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"],
@@ -29,7 +30,8 @@ class ExpectationTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr.decode(errors="replace"))
         self.assertEqual(proc.stdout.decode().splitlines(), [
             "observed\t1", "observed\t0", "observed\t1", "observed\t1", "observed\t0",
-            "observed\t1", "adapter_field_count", "invalid_hex", "not_supported_operator",
+            "observed\t1", "adapter_field_count", "invalid_hex", "invalid_hex",
+            "not_supported_operator",
         ])
 
     def test_fixture_integer_booleans(self):

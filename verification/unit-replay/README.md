@@ -110,7 +110,11 @@ scope.
 byte-oriented `StringOperator` implementations. The Python-to-binary test
 exercises positive and negative word-boundary/substr cases with plain fruit
 strings and punctuation, plus empty/missing operands, malformed hex, and an
-unknown operator. Replay output retains each source/ordinal and distinct
+unknown operator. Both malformed input and malformed parameter hex are asserted
+as `invalid_hex`; a missing parameter field is separately classified as a
+field-count error. These controls test operator truth values only: this adapter
+does not encode rule-level negation, which is applied above these operator
+methods in the engine. Replay output retains each source/ordinal and distinct
 expected, observed, assertion, and adapter-error fields. Rows eligible for
 execution are not thereby proven conformant; fixture assertion results are
 not official implementation comparisons.
