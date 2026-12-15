@@ -30,8 +30,11 @@ File-level failures (read, JSON, or malformed case) are reported to stderr and
 make the CLI exit nonzero; they do not produce fabricated cases. Case-level
 records each retain their original expectation and raw metadata. The current
 format requires a valid complete source file, so a malformed case prevents
-records from that file being emitted. Multiple files are sorted and rooted at
-their common parent for deterministic IDs. Fixtures are consumed from the
+records from that file being emitted. Each ID uses a path relative to the
+explicit `--root` inventory root (default: the current working directory) plus
+the one-based case ordinal. Use the same root for every invocation whose IDs
+must be correlated; adding or removing fixtures does not change an existing
+ID. Inputs outside the selected root are file-level failures. Fixtures are consumed from the
 local reference checkout; no network traffic is sent. Run the adapter's tests with:
 
 ```sh
@@ -62,8 +65,10 @@ python3 verification/modsecurity-regression/adapt.py \
 SecLang 测试；本适配器仅处理回归 JSON，不声称覆盖这些套件。用例从本地参考源码
 读取，不发送网络流量。文件读取、JSON 或用例结构错误属于文件级失败，CLI
 写入 stderr 并返回非零，不生成伪造用例。当前格式要求源文件完整有效，因此单个
-文件中的坏用例会阻止该文件输出任何记录。多文件按共同父目录下的相对路径排序，
-保证 ID 确定。运行适配器测试：
+文件中的坏用例会阻止该文件输出任何记录。用例 ID 使用显式 `--root` 清单根目录
+（默认为当前工作目录）下的相对路径和从 1 开始的用例序号。需要跨调用关联 ID
+时必须使用相同根目录；增删夹具不会改变已有 ID。根目录之外的输入属于文件级失败。
+运行适配器测试：
 
 ```sh
 python3 -m unittest discover -s verification/modsecurity-regression -p 'test_*.py'
