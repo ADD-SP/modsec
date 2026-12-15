@@ -100,12 +100,17 @@ def project_pair(native, rust, fixture):
     base = {key: common[key] for key in IDENTITY if key not in ("stage", "transaction")}
     n = native.stage_record("native", base)
     r = rust.stage_record("rust", base)
-    declaration = {**common, "bindings": {
-        "native": {"ordinal": 0, "stage": "named_post_kat", "transaction": "post"},
-        "rust": {"ordinal": 0, "stage": "named_post_kat", "transaction": "post"}}}
-    report = report_pair(n, r, declaration, ["message_count"])
-    report["limitations"] = ["engine phase identity is not emitted by either KAT client"]
-    return report
+    reports = []
+    for stage, transaction in (("named_post_kat", "post"),
+                               ("fresh_get_nonmatch", "fresh_get")):
+        declaration = {**common, "stage": stage, "transaction": transaction,
+                       "bindings": {
+                           "native": {"ordinal": 0, "stage": stage, "transaction": transaction},
+                           "rust": {"ordinal": 0, "stage": stage, "transaction": transaction}}}
+        report = report_pair(n, r, declaration, ["message_count"])
+        reports.append({"stage": stage, "transaction": transaction, "report": report})
+    return {"stages": reports,
+            "limitations": ["engine phase identity is not emitted by either KAT client"]}
 
 def main():
     if len(sys.argv) != 3:
