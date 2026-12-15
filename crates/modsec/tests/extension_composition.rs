@@ -77,7 +77,7 @@ fn configured() -> (modsec::RuleSet, Events) {
     let source = concat!(
         "SecRuleEngine On\n",
         "SecRule FRUIT \"@byteeq pear\" \"id:9980,phase:1,pass,nolog\"\n",
-        "SecRule REQUEST_METHOD \"@streq fruit:GET\" \"id:9981,phase:1,first,second,deny,status:429,t:prefix\"\n",
+        "SecRule REQUEST_METHOD \"@streq fruit:fruit:GET\" \"id:9981,phase:1,first,second,deny,status:429,t:prefix\"\n",
     );
     let events = Events::default();
     let rules = Engine
