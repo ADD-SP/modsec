@@ -3,16 +3,19 @@ use modsec::{Engine, Outcome, Request};
 #[test]
 fn duration_is_available_to_rules_and_keeps_native_decimal_shape() {
     let rules = Engine
-        .load("SecRuleEngine On\nSecRule DURATION \"@rx ^[0-9]+\\.[0-9]{6}$\" \"id:9410,phase:1,deny,status:403\"\n")
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule DURATION \"@rx ^[0-9]+\\.[0-9]{6}$\" \"id:9410,phase:1,pass\"\n",
+            "SecRule DURATION \"@rx ^[0-9]+\\.[0-9]{6}$\" \"id:9413,phase:2,deny,status:403\"\n",
+        ))
         .unwrap();
     for _ in 0..2 {
         let mut tx = rules.transaction(Request::new("pear"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert!(matches!(
-            tx.process_request_headers().unwrap(),
-            Outcome::Deny { rule_id: 9410, .. }
+            tx.process_request_body().unwrap(),
+            Outcome::Deny { rule_id: 9413, .. }
         ));
-        // A subsequent phase observes the same transaction's clock baseline.
-        tx.process_request_body().unwrap();
     }
 }
 
