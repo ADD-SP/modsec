@@ -6,9 +6,11 @@
 use crate::action_list;
 use std::fmt;
 
-/// The five ModSecurity processing phases.
+/// ModSecurity processing phases supported by this engine.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
+    /// Connection processing, before request headers.
+    Connection = 0,
     /// Request headers.
     RequestHeaders = 1,
     /// Request body.

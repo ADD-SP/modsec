@@ -787,11 +787,12 @@ pub(super) fn compile(
                         );
                     } else if action.eq_ignore_ascii_case("phase") {
                         let v = argument.unwrap_or("");
-                        phase = Some(
+                        phase = Some(if v == "0" { 0 } else {
                             crate::defaults::Phase::parse(v)
+                                .filter(|p| *p != crate::defaults::Phase::Connection)
                                 .map(|p| p as u8)
-                                .ok_or_else(|| LoadError::new(line, "invalid phase"))?,
-                        );
+                                .ok_or_else(|| LoadError::new(line, "invalid phase"))?
+                        });
                     } else if action == "pass" {
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
@@ -1094,7 +1095,7 @@ pub(super) fn compile(
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
                 // populated and checked only for conditional SecRule entries.
-                if id == 0 || !(1..=5).contains(&phase) {
+                if id == 0 || !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
@@ -2550,7 +2551,7 @@ pub(super) fn compile(
         // declared before their phase's SecDefaultAction. Appended actions
         // preserve native ordering after explicit rule actions.
         if let Some((_, metadata)) = phase_defaults
-            .get(rule.phase as usize - 1)
+            .get(rule.phase.checked_sub(1).unwrap_or(u8::MAX) as usize)
             .and_then(Option::as_ref)
         {
             rule.actions.extend(
@@ -2562,7 +2563,7 @@ pub(super) fn compile(
             );
         }
         if let Some((_, metadata)) = phase_defaults
-            .get(rule.phase as usize - 1)
+            .get(rule.phase.checked_sub(1).unwrap_or(u8::MAX) as usize)
             .and_then(Option::as_ref)
         {
             if rule.message.is_none() {
