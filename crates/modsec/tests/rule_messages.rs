@@ -808,6 +808,50 @@ fn logdata_global_readback_after_ordinary_assignment_and_static_control() {
 }
 
 #[test]
+fn retained_message_and_logdata_expand_bound_global_members_with_fresh_and_missing_controls() {
+    use modsec::collections::GlobalCollection;
+
+    let global = GlobalCollection::new();
+    let _host = global.bind();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAuditEngine Off\n",
+            "SecAction \"id:125700,phase:1,pass,nolog,initcol:global=fruit\"\n",
+            "SecRule REQUEST_URI \"@streq /seed\" \"id:125701,phase:1,pass,nolog,setvar:GLOBAL.label=apple,setvar:TX.label=peach\"\n",
+            "SecAction \"id:125702,phase:1,pass,log,msg:'G=[%{GLOBAL.label}] M=[%{GLOBAL.missing}] T=[%{TX.label}]',logdata:'G=[%{GLOBAL.label}] M=[%{GLOBAL.missing}] T=[%{TX.label}]'\"\n",
+            "SecRule GLOBAL:label \"@streq apple\" \"id:125703,phase:1,pass,log,msg:'direct-global-apple'\"\n",
+            "SecRule TX:label \"@streq peach\" \"id:125704,phase:1,pass,log,msg:'direct-tx-peach'\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&global);
+
+    for (uri, expected, sees_global, sees_tx) in [
+        (b"/fresh".as_slice(), "G=[] M=[] T=[]", false, false),
+        (b"/seed".as_slice(), "G=[apple] M=[] T=[peach]", true, true),
+        (b"/fresh".as_slice(), "G=[apple] M=[] T=[]", true, false),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let retained = tx.messages().iter().find(|m| m.rule_id == 125702).unwrap();
+        assert_eq!(retained.message.as_deref(), Some(expected));
+        assert_eq!(retained.logdata.as_deref(), Some(expected));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("direct-global-apple")),
+            sees_global,
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("direct-tx-peach")),
+            sees_tx,
+        );
+    }
+}
+
+#[test]
 fn logdata_observes_same_rule_tx_write_like_native_v317() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
