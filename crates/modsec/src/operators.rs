@@ -186,7 +186,7 @@ fn contains_word(input: &[u8], word: &[u8]) -> bool {
 }
 
 fn is_word_byte(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
+    byte.is_ascii_alphabetic()
 }
 
 /// Supported integer comparison operators.
@@ -292,10 +292,16 @@ mod tests {
     }
 
     #[test]
-    fn word_search_uses_ascii_word_boundaries_and_raw_bytes() {
+    fn word_search_uses_ascii_letter_boundaries_and_raw_bytes() {
         let op = StringOperator::ContainsWord;
         assert!(op.evaluate(b"red apple, green pear", b"apple"));
         assert!(!op.evaluate(b"pineapple", b"apple"));
+        assert!(op.evaluate(b"pear2", b"pear"));
+        assert!(op.evaluate(b"2pear", b"pear"));
+        assert!(op.evaluate(b"_pear_", b"pear"));
+        assert!(op.evaluate(b"pear-tree", b"pear"));
+        assert!(!op.evaluate(b"pearTree", b"pear"));
+        assert!(!op.evaluate(b"spear", b"pear"));
         assert!(op.evaluate(b"apple apple", b"apple"));
         assert!(op.evaluate(b"apple\0pear", b"apple"));
         assert!(op.evaluate(b"x", b""));

@@ -1490,3 +1490,38 @@ fn original_rule_message_struct_literal_remains_source_compatible() {
         audit_logging: None,
     };
 }
+
+#[test]
+fn literal_default_tags_inherit_in_order_and_are_phase_scoped() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:819,phase:1,pass,log,msg:'early kiwi',tag:'fruit:kiwi'\"\n",
+        "SecDefaultAction \"phase:1,pass,tag:'fruit:apple',tag:'fruit:apple'\"\n",
+        "SecDefaultAction \"phase:2,pass,tag:'fruit:pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:820,phase:1,msg:'first plum'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:821,phase:1,msg:'own peach',tag:'fruit:peach'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:822,phase:1,msg:'miss cherry'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 3);
+    assert_eq!(messages[0].message.as_deref(), Some("early kiwi"));
+    assert_eq!(
+        messages[0].tags,
+        ["fruit:apple", "fruit:apple", "fruit:kiwi"]
+    );
+    assert_eq!(messages[1].message.as_deref(), Some("first plum"));
+    assert_eq!(messages[1].tags, ["fruit:apple", "fruit:apple"]);
+    assert_eq!(messages[2].message.as_deref(), Some("own peach"));
+    assert_eq!(
+        messages[2].tags,
+        ["fruit:apple", "fruit:apple", "fruit:peach"]
+    );
+    let mut isolated = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        isolated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(isolated.messages().is_empty());
+}

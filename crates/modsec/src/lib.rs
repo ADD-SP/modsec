@@ -96,6 +96,46 @@ use std::{
     sync::Arc,
 };
 static NEXT_OBSERVER_TRANSACTION_ID: AtomicU64 = AtomicU64::new(1);
+
+fn parse_unsigned_decimal(value: &str) -> Result<usize, ()> {
+    let value = value.trim();
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(());
+    }
+    value.parse().map_err(|_| ())
+}
+
+#[cfg(test)]
+mod unsigned_body_limit_tests {
+    use super::*;
+
+    #[test]
+    fn body_limit_values_use_unsigned_decimal_tokens() {
+        for directive in [
+            "SecRequestBodyLimit",
+            "SecResponseBodyLimit",
+            "SecRequestBodyNoFilesLimit",
+        ] {
+            for value in ["3", "03", "0", "18446744073709551615"] {
+                assert!(
+                    Engine.load(&format!("{directive} {value}\n")).is_ok(),
+                    "{directive} {value}"
+                );
+            }
+            for value in ["+3", "-3", "3suffix", "18446744073709551616"] {
+                let error = Engine.load(&format!("{directive} {value}\n")).unwrap_err();
+                assert_eq!(
+                    error.kind(),
+                    LoadErrorKind::Configuration,
+                    "{directive} {value}"
+                );
+            }
+            let error = Engine.load(&format!("{directive} \n")).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive} empty");
+        }
+    }
+}
+
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -1374,14 +1414,15 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyLimit" => {
-                        request_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::configuration(line, "invalid SecRequestBodyLimit value")
-                        })?;
+                        request_body_limit =
+                            parse_unsigned_decimal(directive.body).map_err(|_| {
+                                LoadError::configuration(line, "invalid SecRequestBodyLimit value")
+                            })?;
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
-                        request_body_no_files_limit =
-                            directive.body.trim().parse().map_err(|_| {
+                        request_body_no_files_limit = parse_unsigned_decimal(directive.body)
+                            .map_err(|_| {
                                 LoadError::configuration(
                                     line,
                                     "invalid SecRequestBodyNoFilesLimit value",
@@ -1426,9 +1467,10 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyLimit" => {
-                        response_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::configuration(line, "invalid SecResponseBodyLimit value")
-                        })?;
+                        response_body_limit =
+                            parse_unsigned_decimal(directive.body).map_err(|_| {
+                                LoadError::configuration(line, "invalid SecResponseBodyLimit value")
+                            })?;
                         continue;
                     }
                     "SecResponseBodyLimitAction" => {
