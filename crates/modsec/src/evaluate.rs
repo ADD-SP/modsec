@@ -1662,11 +1662,11 @@ pub(super) fn request_headers(
                                     })?;
                                 let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
                                 let context = (matched_value.as_slice(), matched_name.as_slice());
-                                let name = state.expand_bytes_with_context(
-                                    name,
-                                    Some(context),
-                                    Some(request.method()),
-                                )?;
+                                let name = if name.eq_ignore_ascii_case(b"%{MATCHED_VAR}") {
+                                    context.0.to_vec()
+                                } else {
+                                    name.to_vec()
+                                };
                                 let name = std::str::from_utf8(&name).map_err(|_| {
                                     StateError::InvalidSetVar(
                                         String::from_utf8_lossy(expression).into_owned(),
@@ -1726,11 +1726,15 @@ pub(super) fn request_headers(
                             let matched_context = matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice()));
-                            let name = state.expand_bytes_with_context(
-                                name,
-                                matched_context,
-                                Some(request.method()),
-                            )?;
+                            let name = if name.eq_ignore_ascii_case(b"%{MATCHED_VAR}") {
+                                matched_context
+                                    .map(|(value, _)| value.to_vec())
+                                    .ok_or_else(|| {
+                                        StateError::MissingVariable("MATCHED_VAR".to_owned())
+                                    })?
+                            } else {
+                                name.to_vec()
+                            };
                             let name = std::str::from_utf8(&name).map_err(|_| {
                                 StateError::InvalidSetVar(
                                     String::from_utf8_lossy(expression).into_owned(),
