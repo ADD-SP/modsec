@@ -1,0 +1,86 @@
+# T-1318 native nominal JSON measurement — 2026-12-15
+
+## Scope and provenance
+Participating designer agent-3190; native measurement only, not independent verification and not a Rust comparison. No repository edits, engine changes, instrumentation, network traffic or security testing. All calls are offline public C++ API calls with valid synthetic fruit JSON. No production linkage is proposed.
+
+Task context checkout: 0de2b4d3d8b0eecb1184a6a0af50513725fe5749. This is context only, not a Rust version tested. Author agent-3185 must integrate these files, its own Rust client/raw observations and exact tested SHA into verification/gaps before claiming paired evidence.
+
+Native /usr/local public ModSecurity v3.0.17; archive SHA256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50. Runtime whoAmI and pkg-config both identify 3.0.17. Installed and source-build shared-library SHA256 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0. All 1453 archive C/C++ source/header files matched the local source tree, with none missing (source-identity.txt). No native source or library edits were made. environment.txt records Debian 13, compiler, linked libraries, enabled options and relevant environment. Library linkage includes YAJL and libxml2; no XML test was run.
+
+## Physical rules and input
+Use common.conf itself, not reconstructed rule text, for both clients. SHA256:
+a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7
+
+The file explicitly enables request body access, sets total limit 1024, no-files limit 16 and Reject action, and selects JSON in phase 1 only for Content-Type application/json. Response body access and audit engine are explicitly Off. It logs public variable values and count probes in phases 1 through 5. Phase 4 markers do not execute with response body access Off; this is recorded, not treated as coverage.
+
+Each transaction calls processURI("/fruit?q=plum", "POST", "1.1") (URI, method, version in that order). Content-Length is the exact body byte count, with no newline:
+1. below.json: {"fruit":"fig"} — 15 bytes, application/json
+2. equal.json: {"fruit":"pear"} — 16 bytes, application/json
+3. over.json: {"fruit":"peach"} — 17 bytes, application/json
+4. fresh_equal: equal.json again, new transaction, shared rules
+5. plain_over: over.json, text/plain (no JSON selection)
+6. fresh_below: below.json again, new transaction, shared rules
+
+native.cpp is retained alongside the compiled executable native. It calls connection, URI, header addition, request-header processing, append body, body processing, response headers/status200, response body, logging. It queries intervention after each call and frees returned intervention strings. It reads retained public tx.m_rulesMessages through modsecurity/rule_message.h, printing m_rule.m_ruleId, phase, m_message and m_data. No private data access or instrumentation.
+
+## Actual observations
+The common configuration loaded 36 rules with empty parser error. Every one of the ten public calls per case returned 1; every intervention query returned false, status=200, disruptive=0, pause=0, empty URL/log. Exceeding this no-files cap did NOT cause an automatic host rejection in these cases, even with Reject explicitly configured.
+
+For phases 2, 3 and 5:
+
+| case | ARGS:json.fruit | &ARGS | &ARGS_POST | REQBODY_ERROR | REQBODY_PROCESSOR_ERROR | INBOUND_DATA_ERROR | ARGS_COMBINED_SIZE |
+|---|---|---:|---:|---|---|---|---:|
+| below/fresh_below | fig | 2 | 0 | 0 | 0 | 0 | 18 |
+| equal/fresh_equal | pear | 2 | 0 | 0 | 0 | 0 | 19 |
+| over | absent | 1 | 0 | 1 | present empty | 1 | 5 |
+| plain_over | absent | 1 | 0 | 0 | 0 | 0 | 5 |
+
+&REQBODY_ERROR and &REQBODY_PROCESSOR_ERROR are 1, including the present-empty value in the over case. &ARGS:json.fruit distinguishes absent (0) from a parsed value (1). REQBODY_PROCESSOR is JSON in selected cases and present-empty in the plain case (&REQBODY_PROCESSOR=1 in all cases). Query ARGS:q=plum remains available. Native JSON fields use the json. prefix and are in ARGS, not ARGS_POST. ARGS_NAMES macro expansion here gives the first value q, not a full name enumeration.
+
+Over-cap REQBODY_ERROR_MSG is exactly:
+Request body excluding files is bigger than the maximum expected.
+REQBODY_PROCESSOR_ERROR_MSG stays empty. Other cases' error-message values are empty.
+
+Phase 1 runs before body processing: JSON is already selected where applicable; no body fruit field yet; query count1/combined5; error, processor-error and inbound-error macro values are empty. Raw public count probes retain present/absent distinctions. Phase 3 and phase 5 confirm later visibility; phase 4 rules are not observed. Fresh transactions and a second fresh process reproduce reset behavior. Repeated common stdout is byte-identical; raw stderr is retained without normalizing transaction IDs or other metadata.
+
+## No-files attribution and minimized reproduction
+nofiles32-control.conf changes ONLY no-files16 to no-files32, keeping total1024. The same 17-byte peach JSON then parses, &ARGS=2, combined20, error=0, processor_error=0, inbound_error=0. This bounds the finding to the explicit no-files setting and avoids conflating it with the nonbinding total limit. This is not evidence for behavior when total limit binds.
+
+minimal.conf preserves the settings, phase-1 selector and phase-2 observations only. It reproduces the same phase-2 result. It is a reduced witness, not a claim of globally smallest input. Original complete common.conf, raw inputs and all raw outputs are retained.
+
+exploratory/ preserves the initial fixture/output, where ARGS:fruit incorrectly probed the unprefixed JSON name; corrected common.conf probes ARGS:json.fruit. It also preserves an initial minimization accidentally missing the phase-1 selector (not valid JSON-selection evidence), and a check failure caused by an incorrect assumption that phase 4 executed. These are measurement/check development records, not engine failures. environment.txt explicitly corrects an initial archive path typo that produced an empty-stream digest.
+
+## Reproduce in clean scratch
+Restore the bundle into /tmp/t1318 in the reference image; do not edit repository code or native library.
+Run:
+    cd /tmp/t1318
+    sha256sum -c SHA256SUMS
+    ./reproduce.sh
+    cat reproduced/assertions.stdout
+
+The script compiles the public client with:
+    g++ -std=c++17 -Wall -Wextra -Werror native.cpp $(pkg-config --cflags --libs modsecurity) -o native
+and invokes:
+    ./native /tmp/t1318/common.conf /tmp/t1318
+    ./native /tmp/t1318/nofiles32-control.conf /tmp/t1318
+    ./native /tmp/t1318/minimal.conf /tmp/t1318
+It uses absolute resolved input/config paths and writes fresh outputs under reproduced/, preserving archived originals. Original build.stdout/build.stderr, native.stdout/native.stderr, repeat.*, nofiles32.*, minimal.*, assertions.* are actual captured outputs.
+
+Checks tracked separately: C++ compile PASS (-Wall -Wextra -Werror); common run PASS; repeat run PASS and stdout equality PASS; nofiles32 control PASS; reduced fixture PASS; check.py six-case ten-call semantic assertions PASS. No Rust build, tests, Clippy or formatting was run by this native-only assignment. Rust results must be supplied separately by the author on its exact revision. Do not let a later check failure erase an earlier valid step; rerun only affected/unconfirmed steps.
+
+## Sources, licenses, advisory check, limitations
+Local archive and installed library were used; native LICENSE is Apache-2.0. Local CHANGES and SECURITY.md were read as bounded published release/advisory-source checks; the changelog lists historical CVE fixes (excerpt in environment.txt). No advisory payloads were used or tested. No new dependencies were added. No online advisory database refresh or current vulnerability-free claim is made; cargo audit/deny are optional and not applicable to this native-only change.
+
+Only these six valid tiny ordinary transactions, one no-files32 control, a reduced phase-2 fixture, and a fresh repeat were measured. No assertions about omitted defaults, XML, multipart, form parsing, malformed data, total-binding behavior, argument-limit enforcement, DetectOnly, ProcessPartial, other body lengths, or independent compatibility acceptance. Combined argument count is observed, not a substitute for #678's argument-admission tests. This artifact is the native half only: it does not establish the presence or absence of a Rust discrepancy.
+
+## Rust paired-client attempt and limitation
+
+The Rust client is `../../../../crates/modsec/examples/t1318_json_cap.rs`; it accepts a path and reads that rule file directly. The local common fixture is byte-identical to the native artifact (`common.conf` SHA-256 above). Invocation from repository root:
+
+```sh
+cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf
+```
+
+At author checkout `0de2b4d3d8b0eecb1184a6a0af50513725fe5749`, this initially stopped during loading at line 12 (`unsupported count target`). Rust work extended `&REQBODY_ERROR`, `&REQBODY_PROCESSOR`, and `&REQBODY_PROCESSOR_ERROR` count target recognition, with a targeted regression. After that, loading reached the shared phase snapshot macros but failed on `invalid macro INBOUND_DATA_ERROR`; no Rust transaction cases ran. The raw latest attempt is `rust-attempt.stdout` and `rust-attempt.stderr`. A native-only result is therefore not a paired compatibility claim. In particular, this report does not claim Rust phase-two/later field observations, a Rust host decision, or Rust error behavior for this exact fixture. Preserve this parser/macro limitation rather than changing the shared file or pretending the clients consumed identical rules.
+
+The checked-in Rust client itself compiles, but its six-case loop has not executed against this fixture. Existing Rust transaction coverage for selected JSON over the no-files limit is retained in `request_fields::explicit_json_processor_obeys_no_files_limit_and_is_transaction_local`. The native comparison remains bounded to v3.0.17, the exact explicit settings and ordinary synthetic JSON; it says nothing about omitted/default settings, XML, multipart/files, forms or other media types.

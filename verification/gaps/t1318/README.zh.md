@@ -1,0 +1,85 @@
+# T-1318 原版普通 JSON 测量 — 2026-12-15
+
+## 范围与来源
+参与设计者 agent-3190；仅测原版，不是独立复验，也不是 Rust 对照。没有修改仓库、引擎或原版库，没有插桩、网络流量或安全测试。所有输入都是有效的离线合成果实 JSON，使用公开 C++ API，不建议生产链接原版库。
+
+任务上下文检出为 0de2b4d3d8b0eecb1184a6a0af50513725fe5749，仅记录上下文，未测此版本 Rust。作者 agent-3185 应将本材料、自己的 Rust 客户端与原始结果、实际测试 SHA 一起保存到 verification/gaps，之后才能宣称成对证据。
+
+使用 /usr/local 的公开 ModSecurity v3.0.17。压缩包 SHA256 为 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50；whoAmI 与 pkg-config 都报告 3.0.17。安装库与源码构建库的 SHA256 均为 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0。压缩包中的 1453 个 C/C++ 源码及头文件与本地源码全部相同，无缺失，见 source-identity.txt。没有修改原版源码或库。environment.txt 保存 Debian13、编译器、动态库、启用组件及相关环境变量。链接包括 YAJL 与 libxml2，但没有测 XML。
+
+## 共同物理规则与输入
+双方必须读取 common.conf 原文件，不要重新拼装规则。其 SHA256：
+a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7
+
+文件显式启用请求体访问，设置总上限1024、非文件上限16、Reject；仅在 Content-Type 为 application/json 时于阶段1选择 JSON。响应体访问和审计显式关闭。阶段1至5配置值与计数观察规则，但响应体访问关闭时，阶段4观察规则并不执行，不能算覆盖。
+
+所有事务调用 processURI("/fruit?q=plum", "POST", "1.1")，参数依次为 URI、方法、版本。Content-Length 是准确字节数，正文无换行：
+1. below.json：{"fruit":"fig"}，15字节，application/json。
+2. equal.json：{"fruit":"pear"}，16字节，application/json。
+3. over.json：{"fruit":"peach"}，17字节，application/json。
+4. fresh_equal：新事务重用规则，再用 equal.json。
+5. plain_over：新事务用 over.json，text/plain，不选择 JSON。
+6. fresh_below：新事务再用 below.json。
+
+保留 native.cpp 与编译好的 native。客户端调用连接、URI、添加请求头、请求头处理、追加正文、正文处理、响应头（状态200）、响应体及日志；每次之后调用 intervention 并释放返回字符串。通过 modsecurity/rule_message.h 读取公开 tx.m_rulesMessages 中的 m_rule.m_ruleId、阶段、m_message、m_data，无私有访问或插桩。
+
+## 实际观测
+共同规则加载36条，解析错误为空。每例10个公开调用均返回1；所有 intervention 查询为 false、status200、disruptive0、pause0、URL和log为空。即使显式 Reject，本例超过非文件上限也没有自动拒绝宿主。
+
+阶段2、3、5：
+
+| 输入 | ARGS:json.fruit | &ARGS | &ARGS_POST | REQBODY_ERROR | REQBODY_PROCESSOR_ERROR | INBOUND_DATA_ERROR | ARGS_COMBINED_SIZE |
+|---|---|---:|---:|---|---|---|---:|
+| below/fresh_below | fig | 2 | 0 | 0 | 0 | 0 | 18 |
+| equal/fresh_equal | pear | 2 | 0 | 0 | 0 | 0 | 19 |
+| over | 不存在 | 1 | 0 | 1 | 存在但为空 | 1 | 5 |
+| plain_over | 不存在 | 1 | 0 | 0 | 0 | 0 | 5 |
+
+&REQBODY_ERROR 与 &REQBODY_PROCESSOR_ERROR 均为1，包括 over 的存在空值。&ARGS:json.fruit 区分不存在0与已解析1。选择 JSON 时 REQBODY_PROCESSOR=JSON；plain 时存在但为空，所有例中 &REQBODY_PROCESSOR=1。查询 ARGS:q=plum 保留。原版 JSON 字段带 json. 前缀，放在 ARGS，不在 ARGS_POST。本例 ARGS_NAMES 宏仅给出首项q，不是完整名称枚举。
+
+over 的 REQBODY_ERROR_MSG 原文：
+Request body excluding files is bigger than the maximum expected.
+REQBODY_PROCESSOR_ERROR_MSG 为空；其他例的两种错误消息均为空。
+
+阶段1尚未处理正文：适用例已经选 JSON，但没有正文果实字段；查询计数1、combined5；error、processor_error、inbound_error 宏为空，原始计数保留是否存在的区别。阶段3、5确认后续可见性；没有观察到阶段4规则。新事务以及新进程重复均恢复正确状态。共同规则两次 stdout 字节一致；stderr 原文保留，没有规范化事务 ID 等信息。
+
+## 区分非文件与总上限、缩减材料
+nofiles32-control.conf 只将非文件上限16改为32，总上限仍为1024。同样17字节 peach 即可解析，&ARGS2、combined20、error0、processor_error0、inbound_error0。因此此范围内可归因于显式非文件设置，不是未触及的总上限；没有测总上限实际触发时的行为。
+
+minimal.conf 保留设置、阶段1选择器和阶段2观察，复现相同阶段2结果。它是缩减见证，不宣称全局最小。完整 common.conf、原始输入和输出均保存。
+
+exploratory/ 保留初次误用 ARGS:fruit（无 json. 前缀）的规则与结果，正式 common.conf 已改为 ARGS:json.fruit。还保留初次缩减遗漏阶段1选择器的材料（不能作为已选择 JSON 的证据），及检查脚本误认为阶段4执行导致的失败。这些是测量与检查开发记录，不是引擎失败。environment.txt 也明确纠正了初次压缩包根目录拼写错误产生的空流摘要。
+
+## 在干净隔离环境复现
+在参照镜像将材料恢复到 /tmp/t1318，不修改仓库或原版库：
+    cd /tmp/t1318
+    sha256sum -c SHA256SUMS
+    ./reproduce.sh
+    cat reproduced/assertions.stdout
+
+脚本用下列参数编译公开客户端：
+    g++ -std=c++17 -Wall -Wextra -Werror native.cpp $(pkg-config --cflags --libs modsecurity) -o native
+分别调用：
+    ./native /tmp/t1318/common.conf /tmp/t1318
+    ./native /tmp/t1318/nofiles32-control.conf /tmp/t1318
+    ./native /tmp/t1318/minimal.conf /tmp/t1318
+脚本解析绝对规则及输入路径，将新输出放到 reproduced/，不覆盖存档原文。build.stdout/build.stderr、native.*、repeat.*、nofiles32.*、minimal.*、assertions.* 都是实际捕获输出。
+
+检查分别记录：C++ 编译通过（-Wall -Wextra -Werror）；共同规则运行通过；重复运行通过且 stdout 相同；nofiles32 控制通过；缩减规则通过；check.py 对6例、每例10次公开调用及语义断言通过。本人未执行 Rust 构建、测试、Clippy、格式化，作者须另附实际版本结果。后续失败不推翻先前有效步骤，仅重跑受影响或未确认步骤。
+
+## 来源、许可、公告检查与限制
+使用本地发布压缩包及安装库，原版 LICENSE 为 Apache-2.0。已阅读本地 CHANGES、SECURITY.md，作为有界的已发布版本/公告来源检查，environment.txt 有历史 CVE 修复条目摘录。未使用或测试任何公告中的触发输入，未新增依赖。没有在线刷新公告数据库，不宣称当前不存在已知漏洞。cargo audit/deny 是可选工具，本原版测量没有适用的 Rust 依赖变更。
+
+范围仅为上述6个有效微小普通事务、非文件上限32的控制、缩减阶段2见证和新进程重复。不推论省略默认值、XML、multipart、表单解析、无效正文、触及总上限、参数个数上限、DetectOnly、ProcessPartial、其他长度或独立兼容性验收。联合参数计数只是观测，不能替代 #678 的参数准入测试。本材料只有原版一半，不能据此断言 Rust 有或无差异。
+
+## Rust 配对客户端尝试及局限
+
+Rust 客户端位于 `../../../../crates/modsec/examples/t1318_json_cap.rs`，通过参数读取规则文件。仓库内 common 夹具与原生 artifact 的字节完全一致（上文 common.conf SHA-256）。从仓库根目录运行：
+
+```sh
+cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf
+```
+
+在作者检出 `0de2b4d3d8b0eecb1184a6a0af50513725fe5749`，首次加载在第 12 行因 `unsupported count target` 停止。Rust 侧随后扩展了 `&REQBODY_ERROR`、`&REQBODY_PROCESSOR` 和 `&REQBODY_PROCESSOR_ERROR` 计数目标识别，并添加定向回归；再次加载后继续到共享阶段快照宏，但以 `invalid macro INBOUND_DATA_ERROR` 失败，未运行 Rust 事务用例。最新尝试的原始记录为 `rust-attempt.stdout` 和 `rust-attempt.stderr`。因此这里仅有原生结果，不构成配对兼容性结论。尤其不能声称该夹具下 Rust phase-2/后续字段、Rust 宿主决策或 Rust 错误行为已经观察。应保留此解析器/宏局限，不得修改共享文件或声称两端使用了相同规则。
+
+Rust 客户端本身可以编译，但尚未对该夹具执行六个事务。保留的已有 Rust 事务回归为 `request_fields::explicit_json_processor_obeys_no_files_limit_and_is_transaction_local`。原生比较仅限 v3.0.17、上述显式设置及普通合成 JSON；不覆盖省略/默认设置、XML、多部分/文件、表单或其他媒体类型。
