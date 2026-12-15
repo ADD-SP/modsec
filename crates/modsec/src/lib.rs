@@ -3040,13 +3040,14 @@ SecRule MATCHED_VARS_NAMES "@streq REQUEST_HEADERS:Fruit"
         let name_rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq GET" "id:900098,phase:1,deny,status:461,chain"
-SecRule MATCHED_VARS_NAMES "@streq REQUEST_METHOD" "chain"
+SecRule ARGS:apple "@streq pear" "id:900098,phase:1,deny,status:461,chain"
+SecRule MATCHED_VARS_NAMES "@streq ARGS:apple" "chain"
 SecRule REQUEST_METHOD "@streq GET"
 "#,
             )
             .unwrap();
-        let mut tx = name_rules.transaction(Request::new("GET"));
+        let request = || Request::with_uri(b"GET", b"/fruit?apple=pear");
+        let mut tx = name_rules.transaction(request());
         assert_eq!(
             tx.process_request_headers().unwrap(),
             super::Outcome::Deny {
@@ -3054,12 +3055,12 @@ SecRule REQUEST_METHOD "@streq GET"
                 rule_id: 900098
             }
         );
-        let mut fresh = name_rules.transaction(Request::new("POST"));
+        let mut fresh = name_rules.transaction(Request::with_uri(b"GET", b"/fruit?orange=lime"));
         assert_eq!(
             fresh.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
-        let mut repeated = name_rules.transaction(Request::new("GET"));
+        let mut repeated = name_rules.transaction(request());
         assert_eq!(
             repeated.process_request_headers().unwrap(),
             super::Outcome::Deny {
@@ -3067,29 +3068,29 @@ SecRule REQUEST_METHOD "@streq GET"
                 rule_id: 900098
             }
         );
+
         let value_rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq GET" "id:900099,phase:1,deny,status:462,chain"
-SecRule MATCHED_VARS "@streq REQUEST_METHOD" "chain"
+SecRule ARGS:apple "@streq pear" "id:900099,phase:1,deny,status:462,chain"
+SecRule MATCHED_VARS "@streq ARGS:apple" "chain"
 SecRule REQUEST_METHOD "@streq GET"
 "#,
             )
             .unwrap();
-        let mut tx = value_rules.transaction(Request::new("GET"));
+        let mut tx = value_rules.transaction(request());
         assert_eq!(
             tx.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
         let independent = Engine
             .load(
-                r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq GET" "id:900100,phase:1,pass,nolog"
-SecRule MATCHED_VARS_NAMES "@streq REQUEST_METHOD" "id:900101,phase:1,deny,status:460"
+                r#"SecRule ARGS:apple "@streq pear" "id:900100,phase:1,pass,nolog"
+SecRule MATCHED_VARS_NAMES "@streq ARGS:apple" "id:900101,phase:1,deny,status:460"
 "#,
             )
             .unwrap();
-        let mut tx = independent.transaction(Request::new("GET"));
+        let mut tx = independent.transaction(request());
         assert_eq!(
             tx.process_request_headers().unwrap(),
             super::Outcome::Continue
