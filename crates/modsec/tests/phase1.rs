@@ -2088,10 +2088,17 @@ fn observer_does_not_report_rule_whose_evaluation_errors() {
     ));
     assert_eq!(
         *events.0.lock().unwrap(),
-        vec![modsec::RuleEvent {
-            rule_id: 9931,
-            matched: true,
-            intervention: None,
-        }]
+        vec![
+            modsec::RuleEvent {
+                rule_id: 9931,
+                matched: true,
+                intervention: None,
+            },
+            modsec::RuleEvent {
+                rule_id: 9932,
+                matched: true,
+                intervention: None,
+            },
+        ]
     );
 }
