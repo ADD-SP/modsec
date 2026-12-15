@@ -4,6 +4,22 @@
 
 不要求 `'static`。事务可移动到作用域线程，但不得超过任一借用输入或规则集的生命周期。以下示例展示阶段推进时保留原始请求字节；原始访问器返回已提供的输入，而规则可见性取决于阶段处理及引擎配置。
 
+下面的独立可运行示例将借用栈上请求字节的事务移动到作用域线程。作用域确保线程在输入或规则集失效前结束；`Transaction` 无需 `'static` 约束。
+
+```rust
+use modsec::{Engine, Request};
+let rules = Engine.load("SecRuleEngine On")?;
+let body = [0xff, 0x00, b'x'];
+let request = Request::new("POST").with_body(&body);
+let tx = rules.transaction(request);
+std::thread::scope(|scope| {
+    scope.spawn(move || {
+        assert_eq!(tx.request_body(), Some(body.as_slice()));
+    }).join().unwrap();
+});
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
 ```rust
 use modsec::{Engine, Header, Request};
 let rules = Engine.load("SecRuleEngine On")?;

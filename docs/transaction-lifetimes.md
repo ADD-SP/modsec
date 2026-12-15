@@ -4,6 +4,22 @@
 
 No `'static` bound is required. A transaction can move to a scoped thread, but cannot outlive any borrowed input or its ruleset. The following consumer example demonstrates stage progression and retaining raw request bytes; raw accessors return supplied input, whereas rule visibility follows phase processing and configured engine policy.
 
+This separate runnable example moves a transaction that borrows stack-local request bytes to a scoped worker. The scope guarantees the worker finishes before either the input or ruleset can expire; `Transaction` needs no `'static` bound.
+
+```rust
+use modsec::{Engine, Request};
+let rules = Engine.load("SecRuleEngine On")?;
+let body = [0xff, 0x00, b'x'];
+let request = Request::new("POST").with_body(&body);
+let tx = rules.transaction(request);
+std::thread::scope(|scope| {
+    scope.spawn(move || {
+        assert_eq!(tx.request_body(), Some(body.as_slice()));
+    }).join().unwrap();
+});
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
 ```rust
 use modsec::{Engine, Header, Request};
 let rules = Engine.load("SecRuleEngine On")?;
