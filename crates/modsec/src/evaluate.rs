@@ -1242,8 +1242,12 @@ pub(super) fn request_headers(
                     let header_effects: Vec<_> = if matches!(
                         condition,
                         RuleCondition::RequestVariables { selectors, .. }
-                            if selectors.len() == 1
-                                && selectors[0].eq_ignore_ascii_case("REQUEST_HEADERS")
+                            if selectors.iter().all(|selector| {
+                                selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                    || selector.get(..16).is_some_and(|prefix| {
+                                        prefix.eq_ignore_ascii_case("REQUEST_HEADERS:")
+                                    })
+                            })
                     ) {
                         leaf_matched_contexts
                             .iter()
@@ -1703,12 +1707,12 @@ pub(super) fn request_headers(
                             // applying ordinary TX updates in candidate order.
                             let header_effects: Vec<_> = if !is_chain
                                 && is_ordinary_tx_setvar(expression)
-                                && matches!(
-                                    &rule.condition,
-                                    RuleCondition::RequestVariables { selectors, .. }
-                                        if selectors.len() == 1
-                                            && selectors[0].eq_ignore_ascii_case("REQUEST_HEADERS")
-                                ) {
+                                && !matched_values.is_empty()
+                                && matched_values.iter().all(|(_, name)| {
+                                    name.get(..16).is_some_and(|prefix| {
+                                        prefix.eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                                    })
+                                }) {
                                 matched_values
                                     .iter()
                                     .filter(|(_, name)| {

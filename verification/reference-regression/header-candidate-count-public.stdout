@@ -1,0 +1,20 @@
+runtime=ModSecurity v3.0.17 (Linux)
+fixture=/tmp/t874-native/public.rules
+load_raw=4
+case=first_only A=pear B=<absent> before=<absent> returns=1,1,1,0,1 markers=1 messages=3 final_TX=1
+  id=4611 msg=candidate matched data=count=1
+  id=4612 msg=child marker data=child=1
+  id=4614 msg=later reader one data=reader=1
+case=second_only A=<absent> B=pear before=<absent> returns=1,1,0,1,1 markers=1 messages=3 final_TX=1
+  id=4611 msg=candidate matched data=count=1
+  id=4612 msg=child marker data=child=1
+  id=4614 msg=later reader one data=reader=1
+case=both A=pear B=pear before=<absent> returns=1,1,1,1,1 markers=1 messages=2 final_TX=2
+  id=4611 msg=candidate matched data=count=2
+  id=4613 msg=later reader two data=reader=2
+case=neither A=apple B=apple before=<absent> returns=1,1,1,1,1 markers=0 messages=0 final_TX=<absent>
+case=after_both_first A=pear B=apple before=<absent> returns=1,1,1,1,1 markers=1 messages=3 final_TX=1
+  id=4611 msg=candidate matched data=count=1
+  id=4612 msg=child marker data=child=1
+  id=4614 msg=later reader one data=reader=1
+case=after_one_neither A=apple B=apple before=<absent> returns=1,1,1,1,1 markers=0 messages=0 final_TX=<absent>
