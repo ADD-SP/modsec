@@ -100,3 +100,29 @@ CRS 920:108 and 922 remain an integration Gap: intact rules stop during
 loading, before target execution. The present 922:31 multipart-header count
 target is tracked separately by T-283 (#204); no broader 920 compatibility or
 CRS execution claim is made.
+
+## Follow-up: paired in-memory multipart FILES_SIZES labels
+
+Native v3.0.17's installed regression fixture confirms the `FILES_SIZES`
+variable and keyed `FILES_SIZES:filedata` target are supported:
+
+```sh
+cd /opt/modsecurity-3.0.17/test
+./.libs/regression_tests test-cases/regression/variable-FILES_SIZES.json
+```
+
+Result: 1 regression passed. The fixture reports the keyed value `38` and
+uses an ordinary synthetic multipart request; it performs no filesystem read
+or write. The native parser grammar additionally recognizes bare, keyed and
+regex-keyed forms (`seclang-parser.yy`, `VARIABLE_FILES_SIZES`).
+
+This change retains `(field-name, content-byte-length)` together for each
+in-memory multipart part identified as a file part and resolves bare and
+ordinary keyed `FILES_SIZES` from these pairs only. Duplicate labels retain
+occurrence order; a zero-byte part yields `0`, while absent multipart parsing
+resolves an empty collection. It does not pair caller-supplied host labels with
+native size slices, infer values from `FILES`/`FILES_NAMES`, implement regex
+selection, or alter existing `FILES`, `FILES_NAMES` or `FILES_COMBINED_SIZE`
+behavior. Rust regression evidence and limits belong to the task PR; native
+fixture success is not evidence for those Rust behaviors. No file paths,
+upload tools, or traffic were used.

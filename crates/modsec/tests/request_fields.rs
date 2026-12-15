@@ -97,6 +97,36 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
 }
 
 #[test]
+fn multipart_file_sizes_keep_label_occurrence_and_zero_distinct_from_absent() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule FILES_SIZES:fruit \"@eq 5\" \"id:209950,phase:2,deny,status:403\"\nSecRule FILES_SIZES:empty \"@eq 0\" \"id:209951,phase:2,deny,status:403\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=fruit",
+    }];
+    let body = b"--fruit\r\nContent-Disposition: form-data; name=\"fruit\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\napple\r\n--fruit\r\nContent-Disposition: form-data; name=\"fruit\"; filename=\"b.txt\"\r\nContent-Type: text/plain\r\n\r\npear\r\n--fruit\r\nContent-Disposition: form-data; name=\"empty\"; filename=\"c.txt\"\r\nContent-Type: text/plain\r\n\r\n\r\n--fruit--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209950
+        }
+    );
+    let mut absent = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"--fruit--\r\n"),
+    );
+    absent.process_request_headers().unwrap();
+    assert_eq!(absent.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

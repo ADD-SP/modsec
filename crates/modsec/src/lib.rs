@@ -1525,7 +1525,7 @@ pub struct Transaction<'s, 'r> {
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
-    request_body_file_sizes: Option<Vec<usize>>,
+    request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
