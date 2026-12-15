@@ -76,6 +76,27 @@ fn tx_missing_values_do_not_match_and_transform_errors_are_typed() {
 }
 
 #[test]
+fn ordinary_request_subject_transformations_remain_unchanged() {
+    let lower = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq get\" \"id:98211,phase:1,deny,status:423,t:lowercase\"\n")
+        .unwrap();
+    let mut tx = lower.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 98211
+        }
+    );
+
+    let unchanged = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq get\" \"id:98212,phase:1,deny,status:424\"\n")
+        .unwrap();
+    let mut tx = unchanged.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn tx_transform_rule_errors_remain_typed_load_errors() {
     let error = Engine
         .load("SecRuleEngine On\nSecRule TX:fruit \"@streq apple\" \"id:98220,phase:1,pass,t:not_a_real_transform\"\n")
