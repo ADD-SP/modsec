@@ -306,6 +306,9 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// and non-TX mutations. The callback is synchronous and its byte slice is
     /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
     fn on_tx_assignment(&self, _event: TxAssignment) {}
+    /// Observe a successful ordinary TX deletion only when it removed a value.
+    /// The name is normalized and borrowed for this synchronous callback.
+    fn on_tx_deletion(&self, _event: TxDeletion) {}
     /// Observe an ordinary rule that was actually evaluated. This excludes rules
     /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
     /// The event contains rule identity and the final predicate result; `intervention`
@@ -336,6 +339,19 @@ pub struct TxAssignment<'a> {
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
     pub value: &'a [u8],
+}
+
+/// Effective ordinary transaction-local TX deletion, reported at its action point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxDeletion<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Numeric rule ID, when present.
+    pub rule_id: Option<u32>,
+    /// Normalized, lowercase TX name without its `TX.` prefix.
+    pub name: &'a str,
 }
 
 /// Rule result annotated with a process-local transaction token and evaluation phase.
