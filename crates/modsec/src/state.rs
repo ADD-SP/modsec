@@ -1034,7 +1034,7 @@ mod tests {
     }
 
     #[test]
-    fn relative_setvar_expands_macro_and_checks_errors() {
+    fn relative_setvar_expands_macro_and_coerces_nonnumeric_operand() {
         let mut state = TransactionState::default();
         state.set("critical_anomaly_score", "5").unwrap();
         state
@@ -1053,10 +1053,8 @@ mod tests {
             state.get("TX.signed_fruit").unwrap(),
             Some(b"-3".as_slice())
         );
-        assert!(matches!(
-            state.apply_setvar("setvar:TX.score=+not-a-number"),
-            Err(StateError::InvalidSetVar(_))
-        ));
+        state.apply_setvar("setvar:TX.score=+not-a-number").unwrap();
+        assert_eq!(state.get("score").unwrap(), Some(b"3".as_slice()));
         assert!(state.apply_setvar("setvar:TX.score=+1").is_ok());
         state.set("large", i64::MAX.to_string()).unwrap();
         assert!(matches!(
@@ -1110,7 +1108,8 @@ mod tests {
         action = b"setvar:TX.empty=".to_vec();
         state.apply_setvar_bytes(&action).unwrap();
         assert_eq!(state.get_bytes("empty").unwrap(), Some(b"".as_slice()));
-        assert!(state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").is_err());
+        state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").unwrap();
+        assert_eq!(state.get_bytes("x").unwrap(), Some(b"0".as_slice()));
         assert!(matches!(
             state.apply_setvar_bytes(b"bad\xff"),
             Err(StateError::InvalidSetVar(_))
