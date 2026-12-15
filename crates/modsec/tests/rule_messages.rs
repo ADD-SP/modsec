@@ -12,16 +12,24 @@ fn rule_severity_and_logdata_are_current_rule_members_only() {
     )).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect::<Vec<_>>();
+    assert!(messages.contains(&"apple"));
     assert!(
-        tx.messages()
-            .iter()
-            .any(|m| m.message.as_deref() == Some("matched"))
+        messages.contains(&"matched"),
+        "the adjacent RULE:logdata rule should select its own logdata"
     );
     assert!(
-        tx.messages()
-            .iter()
-            .any(|m| m.message.as_deref() == Some("empty members"))
+        messages.contains(&"empty members")
     );
+    assert!(
+        !messages.contains(&"missing"),
+        "the rule without severity must not inherit the preceding rule's value"
+    );
+    assert_eq!(messages.len(), 3, "unexpected rule messages: {messages:?}");
 }
 
 #[test]
