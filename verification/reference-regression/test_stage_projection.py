@@ -8,6 +8,8 @@ from stage_projection import IDENTITY, project_pair
 
 def records(a="apple", b="apple", assertions=("pass", "pass")):
     declaration = dict(zip(IDENTITY, ("synthetic-fruit", "r1", "/synthetic", "pear.json", "a" * 64, 0, "base-x", "headers", "txn-1")))
+    declaration["bindings"] = {"native": {"ordinal": 0, "stage": "headers", "transaction": "txn-1"},
+                               "rust": {"ordinal": 0, "stage": "headers", "transaction": "txn-1"}}
     common = {key: declaration[key] for key in IDENTITY if key not in ("stage", "transaction")}
     native = {**common, "reliability": "reliable", "raw_reference": "native-ref", "original": {"label": "apple"}, "assertion": assertions[0],
               "observation": {"stages": [{"stage": "headers", "transaction": "txn-1", "status": a}]}}
