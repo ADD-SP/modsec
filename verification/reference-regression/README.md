@@ -449,7 +449,9 @@ A native row is reliable only when every explicit stage binding resolves to an e
 `inventory_report.py` emits `declaration_summary` from manifest test positions and
 explicit pair stage bindings, independently of native/Rust output presence. Case,
 stage, and expected-key denominators are separate; unresolved expectation schema
-is explicit. Comparison totals count projected actuals only, not fixture assertion
+is explicit. Comparison totals count only measured `equal`/`different` actual
+fields; paired declarations with missing or unbound observations remain outside
+that count. Assertion totals count producer assertions, not fixture assertion
 results. This is reporting over supplied synthetic/local artifacts, not execution,
 and does not establish unlisted stages, keys, or compatibility.
 

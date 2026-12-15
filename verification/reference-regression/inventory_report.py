@@ -306,8 +306,14 @@ def report(inventory, native_rows, rust_rows, declarations):
     # Comparison totals mean a real projection was performed; assertions remain
     # separate producer-side evidence and do not promote missing observations.
     result["declaration_summary"].update({
-        "actual_comparison_count": sum(row.get("execution_disposition") == "compared"
-                                        for row in result["paired_comparisons"]),
+        "actual_comparison_count": sum(
+            any(field.get("disposition") in ("equal", "different")
+                for field in row.get("actual_fields", []))
+            for row in result["paired_comparisons"]),
+        "measured_actual_field_count": sum(
+            field.get("disposition") in ("equal", "different")
+            for row in result["paired_comparisons"]
+            for field in row.get("actual_fields", [])),
         "paired_declaration_count": len(result["paired_comparisons"]),
         # Count assertion records, not fields inside a single assertion object.
         "native_assertion_count": sum(bool(row.get("http_assertion"))
