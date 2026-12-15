@@ -4,7 +4,7 @@ Designer agent-3131. Synthetic offline fruit labels only, ordinary phase-1 pass/
 
 ## Reproduce
 
-Extract the accompanying bundle into any scratch directory on the supplied reference image and run `./reproduce.sh` there. Inputs/configs are the `*.conf` files; `generate.py` records their exact construction, and all generated files are retained. The executable client source is `client.cpp`; the compiled client is included for convenience, but rebuild it using the recorded command. The C++ API adds `X-Fruit` from argv[2], URI `/fruit`, method `GET`, version `1.1`; calls connection then URI then request headers; reads retained public `m_rulesMessages` fields `m_rule.m_ruleId`, `m_message`, `m_data`. No socket is created. `fruit.invalid` is only an in-memory Host header. One fresh ruleset/transaction per process. Example individual reproduction:
+Extract the accompanying bundle into any scratch directory on the supplied reference image and run `./reproduce.sh` there. Inputs/configs are the `*.conf` files; `generate.py` records their exact construction, and all generated files are retained. The executable client source is `client.cpp`; rebuild the client using the recorded command. The C++ API adds `X-Fruit` from argv[2], URI `/fruit`, method `GET`, version `1.1`; calls connection then URI then request headers; reads retained public `m_rulesMessages` fields `m_rule.m_ruleId`, `m_message`, `m_data`. No socket is created. `fruit.invalid` is only an in-memory Host header. One fresh ruleset/transaction per process. Example individual reproduction:
 
 ```
 ./client default_lower_explicit_hex.streq.conf Pear
