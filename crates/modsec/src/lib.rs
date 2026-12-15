@@ -1503,12 +1503,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn observe_phase(&self, boundary: PhaseBoundary, result: Option<PhaseResult>) {
+        self.observe_phase_number(1, boundary, result);
+    }
+
+    fn observe_phase_number(
+        &self,
+        phase: u8,
+        boundary: PhaseBoundary,
+        result: Option<PhaseResult>,
+    ) {
         if let Some(observer) = &self.ruleset.phase_observer {
             // Observer failures must not influence engine behavior. Catch only ordinary
             // Rust unwinding; panic=abort terminates before this handler can run.
             let _ = catch_unwind(AssertUnwindSafe(|| {
                 observer.on_phase(PhaseEvent {
-                    phase: 1,
+                    phase,
                     boundary,
                     result,
                 })
@@ -1764,6 +1773,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
+        self.observe_phase_number(phase, PhaseBoundary::Started, None);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -1787,10 +1797,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
         match evaluated {
             Ok((outcome, messages)) => {
                 self.messages.extend(messages);
+                self.observe_phase_number(
+                    phase,
+                    PhaseBoundary::Finished,
+                    Some(if outcome == Outcome::Continue {
+                        PhaseResult::Continue
+                    } else {
+                        PhaseResult::Intervene
+                    }),
+                );
                 Ok(outcome)
             }
             Err(error) => {
                 self.processing_failed = true;
+                self.observe_phase_number(phase, PhaseBoundary::Finished, Some(PhaseResult::Error));
                 Err(error)
             }
         }
