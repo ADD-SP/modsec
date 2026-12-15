@@ -50,3 +50,18 @@ fn literal_destination_and_unknown_macro_controls() {
     // Native rejects computed unset at load time; Rust currently accepts it.
     assert!(Engine.load("SecRuleEngine On\nSecAction \"id:99814,phase:1,pass,nolog,setvar:!TX.%{TX.kind}\"\n").is_ok());
 }
+
+#[test]
+fn non_tx_destination_does_not_use_tx_macro_expansion() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:99816,phase:1,pass,nolog,setvar:IP.%{TX.absent}=value\"\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert!(
+        error.to_string().contains("invalid setvar action"),
+        "non-TX destination should retain its unsupported-target error: {error}"
+    );
+}
