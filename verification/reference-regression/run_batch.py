@@ -274,8 +274,11 @@ def main():
                         "status": "unhandled" if unsupported else "failure",
                         "execution_disposition": "load_rejected" if is_load_rejection else
                         "adapter_unavailable" if unsupported else "execution_failed",
-                        "expected_key_dispositions": unavailable_expected_keys(
-                            record.get("expected", {}) if isinstance(record, dict) else {}),
+                        "expected_key_dispositions": (account_expected_keys(
+                            record.get("expected", {}) if isinstance(record, dict) else {},
+                            {"actual_parser_error": message.partition("parser_error=")[2] if "parser_error=" in message else None}, load_rejected=True)
+                            if is_load_rejection else unavailable_expected_keys(
+                                record.get("expected", {}) if isinstance(record, dict) else {})),
                         "raw_case": record, "reason": message,
                         "child_output": {"stdout": child_output_evidence(result.stdout),
                                          "stderr": child_output_evidence(result.stderr)}}
