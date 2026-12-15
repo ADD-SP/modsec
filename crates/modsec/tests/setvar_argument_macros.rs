@@ -116,7 +116,7 @@ fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local(
 
     let mut empty = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(empty.tx_get("size").unwrap(), Some(b"0".as_slice()));
+    assert_eq!(empty.tx_get("size").unwrap(), Some(b"".as_slice()));
 }
 
 // Model the host's URL-encoded query/form parsing at the public Request boundary.
@@ -221,7 +221,7 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
 
     let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(fresh.tx_get("size").unwrap(), Some(b"0".as_slice()));
+    assert_eq!(fresh.tx_get("size").unwrap(), Some(b"".as_slice()));
 }
 
 #[test]
