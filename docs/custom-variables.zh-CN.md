@@ -12,6 +12,11 @@
 `resolve` 的结果包装为无键值。提供者及其内部状态会被多个事务共享；可变状态
 须自行同步，不要把请求局部数据存入共享状态。API 使用自有结果，使规则集安全
 共享，同时事务仍可借用请求数据。
+需要从请求派生值时，可覆盖 `resolve_values_with_request(selector, request)`。
+该方法仅在同步求值期间借用当前事务的 `Request`；不得保留该借用，返回值仍须拥有
+其数据。默认实现委托给 `resolve_values`，因此兼容现有提供者。此能力可在后续阶段
+解析请求相关选择器，无需全局或线程局部传递。输入缺失时应按未知返回 `None`；
+输入存在但集合为空时可返回 `Some(vec![])`。
 
 ```rust
 use modsec::{Engine, Variable, VariableRegistry};

@@ -39,6 +39,19 @@ pub trait Variable: Send + Sync + fmt::Debug {
                 .collect()
         })
     }
+
+    /// Resolve values using this evaluation's borrowed request. Existing
+    /// implementations remain source-compatible and retain their `resolve_values`
+    /// behavior. Override this method to derive values from request fields; the
+    /// request is borrowed only for this synchronous call and is never retained.
+    fn resolve_values_with_request(
+        &self,
+        selector: &[u8],
+        request: &crate::Request<'_>,
+    ) -> Option<Vec<CustomVariableValue>> {
+        let _ = request;
+        self.resolve_values(selector)
+    }
 }
 
 /// One custom-variable result; a key identifies a named collection member.
@@ -156,6 +169,7 @@ mod variable_registration_tests {
             "REQBODY_ERROR_MSG",
             "REQBODY_PROCESSOR",
             "REQUEST_URI_PATH",
+            "PATH_INFO",
             "REQUEST_BASENAME",
             "MULTIPART_PART_HEADERS",
             "multipart_part_headers",
@@ -671,6 +685,71 @@ mod compiler_lookup_tests {
             absent.process_request_headers().unwrap(),
             crate::Outcome::Continue
         );
+    }
+
+    #[test]
+    fn request_aware_provider_is_shared_safely_and_reads_borrowed_value_in_later_phase() {
+        use std::thread;
+        #[derive(Debug)]
+        struct Fruit;
+        impl Variable for Fruit {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+                None
+            }
+            fn resolve_values_with_request(
+                &self,
+                selector: &[u8],
+                request: &crate::Request<'_>,
+            ) -> Option<Vec<CustomVariableValue>> {
+                if selector != b"FRUIT" {
+                    return None;
+                }
+                request
+                    .headers()
+                    .iter()
+                    .find(|h| h.name.eq_ignore_ascii_case(b"x-fruit"))
+                    .map(|h| {
+                        vec![CustomVariableValue {
+                            key: None,
+                            value: h.value.to_vec(),
+                        }]
+                    })
+            }
+        }
+        fn assert_send<T: Send>() {}
+        assert_send::<crate::Transaction<'_, '_>>();
+        let mut registry = VariableRegistry::new();
+        registry.register("fruit", Fruit).unwrap();
+        let rules = crate::Engine.load_with_variables("SecRuleEngine On\nSecRule FRUIT \"@streq apple\" \"id:907,phase:2,deny,status:403\"", &registry).unwrap();
+        let shared = &rules;
+        thread::scope(|scope| {
+            for label in [&b"apple"[..], &b"pear"[..]] {
+                scope.spawn(move || {
+                    let headers = [crate::Header {
+                        name: b"X-Fruit",
+                        value: label,
+                    }];
+                    let request = crate::Request::with_uri(b"GET", b"/").with_headers(&headers);
+                    let mut tx = shared.transaction(request);
+                    assert_eq!(
+                        tx.process_request_headers().unwrap(),
+                        crate::Outcome::Continue
+                    );
+                    let result = tx.process_request_body().unwrap();
+                    assert_eq!(
+                        result,
+                        if label == b"apple" {
+                            crate::Outcome::Deny {
+                                status: 403,
+                                rule_id: 907,
+                            }
+                        } else {
+                            crate::Outcome::Continue
+                        }
+                    );
+                });
+            }
+        });
     }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {

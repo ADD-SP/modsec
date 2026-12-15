@@ -206,6 +206,18 @@ impl TransactionState {
         self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true)
     }
 
+    /// Expand an ordinary rule message, where an absent TX reference projects
+    /// as an empty value (as in ModSecurity's message formatter).
+    pub(crate) fn expand_message_with_request(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(input, matched, request_method, Some(request), true)
+    }
+
     /// Expand macros using borrowed request fields in addition to transaction state.
     pub fn expand_bytes_with_request(
         &self,
@@ -260,7 +272,9 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            if reference.eq_ignore_ascii_case("REMOTE_ADDR") {
+            if reference.eq_ignore_ascii_case("REMOTE_ADDR")
+                || reference.eq_ignore_ascii_case("REMOTE_HOST")
+            {
                 let value = request
                     .and_then(crate::Request::remote_addr)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;

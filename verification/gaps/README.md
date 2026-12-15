@@ -14,6 +14,7 @@ engine behavior from verification-adapter faults.
 - [JSON-NATIVE-NAMES-001](JSON-NATIVE-NAMES-001.md) — nested JSON native effective argument names remain unverified; aggregate native value comparison and probe limitation recorded.
 - [ARGS-NAMES-JSON-001](ARGS-NAMES-JSON-001.md) — Rust named `ARGS_NAMES` selectors match JSON keys where native v3.0.17 selectors miss (open; prefix-specific native behavior unresolved).
 - [ACT-MESSAGE-VISIBILITY-001](ACT-MESSAGE-VISIBILITY-001.md) — SecAction tags without `msg` create no host-visible transaction message.
+- [TX-MESSAGE-SNAPSHOT-001](TX-MESSAGE-SNAPSHOT-001.md) — ordinary SecRule messages observe same-rule TX writes; fix in PR #295, independent replay pending.
 - [VERIF-UNIT-REPLAY-FRAMING](VERIF-UNIT-REPLAY-FRAMING.md): replay wire framing
   fault identified on merged #113; corrected follow-up is awaiting independent confirmation.
 - [SETVAR-HEADER-DUPLICATE-001](SETVAR-HEADER-DUPLICATE-001.md): native macro lookup selects the last matching duplicate header; fix and independent re-verification pending.
@@ -22,3 +23,4 @@ engine behavior from verification-adapter faults.
   fixture/adapter/reference cause, not an established engine difference.
 - [TRANSFORM-CMDLINE-CASE-001](TRANSFORM-CMDLINE-CASE-001.md) — case-insensitive built-in spelling dispatch; paired same-target synthetic comparison passed, broader transform compatibility remains unverified.
 - [CHAIN-MEMBER-TRANSFORMS-001](CHAIN-MEMBER-TRANSFORMS-001.md) — heterogeneous chain-member transformation settings differ from native v3.0.17; local fix and synthetic evidence recorded, independent re-verification pending.
+- [VERIF-RESPONSE-LABELS-001](VERIF-RESPONSE-LABELS-001.md) — withdrawn phase-comparison setups excluded; corrected narrow five-case synthetic response header/body evidence and limits recorded.

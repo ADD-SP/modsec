@@ -87,7 +87,7 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
-/// Evaluate phase-one rules in source order; each matching rule runs until deny.
+/// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
     stage: EvaluationStage,
@@ -108,6 +108,7 @@ pub(super) fn request_headers(
     unicode_map: Option<&crate::UnicodeMap>,
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
+    transaction_id: u64,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -351,7 +352,7 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, parameter.as_bytes())
+                                        .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
@@ -407,7 +408,9 @@ pub(super) fn request_headers(
                         let custom_resolved = custom_variables
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
-                            .and_then(|variable| variable.resolve_values(selector.as_bytes()));
+                            .and_then(|variable| {
+                                variable.resolve_values_with_request(selector.as_bytes(), request)
+                            });
                         let candidate_values = if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
                             && phase != 3
                         {
@@ -529,7 +532,7 @@ pub(super) fn request_headers(
                                 for candidate in &candidates {
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
-                                            .evaluate(candidate, parameter.as_bytes())
+                                            .evaluate(candidate, operator_parameter)
                                             .map_err(crate::TransactionError::Operator)?,
                                         MethodOperator::UnconditionalMatch => true,
                                         MethodOperator::String(op) => {
@@ -626,7 +629,7 @@ pub(super) fn request_headers(
                         Some(value) => {
                             let matched = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, parameter.as_bytes())
+                                    .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
@@ -706,7 +709,7 @@ pub(super) fn request_headers(
                             has_candidate = true;
                             let current = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, parameter.as_bytes())
+                                    .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
@@ -880,10 +883,14 @@ pub(super) fn request_headers(
         if !rule_matches {
             if let Some(observer) = observer {
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_rule(crate::RuleEvent {
-                        rule_id: rule.id,
-                        matched: false,
-                        intervention: None,
+                    observer.on_rule_context(crate::RuleObservation {
+                        transaction_id,
+                        phase,
+                        rule: crate::RuleEvent {
+                            rule_id: rule.id,
+                            matched: false,
+                            intervention: None,
+                        },
                     })
                 }));
             }
@@ -894,20 +901,38 @@ pub(super) fn request_headers(
         }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.
-        if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
+        let mut message_record = if rule.log
+            && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
         {
-            let expand_body_error_macro = |text: &Option<String>| {
-                text.as_ref().map(|text| {
+            let expand_message =
+                |text: &Option<String>| -> Result<Option<String>, TransactionError> {
+                    text.as_ref()
+                        .map(|text| {
+                            let with_body_error = text.replace(
+                                "%{REQBODY_ERROR_MSG}",
+                                request_body_error_message.unwrap_or(""),
+                            );
+                            let expanded = state.expand_message_with_request(
+                                with_body_error.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )?;
+                            Ok(String::from_utf8_lossy(&expanded).into_owned())
+                        })
+                        .transpose()
+                };
+            Some(crate::RuleMessage {
+                rule_id: rule.id,
+                message: expand_message(&rule.message)?,
+                logdata: rule.logdata.as_ref().map(|text| {
                     text.replace(
                         "%{REQBODY_ERROR_MSG}",
                         request_body_error_message.unwrap_or(""),
                     )
-                })
-            };
-            messages.push(crate::RuleMessage {
-                rule_id: rule.id,
-                message: expand_body_error_macro(&rule.message),
-                logdata: expand_body_error_macro(&rule.logdata),
+                }),
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
                 revision: rule.revision.clone(),
@@ -917,11 +942,29 @@ pub(super) fn request_headers(
                 accuracy: Some(rule.accuracy.unwrap_or(0)),
                 maturity: Some(rule.maturity.unwrap_or(0)),
                 audit_logging: rule.audit_logging,
-            });
-        }
+            })
+        } else {
+            None
+        };
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_global_key = None;
+        // Native v3.0.17 makes regex capture variables available while the
+        // matched rule's setvar actions run, independent of source ordering.
+        // Publish them at the action-scheduling boundary, before any action
+        // can expand a TX macro.
+        if rule
+            .actions
+            .iter()
+            .any(|action| matches!(action, RuleAction::Capture))
+            && let Some(captures) = &captures
+        {
+            for (index, range) in captures.iter().enumerate() {
+                if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
+                    state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                }
+            }
+        }
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
@@ -1108,20 +1151,7 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                RuleAction::Capture => {
-                    if let Some(captures) = &captures {
-                        for (index, range) in captures.iter().enumerate() {
-                            if let (Some(range), Some(subject)) =
-                                (range, capture_subject.as_deref())
-                            {
-                                state.set_bytes(
-                                    &index.to_string(),
-                                    subject[range.clone()].to_vec(),
-                                )?;
-                            }
-                        }
-                    }
-                }
+                RuleAction::Capture => {}
                 RuleAction::InitIp { key } => {
                     let expanded = match state.expand_bytes_with_request(
                         key,
@@ -1146,12 +1176,19 @@ pub(super) fn request_headers(
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
+                        if let Some(message) = message_record.take() {
+                            messages.push(message);
+                        }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                observer.on_rule(crate::RuleEvent {
-                                    rule_id: rule.id,
-                                    matched: true,
-                                    intervention: Some(*status),
+                                observer.on_rule_context(crate::RuleObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule: crate::RuleEvent {
+                                        rule_id: rule.id,
+                                        matched: true,
+                                        intervention: Some(*status),
+                                    },
                                 })
                             }));
                         }
@@ -1169,12 +1206,41 @@ pub(super) fn request_headers(
                 }
             }
         }
+        // Native v3.0.17 projects TX values after the matched rule's actions:
+        // a setvar on this rule is visible in its own message.
+        if let Some(message) = message_record {
+            let message = if let Some(template) = &rule.message {
+                let with_body_error = template.replace(
+                    "%{REQBODY_ERROR_MSG}",
+                    request_body_error_message.unwrap_or(""),
+                );
+                let expanded = state.expand_message_with_request(
+                    with_body_error.as_bytes(),
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(request.method()),
+                    request,
+                )?;
+                crate::RuleMessage {
+                    message: Some(String::from_utf8_lossy(&expanded).into_owned()),
+                    ..message
+                }
+            } else {
+                message
+            };
+            messages.push(message);
+        }
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                observer.on_rule(crate::RuleEvent {
-                    rule_id: rule.id,
-                    matched: true,
-                    intervention: None,
+                observer.on_rule_context(crate::RuleObservation {
+                    transaction_id,
+                    phase,
+                    rule: crate::RuleEvent {
+                        rule_id: rule.id,
+                        matched: true,
+                        intervention: None,
+                    },
                 })
             }));
         }
@@ -1305,6 +1371,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1336,6 +1403,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1364,6 +1432,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1447,6 +1516,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap(),
             (
@@ -1513,6 +1583,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));

@@ -62,6 +62,55 @@ SecRule TX:source "@rx (abcdef)" "id:4,phase:1,pass,setvar:TX.source=x,capture"
 }
 
 #[test]
+fn capture_is_visible_to_same_rule_setvar_before_or_after_capture_action() {
+    for (id, actions) in [
+        (20, "setvar:TX.saved=%{TX.1},capture"),
+        (21, "capture,setvar:TX.saved=%{TX.1}"),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:19,phase:1,pass,nolog,setvar:TX.1=earlier\"\nSecRule REQUEST_METHOD \"@rx (GET)\" \"id:{id},phase:1,pass,{actions}\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("saved").unwrap(), Some(&b"GET"[..]));
+        assert_eq!(tx.tx_get("1").unwrap(), Some(&b"GET"[..]));
+    }
+}
+
+#[test]
+fn capture_assignment_keeps_seed_on_no_match_and_isolated_across_transactions() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:22,phase:1,pass,nolog,setvar:TX.1=apple,setvar:TX.seen=plum"
+SecRule REQUEST_METHOD "@rx ^(pear)$" "id:23,phase:1,pass,setvar:TX.seen=%{TX.1},capture"
+"#,
+        )
+        .unwrap();
+
+    for (method, expected_seen, expected_capture) in [
+        ("pear", &b"pear"[..], Some(&b"pear"[..])),
+        ("mango", &b"plum"[..], Some(&b"apple"[..])),
+        ("pear", &b"pear"[..], Some(&b"pear"[..])),
+    ] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.seen").unwrap(), Some(expected_seen));
+        assert_eq!(tx.tx_get("TX.1").unwrap(), expected_capture);
+    }
+
+    let fresh_rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx ^(pear)$\" \"id:24,phase:1,pass,capture\"\n",
+        )
+        .unwrap();
+    let mut fresh = fresh_rules.transaction(Request::new("mango"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("TX.1").unwrap(), None);
+}
+
+#[test]
 fn mixed_collection_targets_preserve_capture_source_order() {
     let headers = [Header {
         name: b"X-Header",

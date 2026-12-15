@@ -45,6 +45,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_PROTOCOL",
         "REQUEST_LINE",
         "RESPONSE_STATUS",
+        "STATUS",
+        "STATUS_LINE",
         "RESPONSE_PROTOCOL",
         "UNIQUE_ID",
         "WEBAPPID",
@@ -55,6 +57,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_URI",
         "REQUEST_URI_RAW",
         "REQUEST_URI_PATH",
+        "PATH_INFO",
         "REQUEST_FILENAME",
         "REQUEST_BASENAME",
         "QUERY_STRING",
@@ -324,12 +327,16 @@ impl RequestVariables {
                         }]
                     })
                 }),
-            b"RESPONSE_STATUS" => request.response_status().map(|status| {
-                vec![Value {
-                    key: None,
-                    bytes: Cow::Owned(status.to_string().into_bytes()),
-                }]
-            }),
+            // v3.0.17's STATUS and STATUS_LINE variables both use the same
+            // numeric response-status collection as RESPONSE_STATUS.
+            b"RESPONSE_STATUS" | b"STATUS" | b"STATUS_LINE" => {
+                request.response_status().map(|status| {
+                    vec![Value {
+                        key: None,
+                        bytes: Cow::Owned(status.to_string().into_bytes()),
+                    }]
+                })
+            }
             b"RESPONSE_PROTOCOL" => request.response_protocol().map(|protocol| {
                 vec![Value {
                     key: None,
@@ -337,7 +344,9 @@ impl RequestVariables {
                 }]
             }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
-            b"REMOTE_ADDR" => request.remote_addr().and_then(one),
+            // ModSecurity's REMOTE_HOST is the host-provided remote address;
+            // it does not perform reverse DNS lookup.
+            b"REMOTE_ADDR" | b"REMOTE_HOST" => request.remote_addr().and_then(one),
             b"REMOTE_PORT" => request.remote_port().and_then(one),
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
@@ -349,10 +358,21 @@ impl RequestVariables {
                 bytes: Cow::Owned(decode_uri(request.uri())),
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
-            b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
+            // REQUEST_URI_PATH is the native engine's separately exposed raw
+            // path field in this API. PATH_INFO and filename labels follow
+            // v3.0.17 processURI: decode the path, excluding the query.
+            b"REQUEST_URI_PATH" => request.uri_path().and_then(one),
+            b"PATH_INFO" | b"REQUEST_FILENAME" => request.uri_path().map(|path| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(decode_uri(path)),
+                }]
+            }),
             // v3 sets the basename only for a non-empty component following a
             // path separator; the query is excluded by uri_path().
             b"REQUEST_BASENAME" => request.uri_path().and_then(|path| {
+                let decoded = decode_uri(path);
+                let path = decoded.as_slice();
                 let separator = path
                     .iter()
                     .rposition(|byte| matches!(*byte, b'/' | b'\\'))?;
@@ -361,7 +381,7 @@ impl RequestVariables {
                 (!basename.is_empty())
                     .then_some(Value {
                         key: None,
-                        bytes: Cow::Borrowed(basename),
+                        bytes: Cow::Owned(basename.to_vec()),
                     })
                     .map(|value| vec![value])
             }),
