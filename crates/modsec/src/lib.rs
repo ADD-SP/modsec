@@ -113,6 +113,29 @@
 //! tx.process_request_headers().unwrap();
 //! assert_eq!(events.0.lock().unwrap().as_slice(), &[(tx.observer_transaction_id(), 1, 0, 7101)]);
 //! ```
+//!
+//! # Retained message attribution
+//!
+//! Read `message_contexts()` alongside `messages()` after evaluation. Both
+//! slices are transaction-owned and index-aligned; each context's occurrence
+//! and transaction token therefore stay bound to its message, even if phases
+//! are interleaved with other transactions. Contexts also remain available
+//! when a later phase returns an error.
+//!
+//! ```
+//! use modsec::{Engine, Request};
+//! let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,msg:'fruit'\"").unwrap();
+//! let mut apple = rules.transaction(Request::new("GET"));
+//! let mut pear = rules.transaction(Request::new("GET"));
+//! apple.process_request_headers().unwrap();
+//! pear.process_request_headers().unwrap();
+//! let message = &apple.messages()[0];
+//! let context = &apple.message_contexts()[0];
+//! assert_eq!(message.rule_id, 7102);
+//! assert_eq!(context.transaction_id, apple.observer_transaction_id());
+//! assert_ne!(context.transaction_id, pear.observer_transaction_id());
+//! assert_eq!((context.phase, context.status), (1, None));
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 pub mod clock;
@@ -193,6 +216,7 @@ impl fmt::Display for TransactionReadError {
 impl Error for TransactionReadError {}
 mod sources;
 pub use sources::SourceError;
+pub use sources::SourceRead;
 pub mod cookies;
 mod fields;
 mod multipart;
@@ -205,6 +229,7 @@ pub mod action_list;
 pub mod collections;
 mod compile;
 pub mod defaults;
+mod detector;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
@@ -357,6 +382,8 @@ pub enum TransactionError {
     Action(extension::ActionError),
     /// A custom action failure raised through the source-preserving opt-in hook.
     ActionFailure(extension::ActionFailure),
+    /// The selected native detection backend returned an error result.
+    DetectorBackend(&'static str),
     /// A time-derived request variable could not be resolved.
     VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
@@ -402,6 +429,9 @@ impl fmt::Display for TransactionError {
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
+            Self::DetectorBackend(operator) => {
+                write!(f, "native detector returned an error for {operator}")
+            }
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
@@ -423,6 +453,7 @@ impl Error for TransactionError {
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::ActionFailure(error) => Some(error),
+            Self::DetectorBackend(_) => None,
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
@@ -591,6 +622,8 @@ pub enum PhaseCallFailure {
     RequestBodyProcessing,
     Operator,
     OperatorFailure,
+    /// A native detection backend failed during evaluation.
+    DetectorBackend,
     Transformation,
     TransformationFailure,
     Variable,
@@ -797,12 +830,13 @@ enum RuleCondition {
         name: String,
     },
     /// Apply a supported byte or numeric operator to the request method.
-    /// Compare the scalar TX collection cardinality using a numeric operator.
+    /// Compare the scalar TX collection cardinality.
     TxCount {
         name: String,
-        operator: NumericOperator,
+        operator: MethodOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Compare the number of members in a whole request collection (`&ARGS` or
     /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
@@ -848,6 +882,8 @@ enum MethodOperator {
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
     IpMatch(crate::operators::IpMatch),
+    DetectSqli,
+    DetectXss,
     Regex {
         regex: regex::Regex,
         negated: bool,
@@ -887,9 +923,9 @@ enum RuleAction {
     InitIp {
         key: Vec<u8>,
     },
-    /// Bind the transaction to a literal RESOURCE key after a matching rule.
+    /// Bind the transaction to an expanded RESOURCE key after a matching rule.
     InitResource {
-        key: String,
+        key: Vec<u8>,
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
@@ -1108,6 +1144,7 @@ impl RuleSet {
         state.set_web_app_id(self.web_app_id.as_bytes());
         Transaction {
             ruleset: self,
+            mode: self.mode,
             request,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
@@ -1414,6 +1451,41 @@ impl Engine {
         units: &[ConfigSource<'_>],
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
+        self.load_sources_internal(units, config, None)
+    }
+
+    /// Compile sources and return receipts for successful phrase-file reads.
+    /// Receipts contain the exact bytes used to compile each matcher, in rule
+    /// order; ordinary loading remains unchanged and stores none by default.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine};
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-receipt-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::write(dir.join("labels"), b"amber\n")?;
+    /// let source = ConfigSource::new(dir.join("rules.conf"), r#"SecRule REQUEST_METHOD "@pmFromFile labels" "id:99801,phase:1,deny""#);
+    /// let (_, receipts) = Engine.load_sources_with_phrase_receipts(&[source])?;
+    /// assert_eq!(receipts[0].contents(), b"amber\n");
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources_with_phrase_receipts(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<(RuleSet, Vec<phrase::PhraseResourceReceipt>), SourceError> {
+        let mut receipts = Vec::new();
+        let rules =
+            self.load_sources_internal(units, &EngineConfig::default(), Some(&mut receipts))?;
+        Ok((rules, receipts))
+    }
+
+    fn load_sources_internal(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+        receipts: Option<&mut Vec<phrase::PhraseResourceReceipt>>,
+    ) -> Result<RuleSet, SourceError> {
         let mut text = String::new();
         let mut lines = Vec::new();
         for unit in units {
@@ -1449,6 +1521,7 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            receipts,
         )
         .map_err(|source| {
             // `load_impl` reports the combined-stream line. Resolve it through
@@ -1479,6 +1552,7 @@ impl Engine {
             &VariableRegistry::new(),
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1545,6 +1619,7 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            None,
         )
         .map_err(|source| SourceError::RuleAt { path, source })
     }
@@ -1562,6 +1637,7 @@ impl Engine {
             variables,
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1579,6 +1655,7 @@ impl Engine {
             &VariableRegistry::new(),
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1595,6 +1672,7 @@ impl Engine {
             &VariableRegistry::new(),
             actions,
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1613,9 +1691,13 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            None,
         )
     }
 
+    // Keep the existing registry arguments explicit; the optional receipt
+    // sink is a narrow compile-time observation and not persistent Engine state.
+    #[allow(clippy::too_many_arguments)]
     fn load_impl(
         &self,
         source: &str,
@@ -1624,6 +1706,7 @@ impl Engine {
         variables: &VariableRegistry,
         actions: &ActionRegistry,
         transformations: &TransformationRegistry,
+        phrase_receipts: Option<&mut Vec<phrase::PhraseResourceReceipt>>,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -2126,15 +2209,14 @@ impl Engine {
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateTargetByTag") {
-                // Parsing is exposed as a component independently, but accepting
-                // this directive before tag-target compilation exists would make
-                // it silently inert.
-                let _ = statement::parse_tag_target_update(text)
+                let update = statement::parse_tag_target_update(text)
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByTag syntax"))?;
-                return Err(LoadError::unsupported(
+                statements.push(compile::Statement::TagTargetUpdate {
+                    tag: update.tag.to_owned(),
+                    target: update.target.trim_matches(['"', '\'']).to_owned(),
                     line,
-                    "SecRuleUpdateTargetByTag target updates are not implemented",
-                ));
+                });
+                continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
                 let update = statement::parse_action_update(text)
@@ -2283,6 +2365,7 @@ impl Engine {
             actions,
             transformations,
             pcre_match_limit,
+            phrase_receipts,
         )?;
         let rule_origins = compiled
             .declaration_lines
@@ -2358,7 +2441,27 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let loaded = sources::load(path.as_ref())?;
+        self.load_file_internal(path.as_ref(), config, false)
+            .map(|(rules, _)| rules)
+    }
+
+    /// Load a file and return immutable receipts of successful source reads.
+    /// Captures exact bytes already consumed by the loader; never rereads files.
+    pub fn load_file_with_receipt(
+        &self,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_file_internal(path.as_ref(), &EngineConfig::default(), true)
+    }
+
+    fn load_file_internal(
+        &self,
+        path: &std::path::Path,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        let loaded = sources::load_with_receipt(path, capture)?;
+        let reads = loaded.reads;
         let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
         // physical source. Any include can shift byte offsets, including a
@@ -2383,6 +2486,7 @@ impl Engine {
                 &config.variables,
                 &config.actions,
                 &config.transformations,
+                None,
             )
             .map_err(|error| {
                 let source_line = lines.get(error.line.saturating_sub(1));
@@ -2401,7 +2505,7 @@ impl Engine {
                     None => SourceError::Rule(error),
                 }
             })?;
-        Ok(rules)
+        Ok((rules, reads))
     }
 }
 
@@ -2508,6 +2612,8 @@ impl EngineConfig {
 /// request headers independently and at most once.
 pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
+    /// Effective engine mode owned by this transaction; the shared ruleset remains immutable.
+    mode: RuleEngineMode,
     request: Request<'r>,
     observer_transaction_id: u64,
     processed: bool,
@@ -2981,7 +3087,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Some(RequestBodyAttachError::AlreadyPresent)
         } else if self.processing_failed
             || self.request_headers_intervened
-            || self.ruleset.mode == RuleEngineMode::Off
+            || self.mode == RuleEngineMode::Off
         {
             Some(RequestBodyAttachError::TooLate)
         } else if !self.processed {
@@ -3233,7 +3339,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         self.processed = true;
-        if self.ruleset.mode == RuleEngineMode::Off {
+        if self.mode == RuleEngineMode::Off {
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
@@ -3296,7 +3402,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
-                mode: self.ruleset.mode,
+                mode: self.mode,
             },
             &self.ruleset.rules,
             &evaluation_request,
@@ -3623,6 +3729,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                     TransactionError::Operator(_) => PhaseCallFailure::Operator,
                     TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                    TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
                     TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                     TransactionError::TransformationFailure(_) => {
                         PhaseCallFailure::TransformationFailure
@@ -3668,7 +3775,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // of whether phase-four inspection is enabled or the MIME type is selected.
         if exceeds
             && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
-            && self.ruleset.mode == RuleEngineMode::On
+            && self.mode == RuleEngineMode::On
         {
             self.response_body_processed = true;
             // Phase five is allowed to inspect only the body retained by phase
@@ -3955,7 +4062,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
-                mode: self.ruleset.mode,
+                mode: self.mode,
             },
             &self.ruleset.rules,
             &request,

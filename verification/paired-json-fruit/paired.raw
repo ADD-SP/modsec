@@ -1,0 +1,78 @@
+COMMAND: cargo test -p modsec --test paired_json_fruit --locked -- --nocapture
+RESULT:
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.47s
+     Running tests/paired_json_fruit.rs (target/debug/build/modsec/46456b53ecb1f351/out/paired_json_fruit-46456b53ecb1f351)
+
+running 1 test
+test shared_json_fixtures_have_positive_and_no_label_controls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND: (cd verification/paired-json-fruit && c++ -std=c++17 -Wall -Wextra -Werror native.cc $(pkg-config --cflags --libs modsecurity) -o /tmp/paired-json-fruit && /tmp/paired-json-fruit)
+
+RESULT:
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+CASE object-and-query INPUT uri=/fruit?apple=query body={"apple":"red"}
+
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 1 status=418 disruptive=1
+MESSAGE id=901002 phase=2 msg=json apple red data= match=Matched "Operator `StrEq' with parameter `red' against variable `ARGS:json.apple' (Value: `red' )
+CASE query-positive INPUT uri=/fruit?apple=query body={"apple":"green"}
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 1 status=419 disruptive=1
+MESSAGE id=901003 phase=2 msg=query apple query data= match=Matched "Operator `StrEq' with parameter `query' against variable `ARGS_GET:apple' (Value: `query' )
+CASE object-no-label INPUT uri=/fruit?pear=gold body={"pear":"gold"}
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 0 status=200 disruptive=0
+CASE array-labels INPUT uri=/fruit body=["plum","lime"]
+
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 1 status=420 disruptive=1
+MESSAGE id=901004 phase=2 msg=array zero plum data= match=Matched "Operator `StrEq' with parameter `plum' against variable `ARGS:json.array_0' (Value: `plum' )
+CASE array-no-label INPUT uri=/fruit?pear=gold body=["pear","gold"]
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 0 status=200 disruptive=0
+
+FOLLOW-UP COMMAND: (cd verification/paired-json-fruit && c++ -std=c++17 -Wall -Wextra -Werror native.cc $(pkg-config --cflags --libs modsecurity) -o /tmp/paired-json-fruit && /tmp/paired-json-fruit)
+FOLLOW-UP RESULT: native.raw contains the complete actual rerun with array-one-positive; its relevant observed result is:
+CASE array-one-positive INPUT uri=/fruit body=["apple","lime"]
+INTERVENTION 1 status=421 disruptive=1
+MESSAGE id=901005 phase=2 msg=array one lime data= match=Matched "Operator `StrEq' with parameter `lime' against variable `ARGS:json.array_1' (Value: `lime' )

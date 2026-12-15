@@ -31,4 +31,6 @@ python3 verification/unit-inventory/paired_report.py discovery.json native.json 
 
 ## 合成 native producer 冒烟测试（有限增量）
 
-运行 `python3 verification/unit-inventory/unit_smoke.py --output /tmp/native.jsonl`：生成两个内容相同的合成果测试文件（路径不同但 basename 和 ordinal 相同），通过 `extract.py` 按真实字节发现，调用已安装的公开 reference runner，并输出逐用例实测 JSONL。脚本不会遍历官方测试夹具目录。本增量尚未编排 Rust producer 或 paired report；不得将其视为配对证据。
+运行 `python3 verification/unit-inventory/run_paired_smoke.py` 执行有限配对 KAT。它创建两个普通合成果测文件（均名为 `fruit.json`，但路径不同），经 `extract.py` 发现，再对同一批字节运行 native smoke 和真实 Rust 公共 `StringOperator::Contains` producer，并将实测流交给既有 `project_outcomes` 与 `paired_report`。断言双方各四条来源绑定记录、两路径各含 ordinal 0/1，且实际值相等。不读取官方语料，复用既有报告与单元测试入口。
+
+KAT 局限：仅覆盖两条合成 UTF-8 字符串上的 `contains`、预期断言的两种结果、路径/序号/摘要绑定及记录可用性。它不验证其他操作符、转换、capture、完整 Rust 引擎、上游语料行为或广泛兼容性。断言是独立元数据；报告比较实际布尔值，即使断言失败亦然。

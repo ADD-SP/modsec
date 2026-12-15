@@ -379,6 +379,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(candidate)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(candidate)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(candidate)?
+                                    }
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
                                             operator,
@@ -456,6 +462,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(candidate)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(candidate)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(candidate)?
+                                    }
                                     MethodOperator::Custom(operator) => operator
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
@@ -526,6 +538,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(candidate)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(candidate)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(candidate)?
+                                    }
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
                                             operator,
@@ -829,6 +847,12 @@ pub(super) fn request_headers(
                                         MethodOperator::IpMatch(matcher) => {
                                             matcher.evaluate(candidate)
                                         }
+                                        MethodOperator::DetectSqli => {
+                                            crate::detector::detect_sqli(candidate)?
+                                        }
+                                        MethodOperator::DetectXss => {
+                                            crate::detector::detect_xss(candidate)?
+                                        }
                                         MethodOperator::Regex { regex, .. } => {
                                             let found = match_regex_operand(
                                                 operator,
@@ -985,6 +1009,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(subject)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(subject)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(subject)?
+                                    }
                                     MethodOperator::Regex {
                                         regex,
                                         negated: op_negated,
@@ -1083,6 +1113,10 @@ pub(super) fn request_headers(
                                     crate::validation::invalid_utf8_encoding(subject)
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
+                                MethodOperator::DetectSqli => {
+                                    crate::detector::detect_sqli(subject)?
+                                }
+                                MethodOperator::DetectXss => crate::detector::detect_xss(subject)?,
                                 MethodOperator::Regex { regex, .. } => match_regex_operand(
                                     operator,
                                     regex,
@@ -1113,18 +1147,25 @@ pub(super) fn request_headers(
                     operator,
                     parameter,
                     negated,
+                    transformations,
                 } => {
                     let reference_text = format!("&TX:{name}");
                     let reference = crate::state::TxReference::parse_rule(&reference_text)?;
                     let count = state.lookup(reference)?.count.to_string();
-                    let matched = (count.as_bytes().to_vec(), format!("TX:{name}").into_bytes());
+                    let transformed =
+                        apply_rule_transformations(count.as_bytes(), transformations, None)?;
+                    let matched = (transformed.into_owned(), format!("TX:{name}").into_bytes());
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let yes =
-                        crate::operators::negate(operator.evaluate(&matched.0, &rhs), *negated);
+                    let matched_result = match operator {
+                        MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
+                        _ => false,
+                    };
+                    let yes = crate::operators::negate(matched_result, *negated);
                     (yes, Some(matched))
                 }
                 RuleCondition::RequestCount {
@@ -1227,6 +1268,8 @@ pub(super) fn request_headers(
                                 crate::validation::invalid_utf8_encoding(value)
                             }
                             MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                            MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
+                            MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
                             MethodOperator::Regex { regex, .. } => match_regex_operand(
                                 operator,
                                 regex,
@@ -1944,7 +1987,14 @@ pub(super) fn request_headers(
                     );
                 }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
-                RuleAction::InitResource { key } => pending_resource_key = Some(key.clone()),
+                RuleAction::InitResource { key } => {
+                    let expanded =
+                        state.expand_resource_key(key, Some(request.method()), Some(request))?;
+                    pending_resource_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         if let Some(observer) = observer {

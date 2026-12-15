@@ -63,6 +63,11 @@ pub(super) enum Statement {
         targets: String,
         line: usize,
     },
+    TagTargetUpdate {
+        tag: String,
+        target: String,
+        line: usize,
+    },
     RemoveById {
         operands: String,
         line: usize,
@@ -215,6 +220,8 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@validateutf8encoding" => "@validateUtf8Encoding",
         "@ipmatch" => "@ipMatch",
         "@ipmatchfromfile" | "@ipmatchf" | "@ipmfromfile" | "@ipmf" => "@ipMatchFromFile",
+        "@detectsqli" => "@detectSQLi",
+        "@detectxss" => "@detectXSS",
         "@contains" => "@contains",
         "@beginswith" => "@beginsWith",
         "@endswith" => "@endsWith",
@@ -242,6 +249,7 @@ pub(super) fn compile(
     action_registry: &crate::ActionRegistry,
     transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
+    mut phrase_receipts: Option<&mut Vec<crate::phrase::PhraseResourceReceipt>>,
 ) -> Result<CompiledRules, LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
@@ -251,7 +259,9 @@ pub(super) fn compile(
     let (statements, updates): (Vec<_>, Vec<_>) = statements.into_iter().partition(|statement| {
         !matches!(
             statement,
-            Statement::TargetUpdate { .. } | Statement::ActionUpdate { .. }
+            Statement::TargetUpdate { .. }
+                | Statement::TagTargetUpdate { .. }
+                | Statement::ActionUpdate { .. }
         )
     });
     let mut mode = None;
@@ -268,6 +278,7 @@ pub(super) fn compile(
     let mut startup_removals = Vec::new();
     let mut action_updates = Vec::new();
     let mut metadata_removals = Vec::new();
+    let mut tag_target_updates = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
     // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
@@ -590,6 +601,10 @@ pub(super) fn compile(
                     }
                 }
             }
+            Statement::TagTargetUpdate { tag, target, line } => {
+                continuation = None;
+                tag_target_updates.push((tag, target, line));
+            }
             Statement::RemoveById { operands, line } => {
                 continuation = None;
                 let mut selected = Vec::new();
@@ -748,6 +763,9 @@ pub(super) fn compile(
                         }
                         message = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
+                        if argument == Some("") {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
                         logdata = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("tag") {
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -943,14 +961,14 @@ pub(super) fn compile(
                                 key: key.to_owned(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol RESOURCE key must be a nonempty literal",
                                 ));
                             }
                             compiled.push(RuleAction::InitResource {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else {
                             return Err(LoadError::new(
@@ -1157,6 +1175,12 @@ pub(super) fn compile(
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
                 };
+                if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "@streq requires a non-empty parameter",
+                    ));
+                }
                 // The v3.0.17 built-in operator scanner compares names
                 // without case sensitivity. Canonicalize only recognized
                 // built-ins; custom operator names retain their exact spelling.
@@ -1171,10 +1195,15 @@ pub(super) fn compile(
                     let source = source_path.as_deref().ok_or_else(|| {
                         LoadError::new(line, "@pmFromFile requires a local rule source")
                     })?;
-                    Some(
-                        crate::phrase::PhraseMatcher::from_file_relative_to(path, source)
-                            .map_err(|_| LoadError::new(line, "cannot load phrase file"))?,
-                    )
+                    let (matcher, receipt) =
+                        crate::phrase::PhraseMatcher::from_file_relative_to_with_receipt(
+                            path, source,
+                        )
+                        .map_err(|_| LoadError::new(line, "cannot load phrase file"))?;
+                    if let Some(receipts) = phrase_receipts.as_deref_mut() {
+                        receipts.push(receipt);
+                    }
+                    Some(matcher)
                 } else {
                     None
                 };
@@ -1210,6 +1239,8 @@ pub(super) fn compile(
                         crate::operators::IpMatch::parse(parameter)
                             .map_err(|e| LoadError::new(line, e.to_string()))?,
                     ),
+                    "@detectSQLi" => MethodOperator::DetectSqli,
+                    "@detectXSS" => MethodOperator::DetectXss,
                     "@ipMatchFromFile" | "@ipMatchF" | "@ipmFromFile" | "@ipmF" => {
                         let source = source_path.as_deref().ok_or_else(|| {
                             LoadError::new(line, "@ipMatchFromFile requires a local rule source")
@@ -1372,6 +1403,9 @@ pub(super) fn compile(
                     } else if action.eq_ignore_ascii_case("msg") {
                         message = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
+                        if value == Some("") {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
                         if entry.argument_has_leading_whitespace {
@@ -1562,14 +1596,14 @@ pub(super) fn compile(
                                 key: key.to_owned(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol RESOURCE key must be a nonempty literal",
                                 ));
                             }
                             compiled_actions.push(RuleAction::InitResource {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else {
                             return Err(LoadError::new(
@@ -1747,19 +1781,24 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(name) = tx_count {
-                    if !matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    if !matches!(
+                        operator,
+                        MethodOperator::Numeric(_)
+                            | MethodOperator::String(crate::StringOperator::Streq)
+                    ) {
+                        return Err(LoadError::new(
+                            line,
+                            "TX count requires a numeric operator or @streq",
+                        ));
                     }
                     crate::state::TxReference::parse_rule(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
-                    let MethodOperator::Numeric(numeric) = operator else {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
-                    };
                     RuleCondition::TxCount {
                         name: name.to_owned(),
-                        operator: numeric,
+                        operator,
                         parameter: parameter.to_owned(),
                         negated,
+                        transformations: transformations.clone(),
                     }
                 } else if let Some(pattern) = tx_regex {
                     RuleCondition::TxRegex {
@@ -1829,6 +1868,8 @@ pub(super) fn compile(
                             MethodOperator::String(_)
                                 | MethodOperator::Numeric(_)
                                 | MethodOperator::IpMatch(_)
+                                | MethodOperator::DetectSqli
+                                | MethodOperator::DetectXss
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
@@ -2340,6 +2381,49 @@ pub(super) fn compile(
             .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
+    for (tag, target, line) in tag_target_updates {
+        let parsed = crate::target_list::parse(&target)
+            .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+        if parsed.len() != 1
+            || parsed[0].excluded
+            || parsed[0].selector.is_none()
+            || !matches!(
+                parsed[0].variable.to_ascii_uppercase().as_str(),
+                "ARGS" | "ARGS_GET" | "ARGS_POST"
+            )
+        {
+            return Err(LoadError::unsupported(
+                line,
+                "only one positive argument selector is supported for SecRuleUpdateTargetByTag",
+            ));
+        }
+        let addition = format!(
+            "{}:{}",
+            parsed[0].variable,
+            parsed[0].selector.map_or("", |selector| selector)
+        );
+        for rule in &mut grouped {
+            if !rule.tags.iter().any(|rule_tag| rule_tag == &tag) {
+                continue;
+            }
+            match &mut rule.condition {
+                RuleCondition::RequestVariables {
+                    selectors,
+                    compiled_targets,
+                    ..
+                } => {
+                    selectors.push(addition.clone());
+                    *compiled_targets = None;
+                }
+                _ => {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "tag target update matched a rule with unsupported target form",
+                    ));
+                }
+            }
+        }
+    }
     for rule in &mut grouped {
         // Defaults apply to the completed phase table, including rules
         // declared before their phase's SecDefaultAction. Appended actions

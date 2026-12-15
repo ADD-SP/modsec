@@ -1,0 +1,13 @@
+/fruit?pear=ripe
+/fruit?plum=ripe
+/fruit?peach=ripe
+/fruit?pear=ripe&plum=ripe
+/fruit?plum=ripe&pear=ripe
+/fruit?pear=green&plum=ripe
+/fruit?pear=ripe&plum=green
+/fruit?plum=ripe&peach=ripe
+/fruit?peach=ripe&plum=ripe
+/fruit?pear=ripe&plum=ripe&peach=ripe
+/fruit?pear=green&plum=green
+/fruit?banana=ripe
+/fruit

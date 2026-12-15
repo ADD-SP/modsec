@@ -73,7 +73,7 @@ fn url_encode_public_rule_matches_published_fruit_label_reproducer() {
         (234010, b"-".as_slice(), "@streq %2d"),
         (234017, b".".as_slice(), "@streq %2e"),
         (234018, b"_".as_slice(), "@streq %5f"),
-        (234011, b"".as_slice(), "@streq "),
+        (234011, b"".as_slice(), "@rx ^$"),
         (234012, b"fruit".as_slice(), "@streq fruit"),
         (234013, b"a b".as_slice(), "@streq a+b"),
         (234014, &[0xff][..], "@streq %ff"),
@@ -150,7 +150,7 @@ fn ordinary_rules_execute_new_transformations_and_preserve_order_and_reset() {
     }
     assert_eq!(
         run(
-            "SecRule REQUEST_METHOD \"@streq \" \"id:93325,phase:1,deny,status:403,t:parityOdd7bit\"",
+            "SecRule REQUEST_METHOD \"@rx ^$\" \"id:93325,phase:1,deny,status:403,t:parityOdd7bit\"",
             b""
         ),
         Outcome::Deny {

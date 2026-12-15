@@ -1,5 +1,9 @@
 # 离线 CRS 回归适配器
 
+## replay 源身份（仅本地合成验证）
+
+`replay.py` 每次调用只读取一次夹具字节，并将同一不可变字节串同时交给解析器和 SHA-256 证据字段。源路径须位于所选证据根目录下，报告（包括每个阶段身份）使用相对路径；缺失或越出目录的路径会明确失败。不同子目录中同名文件因此仍可区分。CLI 以当前目录为证据根目录；请从该目录传入相对夹具路径。程序调用可指定 `root`；省略时，现有入口统一以文件系统根目录（`/`）为证据根，保留完整目录身份。缺失或重复 `test_id` 会拒绝；`--ordinal N` 可按零起始位置选择且必须标签匹配。合成水果标签 stub-runner KAT 仅验证此身份边界，不读取语料、不证明兼容性，也不授权重放官方数据。
+
 ## 配对 producer 报告（仅合成控制）
 
 `paired_report.py` 的 `native_observations(replay_json)` 与
@@ -144,3 +148,12 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manife
 #### 显式本地文件配置启动（仅合成 KAT）
 
 Rust 阶段可执行程序另提供显式文件模式。根路径是本地 CLI 参数，绝不从夹具或阶段帧读取；该模式拒绝 `RULES` 帧。内存模式（`--stage` 加一条 `RULES` 帧）保持不变。对隔离的良性文件树运行 `target/debug/modsec-unit-replay --stage --file-profile /absolute/local/root.conf`，并从标准输入提供普通 `STAGE` 帧。程序调用公开 `Engine::load_file`，因此本地 `Include` 顺序、配置和缺失 include 错误均来自真实引擎。独立的 stderr `file_profile` 标记标识所选根文件，不改变已有 stdout 转录。配对原生 runner 接受相同的 `--file-profile LOCAL_ROOT` 选择器（`native_runner --file-profile /absolute/local/root.conf`）。不得传入语料路径或由阶段数据控制的路径。范围内 KAT 为 `explicit_file_profile_loads_in_include_order_and_reports_missing_include`：合成水果规则断言两种 include 顺序结果及真实缺失 include 错误。它不是语料或兼容性运行。
+
+可复现的可执行双端 KAT（需要本地 v3.0.17 开发库、`pkg-config`、C++17
+编译器和 Cargo）：
+
+```sh
+python3 verification/crs_offline/file_profile_pair_kat.py
+```
+
+脚本构建现有 native stage producer 和 Rust 公共 producer，仅创建临时的良性水果标签文件，断言实际有序规则 ID、反转 Include 顺序、全新匹配/不匹配事务，以及缺失 Include 的显式失败（失败前两端均不得输出事务结果）。配置输入、成功加载计数和有效规则观测分别核对。不使用语料、网络或安全场景。

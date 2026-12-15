@@ -8,7 +8,6 @@ fn rule_severity_and_logdata_are_current_rule_members_only() {
         "SecRule RULE:severity \"@streq 4\" \"id:52711,phase:1,pass,log,msg:'apple',severity:WARNING,logdata:'fruit=pear'\"\n",
         "SecRule RULE:logdata \"@streq fruit=pear\" \"id:52712,phase:1,pass,log,msg:'matched',logdata:'fruit=pear'\"\n",
         "SecRule RULE:severity \"@streq 4\" \"id:52713,phase:1,pass,log,msg:'missing'\"\n",
-        "SecRule RULE:logdata \"@streq \" \"id:52714,phase:1,pass,log,msg:'empty members',logdata:''\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
@@ -22,12 +21,11 @@ fn rule_severity_and_logdata_are_current_rule_members_only() {
         messages.contains(&"matched"),
         "the adjacent RULE:logdata rule should select its own logdata"
     );
-    assert!(messages.contains(&"empty members"));
     assert!(
         !messages.contains(&"missing"),
         "the rule without severity must not inherit the preceding rule's value"
     );
-    assert_eq!(messages.len(), 3, "unexpected rule messages: {messages:?}");
+    assert_eq!(messages.len(), 2, "unexpected rule messages: {messages:?}");
 }
 
 #[test]

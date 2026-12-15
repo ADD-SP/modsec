@@ -64,6 +64,20 @@ pub(super) struct LoadedSources {
     pub(super) lines: Vec<SourceLine>,
     /// Exact root-file text when no Include directive expanded the input.
     pub(super) direct_source: Option<String>,
+    pub(super) reads: Vec<SourceRead>,
+}
+
+/// Immutable evidence for one successful file read during Include expansion.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceRead {
+    /// Path as requested by the root argument or Include directive.
+    pub requested_path: PathBuf,
+    /// Canonical path actually read.
+    pub resolved_path: PathBuf,
+    /// Canonical files containing the Include chain, outermost first.
+    pub ancestry: Vec<PathBuf>,
+    /// Exact UTF-8 bytes consumed by the loader.
+    pub bytes: Vec<u8>,
 }
 
 impl std::ops::Deref for LoadedSources {
@@ -74,22 +88,31 @@ impl std::ops::Deref for LoadedSources {
     }
 }
 
+#[cfg(test)]
 pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> {
+    load_with_receipt(path, false)
+}
+
+pub(super) fn load_with_receipt(path: &Path, capture: bool) -> Result<LoadedSources, SourceError> {
     let mut stack = Vec::new();
     let mut output = Vec::new();
     let mut expanded = false;
     let mut root_source = None;
+    let mut reads = Vec::new();
     expand(
         path,
         &mut stack,
         &mut output,
         &mut expanded,
         &mut root_source,
+        &mut reads,
+        capture,
     )?;
     let direct_source = if expanded { None } else { root_source };
     Ok(LoadedSources {
         lines: output,
         direct_source,
+        reads,
     })
 }
 
@@ -99,6 +122,8 @@ fn expand(
     output: &mut Vec<SourceLine>,
     expanded: &mut bool,
     root_source: &mut Option<String>,
+    reads: &mut Vec<SourceRead>,
+    capture: bool,
 ) -> Result<(), SourceError> {
     let canonical = fs::canonicalize(path).map_err(|source| SourceError::Io {
         path: path.to_owned(),
@@ -111,6 +136,14 @@ fn expand(
         path: canonical.clone(),
         source,
     })?;
+    if capture {
+        reads.push(SourceRead {
+            requested_path: path.to_owned(),
+            resolved_path: canonical.clone(),
+            ancestry: stack.clone(),
+            bytes: text.as_bytes().to_vec(),
+        });
+    }
     let physical_source: std::sync::Arc<str> = std::sync::Arc::from(text.as_str());
     if stack.is_empty() {
         *root_source = Some(text.clone());
@@ -219,7 +252,15 @@ fn expand(
                     });
                 }
                 for target in matches {
-                    expand(&target, stack, output, expanded, root_source)?;
+                    expand(
+                        &target,
+                        stack,
+                        output,
+                        expanded,
+                        root_source,
+                        reads,
+                        capture,
+                    )?;
                 }
             } else {
                 let from_cwd = Path::new(".").join(include);
@@ -228,7 +269,15 @@ fn expand(
                 } else {
                     base.join(include)
                 };
-                expand(&target, stack, output, expanded, root_source)?;
+                expand(
+                    &target,
+                    stack,
+                    output,
+                    expanded,
+                    root_source,
+                    reads,
+                    capture,
+                )?;
             }
         } else {
             output.push(SourceLine {
@@ -623,6 +672,59 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["", "SecRuleEngine Off", "SecRuleEngine On"]
         );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn public_receipts_preserve_order_paths_ancestry_bytes_and_snapshot() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "Include nested/child.conf\nInclude nested/*.conf\n",
+        )
+        .unwrap();
+        fs::write(dir.join("nested/child.conf"), "Include empty.conf\n").unwrap();
+        fs::write(dir.join("nested/empty.conf"), "").unwrap();
+        let (rules, receipts) = super::super::Engine
+            .load_file_with_receipt(dir.join("main.conf"))
+            .unwrap();
+        assert!(rules.rules.is_empty());
+        assert_eq!(receipts.len(), 6); // root, child, empty, child, empty, child, empty
+        assert_eq!(receipts[0].requested_path, dir.join("main.conf"));
+        assert_eq!(
+            receipts[0].bytes,
+            b"Include nested/child.conf\nInclude nested/*.conf\n"
+        );
+        let child = fs::canonicalize(dir.join("nested/child.conf")).unwrap();
+        let empty = fs::canonicalize(dir.join("nested/empty.conf")).unwrap();
+        assert_eq!(receipts[1].resolved_path, child);
+        assert_eq!(receipts[1].ancestry, [receipts[0].resolved_path.clone()]);
+        assert_eq!(receipts[2].resolved_path, empty);
+        assert_eq!(
+            receipts[2].ancestry,
+            [receipts[0].resolved_path.clone(), child.clone()]
+        );
+        assert_eq!(receipts[3].resolved_path, child);
+        assert_eq!(receipts[5].resolved_path, empty);
+        assert!(receipts[2].bytes.is_empty());
+        fs::write(dir.join("nested/empty.conf"), "SecRuleEngine On\n").unwrap();
+        assert!(
+            receipts[2].bytes.is_empty(),
+            "receipt is a stable snapshot after file edits"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn public_receipt_load_errors_do_not_return_partial_receipts() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("missing-root.conf"), "Include absent.conf\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file_with_receipt(dir.join("missing-root.conf")),
+            Err(SourceError::Io { .. })
+        ));
         fs::remove_dir_all(dir).unwrap();
     }
 

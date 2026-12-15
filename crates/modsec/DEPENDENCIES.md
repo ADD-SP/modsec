@@ -1,6 +1,6 @@
 # Dependency and PCRE2 audit
 
-This component uses `pcre2` 0.2.11 (`pcre2-sys` 0.2.10), pinned by the workspace lockfile. The high-level crate is the only production dependency; Rust code in this workspace contains no direct FFI and no `unsafe` blocks. `pcre2-sys` supplies the native boundary. It uses `pkg-config` to locate PCRE2 where available and the `cc` crate for its bundled build path. A build therefore requires a compatible PCRE2 development installation or the native build prerequisites supported by that sys crate. This is synchronous; no async runtime is involved.
+This component uses `pcre2` 0.2.11 (`pcre2-sys` 0.2.10), pinned by the workspace lockfile. `pcre2` is the high-level production dependency for regular-expression matching; its `pcre2-sys` dependency supplies the PCRE2 native boundary. The project-authored Rust wrapper for PCRE2 uses the safe `pcre2` API and contains no direct PCRE2 FFI. Separately, the defensive `@detectSQLi` and `@detectXSS` operators use a project-authored FFI boundary to independent upstream libinjection; see “Defensive detection operators” below. A PCRE2 build requires a compatible development installation or the native build prerequisites supported by `pcre2-sys`. This is synchronous; no async runtime is involved.
 
 The `pcre2::bytes::Regex` wrapper compiles reusable byte-oriented patterns. The private matcher accepts byte slices, propagates compile/search errors (including engine limits), and returns optional capture byte ranges into the original subject; unmatched groups remain `None`. Callers must keep the subject alive while using those ranges. The wrapper owns compiled code and releases it through its Rust-managed lifetime/drop. Wrapper-owned compiled expressions are usable from shared rule sets; per-call match state is internal to the dependency. Do not add direct native handles or claim stronger thread guarantees than the wrapper API documents. If the wrapper reports an error, propagate it rather than treating it as no match.
 
@@ -37,6 +37,26 @@ Audit run 2026-12-14 UTC: exact-version crates.io API responses for every regist
 | shlex | 1.3.0 | 2024-01-22T05:15:15Z | 0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64 |
 
 The prior `cc`, `find-msvc-tools`, and `getrandom` failures were addressed: `cc` is pinned to 1.2.40, `find-msvc-tools` to 0.1.5, and `jobserver` to 0.1.32, whose older dependency graph no longer includes `getrandom`. `cargo test --workspace --locked` passed (8 tests). Re-run this exact-version audit after any lockfile change.
+
+## Defensive detection operators
+
+`@detectSQLi` and `@detectXSS` use a small project-authored Rust FFI wrapper around independently vendored upstream libinjection v4.0.3. Full source identity, exact file boundary, checksums, license and known-advisory metadata are recorded in `vendor/libinjection/ORIGIN.md`. This source is independent of ModSecurity; no libmodsecurity API, source or binary is linked. The project passes each transformed subject as a pointer+length byte slice and reads the C boolean result. SQLi's fingerprint output buffer is local and discarded. Empty slices use live one-byte backing storage with length zero. The backend retains no Rust-owned pointers and uses invocation-local state. Native errors become transaction errors rather than no-match.
+
+Selection matrix (assessment is limited to local API, metadata and build inspection):
+
+| Option | Compatibility and lifecycle | Qualification/build findings | Decision |
+|---|---|---|---|
+| Independent libinjection v4.0.3 source | C length-delimited APIs; native state is per call; no Rust pointer is retained. ABI uses `char*`, `size_t`, `enum injection_result_t`, mapped to pointers, `usize`, and C integer return representation. | Upstream tag/commit/tree and all ten distributed-file hashes verified; BSD-3-Clause COPYING included. GHSA-r97g-xfh2-h3jj lists <=4.0.2 affected and 4.0.3 patched. Builds locally with the C compiler and `cc`; product build does not download or install. | Selected: patched identified independent source and byte API fit criteria; two independent FFI reviews and Safety evidence remain mandatory. |
+| `libinjection` 0.3.8 FFI binding | Similar upstream interface, but generated wrapper lifecycle. | Build script runs `git clone` of a pinned commit and autotools/make/bindgen during build, violating the no-build-time-download constraint. | Rejected as packaged, not API-incompatible. |
+| `libinjectionrs` 0.1.1 pure Rust | Byte-slice bool API; no crate-level unsafe/ABI. | BSD-3-Clause metadata, but package lacks license text. README describes an AI-translated, lightly reviewed port. `cargo audit` found three serde_json build-dependency advisories (RUSTSEC-2026-0650, -0649, -0659); this candidate was removed from the product lockfile. | Not selected; maturity/equivalence and advisories make patched upstream source stronger. |
+| `barbacane-libinjection` 0.1.4 pure Rust | Similar byte-oriented bool API. | BSD-3-Clause; published 2026-12-13, under 336 hours at assessment time, so not qualified. | Not selected; no incompatibility conclusion. |
+| Appendix A archive's libinjection v4.0.0 subtree | Verified upstream commit/tree source, including archive bytes. | BSD-3-Clause; GHSA-r97g-xfh2-h3jj lists versions through 4.0.2 affected. | Not selected; patched v4.0.3 is preferred. This is not a source-feasibility blocker. |
+
+This integration does not claim complete CRS equivalence. The upstream `injection_result_t` exposes false, true and error; the wrapper preserves backend error as a transaction error. Fruit-label controls, empty/binary subjects and rule negation exercise the adapter without adversarial detector samples. No live traffic was used. The advisory lookup is limited to the recorded GHSA and does not prove no other advisories exist.
+
+## Detector operator load frontier
+
+On the configured intact CRS v4.31.0 tree, `@detectXSS` in `REQUEST-941-APPLICATION-ATTACK-XSS.conf:83` and `@detectSQLi` in `REQUEST-942-APPLICATION-ATTACK-SQLI.conf:46` now load through the public engine with the complete setup and lexical rule inclusion. The same load-only diagnostic proceeds to `REQUEST-949-BLOCKING-EVALUATION.conf:222`, where the current first error is a malformed action list. This is not full CRS loading, and no CRS transaction was run. The test asserts the observed next frontier so future load changes are explicit.
 
 ### SecTmpDir, SecDataDir and SecStatusEngine (v3.0.17)
 

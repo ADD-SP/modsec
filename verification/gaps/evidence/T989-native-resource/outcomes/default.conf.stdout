@@ -1,0 +1,30 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR 
+TX GET
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+INTERVENTION 0 STATUS 0
+TX POST
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+INTERVENTION 0 STATUS 0
+TX PATCH
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+INTERVENTION 0 STATUS 0
+TX GET
+STAGE URI RET 1
+STAGE HEADERS RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+STAGE BODY RET 1
+MESSAGE id=9109 phase=1 msg=[selector] data=[RESOURCE:::::marker|pear-label] match=[Matched "Operator `Rx' with parameter `.*' against variable `RESOURCE:::::marker' (Value: `pear-label' )]
+INTERVENTION 0 STATUS 0

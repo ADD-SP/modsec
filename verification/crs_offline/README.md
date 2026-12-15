@@ -200,7 +200,7 @@ Focused synthetic KATs: `python3 -m unittest discover -s verification/crs_offlin
 
 ### Replay identity and prepared stage metadata
 
-`replay.py` rejects missing labels and ambiguous duplicate `test_id` labels. Use `--ordinal N` (zero-based position in `tests`) to select explicitly; it verifies that the selected row has that label and rejects invalid/mismatched ordinals. Reports preserve decoded root/test/stage metadata and each ordered stage's identity, input, and original output expectation. Unknown nested keys are retained and no assertion result is inferred. This preserves parsed YAML, not source bytes; retain/hash the fixture separately. The synthetic fruit-label, two-stage stub-runner KATs do not inspect corpus content, execute real replay, or establish compatibility.
+`replay.py` captures fixture bytes once per invocation and feeds that exact immutable byte string to both the parser and SHA-256 evidence field. The source path is resolved beneath the selected evidence root and emitted root-relative (including in each stage identity); missing and out-of-root files fail explicitly. Thus equal basenames in different subdirectories remain distinct. The CLI uses the current directory as evidence root; invoke it there with a relative fixture path. Programmatic callers may pass `root`; when omitted, the filesystem root (`/`) is the shared evidence root, preserving directory components for the existing entry point. It rejects missing labels and ambiguous duplicate `test_id` labels; `--ordinal N` selects a matching zero-based test position. Decoded metadata, stage order, input and expectations remain available. The synthetic fruit-label stub-runner KATs exercise this identity boundary only; they do not inspect corpus content, establish compatibility, or authorize replay of official data.
 
 #### Producer-to-predicate KAT and evidence invalidation
 
@@ -245,3 +245,17 @@ the existing stdout transcript. The paired native runner accepts the same
 The scoped KAT is `explicit_file_profile_loads_in_include_order_and_reports_missing_include`:
 synthetic fruit rules assert both include-order outcomes and an actual missing
 include error. It is not a corpus or compatibility run.
+
+Reproduce the executable paired KAT (requires the locally installed native
+v3.0.17 development library, `pkg-config`, C++17 compiler, and Cargo):
+
+```sh
+python3 verification/crs_offline/file_profile_pair_kat.py
+```
+
+It builds the existing native stage producer and Rust public producer, creates
+only temporary benign fruit-label files, and checks actual ordered rule IDs,
+reversed include order, fresh matching/nonmatching transactions, and an explicit
+missing-include failure before either producer emits transaction output. File
+configuration inputs, successful load counts, and effective rule observations
+are checked separately. No corpus, network, or security scenario is used.

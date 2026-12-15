@@ -102,6 +102,13 @@ fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
     tx.process_request_headers().unwrap();
     let messages = tx.messages();
     assert_eq!(messages.len(), 2);
+    let contexts = tx.message_contexts();
+    assert_eq!(contexts.len(), messages.len());
+    assert_eq!(contexts[0].transaction_id, tx.observer_transaction_id());
+    assert_eq!(contexts[1].transaction_id, tx.observer_transaction_id());
+    assert_eq!((contexts[0].phase, contexts[0].status), (1, None));
+    assert_eq!(contexts[0].origin, None);
+    assert_eq!(contexts[0].decision, modsec::RuleMessageDecision::Ordinary);
     let events = observer.0.lock().unwrap();
     assert_eq!(events.len(), 2);
     assert_eq!(
@@ -123,6 +130,34 @@ fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
         (1, 1, 602, Some("same"))
     );
     assert_eq!(events[0].0, events[1].0);
+}
+
+#[test]
+fn retained_attribution_is_transaction_local_when_phases_interleave() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:604,phase:1,pass,msg:'fruit'\"\n",
+        ))
+        .unwrap();
+    let mut apple = rules.transaction(Request::new("GET"));
+    let mut pear = rules.transaction(Request::new("GET"));
+    apple.process_request_headers().unwrap();
+    pear.process_request_headers().unwrap();
+    for tx in [&apple, &pear] {
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.message_contexts().len(), 1);
+        assert_eq!(tx.messages()[0].rule_id, 604);
+        assert_eq!(
+            tx.message_contexts()[0].transaction_id,
+            tx.observer_transaction_id()
+        );
+        assert_eq!(tx.message_contexts()[0].origin, None);
+    }
+    assert_ne!(
+        apple.message_contexts()[0].transaction_id,
+        pear.message_contexts()[0].transaction_id
+    );
 }
 
 #[derive(Clone, Default, Debug)]
@@ -269,6 +304,7 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:630,phase:1,pass,msg:'prefix'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:632,phase:1,pass,msg:'also retained'\"\n",
             "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:631,phase:2,pass,msg:'failed'\"\n",
         ))
         .unwrap()
@@ -289,22 +325,52 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
     ));
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        vec![630]
+        vec![630, 632]
     );
     assert_eq!(tx.message_contexts().len(), tx.messages().len());
-    assert_eq!(
-        tx.message_contexts()[0].transaction_id,
-        tx.observer_transaction_id()
-    );
-    assert_eq!(tx.message_contexts()[0].phase, 1);
-    assert_eq!(
-        tx.message_contexts()[0].decision,
-        modsec::RuleMessageDecision::Ordinary
-    );
-    assert_eq!(tx.message_contexts()[0].status, None);
+    for (record, context) in tx.messages().iter().zip(tx.message_contexts()) {
+        assert_eq!(context.transaction_id, tx.observer_transaction_id());
+        assert_eq!(context.phase, 1);
+        assert_eq!(context.decision, modsec::RuleMessageDecision::Ordinary);
+        assert_eq!(context.status, None);
+        assert!(record.message.as_deref().is_some());
+    }
     let e = observer.0.lock().unwrap();
-    assert_eq!(e.len(), 1);
+    assert_eq!(e.len(), 2);
     assert_eq!((e[0].1, e[0].2, e[0].3), (1, 0, 630));
+    assert_eq!((e[1].1, e[1].2, e[1].3), (1, 1, 632));
+}
+
+#[test]
+fn retained_chain_message_is_attributed_to_completed_owner_not_child_template() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:633,phase:1,deny,status:451,msg:'chain owner'\"\n",
+            "SecRule REQUEST_HEADERS:Fruit \"@streq apple\" \"id:634,phase:1,pass,chain,msg:'child template'\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 451,
+            rule_id: 633
+        }
+    );
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 633);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("chain owner"));
+    assert_eq!(tx.message_contexts().len(), 1);
+    let context = &tx.message_contexts()[0];
+    assert_eq!(context.transaction_id, tx.observer_transaction_id());
+    assert_eq!(context.phase, 1);
+    assert_eq!(context.decision, modsec::RuleMessageDecision::Deny);
+    assert_eq!(context.status, Some(451));
 }
 
 #[test]
