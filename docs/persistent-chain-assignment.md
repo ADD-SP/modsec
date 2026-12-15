@@ -24,6 +24,8 @@ named `global_chain_assignments_follow_each_matching_member_without_duplicate_di
 `global_setvar_in_chain_is_visible_to_child_only_after_starter_matches`, and
 `tx_chain_child_assignment_is_visible_after_a_later_link_misses`. Assertions
 use retained pass/log markers rather than deny/status behavior.
+The paired scope, reproduction commands and native raw evidence are recorded in
+[`verification/gaps/T1208-GLOBAL-CHAIN-ASSIGNMENT.md`](../verification/gaps/T1208-GLOBAL-CHAIN-ASSIGNMENT.md).
 
 ## 持久集合赋值与规则链
 

@@ -1,0 +1,20 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.32s
+     Running tests/global_keyed_reader.rs (target/debug/build/modsec/ebdaad422998e3f7/out/global_keyed_reader-ebdaad422998e3f7)
+
+running 12 tests
+test global_assignment_rhs_reads_same_key_without_mutating_source ... ok
+test explicit_global_state_is_shared_across_rulesets_and_host_operations ... ok
+test global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch ... ok
+test global_colon_setvar_matches_modsecurity_colon_conf_across_transactions ... ok
+test global_key_selection_survives_phase_boundary_and_is_transaction_local ... ok
+test global_dotted_and_colon_readers_share_engine_collection_across_transactions ... ok
+test global_setvar_in_chain_is_visible_to_child_only_after_starter_matches ... ok
+test global_unset_invalid_member_is_load_error_without_mutation ... ok
+test malformed_global_assignment_macro_remains_a_typed_transaction_error ... ok
+test ordinary_setvar_unset_deletes_only_the_bound_global_member ... ok
+test global_unset_transitions_preserve_other_state_and_are_repeatable ... ok
+test phase_two_reinitialization_keeps_same_key_and_replaces_with_different_key ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
