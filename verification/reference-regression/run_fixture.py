@@ -160,9 +160,30 @@ def main():
     expected_calls = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
     if [item["stage"] for item in phase_calls] != expected_calls:
         fail("reference runner returned malformed or unordered phase-call ledger")
-    if any((item["state"] == "omitted" and item["return_code_availability"] != "unavailable") or
-           (item["return_code_availability"] == "available" and item["return_code"] is None)
-           for item in phase_calls):
+    expected_phase_contract = {
+        "request_headers": ("called", "available"),
+        "request_body": None,  # The host may omit this call entirely.
+        "response_headers": ("called", "available"),
+        "response_body": ("called", "available"),
+        "logging": ("called", "unavailable"),  # Native API returns void.
+    }
+    invalid_phase_record = False
+    for item in phase_calls:
+        contract = expected_phase_contract[item["stage"]]
+        state, availability = item["state"], item["return_code_availability"]
+        if item["stage"] == "request_body":
+            expected_contract = (("omitted", "unavailable") if state == "omitted"
+                                 else ("called", "available"))
+        else:
+            expected_contract = contract
+        if (state, availability) != expected_contract:
+            invalid_phase_record = True
+        if ((availability == "available") != (item["return_code"] is not None)
+                or (item["return_code"] is not None
+                    and (not isinstance(item["return_code"], int)
+                         or isinstance(item["return_code"], bool)))):
+            invalid_phase_record = True
+    if invalid_phase_record:
         fail("reference runner returned inconsistent phase-call availability")
     expected = case.get("expected", {}).get("http_code")
     if expected is not None:
