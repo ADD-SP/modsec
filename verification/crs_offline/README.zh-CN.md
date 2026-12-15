@@ -88,3 +88,9 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 支持 method、URI、version、有序请求头和文本请求体 data/body。请求头 pair 列表保留重复名称和空值；普通 YAML 映射受 YAML 重复键模型限制。输入按 UTF-8 编码为字节并以十六进制分帧，不做规范化。BODY 帧保留缺失与显式空值的区别，也可承载任意字节。Rust 仅对非空字节执行请求体阶段，与所提供 v3.0.17 runner 声明一致（`appendRequestBody` 和 `processRequestBody` 均受 `!body.empty()` 条件保护）。头部和请求体阶段使用 Rust 公共 Request/Transaction API。未支持字段及未执行预测会明确列出；Rust 输出包含实际加载诊断、头/体阶段结果和消息 ID。证据仅限选定本地良性夹具与已知答案，不代表完整 FTW 或 CRS 兼容性；不会执行语料事务。通用 FTW 适配器和原生参照运行器不变。
 
 公共引擎阶段桥接现在会在各事务已有的请求/响应阶段之后调用第五阶段日志处理。`LOGGING` 观测报告引擎实际结果、审计资格（`true`/`false`/`unavailable`）及累计消息规则 ID；不会派发或写入审计记录。规则加载失败仍作为加载失败处理；除非另行评估，夹具断言仍明确标记为未观测。
+
+## 仅报告用途的清单关联
+
+`join_ledger.py` 将已保存的清单 JSON 与既有阶段报告数组关联（参数 `--inventory`、`--reports`）。它不调用引擎、不解析夹具，也不评估谓词。按路径/序号/源哈希精确关联；重复身份不会折叠，并会标记。完整报告（含原始转录编码）、清单状态、阶段调用账本、转录完整性评估、传输/读取/超时/解析故障标记和断言评估状态均保留。缺失及额外报告明确列出。传输可靠性、转录完整性和断言评估相互独立；进程退出码为零不代表完整或成功。谓词支持与评估属于后续增量。
+
+合成定向 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_join_ledger.py'`。无需引擎可执行文件或语料。
