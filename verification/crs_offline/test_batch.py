@@ -22,6 +22,12 @@ class BatchKat(unittest.TestCase):
             self.assertEqual([p['status'] for p in duplicate['tests'][0]['stages'][0]['producers']],['duplicate','observed'])
             partial=batch(inv,[rec('left')],producer_ids=('left','right'),**kw)
             self.assertEqual([p['status'] for p in partial['tests'][0]['stages'][0]['producers']],['observed','missing'])
+            unexpected=batch(inv,[rec('left'),rec('right'),rec('intruder')],producer_ids=('left','right'),**kw)
+            stage=unexpected['tests'][0]['stages'][0]
+            self.assertEqual(stage['status'],'failed')
+            self.assertEqual(stage['producers'][-1]['status'],'unexpected')
+            self.assertEqual(stage['producers'][-1]['producer_id'],'intruder')
+            self.assertEqual(stage['producers'][-1]['records'][0]['original']['producer_id'],'intruder')
     def test_same_basename_stages_failure_timeout_and_missing_sibling(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); src=root/'inventory'; cfg=root/'config'; src.write_text('{}'); cfg.write_text('fruit only')

@@ -56,7 +56,15 @@ def batch(inventory: Any, records: Any, *, root: str, digest_source: str,
                                 side[0]["producer_status"] if isinstance(side[0].get("producer_status"), str)
                                 and side[0]["producer_status"] in TERMINAL else "invalid_terminal_status")
                         sides.append({"producer_id":producer,"records":side,"status":status})
-                    stage_out.append({"stage_ordinal":si,"records":exact,"status":"failed" if any(x["status"] in {"missing","duplicate","failed","timed_out","invalid_terminal_status"} for x in sides) else "accounted","producers":sides})
+                    unexpected=[r for r in exact if isinstance(r.get("original"), dict)
+                                 and r["original"].get("producer_id") not in producer_ids]
+                    if unexpected:
+                        sides.extend({"producer_id":r["original"].get("producer_id"),
+                                      "records":[r],"status":"unexpected"} for r in unexpected)
+                    bad={"missing","duplicate","failed","timed_out","invalid_terminal_status","unexpected"}
+                    stage_out.append({"stage_ordinal":si,"records":exact,
+                        "status":"failed" if any(x["status"] in bad for x in sides) else "accounted",
+                        "producers":sides})
                     continue
                 producer_status = exact[0]["producer_status"] if len(exact) == 1 else None
                 state=("missing" if not exact else "duplicate" if len(exact)>1 else
