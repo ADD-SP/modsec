@@ -1,0 +1,52 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+fn engine(access: bool, phase: u8, length: usize) -> modsec::RuleSet {
+    Engine.load(&format!("SecRuleEngine On\nSecResponseBodyAccess {}\nSecRule RESPONSE_CONTENT_LENGTH \"@streq {length}\" \"id:53711,phase:{phase},deny,status:451\"\n", if access { "On" } else { "Off" })).unwrap()
+}
+
+#[test]
+fn length_tracks_inspected_body_not_content_length_header() {
+    let rules = engine(true, 4, 5);
+    let headers = [Header {
+        name: b"Content-Length",
+        value: b"999",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_body(b"fruit"),
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 53711
+        }
+    );
+}
+
+#[test]
+fn empty_body_has_zero_and_omitted_body_does_not_match() {
+    let rules = engine(true, 4, 0);
+    let mut empty = rules.transaction(Request::new("GET").with_response_body(b""));
+    assert_eq!(
+        empty.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 53711
+        }
+    );
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_response_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn body_access_off_hides_length_and_phase_three_never_sees_it() {
+    let rules = engine(false, 4, 5);
+    let mut disabled = rules.transaction(Request::new("GET").with_response_body(b"fruit"));
+    assert_eq!(disabled.process_response_body().unwrap(), Outcome::Continue);
+    let headers_rule = engine(true, 3, 0);
+    let mut tx = headers_rule.transaction(Request::new("GET").with_response_body(b""));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+}

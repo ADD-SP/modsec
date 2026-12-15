@@ -72,6 +72,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "STATUS_LINE",
         "RESPONSE_PROTOCOL",
         "RESPONSE_CONTENT_TYPE",
+        "RESPONSE_CONTENT_LENGTH",
         "UNIQUE_ID",
         "WEBAPPID",
         "REMOTE_ADDR",
@@ -400,6 +401,14 @@ impl RequestVariables {
                 vec![Value {
                     key: None,
                     bytes: Cow::Borrowed(token),
+                }]
+            }),
+            // This is the length of the response body supplied for inspection,
+            // not the potentially unrelated Content-Length response header.
+            b"RESPONSE_CONTENT_LENGTH" => request.response_body().map(|body| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(body.len().to_string().into_bytes()),
                 }]
             }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
