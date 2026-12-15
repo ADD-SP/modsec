@@ -1,6 +1,13 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
+fn unqualified_argument_selectors_preserve_member_identity() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS \"@streq apple\" \"id:220001,phase:1,pass,nolog,setvar:TX.arg=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg \"@streq ARGS:fruit\" \"id:220002,phase:1,deny,status:403\"\nSecRule ARGS_NAMES \"@streq fruit\" \"id:220003,phase:1,pass,nolog,setvar:TX.arg_name=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg_name \"@streq ARGS_NAMES:fruit\" \"id:220004,phase:1,deny,status:403\"\nSecRule ARGS:fruit \"@streq apple\" \"id:220005,phase:1,pass,nolog,setvar:TX.keyed=%{MATCHED_VAR_NAME}\"\nSecRule TX:keyed \"@streq ARGS:fruit\" \"id:220006,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 220002 });
+}
+
+#[test]
 fn request_fields_borrow_bytes_and_preserve_duplicates() {
     let uri = b"/p%2Fq?x=1&x=2";
     let headers = [
