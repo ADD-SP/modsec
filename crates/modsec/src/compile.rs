@@ -1575,6 +1575,8 @@ pub(super) fn compile(
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
                                     | "TIME_HOUR"
+                                    | "TIME_MIN"
+                                    | "TIME_SEC"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
