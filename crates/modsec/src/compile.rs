@@ -1776,6 +1776,8 @@ pub(super) fn compile(
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if family.starts_with("REQUEST_HEADERS") => operator,
+                        MethodOperator::Regex { global: false, .. }
+                            if family.starts_with("REQUEST_HEADERS") => operator,
                         _ => {
                             return Err(LoadError::new(
                                 line,
@@ -1827,10 +1829,11 @@ pub(super) fn compile(
                                     | crate::StringOperator::BeginsWith
                                     | crate::StringOperator::EndsWith,
                             )
+                            | MethodOperator::Regex { global: false, .. }
                     ) {
                         return Err(LoadError::new(
                             line,
-                            "TX count requires a numeric operator, @streq, @contains, @beginsWith, or @endsWith",
+                            "TX count requires a numeric, string, or non-global regex operator",
                         ));
                     }
                     crate::state::TxReference::parse_rule(&format!("TX:{name}"))

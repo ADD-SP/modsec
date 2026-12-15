@@ -1171,6 +1171,9 @@ pub(super) fn request_headers(
                     let matched_result = match operator {
                         MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
                         MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::Regex { regex, negated, .. } => {
+                            crate::operators::negate(regex.is_match(&matched.0)?, *negated)
+                        }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched_result, *negated);
@@ -1230,6 +1233,9 @@ pub(super) fn request_headers(
                     let matched = match operator {
                         MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
+                        MethodOperator::Regex { regex, negated, .. } => {
+                            crate::operators::negate(regex.is_match(&transformed)?, *negated)
+                        }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched, *negated);

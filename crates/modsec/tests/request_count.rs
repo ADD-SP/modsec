@@ -538,3 +538,20 @@ fn ordinary_string_operators_match_decimal_request_and_tx_counts() {
         }
     );
 }
+
+#[test]
+fn regex_matches_decimal_request_and_tx_counts_after_transformations() {
+    let empty = Request::new("GET");
+    for (rule, request, expected) in [
+        (r#"SecRule &REQUEST_HEADERS "@rx ^0$" "id:140,phase:1,deny""#, empty, 140),
+        (r#"SecRule &REQUEST_HEADERS "@rx ^[0-9]$" "id:141,phase:1,deny""#, Request::new("GET").with_headers(&[Header {name:b"X",value:b"a"}]), 141),
+        (r#"SecRule &REQUEST_HEADERS "@rx ^2$" "id:142,phase:1,deny""#, Request::new("GET").with_headers(&[Header {name:b"X",value:b"a"},Header{name:b"Y",value:b"b"}]), 142),
+    ] {
+        assert!(matches!(run(rule, request), Outcome::Deny { rule_id, .. } if rule_id == expected));
+    }
+    let rules = Engine.load("SecRuleEngine On\nSecRule &TX:fruit \"@rx ^[0-9]$\" \"id:143,phase:1,pass,nolog,t:length,setvar:TX.hit=ok\"\nSecRule TX:hit \"@streq ok\" \"id:144,phase:1,deny,status:456\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("fruit", b"apple").unwrap();
+    assert!(matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id:144,status:456 }));
+    assert!(Engine.load("SecRuleEngine On\nSecRule &TX:fruit \"@rx [\" \"id:145,phase:1,pass\"\n").is_err());
+}
