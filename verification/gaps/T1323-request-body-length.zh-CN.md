@@ -5,6 +5,7 @@
 - 发现版本：`7dba4061dfa23551860016729050b0fceddf7147`（阶段一工作）；本次变更加入阶段二探测与回归。
 - 输入及共享夹具：`verification/gaps/evidence/T1323/rules.conf`；Rust 回归和原生客户端使用完全相同的物理文件。每例使用全新 POST：省略请求体、显式空请求体、`apple`。
 - 预期/原生/Rust 可观察结果：省略和空请求体匹配 `@eq 0`（状态 461）；`apple` 匹配 `@eq 5`（状态 462）。请求头阶段继续；显式请求体处理触发标记。Rust 中缺失的 `REQUEST_HEADERS:X-Missing` 不匹配 `@eq 0`，继续执行。
+- 解释限制：省略请求体和显式空请求体都匹配数值谓词 `@eq 0`，**并不能**区分其原始表示，也不能证明内容为字面字节 `0` 的请求体行为。本证据仅针对所测数值谓词；此处未测原始值行为。
 - 复现、环境、源码、原始证据及限制：见 `verification/gaps/evidence/T1323/README.md`、`native.cpp`、`native.raw` 和 `rules.conf`。
 - 根因：在实测范围内未发现；现有 Rust 行为一致。未改变引擎行为。这是有持久证据的排除，不代表已证明普遍兼容。
 - 回归：`crates/modsec/tests/body_length_t1323.rs`。
