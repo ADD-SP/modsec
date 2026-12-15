@@ -2,6 +2,8 @@
 
 状态：开放；保留已测差异，不作推测性修复。发现时 SHA：`1125de02c4b6d65e86f33724cf9d1c62f6306f19`。成对证据及复现命令见 [`verification/probes/paired-media/README.md`](../probes/paired-media/README.md)。本记录仅描述两个不同的公开 API 生命周期，不表示 Rust API 应修改调用方缓冲区。保留 `response_body_limit.rs` 既有断言及此前 MIME 选择记录。
 
+检查点 `c7cdd091b3db3db1db339a5c12e6f07626f50817` 的实现检查：`RUSTFLAGS='-D warnings' cargo build --locked --workspace` 通过；`cargo test --locked --workspace` 通过（全部目标，包括 `response_body_submission` 5/5、既有 `response_body_limit` 5/5、doctests 42/42 和一个 compile-fail doctest）；`RUSTFLAGS='-D warnings' cargo clippy --locked --workspace --all-targets` 通过；`cargo +nightly fmt --all -- --check` 通过。新增提交示例分别使用 Reject 和 ProcessPartial 夹具运行 `RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example response_body_submission -- <config>`，均退出 0，18 行输出记录全部六个输入。`python3 verification/probes/paired-media/T-1342-native/check-observations.py` 通过 41 项原生输出检查。均为实现者自测，非独立验证。
+
 ## 观测范围
 
 两端共用一个 `shared.conf`（SHA-256 `2d3588d7bf464daff5be883c56ea25f43f4aa886fa2bd6727e13310d087e34f8`）和 `inputs.tsv`（SHA-256 `f12e9b9415529e9969dde8595431f5d789afef5165c771a9528df1785121a1e4`），每端加载一次规则。两个配置分别由两端成对测量：配置列表 `text/plain`，以及空列表（仅省略该指令的同一规则文件）。每种配置均运行三个独立事务：5 字节上限的 `apple`/`text/plain`；6 字节的 `apples`/`text/plain`；6 字节的 `apples`/`application/json`。两个配置使用字节完全相同的输入文件。均为离线合成水果标签。两种配置均为 `SecResponseBodyAccess On`、上限 5、动作 `Reject`；配置列表版本含 `SecResponseBodyMimeType text/plain`，空列表版本省略该指令。两者均未使用 `SecResponseBodyMimeTypesClear`。
