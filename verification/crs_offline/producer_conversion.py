@@ -57,33 +57,64 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
         raise ValueError("malformed native load record") from exc
     groups: list[list[int]] = [[]]
     ended = 0
+    transaction_state = "request"
+    final_result: int | None = None
     for line in lines[2:]:
         fields = line.split("\t")
-        if fields[0] == "rule" and len(fields) == 3 and fields[2].startswith("phase="):
+        if fields[0] == "request":
+            if transaction_state != "request" or len(fields) != 4 or not fields[2].startswith("intervention=") or not fields[3].startswith("status="):
+                raise ValueError("malformed or misplaced native request outcome")
             try:
-                rule_id = int(fields[1])
-                phase = int(fields[2][6:])
+                request_result = int(fields[1])
+                disrupted = int(fields[2][len("intervention="):])
+                status = int(fields[3][7:])
+            except ValueError as exc:
+                raise ValueError("malformed native request outcome") from exc
+            if request_result < 0 or disrupted not in (0, 1) or status < 0 or (not disrupted and status != 0):
+                raise ValueError("invalid native request outcome")
+            final_result = request_result
+            transaction_state = "after_request"
+        elif fields[0] == "response":
+            if transaction_state != "after_request" or len(fields) != 4 or not fields[2].startswith("intervention=") or not fields[3].startswith("status="):
+                raise ValueError("malformed or misplaced native response outcome")
+            try:
+                response_result = int(fields[1])
+                disrupted = int(fields[2][len("intervention="):])
+                status = int(fields[3][7:])
+            except ValueError as exc:
+                raise ValueError("malformed native response outcome") from exc
+            if response_result < 0 or disrupted not in (0, 1) or status < 0 or (not disrupted and status != 0):
+                raise ValueError("invalid native response outcome")
+            final_result = response_result
+            transaction_state = "after_response"
+        elif fields[0] == "stage" and len(fields) == 3 and fields[2].startswith("result="):
+            if transaction_state not in {"after_request", "after_response", "logging"}:
+                raise ValueError("native stage boundary without a completed transaction")
+            try:
+                index, result = int(fields[1]), int(fields[2][7:])
+            except ValueError as exc:
+                raise ValueError("malformed native stage boundary") from exc
+            if index != ended + 1 or result < 0 or result != final_result:
+                raise ValueError("invalid native stage boundary/order")
+            ended += 1
+            if len(groups) < ended + 1:
+                groups.append([])
+            transaction_state = "request"
+            final_result = None
+        elif fields[0] == "rule" and len(fields) == 3 and fields[2].startswith("phase="):
+            if transaction_state not in {"after_request", "after_response", "logging"}:
+                raise ValueError("native stored rule outside transaction")
+            transaction_state = "logging"
+            try:
+                rule_id, phase = int(fields[1]), int(fields[2][6:])
             except ValueError as exc:
                 raise ValueError("malformed native stored rule record") from exc
             if rule_id < 0 or phase < 0:
                 raise ValueError("invalid native stored rule record")
             groups[-1].append(rule_id)
-        elif fields[0] == "stage" and len(fields) == 3 and fields[2].startswith("result="):
-            try:
-                index, result = int(fields[1]), int(fields[2][7:])
-            except ValueError as exc:
-                raise ValueError("malformed native stage boundary") from exc
-            if index != ended + 1 or result < 0:
-                raise ValueError("invalid native stage boundary/order")
-            ended += 1
-            if len(groups) < ended + 1:
-                groups.append([])
-        elif fields[0] in {"request", "response"}:
-            # Request/response outcomes are framing records, not stored IDs.
-            continue
         else:
             raise ValueError("unexpected native transcript record")
-    if ended == 0 or len(groups) != ended + 1 or groups[-1]:
+    if ended == 0 or len(groups) != ended + 1 or groups[-1] or transaction_state != "request":
         raise ValueError("native transcript has incomplete stage framing")
     return [{**_identity(source, i, "native"), "logging_completed": True,
              "native_stage_boundary": True, "stored_channel_observed": True,

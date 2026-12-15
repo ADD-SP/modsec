@@ -12,8 +12,9 @@ SOURCE = {"path": "fruit.yaml", "sha256": "a" * 64, "ordinal": 0}
 def native(ids):
     lines = ["log_callback\tregistered", "load\t0"]
     for stage, values in enumerate(ids, 1):
+        lines.append("request\t0\tintervention=0\tstatus=0")
         lines.extend(f"rule\t{i}\tphase=1" for i in values)
-        lines.extend([f"request\t0\tintervention=0\tstatus=0", f"stage\t{stage}\tresult=0"])
+        lines.append(f"stage\t{stage}\tresult=0")
     return "\n".join(lines) + "\n"
 
 
@@ -58,6 +59,10 @@ class ProducerConversionTests(unittest.TestCase):
             convert_rust(rust([[41]]).rstrip("\n"), SOURCE)
         with self.assertRaises(ValueError):
             convert_rust("LOAD\tok\t1\nSTAGE\t0\tLOGGING\tContinue\t41\n", SOURCE)
+        good = native([[41]])
+        for malformed in ("request\tgarbage", "response\tgarbage"):
+            with self.assertRaises(ValueError):
+                convert_native(good.replace("request\t0\tintervention=0\tstatus=0", malformed), SOURCE)
         # A fully framed but impossible lifecycle is still malformed.
         with self.assertRaises(ValueError):
             convert_rust("LOAD\tok\t1\nSTAGE\t0\tHEADERS\tContinue\t\n"
