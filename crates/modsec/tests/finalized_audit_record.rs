@@ -86,4 +86,23 @@ fn finalized_view_is_gated_selected_ordered_and_transaction_local() {
             .iter()
             .all(|s| s.request_headers != Some(&headers))
     );
+    let separate_b = separate
+        .finalized_audit_record()
+        .unwrap()
+        .sections
+        .into_iter()
+        .find(|s| s.part == AuditLogPart::B)
+        .unwrap();
+    assert_eq!(separate_b.request_method, Some(&b"POST"[..]));
+    assert_eq!(separate_b.request_uri, Some(&b""[..]));
+    assert_eq!(separate_b.request_protocol, None);
+    let separate_f = separate
+        .finalized_audit_record()
+        .unwrap()
+        .sections
+        .into_iter()
+        .find(|s| s.part == AuditLogPart::F)
+        .unwrap();
+    assert_eq!(separate_f.response_protocol, None);
+    assert_eq!(separate_f.response_status, None);
 }

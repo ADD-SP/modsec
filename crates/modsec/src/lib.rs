@@ -3064,13 +3064,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// borrowed from this transaction.
     ///
     /// ```
-    /// let rules = modsec::Engine.load("SecAuditEngine On\nSecRuleEngine On\n").unwrap();
-    /// let mut tx = rules.transaction(modsec::Request::new("GET"));
+    /// let rules = modsec::Engine
+    ///     .load("SecAuditEngine On\nSecAuditLogParts BF\nSecRuleEngine On\n")
+    ///     .unwrap();
+    /// let mut tx = rules.transaction(
+    ///     modsec::Request::with_uri(b"GET", b"/fruit")
+    ///         .with_protocol(b"HTTP/1.1")
+    ///         .with_response_protocol(b"HTTP/2")
+    ///         .with_response_status(200),
+    /// );
     /// assert!(tx.finalized_audit_record().is_none());
     /// tx.process_request_headers().unwrap();
     /// tx.process_logging().unwrap();
     /// let view = tx.finalized_audit_record().unwrap();
-    /// assert_eq!(view.sections.first().unwrap().part, modsec::AuditLogPart::A);
+    /// let request = view.sections.iter().find(|s| s.part == modsec::AuditLogPart::B).unwrap();
+    /// assert_eq!(request.request_method, Some(&b"GET"[..]));
+    /// assert_eq!(request.request_uri, Some(&b"/fruit"[..]));
+    /// assert_eq!(request.request_protocol, Some(&b"HTTP/1.1"[..]));
+    /// let response = view.sections.iter().find(|s| s.part == modsec::AuditLogPart::F).unwrap();
+    /// assert_eq!(response.response_protocol, Some(&b"HTTP/2"[..]));
+    /// assert_eq!(response.response_status, Some(200));
     /// ```
     pub fn finalized_audit_record(&self) -> Option<FinalizedAuditRecord<'_>> {
         let sections = self.audit_sections()?;
