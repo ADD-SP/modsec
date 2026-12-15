@@ -207,7 +207,7 @@ fn reason_belongs_to_saved_record_even_without_msg_text() {
 }
 
 #[test]
-fn omits_raw_byte_reason_when_rule_transforms_the_method() {
+fn transformed_method_reason_retains_original_and_compared_bytes() {
     let rules = Engine
         .load(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq FUJI\" \"id:15,phase:1,pass,log,t:uppercase\"\n",
@@ -219,7 +219,79 @@ fn omits_raw_byte_reason_when_rule_transforms_the_method() {
         Outcome::Continue
     );
     assert_eq!(transaction.messages().len(), 1);
-    assert_eq!(transaction.message_match_reason(0), None);
+    assert_eq!(
+        transaction.message_match_reason(0),
+        Some(&MatchReason::RequestMethodMatch {
+            subject_name: "REQUEST_METHOD".into(),
+            original: b"fuji".to_vec(),
+            transformed: b"FUJI".to_vec(),
+            operator: "@streq".into(),
+            operand: b"FUJI".to_vec(),
+        })
+    );
+}
+
+#[test]
+fn contains_method_reason_and_controls_are_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@contains apple\" \"id:1501,phase:1,pass,msg:'contains'\"\n",
+            "SecAction \"id:1502,phase:1,pass,msg:'later'\"\n",
+        ))
+        .unwrap();
+    for (method, expected) in [(b"pineapple".as_slice(), true), (b"pear", false)] {
+        let mut tx = rules.transaction(Request::new(std::str::from_utf8(method).unwrap()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), if expected { 2 } else { 1 });
+        if expected {
+            assert_eq!(
+                tx.message_match_reason(0),
+                Some(&MatchReason::RequestMethodMatch {
+                    subject_name: "REQUEST_METHOD".into(),
+                    original: method.to_vec(),
+                    transformed: method.to_vec(),
+                    operator: "@contains".into(),
+                    operand: b"apple".to_vec(),
+                })
+            );
+        }
+        assert_eq!(tx.message_match_reason(tx.messages().len() - 1), None);
+    }
+}
+
+#[test]
+fn method_match_reason_survives_macro_expanded_tx_setvar_actions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:1510,phase:1,pass,nolog,setvar:TX.kind=fruit\"\n",
+            "SecRule REQUEST_METHOD \"@contains apple\" \"id:1511,phase:1,pass,msg:'fruit method',setvar:TX.%{TX.kind}_seen=matched\"\n",
+            "SecRule TX:fruit_seen \"@streq matched\" \"id:1512,phase:1,pass,msg:'destination readback'\"\n",
+        ))
+        .unwrap();
+
+    let mut transaction = rules.transaction(Request::new("pineapple"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        transaction.tx_get("fruit_seen").unwrap(),
+        Some(b"matched".as_slice())
+    );
+    assert_eq!(transaction.messages().len(), 2);
+    assert_eq!(
+        transaction.message_match_reason(0),
+        Some(&MatchReason::RequestMethodMatch {
+            subject_name: "REQUEST_METHOD".into(),
+            original: b"pineapple".to_vec(),
+            transformed: b"pineapple".to_vec(),
+            operator: "@contains".into(),
+            operand: b"apple".to_vec(),
+        })
+    );
+    assert_eq!(transaction.message_match_reason(1), None);
 }
 
 #[test]

@@ -256,6 +256,11 @@ pub trait Transformation: Send + Sync + fmt::Debug {
     /// Transform the input bytes and return owned output bytes.
     fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError>;
     /// Execute with an optionally source-preserving failure; default preserves legacy behavior.
+    ///
+    /// Override this method to return [`TransformationFailure::new`] for typed
+    /// causes. The concrete cause is available from the returned
+    /// [`crate::TransactionError`] through its `std::error::Error::source()`.
+    /// Existing implementations only need to implement [`Self::transform`].
     fn try_transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationFailure> {
         self.transform(value)
             .map_err(TransformationFailure::from_legacy)

@@ -222,6 +222,11 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
 /// Apply rule-level overrides in source order. `t:none` clears transformations
 /// accumulated so far, including inherited defaults.
 pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAction, Error> {
+    // An omitted action list is valid on a chained SecRule continuation. It
+    // means that the continuation adds no overrides to the phase defaults.
+    if rule_actions.trim().is_empty() {
+        return Ok(default.clone());
+    }
     let parsed = action_list::parse(rule_actions)
         .map_err(|e| err(e.offset, "malformed rule action list"))?;
     let mut result = default.clone();
@@ -311,6 +316,13 @@ fn quoted_args(s: &str) -> Result<Vec<&str>, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn omitted_continuation_actions_preserve_defaults_and_malformed_controls_reject() {
+        let default = lower(r#""phase:1,deny,t:lowercase""#).unwrap();
+        assert_eq!(inherit(&default, "").unwrap(), default);
+        assert_eq!(inherit(&default, " \t ").unwrap(), default);
+        assert!(inherit(&default, "id:1,").is_err());
+    }
     #[test]
     fn lowers_pinned_crs_default_lines() {
         for line in [
