@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stage_projection import IDENTITY, project_pair
 
 
-def records(a=200, b=200, assertions=("pass", "pass")):
+def records(a="apple", b="apple", assertions=("pass", "pass")):
     declaration = dict(zip(IDENTITY, ("synthetic-fruit", "r1", "/synthetic", "pear.json", "a" * 64, 0, "base-x", "headers", "txn-1")))
     common = {key: declaration[key] for key in IDENTITY if key not in ("stage", "transaction")}
     native = {**common, "reliability": "reliable", "raw_reference": "native-ref", "original": {"label": "apple"}, "assertion": assertions[0],
@@ -41,18 +41,18 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "not_comparable")
 
     def test_assertions_do_not_substitute_for_actuals(self):
-        n, r, d = records(200, 201)
+        n, r, d = records("apple", "banana")
         self.assertEqual(n["assertion"], r["assertion"])
         self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "different")
 
     def test_failed_assertions_and_equal_actuals_stay_separate(self):
-        n, r, d = records(200, 200, ("fail", "fail"))
+        n, r, d = records("apple", "apple", ("fail", "fail"))
         out = project_pair(n, r, d, ["status"])
         self.assertEqual(out["native"]["assertion"], "fail")
         self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
 
     def test_bool_is_not_integer(self):
-        n, r, d = records(True, 1)
+        n, r, d = records(True, "apple")
         self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
 
     def test_invalid_identity_types_and_paths_fail_closed(self):
@@ -72,9 +72,13 @@ class ProjectionTests(unittest.TestCase):
 
     def test_invalid_fields_schema_rejected(self):
         n, r, d = records()
-        for fields in ([], ["status", "status"], [True]):
+        for fields in ([], ["status", "status"], [True], ["host_status"], ["intervention_status"]):
             with self.assertRaises(ValueError):
                 project_pair(n, r, d, fields)
+
+    def test_same_type_values_outside_closed_schema_are_not_passes(self):
+        n, r, d = records("unexpected", "unexpected")
+        self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
 
 
 if __name__ == "__main__":

@@ -255,6 +255,9 @@ from actual-field comparisons. Invalid/missing values and unreliable or
 unmatched stages cannot pass. It does not infer pairs from assertions or merge
 host/intervention outcomes. Run KATs with
 `python3 -m unittest verification/reference-regression/test_stage_projection.py`.
+The initial closed actual-field schema accepts only `status` values `apple`,
+`banana`, or `orange`; unknown fields and arbitrary same-type values are invalid,
+not equal. Extend this schema only with an explicit field contract and KATs.
 All labels are synthetic fruit names; this is not corpus replay.
 
 ## 显式阶段对应投影

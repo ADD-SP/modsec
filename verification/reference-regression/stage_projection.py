@@ -3,6 +3,9 @@
 import re
 
 IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordinal", "base", "stage", "transaction")
+# This first projection intentionally supports only a closed synthetic KAT schema.
+# Extending the schema requires an explicit field contract and corresponding tests.
+ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange"))}
 
 
 def _stage(record, section, identity):
@@ -23,8 +26,8 @@ def project_pair(native, rust, declaration, fields):
     if not all(isinstance(x, dict) for x in (native, rust, declaration)):
         raise ValueError("records_and_declaration_must_be_objects")
     if (not isinstance(fields, list) or not fields or
-            any(type(x) is not str or not x for x in fields) or len(set(fields)) != len(fields)):
-        raise ValueError("fields_must_be_nonempty_unique_string_list")
+            any(type(x) is not str or x not in ACTUAL_SCHEMA for x in fields) or len(set(fields)) != len(fields)):
+        raise ValueError("fields_must_be_nonempty_unique_supported_schema_list")
     identity = {key: declaration.get(key) for key in IDENTITY}
     valid = (all(type(identity[k]) is str and identity[k] for k in
                  ("suite", "revision", "root", "relative_path", "source_sha256", "base", "stage", "transaction"))
@@ -50,7 +53,8 @@ def project_pair(native, rust, declaration, fields):
             result = "not_comparable"
         elif not ns or not rs or field not in ns or field not in rs:
             result = "invalid_or_missing"
-        elif type(a) is not type(b) or a is None or b is None:
+        elif (type(a) is not str or type(b) is not str or
+              a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field]):
             result = "invalid_or_missing"
         else:
             result = "equal" if a == b else "different"
