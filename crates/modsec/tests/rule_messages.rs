@@ -90,6 +90,34 @@ fn mixed_case_metadata_does_not_make_other_action_names_case_insensitive() {
 }
 
 #[test]
+fn logdata_and_tags_expand_tx_at_message_time_within_each_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1150,phase:1,pass,setvar:TX.label=before\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1151,phase:1,pass,logdata:'prior-%{TX.label}',tag:'fruit:%{TX.label}',setvar:TX.label=after,tag:'again:%{TX.label}',tag:'again:%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1152,phase:1,pass,logdata:'missing-%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+    )).unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    first.process_request_headers().unwrap();
+    let record = first.messages().iter().find(|m| m.rule_id == 1151).unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("prior-before"));
+    assert_eq!(
+        record.tags,
+        ["fruit:before", "again:before", "again:before"]
+    );
+
+    let mut second = rules.transaction(Request::new("POST"));
+    second.process_request_headers().unwrap();
+    let record = second
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1152)
+        .unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("missing-"));
+    assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
 fn revision_requires_a_nonempty_value() {
     for directive in [
         "SecAction \"id:1,phase:1,rev\"",

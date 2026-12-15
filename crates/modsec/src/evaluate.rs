@@ -861,13 +861,42 @@ pub(super) fn request_headers(
             Some(crate::RuleMessage {
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
-                logdata: rule.logdata.as_ref().map(|text| {
-                    text.replace(
-                        "%{REQBODY_ERROR_MSG}",
-                        request_body_error_message.unwrap_or(""),
-                    )
-                }),
-                tags: rule.tags.clone(),
+                logdata: rule
+                    .logdata
+                    .as_ref()
+                    .map(|text| {
+                        let with_body_error = text.replace(
+                            "%{REQBODY_ERROR_MSG}",
+                            request_body_error_message.unwrap_or(""),
+                        );
+                        state
+                            .expand_message_with_request(
+                                with_body_error.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .transpose()?,
+                tags: rule
+                    .tags
+                    .iter()
+                    .map(|tag| {
+                        state
+                            .expand_message_with_request(
+                                tag.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?,
                 version: rule.version.clone(),
                 revision: rule.revision.clone(),
                 severity: rule.severity.clone(),
