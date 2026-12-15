@@ -464,7 +464,7 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// it is called only for an effective `log` rule with a retained message.
     /// The borrowed record and correlation fields are valid only for this call.
     /// Delivery is synchronous; panics are contained like other observer callbacks.
-    fn on_log_delivery(&self, _event: MessageObservation<'_>) {}
+    fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -492,6 +492,28 @@ pub struct MessageObservation<'a> {
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
+}
+
+/// A host-facing log delivery for an effective rule `log` action.
+/// Unlike [`MessageObservation`], a delivery need not have a retained message
+/// (for example, `SecAction` without `msg`). All borrowed fields last only for
+/// the synchronous callback. `occurrence` is `None` when no record was retained.
+#[derive(Debug, Clone, Copy)]
+pub struct LogDeliveryObservation<'a> {
+    /// Existing process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Matched rule identifier, when present.
+    pub rule_id: Option<RuleId>,
+    /// Position in retained `messages()`, absent if this delivery has no record.
+    pub occurrence: Option<usize>,
+    /// Effective outcome of this logged rule.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Retained record associated with this delivery, if one exists.
+    pub message: Option<&'a RuleMessage>,
 }
 
 /// Successful ordinary transaction-local TX assignment, reported at its action point.
