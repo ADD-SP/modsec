@@ -97,3 +97,51 @@ fn public_readback_observes_processed_form_and_header_labels_without_processing(
     );
     assert_eq!(tx.readback(b"ARGS_POST:missing").unwrap(), Some(vec![]));
 }
+
+#[test]
+fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/x?q=apple&q=&q=pear&empty"));
+    assert_eq!(tx.readback(b"ARGS_GET:q").unwrap(), None);
+    tx.process_request_headers().unwrap();
+    let values = tx.readback(b"ARGS_GET:q").unwrap().unwrap();
+    assert_eq!(
+        values
+            .iter()
+            .map(|value| value.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"apple".as_slice(), b"", b"pear"]
+    );
+    assert_eq!(
+        tx.readback(b"ARGS:empty").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b""
+    );
+    assert_eq!(tx.readback(b"ARGS_GET:missing").unwrap(), Some(vec![]));
+
+    let absent = rules.transaction(Request::with_uri(b"GET", b"/x"));
+    assert_eq!(absent.readback(b"ARGS_GET").unwrap(), None);
+    let mut present_empty = rules.transaction(Request::with_uri(b"GET", b"/x?"));
+    present_empty.process_request_headers().unwrap();
+    assert_eq!(present_empty.readback(b"ARGS_GET").unwrap(), Some(vec![]));
+}
+
+#[test]
+fn readback_keeps_explicit_query_source_precedence_after_phase_one() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let supplied = [Argument {
+        name: b"q",
+        value: b"host",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/x?q=uri").with_argument_sources(Some(&supplied), None),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.readback(b"ARGS_GET:q").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"host"
+    );
+}
