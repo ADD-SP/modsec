@@ -33,6 +33,8 @@ class StaticProfilePairTests(unittest.TestCase):
     def test_actual_producers_observe_same_immutable_profile_and_fixture(self):
         from engine_stage import assess_stage_output, validate_source_receipt
         from adapter import parse_fixture
+        from paired_report import native_observations, rust_observations, paired_report
+        from inventory import inventory
 
         build = subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
                               cwd=ROOT, capture_output=True)
@@ -67,6 +69,7 @@ class StaticProfilePairTests(unittest.TestCase):
             receipt = validate_source_receipt(base64_decode(report["stage_output_raw_base64"]), expected)
             self.assertTrue(receipt["complete"], receipt)
             self.assertEqual(assessment["stage_records"][0]["actual_ordered_ids"], [74601])
+            rust_identity = {"path": fixture.name, "sha256": report["fixture_sha256"], "ordinal": 0}
 
             native_source = ROOT / "verification/crs_offline/native_runner.cpp"
             flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split()
@@ -81,6 +84,28 @@ class StaticProfilePairTests(unittest.TestCase):
             self.assertIn(b"rule\t74601\t", out.stdout)
             self.assertIn(b"logging\t1\t", out.stdout)
             self.assertIn(b"stage\t1\t", out.stdout)
+            native_text = out.stdout.decode()
+            ids = [int(line.split("\t")[1]) for line in native_text.splitlines()
+                   if line.startswith("rule\t")]
+            marker = next(line.split("\t") for line in native_text.splitlines()
+                          if line.startswith("logging\t1\t"))
+            native_record = {"fixture": fixture.name, "fixture_sha256": report["fixture_sha256"],
+                "ordinal": 0, "callback_observation": "unread",
+                "native_output": native_text, "native_returncode": out.returncode,
+                "stage_observations": [{"stage": 1, "observed_log_ids": ids,
+                    "logging_completed": int(marker[2]) >= 0,
+                    "logging_outcome": int(marker[2]), "logging_marker_status": "valid",
+                    "stage_boundary": any(x.startswith("stage\t1\t") for x in native_text.splitlines()),
+                    "stored_channel_observed": marker[3] == "stored_channel=observed",
+                    "native_result": "0"}]}
+            native_rows = native_observations(native_record)
+            rust_rows = rust_observations(rust_identity, assessment)
+            report_pair = paired_report(inventory(d), native_rows, rust_rows)
+            self.assertEqual(len(report_pair["rows"]), 1)
+            row = report_pair["rows"][0]
+            self.assertEqual(row["actual_ids_comparison"], "equal", report_pair)
+            self.assertEqual(row["native"][0]["actual_ordered_ids"], [74601])
+            self.assertEqual(row["rust"][0]["actual_ordered_ids"], [74601])
             after = {name: hashlib.sha256((d / name).read_bytes()).hexdigest()
                      for name in PROFILE}
             self.assertEqual(after, before)
