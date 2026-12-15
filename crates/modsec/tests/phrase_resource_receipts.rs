@@ -34,7 +34,7 @@ fn engine_returns_exact_successful_phrase_reads_only_when_opted_in() {
         "SecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99001,phase:1,deny\"\n",
     );
     let (rules, receipts) = Engine
-        .load_sources_with_phrase_receipts(&[source.clone()])
+        .load_sources_with_phrase_receipts(std::slice::from_ref(&source))
         .unwrap();
     assert_eq!(receipts.len(), 1);
     assert_eq!(receipts[0].path(), phrase_path);
@@ -43,7 +43,7 @@ fn engine_returns_exact_successful_phrase_reads_only_when_opted_in() {
     assert_eq!(receipts[0].contents(), b"amber\n");
     assert!(
         Engine
-            .load_sources_with_phrase_receipts(&[source.clone()])
+            .load_sources_with_phrase_receipts(std::slice::from_ref(&source))
             .unwrap()
             .1[0]
             .contents()
