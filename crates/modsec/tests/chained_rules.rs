@@ -101,6 +101,9 @@ fn grouped_conditions_capture_only_on_complete_match() {
         Outcome::Continue
     );
     assert_eq!(failed_group.tx_get("0").unwrap(), Some(b"POST".as_slice()));
+    // Native v3.0.17 exposes the starter's capture to later rules even when
+    // a continuation fails; the continuation's action still does not run.
+    assert_eq!(failed_group.tx_get("1").unwrap(), Some(b"POST".as_slice()));
     assert_eq!(failed_group.tx_get("done").unwrap(), None);
 
     let mut complete_group = rules.transaction(Request::new("POST"));
