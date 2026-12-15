@@ -948,6 +948,8 @@ enum RuleAction {
     },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
+    /// Override the rule engine mode for this transaction.
+    SetRuleEngine(RuleEngineMode),
     /// Add or remove an ordinary audit part in this transaction.
     ModifyAuditPart {
         part: AuditLogPart,

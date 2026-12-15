@@ -188,6 +188,20 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
     Some(RuleAction::SetAuditEngine(mode))
 }
 
+fn ctl_rule_engine(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleEngine") {
+        return None;
+    }
+    let mode = match value.to_ascii_lowercase().as_str() {
+        "on" => crate::RuleEngineMode::On,
+        "off" => crate::RuleEngineMode::Off,
+        "detectiononly" => crate::RuleEngineMode::DetectionOnly,
+        _ => return None,
+    };
+    Some(RuleAction::SetRuleEngine(mode))
+}
+
 fn ctl_audit_log_parts(control: &str) -> Option<RuleAction> {
     let (name, value) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("auditLogParts") {
@@ -869,6 +883,8 @@ pub(super) fn compile(
                             compiled.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled.push(policy);
+                        } else if let Some(mode) = ctl_rule_engine(control) {
+                            compiled.push(mode);
                         } else if let Some(parts) = ctl_audit_log_parts(control) {
                             compiled.push(parts);
                         } else if control
@@ -876,6 +892,8 @@ pub(super) fn compile(
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
+                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else if control
                             .split_once('=')
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditLogParts"))
@@ -898,6 +916,8 @@ pub(super) fn compile(
                                 line,
                                 "invalid forceRequestBodyVariable value",
                             ));
+                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
+                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -1519,6 +1539,8 @@ pub(super) fn compile(
                             compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
+                        } else if let Some(mode) = ctl_rule_engine(control) {
+                            compiled_actions.push(mode);
                         } else if let Some(parts) = ctl_audit_log_parts(control) {
                             compiled_actions.push(parts);
                         } else if control
@@ -1526,6 +1548,8 @@ pub(super) fn compile(
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
+                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
@@ -1540,6 +1564,8 @@ pub(super) fn compile(
                                 line,
                                 "invalid forceRequestBodyVariable value",
                             ));
+                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
+                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else {
                             return Err(LoadError::new(
                                 line,
