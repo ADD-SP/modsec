@@ -129,6 +129,30 @@ fn secaction_omitted_phase_schedules_in_headers_and_keeps_phase_default_effects(
 }
 
 #[test]
+fn secaction_omitted_phase_without_defaults_executes_in_fresh_transactions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:83023,setvar:TX.fruit=pear,log,msg:'omitted phase fruit'\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:83024,phase:1,pass,nolog,setvar:TX.observed=apple\"\n",
+        ))
+        .unwrap();
+
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.tx_get("TX.fruit").unwrap(), None);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.fruit").unwrap(), Some(&b"pear"[..]));
+        assert_eq!(tx.tx_get("TX.observed").unwrap(), Some(&b"apple"[..]));
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(
+            tx.messages()[0].message.as_deref(),
+            Some("omitted phase fruit")
+        );
+    }
+}
+
+#[test]
 fn later_default_applies_to_prior_rule_and_ordinary_secaction() {
     let rules = Engine
         .load(concat!(
