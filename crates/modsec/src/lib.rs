@@ -1073,6 +1073,9 @@ pub struct AuditLogSection<'a> {
     pub response_status: Option<u16>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
+    /// Effective ordered producer component values in selected section H.
+    /// This is source-configured metadata, not an inferred engine/connector identity.
+    pub producer_components: Option<&'a [String]>,
 }
 
 /// Engine-owned, finalized view of selected ordinary audit facts.
@@ -3079,6 +3082,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .then(|| self.response_status())
                         .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
+                    producer_components: (part == AuditLogPart::H)
+                        .then_some(self.ruleset.component_signatures.as_slice()),
                 })
                 .collect(),
         )

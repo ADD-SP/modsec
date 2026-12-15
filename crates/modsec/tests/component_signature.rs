@@ -16,6 +16,71 @@ fn reads_ordered_effective_component_signatures() {
 }
 
 #[test]
+fn selected_audit_h_exposes_ordered_components_without_inventing_values() {
+    use modsec::{AuditLogPart, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\n",
+            "SecAuditLogParts H\n",
+            "SecComponentSignature \"Apple/1\"\n",
+            "SecComponentSignature \"Pear/2\"\n",
+            "SecComponentSignature \"Apple/1\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    assert!(tx.finalized_audit_record().is_none());
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let view = tx.finalized_audit_record().unwrap();
+    let h = view
+        .sections
+        .iter()
+        .find(|s| s.part == AuditLogPart::H)
+        .unwrap();
+    assert_eq!(
+        h.producer_components.unwrap(),
+        ["Apple/1\"", "Pear/2\"", "Apple/1\""]
+    );
+    assert!(h.messages.is_some());
+    assert!(
+        view.sections
+            .iter()
+            .find(|s| s.part == AuditLogPart::B)
+            .is_none()
+    );
+    let mut other = rules.transaction(Request::with_uri(b"GET", b"/other"));
+    other.process_request_headers().unwrap();
+    other.process_logging().unwrap();
+    assert_eq!(
+        other
+            .finalized_audit_record()
+            .unwrap()
+            .sections
+            .iter()
+            .find(|s| s.part == AuditLogPart::H)
+            .unwrap()
+            .producer_components
+            .unwrap()
+            .len(),
+        3
+    );
+    let no_h = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\n")
+        .unwrap();
+    let mut absent = no_h.transaction(Request::with_uri(b"GET", b"/absent"));
+    absent.process_request_headers().unwrap();
+    absent.process_logging().unwrap();
+    assert!(
+        absent
+            .finalized_audit_record()
+            .unwrap()
+            .sections
+            .iter()
+            .all(|s| s.producer_components.is_none())
+    );
+}
+
+#[test]
 fn component_signature_keyword_is_ascii_case_insensitive() {
     let rules = Engine
         .load("sEcCoMpOnEnTsIgNaTuRe \"ordinary#literal/1\"   # trailing note\n")
