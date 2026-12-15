@@ -1747,19 +1747,24 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(name) = tx_count {
-                    if !matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    if !matches!(
+                        operator,
+                        MethodOperator::Numeric(_)
+                            | MethodOperator::String(crate::StringOperator::Streq)
+                    ) {
+                        return Err(LoadError::new(
+                            line,
+                            "TX count requires a numeric operator or @streq",
+                        ));
                     }
                     crate::state::TxReference::parse_rule(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
-                    let MethodOperator::Numeric(numeric) = operator else {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
-                    };
                     RuleCondition::TxCount {
                         name: name.to_owned(),
-                        operator: numeric,
+                        operator,
                         parameter: parameter.to_owned(),
                         negated,
+                        transformations: transformations.clone(),
                     }
                 } else if let Some(pattern) = tx_regex {
                     RuleCondition::TxRegex {

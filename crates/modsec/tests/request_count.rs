@@ -340,3 +340,79 @@ fn request_header_count_string_equality_uses_decimal_bytes_and_transformations()
         }
     );
 }
+
+#[test]
+fn tx_count_streq_transforms_decimal_count_and_preserves_other_behavior() {
+    let engine = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecAction "id:1190,phase:1,pass,nolog,setvar:TX.fruit=apple,setvar:TX.color=green""#, "\n",
+        r#"SecRule &TX:fruit "@streq 1" "id:120,phase:1,pass,t:length,setvar:TX.label=retained""#, "\n",
+        r#"SecRule TX:label "@streq retained" "id:121,phase:1,deny,status:464""#, "\n",
+    )).unwrap();
+    let mut tx = engine.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 464,
+            rule_id: 121
+        }
+    );
+
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &TX:fruit "@streq %{TX.expected}" "id:122,phase:1,deny,status:465""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = engine.transaction(Request::new("GET"));
+    tx.tx_set("fruit", b"apple").unwrap();
+    tx.tx_set("color", b"green").unwrap();
+    tx.tx_set("expected", b"1").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 465,
+            rule_id: 122
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule &TX:fruit "@eq 2" "id:123,phase:1,deny""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue,
+    );
+}
+
+#[test]
+fn tx_count_streq_distinguishes_absent_and_present_empty() {
+    let absent = run(
+        r#"SecRule &TX:fruit "@streq 0" "id:124,phase:1,deny""#,
+        Request::new("GET"),
+    );
+    assert_eq!(
+        absent,
+        Outcome::Deny {
+            status: 403,
+            rule_id: 124
+        }
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &TX:fruit "@streq 1" "id:125,phase:1,deny""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("fruit", b"").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 125
+        }
+    );
+}
