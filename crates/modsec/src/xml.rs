@@ -169,12 +169,12 @@ mod tests {
         .unwrap();
         assert_eq!(
             args.iter()
-                .map(|a| (a.attribute.as_deref(), a.value.as_str()))
+                .map(|a| (a.element_path.as_deref(), a.value.as_str()))
                 .collect::<Vec<_>>(),
             [
-                (Some("color"), "blue"),
-                (Some("fruit"), "apple"),
-                (Some("fruit"), "pear")
+                (Some("root.color"), "blue"),
+                (Some("root.fruit"), "apple"),
+                (Some("root.fruit"), "pear")
             ]
         );
     }
