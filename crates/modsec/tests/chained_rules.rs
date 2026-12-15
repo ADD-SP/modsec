@@ -260,6 +260,19 @@ fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() 
         Some(b"matched".as_slice())
     );
 
+    // A child may also match using a value seeded before phase execution.
+    let mut seeded = matching.transaction(Request::new("GET"));
+    seeded.tx_set("child", b"matched").unwrap();
+    assert_eq!(
+        seeded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 479,
+            rule_id: 7031
+        }
+    );
+    assert_eq!(seeded.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(seeded.tx_get("child").unwrap(), Some(b"matched".as_slice()));
+
     let child_miss = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -288,6 +301,21 @@ fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() 
         Outcome::Continue
     );
     assert_eq!(no_starter_match.tx_get("fruit").unwrap(), None);
+
+    // A fresh transaction repeats its own writes but observes none from its peer.
+    let mut next = child_miss.transaction(Request::new("GET"));
+    assert_eq!(
+        next.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 480,
+            rule_id: 7033
+        }
+    );
+    assert_eq!(next.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(next.tx_get("child").unwrap(), None);
+    let isolated = child_miss.transaction(Request::new("POST"));
+    assert_eq!(isolated.tx_get("fruit").unwrap(), None);
+    assert_eq!(isolated.tx_get("child").unwrap(), None);
 }
 
 #[test]
