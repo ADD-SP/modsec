@@ -1354,6 +1354,7 @@ pub(super) fn compile(
                                     | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
                                     | "XML"
+                                    | "WEBAPPID"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
