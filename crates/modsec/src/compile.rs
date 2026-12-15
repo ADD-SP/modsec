@@ -1152,6 +1152,7 @@ pub(super) fn compile(
                 let ip_value = variable
                     .strip_prefix("IP:")
                     .or_else(|| variable.strip_prefix("ip:"));
+                let resource_value = variable.strip_prefix("RESOURCE:");
                 let tx_regex = variable
                     .get(..3)
                     .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
@@ -1757,6 +1758,18 @@ pub(super) fn compile(
                         return Err(LoadError::new(line, "invalid IP selector"));
                     }
                     RuleCondition::IpValue {
+                        name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if let Some(name) = resource_value {
+                    if name.is_empty()
+                        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    {
+                        return Err(LoadError::new(line, "invalid RESOURCE selector"));
+                    }
+                    RuleCondition::ResourceValue {
                         name: name.to_owned(),
                         operator,
                         parameter: parameter.to_owned(),

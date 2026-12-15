@@ -1297,6 +1297,60 @@ pub(super) fn request_headers(
                         }),
                     )
                 }
+                RuleCondition::ResourceValue {
+                    name,
+                    operator,
+                    parameter,
+                    negated,
+                } => {
+                    let rhs = parameter.as_bytes().to_vec();
+                    let value = resource_collection_key
+                        .as_deref()
+                        .map(|key| collections.get_resource(key, name))
+                        .transpose()
+                        .map_err(StateError::from)?
+                        .flatten();
+                    let matched = match value.as_deref() {
+                        None => false,
+                        Some(value) => match operator {
+                            MethodOperator::Custom(op) => op
+                                .evaluate(value, &rhs)
+                                .map_err(crate::TransactionError::Operator)?,
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                            MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
+                            MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
+                            MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                operator,
+                                regex,
+                                parameter.as_bytes(),
+                                &rhs,
+                                value,
+                            )?
+                            .is_some(),
+                        },
+                    };
+                    let yes = crate::operators::negate(matched, *negated);
+                    (
+                        yes,
+                        yes.then(|| {
+                            (
+                                value.unwrap_or_default(),
+                                format!("RESOURCE:{name}").into_bytes(),
+                            )
+                        }),
+                    )
+                }
             };
             if !leaf_matches {
                 if member_capture && chain_member {
