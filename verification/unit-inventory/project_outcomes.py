@@ -126,14 +126,26 @@ def project(discovery, outcomes, bindings=None):
                 input_bytes = bytes.fromhex(side["input_hex"])
                 expected_bytes = bytes.fromhex(side["expected_output_hex"])
                 actual_bytes = bytes.fromhex(side["actual_output_hex"])
-                input_valid = hashlib.sha256(input_bytes).hexdigest() == side.get("input_sha256")
+                source_case = source.get("case") or {}
+                source_input = source_case.get("input") if isinstance(source_case, dict) else None
+                source_input_bytes = (source_input.encode("utf-8") if isinstance(source_input, str) else None)
+                expected_raw = side.get("expected_output_raw")
+                source_expected = source_case.get("output") if isinstance(source_case, dict) else None
+                input_valid = (hashlib.sha256(input_bytes).hexdigest() == side.get("input_sha256")
+                               and source_input_bytes == input_bytes
+                               and side.get("id") == f"transformations:{key[1]}#{key[2]}")
+                expected_valid = (side.get("expected_output_state") == "assertable"
+                                  and isinstance(expected_raw, str)
+                                  and expected_raw == source_expected
+                                  and expected_raw.encode("utf-8") == expected_bytes)
             except (KeyError, TypeError, ValueError):
-                input_valid = False
+                input_valid = expected_valid = False
                 expected_bytes = actual_bytes = None
             valid = (isinstance(source_digest, str) and side_digest == source_digest
                      and side.get("adapter_error") is None and input_valid
                      and side.get("conversion_evidence") == "upstream_json2bin_v1"
                      and expected_bytes is not None and actual_bytes is not None
+                     and expected_valid
                      and side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
                      and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
             target["actual_equality"] = (actual_bytes == expected_bytes) if valid else None
