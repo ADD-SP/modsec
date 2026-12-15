@@ -1,0 +1,3 @@
+runtime=ModSecurity v3.0.17 (Linux)
+mode=text input=/tmp/t1189-native/fixtures/rule-unknown-id.conf
+load=-1 error="Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 118. Expecting an action, got:  IDENTIFIER:93101,phase:2,pass,log,msg:'Apple-ID-PHASE',logdata:'Pear-iD-pHaSe'\""
