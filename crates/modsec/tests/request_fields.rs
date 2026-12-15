@@ -3450,6 +3450,64 @@ fn json_no_files_limit_retains_measured_error_message_without_changing_parser_po
 }
 
 #[test]
+fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention() {
+    // Keep the request-body policy signal separate from parser status and from
+    // host blocking: a valid JSON document over the no-files cap is not parsed,
+    // but the ordinary REQBODY_ERROR variable remains visible to later rules.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess On\n",
+        "SecRequestBodyLimit 1024\n",
+        "SecRequestBodyNoFilesLimit 16\n",
+        "SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98126,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"@streq 1\" \"id:98127,phase:2,pass,log,msg:'policy flag',logdata:'%{REQBODY_ERROR}:%{REQBODY_ERROR_MSG}'\"\n",
+        "SecRule REQBODY_ERROR \"@streq 1\" \"id:98128,phase:5,pass,log,msg:'retained policy flag',logdata:'%{REQBODY_ERROR}'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    for (body, expected) in [
+        (br#"{"fruit":"pear"}"#.as_slice(), false),
+        (br#"{"fruit":"peach"}"#, true),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.request_body_error(), expected);
+        let phase2 = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == 98127);
+        assert_eq!(phase2.is_some(), expected);
+        if expected {
+            assert_eq!(
+                tx.message_logdata_bytes(0),
+                Some(
+                    b"1:Request body excluding files is bigger than the maximum expected."
+                        .as_slice()
+                )
+            );
+            assert!(
+                tx.request_body_arguments()
+                    .is_none_or(|args| args.is_empty())
+            );
+        }
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().any(|message| message.rule_id == 98128),
+            expected
+        );
+    }
+}
+
+#[test]
 fn request_body_marker_collection_counts_compile_and_match() {
     let rules = Engine
         .load(

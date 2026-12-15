@@ -4393,6 +4393,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request_body_decision = Some(decision);
         self.state
             .set_inbound_data_error(decision.inbound_data_error());
+        self.state
+            .set_request_body_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
             self.request_body_error = true;
             if self.request_body_processor == "JSON" {
@@ -4667,6 +4669,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        self.state.set_request_body_error(self.request_body_error);
         self.process_phase_once_with_request(2, request)
     }
 
