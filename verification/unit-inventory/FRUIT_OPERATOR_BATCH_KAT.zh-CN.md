@@ -11,3 +11,5 @@ python3 -m unittest verification/unit-inventory/test_fruit_operator_batch.py
 原生生产者调用前后都会重新读取已准入源文件，并核对原始字节/摘要及发现清单。负向 KAT 会修改并删除源文件，确认两者均不能被当作有效测量。
 
 生产者路径还支持按文件稀疏投影：选中的用例携带源文件序号，而非压缩后的请求序号。`test_sparse_operator_projection_keeps_original_file_ordinals` 在两条合成操作符用例之间放置一条不支持的 JSON 行，并运行两个组件生产者，检查原始序号和有效输入。旧版按位置索引的流水线仍未改造；此增量范围有限，不涵盖该旧路径。
+
+两个生产者均会在不支持的已声明操作符两侧保留受支持的同级用例。Rust 适配器精确的 `not_supported_operator` 响应，以及原生运行器经 ID/输入回显认证的 `ERROR\tunknown operator` 帧，均明确表示无结果，绝不作为测量值。原生 KAT 使用不可变源字节及摘要、原始序号，并通过实际本地参考生产者运行合成 `contains`、不支持操作符及 `streq` 用例。格式错误或其他错误响应、重复 ID、缺失/多余身份仍会失败关闭。发现账本仍是分母；这是 §5.5 的工具/验证范围证据，不是引擎行为结果。

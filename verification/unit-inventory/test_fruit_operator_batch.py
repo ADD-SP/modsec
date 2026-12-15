@@ -213,6 +213,67 @@ class MeasuredFruitBatchKat(unittest.TestCase):
             self.assertEqual([row["effective_input_hex"] for row in native],
                              [row["effective_input_hex"] for row in rust])
 
+    def test_rust_unsupported_operator_isolated_from_supported_siblings(self):
+        # Tiny in-memory declarations exercise real producer protocol; the
+        # unsupported sibling must remain explicit without suppressing peers.
+        digest = "0" * 64
+        bindings = []
+        for ordinal, name, value, param in (
+                (0, "contains", "apple", "app"),
+                (1, "futureSyntheticOperator", "pear", "p"),
+                (2, "streq", "pear", "pear")):
+            case = {"name": name, "input": value, "param": param, "ret": 1}
+            bindings.append({"identity": {"category": "operators", "path": "synthetic.json",
+                                            "ordinal": ordinal},
+                             "source_sha256": digest, "case": case,
+                             "input_bytes": value.encode()})
+        rows = fruit_operator_batch._rust_rows(bindings)
+        self.assertEqual([row["ordinal"] for row in rows], [0, 1, 2])
+        self.assertIsNone(rows[0]["adapter_error"])
+        self.assertEqual(rows[1]["adapter_error"], "unsupported_operator")
+        self.assertIsNone(rows[1]["observation"])
+        self.assertTrue(rows[2]["observation"])
+
+    def test_native_unsupported_operator_isolated_from_supported_siblings(self):
+        # Use a real source snapshot/ledger and native adapter protocol, not a
+        # mocked response. The unknown operator is one declared sibling only.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "operators" / "synthetic.json"
+            path.parent.mkdir()
+            cases = [
+                {"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1},
+                {"type": "op", "name": "futureSyntheticOperator", "input": "pear", "param": "p", "ret": 1},
+                {"type": "op", "name": "streq", "input": "pear", "param": "pear", "ret": 1},
+            ]
+            raw = __import__("json").dumps(cases, separators=(",", ":")).encode()
+            path.write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            discovered, _, ledger = extract.extract(root, "synthetic-native-siblings-v1")
+            bindings = [{"identity": {"category": row["category"], "path": row["source"],
+                                       "ordinal": row["ordinal"]}, "source_sha256": digest,
+                         "case": row["case"], "input_bytes": row["case"]["input"].encode()}
+                        for row in discovered]
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+            self.assertEqual([row["ordinal"] for row in rows], [0, 1, 2])
+            self.assertEqual([rows[i]["observation"] for i in (0, 2)], [True, True])
+            self.assertIsNone(rows[1]["observation"])
+            self.assertEqual(rows[1]["adapter_error"], "unsupported_operator")
+            self.assertEqual([rows[i]["assertion"] for i in (0, 2)], ["pass", "pass"])
+            rust_rows = fruit_operator_batch._rust_rows(bindings)
+            report = paired_report.report(ledger,
+                {"side": "native", "producer": paired_report.PRODUCERS["native"],
+                 "source_sha256": "per-row", "rows": rows},
+                {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                 "source_sha256": "per-row", "rows": rust_rows})
+            self.assertEqual(len(report["comparisons"]), 3)
+            self.assertEqual([item["status"] for item in report["comparisons"]],
+                             ["compared", "unavailable", "compared"])
+            unsupported = report["comparisons"][1]
+            self.assertIsNone(unsupported["native"]["outcomes"][0]["observation"])
+            self.assertEqual(unsupported["native"]["outcomes"][0]["adapter_error"],
+                             "unsupported_operator")
+
 
 if __name__ == "__main__":
     unittest.main()
