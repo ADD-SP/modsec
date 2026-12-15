@@ -194,41 +194,14 @@ fn expand(
                         ),
                     });
                 }
-                let mut matches = vec![base.to_owned()];
-                for component in components {
-                    let std::path::Component::Normal(component) = component else {
-                        continue;
-                    };
-                    let segment = component.to_string_lossy();
-                    let mut next = Vec::new();
-                    for current in matches {
-                        if segment.contains(['*', '?']) {
-                            let entries =
-                                fs::read_dir(&current).map_err(|source| SourceError::Io {
-                                    path: current.clone(),
-                                    source,
-                                })?;
-                            for entry in entries {
-                                let entry = entry.map_err(|source| SourceError::Io {
-                                    path: current.clone(),
-                                    source,
-                                })?;
-                                if entry.file_name().to_str().is_some_and(|name| {
-                                    wildcard_match(segment.as_bytes(), name.as_bytes())
-                                }) {
-                                    next.push(entry.path());
-                                }
-                            }
-                        } else {
-                            next.push(current.join(component));
-                        }
-                    }
-                    next.sort();
-                    matches = next;
+                // ModSecurity first interprets a relative Include from the
+                // process working directory, then falls back to the including
+                // file's directory. Prefer the first location only when the
+                // complete pattern has at least one regular-file match.
+                let mut matches = expand_pattern(Path::new("."), &components)?;
+                if matches.is_empty() && base != Path::new(".") {
+                    matches = expand_pattern(base, &components)?;
                 }
-                let mut matches: Vec<_> =
-                    matches.into_iter().filter(|path| path.is_file()).collect();
-                matches.sort();
                 if matches.is_empty() {
                     stack.pop();
                     return Err(SourceError::RuleAt {
@@ -243,7 +216,13 @@ fn expand(
                     expand(&target, stack, output, expanded, root_source)?;
                 }
             } else {
-                expand(&base.join(include), stack, output, expanded, root_source)?;
+                let from_cwd = Path::new(".").join(include);
+                let target = if from_cwd.is_file() {
+                    from_cwd
+                } else {
+                    base.join(include)
+                };
+                expand(&target, stack, output, expanded, root_source)?;
             }
         } else {
             output.push(SourceLine {
@@ -257,6 +236,48 @@ fn expand(
     }
     stack.pop();
     Ok(())
+}
+
+fn expand_pattern(
+    root: &Path,
+    components: &[std::path::Component<'_>],
+) -> Result<Vec<PathBuf>, SourceError> {
+    let mut matches = vec![root.to_owned()];
+    for component in components {
+        let std::path::Component::Normal(component) = component else {
+            continue;
+        };
+        let segment = component.to_string_lossy();
+        let mut next = Vec::new();
+        for current in matches {
+            if segment.contains(['*', '?']) {
+                let entries = fs::read_dir(&current).map_err(|source| SourceError::Io {
+                    path: current.clone(),
+                    source,
+                })?;
+                for entry in entries {
+                    let entry = entry.map_err(|source| SourceError::Io {
+                        path: current.clone(),
+                        source,
+                    })?;
+                    if entry
+                        .file_name()
+                        .to_str()
+                        .is_some_and(|name| wildcard_match(segment.as_bytes(), name.as_bytes()))
+                    {
+                        next.push(entry.path());
+                    }
+                }
+            } else {
+                next.push(current.join(component));
+            }
+        }
+        next.sort();
+        matches = next;
+    }
+    let mut matches: Vec<_> = matches.into_iter().filter(|path| path.is_file()).collect();
+    matches.sort();
+    Ok(matches)
 }
 
 // Byte-oriented filename matcher: `?` matches one byte and `*` any sequence.
@@ -339,6 +360,43 @@ mod tests {
                 status: 403,
                 rule_id: 9
             }
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn relative_include_prefers_working_directory_then_falls_back_to_parent() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        let cwd_file = std::env::current_dir().unwrap().join(format!(
+            "include-{}-{}.conf",
+            std::process::id(),
+            dir.file_name().unwrap().to_string_lossy()
+        ));
+        let include_name = cwd_file.file_name().unwrap().to_string_lossy();
+        fs::write(
+            dir.join("nested/main.conf"),
+            format!("Include {include_name}\n"),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("nested").join(include_name.as_ref()),
+            "SecRuleEngine On\n",
+        )
+        .unwrap();
+        fs::write(&cwd_file, "SecRuleEngine Off\n").unwrap();
+        let loaded = load(&dir.join("nested/main.conf")).unwrap();
+        assert_eq!(loaded[1].path, fs::canonicalize(&cwd_file).unwrap());
+        fs::remove_file(&cwd_file).unwrap();
+        fs::write(
+            dir.join("nested/main.conf"),
+            format!("Include {include_name}\n"),
+        )
+        .unwrap();
+        let loaded = load(&dir.join("nested/main.conf")).unwrap();
+        assert_eq!(
+            loaded[1].path,
+            fs::canonicalize(dir.join("nested").join(include_name.as_ref())).unwrap()
         );
         fs::remove_dir_all(dir).unwrap();
     }
