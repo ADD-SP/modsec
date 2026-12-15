@@ -1881,22 +1881,19 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
-    fn append_message_contexts(&mut self, first_new: usize, phase: u8) {
-        self.message_contexts
-            .extend(self.messages[first_new..].iter().map(|message| {
-                RuleMessageContext {
-                    transaction_id: self.observer_transaction_id,
-                    phase,
-                    decision: message.decision,
-                    status: message.status,
-                    origin: self.ruleset.rule_origin(message.rule_id).map(|origin| {
-                        RuleMessageOrigin {
-                            path: origin.path().to_path_buf(),
-                            line: origin.line(),
-                        }
-                    }),
-                }
-            }));
+    fn enrich_message_context_origins(&mut self, first_new: usize) {
+        for (message, context) in self.messages[first_new..]
+            .iter()
+            .zip(&mut self.message_contexts[first_new..])
+        {
+            context.origin =
+                self.ruleset
+                    .rule_origin(message.rule_id)
+                    .map(|origin| RuleMessageOrigin {
+                        path: origin.path().to_path_buf(),
+                        line: origin.line(),
+                    });
+        }
     }
 
     /// Return this transaction's opaque process-local observer correlation token.
@@ -2320,10 +2317,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
-        self.append_message_contexts(first_new_message, 1);
+        self.enrich_message_context_origins(first_new_message);
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -2793,10 +2791,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
-        self.append_message_contexts(first_new_message, phase);
+        self.enrich_message_context_origins(first_new_message);
         match evaluated {
             Ok(outcome) => {
                 if phase != 2 && phase < 4 {

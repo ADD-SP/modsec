@@ -151,6 +151,7 @@ pub(super) fn request_headers(
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
+    message_contexts: &mut Vec<crate::RuleMessageContext>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -1416,6 +1417,15 @@ pub(super) fn request_headers(
                             message.status = Some(*status);
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
+                            message_contexts.push(crate::RuleMessageContext {
+                                transaction_id,
+                                phase,
+                                decision: messages
+                                    .last()
+                                    .map_or(crate::RuleMessageDecision::Ordinary, |m| m.decision),
+                                status: messages.last().and_then(|m| m.status),
+                                origin: None,
+                            });
                             if let Some(observer) = observer {
                                 let occurrence = messages.len() - 1;
                                 let _ =
@@ -1521,6 +1531,14 @@ pub(super) fn request_headers(
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
+            let retained = messages.last().expect("message was just appended");
+            message_contexts.push(crate::RuleMessageContext {
+                transaction_id,
+                phase,
+                decision: retained.decision,
+                status: retained.status,
+                origin: None,
+            });
             if let Some(observer) = observer {
                 let occurrence = messages.len() - 1;
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -1666,6 +1684,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1701,6 +1720,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1731,6 +1751,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
@@ -1821,6 +1842,7 @@ mod tests {
                 0,
                 &mut messages,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1895,6 +1917,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
