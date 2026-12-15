@@ -43,6 +43,7 @@ fn malformed_or_unsupported_update_is_rejected() {
         "SecRuleUpdateActionById nope \"msg:'x'\"",
         "SecRuleUpdateActionById 42301 \"unknown:'x'\"",
         "SecRuleUpdateActionById 42301 \"\"",
+        "SecRuleUpdateActionById 42301 \"severity:purple\"",
     ] {
         assert!(Engine.load(input).is_err(), "accepted {input}");
     }
