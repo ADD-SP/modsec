@@ -1333,13 +1333,12 @@ pub struct Engine;
 impl Engine {
     /// Compile an engine-mode unit followed by an ordinary method-rule unit.
     ///
-    /// This deliberately narrow composition API accepts only `SecRuleEngine`
-    /// in the first unit (or an empty unit), and `SecRuleEngine` plus
-    /// `REQUEST_METHOD` `SecRule` directives in the second. Other directives
+    /// This deliberately narrow composition API accepts `SecRuleEngine` and
+    /// ordinary `REQUEST_METHOD` `SecRule` directives in either unit. Other directives
     /// and split/chained rule syntax are rejected, never discarded. If both
     /// units set a mode, the first explicit mode controls the compiled set;
     /// otherwise the second mode (or DetectionOnly default) applies. Rules are
-    /// compiled exactly once from the second unit and retain its origin.
+    /// compiled once in unit order and retain their origins.
     /// `load_sources` remains the combined-stream API.
     ///
     /// # Examples
@@ -1444,7 +1443,7 @@ impl Engine {
             }
             Ok(mode)
         }
-        let first_mode = mode_of(mode_unit.text, &mode_unit.path, false)?;
+        let first_mode = mode_of(mode_unit.text, &mode_unit.path, true)?;
         let second_mode = mode_of(method_unit.text, &method_unit.path, true)?;
         let strip_mode = |unit: &ConfigSource<'_>| -> String {
             unit.text
@@ -1463,8 +1462,12 @@ impl Engine {
                 .collect::<Vec<_>>()
                 .join("\n")
         };
+        let first_text = strip_mode(&mode_unit);
         let second_text = strip_mode(&method_unit);
-        let mut rules = self.load_sources(&[ConfigSource::new(&method_unit.path, &second_text)])?;
+        let mut rules = self.load_sources(&[
+            ConfigSource::new(&mode_unit.path, &first_text),
+            ConfigSource::new(&method_unit.path, &second_text),
+        ])?;
         rules.mode = first_mode
             .or(second_mode)
             .unwrap_or(RuleEngineMode::DetectionOnly);
