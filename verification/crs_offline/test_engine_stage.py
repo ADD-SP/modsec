@@ -29,11 +29,22 @@ class EngineStageTests(unittest.TestCase):
             case = parse_fixture(fixture.read_bytes(), fixture.name)[0]
         ledger = invocation_ledger(case, "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=unavailable\t\n")
         body_rows = [row for row in ledger if row["phase"] == "BODY"]
-        self.assertEqual([row["status"] for row in body_rows], ["not_called", "not_called", "not_called"])
-        self.assertEqual(body_rows[0]["reason"], body_rows[1]["reason"])
-        self.assertNotEqual(body_rows[2]["reason"], "host invokes request body only for non-empty bytes")
+        self.assertEqual([row["status"] for row in body_rows], ["not_called", "not_called", "unobserved"])
+        self.assertNotEqual(body_rows[0]["reason"], body_rows[1]["reason"])
+        self.assertEqual(body_rows[2]["reason"], "no bridge observation")
         self.assertEqual([row["call_index"] for row in ledger], list(range(len(ledger))))
         self.assertEqual(ledger[0]["status"], "outcome")
+
+    def test_eligible_missing_row_is_unobserved_not_not_called(self):
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "case.yaml"
+            fixture.write_text('''tests:\n- test_id: x\n  stages:\n  - input: {method: GET}\n''')
+            case = parse_fixture(fixture.read_bytes(), fixture.name)[0]
+        ledger = invocation_ledger(case, "")
+        self.assertEqual(ledger[0]["status"], "unobserved")
+        self.assertEqual(ledger[0]["reason"], "no bridge observation")
+        self.assertEqual(ledger[-1]["status"], "unobserved")
 
     def test_unsupported_fields_and_assertions_are_not_hidden(self):
         with tempfile.TemporaryDirectory() as directory:

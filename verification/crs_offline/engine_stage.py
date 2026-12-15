@@ -55,14 +55,17 @@ def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
             except ValueError:
                 continue
             phase = fields[2]
-            observed[(stage_index, phase)] = ("error" if fields[3] == "error" else "outcome",
-                                                "\t".join(fields[4:]) if fields[3] == "error" else fields[3])
+            status = "error" if fields[3] == "error" else "outcome"
+            observed[(stage_index, phase)] = (status,
+                "\t".join(fields[4:]) if status == "error" else fields[3])
     ledger: list[dict[str, object]] = []
     for stage in case.stages:
         values = stage.input
         candidates = [("HEADERS", True, "host always invokes request headers"),
-                      ("BODY", bool(values.get("data", values.get("body", ""))),
-                       "host invokes request body only for non-empty bytes"),
+            ("BODY", bool(values.get("data", values.get("body", ""))),
+             ("host skips request body: body field is absent" if "data" not in values and "body" not in values else
+              "host skips request body: body bytes are empty") if values.get("data", values.get("body", "")) == ""
+             else "host invokes request body only for non-empty bytes"),
                       ("RESPONSE_HEADERS", values.get("response_status") is not None,
                        "response status absent"),
                       ("RESPONSE_BODY", values.get("response_status") is not None and
@@ -76,7 +79,10 @@ def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
             elif not eligible:
                 row.update({"status": "not_called", "reason": reason})
             else:
-                row.update({"status": "not_called", "reason": "no bridge observation"})
+                # Absence of a bridge row is not evidence the host skipped the
+                # call: it may have failed earlier or the bridge output may be
+                # incomplete. Keep that distinct from policy-based omission.
+                row.update({"status": "unobserved", "reason": "no bridge observation"})
             ledger.append(row)
     return ledger
 
