@@ -263,9 +263,8 @@ fn expand(
 fn wildcard_match(pattern: &[u8], text: &[u8]) -> bool {
     let (mut p, mut t, mut star, mut retry) = (0, 0, None, 0);
     while t < text.len() {
-        if p < pattern.len()
-            && pattern[p] != b'*'
-            && (pattern[p] == b'?' || pattern[p] == text[t]) {
+        if p < pattern.len() && pattern[p] != b'*' && (pattern[p] == b'?' || pattern[p] == text[t])
+        {
             p += 1;
             t += 1;
         } else if p < pattern.len() && pattern[p] == b'*' {
