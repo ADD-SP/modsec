@@ -3889,6 +3889,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &request,
             &mut self.state,
+            &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
@@ -3911,6 +3912,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
+            &mut self.message_text_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
