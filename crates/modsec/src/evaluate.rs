@@ -634,12 +634,24 @@ pub(super) fn request_headers(
                                 }]
                             })
                         } else if selector.eq_ignore_ascii_case("RULE:logdata") {
-                            rule.logdata.as_deref().map(|value| {
-                                vec![crate::variables::Value {
-                                    key: Some(b"RULE:logdata"),
-                                    bytes: std::borrow::Cow::Borrowed(value.as_bytes()),
-                                }]
-                            })
+                            rule.logdata
+                                .as_deref()
+                                .map(|value| {
+                                    state
+                                        .expand_message_with_request(
+                                            value.as_bytes(),
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                        )
+                                        .map(|expanded| crate::variables::Value {
+                                            key: Some(b"RULE:logdata"),
+                                            bytes: std::borrow::Cow::Owned(expanded),
+                                        })
+                                        .map_err(TransactionError::State)
+                                })
+                                .transpose()?
+                                .map(|value| vec![value])
                         } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
