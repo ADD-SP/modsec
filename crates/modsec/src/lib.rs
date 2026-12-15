@@ -598,6 +598,8 @@ pub enum PhaseCallFailure {
     RequestBodyProcessing,
     Operator,
     OperatorFailure,
+    /// A native detection backend failed during evaluation.
+    DetectorBackend,
     Transformation,
     TransformationFailure,
     Variable,
@@ -3628,6 +3630,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                     TransactionError::Operator(_) => PhaseCallFailure::Operator,
                     TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                    TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
                     TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                     TransactionError::TransformationFailure(_) => {
                         PhaseCallFailure::TransformationFailure
