@@ -722,12 +722,13 @@ enum RuleCondition {
         name: String,
     },
     /// Apply a supported byte or numeric operator to the request method.
-    /// Compare the scalar TX collection cardinality using a numeric operator.
+    /// Compare the scalar TX collection cardinality.
     TxCount {
         name: String,
-        operator: NumericOperator,
+        operator: MethodOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Compare the number of members in a whole request collection (`&ARGS` or
     /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.

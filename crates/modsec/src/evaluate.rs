@@ -1113,18 +1113,25 @@ pub(super) fn request_headers(
                     operator,
                     parameter,
                     negated,
+                    transformations,
                 } => {
                     let reference_text = format!("&TX:{name}");
                     let reference = crate::state::TxReference::parse_rule(&reference_text)?;
                     let count = state.lookup(reference)?.count.to_string();
-                    let matched = (count.as_bytes().to_vec(), format!("TX:{name}").into_bytes());
+                    let transformed =
+                        apply_rule_transformations(count.as_bytes(), transformations, None)?;
+                    let matched = (transformed.into_owned(), format!("TX:{name}").into_bytes());
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let yes =
-                        crate::operators::negate(operator.evaluate(&matched.0, &rhs), *negated);
+                    let matched_result = match operator {
+                        MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
+                        _ => false,
+                    };
+                    let yes = crate::operators::negate(matched_result, *negated);
                     (yes, Some(matched))
                 }
                 RuleCondition::RequestCount {
