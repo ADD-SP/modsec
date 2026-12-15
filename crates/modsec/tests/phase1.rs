@@ -230,6 +230,24 @@ fn css_decode_is_available_through_public_rule_pipeline() {
 }
 
 #[test]
+fn html_entity_decode_is_available_for_ordinary_fruit_uri_labels() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/pear&apple\" \"id:98210,phase:1,deny,t:htmlEntityDecode\"\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/pear.apple\" \"id:98211,phase:1,deny,t:htmlEntityDecode\"\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/pear\" \"id:98212,phase:1,deny,t:htmlEntityDecode\"\n",
+    )).unwrap();
+    for (input, id) in [
+        ("/fruit/pear&amp;apple", 98210),
+        ("/fruit/pear&period;apple", 98211),
+        ("/fruit/pe&#97;r", 98212),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", input.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: id });
+    }
+}
+
+#[test]
 fn escape_seq_decode_runs_through_public_rules_and_rejects_unknown_spelling() {
     let rules = Engine
         .load(concat!(
