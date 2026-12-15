@@ -191,7 +191,7 @@ class RustStreamingBridgeTests(unittest.TestCase):
             "rules": [
                 "SecRuleEngine On",
                 "SecResponseBodyAccess On",
-                'SecRule RESPONSE_STATUS "@streq 200" "id:74,phase:3,deny,status:421"',
+                'SecRule RESPONSE_STATUS "@streq 201" "id:74,phase:3,deny,status:421"',
                 'SecRule RESPONSE_BODY "@streq body-without-status" "id:73,phase:4,deny,status:420"',
             ],
             "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
