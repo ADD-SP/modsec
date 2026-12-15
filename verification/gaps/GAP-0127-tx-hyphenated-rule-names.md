@@ -30,14 +30,16 @@
   readback. Test exclusively used synthetic offline data.
 - **Repair / regression:** The rule-language TX parser/assignment normalization
   accepts letters, digits, `_`, and single non-leading/non-trailing `-`,
-  case-insensitively. The public `TxReference::parse` and host state setter
-  retain their old stricter grammar. Leading, trailing, repeated hyphens and
+  case-insensitively. The public `TxReference::parse`, lookup, and all direct
+  host `apply_setvar*` entry points retain their old stricter grammar; the
+  compiled rule executor uses a private rule-scoped assignment path. Leading, trailing, repeated hyphens and
   malformed names continue to error. See `crates/modsec/tests/tx_hyphenated_names.rs`
   and state unit tests.
   Re-run with `cargo test --workspace --locked`.
 - **Reconciliation:** Existing negative controls remain but are precisely
-  separated: host setter rejects `bad-name`, public `TxReference::parse`
-  rejects `fruit-label`, while rule-language parser rejects `fruit--label`,
+  separated: host setters and direct setvar APIs reject `bad-name` and
+  `fruit-label`; public `TxReference::parse` rejects `fruit-label`, while the
+  compiled rule path accepts ordinary internal hyphens. Rule-language parser rejects `fruit--label`,
   `-fruit-label`, and `fruit-label-`. The earlier `fruit--label!` assertion
   was insufficient because `!` alone invalidated that spelling; malformed
   hyphens are now tested without that confound. An assertion rejecting

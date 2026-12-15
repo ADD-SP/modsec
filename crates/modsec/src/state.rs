@@ -748,13 +748,12 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<(), StateError> {
-        self.apply_setvar_bytes_with_rule_revision(
+        self.apply_setvar_bytes_impl(
             action,
             matched,
             request_method,
             request,
-            None,
-            None,
+            (None, None, false),
         )
     }
 
@@ -769,6 +768,24 @@ impl TransactionState {
         rule_revision: Option<&[u8]>,
         rule_id: Option<crate::RuleId>,
     ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_impl(
+            action,
+            matched,
+            request_method,
+            request,
+            (rule_revision, rule_id, true),
+        )
+    }
+
+    fn apply_setvar_bytes_impl(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        rule_context: (Option<&[u8]>, Option<crate::RuleId>, bool),
+    ) -> Result<(), StateError> {
+        let (rule_revision, rule_id, allow_rule_hyphen) = rule_context;
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -780,7 +797,7 @@ impl TransactionState {
         if let Some(name) = expression.strip_prefix(b"!") {
             let name =
                 std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
-            let key = normalize_rule_name(name)?;
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
             self.values.remove(&key);
             return Ok(());
         }
@@ -788,7 +805,7 @@ impl TransactionState {
             // ModSecurity's setvar grammar treats a bare variable as set-to-one.
             let name = std::str::from_utf8(expression)
                 .map_err(|_| StateError::InvalidName(display_action()))?;
-            let key = normalize_rule_name(name)?;
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
             self.values.insert(key, b"1".to_vec());
             return Ok(());
         };
@@ -833,7 +850,7 @@ impl TransactionState {
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
-            let key = normalize_rule_name(name)?;
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
             let current_bytes = self.values.get(&key).map(Vec::as_slice);
             let current = match current_bytes {
                 None => 0,
@@ -854,7 +871,7 @@ impl TransactionState {
             self.values.insert(key, value.to_string().into_bytes());
             Ok(())
         } else {
-            let key = normalize_rule_name(name)?;
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
             self.values.insert(key, expanded);
             Ok(())
         }
@@ -950,6 +967,14 @@ fn normalize_rule_name(name: &str) -> Result<String, StateError> {
     normalize_rule_name_unprefixed(name)
 }
 
+fn normalize_assignment_name(name: &str, allow_rule_hyphen: bool) -> Result<String, StateError> {
+    if allow_rule_hyphen {
+        normalize_rule_name(name)
+    } else {
+        normalize_name(name)
+    }
+}
+
 fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
     if name.is_empty()
         || !name
@@ -1003,7 +1028,26 @@ mod tests {
             state.set("fruit-label", "bad"),
             Err(StateError::InvalidName(_))
         ));
-        state.apply_setvar("setvar:TX.fruit-label=apple").unwrap();
+        for action in [
+            "setvar:TX.fruit-label=apple",
+            "setvar:!TX.fruit-label",
+            "setvar:TX.fruit-label=+1",
+        ] {
+            assert!(matches!(
+                state.apply_setvar(action),
+                Err(StateError::InvalidName(_))
+            ));
+        }
+        state
+            .apply_setvar_bytes_with_rule_revision(
+                b"setvar:TX.fruit-label=apple",
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
         assert_eq!(
             state
                 .lookup(TxReference::parse_rule("TX:FRUIT-LABEL").unwrap())
@@ -1011,7 +1055,16 @@ mod tests {
                 .value,
             TxValue::Present(b"apple")
         );
-        state.apply_setvar("setvar:TX.Fruit-Label=pear").unwrap();
+        state
+            .apply_setvar_bytes_with_rule_revision(
+                b"setvar:TX.Fruit-Label=pear",
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
         assert_eq!(
             state
                 .lookup(TxReference::parse_rule("TX:fruit-label").unwrap())
