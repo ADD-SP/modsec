@@ -94,11 +94,24 @@ def report(discovery, native, rust):
     # Keep a one-for-one declaration ledger, including repeated identities and
     # each declaration's own digest. Pair comparisons intentionally group by
     # identity; they are not a substitute for this case-level denominator.
-    declared_case_ledger = [{
-        "identity": {**row["identity"], "sha256": row.get("source", {}).get("sha256")
-                     if isinstance(row.get("source"), dict) else None},
-        "disposition": row.get("status"),
-    } for row in declared]
+    comparison_by_key = {tuple(item["identity"]): item for item in comparisons}
+    declared_case_ledger = []
+    for row in declared:
+        key = tuple(row["identity"])
+        pair = comparison_by_key.get(key)
+        # The discovery ledger is the denominator. Attach the observations
+        # that were (or were not) available for this exact declared identity;
+        # never infer pairing success from a complete discovery inventory.
+        declared_case_ledger.append({
+            "identity": {**row["identity"], "sha256": row.get("source", {}).get("sha256")
+                         if isinstance(row.get("source"), dict) else None},
+            "discovery_disposition": row.get("status"),
+            "disposition": row.get("status"),
+            "pair_disposition": pair.get("status") if pair else "unavailable",
+            "native_observations": left.get(key, []),
+            "rust_observations": right.get(key, []),
+            "actuals_equal": pair.get("actuals_equal") if pair else None,
+        })
     return {"accounting": {"declared_cases": len(declared),
             "unique_declared_identities": len(unique_declared),
             "duplicate_declared_case_rows": len(declared) - len(unique_declared),

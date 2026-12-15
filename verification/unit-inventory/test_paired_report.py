@@ -125,6 +125,8 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual([row["identity"]["sha256"] for row in ledger],
                          ["fruit-hash", "different-fruit-digest"])
         self.assertEqual([row["disposition"] for row in ledger], ["duplicate_source"] * 2)
+        self.assertTrue(all(row["pair_disposition"] == "unavailable" for row in ledger))
+        self.assertTrue(all(row["native_observations"] == [] and row["rust_observations"] == [] for row in ledger))
         self.assertEqual(result["comparisons"][0]["status"], "unavailable")
 
     def test_failed_discovery_source_and_unexpected_records_remain_accounted(self):
@@ -147,6 +149,10 @@ class PairedReportTests(unittest.TestCase):
         self.assertTrue(any(row["status"] == "orphan" for row in result["streams"]["native"]["rows"]))
         self.assertEqual(len(result["comparisons"]), 1)
         self.assertNotEqual(result["comparisons"][0]["status"], "compared")
+        case = result["accounting"]["declared_case_ledger"][0]
+        self.assertEqual(case["pair_disposition"], result["comparisons"][0]["status"])
+        self.assertEqual(case["native_observations"], [])
+        self.assertEqual(case["rust_observations"], [])
 
     def test_non_object_rows_are_preserved_as_invalid_not_missing(self):
         n, r = self.stream("native"), self.stream("rust")
