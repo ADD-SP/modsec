@@ -251,10 +251,23 @@ fn expand_pattern(
         let mut next = Vec::new();
         for current in matches {
             if segment.contains(['*', '?']) {
-                let entries = fs::read_dir(&current).map_err(|source| SourceError::Io {
-                    path: current.clone(),
-                    source,
-                })?;
+                let entries = match fs::read_dir(&current) {
+                    Ok(entries) => entries,
+                    Err(source)
+                        if matches!(
+                            source.kind(),
+                            std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+                        ) =>
+                    {
+                        continue;
+                    }
+                    Err(source) => {
+                        return Err(SourceError::Io {
+                            path: current.clone(),
+                            source,
+                        });
+                    }
+                };
                 for entry in entries {
                     let entry = entry.map_err(|source| SourceError::Io {
                         path: current.clone(),
@@ -656,6 +669,12 @@ mod tests {
         assert!(
             matches!(load(&dir.join("main.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 1)
         );
+        fs::write(dir.join("main.conf"), "Include absent*/child.conf\n").unwrap();
+        assert!(matches!(
+            load(&dir.join("main.conf")),
+            Err(SourceError::RuleAt { source, .. })
+                if source.line() == 1 && source.to_string().contains("matched no files")
+        ));
         fs::write(dir.join("main.conf"), "Include $(touch nope)\n").unwrap();
         assert!(load(&dir.join("main.conf")).is_err());
         assert!(!dir.join("nope").exists());
