@@ -54,6 +54,23 @@ fn match_regex_operator(
     }
 }
 
+/// Evaluate an `@rx` operand after transaction macro expansion. The compiled
+/// expression on the rule remains the fast path for an unchanged literal.
+fn match_regex_operand(
+    operator: &MethodOperator,
+    compiled: &crate::regex::Regex,
+    original: &[u8],
+    expanded: &[u8],
+    subject: &[u8],
+) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    if original == expanded {
+        return match_regex_operator(operator, compiled, subject);
+    }
+    let pattern = String::from_utf8_lossy(expanded);
+    let regex = crate::regex::Regex::new(&pattern)?;
+    match_regex_operator(operator, &regex, subject)
+}
+
 fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
     match condition {
         RuleCondition::All(children) => Box::new(children.iter().flat_map(conditions)),
@@ -233,7 +250,13 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = match_regex_operator(operator, regex, candidate)?;
+                                        let found = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -284,7 +307,13 @@ pub(super) fn request_headers(
                                         .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = match_regex_operator(operator, regex, candidate)?;
+                                        let found = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -342,7 +371,13 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = match_regex_operator(operator, regex, candidate)?;
+                                        let found = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
                                         let matched = found.is_some();
                                         if matched && captures.is_none() {
                                             captures = found;
@@ -504,7 +539,8 @@ pub(super) fn request_headers(
                                             matcher.evaluate(candidate)
                                         }
                                         MethodOperator::Regex { regex, .. } => {
-                                            let found = match_regex_operator(operator, regex, candidate)?;
+                                            let found =
+                                                match_regex_operator(operator, regex, candidate)?;
                                             let matched = found.is_some();
                                             if matched && captures.is_none() {
                                                 captures = found;
@@ -591,9 +627,21 @@ pub(super) fn request_headers(
                                 } => {
                                     if !op_negated {
                                         captures = if *global {
-                                            regex.captures_global(value)?
+                                            match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                &rhs,
+                                                value,
+                                            )?
                                         } else {
-                                            match_regex(regex, value)?
+                                            match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                &rhs,
+                                                value,
+                                            )?
                                         };
                                         if captures.is_some() {
                                             capture_subject = Some(value.to_vec());
@@ -601,7 +649,14 @@ pub(super) fn request_headers(
                                         captures.is_some()
                                     } else {
                                         crate::operators::negate(
-                                            match_regex(regex, value)?.is_some(),
+                                            match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                &rhs,
+                                                value,
+                                            )?
+                                            .is_some(),
                                             *op_negated,
                                         )
                                     }
@@ -655,9 +710,14 @@ pub(super) fn request_headers(
                                     crate::validation::invalid_utf8_encoding(value)
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                                MethodOperator::Regex { regex, .. } => {
-                                    match_regex(regex, value)?.is_some()
-                                }
+                                MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                    operator,
+                                    regex,
+                                    parameter.as_bytes(),
+                                    &rhs,
+                                    value,
+                                )?
+                                .is_some(),
                             };
                             matched |= current;
                             if current {
@@ -763,9 +823,14 @@ pub(super) fn request_headers(
                                 crate::validation::invalid_utf8_encoding(value)
                             }
                             MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                            MethodOperator::Regex { regex, .. } => {
-                                match_regex(regex, value)?.is_some()
-                            }
+                            MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                operator,
+                                regex,
+                                parameter.as_bytes(),
+                                parameter.as_bytes(),
+                                value,
+                            )?
+                            .is_some(),
                         },
                     };
                     let yes = if matches!(operator, MethodOperator::UnconditionalMatch)
