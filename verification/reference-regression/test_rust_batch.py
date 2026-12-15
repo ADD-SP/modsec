@@ -186,10 +186,18 @@ class RustStreamingBridgeTests(unittest.TestCase):
         denied = {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 418}]}
         result = MODULE.assertion_dispositions({"http_code": 418, "debug_log": "opaque"}, denied)
         self.assertEqual((result["http_code"]["disposition"], result["http_code"]["actual"]), ("matched", 418))
-        self.assertEqual(result["http_code"]["mapping"], "public phase outcome Deny.status")
+        self.assertEqual(result["http_code"]["mapping"], "last public phase Outcome carrying an intervention status")
         self.assertEqual(result["debug_log"]["disposition"], "not_evaluated")
         continued = MODULE.assertion_dispositions({"http_code": 200}, {"kind": "acceptance", "stages": []})
         self.assertEqual(continued["http_code"]["disposition"], "not_evaluated")
+
+    def test_latest_phase_intervention_status_is_the_effective_status(self):
+        actual = {"kind": "acceptance", "stages": [
+            {"stage": "response_headers", "result": "deny", "status": 418},
+            {"stage": "response_body", "result": "response_body_rejected", "status": 419},
+        ]}
+        result = MODULE.assertion_dispositions({"http_code": 419}, actual)
+        self.assertEqual((result["http_code"]["actual"], result["http_code"]["disposition"]), (419, "matched"))
 
     def test_bridge_start_failure_is_reported_per_source_record(self):
         import contextlib, io, json, tempfile

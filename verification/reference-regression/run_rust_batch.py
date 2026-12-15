@@ -79,15 +79,17 @@ def assertion_dispositions(expected, actual=None):
                        "mapping": None, "provenance": provenance,
                        "reason": "no verified assertion-to-public-observation mapping"}
             for key, value in expected.items()}
-    # A deny outcome carries a host-visible status. This narrow mapping does
-    # not infer a successful HTTP status from Continue (the adapter does not
-    # expose one), nor does it interpret debug/audit log assertions.
-    if "http_code" in result and isinstance(actual, dict) and actual.get("kind") == "rejection":
-        denial = next((s for s in actual.get("stages", []) if s.get("result") == "deny"), None)
-        if denial is not None:
-            result["http_code"] = {"expected": expected["http_code"], "actual": denial["status"],
-                                   "disposition": "matched" if expected["http_code"] == denial["status"] else "mismatched",
-                                   "mapping": "public phase outcome Deny.status", "provenance": provenance}
+    # The runner's actions() updates status from each actual intervention;
+    # therefore the last phase outcome carrying a status is authoritative.
+    # Continue does not imply an HTTP status.
+    if "http_code" in result and isinstance(actual, dict):
+        intervention = next((s for s in reversed(actual.get("stages", []))
+                             if isinstance(s.get("status"), int)), None)
+        if intervention is not None:
+            result["http_code"] = {"expected": expected["http_code"], "actual": intervention["status"],
+                                   "disposition": "matched" if expected["http_code"] == intervention["status"] else "mismatched",
+                                   "mapping": "last public phase Outcome carrying an intervention status",
+                                   "provenance": provenance}
     return result
 
 
@@ -190,11 +192,12 @@ def parse_observation(observation):
             if len(fields) != 2 or not all(value.isdecimal() for value in fields):
                 return {"kind": "diagnostic", "diagnostic": observation}
             entry.update({"result": "deny", "status": int(fields[0]), "rule_id": int(fields[1])})
-        elif result.startswith("request_body_rejected(status=") and result.endswith(")"):
-            value = result[len("request_body_rejected(status="):-1]
+        elif (result.startswith("request_body_rejected(status=") or result.startswith("response_body_rejected(status=")) and result.endswith(")"):
+            rejection_kind, _, tail = result.partition("(status=")
+            value = tail[:-1]
             if not value.isdecimal():
                 return {"kind": "diagnostic", "diagnostic": observation}
-            entry.update({"result": "request_body_rejected", "status": int(value)})
+            entry.update({"result": rejection_kind, "status": int(value)})
         else:
             return {"kind": "diagnostic", "diagnostic": observation}
         parsed_stages.append(entry)
