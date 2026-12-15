@@ -127,7 +127,7 @@ class ProjectionTests(unittest.TestCase):
         projected = projection.project(discovery, [row(0, False), row(1, True)])
         self.assertTrue(all(p["status"] == "comparable" and p["operator_comparison"]["valid"] for p in projected))
         self.assertEqual([p["operator_comparison"]["observation_agrees_with_fixture"] for p in projected], [False, False])
-        self.assertEqual([p["operator_comparison"]["producer_agrees_with_fixture"] for p in projected], [True, True])
+        self.assertEqual([p["operator_comparison"]["assertion_consistent_with_observation"] for p in projected], [True, True])
         self.assertEqual([p["outcomes"][0]["observation"] for p in projected], [False, True])
         for broken in (row(0, False) | {"source_sha256": "wrong"},
                        row(0, False) | {"ordinal": 1},
