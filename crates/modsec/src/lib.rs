@@ -1819,6 +1819,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(())
     }
 
+    /// Attach response protocol/version bytes before response-header processing.
+    /// The bytes are borrowed without copying; an empty slice is present-empty.
+    pub fn attach_response_protocol(
+        &mut self,
+        protocol: &'r [u8],
+    ) -> Result<(), ResponseAttachmentError> {
+        if self.response_headers_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_protocol().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_protocol(protocol);
+        Ok(())
+    }
+
     /// Attach response body bytes before response-body processing. `Some(&[])` is present-empty.
     pub fn attach_response_body(&mut self, body: &'r [u8]) -> Result<(), ResponseAttachmentError> {
         if self.response_body_phase_entered {
