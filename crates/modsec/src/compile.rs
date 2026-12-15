@@ -140,6 +140,31 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 }
 
 /// Validate parsed statements and compile their supported semantics.
+fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
+    Some(match name.to_ascii_lowercase().as_str() {
+        "@unconditionalmatch" => "@unconditionalMatch",
+        "@pm" => "@pm",
+        "@pmfromfile" | "@pmf" => "@pmFromFile",
+        "@rx" => "@rx",
+        "@streq" => "@streq",
+        "@validatebyterange" => "@validateByteRange",
+        "@validateurlencoding" => "@validateUrlEncoding",
+        "@validateutf8encoding" => "@validateUtf8Encoding",
+        "@ipmatch" => "@ipMatch",
+        "@ipmatchfromfile" | "@ipmatchf" | "@ipmfromfile" | "@ipmf" => "@ipMatchFromFile",
+        "@contains" => "@contains",
+        "@beginswith" => "@beginsWith",
+        "@endswith" => "@endsWith",
+        "@within" => "@within",
+        "@eq" => "@eq",
+        "@gt" => "@gt",
+        "@ge" => "@ge",
+        "@lt" => "@lt",
+        "@le" => "@le",
+        _ => return None,
+    })
+}
+
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
@@ -732,6 +757,10 @@ pub(super) fn compile(
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
                 };
+                // The v3.0.17 built-in operator scanner compares names
+                // without case sensitivity. Canonicalize only recognized
+                // built-ins; custom operator names retain their exact spelling.
+                let name = canonical_builtin_operator_name(name).unwrap_or(name);
                 let phrase_matcher = if matches!(name, "@pm") {
                     Some(
                         crate::phrase::PhraseMatcher::compile(parameter)
@@ -778,7 +807,7 @@ pub(super) fn compile(
                         crate::operators::IpMatch::parse(parameter)
                             .map_err(|e| LoadError::new(line, e.to_string()))?,
                     ),
-                    "@ipMatchFromFile" | "@ipmFromFile" | "@ipmF" => {
+                    "@ipMatchFromFile" | "@ipMatchF" | "@ipmFromFile" | "@ipmF" => {
                         let source = source_path.as_deref().ok_or_else(|| {
                             LoadError::new(line, "@ipMatchFromFile requires a local rule source")
                         })?;
