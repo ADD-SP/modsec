@@ -141,7 +141,11 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
             Some(b"".as_slice()),
             "{label} direct empty length selector"
         );
-        assert_eq!(tx.tx_get("TX.macro_b1").unwrap(), Some(b"".as_slice()), "{label} phase1 macro");
+        assert_eq!(
+            tx.tx_get("TX.macro_b1").unwrap(),
+            Some(b"".as_slice()),
+            "{label} phase1 macro"
+        );
         assert_eq!(
             tx.process_request_body().unwrap(),
             Outcome::Continue,
@@ -208,7 +212,11 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
                 ),
                 (
                     format!("TX.macro_b{phase}"),
-                    if phase == 1 { b"".as_slice() } else { expected_body },
+                    if phase == 1 {
+                        b"".as_slice()
+                    } else {
+                        expected_body
+                    },
                 ),
             ] {
                 let actual = tx.tx_get(&key).unwrap();
