@@ -2106,6 +2106,43 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
 }
 
 #[test]
+fn xml_argument_limit_counts_query_and_retains_accepted_leaf_prefix() {
+    let rules = |limit: usize| {
+        Engine.load(&format!(
+            "SecRuleEngine On\nSecArgumentsLimit {limit}\nSecParseXmlIntoArgs On\nSecAction \"id:209960,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule &ARGS \"@eq {limit}\" \"id:209961,phase:2,deny,status:461\"\n"
+        )).unwrap()
+    };
+    let body = b"<root><fruit>apple</fruit><fruit>pear</fruit><fruit>plum</fruit></root>";
+
+    // One query argument plus two ordinary XML leaves exactly fills the cap.
+    let exact_rules = rules(3);
+    let mut exact = exact_rules.transaction(
+        Request::with_uri(b"POST", b"/?prior=query").with_request_body(body),
+    );
+    exact.process_request_headers().unwrap();
+    assert_eq!(exact.process_request_body().unwrap(), Outcome::Deny { status: 461, rule_id: 209961 });
+    assert_eq!(exact.request_body_arguments().unwrap().iter().map(|a| a.value.as_bytes()).collect::<Vec<_>>(), [&b"apple"[..], &b"pear"[..]]);
+    assert!(!exact.request_body_error());
+
+    // The excess third leaf is omitted, while processing remains successful.
+    let extra_rules = rules(2);
+    let mut extra = extra_rules.transaction(
+        Request::with_uri(b"POST", b"/?prior=query").with_request_body(body),
+    );
+    extra.process_request_headers().unwrap();
+    assert_eq!(extra.process_request_body().unwrap(), Outcome::Deny { status: 461, rule_id: 209961 });
+    assert_eq!(extra.request_body_arguments().unwrap().iter().map(|a| a.value.as_bytes()).collect::<Vec<_>>(), [&b"apple"[..]]);
+    assert!(!extra.request_body_error());
+
+    // Fresh no-query control confirms XML leaves still project normally.
+    let fresh_rules = rules(3);
+    let mut fresh = fresh_rules.transaction(Request::with_uri(b"POST", b"/").with_request_body(body));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Deny { status: 461, rule_id: 209961 });
+    assert_eq!(fresh.request_body_arguments().unwrap().len(), 3);
+}
+
+#[test]
 fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
     for (body, key, old_key) in [
         (

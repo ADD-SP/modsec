@@ -4003,9 +4003,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     crate::xml::leaf_arguments(body).map_err(|error| error.to_string())
                 }) {
                 Ok(values) => {
+                    // XML-derived leaves share SecArgumentsLimit with the
+                    // query arguments already accepted for this transaction.
+                    // The XML processor keeps the accepted prefix and stops
+                    // adding arguments without turning the limit into a body
+                    // processing error.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
                     self.request_body_arguments = Some(
                         values
                             .into_iter()
+                            .take(remaining)
                             .map(|value| OwnedArgument {
                                 name: crate::fields::ArgumentBytes::Decoded(
                                     format!("xml.{}", value.element_path.unwrap_or_default())
