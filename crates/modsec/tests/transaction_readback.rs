@@ -218,6 +218,50 @@ fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
 }
 
 #[test]
+fn bare_query_readback_groups_repeated_keys_at_first_occurrence() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let uri = b"/x?fruit=pear&berry=lime&fruit=plum&apple=kiwi&berry=lemon";
+    let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+    tx.process_request_headers().unwrap();
+    let members = tx.readback(b"ARGS_GET").unwrap().unwrap();
+    let actual: Vec<_> = members
+        .iter()
+        .map(|member| (member.key.unwrap(), member.bytes.as_ref()))
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            (b"fruit".as_slice(), b"pear".as_slice()),
+            (b"fruit", b"plum"),
+            (b"berry", b"lime"),
+            (b"berry", b"lemon"),
+            (b"apple", b"kiwi"),
+        ]
+    );
+    let selected = tx.readback(b"ARGS_GET:fruit").unwrap().unwrap();
+    assert_eq!(
+        selected
+            .iter()
+            .map(|member| member.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"plum".as_slice(), b"pear"]
+    );
+    let mut swapped = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/x?berry=lime&fruit=pear&apple=kiwi&fruit=plum",
+    ));
+    swapped.process_request_headers().unwrap();
+    let swapped = swapped.readback(b"ARGS_GET").unwrap().unwrap();
+    assert_eq!(
+        swapped
+            .iter()
+            .map(|member| member.key.unwrap())
+            .collect::<Vec<_>>(),
+        [b"berry".as_slice(), b"fruit", b"fruit", b"apple"]
+    );
+}
+
+#[test]
 fn keyed_query_readback_reverses_only_selected_members() {
     let rules = Engine.load("").unwrap();
     let mut tx = rules.transaction(Request::with_uri(
@@ -239,7 +283,7 @@ fn keyed_query_readback_reverses_only_selected_members() {
     );
     assert_eq!(
         values(b"ARGS_GET", &mut tx),
-        [b"pear".to_vec(), b"lime".to_vec(), b"plum".to_vec()]
+        [b"pear".to_vec(), b"plum".to_vec(), b"lime".to_vec()]
     );
 
     let mut swapped = rules.transaction(Request::with_uri(

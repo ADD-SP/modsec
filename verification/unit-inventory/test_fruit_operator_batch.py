@@ -5,10 +5,12 @@ import hashlib
 import unittest
 from pathlib import Path
 import sys
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fruit_operator_batch
 import paired_report
+import extract
 
 
 class MeasuredFruitBatchKat(unittest.TestCase):
@@ -135,6 +137,34 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         finally:
             path.write_bytes(original)
         fruit_operator_batch._verify_discovery_sources(batch["discovery"], sources)
+
+    def test_sparse_operator_projection_keeps_original_file_ordinals(self):
+        # A real unsupported source row sits between two observed operator rows.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "operators" / "fruit.json"
+            path.parent.mkdir()
+            cases = [
+                {"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1},
+                None,
+                {"type": "op", "name": "contains", "input": "pear", "param": "zzz", "ret": 0},
+            ]
+            raw = __import__("json").dumps(cases, separators=(",", ":")).encode()
+            path.write_bytes(raw)
+            discovered, _, ledger = extract.extract(root, "synthetic-sparse-fruit-v1")
+            digest = hashlib.sha256(raw).hexdigest()
+            bindings = [{"identity": {"category": row["category"], "path": row["source"],
+                                       "ordinal": row["ordinal"]},
+                         "source_sha256": digest, "case": row["case"],
+                         "input_bytes": row["case"]["input"].encode()}
+                        for row in discovered]
+            native = fruit_operator_batch._native_rows(ledger, bindings)
+            rust = fruit_operator_batch._rust_rows(bindings)
+            self.assertEqual([row["ordinal"] for row in native], [0, 2])
+            self.assertEqual([row["ordinal"] for row in rust], [0, 2])
+            self.assertEqual(ledger["counts"]["unresolved_cases"], 1)
+            self.assertEqual([row["effective_input_hex"] for row in native],
+                             [row["effective_input_hex"] for row in rust])
 
 
 if __name__ == "__main__":

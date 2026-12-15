@@ -22,6 +22,12 @@ def replay(groups, invoke):
                  for source, cases, category in groups]
     return runner.replay_cases(normalized, invoke)
 
+def framed(lines, verdicts):
+    """Create responses correlated with each request's ID and input."""
+    requests = [line.rstrip("\n").split("\t") for line in lines]
+    return "".join(f"{bytes.fromhex(request[0]).decode()}\t{request[6]}\t{verdict}\t{payload}\n"
+                   for request, (verdict, payload) in zip(requests, verdicts)).encode("ascii")
+
 class ReportTests(unittest.TestCase):
     def test_attests_exact_source_bytes_and_keeps_identity_on_native_failure(self):
         raw = b'[{"type":"op","name":"fruit","param":"pear","input":"pear","ret":1}]\n'
@@ -32,7 +38,8 @@ class ReportTests(unittest.TestCase):
             sent.extend(lines)
             return b"MATCH\\t\n"  # malformed protocol: actual remains unavailable
         row = runner.replay_cases(groups, controlled_native_invoker)[0]
-        self.assertEqual(sent, [runner.encode_row(("op", "fruit", "pear", "pear", "0"))])
+        fields = [bytes.fromhex(field).decode() for field in sent[0].rstrip("\n").split("\t")]
+        self.assertEqual(fields[1:], ["op", "fruit", "pear", "pear", "0", "pear"])
         self.assertEqual(row["source_sha256"], digest)
         self.assertEqual(row["identity"], {"source":"operators/a.json", "source_sha256":digest,
                                            "category":"operators", "ordinal":0, "name":"fruit"})
@@ -44,7 +51,7 @@ class ReportTests(unittest.TestCase):
         right = b'[{"type":"op","name":"fruit","param":"pear","ret":1}] '
         groups = [("a/operators.json", json.loads(left), "operators", hashlib.sha256(left).hexdigest()),
                   ("b/operators.json", json.loads(right), "operators", hashlib.sha256(right).hexdigest())]
-        rows = runner.replay_cases(groups, lambda _: b"MATCH\t\n")
+        rows = runner.replay_cases(groups, lambda lines: framed(lines, [("MATCH", "") for _ in lines]))
         self.assertEqual([r["ordinal"] for r in rows], [0, 0])
         self.assertNotEqual(rows[0]["identity"]["source"], rows[1]["identity"]["source"])
         self.assertNotEqual(rows[0]["source_sha256"], rows[1]["source_sha256"])
@@ -66,11 +73,11 @@ class ReportTests(unittest.TestCase):
         observed_requests = []
         def invoke(lines):
             observed_requests.extend(lines)
-            return b"MATCH\t\nNO_MATCH\t\n"
+            return framed(lines, [("MATCH", ""), ("NO_MATCH", "")])
         rows = replay([("mock", cases, "operators")], invoke)
         self.assertEqual([r["name"] for r in rows], ["B", "A", "U"])
         self.assertEqual([r["status"] for r in rows], ["pass", "pass", "unsupported-type"])
-        self.assertEqual(rows[0]["raw_observation"], "MATCH\t")
+        self.assertEqual(rows[0]["raw_observation"].split("\t")[2:], ["MATCH", ""])
         self.assertEqual(len(observed_requests), 2)
 
     def test_build_failure_creates_rows_for_all_declared_inputs(self):
@@ -132,10 +139,10 @@ class ReportTests(unittest.TestCase):
 
     def test_expectations_independent_and_errors_not_run(self):
         cases = [{"type": "op", "name": "missing"}, {"type": "op", "name": "unknown", "ret": None}]
-        rows = replay([("mock", cases, "operators")], lambda _: b"MATCH\t78\nERROR\tunknown operator\n")
+        rows = replay([("mock", cases, "operators")], lambda lines: framed(lines, [("MATCH", "78"), ("ERROR", "unknown operator")]))
         self.assertEqual([r["status"] for r in rows], ["missing-expectation", "unreliable-not-run"])
         self.assertEqual(rows[1]["expectation_state"], "null")
-        self.assertEqual(rows[1]["raw_observation"], "ERROR\tunknown operator")
+        self.assertEqual(rows[1]["raw_observation"].split("\t")[2:], ["ERROR", "unknown operator"])
 
     def test_startup_missing_surplus_and_malformed(self):
         case = [{"type": "op", "name": "A", "ret": 1}]
@@ -150,14 +157,14 @@ class ReportTests(unittest.TestCase):
         cases = [{"type":"op","name":"fruit","ret":1,"capture":True,"label":"fruit"},
                  {"type":"op","name":"fruit","ret":True}, {"type":"op","name":"fruit","ret":"1"},
                  {"type":"op","name":"fruit","ret":2}, {"type":"op","name":"fruit","ret":None}]
-        rows = replay([("synthetic", cases, "operators")], lambda _: b"MATCH\t666f6f\n"*5)
+        rows = replay([("synthetic", cases, "operators")], lambda lines: framed(lines, [("MATCH", "666f6f")]*5))
         self.assertEqual(rows[0]["status"], "unsupported-capture")
         self.assertEqual(rows[0]["judgment"], "pass")
         self.assertEqual(rows[0]["capture_payload"], "666f6f")
         self.assertEqual(rows[0]["unresolved_fields"], ["capture semantics", "unsupported key: label"])
         self.assertEqual([r["expectation_state"] for r in rows[1:]], ["unsupported","unsupported","malformed","null"])
         tfn = [{"type":"tfn","name":"fruit","output":""}, {"type":"tfn","name":"fruit","output":"fruit"}]
-        transformed = replay([("fruit", tfn, "transformations")], lambda _: b"OK\t\nOK\t6672756974\n")
+        transformed = replay([("fruit", tfn, "transformations")], lambda lines: framed(lines, [("OK", ""), ("OK", "6672756974")]))
         self.assertEqual([r["comparison"] for r in transformed], [True, True])
 
     def test_bad_framing_kind_and_payload_never_judge(self):
@@ -180,7 +187,7 @@ class ReportTests(unittest.TestCase):
         sent = []
         def invoke(lines):
             sent.extend(lines)
-            return b"MATCH\t\nMATCH\t66656172\nMATCH\t\nMATCH\t\nMATCH\t\n"
+            return framed(lines, [("MATCH", ""), ("MATCH", "66656172"), ("MATCH", ""), ("MATCH", ""), ("MATCH", "")])
         rows = replay([("synthetic-fruit", cases, "operators")], invoke)
         # The tfn in an operators category and malformed capture are retained, not dispatched.
         self.assertEqual([r["status"] for r in rows], ["pass", "unsupported-capture", "invalid-input", "type-category-conflict", "pass", "pass", "pass"])
@@ -199,7 +206,7 @@ class ReportTests(unittest.TestCase):
         sent = []
         def invoke(lines):
             sent.extend(lines)
-            return b"MATCH\t\n"
+            return framed(lines, [("MATCH", "")])
         rows = runner.replay_cases([("fruit", cases, "operators")], invoke)
         self.assertEqual([row["status"] for row in rows], ["invalid-input", "unsupported-param", "pass"])
         self.assertEqual(len(sent), 1)

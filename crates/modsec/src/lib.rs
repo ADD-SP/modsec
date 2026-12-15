@@ -3680,6 +3680,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             values.reverse();
         }
+        // The native bare query collection exposes equal-name members as a
+        // group at the position of their first occurrence. Keep group order
+        // by first-seen key and member order within each group; do not impose
+        // an order on storage or on distinct-key groups beyond this behavior.
+        if upper == b"ARGS_GET"
+            && let Some(values) = values.as_mut()
+        {
+            let mut grouped = Vec::with_capacity(values.len());
+            let mut emitted_keys: Vec<&[u8]> = Vec::new();
+            for value in values.iter() {
+                let Some(key) = value.key else {
+                    grouped.push(value.clone());
+                    continue;
+                };
+                if emitted_keys.contains(&key) {
+                    continue;
+                }
+                emitted_keys.push(key);
+                grouped.extend(
+                    values
+                        .iter()
+                        .filter(|member| member.key == Some(key))
+                        .cloned(),
+                );
+            }
+            *values = grouped;
+        }
         // The automatically prepared correlation value is transaction-owned;
         // project it only when the request has no explicit effective value.
         // This leaves the raw Request getter unchanged while making ordinary
