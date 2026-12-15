@@ -192,6 +192,36 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
 }
 
 #[test]
+fn uri_query_remains_visible_in_response_phases_after_form_processing() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:color \"@streq amberf\" \"id:209908,phase:3,deny,status:416\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/?color=amberf")
+                .with_headers(&headers)
+                .with_request_body(b"color=neutral"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            Outcome::Deny {
+                status: 416,
+                rule_id: 209908
+            }
+        );
+    }
+}
+
+#[test]
 fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     let rules = modsec::Engine.load(
         "SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209902,phase:2,deny,status:403\"\n",
@@ -1785,7 +1815,7 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
     };
 
     for mode in ["On", "OnlyArgs"] {
-        let rules = load(mode, "ARGS:xml.color");
+        let rules = load(mode, "ARGS:xml.root.color");
         let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
         tx.process_request_headers().unwrap();
         assert_eq!(
@@ -1802,15 +1832,15 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
                 .map(|arg| (arg.name.as_bytes(), arg.value.as_bytes()))
                 .collect::<Vec<_>>(),
             [
-                (&b"xml.color"[..], &b"blue"[..]),
-                (&b"xml.fruit"[..], &b"apple"[..]),
-                (&b"xml.fruit"[..], &b"pear"[..])
+                (&b"xml.root.color"[..], &b"blue"[..]),
+                (&b"xml.root.fruit"[..], &b"apple"[..]),
+                (&b"xml.root.fruit"[..], &b"pear"[..])
             ]
         );
     }
 
     // Off is the default and does not create XML-derived ARGS.
-    let off_rules = load("Off", "ARGS:xml.color");
+    let off_rules = load("Off", "ARGS:xml.root.color");
     let mut off = off_rules.transaction(Request::new("POST").with_request_body(body));
     off.process_request_headers().unwrap();
     assert_eq!(
@@ -1827,6 +1857,46 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
         tx.process_request_body().unwrap(),
         modsec::Outcome::Continue
     );
+}
+
+#[test]
+fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
+    for (body, key, old_key) in [
+        (
+            &b"<root><fruit>apple</fruit></root>"[..],
+            "xml.root.fruit",
+            "xml.fruit",
+        ),
+        (&b"<fruit>apple</fruit>"[..], "xml.fruit", "xml.root.fruit"),
+    ] {
+        let rule = |name: &str, id: u32| {
+            modsec::Engine.load(&format!(
+                "SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:{},phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:{} \"@streq apple\" \"id:{},phase:2,deny,status:403\"\n", id, name, id + 1
+            )).unwrap()
+        };
+        let rules = rule(key, 209940);
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Deny {
+                status: 403,
+                rule_id: 209941
+            }
+        );
+        assert_eq!(
+            tx.request_body_arguments().unwrap()[0].name.as_bytes(),
+            key.as_bytes()
+        );
+
+        let rules = rule(old_key, 209942);
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Continue
+        );
+    }
 }
 
 #[test]
