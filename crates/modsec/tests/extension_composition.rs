@@ -296,3 +296,46 @@ fn custom_named_exclusion_preserves_duplicate_and_binary_members_and_boundaries(
         }
     );
 }
+
+#[derive(Debug)]
+struct BrokenFruit;
+#[derive(Debug)]
+struct ProviderFailure;
+impl std::fmt::Display for ProviderFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("provider failed")
+    }
+}
+impl std::error::Error for ProviderFailure {}
+impl Variable for BrokenFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, _: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        Some(vec![])
+    }
+    fn try_resolve_values_with_request(
+        &self,
+        _: &[u8],
+        _: &Request<'_>,
+    ) -> Result<Option<Vec<CustomVariableValue>>, modsec::VariableError> {
+        Err(modsec::VariableError::new(ProviderFailure))
+    }
+}
+
+#[test]
+fn custom_provider_failure_remains_an_error_after_named_exclusion_loads() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", BrokenFruit)
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:drop \"@streq pear\" \"id:9986,phase:1,pass,nolog\"\n", &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::Variable(_))
+    ));
+}
