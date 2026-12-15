@@ -3036,6 +3036,53 @@ SecRule MATCHED_VARS_NAMES "@streq REQUEST_HEADERS:Fruit"
     }
 
     #[test]
+    fn matched_vars_names_bare_target_is_chain_local_and_distinct_from_plural_values() {
+        let name_rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:900098,phase:1,pass,nolog,chain"
+SecRule MATCHED_VARS_NAMES "@streq REQUEST_METHOD" "chain"
+SecRule REQUEST_METHOD "@streq GET"
+"#,
+            )
+            .unwrap();
+        let value_rules = Engine
+            .load(
+                r#"SecRule REQUEST_METHOD "@streq GET" "id:900099,phase:1,pass,nolog,chain"
+SecRule MATCHED_VARS "@streq GET" "chain"
+SecRule REQUEST_METHOD "@streq GET"
+"#,
+            )
+            .unwrap();
+        for rules in [&name_rules, &value_rules] {
+            let mut tx = rules.transaction(Request::new("GET"));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            let mut clean = rules.transaction(Request::new("POST"));
+            assert_eq!(
+                clean.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+        }
+        // An unrelated top-level rule cannot observe the prior match context.
+        let independent = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:900100,phase:1,pass,nolog"
+SecRule MATCHED_VARS_NAMES "@streq REQUEST_METHOD" "id:900101,phase:1,deny,status:460"
+"#,
+            )
+            .unwrap();
+        let mut tx = independent.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
     fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
         let rules = Engine
             .load(
