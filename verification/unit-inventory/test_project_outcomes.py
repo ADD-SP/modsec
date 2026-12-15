@@ -1,6 +1,7 @@
 import unittest
 import tempfile
 import json
+import hashlib
 import sys
 from pathlib import Path
 
@@ -10,6 +11,12 @@ import extract
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_upstream_byte_conversion_known_answers_and_unresolved_escape(self):
+        self.assertEqual(projection._upstream_bytes(r"A\x41\u0042"), b"AAB")
+        self.assertEqual(projection._upstream_bytes(r"\x80"), b"\x80")
+        self.assertEqual(projection._upstream_bytes(""), b"")
+        self.assertIsNone(projection._upstream_bytes(r"\xG1"))
+
     def setUp(self):
         self.discovery = {"cases": [
             {"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
@@ -26,7 +33,7 @@ class ProjectionTests(unittest.TestCase):
         row = {"category": "operators", "source": "operators/fruit.json", "ordinal": ordinal,
                "id": f"operators:operators/fruit.json#{ordinal}", "source_sha256": "digest",
                "expected_raw": raw, "expected": expected, "observation": observation,
-               "effective_input_hex": case["input"].encode().hex(), "effective_param_hex": "",
+               "effective_input_hex": case["input"].encode().hex(), "effective_input_sha256": hashlib.sha256(case["input"].encode()).hexdigest(), "effective_param_hex": "",
                "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
                "adapter_error": None, "assertion": "pass" if expected == observation else "fail"}
         row.update(extra)
@@ -45,7 +52,7 @@ class ProjectionTests(unittest.TestCase):
         row = {"category":"operators", "source":"operators/fruit.json", "ordinal":0,
                "id":"operators:operators/fruit.json#0", "expected_raw":1,
                "source_sha256":discovered["sha256"], "expected":True, "observation":True,
-               "effective_input_hex":"apple".encode().hex(), "effective_param_hex":"",
+               "effective_input_hex":"apple".encode().hex(), "effective_input_sha256":hashlib.sha256(b"apple").hexdigest(), "effective_param_hex":"",
                "conversion_evidence":"unit_test_upstream_input_v1+utf8_param_v1", "adapter_error":None,
                "assertion":"pass"}
         result = projection.project(ledger, [row])
@@ -96,6 +103,7 @@ class ProjectionTests(unittest.TestCase):
                     "expected_raw": int(expected), "expected": expected, "observation": observation,
                     "assertion": "pass" if observation == expected else "fail", "adapter_error": None,
                     "effective_input_hex": discovery["cases"][i]["case"]["input"].encode().hex(),
+                    "effective_input_sha256": hashlib.sha256(discovery["cases"][i]["case"]["input"].encode()).hexdigest(),
                     "effective_param_hex": discovery["cases"][i]["case"]["param"].encode().hex(),
                     "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"}
         projected = projection.project(discovery, [row(0, False), row(1, True)])

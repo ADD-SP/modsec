@@ -57,3 +57,24 @@ duplicates and a valid later sibling. Schema/conversion changes invalidate
 transformation projections; input-conversion changes also invalidate its hashes
 and prior transformation replays, but not operator verdicts. Checked-in legacy
 transformation results predate this schema and must be regenerated before join.
+# Conversion provenance update
+
+Operator replay rows now include `effective_input_sha256`, computed over the
+exact bytes represented by `effective_input_hex`. The projector independently
+reconstructs the upstream `unit_test.cc` input conversion and checks both fields;
+`param` remains literal UTF-8 and is never passed through that conversion. A
+malformed escape with no hexadecimal prefix is unresolved, not guessed. Empty
+input is valid evidence only as the present empty hex string plus SHA-256 of the
+empty byte sequence; absence is not equivalent. Older replay rows without this
+digest are not comparable under the tightened contract and must be regenerated
+before using them as conversion evidence. This does not change observed Rust
+operator verdicts or claim that those verdicts match upstream.
+
+## 使用说明（中文）
+
+Operator 回放行新增 `effective_input_sha256`，对 `effective_input_hex` 所表示
+的精确字节计算。投影器独立重建上游 `unit_test.cc` 输入转换并核对两个字段；
+`param` 保持字面 UTF-8，不执行该转换。没有十六进制前缀的畸形转义属于未解决，
+不得猜测。空输入只有在字段明确存在、hex 为空字符串且 SHA-256 为零字节摘要时才是
+有效证据；缺失不等于空值。缺少此摘要的旧回放行不满足新的可比较契约，须重新生成后
+才能用作转换证据。这不改变已观察到的 Rust operator verdict，也不宣称其与上游一致。
