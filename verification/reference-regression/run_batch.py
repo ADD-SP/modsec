@@ -25,6 +25,21 @@ PCRE_HELPER = pathlib.Path(__file__).with_name("pcre_match.cpp")
 _pcre_binary = None
 
 
+def child_output_evidence(value):
+    """Return bounded, JSON-safe child output plus a digest of the full stream."""
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        raw = value
+        rendered = value.decode("utf-8", errors="replace")
+    else:
+        rendered = str(value)
+        raw = rendered.encode("utf-8", errors="surrogatepass")
+    limit = 16_384
+    return {"text": rendered[:limit], "truncated": len(rendered) > limit,
+            "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
+
+
 def pcre_search(pattern, subject):
     """Use the local reference runner's PCRE2 8-bit regex flavor."""
     global _pcre_binary
@@ -117,6 +132,8 @@ def main():
             except subprocess.TimeoutExpired as error:
                 item = {"source": source, **identity, "status": "failure", "category": "child_timeout",
                         "execution": "timeout", "raw_case": record, "reason": "child timed out"}
+                item["child_output"] = {"stdout": child_output_evidence(error.stdout),
+                                         "stderr": child_output_evidence(error.stderr)}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
             except OSError as error:
@@ -132,7 +149,9 @@ def main():
                 except (json.JSONDecodeError, ValueError) as error:
                     item = {"source": source, **identity, "status": "failure", "category": "malformed_child_result",
                             "execution": "child_exit_zero_result_invalid", "raw_case": record,
-                            "reason": str(error), "stdout": result.stdout}
+                            "reason": str(error),
+                            "child_output": {"stdout": child_output_evidence(result.stdout),
+                                             "stderr": child_output_evidence(result.stderr)}}
                     count(item)
                     print(json.dumps(item, sort_keys=True)); continue
                 item = {"source": source, **identity, "status": "observed", "execution": "child_result_valid",
@@ -193,7 +212,9 @@ def main():
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
                 item = {"source": source, **identity, "execution": "child_nonzero_exit",
                         "status": "unhandled" if unsupported else "failure",
-                        "raw_case": record, "reason": message}
+                        "raw_case": record, "reason": message,
+                        "child_output": {"stdout": child_output_evidence(result.stdout),
+                                         "stderr": child_output_evidence(result.stderr)}}
                 if not unsupported:
                     category = failure_category(message)
                     if category == "reference_load_rejection":

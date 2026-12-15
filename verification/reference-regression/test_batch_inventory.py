@@ -51,13 +51,21 @@ class BatchInventoryTests(unittest.TestCase):
             (root / "broken.json").write_bytes(b"not json")
             (root / "case.json").write_text('[{"title":"harmless"}]', encoding="utf-8")
             import subprocess
-            malformed = subprocess.CompletedProcess([], 0, '{"truncated":', "")
+            bad_stdout = '{"truncated":' + ('x' * 17_000)
+            malformed = subprocess.CompletedProcess([], 0, bad_stdout, "child diagnostic")
             rows = self.invoke(root, [malformed])
             self.assertEqual(rows[0]["failure_scope"], "file")
             self.assertEqual(rows[0]["relative_path"], "broken.json")
             self.assertEqual(rows[1]["category"], "malformed_child_result")
             self.assertEqual(rows[1]["failure_scope"], "case")
             self.assertEqual(rows[1]["ordinal"], 0)
+            evidence = rows[1]["child_output"]
+            self.assertTrue(evidence["stdout"]["truncated"])
+            self.assertEqual(len(evidence["stdout"]["text"]), 16_384)
+            self.assertEqual(evidence["stdout"]["sha256"], hashlib.sha256(
+                bad_stdout.encode("utf-8", errors="surrogatepass")).hexdigest())
+            self.assertEqual(evidence["stderr"]["text"], "child diagnostic")
+            self.assertFalse(evidence["stderr"]["truncated"])
             self.assertEqual(rows[-1]["summary"]["cases"], 2)
 
     def test_launch_and_timeout_failures_belong_to_declared_cases(self):

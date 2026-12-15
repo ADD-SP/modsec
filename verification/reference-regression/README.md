@@ -60,7 +60,10 @@ expectations. Invalid/unreadable JSON and invalid root shape are file-scoped
 records (no invented case ordinal); child launch, timeout, nonzero exit, and
 malformed JSON output are case-scoped and retain the declared case. Successful
 child JSON is marked `execution: child_result_valid`, not proof of assertion
-success or compatibility. Earlier rows remain available if a later case fails.
+success or compatibility. Malformed and nonzero child results retain bounded,
+JSON-safe stdout/stderr snippets (16 KiB each) and full-stream byte counts and
+SHA-256 digests; timeout rows retain any output captured by the subprocess API.
+Earlier rows remain available if a later case fails.
 Rust-side inventory/join parity remains future work in the Rust batch adapter.
 
 ## 中文说明
