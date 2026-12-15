@@ -2182,6 +2182,8 @@ fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
         "SecArgumentSeparator \":\" trailing\n",
         "SecArgumentSeparator \";\" tail\n",
         "SecArgumentSeparator \";\"\tignored\n",
+        "secargumentseparator \":\" trailing\n",
+        "sEcArGuMeNtSePaRaToR \";\" tail\n",
     ] {
         assert!(Engine.load(config).is_err(), "accepted {config:?}");
     }
