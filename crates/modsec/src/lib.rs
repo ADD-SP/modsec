@@ -1136,6 +1136,7 @@ pub struct RuleSet {
     parse_xml_into_args: request_body::XmlArgsMode,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
+    declared_arguments_limit: Option<usize>,
     argument_separator: u8,
     cookie_format: u64,
     web_app_id: String,
@@ -1329,6 +1330,24 @@ impl RuleSet {
     /// Effective maximum number of arguments parsed from a URI query.
     pub fn arguments_limit(&self) -> usize {
         self.arguments_limit
+    }
+    /// Return the last explicitly declared `SecArgumentsLimit`, if any.
+    ///
+    /// This reports source configuration only; [`Self::arguments_limit`] is
+    /// the effective cap and retains the engine's existing default policy.
+    /// Repeated directives are applied in order, so this is the final value.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let omitted = Engine.load("SecRuleEngine On\n")?;
+    /// assert_eq!(omitted.declared_arguments_limit(), None);
+    /// let explicit = Engine.load("SecArgumentsLimit 1000\n")?;
+    /// assert_eq!(explicit.declared_arguments_limit(), Some(1000));
+    /// assert_eq!(explicit.arguments_limit(), 1000);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
+    pub fn declared_arguments_limit(&self) -> Option<usize> {
+        self.declared_arguments_limit
     }
     /// Effective byte used to separate automatically parsed URI query arguments.
     pub fn argument_separator(&self) -> u8 {
@@ -1993,6 +2012,7 @@ impl Engine {
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
+        let mut declared_arguments_limit = None;
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u64;
@@ -2133,6 +2153,7 @@ impl Engine {
                             directive.body.trim().parse().map_err(|_| {
                                 LoadError::new(line, "invalid SecArgumentsLimit value")
                             })?;
+                        declared_arguments_limit = Some(arguments_limit);
                         continue;
                     }
                     "SecWebAppId" => {
@@ -2737,6 +2758,7 @@ impl Engine {
             parse_xml_into_args,
             response_body_mime_types_cleared,
             arguments_limit,
+            declared_arguments_limit,
             argument_separator,
             cookie_format,
             web_app_id,
