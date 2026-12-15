@@ -80,7 +80,14 @@ fn level_four_writes_measured_phase_events_for_matching_and_nonmatching_transact
     let output = fs::read_to_string(&path).unwrap();
     assert_eq!(output.matches("phase_started:1").count(), 2);
     assert_eq!(output.matches("phase_finished:1").count(), 2);
-    assert_eq!(output.lines().count(), 4);
+    assert_eq!(
+        output
+            .matches("message_retained:phase:1:rule:51802:occurrence:0")
+            .count(),
+        1
+    );
+    assert_eq!(output.lines().count(), 5);
+    assert!(!output.contains("fruit"));
     assert!(output.lines().all(|line| line.starts_with("transaction:")));
     fs::remove_dir_all(directory).unwrap();
 }

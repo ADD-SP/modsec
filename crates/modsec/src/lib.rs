@@ -3999,6 +3999,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
         );
         self.enrich_message_context_origins(first_new_message);
+        // Emit only records the evaluator actually retained. This gives the
+        // diagnostic sink a stable association without inventing a match,
+        // policy outcome, or rendering rule-controlled message text.
+        for occurrence in first_new_message..self.messages.len() {
+            let message = &self.messages[occurrence];
+            let context = &self.message_contexts[occurrence];
+            self.write_debug_event(&format!(
+                "message_retained:phase:{}:rule:{}:occurrence:{}",
+                context.phase, message.rule_id, occurrence
+            ))?;
+        }
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
