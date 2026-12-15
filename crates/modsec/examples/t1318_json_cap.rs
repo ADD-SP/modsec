@@ -4,7 +4,9 @@ use modsec::{Engine, Header, Outcome, Request};
 use std::{env, fs, process::ExitCode};
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let path = env::args_os().nth(1).ok_or("usage: t1318_json_cap <rules.conf>")?;
+    let path = env::args_os()
+        .nth(1)
+        .ok_or("usage: t1318_json_cap <rules.conf>")?;
     let rules = fs::read_to_string(path)?;
     let engine = Engine.load(&rules)?;
     let header = [Header {
@@ -34,7 +36,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             decision.map_or(0, |d| d.inspected_body().len()),
             decision.is_some_and(|d| d.inbound_data_error()),
             decision.is_some_and(|d| d.rejected()),
-            tx.messages().iter().map(|m| (m.rule_id, m.message.as_deref())).collect::<Vec<_>>(),
+            tx.messages()
+                .iter()
+                .map(|m| (m.rule_id, m.message.as_deref()))
+                .collect::<Vec<_>>(),
         );
         if matches!(phase2, Ok(Outcome::RequestBodyRejected { .. })) {
             println!("HOST rejected");
