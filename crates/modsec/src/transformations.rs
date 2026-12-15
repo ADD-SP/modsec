@@ -1005,18 +1005,11 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     while i < bytes.len() {
         if bytes[i] == b'&' {
             let rest = &bytes[i..];
-            let named: &[(&[u8], u8)] = &[
-                (b"&quot;", b'"'),
-                (b"&apos;", b'\''),
-                (b"&lt;", b'<'),
-                (b"&gt;", b'>'),
-                (b"&amp;", b'&'),
-            ];
-            if let Some((entity, decoded)) =
-                named.iter().find(|(entity, _)| rest.starts_with(entity))
+            if let Some(end) = rest.iter().position(|byte| *byte == b';')
+                && let Some(decoded) = decode_named_entity(&rest[1..end])
             {
-                out.push(*decoded);
-                i += entity.len();
+                out.push(decoded);
+                i += end + 1;
                 continue;
             }
             if rest.starts_with(b"&#") {
@@ -1055,6 +1048,60 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         i += 1;
     }
     if out == bytes { value } else { Cow::Owned(out) }
+}
+
+// ModSecurity 3.0.17 recognizes this single-byte name set case-insensitively.
+// Preserve byte semantics; unknown and multi-byte names remain unchanged.
+fn decode_named_entity(name: &[u8]) -> Option<u8> {
+    const ENTITIES: &[(&[u8], u8)] = &[
+        (b"amp", b'&'),
+        (b"apos", b'\''),
+        (b"ast", b'*'),
+        (b"bsol", b'\\'),
+        (b"colon", b':'),
+        (b"comma", b','),
+        (b"commat", b'@'),
+        (b"diacriticalgrave", b'`'),
+        (b"dollar", b'$'),
+        (b"equals", b'='),
+        (b"excl", b'!'),
+        (b"grave", b'`'),
+        (b"gt", b'>'),
+        (b"hat", b'^'),
+        (b"lbrace", b'{'),
+        (b"lbrack", b'['),
+        (b"lcub", b'{'),
+        (b"lowbar", b'_'),
+        (b"lpar", b'('),
+        (b"lsqb", b'['),
+        (b"lt", b'<'),
+        (b"midast", b'*'),
+        (b"nbsp", 0xa0),
+        (b"newline", b'\n'),
+        (b"nonbreakingspace", 0xa0),
+        (b"num", b'#'),
+        (b"percnt", b'%'),
+        (b"period", b'.'),
+        (b"plus", b'+'),
+        (b"quest", b'?'),
+        (b"quot", b'"'),
+        (b"rbrace", b'}'),
+        (b"rbrack", b']'),
+        (b"rcub", b'}'),
+        (b"rpar", b')'),
+        (b"rsqb", b']'),
+        (b"semi", b';'),
+        (b"shy", 0xad),
+        (b"sol", b'/'),
+        (b"tab", b'\t'),
+        (b"underbar", b'_'),
+        (b"verbar", b'|'),
+        (b"vert", b'|'),
+        (b"verticalline", b'|'),
+    ];
+    ENTITIES.iter().find_map(|(entity, value)| {
+        (entity.len() == name.len() && entity.eq_ignore_ascii_case(name)).then_some(*value)
+    })
 }
 
 fn escape_seq_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1220,11 +1267,11 @@ fn map_if_changed<'a>(value: Cow<'a, [u8]>, map: impl Fn(u8) -> u8) -> Cow<'a, [
 fn trim(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let start = value
         .iter()
-        .position(|byte| !byte.is_ascii_whitespace())
+        .position(|byte| !is_trim_whitespace(*byte))
         .unwrap_or(value.len());
     let end = value
         .iter()
-        .rposition(|byte| !byte.is_ascii_whitespace())
+        .rposition(|byte| !is_trim_whitespace(*byte))
         .map_or(start, |i| i + 1);
     if start == 0 && end == value.len() {
         value
@@ -1236,7 +1283,7 @@ fn trim(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 fn trim_left(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let start = value
         .iter()
-        .position(|byte| !byte.is_ascii_whitespace())
+        .position(|byte| !is_trim_whitespace(*byte))
         .unwrap_or(value.len());
     if start == 0 {
         value
@@ -1248,13 +1295,19 @@ fn trim_left(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 fn trim_right(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let end = value
         .iter()
-        .rposition(|byte| !byte.is_ascii_whitespace())
+        .rposition(|byte| !is_trim_whitespace(*byte))
         .map_or(0, |index| index + 1);
     if end == value.len() {
         value
     } else {
         Cow::Owned(value[..end].to_vec())
     }
+}
+
+// ModSecurity's default C-locale trim semantics include vertical tab, which
+// Rust's `u8::is_ascii_whitespace` intentionally does not classify as space.
+fn is_trim_whitespace(byte: u8) -> bool {
+    byte.is_ascii_whitespace() || byte == b'\x0b'
 }
 
 fn remove_nulls(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1892,6 +1945,45 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2520", &[Transformation::UrlDecode]).as_ref(),
             b"%20"
+        );
+    }
+
+    #[test]
+    fn trim_family_is_byte_oriented_and_preserves_interior_and_unchanged_values() {
+        for transformation in [
+            Transformation::Trim,
+            Transformation::TrimLeft,
+            Transformation::TrimRight,
+        ] {
+            assert_eq!(apply_transformations(b"", &[transformation]).as_ref(), b"");
+            assert_eq!(
+                apply_transformations(b"pear", &[transformation]).as_ref(),
+                b"pear"
+            );
+            assert_eq!(
+                apply_transformations(b"pe ar", &[transformation]).as_ref(),
+                b"pe ar"
+            );
+        }
+        assert_eq!(
+            apply_transformations(b" \t\x0bpear \t\x0b", &[Transformation::Trim]).as_ref(),
+            b"pear"
+        );
+        assert_eq!(
+            apply_transformations(b" \t\x0bpear \t\x0b", &[Transformation::TrimLeft]).as_ref(),
+            b"pear \t\x0b"
+        );
+        assert_eq!(
+            apply_transformations(b" \t\x0bpear \t\x0b", &[Transformation::TrimRight]).as_ref(),
+            b" \t\x0bpear"
+        );
+        assert_eq!(
+            apply_transformations(b"pe\x0bar", &[Transformation::Trim]).as_ref(),
+            b"pe\x0bar"
+        );
+        assert_eq!(
+            apply_transformations(b" \t\x0b", &[Transformation::Trim]).as_ref(),
+            b""
         );
     }
 

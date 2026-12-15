@@ -1,0 +1,135 @@
+"""Conservative projection for explicitly paired native/Rust stage records."""
+
+import re
+
+IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordinal", "base", "stage", "transaction")
+# This first projection intentionally supports only a closed synthetic KAT schema.
+# Extending the schema requires an explicit field contract and corresponding tests.
+ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange"))}
+ACTUAL_TYPES = {"status": (str, int)}
+
+NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
+
+
+def adapt_native_batch(record, manifest):
+    """Attest and project one run_batch.py record using an explicit v1 binding.
+
+    Producer format has no embedded schema tag: manifest attests source file/hash
+    and producer identity. Never manufacture absent stage observations.
+    """
+    if not isinstance(record, dict) or not isinstance(manifest, dict):
+        raise ValueError("record_and_manifest_must_be_objects")
+    if manifest.get("producer_schema") != NATIVE_BATCH_SCHEMA:
+        raise ValueError("unsupported_native_producer_schema")
+    required = ("source_root", "relative_path", "source_sha256", "ordinal")
+    if any(type(manifest.get(k)) is not type(record.get(k)) or manifest.get(k) != record.get(k)
+           for k in required):
+        raise ValueError("native_source_attestation_mismatch")
+    ordinal = manifest.get("ordinal")
+    if type(ordinal) is not int or ordinal < 0:
+        raise ValueError("invalid_native_ordinal")
+    source_stages = record.get("observation", {}).get("stages") if isinstance(record.get("observation"), dict) else None
+    if not isinstance(source_stages, list):
+        source_stages = []
+    projected = []
+    mapping = manifest.get("stage_bindings")
+    if not isinstance(mapping, list):
+        raise ValueError("stage_bindings_must_be_list")
+    for binding in mapping:
+        if not isinstance(binding, dict) or type(binding.get("source_index")) is not int or type(binding.get("stage")) is not str or type(binding.get("transaction")) is not str:
+            raise ValueError("invalid_native_stage_binding")
+        index = binding["source_index"]
+        matches = [s for s in source_stages if isinstance(s, dict) and s.get("phase") == binding.get("source_phase")]
+        # Bind by declared original list index, not by phase search or guessed identity.
+        observed = source_stages[index] if 0 <= index < len(source_stages) else None
+        if observed is not None and (not isinstance(observed, dict) or observed.get("phase") != binding.get("source_phase")):
+            observed = None
+        item = {"stage": binding["stage"], "transaction": binding["transaction"]}
+        if observed is not None:
+            item["status"] = observed.get("status")
+            item["original"] = observed
+        projected.append(item)
+    return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
+            "root": record.get("source_root"), "relative_path": record.get("relative_path"),
+            "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
+            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 else "unreliable",
+            "raw_reference": manifest.get("raw_reference"), "original": record,
+            "assertion": record.get("http_assertion"), "observation": {"stages": projected}}
+
+
+def _stage(record, section, identity):
+    parent = record.get(section)
+    if not isinstance(parent, dict):
+        return None
+    stages = parent.get("stages")
+    if not isinstance(stages, list):
+        return None
+    matches = [item for item in stages if isinstance(item, dict) and
+               type(item.get("stage")) is str and item.get("stage") == identity.get("stage") and
+               type(item.get("transaction")) is str and item.get("transaction") == identity.get("transaction")]
+    return matches[0] if len(matches) == 1 else None
+
+
+def project_pair(native, rust, declaration, fields):
+    """Report one declared correspondence; never infer pairing from assertions."""
+    if not all(isinstance(x, dict) for x in (native, rust, declaration)):
+        raise ValueError("records_and_declaration_must_be_objects")
+    if (not isinstance(fields, list) or not fields or
+            any(type(x) is not str or x not in ACTUAL_SCHEMA for x in fields) or len(set(fields)) != len(fields)):
+        raise ValueError("fields_must_be_nonempty_unique_supported_schema_list")
+    # The manifest is the sole authority for producer-specific ordinal and
+    # stage-name translation.  In particular, never normalize a producer's
+    # ordinal by guessing whether it started at zero or one.
+    identity = {key: declaration.get(key) for key in IDENTITY}
+    valid = (all(type(identity[k]) is str and identity[k] for k in
+                 ("suite", "revision", "root", "relative_path", "source_sha256", "base", "stage", "transaction"))
+              and type(identity["ordinal"]) is int and identity["ordinal"] >= 0
+              and bool(re.fullmatch(r"[0-9a-f]{64}", identity["source_sha256"]))
+              and not identity["relative_path"].startswith("/")
+              and all(part not in ("", ".", "..") for part in identity["relative_path"].split("/")))
+    # Each record must independently claim precisely the declared source identity.
+    def source(record):
+        return {key: record.get(key) for key in IDENTITY if key not in ("stage", "transaction")}
+    src_keys = tuple(k for k in IDENTITY if k not in ("stage", "transaction"))
+    def strict_source_matches(record):
+        # Python considers True == 1; identity correspondence requires exact JSON types.
+        return all(type(record.get(key)) is type(identity[key]) and record.get(key) == identity[key]
+                   for key in src_keys)
+
+    def binding_matches(record, side):
+        binding = declaration.get("bindings", {}).get(side) if isinstance(declaration.get("bindings"), dict) else None
+        if not isinstance(binding, dict):
+            return False
+        ordinal = binding.get("ordinal")
+        stage = binding.get("stage")
+        if type(ordinal) is not int or ordinal < 0 or type(stage) is not str:
+            return False
+        return type(record.get("ordinal")) is int and record.get("ordinal") == ordinal and stage == identity["stage"]
+
+    correspondence = (valid and strict_source_matches(native) and strict_source_matches(rust)
+                      and binding_matches(native, "native") and binding_matches(rust, "rust"))
+    ns, rs = _stage(native, "observation", {**identity, "stage": declaration.get("bindings", {}).get("native", {}).get("stage") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("native"), dict) else None,
+                                                  "transaction": declaration.get("bindings", {}).get("native", {}).get("transaction") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("native"), dict) else None}), _stage(rust, "actual", {**identity, "stage": declaration.get("bindings", {}).get("rust", {}).get("stage") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("rust"), dict) else None,
+                                                  "transaction": declaration.get("bindings", {}).get("rust", {}).get("transaction") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("rust"), dict) else None})
+    correspondence = correspondence and ns is not None and rs is not None
+    reliability = ("reliable" if correspondence and native.get("reliability") == "reliable"
+                   and rust.get("reliability") == "reliable" else "unavailable_or_unreliable")
+    comparisons = []
+    for field in fields:
+        a = ns.get(field) if ns else None
+        b = rs.get(field) if rs else None
+        if reliability != "reliable":
+            result = "not_comparable"
+        elif not ns or not rs or field not in ns or field not in rs:
+            result = "invalid_or_missing"
+        elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
+              (type(a) is str and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
+              (type(a) is int and (not 100 <= a <= 599 or not 100 <= b <= 599))):
+            result = "invalid_or_missing"
+        else:
+            result = "equal" if a == b else "different"
+        comparisons.append({"field": field, "native": a, "rust": b, "disposition": result})
+    return {"mapping": {"identity": identity, "one_to_one": bool(correspondence), "reliability": reliability},
+            "native": {"raw_reference": native.get("raw_reference"), "original": native.get("original", native), "assertion": native.get("assertion"), "record": native},
+            "rust": {"raw_reference": rust.get("raw_reference"), "original": rust.get("original", rust), "assertion": rust.get("assertion"), "record": rust},
+            "actual_fields": comparisons}

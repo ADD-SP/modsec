@@ -1,0 +1,149 @@
+import unittest
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from stage_projection import IDENTITY, project_pair
+
+
+def records(a="apple", b="apple", assertions=("pass", "pass")):
+    declaration = dict(zip(IDENTITY, ("synthetic-fruit", "r1", "/synthetic", "pear.json", "a" * 64, 0, "base-x", "headers", "txn-1")))
+    declaration["bindings"] = {"native": {"ordinal": 0, "stage": "headers", "transaction": "txn-1"},
+                               "rust": {"ordinal": 0, "stage": "headers", "transaction": "txn-1"}}
+    common = {key: declaration[key] for key in IDENTITY if key not in ("stage", "transaction")}
+    native = {**common, "reliability": "reliable", "raw_reference": "native-ref", "original": {"label": "apple"}, "assertion": assertions[0],
+              "observation": {"stages": [{"stage": "headers", "transaction": "txn-1", "status": a}]}}
+    rust = {**common, "reliability": "reliable", "raw_reference": "rust-ref", "original": {"label": "banana"}, "assertion": assertions[1],
+            "actual": {"stages": [{"stage": "headers", "transaction": "txn-1", "status": b}]}}
+    return native, rust, declaration
+
+
+class ProjectionTests(unittest.TestCase):
+    def test_pair_and_preserve_references(self):
+        n, r, d = records()
+        out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["native"]["raw_reference"], "native-ref")
+        self.assertEqual(out["rust"]["original"], r["original"])
+
+    def test_duplicate_stage_is_not_selected(self):
+        n, r, d = records()
+        n["observation"]["stages"].append(dict(n["observation"]["stages"][0]))
+        self.assertEqual(project_pair(n, r, d, ["status"])["mapping"]["reliability"], "unavailable_or_unreliable")
+
+    def test_orphan_mismatch_missing_and_unreliable(self):
+        n, r, d = records()
+        n["source_sha256"] = "orphan"
+        self.assertFalse(project_pair(n, r, d, ["status"])["mapping"]["one_to_one"])
+        n, r, d = records(); d["ordinal"] = 1
+        self.assertFalse(project_pair(n, r, d, ["status"])["mapping"]["one_to_one"])
+        n, r, d = records(); n["observation"]["stages"] = []
+        self.assertFalse(project_pair(n, r, d, ["status"])["mapping"]["one_to_one"])
+        n, r, d = records(); r["reliability"] = "unreliable"
+        self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "not_comparable")
+
+    def test_assertions_do_not_substitute_for_actuals(self):
+        n, r, d = records("apple", "banana")
+        self.assertEqual(n["assertion"], r["assertion"])
+        self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "different")
+
+    def test_failed_assertions_and_equal_actuals_stay_separate(self):
+        n, r, d = records("apple", "apple", ("fail", "fail"))
+        out = project_pair(n, r, d, ["status"])
+        self.assertEqual(out["native"]["assertion"], "fail")
+        self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
+
+    def test_bool_is_not_integer(self):
+        n, r, d = records(True, "apple")
+        self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
+
+    def test_record_ordinal_bool_cannot_forge_identity(self):
+        for side in ("native", "rust", "both"):
+            n, r, d = records()
+            if side in ("native", "both"):
+                n["ordinal"] = True
+            if side in ("rust", "both"):
+                r["ordinal"] = True
+            out = project_pair(n, r, d, ["status"])
+            self.assertFalse(out["mapping"]["one_to_one"], side)
+            self.assertEqual(out["mapping"]["reliability"], "unavailable_or_unreliable", side)
+            self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable", side)
+
+    def test_record_identity_attributes_require_exact_types(self):
+        for key, invalid in (("suite", 1), ("revision", True), ("root", None),
+                             ("relative_path", 0), ("source_sha256", True), ("base", []),
+                             ("ordinal", False)):
+            n, r, d = records()
+            n[key] = invalid
+            out = project_pair(n, r, d, ["status"])
+            self.assertFalse(out["mapping"]["one_to_one"], key)
+            self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable", key)
+
+    def test_invalid_identity_types_and_paths_fail_closed(self):
+        for key, value in (("ordinal", True), ("source_sha256", "abc"), ("relative_path", "../pear.json"),
+                           ("suite", ""), ("stage", 1), ("transaction", None)):
+            n, r, d = records(); d[key] = value
+            out = project_pair(n, r, d, ["status"])
+            self.assertFalse(out["mapping"]["one_to_one"], key)
+            self.assertEqual(out["mapping"]["reliability"], "unavailable_or_unreliable", key)
+
+    def test_equal_assertions_and_missing_field_do_not_certify_actuals(self):
+        n, r, d = records()
+        del n["observation"]["stages"][0]["status"]
+        self.assertEqual(n["assertion"], r["assertion"])
+        out = project_pair(n, r, d, ["status"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "invalid_or_missing")
+
+    def test_invalid_fields_schema_rejected(self):
+        n, r, d = records()
+        for fields in ([], ["status", "status"], [True], ["host_status"], ["intervention_status"]):
+            with self.assertRaises(ValueError):
+                project_pair(n, r, d, fields)
+
+    def test_same_type_values_outside_closed_schema_are_not_passes(self):
+        n, r, d = records("unexpected", "unexpected")
+        self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+class NativeProducerAdapterTests(unittest.TestCase):
+    def test_manifest_attested_run_batch_shape_projects_only_bound_stage(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+        record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
+                  "ordinal":0, "status":"observed", "execution":"child_result_valid", "child_exit_code":0,
+                  "http_assertion":"mismatch", "observation":{"stages":[{"phase":"request_headers","status":451}]}}
+        manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                    "base":"native", "raw_reference":"source:0", "source_root":"/fixtures",
+                    "relative_path":"x.json", "source_sha256":"a"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"txn-1"}]}
+        projected = adapt_native_batch(record, manifest)
+        self.assertEqual(projected["observation"]["stages"][0]["status"], 451)
+        self.assertEqual(projected["original"], record)
+        self.assertEqual(projected["assertion"], "mismatch")
+        record["observation"]["stages"] = []
+        self.assertNotIn("status", adapt_native_batch(record, manifest)["observation"]["stages"][0])
+
+    def test_native_binding_and_attestation_fail_closed(self):
+        from stage_projection import adapt_native_batch
+        n, _, _ = records()
+        n.update({"source_root":"/synthetic", "relative_path":"pear.json", "source_sha256":"a"*64,
+                  "ordinal":0,"observation":{"stages":[]}})
+        m={"producer_schema":"modsec-reference-run-batch/v1", "source_root":"/synthetic",
+           "relative_path":"pear.json", "source_sha256":"a"*64,"ordinal":False,"stage_bindings":[]}
+        with self.assertRaises(ValueError): adapt_native_batch(n,m)
+
+    def test_malformed_child_exit_code_is_unreliable_and_retained(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+        record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
+                  "ordinal":0, "status":"observed", "execution":"child_result_valid", "child_exit_code":False,
+                  "observation":{"stages":[{"phase":"request_headers", "status":451}]}}
+        manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                    "base":"native", "raw_reference":"source:0", "source_root":"/fixtures",
+                    "relative_path":"x.json", "source_sha256":"a"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"txn-1"}]}
+        projected = adapt_native_batch(record, manifest)
+        self.assertEqual(projected["reliability"], "unreliable")
+        self.assertIs(projected["original"]["child_exit_code"], False)
+        self.assertEqual(projected["observation"]["stages"][0]["status"], 451)

@@ -1,5 +1,9 @@
 # 自定义同步动作
 
+## 保留类型化执行错误
+
+旧钩子仍返回 `ActionError`，现有实现保持兼容。若需在事务执行中保留任意类型的原因，可重载 `try_execute_with_view`（需要参数时也重载 `try_execute_with_argument_and_view`），并返回 `ActionFailure::new(cause)`。事务错误为 `TransactionError::ActionFailure`；标准错误 source 链可向下转型为原始错误类型。默认实现委托旧钩子。参数支持和加载时参数校验行为不变。这是仅限 Rust 的可选扩展，不代表与原生 API 对等。
+
 自定义动作是调用方提供的普通 Rust 值。`EngineConfig::actions_mut` 可将动作注册表与自定义操作符组合用于同一 `load_with_config` 和 `load_file_with_config` 编译路径；仅动作调用方仍可使用 `load_with_actions`。规则加载时解析动作，随后由不可变规则集共享，因此实现须满足 `Send + Sync + Debug`。动作同步执行，只能取得匹配规则 ID 和事务本地标签，不能执行命令或访问引擎内部状态。
 
 ```rust
@@ -32,3 +36,7 @@ assert_eq!(tx.labels(), &["rule-9001"]);
 动作可同时实现 `supports_arguments` 和 `execute_with_argument`，显式选择支持普通字面量参数。例如只注册一次 `fruit_label`，即可在各个 `SecAction` 或 `SecRule` 使用 `fruit_label:pear` 或 `fruit_label:plum`。调用遵循规则动作顺序；`SecRule` 必须匹配后才会执行动作。不带参数的 `fruit_label` 仍调用 `execute`。参数插值/宏不受支持；无效、空参数或不支持参数的动作会导致规则加载失败，而不会被静默忽略。这是 Rust 扩展，并非 ModSecurity 原生动作语法。
 
 `Action` trait 的 Rustdoc 提供可运行的端到端示例。不可变规则集和同一个注册 Provider 可供 scoped thread 共享，而各事务标签彼此隔离。`load_file_with_config` 使用相同的配置注册表，且相对 `Include` 指令同样有效。
+
+## 借用的请求与阶段视图
+
+可重写 `execute_with_view`（参数化动作可重写 `execute_with_argument_and_view`），接收 `Option<&Request>` 和当前 `defaults::Phase`。默认实现委托给原有 `execute` / `execute_with_argument`，保持既有实现及字面参数校验兼容。请求数据只在同步调用期间以只读借用形式提供，不能保留，也不要求 `'static`。无条件 `SecAction` 没有选中的请求匹配，因此请求视图为 `None`。目前不提供匹配值或链成员身份。否定结果或失败链不会执行动作。这是仅限 Rust 的扩展，不声称与原生实现兼容。

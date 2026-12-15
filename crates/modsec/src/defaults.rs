@@ -21,14 +21,19 @@ pub enum Phase {
     Logging = 5,
 }
 impl Phase {
-    fn parse(value: &str) -> Option<Self> {
-        match value {
-            "1" => Some(Self::RequestHeaders),
-            "2" => Some(Self::RequestBody),
-            "3" => Some(Self::ResponseHeaders),
-            "4" => Some(Self::ResponseBody),
-            "5" => Some(Self::Logging),
-            _ => None,
+    pub(crate) fn parse(value: &str) -> Option<Self> {
+        if value == "1" {
+            Some(Self::RequestHeaders)
+        } else if value.eq_ignore_ascii_case("REQUEST") || value == "2" {
+            Some(Self::RequestBody)
+        } else if value == "3" {
+            Some(Self::ResponseHeaders)
+        } else if value.eq_ignore_ascii_case("RESPONSE") || value == "4" {
+            Some(Self::ResponseBody)
+        } else if value.eq_ignore_ascii_case("LOGGING") || value == "5" {
+            Some(Self::Logging)
+        } else {
+            None
         }
     }
 }
@@ -64,6 +69,7 @@ pub struct DefaultAction {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Metadata {
     pub(crate) message: Option<String>,
+    pub(crate) logdata: Option<String>,
     pub(crate) tags: Vec<String>,
 }
 /// Invalid or unsupported default-action declaration.
@@ -155,6 +161,7 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
                 }
                 metadata.message = Some(value.to_owned());
             }
+            ("logdata", Some(v)) => metadata.logdata = Some(unquote(v).to_owned()),
             ("tag", Some(v)) => metadata.tags.push(unquote(v).to_owned()),
             ("t", Some(v)) => {
                 let name = unquote(v);
@@ -324,6 +331,38 @@ mod tests {
             lower(r#""phase:1,phase:2,deny""#).unwrap().phase,
             Phase::RequestBody
         );
+    }
+
+    #[test]
+    fn native_named_phase_spellings_and_numeric_phases_are_distinct() {
+        for (name, number, expected) in [
+            ("REQUEST", "2", Phase::RequestBody),
+            ("RESPONSE", "4", Phase::ResponseBody),
+            ("LOGGING", "5", Phase::Logging),
+        ] {
+            assert_eq!(Phase::parse(name), Some(expected));
+            assert_eq!(Phase::parse(&name.to_ascii_lowercase()), Some(expected));
+            assert_eq!(Phase::parse(number), Some(expected));
+        }
+        assert_eq!(Phase::parse("1"), Some(Phase::RequestHeaders));
+        assert_eq!(Phase::parse("2"), Some(Phase::RequestBody));
+        assert_eq!(
+            lower(r#""phase:REQUEST,pass""#).unwrap().phase,
+            Phase::RequestBody
+        );
+        assert_eq!(Phase::parse("3"), Some(Phase::ResponseHeaders));
+        assert_eq!(Phase::parse("4"), Some(Phase::ResponseBody));
+        for unsupported in [
+            "REQUEST_BODY",
+            "request_body",
+            "RESPONSE_BODY",
+            "response_body",
+        ] {
+            assert_eq!(Phase::parse(unsupported), None, "{unsupported}");
+        }
+        for invalid in ["0", "6", "1tail", "unknown", "REQUESTBODY"] {
+            assert_eq!(Phase::parse(invalid), None, "{invalid}");
+        }
     }
     #[test]
     fn rule_none_resets_inherited_transforms_at_its_position() {

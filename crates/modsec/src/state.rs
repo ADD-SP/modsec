@@ -238,7 +238,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true)
+        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true, None)
     }
 
     /// Expand an ordinary rule message, where an absent TX reference projects
@@ -250,7 +250,14 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, matched, request_method, Some(request), true)
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            Some(request),
+            true,
+            None,
+        )
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
@@ -261,7 +268,28 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, matched, request_method, request, false)
+        self.expand_bytes_with_context_inner(input, matched, request_method, request, false, None)
+    }
+
+    /// Expand a GLOBAL assignment value against the rule's selected GLOBAL
+    /// namespace, without changing the stored value or transaction state.
+    pub(crate) fn expand_global_setvar_value(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        global: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            request,
+            false,
+            Some((global, scope)),
+        )
     }
 
     fn expand_bytes_with_context_inner(
@@ -271,6 +299,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         missing_tx_is_empty: bool,
+        global: Option<(&crate::collections::GlobalBinding, &str)>,
     ) -> Result<Vec<u8>, StateError> {
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
@@ -318,6 +347,29 @@ impl TransactionState {
             }
             if reference.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                 output.extend_from_slice(self.highest_severity.to_string().as_bytes());
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if let Some(name) = reference
+                .get(..7)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("GLOBAL."))
+                .map(|_| &reference[7..])
+            {
+                if name.is_empty()
+                    || !name
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let (binding, scope) =
+                    global.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                if let Some(value) = binding
+                    .get_for(scope, &name.to_ascii_lowercase())
+                    .map_err(StateError::from)?
+                {
+                    output.extend_from_slice(&value);
+                }
                 remaining = &after[end + 1..];
                 continue;
             }
@@ -467,6 +519,33 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
+            // Scalar request variables (including aggregate argument sizes)
+            // use the same resolver as ordinary rule targets. Preserve the
+            // resolver's byte representation and surface resolver failures.
+            if !reference_bytes.contains(&b':')
+                && !reference_bytes.contains(&b'.')
+                && let Some(request) = request
+                && let Some(values) = crate::RequestVariables::try_resolve(request, reference_bytes)
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                && values.len() == 1
+            {
+                // Native v3.0.17 expands a zero-sized ARGS_COMBINED_SIZE
+                // assignment to an empty scalar (while direct target
+                // evaluation remains numeric zero).
+                if reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE") {
+                    // The native macro formatter exposes the nonzero byte
+                    // count as a floating-point value with six decimals.
+                    // Zero is the special empty expansion documented below.
+                    if values[0].bytes.as_ref() != b"0" {
+                        output.extend_from_slice(&values[0].bytes);
+                        output.extend_from_slice(b".000000");
+                    }
+                } else {
+                    output.extend_from_slice(&values[0].bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
                 prefix.eq_ignore_ascii_case(b"ARGS")
                     && reference_bytes
@@ -597,6 +676,19 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_rule_revision(action, matched, request_method, request, None)
+    }
+
+    /// Apply an ordinary rule setvar with that rule's revision available to
+    /// the assignment RHS. The metadata is deliberately call-scoped.
+    pub(crate) fn apply_setvar_bytes_with_rule_revision(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        rule_revision: Option<&[u8]>,
+    ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -624,7 +716,13 @@ impl TransactionState {
             Some(b'-') => (Some(-1_i64), &value[1..]),
             _ => (None, value),
         };
-        let expanded = self.expand_bytes_with_request(operand, matched, request_method, request)?;
+        let expanded = self.expand_bytes_with_rule_revision(
+            operand,
+            matched,
+            request_method,
+            request,
+            rule_revision,
+        )?;
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
@@ -640,6 +738,50 @@ impl TransactionState {
         } else {
             self.set_bytes(name, expanded)
         }
+    }
+
+    fn expand_bytes_with_rule_revision(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        rule_revision: Option<&[u8]>,
+    ) -> Result<Vec<u8>, StateError> {
+        // Expand each macro from the original RHS independently. In particular,
+        // bytes supplied by the revision are data, not another macro template.
+        let mut output = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            output.extend_from_slice(&rest[..start]);
+            let macro_bytes = &rest[start..];
+            let after = &macro_bytes[2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                return Err(StateError::InvalidMacro(
+                    String::from_utf8_lossy(macro_bytes).into_owned(),
+                ));
+            };
+            let selector = &after[..end];
+            if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev" {
+                output.extend_from_slice(rule_revision.unwrap_or_default());
+            } else if selector.eq_ignore_ascii_case(b"RULE:rev")
+                || selector.eq_ignore_ascii_case(b"RULE.rev")
+            {
+                // The native macro names are case-sensitive: recognized spellings above
+                // read the current rule, while case variants expand to empty.
+            } else {
+                let macro_end = start + 2 + end + 1;
+                output.extend_from_slice(&self.expand_bytes_with_request(
+                    &rest[start..macro_end],
+                    matched,
+                    request_method,
+                    request,
+                )?);
+            }
+            rest = &after[end + 1..];
+        }
+        output.extend_from_slice(rest);
+        Ok(output)
     }
 }
 

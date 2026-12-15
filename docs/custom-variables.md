@@ -89,3 +89,15 @@ assert!(error.source().is_some_and(|source| source.downcast_ref::<Unavailable>()
 ## Named exclusions in request target lists
 
 A registered custom collection can be used as an ordinary positive target with an exact named exclusion, for example `SecRule FRUIT|!FRUIT:second "@streq pear" ...`. The provider must return `CustomVariableValue` entries with keys for the excluded member names; unkeyed scalar values cannot be selected by name. Ordinary targets may be combined with `|` (not commas). This supported subset does not imply full native collection-target syntax parity. Provider lookup/evaluation errors remain errors, not missing values.
+
+A registered provider family also supports request collection counts: use the
+`&FRUIT` count target with a numeric operator (for example `@eq 2`). The
+compiled ruleset binds the registered provider, and evaluation calls its
+request-aware fallible resolver with the exact selector. The count is the number
+of returned values, not distinct keys or decoded text; empty and unknown
+selectors both count as zero, while provider errors remain errors. Binary keys
+and values and duplicate members are therefore preserved. Existing count-target
+transformations apply to the decimal count after counting. Unregistered names,
+unsupported custom exclusions and non-numeric count operators remain explicit
+load errors. This documents the Rust provider contract, not a claim of native
+custom-provider parity.

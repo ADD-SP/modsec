@@ -171,8 +171,8 @@ pub mod xml;
 
 mod extension;
 pub use extension::{
-    Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
-    OperatorError, OperatorRegistrationError, OperatorRegistry,
+    Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
+    Operator, OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
@@ -297,6 +297,8 @@ pub enum TransactionError {
     Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// A custom action failure raised through the source-preserving opt-in hook.
+    ActionFailure(extension::ActionFailure),
     /// A time-derived request variable could not be resolved.
     VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
@@ -318,6 +320,7 @@ impl fmt::Display for TransactionError {
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
@@ -335,6 +338,7 @@ impl Error for TransactionError {
             Self::Transformation(error) => Some(error),
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::ActionFailure(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
@@ -437,6 +441,10 @@ pub struct MessageObservation<'a> {
     pub phase: u8,
     /// Stable zero-based position in the transaction's retained message list.
     pub occurrence: usize,
+    /// Effective decision attributable to this retained record.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
 }
@@ -593,6 +601,7 @@ enum RuleCondition {
     /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
     RequestCount {
         selector: String,
+        custom_provider: Option<std::sync::Arc<dyn crate::Variable>>,
         operator: NumericOperator,
         parameter: String,
         negated: bool,
@@ -881,8 +890,10 @@ impl RuleSet {
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
+            global_collection_key: None,
             state,
             messages: Vec::new(),
+            message_contexts: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -1197,11 +1208,25 @@ impl Engine {
                         continue;
                     }
                     "SecArgumentSeparator" => {
-                        let bytes = directive.body.trim().as_bytes();
+                        // v3.0.17 only applies this setting when the argument
+                        // consists of one token. A trailing token is accepted
+                        // by the loader but leaves the prior setting intact.
+                        let mut tokens = directive.body.split_ascii_whitespace();
+                        let value = tokens.next().unwrap_or("");
+                        let value = if (value.starts_with('\'') && value.ends_with('\''))
+                            || (value.starts_with('"') && value.ends_with('"'))
+                        {
+                            &value[1..value.len() - 1]
+                        } else {
+                            value
+                        };
+                        let bytes = value.as_bytes();
                         if bytes.len() != 1 || !bytes[0].is_ascii() {
                             return Err(LoadError::new(line, "invalid SecArgumentSeparator value"));
                         }
-                        argument_separator = bytes[0];
+                        if tokens.next().is_none() {
+                            argument_separator = bytes[0];
+                        }
                         continue;
                     }
                     "SecArgumentsLimit" => {
@@ -1231,7 +1256,17 @@ impl Engine {
                                 return Err(LoadError::new(line, "invalid SecWebAppId value"));
                             }
                             &quoted[..=end]
-                        } else if value.is_empty() || value.starts_with('\'') {
+                        } else if value.starts_with('\'') {
+                            // The native directive parser treats a matched single-quoted
+                            // label as delimited, but an unmatched opening quote as data.
+                            // Unlike the double-quoted path, the matched delimiters are
+                            // both removed and an empty single-quoted label is valid.
+                            if value.len() >= 2 && value.ends_with('\'') {
+                                &value[1..value.len() - 1]
+                            } else {
+                                value
+                            }
+                        } else if value.is_empty() {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
                         } else {
                             value
@@ -1595,10 +1630,20 @@ impl Engine {
             }
             let parsed = statement::parse(text).map_err(|cause| {
                 let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
-                error.diagnostic_range = logical
-                    .map_span(cause.offset..cause.offset, &source_map)
-                    .ok()
-                    .map(Box::new);
+                if !logical.is_continued()
+                    && let Some(origin) =
+                        origins.and_then(|items| items.get(line.saturating_sub(1)))
+                {
+                    let relative = cause.offset;
+                    let offset = origin.bytes.start.saturating_add(relative);
+                    let physical = source_map::SourceMap::new(&origin.source);
+                    error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                } else if origins.is_none() {
+                    error.diagnostic_range = logical
+                        .map_span(cause.offset..cause.offset, &source_map)
+                        .ok()
+                        .map(Box::new);
+                }
                 error
             })?;
             let operator = parsed.operator;
@@ -1705,9 +1750,6 @@ impl Engine {
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
         // source unless every line originates in the same file.
-        let source_is_unexpanded = lines
-            .first()
-            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         // For a direct file, parse the exact bytes read from disk rather than
         // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
         let source = if let Some(source) = loaded.direct_source {
@@ -1735,12 +1777,10 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
-                            // Expanded-source spans are not child-local offsets.
-                            diagnostic_range: if source_is_unexpanded {
-                                error.diagnostic_range
-                            } else {
-                                None
-                            },
+                            // Included lines are mapped from parser-relative byte offsets
+                            // to their original physical file above. Cross-file mappings
+                            // remain unavailable rather than implying a false range.
+                            diagnostic_range: error.diagnostic_range,
                             ..error
                         },
                     },
@@ -1865,9 +1905,13 @@ pub struct Transaction<'s, 'r> {
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
+    /// Transaction-local GLOBAL collection key, retained between phases.
+    global_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    /// Transaction-owned attribution parallel to the compatibility message records.
+    message_contexts: Vec<RuleMessageContext>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -1940,6 +1984,35 @@ pub struct RuleMessage {
     pub audit_logging: Option<bool>,
 }
 
+/// Effective action attribution for a retained rule message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleMessageDecision {
+    Ordinary,
+    Deny,
+}
+
+/// Source location of the declaration associated with a rule message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageOrigin {
+    pub path: std::path::PathBuf,
+    pub line: usize,
+}
+
+/// Transaction-owned context for a retained message, parallel to `messages()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageContext {
+    /// Opaque identity of the transaction that recorded the message.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the rule ran (1–5).
+    pub phase: u8,
+    /// Effective decision attributable to this message.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Known declaration location, when available.
+    pub origin: Option<RuleMessageOrigin>,
+}
+
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
@@ -1948,6 +2021,21 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    fn enrich_message_context_origins(&mut self, first_new: usize) {
+        for (message, context) in self.messages[first_new..]
+            .iter()
+            .zip(&mut self.message_contexts[first_new..])
+        {
+            context.origin =
+                self.ruleset
+                    .rule_origin(message.rule_id)
+                    .map(|origin| RuleMessageOrigin {
+                        path: origin.path().to_path_buf(),
+                        line: origin.line(),
+                    });
+        }
+    }
+
     /// Return this transaction's opaque process-local observer correlation token.
     /// It is stable during this transaction and must not be persisted or treated as
     /// a request identifier.
@@ -2103,6 +2191,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.message_match_reasons
             .get(index)
             .and_then(Option::as_ref)
+    }
+
+    /// Return transaction-owned attribution parallel to [`Self::messages`].
+    pub fn message_contexts(&self) -> &[RuleMessageContext] {
+        &self.message_contexts
     }
 
     /// Final host-side audit selection after `process_logging`; this engine
@@ -2338,6 +2431,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .without_response_status()
             .without_response_headers_and_protocol()
             .without_response_body();
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -2350,6 +2444,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
@@ -2363,9 +2458,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
+        self.enrich_message_context_origins(first_new_message);
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -2788,6 +2885,30 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Multipart parse facts belong to the transaction, not just the temporary
         // phase-2 request view. Reapply them to every phase-specific request so
         // rules and macro expansion observe the same retained status.
+        // Successfully parsed request-body arguments are transaction state, not
+        // a phase-2-only view. Re-project their borrowed byte slices for every
+        // later phase; never parse the body again. Host-supplied form arguments
+        // remain authoritative when present.
+        let body_arguments = if phase > 2
+            && request.form_arguments().is_none()
+            && matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED")
+        {
+            self.request_body_arguments.as_deref().map(|args| {
+                args.iter()
+                    .map(|arg| Argument {
+                        name: arg.name.as_bytes(),
+                        value: arg.value.as_bytes(),
+                    })
+                    .collect::<Vec<_>>()
+            })
+        } else {
+            None
+        };
+        let request = if let Some(arguments) = body_arguments.as_deref() {
+            request.with_argument_sources(request.query_arguments(), Some(arguments))
+        } else {
+            request
+        };
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
@@ -2823,6 +2944,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -2835,6 +2957,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
@@ -2848,9 +2971,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
+        self.enrich_message_context_origins(first_new_message);
         match evaluated {
             Ok(outcome) => {
                 if phase != 2 && phase < 4 {

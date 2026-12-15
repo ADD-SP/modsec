@@ -68,14 +68,52 @@ fn phase_metadata_order_and_rule_message_are_ordinary() {
 }
 
 #[test]
-fn repeated_and_distinct_default_phases_select_the_last_phase_in_engine() {
+fn native_named_phase_spellings_use_measured_schedule_boundaries() {
     use modsec::{Engine, Request};
 
-    for (metadata, expected_phase) in [("phase:1,phase:1", "headers"), ("phase:1,phase:2", "body")]
-    {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7096,phase:ReQuEsT,pass,log,msg:'fruit request'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+    tx.process_request_body().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7096]
+    );
+
+    for (kind, source) in [
+        (
+            "rule",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7097,phase:request_body,pass\"\n",
+        ),
+        (
+            "default",
+            "SecDefaultAction \"phase:REQUEST_BODY,pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7098,pass\"\n",
+        ),
+    ] {
+        assert!(
+            Engine.load(&format!("SecRuleEngine On\n{source}")).is_err(),
+            "{kind}"
+        );
+    }
+}
+
+#[test]
+fn phase_defaults_do_not_schedule_rules_without_an_explicit_phase() {
+    use modsec::{Engine, Request};
+
+    for (metadata, expected_phase, rule_phase) in [
+        ("phase:1,phase:1", "headers", "phase:1"),
+        ("phase:1,phase:2", "body", "phase:2"),
+    ] {
         let rules = Engine
             .load(&format!(
-                "SecRuleEngine On\nSecDefaultAction \"{metadata},pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7019,msg:'fruit apple'\"\n"
+            "SecRuleEngine On\nSecDefaultAction \"{metadata},pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7019,{rule_phase},msg:'fruit apple'\"\n"
             ))
             .unwrap();
         let mut tx = rules.transaction(Request::new("GET"));
@@ -228,6 +266,36 @@ fn default_deny_is_not_implicit_for_matching_rule_but_explicit_block_uses_it() {
 }
 
 #[test]
+fn earlier_explicit_phase_ordinary_rule_uses_implicit_action_and_later_tags() {
+    use modsec::{Engine, Request};
+
+    for default in ["", "SecDefaultAction \"phase:1,pass,tag:'fruit:apple'\"\n"] {
+        let config = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7410,phase:1,msg:'early plum',tag:'fruit:pear'\"\n{default}"
+        );
+        let rules = Engine.load(&config).unwrap();
+        for (method, should_log) in [("GET", true), ("POST", false), ("GET", true)] {
+            let mut tx = rules.transaction(Request::new(method));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), usize::from(should_log));
+            if should_log {
+                let message = &tx.messages()[0];
+                assert_eq!(message.rule_id, 7410);
+                assert_eq!(message.message.as_deref(), Some("early plum"));
+                assert_eq!(
+                    message.tags,
+                    if default.is_empty() {
+                        vec!["fruit:pear".to_owned()]
+                    } else {
+                        vec!["fruit:apple".to_owned(), "fruit:pear".to_owned()]
+                    }
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn block_uses_inherited_disruptive_default_but_explicit_action_overrides() {
     use modsec::{Engine, Outcome, Request};
     for (default, expected) in [("pass", false), ("deny", true)] {
@@ -322,7 +390,7 @@ fn omitted_and_repeated_default_phases_resolve_like_v3() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecDefaultAction \"phase:1,phase:2,deny,status:419\"\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7094,block\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7094,phase:2,block\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
@@ -361,6 +429,98 @@ fn public_engine_loads_unmodified_setup_without_trimming() {
 }
 
 #[test]
+fn explicit_response_phase_defaults_and_implicit_phase_schedule_separately() {
+    use modsec::{Engine, Header, Request};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType text/plain\n",
+            "SecDefaultAction \"phase:RESPONSE,pass,log,msg:'fruit default'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7099,phase:RESPONSE,pass,log,msg:'fruit response'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7100,phase:4,pass,log,msg:'fruit numeric response'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101\"\n",
+        ))
+        .unwrap();
+    let response_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let response_body = b"ordinary fruit body";
+    let request = Request::new("GET")
+        .with_response_headers(&response_headers)
+        .with_response_body(response_body);
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7101]
+    );
+    tx.process_response_body().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7101, 7099, 7100]
+    );
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit default"));
+}
+
+#[test]
+fn named_defaults_schedule_implicit_rules_at_headers_and_match_explicit_phases() {
+    use modsec::{Engine, Header, Request};
+
+    // Contrasting declarations prove metadata selection, while the implicit
+    // rule's first message proves defaults do not change its schedule.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType text/plain\n",
+            "SecDefaultAction \"phase:REQUEST,pass,log,msg:'fruit request default'\"\n",
+            "SecDefaultAction \"phase:RESPONSE,pass,log,msg:'fruit response default'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7110\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7111,phase:RESPONSE\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7112,phase:4\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_body(b"ordinary fruit body"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7110]
+    );
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("fruit response default")
+    );
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7110, 7111, 7112]
+    );
+    assert_eq!(
+        tx.messages()[1].message.as_deref(),
+        Some("fruit response default")
+    );
+    assert_eq!(
+        tx.messages()[2].message.as_deref(),
+        Some("fruit response default")
+    );
+}
+
+#[test]
 fn default_action_retains_its_original_public_struct_literal_shape() {
     let action = defaults::DefaultAction {
         phase: defaults::Phase::RequestHeaders,
@@ -372,4 +532,52 @@ fn default_action_retains_its_original_public_struct_literal_shape() {
         status: 403,
     };
     assert_eq!(action, defaults::lower(r#""phase:1,pass""#).unwrap());
+}
+
+#[test]
+fn literal_default_logdata_inherits_only_for_matching_logged_rules() {
+    use modsec::{Engine, Request};
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,log,msg:'early apple'\"\n",
+        "SecDefaultAction \"phase:1,pass,logdata:'default pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,log,msg:'own apple'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7103,phase:1,pass,log,msg:'own apple',logdata:'own plum'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7104,phase:1,pass,log,msg:'own apple'\"\n",
+        "SecDefaultAction \"phase:2,pass,logdata:'body pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7105,phase:2,pass,log,msg:'body apple'\"\n",
+    )).unwrap();
+
+    let no_default = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7100,phase:1,pass,log,msg:'no default apple'\"\n",
+    )).unwrap();
+    let mut no_default_tx = no_default.transaction(Request::new("GET"));
+    no_default_tx.process_request_headers().unwrap();
+    assert_eq!(no_default_tx.messages().len(), 1);
+    assert_eq!(no_default_tx.messages()[0].logdata, None);
+
+    for method in ["GET", "PUT", "GET"] {
+        let mut tx = rules.transaction(Request::new(method).with_request_body(b"fruit"));
+        tx.process_request_headers().unwrap();
+        let messages = tx.messages();
+        if method == "PUT" {
+            assert!(messages.is_empty());
+            continue;
+        }
+        assert_eq!(
+            messages.iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [7101, 7102, 7103]
+        );
+        assert_eq!(messages[0].message.as_deref(), Some("early apple"));
+        assert_eq!(messages[0].logdata.as_deref(), Some("default pear"));
+        assert_eq!(messages[1].logdata.as_deref(), Some("default pear"));
+        assert_eq!(messages[2].logdata.as_deref(), Some("own plum"));
+        assert!(messages.iter().all(|m| m.rule_id != 7105));
+        tx.process_request_body().unwrap();
+        let body_rule = tx.messages().last().unwrap();
+        assert_eq!(body_rule.rule_id, 7105);
+        assert_eq!(body_rule.logdata.as_deref(), Some("body pear"));
+    }
 }
