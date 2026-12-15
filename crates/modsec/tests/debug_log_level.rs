@@ -64,7 +64,7 @@ fn debug_levels_other_than_measured_disabled_zero_are_rejected() {
 }
 
 #[test]
-fn level_four_writes_measured_phase_and_rule_association_events() {
+fn level_four_writes_measured_phase_events_for_matching_and_nonmatching_transactions() {
     let directory = temp_path("debug-level-four");
     fs::create_dir(&directory).unwrap();
     let path = directory.join("debug.log");
@@ -80,6 +80,7 @@ fn level_four_writes_measured_phase_and_rule_association_events() {
     let output = fs::read_to_string(&path).unwrap();
     assert_eq!(output.matches("phase_started:1").count(), 2);
     assert_eq!(output.matches("phase_finished:1").count(), 2);
-    assert_eq!(output.matches("rule_message:1:51802").count(), 1);
+    assert_eq!(output.lines().count(), 4);
+    assert!(output.lines().all(|line| line.starts_with("transaction:")));
     fs::remove_dir_all(directory).unwrap();
 }

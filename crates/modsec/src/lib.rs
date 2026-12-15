@@ -3999,9 +3999,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
         );
         self.enrich_message_context_origins(first_new_message);
-        for message in &self.messages[first_new_message..] {
-            self.write_debug_event(&format!("rule_message:1:{}", message.rule_id))?;
-        }
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
