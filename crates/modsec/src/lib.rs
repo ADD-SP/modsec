@@ -1163,6 +1163,22 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
+    ///
+    /// This reports configuration metadata only; it does not expose the mapping file
+    /// path or table, and does not alter transformations. In-memory configuration
+    /// without a mapping reports `None`.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// assert_eq!(rules.unicode_map_code_page(), None);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn unicode_map_code_page(&self) -> Option<u32> {
+        self.unicode_map.as_ref().map(UnicodeMap::code_page)
+    }
+
     /// Inspect the finalized static labels for an ordinary compiled statement.
     ///
     /// This returns raw templates, not runtime-expanded message or log data. It
@@ -1283,6 +1299,7 @@ impl RuleSet {
             ruleset: self,
             mode: self.mode,
             request,
+            generated_unique_id: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
             request_headers_intervened: false,
@@ -1365,6 +1382,22 @@ impl RuleSet {
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
         }
+    }
+
+    /// Create a transaction with an automatically prepared, transaction-owned
+    /// correlation label when the request has no effective label. Explicit
+    /// request labels (including empty labels) retain precedence. The legacy
+    /// raw request getter remains absent for omitted labels.
+    pub fn transaction_with_correlation<'r>(
+        &self,
+        request: Request<'r>,
+    ) -> Result<Transaction<'_, 'r>, EffectiveUniqueIdError> {
+        let needs_label = request.effective_unique_id().is_none();
+        let mut transaction = self.transaction(request);
+        if needs_label {
+            transaction.generated_unique_id = Some(EffectiveUniqueId::prepare()?);
+        }
+        Ok(transaction)
     }
 
     /// Access persistent collection state owned by this ruleset instance.
@@ -2780,6 +2813,7 @@ pub struct Transaction<'s, 'r> {
     /// Effective engine mode owned by this transaction; the shared ruleset remains immutable.
     mode: RuleEngineMode,
     request: Request<'r>,
+    generated_unique_id: Option<EffectiveUniqueId>,
     observer_transaction_id: u64,
     processed: bool,
     request_headers_intervened: bool,
@@ -3437,6 +3471,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.effective_unique_id()
     }
 
+    /// Return the effective correlation label, including an automatically
+    /// generated label owned by this transaction. On the opt-in
+    /// `transaction_with_correlation` path, ordinary `UNIQUE_ID` reads and
+    /// retained rule text use that generated value. The raw request
+    /// `unique_id()` remains unchanged; ordinary transaction creation remains
+    /// unchanged as well.
+    pub fn correlation_id(&self) -> Option<&[u8]> {
+        self.request.effective_unique_id().or_else(|| {
+            self.generated_unique_id
+                .as_ref()
+                .map(EffectiveUniqueId::as_bytes)
+        })
+    }
+
     /// Read a transaction-local TX value as bytes.
     ///
     /// Names may be provided as `TX.name` or `name`, case-insensitively.
@@ -3495,6 +3543,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             b"ARGS_GET",
             b"ARGS_POST",
             b"REQUEST_HEADERS",
+            b"UNIQUE_ID",
         ]
         .iter()
         .any(|family| {
@@ -3562,6 +3611,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             RequestVariables::resolve(&self.request, selector)
         };
+        // The automatically prepared correlation value is transaction-owned;
+        // project it only when the request has no explicit effective value.
+        // This leaves the raw Request getter unchanged while making ordinary
+        // selector reads consistent with retained transaction messages.
+        if upper == b"UNIQUE_ID"
+            && self.request.effective_unique_id().is_none()
+            && let Some(id) = self.generated_unique_id.as_ref()
+        {
+            values = Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(id.as_bytes()),
+            }]);
+        }
         if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
             let selected = arguments
                 .iter()
@@ -3665,6 +3727,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .without_response_headers_and_protocol()
             .without_response_body();
         let first_new_message = self.messages.len();
+        let evaluation_request = self
+            .generated_unique_id
+            .as_ref()
+            .map_or(evaluation_request, |id| {
+                evaluation_request.with_effective_unique_id(id.as_bytes())
+            });
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -4349,6 +4417,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             request
         };
         let first_new_message = self.messages.len();
+        let request = self.generated_unique_id.as_ref().map_or(request, |id| {
+            request.with_effective_unique_id(id.as_bytes())
+        });
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,

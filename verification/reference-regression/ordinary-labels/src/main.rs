@@ -7,9 +7,59 @@ fn read_rules(path: &str) -> Result<String, std::io::Error> {
     fs::read_to_string(path)
 }
 
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let rules_text = read_rules(RULES_PATH)
+    let args: Vec<String> = std::env::args().collect();
+    let named_pair = args.get(1).map(String::as_str) == Some("--named-pair-kat");
+    let path = if named_pair {
+        args.get(2)
+            .map(String::as_str)
+            .ok_or("missing fixture path")?
+    } else {
+        RULES_PATH
+    };
+    let rules_text = read_rules(path)
         .map_err(|error| format!("FIXTURE_READ_ERROR path={RULES_PATH}: {error}"))?;
+    if named_pair {
+        println!(
+            "READ binding=ordinary-labels/explicit-named-kat bytes={} bytes_hex={}",
+            rules_text.len(),
+            hex(rules_text.as_bytes())
+        );
+        let rules = Engine.load(&rules_text)?;
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        }];
+        let mut tx =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit/item").with_headers(&headers));
+        let outcome = tx.process_request_headers()?;
+        let messages = tx.messages();
+        assert_eq!(messages.len(), 1);
+        let m = &messages[0];
+        assert_eq!(
+            (m.rule_id, m.message.as_deref(), m.logdata.as_deref()),
+            (6501, Some("fruit method"), Some("method-data"))
+        );
+        assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
+        assert_eq!(outcome, Outcome::Continue);
+        println!(
+            "KAT method=POST outcome={outcome:?} messages={} id={} msg={} data={} tags={}",
+            messages.len(),
+            m.rule_id,
+            m.message.as_deref().unwrap_or(""),
+            m.logdata.as_deref().unwrap_or(""),
+            m.tags.join(",")
+        );
+        let mut miss = rules.transaction(Request::with_uri(b"GET", b"/fruit/item"));
+        assert_eq!(miss.process_request_headers()?, Outcome::Continue);
+        assert!(miss.messages().is_empty());
+        println!("NONMATCH method=GET outcome=Continue messages=0");
+        return Ok(());
+    }
     let engine = Engine;
     let rules = engine.load(&rules_text)?;
     for (method, fruit) in [

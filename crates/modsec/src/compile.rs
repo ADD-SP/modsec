@@ -1206,7 +1206,7 @@ pub(super) fn compile(
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
                         || variables.get(family).is_some()
-                        || ["RULE:msg", "RULE:rev", "RULE:severity"]
+                        || ["RULE:msg", "RULE:rev", "RULE:severity", "RULE:logdata"]
                             .iter()
                             .any(|name| selector.eq_ignore_ascii_case(name))
                 });

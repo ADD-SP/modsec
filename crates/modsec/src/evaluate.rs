@@ -1203,6 +1203,8 @@ pub(super) fn request_headers(
                         usize::from(rule.revision.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:severity") {
                         usize::from(rule.severity.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                        usize::from(rule.logdata.is_some())
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_values_with_request(selector.as_bytes(), request)
@@ -1431,7 +1433,7 @@ pub(super) fn request_headers(
                     let header_effects: Vec<_> = if matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
                             if selectors.iter().all(|selector| {
-                                ["REQUEST_HEADERS", "ARGS", "ARGS_GET"].iter().any(|family| {
+                                ["REQUEST_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
                                     selector.eq_ignore_ascii_case(family)
                                         || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                             prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
@@ -1544,8 +1546,13 @@ pub(super) fn request_headers(
                                 "%{REQBODY_ERROR_MSG}",
                                 request_body_error_message.unwrap_or(""),
                             );
-                            let expanded = state.expand_message_with_request(
+                            let with_duration = state.project_duration_text(
                                 with_body_error.as_bytes(),
+                                process_cpu_start,
+                                true,
+                            )?;
+                            let expanded = state.expand_message_with_request(
+                                &with_duration,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
@@ -1573,9 +1580,14 @@ pub(super) fn request_headers(
                             "%{REQBODY_ERROR_MSG}",
                             request_body_error_message.unwrap_or(""),
                         );
+                        let with_duration = state.project_duration_text(
+                            with_body_error.as_bytes(),
+                            process_cpu_start,
+                            false,
+                        )?;
                         state
                             .expand_logdata_for_rule(
-                                with_body_error.as_bytes(),
+                                &with_duration,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
@@ -2052,7 +2064,7 @@ pub(super) fn request_headers(
                                 && matches!(rule.condition,
                                     RuleCondition::RequestVariables { ref selectors, .. }
                                         if selectors.iter().all(|selector| {
-                                            ["REQUEST_HEADERS", "ARGS", "ARGS_GET"].iter().any(|family| {
+                                            ["REQUEST_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
                                                 selector.eq_ignore_ascii_case(family)
                                                     || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                                         prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
@@ -2304,8 +2316,13 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
-                let expanded = state.expand_message_with_request(
+                let with_duration = state.project_duration_text(
                     with_body_error.as_bytes(),
+                    process_cpu_start,
+                    true,
+                )?;
+                let expanded = state.expand_message_with_request(
+                    &with_duration,
                     matched
                         .as_ref()
                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
@@ -2324,10 +2341,15 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
+                let with_duration = state.project_duration_text(
+                    with_body_error.as_bytes(),
+                    process_cpu_start,
+                    false,
+                )?;
                 message.logdata = Some(
                     state
                         .expand_logdata_for_rule(
-                            with_body_error.as_bytes(),
+                            &with_duration,
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
