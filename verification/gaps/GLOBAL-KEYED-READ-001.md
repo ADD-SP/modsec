@@ -76,3 +76,20 @@ SecRule GLOBAL.label "@streq apple" "id:880004,phase:1,deny,status:403"
 It used `RulesSet::load`, then a fresh `Transaction` per method, `processURI("/", method, "HTTP/1.1")`, Host header, and `processRequestHeaders()`, collecting `Transaction::intervention`. Build: `g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe`; run `/tmp/probe`. `RulesSet::load` returned 4. POST => intervention/status 403, GET => 403 (writer value visible), DELETE => no intervention/status 0, following GET => no intervention/status 0. Thus an ordinary `setvar:!GLOBAL.label` removes the persisted scalar; no empty matching value remains. The Rust regression's host binding directly observed `None` after deletion, not an empty byte vector.
 
 Limitations: this was a local synthetic probe only, with no real persistence or external traffic. It does not compare every native store detail, TX internals, expiration, concurrency, or other collections. Full locked workspace and Clippy checks are not yet confirmed for the current head. The checked-in Rust test is the persistent regression; `/tmp/probe.cpp` was a temporary diagnostic probe; an archived copy is artifact `7a333e8f-4212-423c-a4a4-50ec447adc16`.
+## Supplemental phase-lifetime key selection (T-769 / PR #444)
+
+- Category: phase-lifetime compatibility case; status: implementation and paired synthetic observation recorded, independent review pending. This is a focused observation, not a blanket compatibility claim and does not close the broader record.
+- Input under test (synthetic fruit data only):
+
+```apache
+SecRuleEngine On
+SecAction "id:990001,phase:1,initcol:global=fruit,pass,nolog"
+SecAction "id:990002,phase:1,setvar:GLOBAL.label=apple,pass,nolog"
+SecAction "id:990003,phase:2,initcol:global=KEY,pass,nolog" # omitted for no re-init
+SecRule GLOBAL.label "@streq apple" "id:990004,phase:2,deny,status:433,nolog"
+```
+
+- Rust public API regression in `crates/modsec/tests/global_keyed_reader.rs`: phase 1 initializes fruit and writes `label=apple`; phase-2 read denies (433). Fresh transaction against same shared `GlobalCollection` without initialization continues and leaves host-observed fruit value unchanged. Added cases explicitly reinitialize to `fruit` in phase 2 (deny 432) and to `berry` (deny 433); both stores are seeded with the same apple value, so the selected namespace determines observation. Reproduce: `cargo test --locked -p modsec --test global_keyed_reader`.
+- Native paired observation: installed unmodified `pkg-config modsecurity` is 3.0.17. A temporary public C++ API probe used `/tmp/native.cc`, compiled with `g++ -std=c++17 $(pkg-config --cflags modsecurity) /tmp/native.cc -o /tmp/native $(pkg-config --libs modsecurity)`, and loaded `/tmp/native_phase.conf` through `RulesSet::loadFromUri`, processed a synthetic GET through request headers and body, then read `Transaction::intervention`. For phase-2 key `fruit`, output was headers=1, body=1, intervention=1, status=433; for `berry`, headers=1, body=1, intervention=0, status=0; with phase-2 initcol omitted, intervention=1, status=433. The config was reset to the exact four directives above (omitting the initcol line in the third case) for each run. `loadFromUri` returned 4 in all cases. Thus same-key/no-reinit expose apple, while different-key selects empty berry. This comparison directly verifies phase-2 same/different selection for one transaction; the native probe did not test a second fresh transaction against the persisted native store, so that cross-transaction comparison remains unmeasured here.
+- Scope limits: only one synthetic literal key/value and phase 1 → phase 2; no IP collection, expiry/deletion, arbitrary RHS, concurrency, logging, or other GLOBAL operations measured. Original reference package was independently confirmed with `pkg-config --modversion modsecurity` => `3.0.17`. Temporary probe and configs are not production code.
+
