@@ -748,6 +748,9 @@ pub(super) fn compile(
                         }
                         message = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
+                        if argument == Some("") {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
                         logdata = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("tag") {
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -1151,6 +1154,9 @@ pub(super) fn compile(
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
                 };
+                if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
+                    return Err(LoadError::new(line, "@streq requires a non-empty parameter"));
+                }
                 // The v3.0.17 built-in operator scanner compares names
                 // without case sensitivity. Canonicalize only recognized
                 // built-ins; custom operator names retain their exact spelling.
@@ -1366,6 +1372,9 @@ pub(super) fn compile(
                     } else if action.eq_ignore_ascii_case("msg") {
                         message = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
+                        if value == Some("") {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
                         if entry.argument_has_leading_whitespace {
