@@ -155,18 +155,19 @@ def _rust_rows(bindings):
         common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
                   "category": ident["category"], "source": ident["path"],
                   "ordinal": ident["ordinal"], "source_sha256": item["source_sha256"],
-                  "adapter_error": None}
+                  "adapter_error": ("unsupported_operator" if ident["category"] == "operators" and response == b"not_supported_operator" else None)}
         if ident["category"] == "operators":
-            if response not in (b"observed\t0", b"observed\t1"):
+            if response not in (b"observed\t0", b"observed\t1", b"not_supported_operator"):
                 raise ValueError(f"invalid Rust operator observation: {response!r}")
-            observed = response.endswith(b"1")
+            unsupported = response == b"not_supported_operator"
+            observed = response.endswith(b"1") if not unsupported else None
             input_bytes = item["input_bytes"]
             param_bytes = case["param"].encode("utf-8")
-            rows.append({**common, "expected_raw": case["ret"], "expected": bool(case["ret"]),
+            rows.append({**common, "expected_raw": case.get("ret"), "expected": bool(case["ret"]) if case.get("ret") in (0, 1) else None,
                          "raw_observation": response.decode("ascii"),
                          "raw_response_base64": base64.b64encode(response).decode("ascii"),
                          "observation": observed,
-                         "assertion": "pass" if observed is bool(case["ret"]) else "fail",
+                         "assertion": (None if unsupported else "pass" if observed is bool(case["ret"]) else "fail"),
                          "effective_input_hex": input_bytes.hex(),
                          "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "effective_param_hex": param_bytes.hex(),

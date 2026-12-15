@@ -213,6 +213,27 @@ class MeasuredFruitBatchKat(unittest.TestCase):
             self.assertEqual([row["effective_input_hex"] for row in native],
                              [row["effective_input_hex"] for row in rust])
 
+    def test_rust_unsupported_operator_isolated_from_supported_siblings(self):
+        # Tiny in-memory declarations exercise real producer protocol; the
+        # unsupported sibling must remain explicit without suppressing peers.
+        digest = "0" * 64
+        bindings = []
+        for ordinal, name, value, param in (
+                (0, "contains", "apple", "app"),
+                (1, "futureSyntheticOperator", "pear", "p"),
+                (2, "streq", "pear", "pear")):
+            case = {"name": name, "input": value, "param": param, "ret": 1}
+            bindings.append({"identity": {"category": "operators", "path": "synthetic.json",
+                                            "ordinal": ordinal},
+                             "source_sha256": digest, "case": case,
+                             "input_bytes": value.encode()})
+        rows = fruit_operator_batch._rust_rows(bindings)
+        self.assertEqual([row["ordinal"] for row in rows], [0, 1, 2])
+        self.assertIsNone(rows[0]["adapter_error"])
+        self.assertEqual(rows[1]["adapter_error"], "unsupported_operator")
+        self.assertIsNone(rows[1]["observation"])
+        self.assertTrue(rows[2]["observation"])
+
 
 if __name__ == "__main__":
     unittest.main()
