@@ -78,6 +78,21 @@ class ExpectationTests(unittest.TestCase):
         self.assertEqual(row[2], "source_snapshot_unavailable: changed_or_invalid_evidence")
         self.assertIsNone(row[0]["source_sha256"])
 
+    def test_duplicate_matching_snapshot_sources_are_ambiguous(self):
+        case = {"name": "contains", "input": "apple", "param": "app", "ret": 1}
+        raw = json.dumps({"cases": [case]}).encode()
+        record = {"category": "operators", "source": "operators/fruit.json",
+                  "sha256": hashlib.sha256(raw).hexdigest(),
+                  "bytes_base64": base64.b64encode(raw).decode(), "ordinal": 1, "case": case}
+        inventory = [(dict(category="operators", source=record["source"], ordinal=1), case)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.json"
+            path.write_text(json.dumps({"sources": [record, dict(record)]}), encoding="utf-8")
+            with patch.object(replay, "inventory_rows", return_value=iter(inventory)):
+                row = next(replay.snapshot_rows(path))
+        self.assertEqual(row[2], "source_snapshot_unavailable: missing_or_ambiguous_source")
+        self.assertIsNone(row[0]["source_sha256"])
+
     def test_production_binary_word_boundary_and_substring_controls(self):
         # Invoke the production adapter binary, preserving operands as encoded bytes.
         requests = [
