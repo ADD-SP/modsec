@@ -385,6 +385,24 @@ impl Error for OperatorRegistrationError {}
 pub trait Action: Send + Sync + fmt::Debug {
     /// Apply this action to the matched rule's transaction context.
     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError>;
+
+    /// Whether this provider accepts literal arguments on an individual use.
+    fn supports_arguments(&self) -> bool {
+        false
+    }
+
+    /// Apply this occurrence with its literal SecLang argument.
+    ///
+    /// Implementations must opt in by overriding this method; parameterized
+    /// uses of other actions are rejected while loading rules.
+    fn execute_with_argument(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+    ) -> Result<(), ActionError> {
+        let _ = (context, argument);
+        Err(ActionError("action does not support arguments".to_owned()))
+    }
 }
 
 /// Restricted context exposed to a custom action.

@@ -554,7 +554,10 @@ enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
     /// Invoke a registered caller-defined action.
-    Custom(Arc<dyn extension::Action>),
+    Custom {
+        action: Arc<dyn extension::Action>,
+        argument: Option<String>,
+    },
     /// Stop request processing with the configured status.
     Deny {
         status: u16,
