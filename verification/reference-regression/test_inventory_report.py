@@ -6,9 +6,36 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inventory_report import report
+from stage_projection import project_pair
 
 
 class InventoryReportTests(unittest.TestCase):
+    def test_declaration_channels_are_independent_and_fail_closed(self):
+        ident = {"suite":"synthetic", "revision":"r1", "root":"/fruit", "relative_path":"fruit.json",
+                 "source_sha256":"a"*64, "ordinal":0, "base":"kat", "stage":"phase1", "transaction":"first"}
+        declaration = {**ident, "bindings": {side:{"ordinal":0,"stage":"phase1","transaction":"first"}
+                                               for side in ("native","rust")}}
+        native = {**{k:v for k,v in ident.items() if k != "stage" and k != "transaction"}, "reliability":"reliable",
+                  "observation":{"stages":[{"stage":"phase1","transaction":"first","status":403}]},
+                  "assertion":{"expected":200,"actual":403,"disposition":"failed"}}
+        rust = {**{k:v for k,v in ident.items() if k != "stage" and k != "transaction"}, "reliability":"reliable",
+                "actual":{"stages":[{"stage":"phase1","transaction":"first","status":403}]},
+                "assertions":[{"expected":200,"actual":403,"disposition":"failed"}]}
+        out = project_pair(native, rust, declaration, ["status", "host_effect", "future_field"])
+        fields = {row["field"]:row for row in out["actual_fields"]}
+        self.assertEqual(fields["status"]["disposition"], "equal")
+        self.assertEqual(fields["host_effect"]["availability"], "unavailable")
+        self.assertEqual(fields["future_field"]["availability"], "unknown_mapping")
+        self.assertEqual(out["expected_assertions"]["native"]["expected"], 200)
+        self.assertEqual(out["native"]["assertion"]["actual"], 403)
+        self.assertNotEqual(out["expected_assertions"]["native"]["expected"], fields["status"]["native"])
+        del rust["actual"]["stages"][0]["status"]
+        out = project_pair(native, rust, declaration, ["status"])
+        self.assertEqual(out["actual_fields"][0]["availability"], "unavailable")
+        declaration["bindings"]["rust"]["ordinal"] = 1
+        out = project_pair(native, rust, declaration, ["status"])
+        self.assertEqual(out["actual_fields"][0]["availability"], "untrusted_binding")
+
     def _bound_case(self, *, native_status=403, rust_status=403, native_execution="child_result_valid",
                     rust_disposition="all_phases_observed_incomplete"):
         """Actual v1 batch producer envelopes; declarations pin the synthetic slice."""
@@ -96,7 +123,7 @@ class InventoryReportTests(unittest.TestCase):
         del native[0]["observation"]["stages"][0]["status"]
         missing = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(missing["disposition"], "compared")
-        self.assertEqual(missing["actual_fields"][0]["disposition"], "not_comparable")
+        self.assertEqual(missing["actual_fields"][0]["availability"], "prerequisite_failure")
         self.assertEqual(missing["identity"][0], "suite/a/case.json")
 
     def test_equal_rejection_is_not_execution_and_unavailable_load_is_explicit(self):
