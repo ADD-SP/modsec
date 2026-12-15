@@ -81,13 +81,23 @@ def project(discovery, outcomes, bindings=None):
         for source in source_rows:
             out.append({"identity": {"category": key[0], "path": key[1], "ordinal": key[2]},
                         "source": source, "outcomes": [], "status": "missing"})
-    bykey = { (r["identity"]["category"], r["identity"]["path"], r["identity"]["ordinal"]): r for r in out }
+    # Keep every discovery position. A repeated identity is ambiguous and
+    # must not be silently collapsed to whichever source record came last.
+    bykey = defaultdict(list)
+    for row in out:
+        ident = row["identity"]
+        bykey[(ident["category"], ident["path"], ident["ordinal"])].append(row)
+    duplicate_keys = {key for key, rows in bykey.items() if len(rows) > 1}
+    for key in duplicate_keys:
+        for row in bykey[key]:
+            row["status"] = "duplicate_source"
     for side in outcomes:
         key = identity(side)
-        target = bykey.get(key) if key else None
-        if target is None:
+        targets = bykey.get(key, []) if key else []
+        if len(targets) != 1 or key in duplicate_keys:
             out.append({"identity": None, "source": None, "outcomes": [side], "status": "orphan"})
             continue
+        target = targets[0]
         target["outcomes"].append(side)
         if key in consumed:
             target["status"] = "duplicate"
@@ -110,7 +120,11 @@ def project(discovery, outcomes, bindings=None):
                  side.get("adapter_error") is None and
                  side.get("assertion") in ("pass", "fail") and
                  side.get("assertion") == ("pass" if side["expected"] == side["observation"] else "fail") and
-                 side.get("conversion_evidence") == side.get("effective_input"))
+                 isinstance(side.get("conversion_evidence"), str) and
+                 bool(side["conversion_evidence"]) and
+                 isinstance(side.get("effective_input"), str) and
+                 bool(side["effective_input"]) and
+                 side["conversion_evidence"] == side["effective_input"])
         target["status"] = "comparable" if valid else "unreliable"
     for file_record in unresolved:
         status = file_record.get("status") if isinstance(file_record, dict) else None

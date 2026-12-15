@@ -62,6 +62,8 @@ class ProjectionTests(unittest.TestCase):
         for row in (self.outcome(0, observation=1), self.outcome(0, source_sha256="stale"),
                     self.outcome(0, conversion_evidence="different"),
                     self.outcome(0, conversion_evidence=None),
+                    self.outcome(0, conversion_evidence=None, effective_input=None),
+                    self.outcome(0, conversion_evidence="", effective_input=""),
                     self.outcome(0, adapter_error="unavailable")):
             result = projection.project(self.discovery, [row])
             self.assertNotEqual(result[0]["status"], "comparable")
@@ -73,6 +75,17 @@ class ProjectionTests(unittest.TestCase):
         rows = projection.project(self.discovery, [{"category":"operators", "source":"elsewhere.json", "ordinal":0}])
         self.assertEqual(rows[-1]["status"], "orphan")
         self.assertTrue(any(r["status"] == "missing" for r in rows))
+
+    def test_duplicate_discovery_identities_are_both_retained_and_flagged(self):
+        duplicate = dict(self.discovery["cases"][0])
+        result = projection.project({"cases": self.discovery["cases"] + [duplicate]},
+                                    [self.outcome(0)])
+        sources = [r for r in result if r["source"] is not None and
+                   r["identity"] and r["identity"]["category"] == "operators" and
+                   r["identity"]["ordinal"] == 0]
+        self.assertEqual(len(sources), 2)
+        self.assertTrue(all(r["status"] == "duplicate_source" for r in sources))
+        self.assertTrue(any(r["status"] == "orphan" for r in result))
 
 
 if __name__ == "__main__":
