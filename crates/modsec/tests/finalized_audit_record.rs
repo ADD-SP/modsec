@@ -23,8 +23,12 @@ fn selected_h_exposes_occurrence_aligned_original_logdata_bytes() {
         .find(|section| section.part == AuditLogPart::H)
         .unwrap();
     assert_eq!(
-        h.message_logdata_bytes.as_ref().unwrap(),
-        &[Some(b"p\xeache".as_slice()), None, Some(b"".as_slice())]
+        h.message_logdata_bytes
+            .unwrap()
+            .iter()
+            .map(Option::as_deref)
+            .collect::<Vec<_>>(),
+        [Some(b"p\xeache".as_slice()), None, Some(b"".as_slice())]
     );
 }
 
