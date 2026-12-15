@@ -968,6 +968,40 @@ fn omitted_engine_mode_defaults_to_detection_only_and_keeps_effects_scoped() {
             rule_id: 82
         }
     );
+
+    for (mode, expected, message_count) in [
+        ("Off", Outcome::Continue, 0),
+        ("DetectionOnly", Outcome::Continue, 2),
+    ] {
+        let source = format!("SecRuleEngine {mode}\n{source}");
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected, "{mode}");
+        assert_eq!(tx.messages().len(), message_count, "{mode}");
+        assert_eq!(
+            tx.tx_get("fruit").unwrap(),
+            (message_count == 2).then_some(&b"pear"[..]),
+            "{mode}"
+        );
+    }
+
+    // The last setting in one combined stream takes effect; absent settings
+    // do not erase an earlier explicit mode.
+    for (prefix, denied) in [
+        ("SecRuleEngine On\nSecRuleEngine Off\n", false),
+        ("SecRuleEngine Off\nSecRuleEngine On\n", true),
+        ("SecRuleEngine Off\n", false),
+        ("SecRuleEngine On\n", true),
+        ("SecRuleEngine DetectionOnly\n", false),
+    ] {
+        let rules = Engine.load(&format!("{prefix}{source}")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { .. }),
+            denied,
+            "{prefix}"
+        );
+    }
 }
 
 #[test]

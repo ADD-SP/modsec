@@ -93,7 +93,7 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
         }
     );
 
-    let spaced = Engine.load("SecWebAppId \"red apple\"\nSecRule WEBAPPID \"@contains red apple\" \"id:918,phase:1,deny,status:418\"").unwrap();
+    let spaced = Engine.load("SecRuleEngine On\nSecWebAppId \"red apple\"\nSecRule WEBAPPID \"@contains red apple\" \"id:918,phase:1,deny,status:418\"").unwrap();
     assert_eq!(spaced.web_app_id(), "red apple\"");
     assert_eq!(
         outcome(&spaced),
@@ -157,7 +157,7 @@ fn single_quoted_webappid_has_identical_file_and_memory_load_bytes() {
 fn repeated_webappid_uses_last_declaration_for_match_and_miss() {
     let rules = Engine
         .load(
-            "SecWebAppId apple\nSecWebAppId pear\n\
+            "SecRuleEngine On\nSecWebAppId apple\nSecWebAppId pear\n\
              SecRule WEBAPPID \"@streq pear\" \"id:906,phase:1,deny,status:403\"",
         )
         .unwrap();
@@ -172,7 +172,7 @@ fn repeated_webappid_uses_last_declaration_for_match_and_miss() {
 
     let miss = Engine
         .load(
-            "SecWebAppId apple\nSecWebAppId pear\n\
+            "SecRuleEngine On\nSecWebAppId apple\nSecWebAppId pear\n\
              SecRule WEBAPPID \"@streq apple\" \"id:907,phase:1,deny,status:403\"",
         )
         .unwrap();

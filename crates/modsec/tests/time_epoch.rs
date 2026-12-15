@@ -127,7 +127,7 @@ fn time_epoch_expands_in_tx_assignment_and_is_visible_to_later_rules() {
 
 #[test]
 fn civil_time_macros_expand_in_assignments_without_changing_epoch() {
-    let rules = Engine.load("SecRule TIME_MON \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9440,phase:1,setvar:TX.fruit=%{TIME_MON}\"\nSecRule TX:fruit \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9441,phase:1,deny,status:403\"\nSecRule TIME_EPOCH \"@rx ^[0-9]+$\" \"id:9442,phase:1,setvar:TX.epoch=%{TIME_EPOCH}\"\nSecRule TX:epoch \"@rx ^[0-9]+$\" \"id:9443,phase:1,pass\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecRule TIME_MON \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9440,phase:1,setvar:TX.fruit=%{TIME_MON}\"\nSecRule TX:fruit \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9441,phase:1,deny,status:403\"\nSecRule TIME_EPOCH \"@rx ^[0-9]+$\" \"id:9442,phase:1,setvar:TX.epoch=%{TIME_EPOCH}\"\nSecRule TX:epoch \"@rx ^[0-9]+$\" \"id:9443,phase:1,pass\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("pear"));
     assert!(matches!(
         tx.process_request_headers().unwrap(),
