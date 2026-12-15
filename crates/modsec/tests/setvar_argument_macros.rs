@@ -256,3 +256,45 @@ fn combined_size_zero_assignment_has_a_framed_public_value_and_later_control() {
     );
     assert_eq!(zero_arg.tx_get("size").unwrap(), Some(b"".as_slice()));
 }
+
+#[test]
+fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91317,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecRule TX:size \"@streq 9\" \"id:91318,phase:1,pass,nolog,setvar:TX.size_label=phase1_nine\"\n",
+            "SecRule TX:size \"@streq 10\" \"id:91319,phase:1,pass,nolog,setvar:TX.size_label=phase1_ten\"\n",
+        ))
+        .unwrap();
+    let args = [Argument {
+        name: b"fruit",
+        value: b"pear",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear").with_argument_sources(Some(&args), None),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("size").unwrap(), Some(b"9".as_slice()));
+    assert_eq!(
+        tx.tx_get("size_label").unwrap(),
+        Some(b"phase1_nine".as_slice())
+    );
+
+    let form = [Argument {
+        name: b"x",
+        value: b"",
+    }];
+    let mut with_form = rules.transaction(
+        Request::with_uri(b"POST", b"/?fruit=pear").with_argument_sources(Some(&args), Some(&form)),
+    );
+    assert_eq!(
+        with_form.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(with_form.tx_get("size").unwrap(), Some(b"10".as_slice()));
+    assert_eq!(
+        with_form.tx_get("size_label").unwrap(),
+        Some(b"phase1_ten".as_slice())
+    );
+}
