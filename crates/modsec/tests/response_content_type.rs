@@ -76,3 +76,30 @@ fn response_content_type_preserves_token_whitespace() {
         );
     }
 }
+
+#[test]
+fn response_content_type_is_available_in_runtime_macro_operands() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_CONTENT_TYPE \"@streq text/pear\" \"id:53703,phase:3,pass,setvar:TX.label=%{RESPONSE_CONTENT_TYPE}\"\n",
+            "SecRule TX:label \"@streq text/pear\" \"id:53704,phase:3,deny,status:454\"\n",
+            "SecRule RESPONSE_CONTENT_TYPE \"@streq text/plum\" \"id:53705,phase:3,deny,status:455\"\n",
+        ))
+        .unwrap();
+    for value in [b"text/pear".as_slice(), b"text/pear; charset=utf-8"] {
+        let headers = [Header {
+            name: b"Content-Type",
+            value,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Deny { status: 454, rule_id: 53704 });
+    }
+    let headers = [Header { name: b"Content-Type", value: b"text/plum; charset=utf-8" }];
+    let mut plum = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(plum.process_response_headers().unwrap(), Outcome::Deny { status: 455, rule_id: 53705 });
+
+    let absent_rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq \" \"id:53706,phase:3,deny,status:456\"\n").unwrap();
+    let mut absent = absent_rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_response_headers().unwrap(), Outcome::Continue);
+}
