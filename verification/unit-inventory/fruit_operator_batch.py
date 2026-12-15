@@ -55,7 +55,13 @@ def _native_rows(discovery, bindings):
                               capture_output=True, check=True,
                               cwd=run_reference.SOURCE / "test").stdout
 
-    observed = run_reference.replay_cases(groups, invoke)
+    # This producer is an isolated batch; preserve the legacy helper's global
+    # request counter so invoking this KAT cannot perturb other verification.
+    request_sequence = run_reference._request_sequence
+    try:
+        observed = run_reference.replay_cases(groups, invoke)
+    finally:
+        run_reference._request_sequence = request_sequence
     observed_by_identity = {}
     for raw in observed:
         identity = raw.get("identity", {})
