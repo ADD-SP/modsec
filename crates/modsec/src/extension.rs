@@ -39,6 +39,19 @@ pub trait Variable: Send + Sync + fmt::Debug {
                 .collect()
         })
     }
+
+    /// Resolve values using this evaluation's borrowed request. Existing
+    /// implementations remain source-compatible and retain their `resolve_values`
+    /// behavior. Override this method to derive values from request fields; the
+    /// request is borrowed only for this synchronous call and is never retained.
+    fn resolve_values_with_request(
+        &self,
+        selector: &[u8],
+        request: &crate::Request<'_>,
+    ) -> Option<Vec<CustomVariableValue>> {
+        let _ = request;
+        self.resolve_values(selector)
+    }
 }
 
 /// One custom-variable result; a key identifies a named collection member.
