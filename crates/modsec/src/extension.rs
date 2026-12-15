@@ -12,7 +12,9 @@ pub struct ExtensionContext {
 
 impl ExtensionContext {
     /// Create an empty transaction-local context.
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     /// Replace the values stored for a label, copying the supplied bytes.
     pub fn set_values(&mut self, label: impl AsRef<[u8]>, values: Vec<Vec<u8>>) {
@@ -653,11 +655,27 @@ pub trait Action: Send + Sync + fmt::Debug {
 pub struct ActionContext<'a> {
     rule_id: crate::RuleId,
     labels: &'a mut Vec<String>,
+    extension: Option<&'a mut ExtensionContext>,
 }
 impl<'a> ActionContext<'a> {
     /// Create an action context for the matching rule.
     pub fn new(rule_id: crate::RuleId, labels: &'a mut Vec<String>) -> Self {
-        Self { rule_id, labels }
+        Self {
+            rule_id,
+            labels,
+            extension: None,
+        }
+    }
+    pub(crate) fn with_extension(
+        rule_id: crate::RuleId,
+        labels: &'a mut Vec<String>,
+        extension: &'a mut ExtensionContext,
+    ) -> Self {
+        Self {
+            rule_id,
+            labels,
+            extension: Some(extension),
+        }
     }
     /// ID of the rule that matched.
     pub fn rule_id(&self) -> crate::RuleId {
@@ -666,6 +684,19 @@ impl<'a> ActionContext<'a> {
     /// Add a transaction-local label.
     pub fn add_label(&mut self, label: impl Into<String>) {
         self.labels.push(label.into());
+    }
+    /// Store owned byte values under a name for later registered actions in this transaction.
+    /// Values are isolated per transaction and are not persisted or visible to native variables.
+    pub fn set_extension_values(&mut self, name: impl AsRef<[u8]>, values: Vec<Vec<u8>>) {
+        if let Some(extension) = self.extension.as_deref_mut() {
+            extension.set_values(name, values);
+        }
+    }
+    /// Read values stored by an earlier registered action in this transaction.
+    pub fn extension_values(&self, name: &[u8]) -> Option<&[Vec<u8>]> {
+        self.extension
+            .as_deref()
+            .and_then(|extension| extension.values(name))
     }
 }
 
