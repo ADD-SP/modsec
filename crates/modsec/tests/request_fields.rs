@@ -4,14 +4,24 @@ use modsec::{Argument, Engine, Header, Outcome, Request};
 fn unqualified_argument_selectors_preserve_member_identity() {
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS \"@streq apple\" \"id:220001,phase:1,pass,nolog,setvar:TX.arg=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg \"@streq ARGS:fruit\" \"id:220002,phase:1,deny,status:403\"\nSecRule ARGS_NAMES \"@streq fruit\" \"id:220003,phase:1,pass,nolog,setvar:TX.arg_name=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg_name \"@streq ARGS_NAMES:fruit\" \"id:220004,phase:1,deny,status:403\"\nSecRule ARGS:fruit \"@streq apple\" \"id:220005,phase:1,pass,nolog,setvar:TX.keyed=%{MATCHED_VAR_NAME}\"\nSecRule TX:keyed \"@streq ARGS:fruit\" \"id:220006,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 220002 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 220002
+        }
+    );
 }
 
 #[test]
 fn ordinary_argument_match_names_keep_member_keys_across_sources_and_phases() {
     let rules = Engine.load("SecRuleEngine On\nSecParseXmlIntoArgs OnlyArgs\nSecAction \"id:220010,phase:1,pass,nolog,ctl:requestBodyProcessor=XML\"\nSecRule ARGS \"@streq apple\" \"id:220011,phase:2,pass,nolog,setvar:TX.arg2=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220012,phase:2,pass,nolog,setvar:TX.name2=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220013,phase:3,pass,nolog,setvar:TX.arg3=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220014,phase:3,pass,nolog,setvar:TX.name3=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220015,phase:5,pass,nolog,setvar:TX.arg5=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220016,phase:5,pass,nolog,setvar:TX.name5=%{MATCHED_VAR_NAME}\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:220017,phase:5,pass,nolog,setvar:TX.keyed=%{MATCHED_VAR_NAME}\"\n").unwrap();
-    for body in [&b"<root><fruit>apple</fruit></root>"[..], &b"<root><fruit>pear</fruit></root>"[..]] {
-        let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+    for body in [
+        &b"<root><fruit>apple</fruit></root>"[..],
+        &b"<root><fruit>pear</fruit></root>"[..],
+    ] {
+        let mut tx =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
         tx.process_request_headers().unwrap();
         tx.process_request_body().unwrap();
         tx.process_response_headers().unwrap();
@@ -19,15 +29,68 @@ fn ordinary_argument_match_names_keep_member_keys_across_sources_and_phases() {
         tx.process_logging().unwrap();
         let expected = if body.windows(5).any(|window| window == b"apple") {
             Some(b"ARGS:xml.root.fruit".as_slice())
-        } else { None };
-        for key in [b"TX:arg2".as_slice(), b"TX:name2", b"TX:arg3", b"TX:name3", b"TX:arg5", b"TX:name5", b"TX:keyed"] {
+        } else {
+            None
+        };
+        for key in [
+            b"TX:arg2".as_slice(),
+            b"TX:name2",
+            b"TX:arg3",
+            b"TX:name3",
+            b"TX:arg5",
+            b"TX:name5",
+            b"TX:keyed",
+        ] {
             let values = tx.readback(key).unwrap().unwrap_or_default();
             let expected = if key.starts_with(b"TX:name") {
                 Some(&b"ARGS_NAMES:xml.root.fruit"[..])
-            } else { expected };
-            assert_eq!(values.first().map(|value| value.bytes.as_ref()), expected, "{key:?} body={body:?}");
+            } else {
+                expected
+            };
+            assert_eq!(
+                values.first().map(|value| value.bytes.as_ref()),
+                expected,
+                "{key:?} body={body:?}"
+            );
         }
     }
+}
+
+#[test]
+fn ordinary_args_identity_is_also_keyed_for_query_and_form_sources() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS \"@streq apple\" \"id:220020,phase:1,pass,nolog,setvar:TX.value=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq fruit\" \"id:220021,phase:1,pass,nolog,setvar:TX.name=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220022,phase:2,pass,nolog,setvar:TX.form_value=%{MATCHED_VAR_NAME}\"\n").unwrap();
+    let mut query = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    query.process_request_headers().unwrap();
+    assert_eq!(
+        query.readback(b"TX:value").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS:fruit"
+    );
+    assert_eq!(
+        query.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_NAMES:fruit"
+    );
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut form = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=apple"),
+    );
+    form.process_request_headers().unwrap();
+    form.process_request_body().unwrap();
+    assert_eq!(
+        form.readback(b"TX:form_value").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS:fruit"
+    );
 }
 
 #[test]

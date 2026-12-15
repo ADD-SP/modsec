@@ -1,0 +1,83 @@
+VERSION ModSecurity v3.0.17 (Linux)
+FIXTURE /tmp/t1335-pear
+LOAD 28
+RETURN connection=1
+RETURN uri=1
+RETURN headers=1
+RETURN append=1
+RETURN body=Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `xml.root.fruit' against variable `ARGS_NAMES:xml.root.fruit' (Value: `xml.root.fruit' ) [file "/tmp/t1335-pear.conf"] [line "8"] [id "118701"] [rev ""] [msg "phase2 ARGS_NAMES full path"] [data "ARGS_NAMES:xml.root.fruit=xml.root.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref "v0,14"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS' (Value: `1' ) [file "/tmp/t1335-pear.conf"] [line "12"] [id "118710"] [rev ""] [msg "phase2 ARGS count"] [data "1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_NAMES' (Value: `1' ) [file "/tmp/t1335-pear.conf"] [line "13"] [id "118711"] [rev ""] [msg "phase2 ARGS_NAMES count"] [data "1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1335-pear.conf"] [line "14"] [id "118712"] [rev ""] [msg "phase2 ARGS_POST count"] [data "0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `18.000000' ) [file "/tmp/t1335-pear.conf"] [line "15"] [id "118720"] [rev ""] [msg "phase2 byte size"] [data "18.000000"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref "v0,14v15,4"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+1
+STAGE phase2
+HOST ARGS count=1
+HOST ARGS:xml.root.fruit=pear
+HOST ARGS_NAMES count=1
+HOST ARGS_NAMES:xml.root.fruit=xml.root.fruit
+HOST ARGS_POST count=0
+HOST ARGS_COMBINED_SIZE=18.000000
+HOST REQBODY_ERROR=0
+INTERVENTION present=0 disruptive=0 status=200
+MESSAGE id=118701 phase=2 msg=phase2 ARGS_NAMES full path data=ARGS_NAMES:xml.root.fruit=xml.root.fruit
+MESSAGE id=118710 phase=2 msg=phase2 ARGS count data=1
+MESSAGE id=118711 phase=2 msg=phase2 ARGS_NAMES count data=1
+MESSAGE id=118712 phase=2 msg=phase2 ARGS_POST count data=0
+MESSAGE id=118720 phase=2 msg=phase2 byte size data=18.000000
+RETURN response_headers=Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `xml.root.fruit' against variable `ARGS_NAMES:xml.root.fruit' (Value: `xml.root.fruit' ) [file "/tmp/t1335-pear.conf"] [line "17"] [id "118801"] [rev ""] [msg "phase3 ARGS_NAMES full path"] [data "ARGS_NAMES:xml.root.fruit=xml.root.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref "v0,14"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS' (Value: `1' ) [file "/tmp/t1335-pear.conf"] [line "21"] [id "118810"] [rev ""] [msg "phase3 ARGS count"] [data "1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_NAMES' (Value: `1' ) [file "/tmp/t1335-pear.conf"] [line "22"] [id "118811"] [rev ""] [msg "phase3 ARGS_NAMES count"] [data "1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1335-pear.conf"] [line "23"] [id "118812"] [rev ""] [msg "phase3 ARGS_POST count"] [data "0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `18.000000' ) [file "/tmp/t1335-pear.conf"] [line "24"] [id "118820"] [rev ""] [msg "phase3 byte size"] [data "18.000000"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref "v0,14v15,4"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+1
+STAGE phase3
+HOST ARGS count=1
+HOST ARGS:xml.root.fruit=pear
+HOST ARGS_NAMES count=1
+HOST ARGS_NAMES:xml.root.fruit=xml.root.fruit
+HOST ARGS_POST count=0
+HOST ARGS_COMBINED_SIZE=18.000000
+HOST REQBODY_ERROR=0
+INTERVENTION present=0 disruptive=0 status=200
+MESSAGE id=118701 phase=2 msg=phase2 ARGS_NAMES full path data=ARGS_NAMES:xml.root.fruit=xml.root.fruit
+MESSAGE id=118710 phase=2 msg=phase2 ARGS count data=1
+MESSAGE id=118711 phase=2 msg=phase2 ARGS_NAMES count data=1
+MESSAGE id=118712 phase=2 msg=phase2 ARGS_POST count data=0
+MESSAGE id=118720 phase=2 msg=phase2 byte size data=18.000000
+MESSAGE id=118801 phase=3 msg=phase3 ARGS_NAMES full path data=ARGS_NAMES:xml.root.fruit=xml.root.fruit
+MESSAGE id=118810 phase=3 msg=phase3 ARGS count data=1
+MESSAGE id=118811 phase=3 msg=phase3 ARGS_NAMES count data=1
+MESSAGE id=118812 phase=3 msg=phase3 ARGS_POST count data=0
+MESSAGE id=118820 phase=3 msg=phase3 byte size data=18.000000
+RETURN response_body=1
+RETURN logging=Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `xml.root.fruit' against variable `ARGS_NAMES:xml.root.fruit' (Value: `xml.root.fruit' ) [file "/tmp/t1335-pear.conf"] [line "26"] [id "119001"] [rev ""] [msg "phase5 ARGS_NAMES full path"] [data "ARGS_NAMES:xml.root.fruit=xml.root.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref "v0,14"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS' (Value: `1' ) [file "/tmp/t1335-pear.conf"] [line "30"] [id "119010"] [rev ""] [msg "phase5 ARGS count"] [data "1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_NAMES' (Value: `1' ) [file "/tmp/t1335-pear.conf"] [line "31"] [id "119011"] [rev ""] [msg "phase5 ARGS_NAMES count"] [data "1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1335-pear.conf"] [line "32"] [id "119012"] [rev ""] [msg "phase5 ARGS_POST count"] [data "0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `18.000000' ) [file "/tmp/t1335-pear.conf"] [line "33"] [id "119020"] [rev ""] [msg "phase5 byte size"] [data "18.000000"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"] [ref "v0,14v15,4"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973761902.033855"]
+1
+STAGE phase5
+HOST ARGS count=1
+HOST ARGS:xml.root.fruit=pear
+HOST ARGS_NAMES count=1
+HOST ARGS_NAMES:xml.root.fruit=xml.root.fruit
+HOST ARGS_POST count=0
+HOST ARGS_COMBINED_SIZE=18.000000
+HOST REQBODY_ERROR=0
+INTERVENTION present=0 disruptive=0 status=200
+MESSAGE id=118701 phase=2 msg=phase2 ARGS_NAMES full path data=ARGS_NAMES:xml.root.fruit=xml.root.fruit
+MESSAGE id=118710 phase=2 msg=phase2 ARGS count data=1
+MESSAGE id=118711 phase=2 msg=phase2 ARGS_NAMES count data=1
+MESSAGE id=118712 phase=2 msg=phase2 ARGS_POST count data=0
+MESSAGE id=118720 phase=2 msg=phase2 byte size data=18.000000
+MESSAGE id=118801 phase=3 msg=phase3 ARGS_NAMES full path data=ARGS_NAMES:xml.root.fruit=xml.root.fruit
+MESSAGE id=118810 phase=3 msg=phase3 ARGS count data=1
+MESSAGE id=118811 phase=3 msg=phase3 ARGS_NAMES count data=1
+MESSAGE id=118812 phase=3 msg=phase3 ARGS_POST count data=0
+MESSAGE id=118820 phase=3 msg=phase3 byte size data=18.000000
+MESSAGE id=119001 phase=5 msg=phase5 ARGS_NAMES full path data=ARGS_NAMES:xml.root.fruit=xml.root.fruit
+MESSAGE id=119010 phase=5 msg=phase5 ARGS count data=1
+MESSAGE id=119011 phase=5 msg=phase5 ARGS_NAMES count data=1
+MESSAGE id=119012 phase=5 msg=phase5 ARGS_POST count data=0
+MESSAGE id=119020 phase=5 msg=phase5 byte size data=18.000000
