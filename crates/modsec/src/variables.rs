@@ -80,6 +80,7 @@ fn hex(byte: u8) -> Option<u8> {
 pub(crate) fn supports_name(name: &str) -> bool {
     const NAMES: &[&str] = &[
         "REQBODY_ERROR",
+        "REQBODY_PROCESSOR_ERROR",
         "REQBODY_ERROR_MSG",
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
@@ -222,7 +223,7 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "", false, None)
+        Self::resolve_with_processor(request, selector, "", false, None, None)
     }
 
     /// Fallible request-variable resolution for hosts that need clock errors.
@@ -291,6 +292,7 @@ impl RequestVariables {
         selector: &[u8],
         processor: &'a str,
         request_body_error: bool,
+        request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
         web_app_id: &'a str,
     ) -> Option<Vec<Value<'a>>> {
@@ -305,6 +307,7 @@ impl RequestVariables {
             selector,
             processor,
             request_body_error,
+            request_body_processor_error,
             request_body_error_message,
         )
     }
@@ -314,6 +317,7 @@ impl RequestVariables {
         selector: &[u8],
         processor: &'a str,
         request_body_error: bool,
+        request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
@@ -433,6 +437,13 @@ impl RequestVariables {
         };
         match name {
             b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            // Kept as an independent native variable. Transaction-level
+            // processor status is threaded separately from REQBODY_ERROR.
+            b"REQBODY_PROCESSOR_ERROR" => match request_body_processor_error {
+                Some(true) => one(b"1"),
+                Some(false) => one(b"0"),
+                None => one(b""),
+            },
             // Native TIME_EPOCH is sampled when the variable is evaluated, not
             // when the rule set is compiled. Keep the clock read transaction-local.
             b"TIME_EPOCH" => {
@@ -1007,6 +1018,15 @@ mod tests {
                 .as_ref(),
             b""
         );
+    }
+
+    #[test]
+    fn processor_error_variable_is_a_distinct_supported_scalar() {
+        let req = Request::new("POST");
+        let value = RequestVariables::resolve(&req, b"reqbody_processor_error").unwrap();
+        assert_eq!(value.len(), 1);
+        assert_eq!(value[0].bytes.as_ref(), b"");
+        assert!(supports_name("REQBODY_PROCESSOR_ERROR"));
     }
 
     #[test]

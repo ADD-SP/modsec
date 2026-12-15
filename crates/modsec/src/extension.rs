@@ -223,6 +223,7 @@ mod variable_registration_tests {
         let mut registry = VariableRegistry::new();
         for name in [
             "REQBODY_ERROR",
+            "REQBODY_PROCESSOR_ERROR",
             "REQBODY_ERROR_MSG",
             "REQBODY_PROCESSOR",
             "REQUEST_URI_PATH",

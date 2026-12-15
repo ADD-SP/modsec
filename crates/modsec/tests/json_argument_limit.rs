@@ -6,6 +6,7 @@ type RunResult = (
     usize,
     Outcome,
     Vec<(String, Option<String>)>,
+    Option<bool>,
 );
 
 fn run(body: &'static [u8]) -> RunResult {
@@ -13,6 +14,9 @@ fn run(body: &'static [u8]) -> RunResult {
         .load(concat!(
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecArgumentsLimit 3\n",
             "SecAction \"id:982700,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@eq 0\" \"id:982707,phase:2,pass,log,msg:'processor-ok'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@eq 1\" \"id:982708,phase:2,pass,log,msg:'processor-failed'\"\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:982709,phase:2,pass,log,msg:'body-error'\"\n",
             "SecRule ARGS_COUNT \"@eq 3\" \"id:982701,phase:2,pass\"\n",
             "SecRule ARGS:apple \"@streq query\" \"id:982705,phase:2,pass\"\n",
             "SecRule ARGS:json.apple \"@streq red\" \"id:982704,phase:2,pass,log,msg:'apple retained'\"\n",
@@ -39,15 +43,21 @@ fn run(body: &'static [u8]) -> RunResult {
             .iter()
             .map(|message| (message.rule_id.to_string(), message.logdata.clone()))
             .collect(),
+        tx.request_body_processor_error(),
     )
 }
 
 #[test]
 fn json_count_caps_combined_arguments_and_preserves_processor_error() {
-    let (error, _, length, outcome, messages) = run(br#"{"apple":"red","pear":"green"}"#);
+    let (error, _, length, outcome, messages, processor_error) =
+        run(br#"{"apple":"red","pear":"green"}"#);
     assert!(!error);
+    assert_eq!(processor_error, Some(false));
     assert_eq!(length, 30);
     assert_eq!(outcome, Outcome::Continue);
+    assert!(messages.iter().any(|(id, _)| id == "982707"));
+    assert!(!messages.iter().any(|(id, _)| id == "982708"));
+    assert!(!messages.iter().any(|(id, _)| id == "982709"));
     for id in ["982701", "982703", "982705"] {
         assert!(
             messages.iter().any(|(actual, _)| actual == id),
@@ -62,9 +72,10 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
         messages.iter().any(|(id, _)| id == "982702"),
         "{messages:?}"
     );
-    let (error, message, length, outcome, messages) =
+    let (error, message, length, outcome, messages, processor_error) =
         run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
     assert!(error);
+    assert_eq!(processor_error, Some(true));
     assert!(message.unwrap().contains("SecArgumentsLimit"));
     assert_eq!(length, 46);
     for id in ["982701", "982703", "982705", "982702"] {
@@ -78,4 +89,70 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
         "{messages:?}"
     );
     assert_eq!(outcome, Outcome::Continue);
+    assert!(messages.iter().any(|(id, _)| id == "982708"));
+    assert!(messages.iter().any(|(id, _)| id == "982709"));
+    assert!(!messages.iter().any(|(id, _)| id == "982707"));
+}
+
+#[test]
+fn non_json_body_processor_status_stays_empty() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecAction \"id:982720,phase:1,pass,nolog,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982721,phase:2,pass,log,msg:'empty-status'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^0$\" \"id:982722,phase:2,pass,log,msg:'numeric-zero'\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }])
+        .with_request_body(b"apple=red&pear=green");
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.request_body_processor_error(), None);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id.to_string())
+        .collect();
+    assert!(ids.iter().any(|id| id == "982721"), "{ids:?}");
+    assert!(!ids.iter().any(|id| id == "982722"), "{ids:?}");
+}
+
+#[test]
+fn plain_unknown_format_status_is_zero_through_phase_three() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^0$\" \"id:982723,phase:2,pass,log,msg:'plain-p2-zero'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982724,phase:2,pass,log,msg:'plain-p2-empty'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^0$\" \"id:982725,phase:3,pass,log,msg:'plain-p3-zero'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982726,phase:3,pass,log,msg:'plain-p3-empty'\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        }])
+        .with_request_body(b"apple pear");
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.request_body_processor_error(), Some(false));
+    tx.process_response_headers().unwrap();
+    assert_eq!(tx.request_body_processor_error(), Some(false));
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id.to_string())
+        .collect();
+    assert!(ids.iter().any(|id| id == "982723"), "{ids:?}");
+    assert!(!ids.iter().any(|id| id == "982724"), "{ids:?}");
+    assert!(ids.iter().any(|id| id == "982725"), "{ids:?}");
+    assert!(!ids.iter().any(|id| id == "982726"), "{ids:?}");
 }

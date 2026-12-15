@@ -805,6 +805,7 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     request_body_processor,
                                     request_body_error,
+                                    state.request_body_processor_error(),
                                     request_body_error_message,
                                     web_app_id,
                                 )
@@ -833,6 +834,7 @@ pub(super) fn request_headers(
                                 selector.as_bytes(),
                                 request_body_processor,
                                 request_body_error,
+                                state.request_body_processor_error(),
                                 request_body_error_message,
                                 web_app_id,
                             )
@@ -1298,6 +1300,7 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     request_body_processor,
                                     request_body_error,
+                                    state.request_body_processor_error(),
                                     request_body_error_message,
                                     web_app_id,
                                 )

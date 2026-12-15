@@ -1,0 +1,14 @@
+client.cc: In function 'int main(int, char**)':
+client.cc:27:2: error: 'ModSecurityIntervention' was not declared in this scope; did you mean 'modsecurity::ModSecurityIntervention'?
+   27 |  ModSecurityIntervention iv{}; iv.status=200;
+      |  ^~~~~~~~~~~~~~~~~~~~~~~
+      |  modsecurity::ModSecurityIntervention
+In file included from /usr/local/include/modsecurity/modsecurity.h:84,
+                 from client.cc:1:
+/usr/local/include/modsecurity/intervention.h:29:3: note: 'modsecurity::ModSecurityIntervention' declared here
+   29 | } ModSecurityIntervention;
+      |   ^~~~~~~~~~~~~~~~~~~~~~~
+client.cc:27:32: error: 'iv' was not declared in this scope; did you mean 'div'?
+   27 |  ModSecurityIntervention iv{}; iv.status=200;
+      |                                ^~
+      |                                div
