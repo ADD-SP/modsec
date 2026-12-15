@@ -30,7 +30,9 @@ fn url_encode_public_rule_matches_published_fruit_label_reproducer() {
     assert_eq!(run_header(b"fruit-miss"), Outcome::Continue);
 
     for (id, value, expected) in [
-        (234010, b"-._".as_slice(), "@streq %2d%2e%5f"),
+        (234010, b"-".as_slice(), "@streq %2d"),
+        (234017, b".".as_slice(), "@streq %2e"),
+        (234018, b"_".as_slice(), "@streq %5f"),
         (234011, b"".as_slice(), "@streq "),
         (234012, b"fruit".as_slice(), "@streq fruit"),
         (234013, b"a b".as_slice(), "@streq a+b"),
