@@ -558,6 +558,7 @@ fn parity_7bit(value: Cow<'_, [u8]>, even: bool) -> Cow<'_, [u8]> {
     })
 }
 
+#[allow(dead_code)]
 pub(crate) fn transformation_rounds_with_map(
     input: &[u8],
     transformations: &[Transformation],
@@ -578,6 +579,33 @@ pub(crate) fn transformation_rounds_with_map(
         rounds.push(current.clone());
     }
     rounds
+}
+
+pub(crate) fn prepared_transformation_rounds_with_map(
+    input: &[u8],
+    transformations: &[PreparedTransformation],
+    map: Option<&UnicodeMap>,
+) -> Result<Vec<Vec<u8>>, crate::extension::TransformationError> {
+    let mut rounds = Vec::with_capacity(transformations.len() + 1);
+    rounds.push(input.to_vec());
+    let mut current = input.to_vec();
+    let start = transformations
+        .iter()
+        .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
+        .map_or(0, |index| index + 1);
+    for transformation in &transformations[start..] {
+        current = match transformation {
+            PreparedTransformation::BuiltIn(t) => apply_transformations_with_unicode_map(
+                &current,
+                std::slice::from_ref(t),
+                map.map(UnicodeMap::table),
+            )
+            .into_owned(),
+            PreparedTransformation::Custom(_) => apply_prepared(&current, transformation)?,
+        };
+        rounds.push(current.clone());
+    }
+    Ok(rounds)
 }
 
 fn replace_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {

@@ -155,6 +155,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
+        "@rxglobal" => "@rxGlobal",
         "@streq" => "@streq",
         "@validatebyterange" => "@validateByteRange",
         "@validateurlencoding" => "@validateUrlEncoding",
@@ -179,6 +180,7 @@ pub(super) fn compile(
     operators: &crate::OperatorRegistry,
     variables: &crate::VariableRegistry,
     action_registry: &crate::ActionRegistry,
+    transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -310,6 +312,7 @@ pub(super) fn compile(
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
                             | "MULTIPART_BOUNDARY_QUOTED"
+                            | "MULTIPART_UNMATCHED_BOUNDARY"
                             | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
@@ -547,10 +550,12 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass" || action == "log" {
+                    } else if action == "pass" {
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
+                    } else if action == "log" {
+                        log = true;
                     } else if action == "nolog" {
                         log = false;
                     } else if action == "auditlog" {
@@ -565,19 +570,19 @@ pub(super) fn compile(
                         }
                         log = false;
                         audit_logging = Some(false);
-                    } else if action == "msg" {
+                    } else if action.eq_ignore_ascii_case("msg") {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         message = argument.map(str::to_owned);
-                    } else if action == "logdata" {
+                    } else if action.eq_ignore_ascii_case("logdata") {
                         logdata = argument.map(str::to_owned);
-                    } else if action == "tag" {
+                    } else if action.eq_ignore_ascii_case("tag") {
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
                         tags.push(tag.to_owned());
-                    } else if action == "ver" {
+                    } else if action.eq_ignore_ascii_case("ver") {
                         let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
@@ -587,7 +592,7 @@ pub(super) fn compile(
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
                         revision = Some(rev.to_owned());
-                    } else if action == "severity" {
+                    } else if action.eq_ignore_ascii_case("severity") {
                         let v = argument
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
@@ -875,12 +880,13 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
-                    "@rx" => MethodOperator::Regex {
+                    "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
                             pcre_match_limit,
                         )
                         .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        global: name == "@rxGlobal",
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
@@ -1017,9 +1023,9 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         audit_logging = Some(false);
-                    } else if action == "msg" {
+                    } else if action.eq_ignore_ascii_case("msg") {
                         message = value.map(str::to_owned);
-                    } else if action == "logdata" {
+                    } else if action.eq_ignore_ascii_case("logdata") {
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
                         if entry.argument_has_leading_whitespace {
@@ -1031,12 +1037,8 @@ pub(super) fn compile(
                         match value.unwrap_or("") {
                             t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
-                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
-                                    LoadError::new(
-                                        line,
-                                        format!("unsupported transformation `{t}`"),
-                                    )
-                                })?,
+                                crate::transformations::prepare(t, transformation_registry)
+                                    .map_err(|message| LoadError::new(line, message))?,
                             ),
                         }
                     } else if action == "multiMatch" {
@@ -1044,12 +1046,12 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
                         multi_match = true;
-                    } else if action == "tag" {
+                    } else if action.eq_ignore_ascii_case("tag") {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
                         tags.push(tag.to_owned());
-                    } else if action == "ver" {
+                    } else if action.eq_ignore_ascii_case("ver") {
                         let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
@@ -1059,7 +1061,7 @@ pub(super) fn compile(
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
                         revision = Some(rev.to_owned());
-                    } else if action == "severity" {
+                    } else if action.eq_ignore_ascii_case("severity") {
                         let v = value
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
@@ -1442,6 +1444,7 @@ pub(super) fn compile(
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
+                                    | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
                                     | "TIME_EPOCH"
                             ) && target.selector.is_none()
@@ -1460,7 +1463,14 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported && variables.get(&family).is_none() {
+                        if !supported
+                            && !(target.variable.eq_ignore_ascii_case("RULE")
+                                && target
+                                    .selector
+                                    .as_ref()
+                                    .is_some_and(|s| s.eq_ignore_ascii_case("id")))
+                            && variables.get(&family).is_none()
+                        {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
