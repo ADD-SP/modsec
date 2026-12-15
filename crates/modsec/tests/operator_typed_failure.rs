@@ -117,6 +117,13 @@ fn operator_controls_and_distinct_causes_use_public_transactions() {
         Outcome::Continue
     );
 
+    // A matching custom result executes its rule action.
+    let mut matching = control_rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Deny { status: 403, .. }
+    ));
+
     let mut operators = OperatorRegistry::new();
     operators
         .register("fail", Fails { message: "cause A" })
@@ -132,6 +139,8 @@ fn operator_controls_and_distinct_causes_use_public_transactions() {
             .and_then(|e| e.downcast_ref::<Cause>())
             .unwrap();
         assert_eq!(cause.0, "cause A");
+        // The action is not evaluated after the provider fails.
+        assert_eq!(tx.tx_get("later").unwrap(), None);
         assert!(matches!(
             tx.process_request_headers(),
             Err(modsec::TransactionError::State(_))
