@@ -778,8 +778,7 @@ pub enum Severity {
     Numeric(i32),
 }
 
-/// Recognized audit log part identifiers. Body and sink-specific parts are
-/// recognized for configuration compatibility but are not materialized yet.
+/// Recognized audit log part identifiers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogPart {
     A,
@@ -805,6 +804,10 @@ pub struct AuditLogSection<'a> {
     pub request_headers: Option<&'a [Header<'a>]>,
     /// Ordinary ordered response headers for supported section F.
     pub response_headers: Option<&'a [Header<'a>]>,
+    /// Borrowed request body for selected section C; absent if no body was attached.
+    pub request_body: Option<&'a [u8]>,
+    /// Borrowed response body for selected section E; absent if no body was attached.
+    pub response_body: Option<&'a [u8]>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
@@ -2338,9 +2341,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Return the selected audit section view after logging processing.
-    /// Parts A and Z are mandatory. Only B (request headers), F (response
-    /// headers), and H (matched-rule messages) currently expose facts; other selected
-    /// parts remain present with empty payloads. No audit sink is written.
+    /// Parts A and Z are mandatory. B, C, E, F, and H expose available
+    /// request headers/body, response body/headers, and matched-rule messages.
+    /// Body sections borrow the host-attached body, independently of body
+    /// processing access settings. An unattached body is `None`; empty attached
+    /// bodies are `Some(&[])`. No audit sink is written.
     pub fn audit_sections(&self) -> Option<Vec<AuditLogSection<'_>>> {
         if self.audit_decision != Some(true) {
             return None;
@@ -2375,6 +2380,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     request_headers: (part == AuditLogPart::B).then_some(self.request.headers()),
                     response_headers: (part == AuditLogPart::F)
                         .then(|| self.request.response_headers())
+                        .flatten(),
+                    request_body: (part == AuditLogPart::C)
+                        .then(|| self.request_body())
+                        .flatten(),
+                    response_body: (part == AuditLogPart::E)
+                        .then(|| self.response_body())
                         .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
                 })
