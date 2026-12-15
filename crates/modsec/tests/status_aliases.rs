@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Outcome, Request, ResponseAttachmentError};
 
 #[test]
 fn status_aliases_are_phase_visible_numeric_values() {
@@ -48,4 +48,51 @@ fn response_status_original_name_remains_supported() {
             rule_id: 49402,
         }
     );
+}
+
+#[test]
+fn host_status_revision_is_after_phase_three_and_visible_to_phase_four() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecResponseBodyAccess On\n",
+            "SecRule RESPONSE_STATUS \"@eq 200\" \"id:49403,phase:3,pass\"\n",
+            "SecRule RESPONSE_STATUS \"@eq 202\" \"id:49404,phase:4,deny,status:453\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_status(200));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.response_status(), Some(200));
+    assert_eq!(tx.update_response_status(202), Ok(()));
+    assert_eq!(tx.response_status(), Some(202));
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 49404
+        }
+    );
+    assert_eq!(
+        tx.update_response_status(204),
+        Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+    );
+    assert_eq!(tx.response_status(), Some(202));
+}
+
+#[test]
+fn host_status_revision_fails_atomically_outside_lifecycle_or_range() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut before_phase_three = rules.transaction(Request::new("GET").with_response_status(200));
+    assert_eq!(
+        before_phase_three.update_response_status(202),
+        Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+    );
+    assert_eq!(before_phase_three.response_status(), Some(200));
+    let mut tx = rules.transaction(Request::new("GET").with_response_status(200));
+    tx.process_response_headers().unwrap();
+    assert_eq!(
+        tx.update_response_status(99),
+        Err(ResponseAttachmentError::InvalidStatus)
+    );
+    assert_eq!(tx.response_status(), Some(200));
 }
