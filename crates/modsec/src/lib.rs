@@ -1040,6 +1040,23 @@ pub struct AuditLogSection<'a> {
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
+
+/// Engine-owned, finalized view of selected ordinary audit facts.
+///
+/// This is an in-memory view only: it does not serialize a ModSecurity record,
+/// write a file, or route data to an audit sink. References retain the
+/// transaction's input lifetimes.
+#[derive(Debug, Clone)]
+pub struct FinalizedAuditRecord<'a> {
+    /// The sections actually selected, in canonical section order.
+    pub sections: Vec<AuditLogSection<'a>>,
+    /// Whether request-header processing has completed.
+    pub request_headers_processed: bool,
+    /// Whether response-header processing has completed.
+    pub response_headers_processed: bool,
+    /// Whether the logging phase has finalized eligibility.
+    pub logging_processed: bool,
+}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
@@ -3005,6 +3022,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect(),
         )
+    }
+
+    /// Return an engine-materialized view of the selected ordinary audit facts.
+    ///
+    /// The view becomes available only after [`Transaction::process_logging`]
+    /// has finalized an eligible decision. Only selected, currently supported
+    /// sections are present; unsupported sections are omitted, not fabricated.
+    /// This does not serialize bytes or change audit routing. All fact data is
+    /// borrowed from this transaction.
+    ///
+    /// ```
+    /// let rules = modsec::Engine.load("SecAuditEngine On\nSecRuleEngine On\n").unwrap();
+    /// let mut tx = rules.transaction(modsec::Request::new("GET"));
+    /// assert!(tx.finalized_audit_record().is_none());
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let view = tx.finalized_audit_record().unwrap();
+    /// assert_eq!(view.sections.first().unwrap().part, modsec::AuditLogPart::A);
+    /// ```
+    pub fn finalized_audit_record(&self) -> Option<FinalizedAuditRecord<'_>> {
+        let sections = self.audit_sections()?;
+        Some(FinalizedAuditRecord {
+            sections,
+            request_headers_processed: self.processed,
+            response_headers_processed: self.response_headers_processed,
+            logging_processed: self.logging_processed,
+        })
     }
 
     /// Dispatch a caller-produced record when audit selection is eligible.
