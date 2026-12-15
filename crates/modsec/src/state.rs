@@ -282,10 +282,11 @@ impl TransactionState {
                 if reference.eq_ignore_ascii_case("REQUEST_URI_RAW") {
                     output.extend_from_slice(request.uri());
                 } else if reference.eq_ignore_ascii_case("QUERY_STRING") {
-                    let Some(value) = request.uri_query() else {
-                        return Err(StateError::MissingVariable(reference.to_owned()));
-                    };
-                    output.extend_from_slice(value);
+                    // A request without a '?' has an empty query string in
+                    // ModSecurity, distinct from a request that is unavailable.
+                    if let Some(value) = request.uri_query() {
+                        output.extend_from_slice(value);
+                    }
                 } else {
                     let Some(version) = request.protocol() else {
                         return Err(StateError::MissingVariable(reference.to_owned()));
