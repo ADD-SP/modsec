@@ -1,6 +1,6 @@
 # Count-string native comparison evidence
 
-`native-v3.0.17.tar.gz` is the retained local original ModSecurity v3.0.17 measurement for this change (SHA-256 `ac15e5de651429e1439f890c24c4d8cc77e7ad23580167263d668ba5fbf3edab`). It includes all 375 exact configuration/header fixture pairs, generator, native client, checker, raw output/stderr, environment and source/provenance notes.
+`native-v3.0.17.tar.gz` is the retained local original ModSecurity v3.0.17 measurement for this change (SHA-256 `4ccf3f9214b483b1e8df6f837cd40bb13a6dcc710bf5f295c0ba57749dfede7`). It includes all 375 exact configuration/header fixture pairs, generator, native client source, checker, raw outcome records, environment and source/provenance notes. The archive excludes compiled executables and transient runtime/configuration logs.
 
 Reproduce in the mission image with the installed `/usr/local` ModSecurity 3.0.17 and Python >=3.12:
 
