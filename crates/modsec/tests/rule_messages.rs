@@ -1257,11 +1257,20 @@ fn contexts_attribute_messages_to_their_matching_phase_and_transaction() {
     assert_eq!(tx.message_contexts().len(), tx.messages().len());
     let first_id = tx.message_contexts()[0].transaction_id;
     assert_eq!(tx.message_contexts()[0].phase, 1);
-    assert_eq!(tx.message_contexts()[0].decision, RuleMessageDecision::Ordinary);
+    assert_eq!(
+        tx.message_contexts()[0].decision,
+        RuleMessageDecision::Ordinary
+    );
     assert_eq!(tx.message_contexts()[0].status, None);
     assert_eq!(first_id, tx.observer_transaction_id());
 
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 419, rule_id: 1202 });
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 1202
+        }
+    );
     assert_eq!(tx.messages().len(), 2);
     assert_eq!(tx.message_contexts().len(), tx.messages().len());
     let second = &tx.message_contexts()[1];
@@ -1290,8 +1299,20 @@ fn saved_contexts_keep_matching_transactions_distinct() {
 
     let mut first = rules.transaction(Request::new("POST"));
     let mut second = rules.transaction(Request::new("POST"));
-    assert_eq!(first.process_request_headers().unwrap(), Outcome::Deny { status: 418, rule_id: 1210 });
-    assert_eq!(second.process_request_headers().unwrap(), Outcome::Deny { status: 418, rule_id: 1210 });
+    assert_eq!(
+        first.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 1210
+        }
+    );
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 1210
+        }
+    );
     assert_eq!(first.message_contexts().len(), 1);
     assert_eq!(second.message_contexts().len(), 1);
     let first_context = &first.message_contexts()[0];
@@ -1302,7 +1323,13 @@ fn saved_contexts_keep_matching_transactions_distinct() {
     assert_eq!(second_context.decision, RuleMessageDecision::Deny);
     assert_eq!(first_context.status, Some(418));
     assert_eq!(second_context.status, Some(418));
-    assert_eq!(first_context.transaction_id, first.observer_transaction_id());
-    assert_eq!(second_context.transaction_id, second.observer_transaction_id());
+    assert_eq!(
+        first_context.transaction_id,
+        first.observer_transaction_id()
+    );
+    assert_eq!(
+        second_context.transaction_id,
+        second.observer_transaction_id()
+    );
     assert_ne!(first_context.transaction_id, second_context.transaction_id);
 }

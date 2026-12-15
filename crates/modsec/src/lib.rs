@@ -1880,19 +1880,22 @@ pub enum MatchReason {
 
 impl<'s, 'r> Transaction<'s, 'r> {
     fn refresh_message_contexts(&mut self) {
-        self.message_contexts = self.messages.iter().map(|message| {
-            RuleMessageContext {
-                transaction_id: self.observer_transaction_id,
-                phase: message.phase,
-                decision: message.decision,
-                status: message.status,
-                origin: self.ruleset.rule_origin(message.rule_id).map(|origin| RuleMessageOrigin {
-                    path: origin.path().to_path_buf(),
-                    line: origin.line(),
-                }),
-            }
-        })
-            .collect();
+        self.message_contexts =
+            self.messages
+                .iter()
+                .map(|message| RuleMessageContext {
+                    transaction_id: self.observer_transaction_id,
+                    phase: message.phase,
+                    decision: message.decision,
+                    status: message.status,
+                    origin: self.ruleset.rule_origin(message.rule_id).map(|origin| {
+                        RuleMessageOrigin {
+                            path: origin.path().to_path_buf(),
+                            line: origin.line(),
+                        }
+                    }),
+                })
+                .collect();
     }
 
     /// Return this transaction's opaque process-local observer correlation token.
