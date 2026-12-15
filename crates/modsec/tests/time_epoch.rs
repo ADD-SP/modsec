@@ -1,6 +1,39 @@
 use modsec::{Engine, Outcome, Request, RequestVariables};
 use std::time::{Duration, UNIX_EPOCH};
 
+#[cfg(unix)]
+#[test]
+fn named_timezone_is_used_by_public_engine_consumer_in_isolated_child() {
+    const CHILD: &str = "MODSEC_PUBLIC_TIME_TZ_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        let date = modsec::clock::local_date().unwrap();
+        let expected = format!("{:02}", date.2);
+        let other = if date.2 == 31 { "01" } else { "31" };
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule TIME_DAY \"@streq {expected}\" \"id:9490,phase:1,deny,status:403\"\nSecRule TIME_DAY \"@streq {other}\" \"id:9491,phase:1,deny\"\n")).unwrap();
+        let mut tx = rules.transaction(Request::new("test"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { rule_id: 9490, .. }
+        ));
+        return;
+    }
+    for zone in [":UTC", "America/Los_Angeles"] {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "named_timezone_is_used_by_public_engine_consumer_in_isolated_child",
+            ])
+            .env(CHILD, "1")
+            .env("TZ", zone)
+            .status()
+            .unwrap();
+        assert!(
+            status.success(),
+            "public TIME_DAY consumer failed for {zone}"
+        );
+    }
+}
+
 #[test]
 fn time_epoch_clock_conversion_is_deterministic_and_typed() {
     let at = UNIX_EPOCH + Duration::from_secs(1_234_567_890);

@@ -325,14 +325,22 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
-                        if selector.eq_ignore_ascii_case("MATCHED_VARS") {
+                        if selector.eq_ignore_ascii_case("MATCHED_VARS")
+                            || selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                        {
                             // Plural values accumulate across successful links
                             // in this chain; the singular target above continues
                             // to use only its existing preceding-link context.
                             for (value, name) in &matched_values {
+                                let candidate_source =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
-                                    value,
+                                    candidate_source,
                                     transformations,
                                     unicode_map,
                                 )?;
