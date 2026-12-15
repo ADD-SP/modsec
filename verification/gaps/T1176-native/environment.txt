@@ -1,0 +1,184 @@
+Tue Dec 15 20:31:57 UTC 2026
+Linux 40f60b4d8e8e 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+	linux-vdso.so.1 (0x00007ffec07c3000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007f9509f86000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f9509d1c000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f9509cef000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f9509afb000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007f9509a09000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007f95099cb000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007f9509813000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007f95097cf000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007f9509720000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007f9509719000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007f9509710000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007f9509704000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f950a209000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f9509614000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007f95095ea000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007f95095b8000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007f9509583000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007f9509565000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007f950951c000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007f9509508000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007f95093f8000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007f9508dba000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007f9508d62000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007f9508cfe000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007f9508ced000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007f9508c23000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007f9508c15000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f9508bf5000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007f9508bc2000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007f95089da000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007f95087b1000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007f9508766000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007f9508710000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007f9508684000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007f95085ac000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007f950857e000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007f9508578000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007f950856a000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007f950854c000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007f9508529000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007f9508388000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007f9508372000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007f950836b000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007f9508358000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007f950834b000)
+	linux-vdso.so.1 (0x00007ffc673e9000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007e195050c000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007e19504ce000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007e1950316000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007e19502d2000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007e1950221000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007e195021a000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007e1950213000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007e1950207000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007e194ffa1000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007e194ff74000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007e194fd7e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007e1950877000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007e194fd54000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007e194fd22000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007e194fcef000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007e194fcd1000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007e194fc88000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007e194fc72000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007e194fb62000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007e194f524000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007e194f4ce000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007e194f46a000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007e194f459000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007e194f38d000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007e194f37f000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007e194f35f000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007e194f32e000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007e194f23e000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007e194f054000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007e194ee2b000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007e194ede0000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007e194ed8a000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007e194ed00000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007e194ec26000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007e194ebf8000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007e194ebf2000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007e194ebe4000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007e194ebc8000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007e194eba3000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007e194ea02000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007e194e9ec000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007e194e9e5000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007e194e9d4000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007e194e9c5000)
+LANG=C.UTF-8
+PATH=/opt/codex/codex-path:/root/.kon-swarm/tmp/arg0-linux/codex-arg0u7NhJC:/opt/rust/bin:/opt/codex/bin:/opt/venv/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+checking how to hardcode library paths into programs... immediate
+Checking platform... Identified as Linux
+checking for doxygen... no
+configure: WARNING: doxygen not found - will not generate any doxygen documentation
+checking for perl... /usr/bin/perl
+checking for valgrind... no
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating modsecurity.pc
+config.status: creating Makefile
+config.status: creating doc/Makefile
+config.status: creating src/Makefile
+config.status: creating others/Makefile
+config.status: creating tools/Makefile
+config.status: creating tools/rules-check/Makefile
+config.status: creating test/Makefile
+config.status: creating test/benchmark/Makefile
+config.status: creating examples/Makefile
+config.status: creating examples/simple_example_using_c/Makefile
+config.status: creating examples/multiprocess_c/Makefile
+config.status: creating examples/multithread/Makefile
+config.status: creating examples/reading_logs_with_offset/Makefile
+config.status: creating examples/reading_logs_via_rule_message/Makefile
+config.status: creating examples/using_bodies_in_chunks/Makefile
+config.status: creating src/config.h
+config.status: executing depfiles commands
+config.status: executing libtool commands
+ 
+ 
+ModSecurity - v3.0.16-70-g19257539 for Linux
+ 
+ Mandatory dependencies
+   + libInjection                                  ....v4.0.0
+   + Mbed TLS                                      ....v4.1.0
+   + SecLang tests                                 ....f73c730
+ 
+ Optional dependencies
+   + GeoIP/MaxMind                                 ....found 
+      * (MaxMind) v1.12.2
+         -lmaxminddb , -I/usr/include/x86_64-linux-gnu 
+      * (GeoIP) v1.6.12
+         -lGeoIP , -I/usr/include/ 
+   + LibCURL                                       ....found v8.14.1
+      -lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 
+   + YAJL                                          ....found v2.1.0
+      -lyajl ,  -DWITH_YAJL -I/usr/include
+   + LMDB                                          ....disabled
+   + LibXML2                                       ....found v2.9.14
+      -lxml2 , -I/usr/include/libxml2 
+   + SSDEEP                                        ....found vunknown
+      /usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include
+   + LUA                                           ....found v5.4.7
+      -llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 
+   + PCRE2                                          ....found v10.46
+      -lpcre2-8 , 
+ 
+ Other Options
+   + Test Utilities                                ....enabled
+   + Assertions                                    ....disabled
+   + SecDebugLog                                   ....enabled
+   + afl fuzzer                                    ....disabled
+   + library examples                              ....enabled
+   + Building parser                               ....disabled
+   + Treating pm operations as critical section    ....disabled
+ 
+11a87a854addcb64af517c8eaa36ccf0da645466b61f5b3a3c373477ec34f321  /tmp/T1176-native/rules.conf
+b2df87896cc3c1a033a86634e736dee64f94febb4d39c248acb4293e9d3cd9ae  /tmp/T1176-native/client.cpp
+96ed4e13df9b30ae92c2b39be10dd51d9bd49d8d9cb339493fb62170e53ea7a1  /tmp/T1176-native/client
