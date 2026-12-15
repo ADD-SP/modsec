@@ -63,3 +63,25 @@ immediately and are returned as `TransactionError::Variable`, whose error
 source is the provider error. Existing `resolve_values_with_request` overrides
 continue to work through the default fallible method. Adding this public
 `TransactionError` variant may require updates to exhaustive `match` expressions.
+
+```rust
+use modsec::{Engine, EngineConfig, Request, Variable, VariableError};
+use std::{error::Error, fmt};
+#[derive(Debug)] struct Unavailable;
+impl fmt::Display for Unavailable { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("unavailable") } }
+impl Error for Unavailable {}
+#[derive(Debug)] struct HostVariable;
+impl Variable for HostVariable {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+    fn try_resolve_values_with_request(&self, _: &[u8], _: &Request<'_>) -> Result<Option<Vec<modsec::CustomVariableValue>>, VariableError> {
+        Err(VariableError::new(Unavailable))
+    }
+}
+let mut config = EngineConfig::new();
+config.variables_mut().register("host", HostVariable)?;
+let rules = Engine.load_with_config("SecRuleEngine On\nSecRule HOST \"@streq x\" \"id:9,phase:1,pass\"", &config)?;
+let error = rules.transaction(Request::new("GET")).process_request_headers().unwrap_err();
+let modsec::TransactionError::Variable(error) = error else { return Err("unexpected transaction error".into()); };
+assert!(error.source().is_some_and(|source| source.downcast_ref::<Unavailable>().is_some()));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```

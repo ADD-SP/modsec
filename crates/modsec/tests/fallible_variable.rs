@@ -1,5 +1,10 @@
 use modsec::{Engine, EngineConfig, Outcome, Request, Variable, VariableError};
-use std::{error::Error, fmt};
+use std::{
+    error::Error,
+    fmt, fs,
+    path::PathBuf,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 #[derive(Debug)]
 struct Fruit;
@@ -44,6 +49,34 @@ fn rules() -> modsec::RuleSet {
     ).unwrap()
 }
 
+fn file_rules() -> (PathBuf, modsec::RuleSet) {
+    let root = std::env::temp_dir().join(format!(
+        "modsec-fallible-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&root).unwrap();
+    fs::write(
+        root.join("child.conf"),
+        "SecRule FRUIT \"@streq pear\" \"id:3,phase:1,pass\"\nSecAction \"id:4,phase:1,pass\"\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("main.conf"),
+        "SecRuleEngine On\nInclude child.conf\n",
+    )
+    .unwrap();
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("fruit", Fruit).unwrap();
+    let loaded = Engine
+        .load_file_with_config(root.join("main.conf"), &config)
+        .unwrap();
+    (root, loaded)
+}
+
 #[test]
 fn fallible_request_provider_distinguishes_empty_missing_and_error() {
     let rules = rules();
@@ -71,4 +104,37 @@ fn fallible_request_provider_distinguishes_empty_missing_and_error() {
     );
     let mut later = rules.transaction(Request::new("GET"));
     assert_eq!(later.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn provider_is_used_for_include_loaded_rules_and_scoped_threads() {
+    let (root, rules) = file_rules();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = ["GET", "EMPTY", "OTHER", "ERR"]
+            .into_iter()
+            .map(|method| {
+                let rules = &rules;
+                scope.spawn(move || {
+                    let mut tx = rules.transaction(Request::new(method));
+                    let result = tx.process_request_headers();
+                    if method == "ERR" {
+                        let modsec::TransactionError::Variable(error) = result.unwrap_err() else {
+                            panic!("wrong error")
+                        };
+                        assert!(
+                            error.source().is_some_and(|source| source
+                                .downcast_ref::<FruitFailure>()
+                                .is_some())
+                        );
+                    } else {
+                        assert_eq!(result.unwrap(), Outcome::Continue);
+                    }
+                })
+            })
+            .collect();
+        for handle in handles {
+            handle.join().unwrap();
+        }
+    });
+    fs::remove_dir_all(root).unwrap();
 }
