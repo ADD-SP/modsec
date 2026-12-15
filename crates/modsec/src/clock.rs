@@ -191,18 +191,20 @@ fn process_timezone() -> Result<tz::TimeZone, ClockError> {
         return Err(ClockError::InvalidTimeZone(name.into()));
     }
     let identifier = name.strip_prefix(':').unwrap_or(name);
+    let force_zoneinfo = name.starts_with(':');
     if identifier.starts_with('/') {
         return Err(ClockError::InvalidTimeZone(name.into()));
     }
-    let named_zone = identifier.contains('/')
-        && !identifier.split('/').any(|part| {
-            part.is_empty()
-                || part == "."
-                || part == ".."
-                || !part
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'+')
-        });
+    let named_zone = force_zoneinfo
+        || identifier.contains('/')
+            && !identifier.split('/').any(|part| {
+                part.is_empty()
+                    || part == "."
+                    || part == ".."
+                    || !part
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'+')
+            });
     if identifier.contains('/') && !named_zone {
         return Err(ClockError::InvalidTimeZone(name.into()));
     }
@@ -243,6 +245,38 @@ fn component_for_zone(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn child_process_timezone_projection() {
+        const CHILD: &str = "MODSEC_CLOCK_TZ_CHILD";
+        if let Ok(zone) = std::env::var(CHILD) {
+            let expected = match zone.as_str() {
+                ":UTC" => (2024, 1, 1, 1),
+                "America/Los_Angeles" => (2023, 12, 31, 7),
+                _ => panic!("unexpected test zone"),
+            };
+            assert_eq!(local_date_at(1_704_067_200).unwrap(), expected);
+            assert_eq!(
+                local_time_at(1_704_067_200).unwrap(),
+                if zone == ":UTC" {
+                    "00:00:00"
+                } else {
+                    "16:00:00"
+                }
+            );
+            return;
+        }
+        for zone in [":UTC", "America/Los_Angeles"] {
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "clock::tests::child_process_timezone_projection"])
+                .env(CHILD, zone)
+                .env("TZ", zone)
+                .status()
+                .unwrap();
+            assert!(status.success(), "child failed for TZ={zone}");
+        }
+    }
 
     #[test]
     fn explicit_zones_project_boundaries_and_reject_invalid_input() {
