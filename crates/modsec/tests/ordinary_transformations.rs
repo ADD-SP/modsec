@@ -204,3 +204,55 @@ fn sql_hex_decode_runs_through_public_fruit_label_rule() {
     assert_eq!(run_label(b"Fruit: pear"), Outcome::Continue);
     assert_eq!(run_label(b""), Outcome::Continue);
 }
+
+#[test]
+fn phase_default_transformations_execute_and_rule_none_resets_them() {
+    let run_source = |source: &str| {
+        let rules = Engine.load(source).unwrap();
+        let headers = [Header {
+            name: b"X-Fruit-Label",
+            value: b"APPLE",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap()
+    };
+    let source = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93340,phase:1,deny,status:403\"\n";
+    assert_eq!(
+        run_source(source),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93340
+        }
+    );
+
+    let explicit = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93341,phase:1,deny,status:403,t:lowercase\"\n";
+    assert_eq!(
+        run_source(explicit),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93341
+        }
+    );
+
+    let reset = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq APPLE\" \"id:93342,phase:1,deny,status:403,t:none\"\n";
+    assert_eq!(
+        run_source(reset),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93342
+        }
+    );
+
+    let reset_then_own = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93343,phase:1,deny,status:403,t:none,t:lowercase\"\n";
+    assert_eq!(
+        run_source(reset_then_own),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93343
+        }
+    );
+    let error = Engine
+        .load("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:notARealTransform\"\n")
+        .expect_err("unknown default transformations must be rejected");
+    assert!(error.to_string().contains("notARealTransform"));
+}

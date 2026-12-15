@@ -502,9 +502,13 @@ pub(super) fn request_headers(
                         let custom_resolved = custom_variables
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
-                            .and_then(|variable| {
-                                variable.resolve_values_with_request(selector.as_bytes(), request)
-                            });
+                            .map(|variable| {
+                                variable
+                                    .try_resolve_values_with_request(selector.as_bytes(), request)
+                                    .map_err(TransactionError::Variable)
+                            })
+                            .transpose()?
+                            .flatten();
                         let candidate_values = if selector
                             .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
                             && phase == 1
@@ -606,6 +610,7 @@ pub(super) fn request_headers(
                                 || family == "ARGS_GET_NAMES"
                                 || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
+                                || family == "RESPONSE_HEADERS"
                                 || family == "REQUEST_HEADERS_NAMES"
                                 || family == "RESPONSE_HEADERS_NAMES"
                                 || family == "REQUEST_COOKIES"
@@ -806,22 +811,28 @@ pub(super) fn request_headers(
                     match value {
                         None => (false, None),
                         Some(value) => {
+                            // TX targets are ordinary rule subjects: apply the
+                            // selected member's transformation sequence to the
+                            // comparison view, without mutating transaction state.
+                            let transformed =
+                                apply_rule_transformations(value, transformations, unicode_map)?;
+                            let subject = transformed.as_ref();
                             let matched = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, &rhs)
+                                    .evaluate(subject, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::String(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Phrase(matcher) => matcher.is_match(value),
-                                MethodOperator::ValidateByteRange(range) => range.matches(value),
+                                MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Phrase(matcher) => matcher.is_match(subject),
+                                MethodOperator::ValidateByteRange(range) => range.matches(subject),
                                 MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(value)
+                                    crate::validation::invalid_url_encoding(subject)
                                 }
                                 MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(value)
+                                    crate::validation::invalid_utf8_encoding(subject)
                                 }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                                MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
                                 MethodOperator::Regex {
                                     regex,
                                     negated: op_negated,
@@ -833,10 +844,10 @@ pub(super) fn request_headers(
                                             regex,
                                             parameter.as_bytes(),
                                             &rhs,
-                                            value,
+                                            subject,
                                         )?;
                                         if captures.is_some() {
-                                            capture_subject = Some(value.to_vec());
+                                            capture_subject = Some(subject.to_vec());
                                         }
                                         captures.is_some()
                                     } else {
@@ -846,7 +857,7 @@ pub(super) fn request_headers(
                                                 regex,
                                                 parameter.as_bytes(),
                                                 &rhs,
-                                                value,
+                                                subject,
                                             )?
                                             .is_some(),
                                             *op_negated,
@@ -861,7 +872,7 @@ pub(super) fn request_headers(
                             };
                             (
                                 yes,
-                                yes.then(|| (value.to_vec(), format!("TX:{name}").into_bytes())),
+                                yes.then(|| (subject.to_vec(), format!("TX:{name}").into_bytes())),
                             )
                         }
                     }
@@ -951,6 +962,7 @@ pub(super) fn request_headers(
                     operator,
                     parameter,
                     negated,
+                    transformations,
                 } => {
                     let multipart_key = selector.split_once(':').and_then(|(family, key)| {
                         family
@@ -976,13 +988,18 @@ pub(super) fn request_headers(
                             .map_or(0, |values| values.len())
                         });
                     let bytes = count.to_string().into_bytes();
+                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let yes = crate::operators::negate(operator.evaluate(&bytes, &rhs), *negated);
-                    (yes, Some((bytes, selector.as_bytes().to_vec())))
+                    let yes =
+                        crate::operators::negate(operator.evaluate(&transformed, &rhs), *negated);
+                    (
+                        yes,
+                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                    )
                 }
                 RuleCondition::IpValue {
                     name,
