@@ -39,6 +39,30 @@
 //! transaction.process_request_headers().unwrap();
 //! assert_eq!(events.0.lock().unwrap().len(), 2);
 //! ```
+//!
+//! # Per-rule outcomes
+//!
+//! ```
+//! use modsec::{Engine, Observer, PhaseEvent, Request, RuleEvent};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug)]
+//! struct Events(Arc<Mutex<Vec<RuleEvent>>>);
+//! impl Observer for Events {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_rule(&self, event: RuleEvent) { self.0.lock().unwrap().push(event); }
+//! }
+//! let events = Events(Arc::new(Mutex::new(Vec::new())));
+//! let rules = Engine.load(concat!(
+//!     "SecRuleEngine On\n",
+//!     "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001,phase:1,pass,nolog\"\n",
+//!     "SecRule REQUEST_METHOD \"@streq GET\" \"id:7002,phase:1,deny,status:403\"\n",
+//! )).unwrap().with_phase_observer(events.clone());
+//! let mut transaction = rules.transaction(Request::new("GET"));
+//! assert!(matches!(transaction.process_request_headers().unwrap(), modsec::Outcome::Deny { status: 403, rule_id: 7002 }));
+//! let outcomes = events.0.lock().unwrap();
+//! assert_eq!(outcomes[0], RuleEvent { rule_id: 7001, matched: false, intervention: None });
+//! assert_eq!(outcomes[1], RuleEvent { rule_id: 7002, matched: true, intervention: Some(403) });
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 mod transformations;

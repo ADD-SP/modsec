@@ -2068,3 +2068,30 @@ fn observer_reports_actual_rule_miss_hit_and_deny_in_order() {
         ]
     );
 }
+
+#[test]
+fn observer_does_not_report_rule_whose_evaluation_errors() {
+    let events = RuleEvents(Default::default());
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:9931,phase:1,pass,nolog\"\n",
+            "SecAction \"id:9932,phase:1,pass,nolog,setvar:TX.gate=wanted\"\n",
+            "SecRule TX:/[/ \"@streq wanted\" \"id:9933,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::InvalidTxSelector(_))
+    ));
+    assert_eq!(
+        *events.0.lock().unwrap(),
+        vec![modsec::RuleEvent {
+            rule_id: 9931,
+            matched: true,
+            intervention: None,
+        }]
+    );
+}
