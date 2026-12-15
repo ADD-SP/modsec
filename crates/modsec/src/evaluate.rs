@@ -1212,6 +1212,7 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         Some(request),
                         rule.revision.as_deref().map(str::as_bytes),
+                        Some(rule.id),
                     )?;
                     if !is_chain
                         && let Some(observer) = observer
@@ -1549,6 +1550,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                         continue;
@@ -1607,6 +1609,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                     }
