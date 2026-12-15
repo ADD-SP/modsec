@@ -122,8 +122,25 @@ def adapt_native_batch(record, manifest):
             item["original"] = observed
         projected.append(item)
     ledger = record.get("observation", {}).get("phase_calls") if isinstance(record.get("observation"), dict) else None
-    lifecycle = isinstance(ledger, list) and [x.get("stage") for x in ledger if isinstance(x, dict)] == [
-        "request_headers", "request_body", "response_headers", "response_body", "logging"]
+    expected_calls = ("request_headers", "request_body", "response_headers", "response_body", "logging")
+    lifecycle = isinstance(ledger, list) and len(ledger) == len(expected_calls)
+    if lifecycle:
+        for entry, stage in zip(ledger, expected_calls):
+            if not isinstance(entry, dict) or entry.get("stage") != stage:
+                lifecycle = False
+                break
+            state, availability = entry.get("state"), entry.get("return_code_availability")
+            if stage == "request_body":
+                valid_state = (state, availability) in (("omitted", "unavailable"), ("called", "available"))
+            elif stage == "logging":
+                valid_state = (state, availability) == ("called", "unavailable")
+            else:
+                valid_state = (state, availability) == ("called", "available")
+            code = entry.get("return_code")
+            if (not valid_state or (availability == "available") != (code is not None)
+                    or (code is not None and (type(code) is not int))):
+                lifecycle = False
+                break
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
             "root": record.get("source_root"), "relative_path": record.get("relative_path"),
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
