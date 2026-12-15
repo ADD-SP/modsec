@@ -1980,25 +1980,27 @@ pub(super) fn request_headers(
                                 )
                                 .map_err(StateError::from)?;
                         } else {
-                            // A standalone unkeyed REQUEST_HEADERS selector is
-                            // reduced to one rule match, but its successful
-                            // candidates each carry a setvar evaluation context.
-                            // Keep rule truth/MATCHED_VAR at the first match while
-                            // applying ordinary TX updates in candidate order.
+                            // A standalone argument/header collection is reduced to one rule match,
+                            // while each successful query candidate carries its own TX effect context.
                             let header_effects: Vec<_> = if !is_chain
                                 && is_ordinary_tx_setvar(expression)
                                 && !matched_values.is_empty()
                                 && matched_values.iter().all(|(_, name)| {
                                     name.get(..16).is_some_and(|prefix| {
                                         prefix.eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                                    }) || name.get(..8).is_some_and(|prefix| {
+                                        prefix.eq_ignore_ascii_case(b"ARGS_GET:")
                                     })
                                 }) {
                                 matched_values
                                     .iter()
                                     .filter(|(_, name)| {
-                                        name.len() > b"REQUEST_HEADERS:".len()
+                                        (name.len() > b"REQUEST_HEADERS:".len()
                                             && name[..b"REQUEST_HEADERS:".len()]
-                                                .eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                                                .eq_ignore_ascii_case(b"REQUEST_HEADERS:"))
+                                            || (name.len() > b"ARGS_GET:".len()
+                                                && name[..b"ARGS_GET:".len()]
+                                                    .eq_ignore_ascii_case(b"ARGS_GET:"))
                                     })
                                     .map(|(value, name)| (value.as_slice(), name.as_slice()))
                                     .collect()
