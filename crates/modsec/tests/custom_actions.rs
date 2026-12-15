@@ -228,6 +228,46 @@ fn literal_arguments_are_per_occurrence_for_secaction_and_matched_secrule() {
 }
 
 #[test]
+fn parameterized_actions_load_through_include_and_share_across_scoped_threads() {
+    let mut actions = ActionRegistry::new();
+    actions.register("fruit_label", FruitLabel).unwrap();
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("modsec-action-{}-{nonce}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let child = dir.join("fruit.conf");
+    let parent = dir.join("main.conf");
+    std::fs::write(
+        &child,
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:8881,phase:1,pass,fruit_label:pear,fruit_label:plum\"\n",
+    )
+    .unwrap();
+    std::fs::write(&parent, "SecRuleEngine On\nInclude fruit.conf\n").unwrap();
+
+    let rules = Engine
+        .load_file_with_config(&parent, &modsec::EngineConfig::default().with_actions(actions))
+        .unwrap();
+    std::thread::scope(|scope| {
+        for _ in 0..6 {
+            let rules = &rules;
+            scope.spawn(move || {
+                for _ in 0..2 {
+                    let mut hit = rules.transaction(Request::new("POST"));
+                    hit.process_request_headers().unwrap();
+                    assert_eq!(hit.labels(), &["pear", "plum"]);
+                    let mut miss = rules.transaction(Request::new("GET"));
+                    miss.process_request_headers().unwrap();
+                    assert!(miss.labels().is_empty());
+                }
+            });
+        }
+    });
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn argument_opt_in_and_literal_validation_are_explicit() {
     let mut actions = ActionRegistry::new();
     actions
