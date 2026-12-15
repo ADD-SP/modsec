@@ -194,6 +194,22 @@ class NativeProducerAdapterTests(unittest.TestCase):
 
 
 class RustProducerAdapterTests(unittest.TestCase):
+    def test_typed_actions_project_status_but_continue_never_does(self):
+        from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
+        record = {"root":"/fixtures", "path":"fruit.json", "source_file_sha256":"c"*64,
+                  "ordinal":0, "disposition":"all_phases_observed_incomplete",
+                  "actual":{"stages":[{"stage":"request_headers", "result":"redirect(status=302;rule_id=4;path_hex=2f66727569742f6170706c65)"},
+                                     {"stage":"request_body", "result":"continue"}]}}
+        manifest = {"producer_schema":RUST_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1", "base":"rust",
+                    "root":"/fixtures", "relative_path":"fruit.json", "source_sha256":"c"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"t"},
+                                       {"source_index":1,"source_stage":"request_body","stage":"body","transaction":"t"}]}
+        out = adapt_rust_batch(record, manifest)["actual"]["stages"]
+        self.assertEqual(out[0]["status"], 302)
+        self.assertNotIn("status", out[1])
+        record["disposition"] = "rust_rejected"
+        self.assertEqual(adapt_rust_batch(record, manifest)["reliability"], "unreliable")
+
     def test_manifest_bound_rust_batch_projection_retains_source_and_skips(self):
         from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
         record = {"root": "/fixtures", "path": "fruit.json", "source_file_sha256": "b"*64,
