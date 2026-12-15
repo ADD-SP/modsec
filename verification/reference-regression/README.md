@@ -7,7 +7,7 @@ UTF-8 byte sequences (including tabs/newlines) without shell interpolation.
 The runner loads the record's actual rules and executes its request locally;
 there is no listener or network traffic.
 
-The adapter frames the request as method, URI, and HTTP version (`1.1`); the native call follows `processURI(uri, method, version)`. This order is checked with compiled public-API predicates for POST versus GET and the protocol version. The upstream v3.0.17 implementation confirms that signature and stores the second argument as `REQUEST_METHOD`. The adapter passes request and response headers, the fixture response status (default 200 only when absent), and string-array body chunks to
+The adapter preserves `request.http_version` (default `1.1`) and the harness-level `client`/`server` `ip` and `port` fields (defaults empty address and port 0). The native call uses `processConnection(client, port, server, port)` then `processURI(uri, method, version)`. These defaults match the v3.0.17 regression harness. The adapter passes request and response headers, the fixture response status (default 200 only when absent), and string-array body chunks to
 the native public API. It records the return code and intervention (presence,
 status, and URL) after request headers, request body when supplied, response
 headers, and response body. Fixture `http_code` is evaluated separately from
