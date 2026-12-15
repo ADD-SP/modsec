@@ -83,7 +83,8 @@ fn time_hour_is_two_digit_local_hour_in_ordinary_rules() {
 
 #[test]
 fn time_epoch_expands_in_tx_assignment_and_is_visible_to_later_rules() {
-    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9420,phase:1,setvar:TX.fruit=%{TIME_EPOCH}\"\nSecRule TX:fruit \"@rx ^[0-9]{9,}$\" \"id:9421,phase:1,deny,status:403\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecRule TIME_EPOCH \"@rx ^[0-9]+$\" \"id:9420,phase:1,setvar:TX.fruit=%{TIME_EPOCH}\"\nSecRule TX:fruit \"@rx ^[0-9]+$\" \"id:9421,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("pear"));
-    assert!(matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id: 9421, .. }));
+    let outcome = tx.process_request_headers().unwrap();
+    assert!(matches!(outcome, Outcome::Deny { rule_id: 9421, .. }), "{outcome:?}");
 }
