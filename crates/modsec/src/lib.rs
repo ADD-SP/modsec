@@ -172,14 +172,14 @@ pub mod xml;
 mod extension;
 pub use extension::{
     Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
-    Operator, OperatorError, OperatorRegistrationError, OperatorRegistry,
+    Operator, OperatorError, OperatorFailure, OperatorRegistrationError, OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
 };
 pub use extension::{
-    Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
-    TransformationRegistry,
+    Transformation as CustomTransformation, TransformationError, TransformationFailure,
+    TransformationRegistrationError, TransformationRegistry,
 };
 pub use transformations::{
     PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
@@ -293,8 +293,12 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A custom operator failed with a provider-defined typed cause.
+    OperatorFailure(extension::OperatorFailure),
     /// A registered custom transformation failed while evaluating a request value.
     Transformation(extension::TransformationError),
+    /// A custom transformation failed with a provider-defined typed cause.
+    TransformationFailure(extension::TransformationFailure),
     /// A registered custom variable provider failed during request evaluation.
     Variable(extension::VariableError),
     /// A registered custom rule action failed.
@@ -338,7 +342,11 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::OperatorFailure(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
+            Self::TransformationFailure(error) => {
+                write!(f, "custom transformation failed: {error}")
+            }
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
@@ -357,7 +365,9 @@ impl Error for TransactionError {
             Self::RequestBodyProcessing(_) => None,
             Self::RequestBodyUnavailable(error) => Some(error),
             Self::Operator(error) => Some(error),
+            Self::OperatorFailure(error) => Some(error),
             Self::Transformation(error) => Some(error),
+            Self::TransformationFailure(error) => Some(error),
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::ActionFailure(error) => Some(error),
@@ -1635,6 +1645,21 @@ impl Engine {
                 });
                 continue;
             }
+            if let Ok(directive) = statement::parse_directive(text)
+                && (directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag")
+                    || directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg"))
+            {
+                let selector = directive.body.split('#').next().unwrap_or("").trim();
+                if selector.is_empty() || selector.split_whitespace().count() != 1 {
+                    return Err(LoadError::new(line, "invalid rule metadata selector"));
+                }
+                statements.push(compile::Statement::RemoveByMetadata {
+                    selector: selector.to_owned(),
+                    by_tag: directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag"),
+                    line,
+                });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -2455,17 +2480,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
+    ///
+    /// Every invocation emits phase start and finish observations when an
+    /// observer is configured. Repeated calls return [`Outcome::Continue`]
+    /// without evaluating rules again, including after an earlier deny. If a
+    /// previous evaluation failed, a later call returns
+    /// [`TransactionError::State`] (`PreviousExecutionFailed`) and observes an
+    /// error completion; neither path republishes rule-level observations.
     pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase(PhaseBoundary::Started, None);
         if self.processing_failed {
+            self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
             ));
         }
         if self.processed {
+            // Header evaluation is idempotent. The established repeat-call API
+            // result is Continue, even when the first invocation denied.
+            self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
         self.processed = true;
-        self.observe_phase(PhaseBoundary::Started, None);
         if self.ruleset.mode == RuleEngineMode::Off {
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
@@ -2765,13 +2801,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let query_arguments = query_arguments
             .as_deref()
             .or(self.request.query_arguments());
-        let request = match (query_arguments, body_arguments.as_deref()) {
-            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
-            (Some(query), None) => {
-                request.with_argument_sources(Some(query), self.request.form_arguments())
+        let is_json = self.request_body_processor == "JSON";
+        let request = if is_json {
+            match (query_arguments, body_arguments.as_deref()) {
+                (Some(_query), Some(body)) => request.with_json_arguments(body),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
+                (None, Some(body)) => request.with_json_arguments(body),
+                (None, None) => request,
             }
-            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
-            (None, None) => request,
+        } else {
+            match (query_arguments, body_arguments.as_deref()) {
+                (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
+                (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+                (None, None) => request,
+            }
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
@@ -4088,6 +4136,47 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 },
             ]
         );
+    }
+
+    #[test]
+    fn repeated_and_pre_failed_header_invocations_are_observed_without_re_evaluation() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:993,phase:1,deny,status:403\"\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { .. }
+        ));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let events = observer.0.lock().unwrap();
+        assert_eq!(events.len(), 4);
+        assert_eq!(events[2].boundary, PhaseBoundary::Started);
+        assert_eq!(events[3].result, Some(PhaseResult::Continue));
+        drop(events);
+
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecAction \"id:994,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
+            )
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(tx.process_request_headers().is_err());
+        assert!(matches!(
+            tx.process_request_headers(),
+            Err(super::TransactionError::State(
+                super::state::StateError::PreviousExecutionFailed
+            ))
+        ));
+        let events = observer.0.lock().unwrap();
+        assert_eq!(events.len(), 4);
+        assert_eq!(events[1].result, Some(PhaseResult::Error));
+        assert_eq!(events[2].boundary, PhaseBoundary::Started);
+        assert_eq!(events[3].result, Some(PhaseResult::Error));
     }
 
     #[test]
