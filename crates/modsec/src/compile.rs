@@ -194,8 +194,6 @@ fn ctl_rule_engine(control: &str) -> Option<RuleAction> {
         return None;
     }
     let mode = match value.to_ascii_lowercase().as_str() {
-        "on" => crate::RuleEngineMode::On,
-        "off" => crate::RuleEngineMode::Off,
         "detectiononly" => crate::RuleEngineMode::DetectionOnly,
         _ => return None,
     };
@@ -916,8 +914,6 @@ pub(super) fn compile(
                                 line,
                                 "invalid forceRequestBodyVariable value",
                             ));
-                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
-                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -1564,8 +1560,6 @@ pub(super) fn compile(
                                 line,
                                 "invalid forceRequestBodyVariable value",
                             ));
-                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
-                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else {
                             return Err(LoadError::new(
                                 line,

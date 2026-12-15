@@ -2375,7 +2375,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2414,7 +2414,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("GET"),
@@ -2450,7 +2450,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::Off
+                    mode: &mut RuleEngineMode::Off
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2543,7 +2543,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2619,7 +2619,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &bad,
                 &Request::new("POST"),

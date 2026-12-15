@@ -3404,7 +3404,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
-                mode: &self.mode,
+                mode: &mut self.mode,
             },
             &self.ruleset.rules,
             &evaluation_request,
@@ -4065,7 +4065,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
-                mode: &self.mode,
+                mode: &mut self.mode,
             },
             &self.ruleset.rules,
             &request,
