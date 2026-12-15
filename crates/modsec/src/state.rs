@@ -985,17 +985,8 @@ impl TransactionState {
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."));
         let name_bytes =
             if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
-                expanded_name = self.expand_bytes_with_rule_revision(
-                    raw_name,
-                    matched,
-                    request_method,
-                    request,
-                    AssignmentMacroContext {
-                        rule_revision,
-                        rule_id,
-                        duration_start: None,
-                    },
-                )?;
+                // Native destination expansion treats missing TX members as empty.
+                expanded_name = self.expand_tx_destination(raw_name, matched, request_method, request)?;
                 expanded_name.as_slice()
             } else {
                 raw_name
@@ -1049,6 +1040,10 @@ impl TransactionState {
             self.values.insert(key, expanded);
             Ok(())
         }
+    }
+
+    fn expand_tx_destination(&self, input: &[u8], matched: Option<(&[u8], &[u8])>, request_method: Option<&[u8]>, request: Option<&crate::Request<'_>>) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(input, matched, request_method, request, true, None)
     }
 
     fn expand_bytes_with_rule_revision(
