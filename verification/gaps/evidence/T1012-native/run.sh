@@ -21,5 +21,8 @@ for config in fixtures/*.conf; do
   status=$?
   set -e
   printf '%s\t%s\n' "$name" "$status" >> reproduced/exits.tsv
+  grep -E '^(version=|load=|uri=|  id=)' "reproduced/$name.txt" >"reproduced/$name.retained"
 done
-echo "Wrote raw client results and exit statuses under $PWD/reproduced"
+python3 check_results.py reproduced out
+python3 check_results.py --self-test out
+echo "Replay and retained public observations match the checked-in v3.0.17 measurements"

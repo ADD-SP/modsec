@@ -115,14 +115,19 @@ Update: `SecRuleUpdateTargetByTag "apple" "ARGS:plum"`.
 not stored in the evidence bundle.
 `run.sh`: executable replay of the supplied inputs and fixtures; it writes
 raw stdout/stderr and process statuses under `reproduced/`. No generator or
-source-provenance script is included. `out/*.txt`: original merged stdout/stderr,
-including default native server logs and nondeterministic IDs. `out/*.retained`:
-mechanically selected version/load/URI/label lines only. `retained.json`:
-corresponding structured URI/result/label records. The retained views are evidence,
-not generated assertions; the replay script does not compare against them. No timestamps or IDs are modified in raw output.
-The retained view intentionally omits default server log lines rather than
-claiming they are byte-identical across runs. Rule labels/data and order are
-not normalized. Match data and IDs in the report are directly measured.
+source-provenance script is included. `out/*.txt` preserves original merged
+stdout/stderr, including default native server logs and nondeterministic IDs.
+`out/*.retained` preserves the complete measured public observation for each
+fixture: version, load result/error, URI, phase return values, message count,
+and every ordered rule ID/label/data record. These 16 files are the full actual
+comparison data; there is no `retained.json` file. On replay, `run.sh` extracts
+the same public fields into `reproduced/*.retained` and `check_results.py`
+asserts exact equality against every recorded observation. It also runs a
+mutation KAT: a temporary synthetic expected label is changed from `fruit-6101`
+to `fruit-9999`, and the checker must fail. Thus replay asserts measured native
+results, not merely compilation or process exit. Raw logs are preserved but not
+compared byte-for-byte because transaction IDs and diagnostics may vary; the
+retained views omit server-log lines and make no claim about log parity.
 
 ## License/advisory/source check and limitations
 
