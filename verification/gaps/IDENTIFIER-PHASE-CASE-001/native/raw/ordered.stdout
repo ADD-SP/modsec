@@ -1,0 +1,18 @@
+runtime=ModSecurity v3.0.17 (Linux)
+mode=ordered input=/tmp/t1189-native/fixtures/ordered-A.conf
+first_load=1
+load=1 error=""
+fresh_method=POST
+uri_result=1
+stage=headers result=1 messages=2
+id=93111 phase=1 msg="Apple-ID-PHASE" data="Pear-iD-pHaSe"
+id=93112 phase=1 msg="Plum-ID-PHASE" data="Peach-iD-pHaSe"
+stage=body result=1 messages=2
+id=93111 phase=1 msg="Apple-ID-PHASE" data="Pear-iD-pHaSe"
+id=93112 phase=1 msg="Plum-ID-PHASE" data="Peach-iD-pHaSe"
+fresh_method=GET
+uri_result=1
+stage=headers result=1 messages=1
+id=93112 phase=1 msg="Plum-ID-PHASE" data="Peach-iD-pHaSe"
+stage=body result=1 messages=1
+id=93112 phase=1 msg="Plum-ID-PHASE" data="Peach-iD-pHaSe"
