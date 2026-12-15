@@ -34,7 +34,8 @@ static std::string hex(const std::string& s) {
 int main() {
     std::string line;
     while (std::getline(std::cin, line)) {
-        size_t separators[6], from = 0;
+        if (line.size() > 1024 * 1024) { std::cerr << "input row too large\n"; return 2; }
+        size_t separators[6] = {}, from = 0;
         for (auto& separator : separators) {
             separator = line.find('\t', from);
             if (separator == std::string::npos) break;

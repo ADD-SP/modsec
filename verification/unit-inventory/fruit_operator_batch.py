@@ -48,7 +48,10 @@ def _native_rows(discovery, bindings):
                   "assertion": raw.get("judgment")}
         if ident["category"] == "operators":
             input_bytes = bytes.fromhex(raw["effective_input_hex"])
-            verdict = raw.get("raw_observation", "").split("\t", 1)[0]
+            fields = raw.get("raw_observation", "").split("\t")
+            if len(fields) != 4 or fields[2] not in ("MATCH", "NO_MATCH"):
+                raise ValueError("invalid native operator observation")
+            verdict = fields[2]
             rows.append({**common, "expected_raw": case.get("ret"),
                          "expected": bool(case["ret"]), "observation": verdict == "MATCH",
                          "effective_input_hex": input_bytes.hex(),
