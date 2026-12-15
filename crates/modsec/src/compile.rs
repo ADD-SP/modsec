@@ -6,6 +6,27 @@ use crate::{
 };
 
 /// Syntax values emitted by the generated PEG frontend.
+/// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
+fn parse_stoi_prefix(value: &str) -> Option<i32> {
+    let value = value.trim_start_matches(char::is_whitespace);
+    let bytes = value.as_bytes();
+    let sign = match bytes.first() {
+        Some(b'-') => -1_i64,
+        Some(b'+') => 1_i64,
+        _ => 1_i64,
+    };
+    let start = usize::from(matches!(bytes.first(), Some(b'-' | b'+')));
+    let end = bytes[start..]
+        .iter()
+        .position(|b| !b.is_ascii_digit())
+        .map_or(bytes.len(), |n| n + start);
+    if end == start {
+        return None;
+    }
+    let magnitude = value[start..end].parse::<i64>().ok()?;
+    i32::try_from(sign * magnitude).ok()
+}
+
 pub(super) enum Statement {
     Engine {
         value: String,
@@ -532,9 +553,8 @@ pub(super) fn compile(
                         let v = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, format!("{action} requires a value"))
                         })?;
-                        let parsed = v
-                            .parse::<i32>()
-                            .map_err(|_| LoadError::new(line, format!("invalid {action}")))?;
+                        let parsed = parse_stoi_prefix(v)
+                            .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
                         if action == "accuracy" {
                             accuracy = Some(parsed);
                         } else {
@@ -1012,9 +1032,8 @@ pub(super) fn compile(
                         let v = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, format!("{action} requires a value"))
                         })?;
-                        let parsed = v
-                            .parse::<i32>()
-                            .map_err(|_| LoadError::new(line, format!("invalid {action}")))?;
+                        let parsed = parse_stoi_prefix(v)
+                            .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
                         if action == "accuracy" {
                             accuracy = Some(parsed);
                         } else {

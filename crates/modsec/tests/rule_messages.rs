@@ -669,3 +669,22 @@ fn secaction_audit_argument_is_a_load_error() {
         );
     }
 }
+
+#[test]
+fn accuracy_maturity_accept_numeric_prefixes_via_public_loader_and_projection() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:886,phase:1,pass,accuracy:12x,maturity:-7tail\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:887,phase:1,pass,accuracy:+9.ignored,maturity:0x\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        (tx.messages()[0].accuracy, tx.messages()[0].maturity),
+        (Some(12), Some(-7))
+    );
+    assert_eq!(
+        (tx.messages()[1].accuracy, tx.messages()[1].maturity),
+        (Some(9), Some(0))
+    );
+}
