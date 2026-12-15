@@ -1089,15 +1089,7 @@ impl Engine {
             let (keyword, _) = original_text
                 .split_once(char::is_whitespace)
                 .unwrap_or((original_text, ""));
-            let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
-                Some("SecRuleEngine")
-            } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
-                Some("SecWebAppId")
-            } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
-                Some("SecRequestBodyAccess")
-            } else {
-                None
-            };
+            let canonical = statement::canonical_directive(keyword);
             let text = if let Some(canonical) = canonical {
                 // All accepted canonical spellings are ASCII and have exactly
                 // the same byte length as their case variants. Replace only
@@ -1365,16 +1357,17 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
-                        request_body_action = match directive.body.trim() {
-                            "Reject" => request_body::BodyLimitAction::Reject,
-                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
-                            _ => {
+                        request_body_action =
+                            if directive.body.trim().eq_ignore_ascii_case("Reject") {
+                                request_body::BodyLimitAction::Reject
+                            } else if directive.body.trim().eq_ignore_ascii_case("ProcessPartial") {
+                                request_body::BodyLimitAction::ProcessPartial
+                            } else {
                                 return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecRequestBodyLimitAction value",
                                 ));
-                            }
-                        };
+                            };
                         continue;
                     }
                     "SecRequestBodyJsonDepthLimit" => {
@@ -1388,15 +1381,15 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyAccess" => {
-                        response_body_access = match directive.body.trim() {
-                            "On" => true,
-                            "Off" => false,
-                            _ => {
-                                return Err(LoadError::new(
-                                    line,
-                                    "invalid SecResponseBodyAccess value",
-                                ));
-                            }
+                        response_body_access = if directive.body.trim().eq_ignore_ascii_case("On") {
+                            true
+                        } else if directive.body.trim().eq_ignore_ascii_case("Off") {
+                            false
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid SecResponseBodyAccess value",
+                            ));
                         };
                         continue;
                     }
@@ -1407,16 +1400,17 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyLimitAction" => {
-                        response_body_limit_action = match directive.body.trim() {
-                            "Reject" => request_body::BodyLimitAction::Reject,
-                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
-                            _ => {
+                        response_body_limit_action =
+                            if directive.body.trim().eq_ignore_ascii_case("Reject") {
+                                request_body::BodyLimitAction::Reject
+                            } else if directive.body.trim().eq_ignore_ascii_case("ProcessPartial") {
+                                request_body::BodyLimitAction::ProcessPartial
+                            } else {
                                 return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecResponseBodyLimitAction value",
                                 ));
-                            }
-                        };
+                            };
                         continue;
                     }
                     "SecResponseBodyMimeTypesClear" => {
