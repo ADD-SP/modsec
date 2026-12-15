@@ -96,13 +96,16 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
     binding = f"READ binding=ordinary-labels/explicit-named-kat bytes={size} bytes_hex={EXPECTED.hex()}"
     if lines[0] != binding:
         raise SystemExit(f"UNAVAILABLE {name} read binding/identity mismatch: {lines[0]!r}")
-    kat = re.fullmatch(r"KAT method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(.+?))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+) id=(\d+) msg=(.*?) data=(.*?) tags=(\S+),(\S+)", lines[1])
+    # Public Rust outcomes are structured Debug values (for example
+    # `Deny { status: 418, rule_id: 6502 }`); capture through the next named
+    # protocol field rather than treating whitespace as a field boundary.
+    kat = re.fullmatch(r"KAT method=(\S+) (?:outcome|expected_outcome)=(.+?)(?= phase_return=| rust_result=| host_effect=)(?: phase_return=(-?\d+))?(?: rust_result=(.+?))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+) id=(\d+) msg=(.*?) data=(.*?) tags=(\S+),(\S+)", lines[1])
     if not kat:
         raise SystemExit(f"UNAVAILABLE {name} typed KAT output mismatch: {lines[1]!r}")
     method, outcome, phase_return, rust_result, host_effect, status, count, rule_id, message, data, tag1, tag2 = kat.groups()
     if method != "POST" or (phase_return is None) == (rust_result is None):
         raise SystemExit(f"UNAVAILABLE {name} KAT identity/framing differs: {lines[1]!r}")
-    nonmatch = re.fullmatch(r"NONMATCH method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(.+?))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+)", lines[2])
+    nonmatch = re.fullmatch(r"NONMATCH method=(\S+) (?:outcome|expected_outcome)=(.+?)(?= phase_return=| rust_result=| host_effect=)(?: phase_return=(-?\d+))?(?: rust_result=(.+?))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+)", lines[2])
     if not nonmatch or nonmatch.group(1) != "GET" or ((nonmatch.group(3) is None) == (nonmatch.group(4) is None)):
         raise SystemExit(f"UNAVAILABLE {name} typed nonmatch output mismatch: {lines[2]!r}")
     return ClientObservation(name, returncode, stdout, stderr,
