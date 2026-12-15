@@ -42,7 +42,8 @@ identities, orphans and invalid attestations are not successful comparisons.
 The report always starts from declared discovered cases, including when either
 whole stream is absent or rejected. Additive `accounting` fields report the
 case denominator, a one-for-one `declared_case_ledger` (full category/path/ordinal/
-digest identity and disposition), unique identities, duplicate declared case rows,
+digest identity, discovery and pair dispositions, and observations matched by side;
+empty observations remain empty when unavailable), unique identities, duplicate declared case rows,
 source-case dispositions, paired/unavailable/ambiguous/missing-sibling counts and
 unmatched records. Failed discovery sources remain visible as unresolved sources;
 unexpected producer rows remain unmatched. A complete ledger is not necessarily
