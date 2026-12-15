@@ -230,6 +230,16 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
+            b"MULTIPART_BOUNDARY_QUOTED" => request
+                .multipart_boundary_quoted()
+                .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
+            // This bounded aggregate currently represents only the parser's
+            // real quoted-boundary fact; it is not a complete native flag set.
+            b"MULTIPART_STRICT_ERROR" => request
+                .multipart_boundary_quoted()
+                .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
@@ -363,6 +373,14 @@ impl RequestVariables {
                     .iter()
                     .flat_map(|args| args.iter())
                     .map(|argument| argument.name.len() + argument.value.len())
+                    .sum(),
+            )]),
+            b"FILES_COMBINED_SIZE" => Some(vec![count_value(
+                request
+                    .multipart_file_sizes()
+                    .unwrap_or(&[])
+                    .iter()
+                    .copied()
                     .sum(),
             )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
@@ -920,5 +938,24 @@ mod tests {
         );
         let absent = Request::with_uri(b"POST", b"/");
         assert_eq!(RequestVariables::resolve(&absent, b"FILES"), Some(vec![]));
+    }
+
+    #[test]
+    fn files_combined_size_is_numeric_and_sums_multipart_file_bytes() {
+        let sizes = [4, 0, 7];
+        let request = Request::with_uri(b"POST", b"/").with_multipart_file_sizes(&sizes);
+        assert_eq!(
+            RequestVariables::resolve(&request, b"FILES_COMBINED_SIZE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"11"
+        );
+        let absent = Request::with_uri(b"POST", b"/");
+        assert_eq!(
+            RequestVariables::resolve(&absent, b"FILES_COMBINED_SIZE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
+        );
     }
 }
