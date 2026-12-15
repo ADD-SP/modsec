@@ -279,3 +279,11 @@ records remain separate evidence. `test_replay` includes absent and positive
 controls. Run the targeted tests with the pinned Python environment described
 above; invoke child adapters using that environment's interpreter (`sys.executable`)
 so its pinned PyYAML is inherited.
+
+The static file-profile KAT additionally captures actual native output from
+the same two-stage fruit producer, then changes only emitted request and
+logging numeric fields to malformed values before passing those bytes through
+the replay parser. It verifies raw-row retention and invalid-stage evidence,
+plus an absent request-row control. The producer does not emit a response-call
+row for this request-only profile; that channel is explicitly checked as
+unavailable rather than fabricated or claimed tested by mutation.

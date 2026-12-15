@@ -167,3 +167,5 @@ python3 verification/crs_offline/file_profile_pair_kat.py
 ### 有序实测阶段结果（合成水果 KAT）
 
 Rust 阶段评估保留每次实际阶段调用结果及独立的终止审计决策，作为带原始记录的有序观测。原生回放也保留实际 request/response 调用组返回值和 phase-5 logging 返回值，通道标记为 `native_api_call_return`，并与事务规则消息及回调日志分开。这些是 runner/API 返回值，不是 HTTP 状态码，也不能与 Rust 阶段结果互换。缺失调用组仍表示缺失；原生进程返回码和阶段边界是独立证据。`test_replay` 含正向及缺失控制。使用上文固定 Python 环境运行定向测试；子适配器通过该环境的解释器（`sys.executable`）启动，以继承其固定 PyYAML。
+
+静态文件配置 KAT 还会捕获同一双阶段水果生产者的实际原生输出，再仅修改已输出的 request 和 logging 数值字段为无效值，并将这些字节交给回放解析器。测试确认原始行保留且阶段证据无效，并包含缺失 request 行控制。该仅请求配置下生产者不会输出 response 调用行；因此该通道明确标为不可用，不伪造或声称通过变异测试。
