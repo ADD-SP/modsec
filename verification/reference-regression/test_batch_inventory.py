@@ -66,6 +66,15 @@ class BatchInventoryTests(unittest.TestCase):
                 bad_stdout.encode("utf-8", errors="surrogatepass")).hexdigest())
             self.assertEqual(evidence["stderr"]["text"], "child diagnostic")
             self.assertFalse(evidence["stderr"]["truncated"])
+            # Multibyte output must honor the cap in encoded bytes, while the
+            # retained snippet remains valid JSON text and full-stream digest.
+            multibyte = "界" * 6_000
+            bounded = run_batch.child_output_evidence(multibyte)
+            encoded_snippet = bounded["text"].encode("utf-8")
+            self.assertLessEqual(len(encoded_snippet), 16_384)
+            self.assertTrue(bounded["truncated"])
+            self.assertEqual(bounded["bytes"], len(multibyte.encode("utf-8")))
+            self.assertEqual(bounded["sha256"], hashlib.sha256(multibyte.encode("utf-8")).hexdigest())
             self.assertEqual(rows[-1]["summary"]["cases"], 2)
 
     def test_launch_and_timeout_failures_belong_to_declared_cases(self):

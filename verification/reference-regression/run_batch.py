@@ -36,7 +36,10 @@ def child_output_evidence(value):
         rendered = str(value)
         raw = rendered.encode("utf-8", errors="surrogatepass")
     limit = 16_384
-    return {"text": rendered[:limit], "truncated": len(rendered) > limit,
+    # Slice the original byte stream first, then discard a partial UTF-8 code
+    # point. This keeps the serialized snippet within the documented byte cap.
+    snippet = raw[:limit].decode("utf-8", errors="ignore")
+    return {"text": snippet, "truncated": len(raw) > limit,
             "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
 
 
