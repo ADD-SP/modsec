@@ -4821,6 +4821,38 @@ impl<'s, 'r> Transaction<'s, 'r> {
         phase: u8,
         request: Request<'_>,
     ) -> Result<Outcome, TransactionError> {
+        // Query arguments parsed from the URI are transaction-owned, so make
+        // borrowed descriptors only for the duration of this evaluation. This
+        // common boundary also covers phase 5 (logging), whose caller supplies
+        // a response snapshot rather than going through process_phase_once.
+        let owned_query_arguments = self.query_arguments.take();
+        let query_arguments: Vec<Argument<'_>> = owned_query_arguments
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .map(|argument| Argument {
+                name: argument.name.as_bytes(),
+                value: argument.value.as_bytes(),
+            })
+            .collect();
+        let request = if request.query_arguments().is_none()
+            && !request.has_legacy_arguments()
+            && owned_query_arguments.is_some()
+        {
+            request.with_argument_sources(Some(&query_arguments), request.form_arguments())
+        } else {
+            request
+        };
+        let result = self.process_phase_once_with_request_inner(phase, request);
+        self.query_arguments = owned_query_arguments;
+        result
+    }
+
+    fn process_phase_once_with_request_inner(
+        &mut self,
+        phase: u8,
+        request: Request<'_>,
+    ) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,

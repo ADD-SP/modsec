@@ -4,7 +4,7 @@ use modsec::{Argument, Engine, Header, Request, TransactionReadError};
 fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_limits() {
     let rules = Engine
         .load(
-            "SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98101,phase:2,pass,nolog,setvar:tx.phase2=matched\"\nSecRule &ARGS_NAMES \"@ge 0\" \"id:98102,phase:5,pass,nolog,setvar:tx.phase5=matched\"\n",
+            "SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98101,phase:2,pass,nolog,setvar:tx.phase2=matched\"\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98102,phase:5,pass,nolog,setvar:tx.phase5=matched\"\n",
         )
         .unwrap();
     let mut matching = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple"));
@@ -29,7 +29,7 @@ fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_lim
     empty.process_response_headers().unwrap();
     empty.process_response_body().unwrap();
     empty.process_logging().unwrap();
-    assert_eq!(empty.tx_get("phase5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(empty.tx_get("phase5").unwrap(), None);
 
     assert!(
         Engine
