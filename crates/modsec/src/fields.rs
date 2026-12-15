@@ -91,6 +91,7 @@ pub struct Request<'a> {
     query_arguments: Option<&'a [Argument<'a>]>,
     form_arguments: Option<&'a [Argument<'a>]>,
     json_arguments: Option<&'a [Argument<'a>]>,
+    xml_arguments: Option<&'a [Argument<'a>]>,
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
@@ -123,6 +124,7 @@ impl<'a> Request<'a> {
             query_arguments: None,
             form_arguments: None,
             json_arguments: None,
+            xml_arguments: None,
             multipart_arguments: None,
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
@@ -231,6 +233,15 @@ impl<'a> Request<'a> {
 
     pub(crate) fn with_json_arguments(mut self, args: &'a [Argument<'a>]) -> Self {
         self.json_arguments = Some(args);
+        self
+    }
+
+    pub(crate) fn xml_arguments(&self) -> Option<&'a [Argument<'a>]> {
+        self.xml_arguments
+    }
+
+    pub(crate) fn with_xml_arguments(mut self, args: &'a [Argument<'a>]) -> Self {
+        self.xml_arguments = Some(args);
         self
     }
 

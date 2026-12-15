@@ -126,11 +126,11 @@ class ProjectionTests(unittest.TestCase):
                     "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"}
         projected = projection.project(discovery, [row(0, False), row(1, True)])
         self.assertTrue(all(p["status"] == "comparable" and p["operator_comparison"]["valid"] for p in projected))
-        self.assertEqual([p["operator_comparison"]["observations_equal_fixture_expectation"] for p in projected], [False, False])
+        self.assertEqual([p["operator_comparison"]["observation_agrees_with_fixture"] for p in projected], [False, False])
+        self.assertEqual([p["operator_comparison"]["assertion_consistent_with_observation"] for p in projected], [True, True])
         self.assertEqual([p["outcomes"][0]["observation"] for p in projected], [False, True])
         for broken in (row(0, False) | {"source_sha256": "wrong"},
                        row(0, False) | {"ordinal": 1},
-                       row(0, False) | {"expected_raw": True},
                        row(0, False) | {"effective_input_hex": "00"}):
             self.assertNotEqual(projection.project(discovery, [broken])[0]["status"], "comparable")
 

@@ -1,0 +1,7 @@
+# Open investigation: query plus XML host readback (non-comparable attempt)
+
+Status: unresolved; this is separate from the XML-only paired fixture. Do not use this attempt as evidence for or against XML projection.
+
+The earlier native measurement used `/fruit?query=pear` and observed both query and XML leaf in native `ARGS`/`ARGS_NAMES`; its `ARGS_COMBINED_SIZE` was 28. The Rust trace previously captured in `rust-query-prior-attempt.noncomparable.raw.txt` did not use the matching query URI. On a subsequent attempted control, the URI was changed to `/fruit?query=pear` and a borrowed query argument was explicitly supplied, but Rust `ARGS:query` still read empty and the corresponding assertion failed. This attempt did not establish matching host setup or a valid paired comparison. The exact Rust setup invocation/source for that unsuccessful attempted control was not retained, so its runtime detail is limited to the above author report; it must not be treated as reproducible raw evidence. Native query-bearing original fixture outputs remain in the historical `*.raw.txt` files and must be distinguished from current `.reproduced.txt` no-query outputs.
+
+No conclusion about ordinary query parsing, explicit host query inputs, or mixed-source semantics is drawn. Follow-up requires a fresh same-request native/Rust pair, same invocation sequence, and preserved executable source/results. The narrowed XML-only work is not gated on resolving this separate issue.

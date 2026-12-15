@@ -1,0 +1,10 @@
+running 1 test
+XML-STAGES phase=2 request_body=Deny { status: 403, rule_id: 209962 }
+XML-STAGES phase=2 host ARGS:xml.root.fruit=[(Some([120, 109, 108, 46, 114, 111, 111, 116, 46, 102, 114, 117, 105, 116]), [97, 112, 112, 108, 101])]; ARGS_POST count=0
+XML-STAGES phase=3 request_body=Continue
+XML-STAGES phase=3 host ARGS:xml.root.fruit=[(Some([120, 109, 108, 46, 114, 111, 111, 116, 46, 102, 114, 117, 105, 116]), [97, 112, 112, 108, 101])]; ARGS_POST count=0
+XML-STAGES phase-five host readback ARGS:xml.root.fruit=[(Some([120, 109, 108, 46, 114, 111, 111, 116, 46, 102, 114, 117, 105, 116]), [97, 112, 112, 108, 101])]
+test xml_projected_arguments_survive_later_phases_and_host_readback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 77 filtered out; finished in 0.00s
+

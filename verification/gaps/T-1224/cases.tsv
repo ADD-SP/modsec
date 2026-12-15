@@ -1,0 +1,7 @@
+latin1	input/latin1.bin	input/latin1.bin
+utf8	input/utf8.bin	input/utf8.bin
+ascii	input/ascii.bin	input/ascii.bin
+empty	input/ascii.bin	input/empty.bin
+absent	input/ascii.bin	-
+nonmatch_latin1	input/nonmatch.bin	input/latin1.bin
+nonmatch_absent	input/nonmatch.bin	-

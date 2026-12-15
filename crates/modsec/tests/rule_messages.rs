@@ -808,6 +808,50 @@ fn logdata_global_readback_after_ordinary_assignment_and_static_control() {
 }
 
 #[test]
+fn retained_message_and_logdata_expand_bound_global_members_with_fresh_and_missing_controls() {
+    use modsec::collections::GlobalCollection;
+
+    let global = GlobalCollection::new();
+    let _host = global.bind();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAuditEngine Off\n",
+            "SecAction \"id:125700,phase:1,pass,nolog,initcol:global=fruit\"\n",
+            "SecRule REQUEST_URI \"@streq /seed\" \"id:125701,phase:1,pass,nolog,setvar:GLOBAL.label=apple,setvar:TX.label=peach\"\n",
+            "SecAction \"id:125702,phase:1,pass,log,msg:'G=[%{GLOBAL.label}] M=[%{GLOBAL.missing}] T=[%{TX.label}]',logdata:'G=[%{GLOBAL.label}] M=[%{GLOBAL.missing}] T=[%{TX.label}]'\"\n",
+            "SecRule GLOBAL:label \"@streq apple\" \"id:125703,phase:1,pass,log,msg:'direct-global-apple'\"\n",
+            "SecRule TX:label \"@streq peach\" \"id:125704,phase:1,pass,log,msg:'direct-tx-peach'\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&global);
+
+    for (uri, expected, sees_global, sees_tx) in [
+        (b"/fresh".as_slice(), "G=[] M=[] T=[]", false, false),
+        (b"/seed".as_slice(), "G=[apple] M=[] T=[peach]", true, true),
+        (b"/fresh".as_slice(), "G=[apple] M=[] T=[]", true, false),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let retained = tx.messages().iter().find(|m| m.rule_id == 125702).unwrap();
+        assert_eq!(retained.message.as_deref(), Some(expected));
+        assert_eq!(retained.logdata.as_deref(), Some(expected));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("direct-global-apple")),
+            sees_global,
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("direct-tx-peach")),
+            sees_tx,
+        );
+    }
+}
+
+#[test]
 fn logdata_observes_same_rule_tx_write_like_native_v317() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -2126,4 +2170,103 @@ fn late_phase_default_duration_projects_in_message_and_explicit_message_override
     assert_eq!(fractional.len(), 6);
     assert!(fractional.bytes().all(|byte| byte.is_ascii_digit()));
     assert_eq!(messages[1].message.as_deref(), Some("literal override"));
+}
+
+#[test]
+fn ordinary_phase_one_message_bytes_are_available_by_occurrence() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99001,phase:1,pass,log,msg:'fruit café'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99002,phase:1,pass,log,msg:'not retained'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit café"));
+    assert_eq!(tx.message_text_bytes(0), Some("fruit café".as_bytes()));
+    assert_eq!(tx.message_text_bytes(1), None);
+}
+
+#[test]
+fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
+    let rules = Engine
+        .load(include_str!("../../../verification/gaps/T-1224/rules.conf"))
+        .unwrap();
+    let fixtures = [
+        (
+            "latin1",
+            include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+        ),
+        (
+            "utf8",
+            include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+        ),
+        (
+            "ascii",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+        ),
+        (
+            "empty",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+        ),
+        (
+            "absent",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            None,
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+        ),
+        (
+            "nonmatch_latin1",
+            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            None,
+        ),
+        (
+            "nonmatch_absent",
+            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            None,
+            None,
+        ),
+    ];
+    for (name, selector, label, expected) in fixtures {
+        let mut headers = vec![Header {
+            name: b"X-Fruit",
+            value: selector,
+        }];
+        if let Some(label) = label {
+            headers.push(Header {
+                name: b"X-Label",
+                value: label,
+            });
+        }
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{name}"
+        );
+        if let Some(expected) = expected {
+            assert_eq!(tx.messages().len(), 2, "{name}");
+            assert_eq!(tx.messages()[0].rule_id, 122401, "{name}");
+            assert_eq!(tx.message_text_bytes(0), Some(expected), "{name}");
+            assert_eq!(
+                tx.message_text_bytes(1),
+                Some(b"literal peach".as_slice()),
+                "{name}"
+            );
+        } else {
+            assert!(tx.messages().is_empty(), "{name}");
+            assert_eq!(tx.message_text_bytes(0), None, "{name}");
+        }
+    }
 }

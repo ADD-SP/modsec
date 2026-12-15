@@ -2,20 +2,50 @@ use modsec::{Argument, Engine, Outcome, Request};
 
 #[test]
 fn ordinary_get_setvars_interleave_actions_for_each_successful_candidate() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule ARGS_GET:fruit \"@rx ^(pear|plum)$\" \"id:91320,phase:1,pass,log,msg:'fruit candidate',setvar:TX.first=%{TX.first}%{MATCHED_VAR},setvar:TX.second=%{TX.second}%{TX.first}\"\n",
-            "SecRule TX:first \"@rx .*\" \"id:91321,phase:1,pass,nolog\"\n",
-        ))
-        .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&fruit=plum"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("first").unwrap(), Some(b"pearplum".as_slice()));
-    assert_eq!(
-        tx.tx_get("second").unwrap(),
-        Some(b"pearpearplum".as_slice())
-    );
+    for (target, uri, expected_first, expected_second) in [
+        (
+            "ARGS_GET:fruit",
+            b"/?fruit=pear&fruit=plum".as_slice(),
+            b"plumpear".as_slice(),
+            b"plumplumpear".as_slice(),
+        ),
+        (
+            "ARGS_GET:fruit",
+            b"/?fruit=plum&fruit=pear".as_slice(),
+            b"pearplum".as_slice(),
+            b"pearpearplum".as_slice(),
+        ),
+        (
+            "ARGS_GET",
+            b"/?fruit=pear&fruit=plum".as_slice(),
+            b"pearplum".as_slice(),
+            b"pearpearplum".as_slice(),
+        ),
+        (
+            "ARGS_GET",
+            b"/?fruit=plum&fruit=pear".as_slice(),
+            b"plumpear".as_slice(),
+            b"plumplumpear".as_slice(),
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {target} \"@rx ^(pear|plum)$\" \"id:91320,phase:1,pass,log,msg:'fruit candidate',setvar:TX.first=%{{TX.first}}%{{MATCHED_VAR}},setvar:TX.second=%{{TX.second}}%{{TX.first}}\"\nSecRule TX:first \"@rx .*\" \"id:91321,phase:1,pass,nolog\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("first").unwrap(),
+            Some(expected_first),
+            "{target}"
+        );
+        assert_eq!(
+            tx.tx_get("second").unwrap(),
+            Some(expected_second),
+            "{target}"
+        );
+    }
 }
 
 #[test]

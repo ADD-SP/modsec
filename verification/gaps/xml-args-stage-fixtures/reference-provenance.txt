@@ -1,0 +1,6 @@
+Reference source files checked against canonical archive: 926
+Reference source mismatches: []
+Installed public headers checked: 24
+Installed public header mismatches: []
+Installed library equals reference built library: True
+Installed library SHA256: e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0

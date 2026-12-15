@@ -1,0 +1,80 @@
+VERSION ModSecurity v3.0.17 (Linux)
+FIXTURE /workspace/verification/gaps/xml-args-stage-fixtures/json-OnlyArgs
+LOAD 28
+RETURN connection=1
+RETURN uri=1
+RETURN headers=1
+RETURN append=1
+RETURN body=1
+STAGE phase2
+HOST ARGS count=1
+HOST ARGS:json.root.fruit=apple
+HOST ARGS_NAMES count=1
+HOST ARGS_NAMES:json.root.fruit=json.root.fruit
+HOST ARGS_POST count=0
+HOST ARGS_COMBINED_SIZE=20.000000
+HOST REQBODY_ERROR=0
+INTERVENTION present=0 disruptive=0 status=200
+MESSAGE id=118700 phase=2 msg=phase2 ARGS apple data=ARGS:json.root.fruit=apple
+MESSAGE id=118701 phase=2 msg=phase2 ARGS_NAMES full path data=ARGS_NAMES:json.root.fruit=json.root.fruit
+MESSAGE id=118703 phase=2 msg=phase2 ARGS full keyed path data=ARGS:json.root.fruit=apple
+MESSAGE id=118710 phase=2 msg=phase2 ARGS count data=1
+MESSAGE id=118711 phase=2 msg=phase2 ARGS_NAMES count data=1
+MESSAGE id=118712 phase=2 msg=phase2 ARGS_POST count data=0
+MESSAGE id=118720 phase=2 msg=phase2 byte size data=20.000000
+RETURN response_headers=1
+STAGE phase3
+HOST ARGS count=1
+HOST ARGS:json.root.fruit=apple
+HOST ARGS_NAMES count=1
+HOST ARGS_NAMES:json.root.fruit=json.root.fruit
+HOST ARGS_POST count=0
+HOST ARGS_COMBINED_SIZE=20.000000
+HOST REQBODY_ERROR=0
+INTERVENTION present=0 disruptive=0 status=200
+MESSAGE id=118700 phase=2 msg=phase2 ARGS apple data=ARGS:json.root.fruit=apple
+MESSAGE id=118701 phase=2 msg=phase2 ARGS_NAMES full path data=ARGS_NAMES:json.root.fruit=json.root.fruit
+MESSAGE id=118703 phase=2 msg=phase2 ARGS full keyed path data=ARGS:json.root.fruit=apple
+MESSAGE id=118710 phase=2 msg=phase2 ARGS count data=1
+MESSAGE id=118711 phase=2 msg=phase2 ARGS_NAMES count data=1
+MESSAGE id=118712 phase=2 msg=phase2 ARGS_POST count data=0
+MESSAGE id=118720 phase=2 msg=phase2 byte size data=20.000000
+MESSAGE id=118800 phase=3 msg=phase3 ARGS apple data=ARGS:json.root.fruit=apple
+MESSAGE id=118801 phase=3 msg=phase3 ARGS_NAMES full path data=ARGS_NAMES:json.root.fruit=json.root.fruit
+MESSAGE id=118803 phase=3 msg=phase3 ARGS full keyed path data=ARGS:json.root.fruit=apple
+MESSAGE id=118810 phase=3 msg=phase3 ARGS count data=1
+MESSAGE id=118811 phase=3 msg=phase3 ARGS_NAMES count data=1
+MESSAGE id=118812 phase=3 msg=phase3 ARGS_POST count data=0
+MESSAGE id=118820 phase=3 msg=phase3 byte size data=20.000000
+RETURN response_body=1
+RETURN logging=1
+STAGE phase5
+HOST ARGS count=1
+HOST ARGS:json.root.fruit=apple
+HOST ARGS_NAMES count=1
+HOST ARGS_NAMES:json.root.fruit=json.root.fruit
+HOST ARGS_POST count=0
+HOST ARGS_COMBINED_SIZE=20.000000
+HOST REQBODY_ERROR=0
+INTERVENTION present=0 disruptive=0 status=200
+MESSAGE id=118700 phase=2 msg=phase2 ARGS apple data=ARGS:json.root.fruit=apple
+MESSAGE id=118701 phase=2 msg=phase2 ARGS_NAMES full path data=ARGS_NAMES:json.root.fruit=json.root.fruit
+MESSAGE id=118703 phase=2 msg=phase2 ARGS full keyed path data=ARGS:json.root.fruit=apple
+MESSAGE id=118710 phase=2 msg=phase2 ARGS count data=1
+MESSAGE id=118711 phase=2 msg=phase2 ARGS_NAMES count data=1
+MESSAGE id=118712 phase=2 msg=phase2 ARGS_POST count data=0
+MESSAGE id=118720 phase=2 msg=phase2 byte size data=20.000000
+MESSAGE id=118800 phase=3 msg=phase3 ARGS apple data=ARGS:json.root.fruit=apple
+MESSAGE id=118801 phase=3 msg=phase3 ARGS_NAMES full path data=ARGS_NAMES:json.root.fruit=json.root.fruit
+MESSAGE id=118803 phase=3 msg=phase3 ARGS full keyed path data=ARGS:json.root.fruit=apple
+MESSAGE id=118810 phase=3 msg=phase3 ARGS count data=1
+MESSAGE id=118811 phase=3 msg=phase3 ARGS_NAMES count data=1
+MESSAGE id=118812 phase=3 msg=phase3 ARGS_POST count data=0
+MESSAGE id=118820 phase=3 msg=phase3 byte size data=20.000000
+MESSAGE id=119000 phase=5 msg=phase5 ARGS apple data=ARGS:json.root.fruit=apple
+MESSAGE id=119001 phase=5 msg=phase5 ARGS_NAMES full path data=ARGS_NAMES:json.root.fruit=json.root.fruit
+MESSAGE id=119003 phase=5 msg=phase5 ARGS full keyed path data=ARGS:json.root.fruit=apple
+MESSAGE id=119010 phase=5 msg=phase5 ARGS count data=1
+MESSAGE id=119011 phase=5 msg=phase5 ARGS_NAMES count data=1
+MESSAGE id=119012 phase=5 msg=phase5 ARGS_POST count data=0
+MESSAGE id=119020 phase=5 msg=phase5 byte size data=20.000000

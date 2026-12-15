@@ -3,11 +3,15 @@
 `paired_transforms.py` and `test_paired_transforms.py` pair measured output from the
 test-only native transformation dispatcher and Rust unit-replay transformation
 adapter. The private source is written once per report invocation and contains
-only a fixed marker; the three fixed `lowercase`/`none` fruit inputs are explicit
-in `CASES`. Each row retains its source identity/ordinal, source and input SHA-256,
+the canonical declared case list; its digest is rechecked before every paired
+observation. Each producer is separately bound to that digest and entry ordinal,
+and its observed input must match the declared case. Missing, stale, shifted, or
+mutated-source observations are unavailable rather than admitted as actuals. Each row retains its source identity/ordinal, source and input SHA-256,
 expectation state for each producer, raw expected values, actual output bytes
 (hex, with the empty byte string represented as `""`), and comparison verdicts.
-An output is not inferred from an expected value. A failed Rust transport retains
+An output is not inferred from an expected value. Byte equality is independent of
+each producer assertion against the fixture expectation, including a wrong
+expectation. A failed Rust transport retains
 base64 stdout/stderr and becomes unavailable, not an assertion failure.
 
 Run only this dedicated synthetic test from the repository root:

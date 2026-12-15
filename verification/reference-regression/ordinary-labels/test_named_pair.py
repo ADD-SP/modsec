@@ -53,8 +53,20 @@ class CoordinatorValidation(unittest.TestCase):
             "ordinary-labels/explicit-named-kat", 164, coordinator.EXPECTED_SHA256))
         self.assertEqual(result.kat, coordinator.KatObservation(
             "POST", "Continue", None, 1, 6501, "fruit method", "method-data",
-            ("fruit:synthetic", "fruit:ordered"), None, "Ok(Continue)", "continue"))
+            ("fruit:synthetic", "fruit:ordered"), None, "Ok(Continue)", "continue", None))
         self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", None, 0, None, "Ok(Continue)", "continue"))
+
+    def test_native_status_is_measured_not_an_expected_assertion(self):
+        line = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                f"bytes_hex={coordinator.EXPECTED.hex()}\n"
+                "KAT method=POST expected_outcome=Continue phase_return=1 host_effect=continue status=200 messages=1 id=6501 msg=fruit method "
+                "data=method-data tags=fruit:synthetic,fruit:ordered\n"
+                "NONMATCH method=GET expected_outcome=Continue phase_return=1 host_effect=continue status=200 messages=0\n").encode()
+        result = coordinator.parse_client("native", line, b"", 0, coordinator.EXPECTED_SHA256, 164)
+        self.assertIsNone(result.kat.outcome)
+        self.assertEqual(result.kat.expected_state_assertion, "Continue")
+        self.assertEqual(result.kat.status, 200)
+        self.assertEqual(result.nonmatch.status, 200)
 
     def test_measured_records_reach_stage_projection(self):
         from stage_projection import project_pair

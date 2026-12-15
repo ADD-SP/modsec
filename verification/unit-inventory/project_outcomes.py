@@ -228,18 +228,24 @@ def project(discovery, outcomes, bindings=None):
                                      side.get("effective_input_sha256") == hashlib.sha256(source_input_bytes).hexdigest() and
                                      side.get("effective_param_hex") == source_param and
                                      side.get("conversion_evidence") == "unit_test_upstream_input_v1+utf8_param_v1")
-                assertion = "pass" if side.get("observation") == expected else "fail"
-                valid = (key[0] == "operators" and source_digest == side_digest and
-                         side.get("id") == operator_id and conversions_match and expected is not None and
-                         type(side.get("expected_raw")) is int and side.get("expected_raw") == raw_expected and side.get("expected") is expected and
-                         type(side.get("observation")) is bool and "adapter_error" in side and side["adapter_error"] is None and
-                         side.get("assertion") == assertion)
+                # A missing/invalid fixture expectation must not erase a valid
+                # producer observation. Keep measurement trust, fixture agreement,
+                # and producer assertion as distinct facts.
+                measurement_valid = (key[0] == "operators" and source_digest == side_digest and
+                         side.get("id") == operator_id and conversions_match and
+                         type(side.get("observation")) is bool and "adapter_error" in side and side["adapter_error"] is None)
+                expected_valid = (expected is not None and type(side.get("expected_raw")) is int
+                                  and side.get("expected_raw") == raw_expected and side.get("expected") is expected)
+                producer_agrees = side.get("assertion") == ("pass" if side.get("observation") == expected else "fail") if expected_valid else None
+                valid = measurement_valid
                 target["operator_comparison"] = {
                     "fixture_expected": expected, "replay_expected": side.get("expected"),
                     "fixture_assertion": source_case.get("ret"), "replay_assertion": side.get("assertion"),
                     "observation": side.get("observation"),
-                    "assertions_agree": (side.get("assertion") == assertion) if valid else None,
-                    "observations_equal_fixture_expectation": (side.get("observation") == expected) if valid else None,
+                    "assertion_consistent_with_observation": producer_agrees,
+                    "observation_agrees_with_fixture": (side.get("observation") == expected) if expected_valid else None,
+                    "measurement_valid": measurement_valid,
+                    "expectation_status": "assertable" if expected_valid else ("missing" if raw_expected is None else "invalid"),
                     "valid": valid}
             except (TypeError, UnicodeError):
                 valid = False

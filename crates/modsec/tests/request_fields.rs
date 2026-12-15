@@ -2398,6 +2398,32 @@ fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
 }
 
 #[test]
+fn declared_sec_arguments_limit_is_distinct_from_effective_default() {
+    use modsec::Engine;
+
+    let omitted = Engine.load("SecRuleEngine On\n").unwrap();
+    assert_eq!(omitted.arguments_limit(), 1000);
+    assert_eq!(omitted.declared_arguments_limit(), None);
+
+    let explicit_default = Engine.load("SecArgumentsLimit 1000\n").unwrap();
+    assert_eq!(explicit_default.arguments_limit(), 1000);
+    assert_eq!(explicit_default.declared_arguments_limit(), Some(1000));
+
+    let small = Engine.load("SecArgumentsLimit 2\n").unwrap();
+    assert_eq!(small.arguments_limit(), 2);
+    assert_eq!(small.declared_arguments_limit(), Some(2));
+
+    let repeated = Engine
+        .load("SecArgumentsLimit 2\nSecArgumentsLimit 3\nSecRuleEngine On\n")
+        .unwrap();
+    assert_eq!(repeated.arguments_limit(), 3);
+    assert_eq!(repeated.declared_arguments_limit(), Some(3));
+    let mut tx = repeated.transaction(modsec::Request::with_uri(b"GET", b"/?a=1&b=2&c=3&d=4"));
+    assert!(tx.process_request_headers().is_ok());
+    assert!(tx.process_request_headers().is_ok());
+}
+
+#[test]
 fn arguments_limit_is_shared_by_automatic_query_and_urlencoded_body() {
     use modsec::Engine;
 
@@ -3026,4 +3052,123 @@ fn configured_body_separator_boundary_and_nonmatching_controls() {
     )
     .unwrap();
     assert_eq!(parsed.len(), 1);
+}
+
+#[test]
+fn xml_projected_arguments_survive_later_phases_and_host_readback() {
+    let body = b"<root><fruit>apple</fruit></root>";
+    for phase in [2, 3] {
+        let rules = modsec::Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:{},phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule {} \"{} {}\" \"id:{},phase:{phase},deny,status:403\"\n",
+                209950 + phase,
+                match phase {
+                    2 => "ARGS_COMBINED_SIZE",
+                    3 => "ARGS_NAMES:xml.root.fruit",
+                    _ => "ARGS:xml.root.fruit",
+                },
+                if phase == 2 { "@eq" } else { "@streq" },
+                match phase { 2 => "19", 3 => "xml.root.fruit", _ => "apple" },
+                209960 + phase
+            ))
+            .unwrap();
+        let mut tx =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+        let body_outcome = tx.process_request_body().unwrap();
+        println!("XML-STAGES phase={phase} request_body={body_outcome:?}");
+        assert_eq!(
+            body_outcome,
+            if phase == 2 {
+                modsec::Outcome::Deny {
+                    status: 403,
+                    rule_id: 209960 + phase,
+                }
+            } else {
+                modsec::Outcome::Continue
+            }
+        );
+        let args = tx.readback(b"ARGS:xml.root.fruit").unwrap().unwrap();
+        println!(
+            "XML-STAGES phase={phase} host ARGS:xml.root.fruit={:?}; ARGS_POST count={}",
+            args.iter()
+                .map(|arg| (arg.key, arg.bytes.as_ref()))
+                .collect::<Vec<_>>(),
+            tx.readback(b"ARGS_POST:xml.root.fruit")
+                .unwrap()
+                .unwrap()
+                .len()
+        );
+        assert_eq!(args.len(), 1);
+        assert_eq!(args[0].bytes.as_ref(), b"apple");
+        assert_eq!(args[0].key.unwrap(), b"xml.root.fruit");
+        assert!(
+            tx.readback(b"ARGS_POST:xml.root.fruit")
+                .unwrap()
+                .unwrap()
+                .is_empty()
+        );
+        if phase == 3 {
+            assert_eq!(
+                tx.process_response_headers().unwrap(),
+                modsec::Outcome::Deny {
+                    status: 403,
+                    rule_id: 209960 + phase
+                }
+            );
+        }
+    }
+    let rules = modsec::Engine.load("SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:209980,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:209981,phase:5,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_logging().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209981,
+        }
+    );
+    let args = tx.readback(b"ARGS:xml.root.fruit").unwrap().unwrap();
+    println!(
+        "XML-STAGES phase-five host readback ARGS:xml.root.fruit={:?}",
+        args.iter()
+            .map(|arg| (arg.key, arg.bytes.as_ref()))
+            .collect::<Vec<_>>()
+    );
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecParseXmlIntoArgs OnlyArgs\nSecAction \"id:209970,phase:1,pass,ctl:requestBodyProcessor=XML\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    let args = tx.readback(b"ARGS:xml.root.fruit").unwrap().unwrap();
+    assert_eq!(args.len(), 1);
+    assert_eq!(args[0].bytes.as_ref(), b"apple");
+    assert!(
+        tx.readback(b"ARGS_POST:xml.root.fruit")
+            .unwrap()
+            .unwrap()
+            .is_empty()
+    );
 }
