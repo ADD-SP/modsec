@@ -602,8 +602,13 @@ fn path_transform_public_rule_normal_edge_and_error_cases() {
     for (index, (input, transform, expected, should_match)) in cases.iter().enumerate() {
         let rules = Engine
             .load(&format!(
-                "SecRuleEngine On\nSecRule REQUEST_URI \"@streq {}\" \"id:{},phase:1,deny,t:{}\"\n",
-                String::from_utf8_lossy(expected),
+                "SecRuleEngine On\nSecRule REQUEST_URI \"{} {}\" \"id:{},phase:1,deny,t:{}\"\n",
+                if expected.is_empty() { "@rx" } else { "@streq" },
+                if expected.is_empty() {
+                    "^$".to_owned()
+                } else {
+                    String::from_utf8_lossy(expected).into_owned()
+                },
                 250 + index,
                 transform
             ))
@@ -1487,7 +1492,7 @@ SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
     );
 
     let source = r#"SecRuleEngine On
-SecRule TX:missing "@streq " "id:90,phase:1,deny,status:411"
+SecRule TX:missing "@rx ^$" "id:90,phase:1,deny,status:411"
 "#;
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
