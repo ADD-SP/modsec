@@ -167,7 +167,7 @@ def replay_cases(case_groups, invoke):
                 continue
             response_id, echoed_input, verdict, payload = raw.split("\t")
             request_fields = selected[i][1].rstrip("\n").split("\t")
-            if response_id != request_fields[0] or echoed_input != request_fields[6]:
+            if response_id.encode("ascii").hex() != request_fields[0] or echoed_input != request_fields[6]:
                 row.update(status="unreliable-not-run", error="response ID/input correlation mismatch")
                 continue
             if verdict == "ERROR":
@@ -213,7 +213,7 @@ def run_kats():
     parsed = [frame.split("\t") for frame in frames]
     for request, response in zip(requests, parsed):
         fields = request.split("\t")
-        if len(response) != 4 or response[:2] != [fields[0], fields[6]]:
+        if len(response) != 4 or response[:2] != [bytes.fromhex(fields[0]).decode("ascii"), fields[6]]:
             raise SystemExit("KAT response ID/input correlation mismatch (reordered or changed observation)")
     expected = [("MATCH", ""), ("NO_MATCH", ""), ("MATCH", ""),
                 ("OK", "70656172"), ("OK", "")]
@@ -225,7 +225,8 @@ def run_kats():
     if len(frames[:-1]) == len(requests):
         raise SystemExit("missing-frame negative control failed")
     reordered = list(reversed(parsed))
-    if all(item[:2] == request.split("\t")[::6] for item, request in zip(reordered, requests)):
+    if all(item[:2] == [bytes.fromhex(part).decode("ascii") for part in request.split("\t")[::6]]
+           for item, request in zip(reordered, requests)):
         raise SystemExit("reordered-frame negative control failed")
     if parsed[0][1] == "00":
         raise SystemExit("changed-input negative control failed")
