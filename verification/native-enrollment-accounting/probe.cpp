@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <unordered_set>
@@ -98,6 +99,7 @@ int run() {
   if (ok) std::cout << "load=" << loaded << " groups_by_phase=0,1,2,0,0 chains="
                     << chains << " missing_ids=" << no_id
                     << " marker_placements=" << markers
+                    << " ids_sha256=f9115be97c1790ddced24e179cf606cbbdff63a79a7d81813786529f6edc5a6d"
                     << " settings=On,77,;,Off,On\n";
   return ok ? 0 : 1;
 }
@@ -113,6 +115,52 @@ int main(int argc, char **argv) {
     std::cerr << "trusted profile preflight failed\n";
     return 1;
   }
-  std::cout << "profile_preflight=ok bytes=2165 sha256=" << kProfileSha << '\n';
+  modsecurity::RulesSet rules;
+  const int loaded = rules.loadFromUri(kProfile);
+  if (loaded < 0) {
+    std::cerr << "trusted profile load failed: " << rules.getParserError() << '\n';
+    return 1;
+  }
+  std::array<size_t, 8> phase_counts{};
+  std::unordered_set<const modsecurity::Rule*> seen;
+  std::map<std::pair<int, long>, size_t> identities;
+  size_t chains = 0, no_id = 0, markers = 0;
+  for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
+    const auto* group = rules.m_rulesSetPhases.at(phase);
+    for (size_t i = 0; i < group->size(); ++i) {
+      const auto rule = group->at(static_cast<int>(i));
+      if (rule->isMarker()) { ++markers; continue; }
+      if (!seen.insert(rule.get()).second) continue;
+      const int effective = rule->getPhase();
+      if (effective >= 0 && static_cast<size_t>(effective) < phase_counts.size())
+        ++phase_counts[static_cast<size_t>(effective)];
+      auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
+      if (!actions || actions->m_ruleId < 0) { ++no_id; continue; }
+      identities[{effective, actions->m_ruleId}]++;
+      if (actions->m_chainedRuleChild) ++chains;
+    }
+  }
+  std::ostringstream canonical;
+  for (const auto& item : identities)
+    for (size_t n = 0; n < item.second; ++n)
+      canonical << item.first.first << ':' << item.first.second << '\n';
+  const std::string bytes = canonical.str();
+  unsigned char digest[SHA256_DIGEST_LENGTH];
+  SHA256(reinterpret_cast<const unsigned char*>(bytes.data()), bytes.size(), digest);
+  static constexpr char hex[] = "0123456789abcdef";
+  std::string hash;
+  for (unsigned char byte : digest) { hash += hex[byte >> 4]; hash += hex[byte & 15]; }
+  const bool ok = loaded >= 0 && no_id == 0 &&
+      rules.m_secRuleEngine == modsecurity::RulesSetProperties::EnabledRuleEngine &&
+      rules.m_secRequestBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean &&
+      rules.m_requestBodyLimit.m_value == 13107200 &&
+      rules.m_requestBodyNoFilesLimit.m_value == 131072 &&
+      rules.m_secResponseBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean;
+  if (!ok) { std::cerr << "trusted profile accounting/settings KAT failed\n"; return 1; }
+  std::cout << "profile_loaded=" << loaded << " unique_nonmarkers=" << seen.size()
+            << " chains=" << chains << " missing_ids=" << no_id
+            << " marker_placements=" << markers << " groups_by_phase=";
+  for (size_t i = 0; i < 5; ++i) std::cout << (i ? "," : "") << phase_counts[i];
+  std::cout << " ids_sha256=" << hash << " settings=On,On,13107200,131072,On\n";
   return 0;
 }

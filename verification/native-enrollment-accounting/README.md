@@ -3,7 +3,7 @@
 This isolated C++17 conformance helper uses only the public C++ API from the
 locally installed ModSecurity **v3.0.17**. Authority is the unmodified
 v3.0.17 library and its public headers; it does not inspect the Rust engine.
-The test configuration is the exact 340-byte UTF-8 synthetic sequence
+The original test configuration is the exact 340-byte UTF-8 synthetic sequence
 (SHA-256 cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8)
 coordinated with the separate T-1343 helper. It includes a marker, chained
 SecRules, a SecAction, and five explicitly set properties. The empty
@@ -71,6 +71,8 @@ setup and 27 ordered includes and is deliberately not run by this test.
 配置为 2,165 字节，SHA-256 为
 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`。它保留
 2,036 字节旧配置，并按顺序追加引擎 On、请求体访问 On、13,107,200 与 131,072
-请求限制，最后追加响应体访问 On。此 KAT 仅验证启动文件身份与结构，不加载配置、
-不读取包含的规则，也不声称已读取文件或获得生效设置。实际加载前须先完成独立对照
-及 glue。本测试刻意不运行该替代配置。
+请求限制，最后追加响应体访问 On。此模式先校验启动文件的精确字节身份与结构，再通过公开 `RulesSet::loadFromUri`
+加载固定路径。汇总唯一保留的非 marker 数量（按 `Rule::getPhase()`）、chain 和缺失 ID
+计数、marker placements，以及保留 multiplicity 的规范排序 `phase:numeric-id\n`
+条目的 SHA-256，并报告同一 RulesSet 的五项生效设置。不会打印单条规则或 ID，也不声称
+存在读取回执。该 profile load 是本地作者自测，不是独立对照。
