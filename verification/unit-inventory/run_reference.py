@@ -111,11 +111,10 @@ def replay_cases(case_groups, invoke):
                 continue
             value = upstream_json2bin(case.get("input", ""))
             value_bytes = value.encode("utf-8", "surrogateescape")
-            # The upstream unit fixture converts both operator parameters and
-            # input text with json2bin before dispatch. Keep raw and delivered
-            # forms distinct so the report never labels source text as bytes sent.
+            # unit_test.cc converts input/output, but assigns param directly.
+            # Preserve parameter backslash escapes as literal UTF-8 bytes.
             raw_param_bytes = case["param"].encode("utf-8", "surrogateescape")
-            param = upstream_json2bin(case["param"])
+            param = case["param"]
             param_bytes = param.encode("utf-8", "surrogateescape")
             row["raw_param_hex"] = raw_param_bytes.hex()
             row["effective_input_hex"] = value_bytes.hex()

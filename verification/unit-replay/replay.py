@@ -19,6 +19,23 @@ def encode(value):
     return value.encode("utf-8").hex()
 
 
+def upstream_input(value):
+    r"""Match unit_test.cc: convert input \xHH and \uHHHH after JSON decoding."""
+    import re
+    if not isinstance(value, str):
+        return None
+    def replace(match, width):
+        digits = re.match(r"[0-9a-fA-F]+", match.group(1))
+        # Native sscanf reads an uninitialized value for malformed tokens;
+        # do not fabricate bytes in that case.
+        if digits is None:
+            return match.group(0)
+        return chr(int(digits.group(0)[:width], 16) & 0xff)
+    value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: replace(m, 2), value)
+    value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: replace(m, 4), value)
+    return value.encode("utf-8", "surrogateescape").hex()
+
+
 def rows():
     # Split only on JSONL's LF delimiter; str.splitlines also splits Unicode
     # NEL/line-separator characters that may occur inside JSON string data.
@@ -96,7 +113,7 @@ def main():
     entries = list(rows())
     requests, results = [], {}
     for index, (meta, case) in enumerate(entries):
-        op, inp, param = case.get("name"), encode(case.get("input")), encode(case.get("param"))
+        op, inp, param = case.get("name"), upstream_input(case.get("input", "")), encode(case.get("param"))
         if op not in SUPPORTED:
             results[index] = {"observation": None, "adapter_error": "unsupported_operator"}
         elif inp is None or param is None:
