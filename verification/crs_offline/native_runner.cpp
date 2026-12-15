@@ -79,7 +79,10 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
     }
     // Logging is the transaction's phase 5. Observe stored messages only after
     // that lifecycle call, while callback records remain a separate channel.
-    tx.processLogging();
+    const int logging_rc = tx.processLogging();
+    // Explicit lifecycle evidence: an empty following rule list is meaningful
+    // only when this call completed and the enclosing stage boundary arrives.
+    std::cout << "logging\t" << logging_rc << "\tstored_channel=observed\n";
     for(const auto &m:tx.m_rulesMessages) std::cout << "rule\t" << m.m_rule.m_ruleId << "\tphase=" << m.getPhase() << "\n";
     return rc<0?1:0;
 }
