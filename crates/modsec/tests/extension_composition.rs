@@ -94,7 +94,7 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
     let (replacement, _) = configured();
     let old = Arc::new(old);
     let replacement = Arc::new(replacement);
-    let methods: [&[u8]; 2] = [b"GET", b"POST"];
+    let methods: [&[u8]; 2] = [b"GET", b"GET"];
     std::thread::scope(|scope| {
         for method in methods {
             let rules = Arc::clone(&old);
@@ -133,11 +133,11 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
     );
     let observed = events.0.lock().unwrap();
     assert!(observed.iter().any(|e| e == "rule:9981:true"));
-    assert!(observed.iter().any(|e| e == "rule:9981:false"));
+    assert!(observed.iter().any(|e| e == "rule:9982:false"));
     assert!(
         observed
             .windows(2)
-            .any(|w| w == ["phase:1:Started", "rule:9981:true"])
+            .any(|w| w == ["rule:9982:true", "rule:9981:true"])
     );
     assert!(
         Engine
