@@ -277,7 +277,7 @@ fn accuracy_maturity_are_numeric_rule_message_metadata() {
             tx.messages()[0].accuracy,
             tx.messages()[0].maturity
         ),
-        (881, Some(0), Some(255))
+        (881, Some(0), Some(0))
     );
     assert_eq!(tx.messages()[0].tags, ["fruit:green"]);
     assert_eq!(tx.messages()[0].severity, Some(Severity::Numeric(4)));
@@ -287,7 +287,7 @@ fn accuracy_maturity_are_numeric_rule_message_metadata() {
             tx.messages()[1].accuracy,
             tx.messages()[1].maturity
         ),
-        (882, Some(-1), Some(i32::MAX))
+        (882, Some(-1), Some(0))
     );
     let mut other = rules.transaction(Request::new("GET"));
     other.process_request_headers().unwrap();
@@ -681,7 +681,7 @@ fn accuracy_maturity_accept_numeric_prefixes_via_public_loader_and_projection() 
     tx.process_request_headers().unwrap();
     assert_eq!(
         (tx.messages()[0].accuracy, tx.messages()[0].maturity),
-        (Some(12), Some(-7))
+        (Some(12), Some(0))
     );
     assert_eq!(
         (tx.messages()[1].accuracy, tx.messages()[1].maturity),

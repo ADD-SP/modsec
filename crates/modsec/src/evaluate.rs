@@ -774,8 +774,10 @@ pub(super) fn request_headers(
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
                 severity: rule.severity.clone(),
-                accuracy: rule.accuracy,
-                maturity: rule.maturity,
+                // The v3.0.17 public RuleMessage fields are integer-valued and
+                // default to zero when the corresponding metadata is absent.
+                accuracy: Some(rule.accuracy.unwrap_or(0)),
+                maturity: Some(rule.maturity.unwrap_or(0)),
                 audit_logging: rule.audit_logging,
             });
         }
@@ -1292,8 +1294,8 @@ mod tests {
                         tags: Vec::new(),
                         version: None,
                         severity: None,
-                        accuracy: None,
-                        maturity: None,
+                        accuracy: Some(0),
+                        maturity: Some(0),
                         audit_logging: None,
                     },
                     crate::RuleMessage {
@@ -1303,8 +1305,8 @@ mod tests {
                         tags: Vec::new(),
                         version: None,
                         severity: None,
-                        accuracy: None,
-                        maturity: None,
+                        accuracy: Some(0),
+                        maturity: Some(0),
                         audit_logging: None,
                     },
                 ]

@@ -555,10 +555,14 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        if action == "accuracy" {
-                            accuracy = Some(parsed);
-                        } else {
-                            maturity = Some(parsed);
+                        // v3.0.17 exposes only the first accuracy/maturity action
+                        // on a rule message; later metadata actions do not replace it.
+                        if accuracy.is_none() && maturity.is_none() {
+                            if action == "accuracy" {
+                                accuracy = Some(parsed);
+                            } else {
+                                maturity = Some(parsed);
+                            }
                         }
                     } else if (action == "t" && argument == Some("none"))
                         || action.starts_with("t:")
@@ -1034,10 +1038,13 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        if action == "accuracy" {
-                            accuracy = Some(parsed);
-                        } else {
-                            maturity = Some(parsed);
+                        // Match the first-metadata-action projection of v3.0.17.
+                        if accuracy.is_none() && maturity.is_none() {
+                            if action == "accuracy" {
+                                accuracy = Some(parsed);
+                            } else {
+                                maturity = Some(parsed);
+                            }
                         }
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
