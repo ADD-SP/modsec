@@ -774,6 +774,13 @@ pub enum RuleEngineMode {
     DetectionOnly,
 }
 
+/// Whether `SecRuleEngine` was present in the compiled configuration.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleEngineModeSetting {
+    PropertyNotSet,
+    Explicit(RuleEngineMode),
+}
+
 /// Audit selection configured by `SecAuditEngine`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditEngineMode {
@@ -1100,6 +1107,7 @@ pub struct RuleSet {
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
+    mode_was_configured: bool,
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
     audit_destination: Option<AuditDestination>,
@@ -1134,6 +1142,16 @@ impl RuleSet {
     pub fn with_global_state(mut self, state: &collections::GlobalCollection) -> Self {
         self.global_collection = state.clone();
         self
+    }
+
+    /// Configuration provenance, distinct from effective DetectionOnly fallback.
+    /// Omission reports `PropertyNotSet`; it does not change the effective fallback.
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
+        if self.mode_was_configured {
+            RuleEngineModeSetting::Explicit(self.mode)
+        } else {
+            RuleEngineModeSetting::PropertyNotSet
+        }
     }
 
     /// Return the declaration location for a uniquely numbered rule loaded from files.
@@ -2372,14 +2390,26 @@ impl Engine {
             }
             let parsed = statement::parse(text).map_err(|cause| {
                 let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
-                if !logical.is_continued()
-                    && let Some(origin) =
-                        origins.and_then(|items| items.get(line.saturating_sub(1)))
-                {
-                    let relative = cause.offset;
-                    let offset = origin.bytes.start.saturating_add(relative);
+                if let Some(origin) = origins.and_then(|items| items.get(line.saturating_sub(1))) {
                     let physical = source_map::SourceMap::new(&origin.source);
-                    error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                    if logical.is_continued() {
+                        // Reconstruct the logical declaration in its original file so
+                        // parser offsets account for omitted continuation markers and
+                        // indentation without inventing a span across source files.
+                        let original = physical.logical_lines();
+                        let physical_line = original
+                            .iter()
+                            .find(|candidate| candidate.start_byte() == origin.bytes.start);
+                        if let Some(original) = physical_line {
+                            error.diagnostic_range = original
+                                .map_span(cause.offset..cause.offset, &physical)
+                                .ok()
+                                .map(Box::new);
+                        }
+                    } else {
+                        let offset = origin.bytes.start.saturating_add(cause.offset);
+                        error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                    }
                 } else if origins.is_none() {
                     error.diagnostic_range = logical
                         .map_span(cause.offset..cause.offset, &source_map)
@@ -2465,6 +2495,7 @@ impl Engine {
             rule_origins,
             phase_observer: None,
             mode: compiled.mode,
+            mode_was_configured: compiled.mode_was_configured,
             audit_engine,
             audit_log_parts,
             audit_destination,
@@ -2836,6 +2867,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// transaction reports its configured initial mode.
     pub fn rule_engine_mode(&self) -> RuleEngineMode {
         self.mode
+    }
+
+    /// Read the configuration provenance without changing effective mode.
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
+        self.ruleset.rule_engine_mode_setting()
     }
 
     fn enrich_message_context_origins(&mut self, first_new: usize) {

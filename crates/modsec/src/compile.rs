@@ -279,6 +279,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
 
 pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
+    pub(super) mode_was_configured: bool,
     pub(super) rules: Vec<Rule>,
     pub(super) component_signatures: Vec<String>,
     pub(super) declaration_lines: std::collections::HashMap<crate::RuleId, usize>,
@@ -2200,6 +2201,8 @@ pub(super) fn compile(
                                     t.variable.to_ascii_uppercase().as_str(),
                                     "REQUEST_HEADERS"
                                         | "REQUEST_HEADERS_NAMES"
+                                        | "RESPONSE_HEADERS"
+                                        | "RESPONSE_HEADERS_NAMES"
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
@@ -2577,6 +2580,7 @@ pub(super) fn compile(
         // ModSecurity 3.0.17's public rules API starts in DetectionOnly when
         // SecRuleEngine is omitted; only an explicit On enables intervention.
         mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
+        mode_was_configured: mode.is_some(),
         rules: grouped,
         component_signatures,
         declaration_lines,

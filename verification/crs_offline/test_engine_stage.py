@@ -14,6 +14,18 @@ class EngineStageTests(unittest.TestCase):
                 b"STAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n"
                 b"STAGE\t1\tHEADERS\tContinue\t\nSTAGE\t1\tLOGGING\tContinue\taudit=false\t\n")
         self.assertTrue(assess_stage_output(case, good)["complete"])
+        reordered = good.replace(
+            b"STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tBODY",
+            b"STAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tHEADERS")
+        assessed = assess_stage_output(case, reordered)
+        self.assertFalse(assessed["complete"])
+        self.assertEqual([row["phase"] for row in assessed["ordered_phase_outcomes"]],
+                         ["BODY", "HEADERS", "LOGGING", "HEADERS", "LOGGING"])
+        repeated = good.replace(b"STAGE\t0\tBODY\tContinue\t\n",
+                                b"STAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tBODY\tContinue\t\n")
+        repeated_assessment = assess_stage_output(case, repeated)
+        self.assertFalse(repeated_assessment["complete"])
+        self.assertEqual([row["phase"] for row in repeated_assessment["ordered_phase_outcomes"]].count("BODY"), 2)
         for bad in (
             good[:-1],
             good.replace(b"STAGE\t1\tLOGGING", b"STAGE\t1\tHEADERS"),
