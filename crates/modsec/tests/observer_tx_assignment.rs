@@ -1,4 +1,4 @@
-use modsec::{Engine, Observer, PhaseEvent, Request, TxAssignment};
+use modsec::{Engine, Observer, PhaseEvent, Request, TxAssignment, TxDeletion};
 use std::sync::{Arc, Mutex};
 
 type Recorded = (u64, u8, Option<u32>, String, Vec<u8>);
@@ -18,6 +18,38 @@ impl Observer for Recorder {
             event.value.to_vec(),
         ));
     }
+
+    fn on_tx_deletion(&self, event: TxDeletion<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.rule_id,
+            format!("!{}", event.name),
+            Vec::new(),
+        ));
+    }
+}
+
+#[test]
+fn reports_only_effective_deletions_in_action_order_and_isolates_transactions() {
+    let observer = Recorder::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:510,phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:!TX.FRUIT,setvar:!TX.fruit,setvar:TX.fruit=plum\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+    let mut first = rules.transaction(Request::new("GET"));
+    let mut second = rules.transaction(Request::new("GET"));
+    first.process_request_headers().unwrap();
+    second.process_request_headers().unwrap();
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.iter().filter(|e| e.3.starts_with('!')).count(), 2);
+    assert_ne!(events[1].0, events[4].0);
+    assert_eq!(
+        (events[1].3.as_str(), events[4].3.as_str()),
+        ("!fruit", "!fruit")
+    );
+    assert_eq!(events[0].3, "fruit");
+    assert_eq!(events[2].3, "fruit");
 }
 
 #[test]

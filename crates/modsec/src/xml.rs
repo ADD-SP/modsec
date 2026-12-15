@@ -16,6 +16,28 @@ pub struct XmlValue {
     pub attribute: Option<String>,
 }
 
+/// Extract ordinary leaf element text as name/value pairs in document order.
+/// The existing safe `roxmltree` parser is used; mixed-content and container
+/// elements are deliberately not projected as arguments.
+pub(crate) fn leaf_arguments(source: &str) -> Result<Vec<XmlValue>, XmlError> {
+    if source.contains("<!DOCTYPE") || source.contains("<!doctype") {
+        return Err(XmlError("DOCTYPE declarations are unsupported".into()));
+    }
+    let document = Document::parse(source).map_err(|e| XmlError(format!("invalid XML: {e}")))?;
+    Ok(document
+        .descendants()
+        .filter(Node::is_element)
+        .filter(|node| node.children().all(|child| !child.is_element()))
+        .filter_map(|node| {
+            let value = element_string_value(node);
+            (!value.is_empty()).then(|| XmlValue {
+                value,
+                attribute: Some(node.tag_name().name().to_owned()),
+            })
+        })
+        .collect())
+}
+
 /// XML parsing or unsupported selector failure.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct XmlError(String);
@@ -124,5 +146,23 @@ mod tests {
         assert!(select("<root>", "/*").is_err());
         assert!(select("<!DOCTYPE root><root/>", "/*").is_err());
         assert!(select("<root/>", "//fruit").is_err());
+    }
+
+    #[test]
+    fn extracts_repeated_leaf_arguments_in_order() {
+        let args = leaf_arguments(
+            "<root><color>blue</color><fruit>apple</fruit><fruit>pear</fruit></root>",
+        )
+        .unwrap();
+        assert_eq!(
+            args.iter()
+                .map(|a| (a.attribute.as_deref(), a.value.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                (Some("color"), "blue"),
+                (Some("fruit"), "apple"),
+                (Some("fruit"), "pear")
+            ]
+        );
     }
 }

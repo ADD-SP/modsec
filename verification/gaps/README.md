@@ -6,6 +6,8 @@ This directory records reproducible behavior differences by stable identifier.
 Evidence artifacts retain full raw inputs and results; this index distinguishes
 engine behavior from verification-adapter faults.
 
+- [SQL-HEX-DECODE-001](SQL-HEX-DECODE-001.md) — previously missing public `sqlHexDecode` mapping; implementation and ordinary synthetic regression evidence recorded, independent verification pending.
+
 - [MULTIPART-TYPED-ERROR-001](MULTIPART-TYPED-ERROR-001.md) — one benign malformed multipart fixture has differing public Rust/native v3.0.17 outcomes; open.
 - [MULTIPART-UNMATCHED-DEFAULT-001](MULTIPART-UNMATCHED-DEFAULT-001.md) — narrow ordinary-request default correction and evidence limits.
 
@@ -25,3 +27,4 @@ engine behavior from verification-adapter faults.
 - [TRANSFORM-CMDLINE-CASE-001](TRANSFORM-CMDLINE-CASE-001.md) — case-insensitive built-in spelling dispatch; paired same-target synthetic comparison passed, broader transform compatibility remains unverified.
 - [CHAIN-MEMBER-TRANSFORMS-001](CHAIN-MEMBER-TRANSFORMS-001.md) — heterogeneous chain-member transformation settings differ from native v3.0.17; local fix and synthetic evidence recorded, independent re-verification pending.
 - [VERIF-RESPONSE-LABELS-001](VERIF-RESPONSE-LABELS-001.md) — withdrawn phase-comparison setups excluded; corrected narrow five-case synthetic response header/body evidence and limits recorded.
+- [RESPONSE-CONTENT-TYPE-WS-001](RESPONSE-CONTENT-TYPE-WS-001.md) — phase-3 `RESPONSE_CONTENT_TYPE` projection trims token padding unlike the native comparison; corrected locally, independent confirmation pending.

@@ -5,6 +5,48 @@
 
 use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
 use std::borrow::Cow;
+use std::{error::Error, fmt, time::SystemTime};
+
+/// Failure while resolving a time-derived request variable.
+#[derive(Debug)]
+pub enum VariableResolutionError {
+    /// The system clock is earlier than the Unix epoch.
+    ClockBeforeUnixEpoch,
+    /// Local civil-time projection failed.
+    LocalTime(crate::clock::ClockError),
+}
+
+impl fmt::Display for VariableResolutionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ClockBeforeUnixEpoch => f.write_str("system clock is before the Unix epoch"),
+            Self::LocalTime(error) => write!(f, "local time resolution failed: {error}"),
+        }
+    }
+}
+impl Error for VariableResolutionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::LocalTime(error) => Some(error),
+            Self::ClockBeforeUnixEpoch => None,
+        }
+    }
+}
+impl PartialEq for VariableResolutionError {
+    fn eq(&self, other: &Self) -> bool {
+        matches!(
+            (self, other),
+            (Self::ClockBeforeUnixEpoch, Self::ClockBeforeUnixEpoch)
+        )
+    }
+}
+impl Eq for VariableResolutionError {}
+
+fn epoch_seconds(now: SystemTime) -> Result<u64, VariableResolutionError> {
+    now.duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_secs())
+        .map_err(|_| VariableResolutionError::ClockBeforeUnixEpoch)
+}
 
 fn decode_uri(uri: &[u8]) -> Vec<u8> {
     let mut decoded = Vec::with_capacity(uri.len());
@@ -48,6 +90,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "STATUS",
         "STATUS_LINE",
         "RESPONSE_PROTOCOL",
+        "RESPONSE_CONTENT_TYPE",
+        "RESPONSE_CONTENT_LENGTH",
         "UNIQUE_ID",
         "WEBAPPID",
         "REMOTE_ADDR",
@@ -69,6 +113,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_COOKIES_COUNT",
         "FILES",
         "FILES_NAMES",
+        "FILES_SIZES",
         "ARGS",
         "ARGS_GET",
         "ARGS_POST",
@@ -131,6 +176,14 @@ pub struct Value<'a> {
 pub struct RequestVariables;
 
 impl RequestVariables {
+    /// Resolve `TIME_EPOCH` as Unix seconds using a caller-supplied clock sample.
+    /// This deterministic entry point is useful to hosts that own their clock.
+    pub fn time_epoch_at(now: SystemTime) -> Result<Vec<Value<'static>>, VariableResolutionError> {
+        Ok(vec![Value {
+            key: None,
+            bytes: Cow::Owned(epoch_seconds(now)?.to_string().into_bytes()),
+        }])
+    }
     pub(crate) fn multipart_part_header_count(request: &Request<'_>, key: &[u8]) -> Option<usize> {
         let headers = request.multipart_part_headers()?;
         let arguments = request.multipart_arguments()?;
@@ -165,6 +218,25 @@ impl RequestVariables {
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
         Self::resolve_with_processor(request, selector, "", false, None)
+    }
+
+    /// Fallible request-variable resolution for hosts that need clock errors.
+    /// Unlike `resolve`, this does not conflate a clock failure with absence.
+    pub fn try_resolve<'a>(
+        request: &'a Request<'_>,
+        selector: &[u8],
+    ) -> Result<Option<Vec<Value<'a>>>, VariableResolutionError> {
+        if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
+            return Self::time_epoch_at(SystemTime::now()).map(Some);
+        }
+        if selector.eq_ignore_ascii_case(b"TIME_HOUR") {
+            let hour = crate::clock::local_hour().map_err(VariableResolutionError::LocalTime)?;
+            return Ok(Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(format!("{hour:02}").into_bytes()),
+            }]));
+        }
+        Ok(Self::resolve(request, selector))
     }
 
     pub(crate) fn resolve_with_web_app_id<'a>(
@@ -223,6 +295,34 @@ impl RequestVariables {
                         .collect(),
                 );
             }
+            if family.eq_ignore_ascii_case(b"ARGS_GET_NAMES") {
+                return Some(
+                    request
+                        .query_arguments()
+                        .unwrap_or(&[])
+                        .iter()
+                        .filter(|argument| argument.name.eq_ignore_ascii_case(key))
+                        .map(|argument| Value {
+                            key: None,
+                            bytes: Cow::Borrowed(argument.name),
+                        })
+                        .collect(),
+                );
+            }
+            if family.eq_ignore_ascii_case(b"ARGS_POST_NAMES") {
+                return Some(
+                    request
+                        .form_arguments()
+                        .unwrap_or(&[])
+                        .iter()
+                        .filter(|argument| argument.name.eq_ignore_ascii_case(key))
+                        .map(|argument| Value {
+                            key: None,
+                            bytes: Cow::Borrowed(argument.name),
+                        })
+                        .collect(),
+                );
+            }
             if family.eq_ignore_ascii_case(b"ARGS_GET") {
                 return Some(Self::source_argument(request, key, true));
             }
@@ -237,6 +337,9 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
+            }
+            if family.eq_ignore_ascii_case(b"FILES_SIZES") {
+                return Some(file_size_values(request, Some(key)));
             }
             return None;
         }
@@ -253,10 +356,7 @@ impl RequestVariables {
             // Native TIME_EPOCH is sampled when the variable is evaluated, not
             // when the rule set is compiled. Keep the clock read transaction-local.
             b"TIME_EPOCH" => {
-                let seconds = std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_secs();
+                let seconds = epoch_seconds(std::time::SystemTime::now()).ok()?;
                 Some(vec![Value {
                     key: None,
                     bytes: Cow::Owned(seconds.to_string().into_bytes()),
@@ -343,6 +443,27 @@ impl RequestVariables {
                     bytes: Cow::Borrowed(protocol),
                 }]
             }),
+            // v3.0.17 exposes the pre-parameter media type token without
+            // trimming its bytes. Whitespace around the token is observable.
+            b"RESPONSE_CONTENT_TYPE" => request.response_headers().map(|headers| {
+                let value = headers
+                    .iter()
+                    .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                    .map_or(&[][..], |header| header.value);
+                let token = value.split(|byte| *byte == b';').next().unwrap_or_default();
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Borrowed(token),
+                }]
+            }),
+            // This is the length of the response body supplied for inspection,
+            // not the potentially unrelated Content-Length response header.
+            b"RESPONSE_CONTENT_LENGTH" => request.response_body().map(|body| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(body.len().to_string().into_bytes()),
+                }]
+            }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
             // ModSecurity's REMOTE_HOST is the host-provided remote address;
             // it does not perform reverse DNS lookup.
@@ -411,6 +532,7 @@ impl RequestVariables {
                     })
                     .collect(),
             ),
+            b"FILES_SIZES" => Some(file_size_values(request, None)),
             b"ARGS" => Some(arguments_view(request.argument_view())),
             b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
             b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
@@ -452,7 +574,7 @@ impl RequestVariables {
                     .multipart_file_sizes()
                     .unwrap_or(&[])
                     .iter()
-                    .copied()
+                    .map(|(_, size)| size)
                     .sum(),
             )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
@@ -601,6 +723,19 @@ fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value
         .map(|upload| Value {
             key: Some(upload.field_name),
             bytes: Cow::Borrowed(upload.file_name),
+        })
+        .collect()
+}
+
+fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    request
+        .multipart_file_sizes()
+        .unwrap_or(&[])
+        .iter()
+        .filter(|(name, _)| wanted.is_none_or(|key| key.eq_ignore_ascii_case(name)))
+        .map(|(name, size)| Value {
+            key: Some(name),
+            bytes: Cow::Owned(size.to_string().into_bytes()),
         })
         .collect()
 }
@@ -1014,7 +1149,11 @@ mod tests {
 
     #[test]
     fn files_combined_size_is_numeric_and_sums_multipart_file_bytes() {
-        let sizes = [4, 0, 7];
+        let sizes = [
+            (b"upload".to_vec(), 4),
+            (b"empty".to_vec(), 0),
+            (b"upload".to_vec(), 7),
+        ];
         let request = Request::with_uri(b"POST", b"/").with_multipart_file_sizes(&sizes);
         assert_eq!(
             RequestVariables::resolve(&request, b"FILES_COMBINED_SIZE").unwrap()[0]

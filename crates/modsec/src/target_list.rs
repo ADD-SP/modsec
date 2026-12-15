@@ -212,6 +212,8 @@ impl Compiled {
                 if family != "REQUEST_HEADERS"
                     && family != "ARGS"
                     && family != "ARGS_NAMES"
+                    && family != "ARGS_GET_NAMES"
+                    && family != "ARGS_POST_NAMES"
                     && family != "REQUEST_COOKIES"
                 {
                     return Err(SelectionError::UnsupportedFamily(family));
@@ -231,7 +233,12 @@ impl Compiled {
                 position: positions.map_or(index, |positions| positions[index]),
                 collection: matches!(
                     target.variable.to_ascii_uppercase().as_str(),
-                    "REQUEST_HEADERS" | "ARGS" | "ARGS_NAMES" | "REQUEST_COOKIES"
+                    "REQUEST_HEADERS"
+                        | "ARGS"
+                        | "ARGS_NAMES"
+                        | "ARGS_GET_NAMES"
+                        | "ARGS_POST_NAMES"
+                        | "REQUEST_COOKIES"
                 ),
             })
             .collect();
@@ -267,6 +274,32 @@ impl Compiled {
             (
                 "ARGS_NAMES",
                 argument_name_candidates(request.argument_view()),
+            ),
+            (
+                "ARGS_GET_NAMES",
+                request
+                    .query_arguments()
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|a| Candidate {
+                        name: a.name,
+                        value: a.name,
+                        position: 0,
+                    })
+                    .collect(),
+            ),
+            (
+                "ARGS_POST_NAMES",
+                request
+                    .form_arguments()
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|a| Candidate {
+                        name: a.name,
+                        value: a.name,
+                        position: 0,
+                    })
+                    .collect(),
             ),
             (
                 "REQUEST_COOKIES",
