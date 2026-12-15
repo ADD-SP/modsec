@@ -1,5 +1,14 @@
 # 原生参考回归适配器
 
+`run_fixture.py` 保留 `request.http_version`（默认 `1.1`）以及夹具顶层
+`client`/`server` 的 `ip`、`port`（默认空地址、端口 0），并通过原生公开
+API 的连接和 URI 调用传递。`test_runner.py` 中的合成 KAT 使用真实原生生产器，
+分别验证版本、客户端/服务器地址和端口可改变公开事务观测；省略值用例分别验证
+默认版本、空地址和零端口，错误类型在调用运行器前被拒绝。先按下方命令构建，再运行
+`python3 -m unittest verification.reference-regression.test_runner`。这些是离线
+合成检查，不是语料回放，也不声称完整复现上游夹具行为。证据和局限见
+`verification/gaps/T891-native-request-metadata.md`。
+
 原生适配器的 `http_code` 断言与实际观测分离。`http_status_observation` 标明状态来源：公共干预、明确提供的宿主状态，或宿主状态不可用。测试夹具默认值另行标识，不会伪装成已观测宿主结果。无论预期缺失、匹配或失败，阶段记录和原始证据均保持一致。
 
 `run_fixture.py` 通过本地 ModSecurity 3.0.17 公开 API 执行原始回归夹具；不启动监听器，也不发送网络流量。请求和响应通过本地管道传输。批量回放每条源记录只计入一个终态类别。

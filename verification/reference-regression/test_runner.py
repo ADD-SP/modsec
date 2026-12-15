@@ -221,6 +221,7 @@ class NativeMessageTests(unittest.TestCase):
             json.dump([base], f); f.flush()
             result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
         self.assertEqual(json.loads(result.stdout)["observed_http_code"], 419)
         base["request"]["method"] = "GET"
         base["expected"]["http_code"] = 420
@@ -237,6 +238,46 @@ class NativeMessageTests(unittest.TestCase):
             json.dump([base], f); f.flush()
             result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_supplied_version_and_connection_metadata_reach_public_variables(self):
+        # Each real native producer run differs in one supplied dimension. The
+        # omitted/default control is exercised separately from explicit values.
+        cases = [
+            ({"http_version": "2.0"}, 'REQUEST_PROTOCOL "@streq HTTP/2.0"', 431),
+            ({}, 'REQUEST_PROTOCOL "@streq HTTP/1.1"', 432),
+            ({"client": {"ip": "192.0.2.17", "port": 2717}}, 'REMOTE_ADDR "@streq 192.0.2.17"', 433),
+            ({"client": {"port": 2717}}, 'REMOTE_PORT "@streq 2717"', 434),
+            ({"server": {"ip": "198.51.100.23", "port": 8023}}, 'SERVER_ADDR "@streq 198.51.100.23"', 435),
+            ({"server": {"port": 8023}}, 'SERVER_PORT "@streq 8023"', 436),
+            # Harness defaults are also passed through the real producer. These
+            # cases distinguish omitted connection facts from supplied values.
+            ({}, 'REMOTE_ADDR "@rx ^$"', 437),
+            ({}, 'REMOTE_PORT "@streq 0"', 438),
+            ({}, 'SERVER_ADDR "@rx ^$"', 439),
+            ({}, 'SERVER_PORT "@streq 0"', 440),
+        ]
+        for supplied, condition, status in cases:
+            record = {"title": "synthetic supplied metadata known answer", **{k: v for k, v in supplied.items() if k in ("client", "server")},
+                      "rules": ["SecRuleEngine On", f'SecRule {condition} "id:{status},phase:1,deny,status:{status}"'],
+                      "request": {"method": "GET", "uri": "/metadata", "headers": {}, **({"http_version": supplied["http_version"]} if "http_version" in supplied else {})}}
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+                json.dump([record], f); f.flush()
+                result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["observed_http_code"], status)
+
+    def test_invalid_metadata_types_are_rejected_before_runner(self):
+        for request, expected in (({"http_version": 2}, "request http_version"),
+                                  ({"client": {"port": True}}, "client.port"),
+                                  ({"server": {"ip": 4}}, "server.ip")):
+            record = {k: v for k, v in request.items() if k in ("client", "server")}
+            record.update({"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}, **({"http_version": request["http_version"]} if "http_version" in request else {})}})
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+                json.dump([record], f); f.flush()
+                result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(expected, result.stderr)
 
     def test_disruptive_rule_uses_transaction_channel_not_log_callback(self):
         record = {"title": "synthetic disruptive message control",
