@@ -1,5 +1,9 @@
 # Request body policy: implementation and validation
 
+## Deferred whole-body host input
+
+Hosts may create a transaction without body bytes, successfully run `process_request_headers`, then call `Transaction::set_request_body(&[u8])` exactly once before `process_request_body`. The complete immutable slice is borrowed, not copied, and must outlive the transaction. Existing `Request::with_request_body` remains supported; even `Some(&[])` is present and cannot be replaced. Absence remains `None` until attachment. Calls before header processing, after phase two/later processing, or after a terminal processing error return typed `TransactionError::RequestBodyUnavailable` and do not alter the request. Disabled engine and header-phase early intervention still complete header processing, but a body can only be attached if phase two has not started and no terminal error occurred. No streaming/chunk API or native API identity is implied.
+
 This document is the canonical, current description of request-body policy support in PR #137 and supersedes any stale statements in the PR description.
 
 The transaction retains borrowed request bytes and exposes the computed body decision, including original and inspected byte counts, access state, limit overflow, inbound-data-error, and rejection. `ProcessPartial` passes only the permitted borrowed prefix to phase-two evaluation; the original body remains available from the transaction accessor. With request-body access disabled, no bytes are inspected, but Engine On still enforces an over-limit Reject: native v3.0.17 public-API evidence confirms Access Off + Engine On + Reject produces a 403 intervention. A zero limit means unlimited; a body exactly at the configured limit is not over limit. DetectionOnly records an inbound-data error for a Reject policy but does not reject the host request. In engine On, Reject is host-visible as `Outcome::RequestBodyRejected { status: 403 }`.

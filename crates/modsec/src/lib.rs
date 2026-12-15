@@ -279,6 +279,8 @@ impl Error for LoadError {
 /// A transaction execution failure, preserving its typed underlying cause.
 #[derive(Debug)]
 pub enum TransactionError {
+    /// A request body cannot be attached in the transaction's current lifecycle state.
+    RequestBodyUnavailable(RequestBodyAttachError),
     /// A transaction-state expression or lookup failed.
     State(state::StateError),
     /// A compiled regular expression failed during matching.
@@ -304,9 +306,28 @@ pub enum TransactionError {
     /// The operating system could not read process CPU time.
     ProcessClock(nix::errno::Errno),
 }
+
+/// Why a host could not attach the complete request body before phase two.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RequestBodyAttachError {
+    /// The request already supplied a body, including a present empty body.
+    AlreadyPresent,
+    /// Header processing has not completed successfully.
+    HeadersNotProcessed,
+    /// Phase two or a later phase has started, or the transaction is terminal.
+    TooLate,
+}
+
+impl fmt::Display for RequestBodyAttachError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "request body cannot be attached: {self:?}")
+    }
+}
+impl Error for RequestBodyAttachError {}
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::RequestBodyUnavailable(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
@@ -334,6 +355,7 @@ impl Error for TransactionError {
             Self::InvalidTxSelector(_) => None,
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
+            Self::RequestBodyUnavailable(error) => Some(error),
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
             Self::Variable(error) => Some(error),
@@ -2287,6 +2309,47 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the transaction's request body, if attached.
     pub fn request_body(&self) -> Option<&'r [u8]> {
         self.request.request_body()
+    }
+
+    /// Attach the complete borrowed body after successful header processing and before phase two.
+    ///
+    /// The slice is retained without copying for the transaction lifetime. The host
+    /// must keep it alive and immutable until the transaction is dropped. This API
+    /// accepts one complete body; streaming and chunk delivery are not supported.
+    /// A body supplied to [`Request`] at construction counts as already present.
+    ///
+    /// # Example
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    /// let bytes = [b'f', b'r', b'u', b'i', b't', 0, 0xff];
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers().unwrap();
+    /// tx.set_request_body(&bytes).unwrap();
+    /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
+    /// ```
+    pub fn set_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        self.request = self.request.with_request_body(body);
+        Ok(())
     }
 
     /// Return the body-policy result after request-body processing has begun.
