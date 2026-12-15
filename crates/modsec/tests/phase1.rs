@@ -3,6 +3,72 @@ use modsec::{Engine, Header, Outcome, Request};
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
+fn ordinary_statement_keywords_accept_ascii_case_variants() {
+    for (keyword, body) in [
+        (
+            "sEcRuLe",
+            "REQUEST_METHOD \"@streq GET\" \"id:70101,phase:1,deny,status:451\"",
+        ),
+        (
+            "sEcAcTiOn",
+            "\"id:70102,phase:1,pass,setvar:TX.fruit=apple\"",
+        ),
+        ("sEcMaRkEr", "fruit_label"),
+        ("sEcDeFaUlTaCtIoN", "\"phase:1,pass\""),
+    ] {
+        let source = format!("SecRuleEngine On\n{keyword} {body}\n");
+        assert!(Engine.load(&source).is_ok(), "{keyword}: {source}");
+    }
+    let rules = Engine
+        .load("SecRuleEngine On\nsEcRuLe REQUEST_METHOD \"@streq GET\" \"id:70111,phase:1,deny,status:451\"\nsEcAcTiOn \"id:70112,phase:1,pass,setvar:TX.fruit=apple\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 70111,
+        }
+    );
+}
+
+#[test]
+fn mixed_case_action_executes_assignment_and_literal_matching_stays_case_sensitive() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "sEcAcTiOn \"id:70121,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
+            "sEcRuLe TX:fruit \"@streq Apple\" \"id:70122,phase:1,deny,status:452\"\n",
+            "sEcRuLe TX:fruit \"@streq apple\" \"id:70123,phase:1,deny,status:453\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 70123,
+        }
+    );
+}
+
+#[test]
+fn mixed_case_default_action_and_marker_retain_ordinary_execution() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "sEcDeFaUlTaCtIoN \"phase:1,pass,log\"\n",
+            "sEcMaRkEr fruit_marker\n",
+            "sEcRuLe REQUEST_METHOD \"@streq GET\" \"id:70131,msg:'fruit label'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit label"));
+}
+
+#[test]
 fn accepts_bare_streq_operand_and_retains_matching_effect_only() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq POST \"id:71003,phase:1,pass,log,msg:'fruit label',logdata:'apple'\"\n")

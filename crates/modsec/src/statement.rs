@@ -311,6 +311,10 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
 
 pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
     const NAMES: &[&str] = &[
+        "SecRule",
+        "SecAction",
+        "SecMarker",
+        "SecDefaultAction",
         "SecRuleEngine",
         "SecDebugLogLevel",
         "SecDebugLog",
