@@ -143,6 +143,7 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
+    action_registry: &crate::ActionRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -582,6 +583,15 @@ pub(super) fn compile(
                             return Err(LoadError::new(
                                 line,
                                 "only literal initcol:ip=... and initcol:global=... are supported",
+                            ));
+                        }
+                    } else if entry.argument.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
                             ));
                         }
                     } else {
@@ -1025,6 +1035,15 @@ pub(super) fn compile(
                                 "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
+                    } else if raw_value.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled_actions.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
+                            ));
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1226,6 +1245,8 @@ pub(super) fn compile(
                                     | "ARGS_GET_NAMES"
                                     | "ARGS_POST_NAMES"
                             )
+                            && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                && target.selector.is_some())
                         {
                             return Err(LoadError::new(
                                 line,
@@ -1459,7 +1480,11 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
-            let mut conditions = vec![starter.condition.clone()];
+            let mut conditions = vec![RuleCondition::ChainMember {
+                condition: Box::new(starter.condition.clone()),
+                transformations: starter.transformations.clone(),
+                multi_match: starter.multi_match,
+            }];
             if !rules
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
@@ -1467,7 +1492,11 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
-                conditions.push(member.condition.clone());
+                conditions.push(RuleCondition::ChainMember {
+                    condition: Box::new(member.condition.clone()),
+                    transformations: member.transformations.clone(),
+                    multi_match: member.multi_match,
+                });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
                 index += 1;
