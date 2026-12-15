@@ -407,6 +407,14 @@ pub(super) fn request_headers(
                                     request_body_error_message,
                                 )
                             }
+                        } else if selector.eq_ignore_ascii_case("RULE:id") {
+                            // RULE:id is evaluated against the identity of the
+                            // rule whose condition is currently being evaluated.
+                            // Keep it local to this rule; it is not transaction state.
+                            Some(vec![crate::variables::Value {
+                                key: Some(b"RULE:id"),
+                                bytes: std::borrow::Cow::Owned(rule.id.to_string().into_bytes()),
+                            }])
                         } else {
                             crate::RequestVariables::resolve_with_processor(
                                 request,
