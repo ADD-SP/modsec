@@ -1,6 +1,14 @@
 use modsec::{Engine, Header, Outcome, Request};
 
-fn run(body: &'static [u8]) -> (bool, Option<String>, usize, Outcome, Vec<(String, Option<String>)>) {
+fn run(
+    body: &'static [u8],
+) -> (
+    bool,
+    Option<String>,
+    usize,
+    Outcome,
+    Vec<(String, Option<String>)>,
+) {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecArgumentsLimit 3\n",
@@ -25,7 +33,10 @@ fn run(body: &'static [u8]) -> (bool, Option<String>, usize, Outcome, Vec<(Strin
         tx.request_body_error_message().map(str::to_owned),
         tx.request_body().unwrap().len(),
         outcome,
-        tx.messages().iter().map(|message| (message.rule_id.to_string(), message.logdata.clone())).collect(),
+        tx.messages()
+            .iter()
+            .map(|message| (message.rule_id.to_string(), message.logdata.clone()))
+            .collect(),
     )
 }
 
@@ -35,12 +46,18 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
     assert!(!error);
     assert_eq!(length, 30);
     assert_eq!(outcome, Outcome::Continue);
-    assert!(messages.iter().any(|(id, _)| id == "982702"), "{messages:?}");
+    assert!(
+        messages.iter().any(|(id, _)| id == "982702"),
+        "{messages:?}"
+    );
     let (error, message, length, outcome, messages) =
         run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
     assert!(error);
     assert!(message.unwrap().contains("SecArgumentsLimit"));
     assert_eq!(length, 46);
-    assert!(messages.iter().any(|(id, _)| id == "982702"), "{messages:?}");
+    assert!(
+        messages.iter().any(|(id, _)| id == "982702"),
+        "{messages:?}"
+    );
     assert_eq!(outcome, Outcome::Continue);
 }
