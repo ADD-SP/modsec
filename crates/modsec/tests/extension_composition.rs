@@ -122,6 +122,9 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
         }
     });
     // Replacement does not mutate the immutable ruleset already in use.
+    // Check callback ordering in an isolated transaction: observer callbacks
+    // from concurrent transactions may otherwise interleave in this shared log.
+    events.0.lock().unwrap().clear();
     let mut old_tx = old.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(
         old_tx.process_request_headers().unwrap(),
