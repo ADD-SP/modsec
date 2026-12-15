@@ -11,6 +11,10 @@ import selectors
 import subprocess
 import sys
 
+# Share the local v3.0.17 regression runner's PCRE2 matcher. Fixture parser_error
+# values are regex predicates, not literal diagnostics (run_batch.py).
+from run_batch import pcre_search
+
 CRATE = pathlib.Path(__file__).with_name("rust-replay")
 # The upstream v3.0.17 test runner loads this before each fixture's rules
 # (regression.cc:189). Preserve it explicitly; do not imply the Rust adapter
@@ -110,14 +114,39 @@ def assertion_dispositions(expected, actual=None):
     # The runner's actions() updates status from each actual intervention;
     # therefore the last phase outcome carrying a status is authoritative.
     # Continue does not imply an HTTP status.
-    if "http_code" in result and isinstance(actual, dict):
+    if "http_code" in result and isinstance(expected["http_code"], int) and not isinstance(expected["http_code"], bool) and isinstance(actual, dict):
         intervention = next((s for s in reversed(actual.get("stages", []))
-                             if isinstance(s.get("status"), int)), None)
+                             if isinstance(s, dict) and isinstance(s.get("status"), int) and not isinstance(s.get("status"), bool)), None)
         if intervention is not None:
             result["http_code"] = {"expected": expected["http_code"], "actual": intervention["status"],
                                    "disposition": "matched" if expected["http_code"] == intervention["status"] else "mismatched",
                                    "mapping": "last public phase Outcome carrying an intervention status",
                                    "provenance": provenance}
+    if "parser_error" in result:
+        value = expected["parser_error"]
+        entry = {"expected": value, "mapping": "fixture PCRE2 parser_error predicate against structured Engine load diagnostic; v3.0.17 regression runner matcher contract",
+                 "provenance": provenance}
+        if not isinstance(value, str) or not value:
+            entry.update(disposition="malformed_input", reason="parser_error predicate must be a non-empty string")
+        elif not isinstance(actual, dict):
+            entry.update(disposition="unavailable_evidence", reason="no structured load result")
+        elif actual.get("kind") == "load_rejection" and actual.get("attempted") == "load" and isinstance(actual.get("reason"), str):
+            entry["actual"] = actual["reason"]
+            try:
+                matched = pcre_search(value.encode("utf-8"), actual["reason"].encode("utf-8"))
+            except (ValueError, UnicodeError) as error:
+                entry.update(disposition="malformed_input", reason=str(error))
+            except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                entry.update(disposition="matcher_unavailable", reason=str(error))
+            else:
+                entry["disposition"] = "matched" if matched else "mismatched"
+        elif actual.get("kind") == "acceptance":
+            entry.update(disposition="mismatched", reason="reliable Engine load accepted; parser error did not occur")
+        elif actual.get("kind") == "load_rejection":
+            entry.update(disposition="unavailable_evidence", reason="load rejection protocol lacks verified structured diagnostic")
+        else:
+            entry.update(disposition="unavailable_evidence", reason="no reliable structured Engine load result")
+        result["parser_error"] = entry
     return result
 
 
