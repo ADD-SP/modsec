@@ -2,9 +2,9 @@
 import unittest
 import sys
 from unittest import mock
-sys.path.insert(0, str(Path(__file__).parent))
 import importlib.util
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
 
 SPEC = importlib.util.spec_from_file_location("run_rust_batch", Path(__file__).with_name("run_rust_batch.py"))
 MODULE = importlib.util.module_from_spec(SPEC)
