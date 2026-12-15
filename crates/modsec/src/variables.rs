@@ -8,20 +8,39 @@ use std::borrow::Cow;
 use std::{error::Error, fmt, time::SystemTime};
 
 /// Failure while resolving a time-derived request variable.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug)]
 pub enum VariableResolutionError {
     /// The system clock is earlier than the Unix epoch.
     ClockBeforeUnixEpoch,
+    /// Local civil-time projection failed.
+    LocalTime(crate::clock::ClockError),
 }
 
 impl fmt::Display for VariableResolutionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::ClockBeforeUnixEpoch => f.write_str("system clock is before the Unix epoch"),
+            Self::LocalTime(error) => write!(f, "local time resolution failed: {error}"),
         }
     }
 }
-impl Error for VariableResolutionError {}
+impl Error for VariableResolutionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::LocalTime(error) => Some(error),
+            Self::ClockBeforeUnixEpoch => None,
+        }
+    }
+}
+impl PartialEq for VariableResolutionError {
+    fn eq(&self, other: &Self) -> bool {
+        matches!(
+            (self, other),
+            (Self::ClockBeforeUnixEpoch, Self::ClockBeforeUnixEpoch)
+        )
+    }
+}
+impl Eq for VariableResolutionError {}
 
 fn epoch_seconds(now: SystemTime) -> Result<u64, VariableResolutionError> {
     now.duration_since(std::time::UNIX_EPOCH)
@@ -208,6 +227,13 @@ impl RequestVariables {
     ) -> Result<Option<Vec<Value<'a>>>, VariableResolutionError> {
         if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
             return Self::time_epoch_at(SystemTime::now()).map(Some);
+        }
+        if selector.eq_ignore_ascii_case(b"TIME_HOUR") {
+            let hour = crate::clock::local_hour().map_err(VariableResolutionError::LocalTime)?;
+            return Ok(Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(format!("{hour:02}").into_bytes()),
+            }]));
         }
         Ok(Self::resolve(request, selector))
     }
