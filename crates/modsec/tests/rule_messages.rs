@@ -623,6 +623,63 @@ fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
 }
 
 #[test]
+fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
+    // Both lowering paths must preserve the native quoted-pair behavior while
+    // retaining the shared-slot behavior for unquoted operands. Assert the
+    // surrounding message record too, so this projection cannot disturb other
+    // action metadata.
+    let variants = [
+        ("accuracy:'7',maturity:'8'", Some(7), Some(8)),
+        ("mAtUrItY:'7',AcCuRaCy:'8'", Some(8), Some(7)),
+        ("maturity:'8',accuracy:'7'", Some(7), Some(8)),
+        ("accuracy:7,maturity:8", Some(7), Some(0)),
+        ("maturity:8,accuracy:7", Some(0), Some(8)),
+        // The bare scanner path retains the first action's metadata field;
+        // it does not clear that field when later bare actions are seen.
+        ("maturity:8,accuracy:7,maturity:9", Some(0), Some(8)),
+        ("accuracy:1,accuracy:2,maturity:3", Some(1), Some(0)),
+        ("maturity:1,maturity:2,accuracy:3", Some(0), Some(1)),
+        ("accuracy:'7',maturity:8", Some(7), Some(0)),
+        ("accuracy:'7'", Some(7), Some(0)),
+        ("maturity:'8'", Some(0), Some(8)),
+    ];
+    for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        for (index, (labels, accuracy, maturity)) in variants.iter().enumerate() {
+            let id = 9901 + index as u32;
+            let source = format!(
+                "SecRuleEngine On\n{directive} \"id:{id},phase:1,pass,msg:'ordinary label',logdata:'ordinary data',tag:'kind:synthetic',rev:'r1',ver:'v1',severity:WARNING,{labels}\"\n"
+            );
+            let rules = Engine
+                .load(&source)
+                .unwrap_or_else(|error| panic!("{source}: {error}"));
+            let mut tx = rules.transaction(Request::new("POST"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), 1, "{directive} {labels}");
+            let message = &tx.messages()[0];
+            assert_eq!(message.accuracy, *accuracy, "{directive} {labels}");
+            assert_eq!(message.maturity, *maturity, "{directive} {labels}");
+            assert_eq!(message.rule_id, id);
+            assert_eq!(message.message.as_deref(), Some("ordinary label"));
+            assert_eq!(message.logdata.as_deref(), Some("ordinary data"));
+            assert_eq!(message.tags, ["kind:synthetic"]);
+            assert_eq!(message.revision.as_deref(), Some("r1"));
+            assert_eq!(message.version.as_deref(), Some("v1"));
+            assert_eq!(message.severity, Some(Severity::Warning));
+        }
+    }
+
+    // The public v3.0.17 loader rejects an unquoted accuracy followed by a
+    // quoted maturity for either directive (the opposite mixed orientation
+    // above loads and projects 7/0). Keep that load asymmetry observable.
+    for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        let source = format!(
+            "SecRuleEngine On\n{directive} \"id:9910,phase:1,pass,accuracy:7,maturity:'8'\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "{directive}: {source}");
+    }
+}
+
+#[test]
 fn accuracy_maturity_reject_missing_empty_and_non_integer_operands() {
     for action in ["accuracy", "maturity"] {
         for operand in ["", "nope", "2147483648", "-2147483649"] {
