@@ -1,6 +1,8 @@
 """Synthetic end-to-end checks for paired native and Rust transform observations."""
 import unittest
 import sys
+import glob
+from pathlib import Path
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_transforms import CASES, paired_report
@@ -14,6 +16,8 @@ class PairedTransformTests(unittest.TestCase):
         self.assertEqual([r["native"]["actual_hex"] for r in rows], ["6170706c65", "50654172", ""])
         self.assertEqual([r["rust"]["actual_hex"] for r in rows], ["6170706c65", "50654172", ""])
         self.assertTrue(all(r["actuals_equal"] is True for r in rows))
+        self.assertTrue(all(r["producer_validity"]["native"] and r["producer_validity"]["rust"] for r in rows))
+        self.assertEqual([r["producer_validity"]["entry_ordinal"] for r in rows], [0, 1, 2])
 
     def test_equal_actuals_do_not_hide_mismatched_expectations(self):
         wrong = [b"pear", CASES[1][2], CASES[2][2]]
@@ -22,6 +26,13 @@ class PairedTransformTests(unittest.TestCase):
         self.assertTrue(row["actuals_equal"])
         self.assertFalse(row["comparisons"]["native_expectation"])
         self.assertFalse(row["comparisons"]["rust_expectation"])
+
+    def test_wrong_expectation_does_not_change_measured_validity(self):
+        row = paired_report(expected=[b"wrong", CASES[1][2], CASES[2][2]])["rows"][0]
+        self.assertTrue(row["producer_validity"]["native"])
+        self.assertTrue(row["producer_validity"]["rust"])
+        self.assertEqual(row["native"]["actual_hex"], "6170706c65")
+        self.assertEqual(row["rust"]["actual_hex"], "6170706c65")
 
     def test_transport_failures_are_unavailable_with_evidence(self):
         def fail(_request):
@@ -33,6 +44,44 @@ class PairedTransformTests(unittest.TestCase):
         self.assertIsNotNone(row["rust"]["transport_error"])
         self.assertTrue(row["rust"]["raw_stdout_base64"])
         self.assertTrue(row["rust"]["raw_stderr_base64"])
+
+    def test_short_native_stream_is_unavailable_not_an_exception(self):
+        # A malformed native batch yields unreliable rows from replay_cases;
+        # the report must not index past absent producer measurements.
+        def short(_lines):
+            return b""
+        row = paired_report(native_invoke=short)["rows"][0]
+        self.assertFalse(row["producer_validity"]["native"])
+        self.assertIsNone(row["native"]["actual_hex"])
+        self.assertEqual(row["availability"], "unavailable")
+
+    def test_mutated_source_invalidates_both_producers(self):
+        def mutate(_request):
+            candidates = glob.glob(str(Path(__file__).resolve().parents[2] / "tmp*" / "immutable-fruit.input"))
+            self.assertTrue(candidates)
+            Path(candidates[0]).write_bytes(b"mutated")
+            return {"stdout": b"6170706c65\n", "stderr": b"", "returncode": 0}
+        row = paired_report(rust_invoke=mutate)["rows"][0]
+        self.assertFalse(row["producer_validity"]["native"])
+        self.assertFalse(row["producer_validity"]["rust"])
+        self.assertIsNone(row["actuals_equal"])
+
+    def test_native_row_with_stale_digest_is_unavailable(self):
+        import paired_transforms
+        original = paired_transforms.runner.replay_cases
+        def stale(groups, invoke):
+            rows = original(groups, invoke)
+            rows[0]["source_sha256"] = "0" * 64
+            rows[0]["identity"]["source_sha256"] = "0" * 64
+            return rows
+        paired_transforms.runner.replay_cases = stale
+        try:
+            row = paired_report()["rows"][0]
+        finally:
+            paired_transforms.runner.replay_cases = original
+        self.assertFalse(row["producer_validity"]["native"])
+        self.assertIsNone(row["native"]["actual_hex"])
+        self.assertIsNone(row["actuals_equal"])
 
 
 if __name__ == "__main__":
