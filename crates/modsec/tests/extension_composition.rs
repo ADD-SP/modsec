@@ -163,3 +163,14 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
             .is_err()
     );
 }
+
+#[test]
+fn loaded_custom_collection_rule_accepts_named_exclusion() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    let loaded = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:second \"@streq pear\" \"id:9983,phase:1,pass,nolog\"\n",
+        &config,
+    );
+    assert!(loaded.is_ok(), "{loaded:?}");
+}
