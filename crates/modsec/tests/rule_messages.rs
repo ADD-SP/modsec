@@ -221,6 +221,48 @@ fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
 }
 
 #[test]
+fn ordinary_setvar_reads_only_its_own_rule_revision() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1160,phase:1,pass,rev:'Fruit-R1',setvar:TX.current=%{RULE:rev}\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1161,phase:1,pass,rev:0007,setvar:TX.zero=%{RULE:rev}\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1164,phase:1,pass,rev:0008,setvar:TX.upper=%{RULE:REV},setvar:TX.upper_dot=%{RULE.REV},setvar:TX.dot=%{RULE.rev},setvar:TX.lower=%{rule.rev}\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1162,phase:1,pass,setvar:TX.absent=%{RULE:rev}\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1163,phase:1,pass,msg:'readback',logdata:'%{TX.current}|%{TX.zero}|%{TX.absent}|%{TX.upper}|%{TX.upper_dot}|%{TX.dot}|%{TX.lower}'\"\n",
+    )).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(
+        get.messages().last().unwrap().logdata.as_deref(),
+        Some("Fruit-R1|0007||||0008|0008")
+    );
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert!(post.messages().is_empty());
+
+    let mut second_get = rules.transaction(Request::new("GET"));
+    second_get.process_request_headers().unwrap();
+    assert_eq!(
+        second_get.messages().last().unwrap().logdata.as_deref(),
+        Some("Fruit-R1|0007||||0008|0008")
+    );
+}
+
+#[test]
+fn ordinary_setvar_keeps_macro_looking_revision_bytes_literal() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1165,phase:1,pass,rev:'%{TX.fruit}',setvar:TX.fruit=apple,setvar:TX.revision=%{RULE:rev}\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1166,phase:1,pass,msg:'revision-bytes',logdata:'[%{TX.revision}]'\"\n",
+        ))
+        .unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(get.messages()[1].logdata.as_deref(), Some("[%{TX.fruit}]"));
+}
+
+#[test]
 fn descriptive_metadata_action_names_are_ascii_case_insensitive() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
