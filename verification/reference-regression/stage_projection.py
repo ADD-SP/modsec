@@ -91,7 +91,10 @@ def adapt_native_batch(record, manifest):
             observed = None
         item = {"stage": binding["stage"], "transaction": binding["transaction"]}
         if observed is not None:
-            item["status"] = observed.get("status")
+            # Preserve the producer's distinction between omitted status and
+            # an explicit null; neither is a measured status value.
+            if "status" in observed:
+                item["status"] = observed["status"]
             item["original"] = observed
         projected.append(item)
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),

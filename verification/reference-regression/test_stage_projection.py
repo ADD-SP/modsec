@@ -125,6 +125,20 @@ class NativeProducerAdapterTests(unittest.TestCase):
         record["observation"]["stages"] = []
         self.assertNotIn("status", adapt_native_batch(record, manifest)["observation"]["stages"][0])
 
+    def test_present_native_phase_without_status_preserves_omission(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+        record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
+                  "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
+                  "observation":{"stages":[{"phase":"request_headers","result":"continue"}]}}
+        manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                    "base":"native", "source_root":"/fixtures", "relative_path":"x.json",
+                    "source_sha256":"a"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers",
+                                        "stage":"headers","transaction":"txn-1"}]}
+        item = adapt_native_batch(record, manifest)["actual"]["stages"][0]
+        self.assertNotIn("status", item)
+        self.assertNotIn("status", item["original"])
+
 
 class RustProducerAdapterTests(unittest.TestCase):
     def test_manifest_bound_rust_batch_projection_retains_source_and_skips(self):
