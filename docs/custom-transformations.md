@@ -19,7 +19,7 @@ let rules = Engine.load_with_config(
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Names use ASCII letters, digits, and underscore, without `t:`; duplicate and invalid registrations fail. Built-in names are resolved as built-ins and cannot be shadowed. Unknown names fail rule loading. Transformations run in source order; `t:none` resets prior transformations. Runtime failures become `TransactionError::Transformation` and stop evaluation. This support applies to ordinary rules, including rule-chain transform policies. `multiMatch` applies the prepared sequence to its candidate rounds. Default-action transformations remain unsupported and are rejected rather than ignored.
+Names use ASCII letters, digits, and underscore, without `t:`; duplicate and invalid registrations fail. Built-in names are resolved as built-ins and cannot be shadowed. Unknown names fail rule loading. Transformations run in source order; `t:none` resets prior transformations. Runtime failures become `TransactionError::Transformation` and stop evaluation. This support applies to ordinary rules, including rule-chain transform policies. `multiMatch` applies the prepared sequence to its candidate rounds. Default-action transformations are supported when resolvable; they are prepared at load time and execute with the inherited rule transformation policy. This is not a claim of full ModSecurity parity. See [default-action guidance](../default-actions.md).
 
 ## Typed provider errors
 
