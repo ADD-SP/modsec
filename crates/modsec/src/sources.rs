@@ -662,6 +662,27 @@ mod tests {
     }
 
     #[test]
+    fn ordinary_file_parse_error_keeps_its_source_range() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("rules.conf"), "SecRule REQUEST_METHOD \"@streq POST\n")
+            .unwrap();
+        let error = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap_err();
+        let source = error
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        assert!(
+            source.diagnostic_range().is_some(),
+            "an unexpanded source has valid physical byte offsets"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn continuation_error_maps_to_original_physical_line() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
