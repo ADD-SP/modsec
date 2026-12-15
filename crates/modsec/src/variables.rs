@@ -92,6 +92,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_COOKIES_COUNT",
         "FILES",
         "FILES_NAMES",
+        "FILES_SIZES",
         "ARGS",
         "ARGS_GET",
         "ARGS_POST",
@@ -281,6 +282,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"FILES_SIZES") {
+                return Some(file_size_values(request, Some(key)));
+            }
             return None;
         }
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
@@ -451,6 +455,7 @@ impl RequestVariables {
                     })
                     .collect(),
             ),
+            b"FILES_SIZES" => Some(file_size_values(request, None)),
             b"ARGS" => Some(arguments_view(request.argument_view())),
             b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
             b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
@@ -492,7 +497,7 @@ impl RequestVariables {
                     .multipart_file_sizes()
                     .unwrap_or(&[])
                     .iter()
-                    .copied()
+                    .map(|(_, size)| size)
                     .sum(),
             )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
@@ -641,6 +646,19 @@ fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value
         .map(|upload| Value {
             key: Some(upload.field_name),
             bytes: Cow::Borrowed(upload.file_name),
+        })
+        .collect()
+}
+
+fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    request
+        .multipart_file_sizes()
+        .unwrap_or(&[])
+        .iter()
+        .filter(|(name, _)| wanted.is_none_or(|key| key.eq_ignore_ascii_case(name)))
+        .map(|(name, size)| Value {
+            key: Some(name),
+            bytes: Cow::Owned(size.to_string().into_bytes()),
         })
         .collect()
 }
@@ -1054,7 +1072,11 @@ mod tests {
 
     #[test]
     fn files_combined_size_is_numeric_and_sums_multipart_file_bytes() {
-        let sizes = [4, 0, 7];
+        let sizes = [
+            (b"upload".to_vec(), 4),
+            (b"empty".to_vec(), 0),
+            (b"upload".to_vec(), 7),
+        ];
         let request = Request::with_uri(b"POST", b"/").with_multipart_file_sizes(&sizes);
         assert_eq!(
             RequestVariables::resolve(&request, b"FILES_COMBINED_SIZE").unwrap()[0]

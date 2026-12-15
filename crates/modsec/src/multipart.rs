@@ -21,7 +21,7 @@ type ParsedMultipart<'a> = (
     Vec<OwnedArgument<'a>>,
     Vec<Option<&'a [u8]>>,
     bool,
-    Vec<usize>,
+    Vec<(Vec<u8>, usize)>,
     u8,
 );
 
@@ -84,7 +84,7 @@ pub(crate) fn parse_with_headers<'a>(
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if headers.lines_contains(b"filename=") {
-            file_sizes.push(end - value_start);
+            file_sizes.push((name.to_vec(), end - value_start));
         } else {
             if result.len() == 10_000 {
                 return Err(MultipartError::TooManyFields);
