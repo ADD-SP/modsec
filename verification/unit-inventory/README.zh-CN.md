@@ -42,3 +42,5 @@ KAT 局限：仅覆盖两条合成 UTF-8 字符串上的 `contains`、预期断�
 
 
 配对果实冒烟测试可用 `python3 verification/unit-inventory/run_paired_smoke.py --output-dir /tmp/fruit-run` 执行。输出目录保存原始合成夹具、发现清单、native/Rust 原始进程观测、规范化 producer streams 和配对报告。原始 stdout/stderr 由原始进程字节进行 Base64 编码，因此无效 UTF-8 也可精确往返；用于 framing 的解码文本不会替代原始证据。此证据仅涵盖本地合成的 `contains` 输入，不代表上游语料、其他操作符、转换或完整引擎兼容性。
+
+旧版 replay 身份：紧凑历史输入保留其版本化的 source/category/ordinal 身份；投影输入可显式携带从零开始的原始文件序号。使用快照形式时，须同时提供原始捕获字节、SHA-256 和投影。Replay 验证摘要并逐项核对投影用例在原始位置上的内容；遇到重复、无效、不匹配或未认证的位置会明确报错，不会重新编号。同一快照支持多个位置。

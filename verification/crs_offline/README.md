@@ -287,3 +287,44 @@ the replay parser. It verifies raw-row retention and invalid-stage evidence,
 plus an absent request-row control. The producer does not emit a response-call
 row for this request-only profile; that channel is explicitly checked as
 unavailable rather than fabricated or claimed tested by mutation.
+
+The public native runner also emits additive `PHASE` rows at each actual
+lifecycle call site. Each row includes the transaction's public `m_id`, the
+specific call, and its integer return value; a call skipped after an earlier
+error or because its body was empty is explicitly `unavailable`. This differs
+from the legacy `BOUND/HEADERS` request aggregate, which can include request
+body processing. The native KAT covers a two-stage response case with successful response-header
+calls and a nonempty first-stage response body. It binds each actual return row
+to that stage's `TX` transaction ID; the empty second-stage response body remains
+`unavailable`. This is a real replay producer KAT, but not yet a cross-producer
+association-report channel.
+
+## Transaction association KAT (named synthetic cases only)
+
+`association_trial.py --named-fruit-kat` is a producer/consumer association
+known-answer test, not a CRS replay. It invokes only the explicit local native
+and Rust producer modes with two fruit-labeled request transactions per
+producer, preserving raw streams and per-client JSON records. Public transaction
+IDs bind construction, startup getters, actual phase/logging returns, and
+retained message context; native callbacks are independently joined by their
+public transaction ID and checked against raw message bytes. The consumer rejects
+missing, duplicate, swapped-stage and conflicting associations, including equal
+rule IDs, and reports valid but different retained messages as a difference.
+Declared settings and effective getter observations remain distinct. Run only
+with a private output directory and built producer binaries:
+
+```sh
+python3 verification/crs_offline/association_trial.py --named-fruit-kat \
+  --native /tmp/native_runner --rust target/debug/modsec-unit-replay \
+  --out /tmp/fruit-association
+```
+
+The producer consumer feeds the validated phase/value receipts into
+`paired_report.py`; the emitted `paired_report` keeps each client's transaction
+ID, raw phase results and retained-message records, while pairing only on
+fixture/stage identity. Raw outcomes remain distinct from expected-predicate
+verdicts. A complete/equal report is possible only after both client-bound
+logging observations pass association validation. Synthetic fruit labels are
+ordinary local data, not persistent identities. Public response/body phase
+binding remains outside this narrow KAT; it makes no claim about any official
+suite run.

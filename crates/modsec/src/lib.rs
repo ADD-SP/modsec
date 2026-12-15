@@ -239,6 +239,7 @@ pub mod process_clock;
 pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
+pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
 pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
@@ -262,6 +263,7 @@ pub use extension::{
 };
 pub use transformations::{
     PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
+    try_apply_prepared, try_apply_prepared_sequence,
 };
 
 peg::parser! {
@@ -1164,6 +1166,45 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Read the effective body-processing configuration retained at load time.
+    /// Values reflect the final directive in source order, including defaults;
+    /// this accessor neither reparses source nor reports transaction-local
+    /// processor selections. Runtime choices remain available on `Transaction`.
+    ///
+    /// ```
+    /// use modsec::{Engine, BodyAccess, BodyLimitAction, XmlArgsMode};
+    /// let rules = Engine.load("SecRequestBodyLimit 8192\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecParseXmlIntoArgs On\n")?;
+    /// assert_eq!(rules.request_body_policy().limit, 8192);
+    /// assert_eq!(rules.request_body_policy().access, BodyAccess::On);
+    /// assert_eq!(rules.response_body_limit(), 524288);
+    /// assert!(rules.response_body_access());
+    /// assert_eq!(rules.xml_args_mode(), XmlArgsMode::On);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
+    pub fn request_body_policy(&self) -> request_body::BodyPolicy {
+        self.request_body_policy
+    }
+
+    /// Effective response body access setting (false when omitted).
+    pub fn response_body_access(&self) -> bool {
+        self.response_body_access
+    }
+
+    /// Effective response body byte limit, including the engine default.
+    pub fn response_body_limit(&self) -> usize {
+        self.response_body_limit
+    }
+
+    /// Effective JSON nesting depth limit, including the engine default.
+    pub fn request_body_json_depth_limit(&self) -> usize {
+        self.request_body_json_depth_limit
+    }
+
+    /// Effective XML argument projection mode, including the default `Off`.
+    pub fn xml_args_mode(&self) -> request_body::XmlArgsMode {
+        self.parse_xml_into_args
+    }
+
     /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
     ///
     /// This reports configuration metadata only; it does not expose the mapping file
@@ -2542,10 +2583,14 @@ impl Engine {
                 error
             })?;
             let operator = parsed.operator;
-            let operator = operator
-                .strip_prefix('"')
-                .and_then(|s| s.strip_suffix('"'))
-                .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let operator = if operator.starts_with('"') {
+                operator
+                    .strip_prefix('"')
+                    .and_then(|s| s.strip_suffix('"'))
+                    .ok_or_else(|| LoadError::new(line, "invalid operator"))?
+            } else {
+                operator
+            };
             let mut rule_source_path = source_path.clone();
             if source_line.is_some_and(|origin| origin.memory_reference)
                 && let Some((name, operand)) = operator.split_once(char::is_whitespace)
@@ -4904,13 +4949,41 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    fn expirevar_expires_bound_global_and_resource_members_across_transactions() {
+        let global_store = crate::collections::GlobalCollection::new();
+        let global = Engine.load("SecRuleEngine On\nSecAction \"id:900080,phase:1,setvar:GLOBAL.color=green,setvar:GLOBAL.shape=round,pass,nolog\"\nSecAction \"id:900082,phase:1,expirevar:global.color=0,pass,nolog\"\n").unwrap().with_global_state(&global_store);
+        let mut tx = global.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let binding = global_store.bind();
+        assert_eq!(binding.get("color").unwrap(), None);
+        assert_eq!(binding.get("shape").unwrap(), Some(b"round".to_vec()));
+        assert_eq!(binding.get_for("other", "color").unwrap(), None);
+
+        let resource = Engine.load("SecRuleEngine On\nSecAction \"id:900081,phase:1,initcol:resource=fruit-resource,pass,nolog\"\nSecAction \"id:900084,phase:1,setvar:RESOURCE.color=green,setvar:RESOURCE.shape=round,pass,nolog\"\nSecAction \"id:900083,phase:1,expirevar:resource.color=0,pass,nolog\"\n").unwrap();
+        let mut tx = resource.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let binding = resource.resource_collection.bind("fruit-resource").unwrap();
+        assert_eq!(binding.get("color").unwrap(), None);
+        assert_eq!(binding.get("shape").unwrap(), Some(b"round".to_vec()));
+        assert_eq!(
+            resource
+                .resource_collection
+                .bind("other")
+                .unwrap()
+                .get("color")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn expirevar_execution_reports_invalid_inputs_as_typed_errors() {
         for expression in [
             "ip.color=",
             "ip.color=-1",
             "ip.color=1.5",
             "ip.color=18446744073709551616",
-            "global.color=1",
+            "global.color=-1",
         ] {
             let rules = Engine.load(&format!("SecRuleEngine On\nSecAction \"id:900070,phase:1,initcol:ip=fruit-invalid,expirevar:{expression},pass,nolog\"\n")).unwrap();
             let mut tx = rules.transaction(Request::new("GET"));
