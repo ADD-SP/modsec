@@ -228,8 +228,8 @@ pub(super) fn compile(
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
-    let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
-        std::array::from_fn(|_| None);
+    let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
+        5] = std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
     // Startup selectors apply to the completed configuration, regardless of
     // where their directives occur relative to rule declarations.
@@ -244,13 +244,14 @@ pub(super) fn compile(
             }
             Statement::DefaultAction { body, line } => {
                 continuation = None;
-                let default = crate::defaults::lower(&body).map_err(|e| {
-                    if e.unsupported {
-                        LoadError::unsupported(line, e.to_string())
-                    } else {
-                        LoadError::new(line, e.to_string())
-                    }
-                })?;
+                let (default, metadata) =
+                    crate::defaults::lower_with_metadata(&body).map_err(|e| {
+                        if e.unsupported {
+                            LoadError::unsupported(line, e.to_string())
+                        } else {
+                            LoadError::new(line, e.to_string())
+                        }
+                    })?;
                 if !default.transformations.is_empty() {
                     return Err(LoadError::new(
                         line,
@@ -267,7 +268,7 @@ pub(super) fn compile(
                         ),
                     ));
                 }
-                phase_defaults[phase_index] = Some(default);
+                phase_defaults[phase_index] = Some((default, metadata));
             }
             Statement::Marker { name, line } => {
                 continuation = None;
@@ -845,20 +846,50 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
-                    } else if entry.argument.is_none() {
+                    } else {
                         if let Some(custom) = action_registry.get(entry.name) {
-                            compiled.push(RuleAction::Custom(custom));
+                            if let Some(value) = argument {
+                                if !custom.supports_arguments() {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        format!(
+                                            "action `{}` does not accept arguments",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                let literal = value.trim_matches(['\'', '"']);
+                                if literal.is_empty() {
+                                    return Err(LoadError::new(
+                                        line,
+                                        format!(
+                                            "action `{}` argument must not be empty",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                if literal.contains('%') {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        "action arguments must be literal",
+                                    ));
+                                }
+                                compiled.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: Some(literal.to_owned()),
+                                });
+                            } else {
+                                compiled.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: None,
+                                });
+                            }
                         } else {
                             return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
-                    } else {
-                        return Err(LoadError::unsupported(
-                            line,
-                            format!("unsupported action `{action}`"),
-                        ));
                     }
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
@@ -946,7 +977,7 @@ pub(super) fn compile(
                     .or_else(|| phase_defaults[0].as_ref());
                 let inherited = inherited_default
                     .map(|d| {
-                        crate::defaults::inherit(d, actions.trim_matches('"'))
+                        crate::defaults::inherit(&d.0, actions.trim_matches('"'))
                             .map_err(|e| LoadError::new(line, e.to_string()))
                     })
                     .transpose()?;
@@ -1358,20 +1389,50 @@ pub(super) fn compile(
                                 "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
-                    } else if raw_value.is_none() {
+                    } else {
                         if let Some(custom) = action_registry.get(entry.name) {
-                            compiled_actions.push(RuleAction::Custom(custom));
+                            if let Some(value) = raw_value {
+                                if !custom.supports_arguments() {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        format!(
+                                            "action `{}` does not accept arguments",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                let literal = value.trim_matches(['\'', '"']);
+                                if literal.is_empty() {
+                                    return Err(LoadError::new(
+                                        line,
+                                        format!(
+                                            "action `{}` argument must not be empty",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                if literal.contains('%') {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        "action arguments must be literal",
+                                    ));
+                                }
+                                compiled_actions.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: Some(literal.to_owned()),
+                                });
+                            } else {
+                                compiled_actions.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: None,
+                                });
+                            }
                         } else {
                             return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
-                    } else {
-                        return Err(LoadError::unsupported(
-                            line,
-                            format!("unsupported action `{action}`"),
-                        ));
                     }
                 }
                 let explicit_id = id.is_some();
@@ -1389,7 +1450,7 @@ pub(super) fn compile(
                             .rev()
                             .flatten()
                             .next()
-                            .map(|d| d.phase as u8)
+                            .map(|d| d.0.phase as u8)
                     })
                     .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
@@ -1574,6 +1635,8 @@ pub(super) fn compile(
                                     | "ARGS_POST_NAMES"
                             )
                             && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                && target.selector.is_some())
+                            && !(target.variable.eq_ignore_ascii_case("RESPONSE_HEADERS")
                                 && target.selector.is_some())
                             && !(target
                                 .variable
@@ -1847,7 +1910,11 @@ pub(super) fn compile(
                     transformations,
                     multi_match,
                     log: inherited.as_ref().map_or(log, |d| d.log),
-                    message,
+                    message: message.or_else(|| {
+                        inherited.as_ref().and_then(|_| {
+                            inherited_default.and_then(|default| default.1.message.clone())
+                        })
+                    }),
                     logdata,
                     tags,
                     version,
@@ -1891,6 +1958,8 @@ pub(super) fn compile(
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
                 multi_match: starter.multi_match,
+                actions: starter.actions.clone(),
+                rule_id: starter.id,
             }];
             if !rules
                 .get(index)
@@ -1903,6 +1972,8 @@ pub(super) fn compile(
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
                     multi_match: member.multi_match,
+                    actions: member.actions.clone(),
+                    rule_id: member.id,
                 });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
@@ -1914,6 +1985,11 @@ pub(super) fn compile(
                     return Err(LoadError::new(1, "unterminated rule chain"));
                 }
             }
+            starter.actions.retain(|action| {
+                !matches!(action, RuleAction::SetVar { expression } if {
+                    expression.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+                })
+            });
             starter.condition = RuleCondition::All(conditions);
             starter.chain = false;
         }

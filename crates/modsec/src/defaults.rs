@@ -64,6 +64,12 @@ pub struct DefaultAction {
     /// HTTP status inherited by a disruptive action, defaulting to 403.
     pub status: u16,
 }
+/// Literal message metadata retained separately from the backwards-compatible
+/// public `DefaultAction` value.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Metadata {
+    pub(crate) message: Option<String>,
+}
 /// Invalid or unsupported default-action declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
@@ -84,6 +90,10 @@ impl std::error::Error for Error {}
 /// Lower one unmodified directive body, e.g. `"phase:1,log,pass"`.
 /// The optional second quoted argument contains transformation actions.
 pub fn lower(body: &str) -> Result<DefaultAction, Error> {
+    lower_with_metadata(body).map(|(action, _)| action)
+}
+
+pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata), Error> {
     let args = quoted_args(body)?;
     if args.is_empty() || args.len() > 2 {
         return Err(err(
@@ -106,6 +116,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     let mut audit_log = false;
     let mut audit_log_explicit = false;
     let mut status = None;
+    let mut metadata = Metadata::default();
     for a in actions {
         match (a.name, a.argument) {
             ("phase", Some(v)) => {
@@ -141,6 +152,13 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
                         .map_err(|_| err(a.span.start, "invalid status"))?,
                 )
             }
+            ("msg", Some(v)) => {
+                let value = unquote(v);
+                if value.is_empty() {
+                    return Err(err(a.span.start, "msg requires a non-empty value"));
+                }
+                metadata.message = Some(value.to_owned());
+            }
             ("t", Some(v)) => {
                 let name = unquote(v);
                 if name == "none" {
@@ -161,15 +179,18 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     // Native SecDefaultAction defaults to request-header phase when omitted.
     let phase = phase.unwrap_or(Phase::RequestHeaders);
     let disruptive = disruptive.ok_or_else(|| err(0, "missing disruptive action"))?;
-    Ok(DefaultAction {
-        phase,
-        transformations,
-        disruptive,
-        log,
-        audit_log,
-        audit_log_explicit,
-        status: status.unwrap_or(403),
-    })
+    Ok((
+        DefaultAction {
+            phase,
+            transformations,
+            disruptive,
+            log,
+            audit_log,
+            audit_log_explicit,
+            status: status.unwrap_or(403),
+        },
+        metadata,
+    ))
 }
 /// Apply rule-level overrides in source order. `t:none` clears transformations
 /// accumulated so far, including inherited defaults.

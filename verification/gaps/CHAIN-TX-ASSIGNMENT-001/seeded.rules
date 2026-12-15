@@ -1,0 +1,6 @@
+SecRuleEngine On
+SecAction "id:990041,phase:1,pass,setvar:TX.child=seeded"
+SecRule REQUEST_METHOD "@streq GET" "id:990042,phase:1,pass,setvar:TX.fruit=pear,chain"
+SecRule TX:child "@streq seeded" "setvar:TX.child=matched"
+SecRule TX:child "@streq matched" "id:990043,phase:1,deny,status:481"
+SecRule TX:fruit "@streq pear" "id:990044,phase:1,deny,status:482"

@@ -519,6 +519,8 @@ enum RuleCondition {
         condition: Box<RuleCondition>,
         transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
+        actions: Vec<RuleAction>,
+        rule_id: u32,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
@@ -595,7 +597,10 @@ enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
     /// Invoke a registered caller-defined action.
-    Custom(Arc<dyn extension::Action>),
+    Custom {
+        action: Arc<dyn extension::Action>,
+        argument: Option<String>,
+    },
     /// Stop request processing with the configured status.
     Deny {
         status: u16,
@@ -1074,14 +1079,23 @@ impl Engine {
                 ));
             }
             let normalized_text;
-            let text = if original_text
+            let (keyword, _) = original_text
                 .split_once(char::is_whitespace)
-                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
-            {
-                let (_, body) = original_text
-                    .split_once(char::is_whitespace)
-                    .unwrap_or((original_text, ""));
-                normalized_text = format!("SecRuleEngine {body}");
+                .unwrap_or((original_text, ""));
+            let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
+                Some("SecRuleEngine")
+            } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
+                Some("SecWebAppId")
+            } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
+                Some("SecRequestBodyAccess")
+            } else {
+                None
+            };
+            let text = if let Some(canonical) = canonical {
+                // All accepted canonical spellings are ASCII and have exactly
+                // the same byte length as their case variants. Replace only
+                // those bytes, retaining the original separator and offsets.
+                normalized_text = format!("{canonical}{}", &original_text[keyword.len()..]);
                 normalized_text.as_str()
             } else {
                 original_text
@@ -3869,6 +3883,17 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             nonmatching.process_request_headers().unwrap(),
             Outcome::Continue
         ));
+    }
+
+    #[test]
+    fn declaration_keyword_case_variants_preserve_payloads() {
+        let rules = Engine
+            .load("sEcRuLeEnGiNe On\nSeCwEbApPiD fruit-box\nSeCrEqUeStBoDyAcCeSs On\n")
+            .unwrap();
+        assert_eq!(rules.web_app_id(), "fruit-box");
+        assert!(Engine.load("SeCrEqUeStBoDyAcCeSs Maybe\n").is_err());
+        assert!(Engine.load("SecUnknown fruit-box\n").is_err());
+        assert!(Engine.load("sEcDeFaUlTaCtIoN phase:1,pass\n").is_err());
     }
 
     #[test]

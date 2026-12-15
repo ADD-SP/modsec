@@ -1,32 +1,32 @@
-nested-single REQUEST_METHOD loaded=2 hit=1 status=403
-nested-single ARGS loaded=2 hit=1 status=403
-nested-single ARGS:xml.root.fruit loaded=2 hit=1 status=403
-nested-single ARGS:xml.fruit loaded=2 hit=0 status=0
-nested-single ARGS:fruit loaded=2 hit=0 status=0
-nested-single ARGS_NAMES:xml.root.fruit loaded=2 hit=0 status=0
-nested-single ARGS_NAMES:xml.fruit loaded=2 hit=0 status=0
-nested-single ARGS_NAMES:fruit loaded=2 hit=0 status=0
-root-single REQUEST_METHOD loaded=2 hit=1 status=403
-root-single ARGS loaded=2 hit=1 status=403
-root-single ARGS:xml.root.fruit loaded=2 hit=0 status=0
-root-single ARGS:xml.fruit loaded=2 hit=1 status=403
-root-single ARGS:fruit loaded=2 hit=0 status=0
-root-single ARGS_NAMES:xml.root.fruit loaded=2 hit=0 status=0
-root-single ARGS_NAMES:xml.fruit loaded=2 hit=1 status=403
-root-single ARGS_NAMES:fruit loaded=2 hit=0 status=0
-nested-repeated REQUEST_METHOD loaded=2 hit=1 status=403
-nested-repeated ARGS loaded=2 hit=1 status=403
-nested-repeated ARGS:xml.root.fruit loaded=2 hit=1 status=403
-nested-repeated ARGS:xml.fruit loaded=2 hit=0 status=0
-nested-repeated ARGS:fruit loaded=2 hit=0 status=0
-nested-repeated ARGS_NAMES:xml.root.fruit loaded=2 hit=0 status=0
-nested-repeated ARGS_NAMES:xml.fruit loaded=2 hit=0 status=0
-nested-repeated ARGS_NAMES:fruit loaded=2 hit=0 status=0
-nested-attribute REQUEST_METHOD loaded=2 hit=1 status=403
-nested-attribute ARGS loaded=2 hit=1 status=403
-nested-attribute ARGS:xml.root.fruit loaded=2 hit=1 status=403
-nested-attribute ARGS:xml.fruit loaded=2 hit=0 status=0
-nested-attribute ARGS:fruit loaded=2 hit=0 status=0
-nested-attribute ARGS_NAMES:xml.root.fruit loaded=2 hit=0 status=0
-nested-attribute ARGS_NAMES:xml.fruit loaded=2 hit=0 status=0
-nested-attribute ARGS_NAMES:fruit loaded=2 hit=0 status=0
+nested-single REQUEST_METHOD expected=POST loaded=2 hit=1 status=403
+nested-single ARGS expected=apple loaded=2 hit=1 status=403
+nested-single ARGS:xml.root.fruit expected=apple loaded=2 hit=1 status=403
+nested-single ARGS:xml.fruit expected=apple loaded=2 hit=0 status=0
+nested-single ARGS:fruit expected=apple loaded=2 hit=0 status=0
+nested-single ARGS_NAMES:xml.root.fruit expected=xml.root.fruit loaded=2 hit=1 status=403
+nested-single ARGS_NAMES:xml.fruit expected=xml.root.fruit loaded=2 hit=0 status=0
+nested-single ARGS_NAMES:fruit expected=xml.root.fruit loaded=2 hit=0 status=0
+root-single REQUEST_METHOD expected=POST loaded=2 hit=1 status=403
+root-single ARGS expected=apple loaded=2 hit=1 status=403
+root-single ARGS:xml.root.fruit expected=apple loaded=2 hit=0 status=0
+root-single ARGS:xml.fruit expected=apple loaded=2 hit=1 status=403
+root-single ARGS:fruit expected=apple loaded=2 hit=0 status=0
+root-single ARGS_NAMES:xml.root.fruit expected=xml.fruit loaded=2 hit=0 status=0
+root-single ARGS_NAMES:xml.fruit expected=xml.fruit loaded=2 hit=1 status=403
+root-single ARGS_NAMES:fruit expected=xml.fruit loaded=2 hit=0 status=0
+nested-repeated REQUEST_METHOD expected=POST loaded=2 hit=1 status=403
+nested-repeated ARGS expected=apple loaded=2 hit=1 status=403
+nested-repeated ARGS:xml.root.fruit expected=apple loaded=2 hit=1 status=403
+nested-repeated ARGS:xml.fruit expected=apple loaded=2 hit=0 status=0
+nested-repeated ARGS:fruit expected=apple loaded=2 hit=0 status=0
+nested-repeated ARGS_NAMES:xml.root.fruit expected=xml.root.fruit loaded=2 hit=1 status=403
+nested-repeated ARGS_NAMES:xml.fruit expected=xml.root.fruit loaded=2 hit=0 status=0
+nested-repeated ARGS_NAMES:fruit expected=xml.root.fruit loaded=2 hit=0 status=0
+nested-attribute REQUEST_METHOD expected=POST loaded=2 hit=1 status=403
+nested-attribute ARGS expected=apple loaded=2 hit=1 status=403
+nested-attribute ARGS:xml.root.fruit expected=apple loaded=2 hit=1 status=403
+nested-attribute ARGS:xml.fruit expected=apple loaded=2 hit=0 status=0
+nested-attribute ARGS:fruit expected=apple loaded=2 hit=0 status=0
+nested-attribute ARGS_NAMES:xml.root.fruit expected=xml.root.fruit loaded=2 hit=1 status=403
+nested-attribute ARGS_NAMES:xml.fruit expected=xml.root.fruit loaded=2 hit=0 status=0
+nested-attribute ARGS_NAMES:fruit expected=xml.root.fruit loaded=2 hit=0 status=0

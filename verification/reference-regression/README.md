@@ -215,3 +215,30 @@ backwards-compatible fields are evidence, not fixture assertion results.
 For the narrow observable mapping currently supported, a fixture `expected.http_code` is compared only when the Rust public API reports `Outcome::Deny { status, .. }`; the row records expected and actual status and `matched`/`mismatched`. `Continue` does not imply HTTP 200: the public API has not supplied a response status, so that assertion remains `not_evaluated`. Debug/audit-log assertions and all other unmapped fields remain not evaluated. This is not native-runner parity or full fixture execution.
 
 Rows carry stable `root`, relative `path`, zero-based `ordinal`, and source-file SHA-256. Rust launcher/build failures retain one row per decodable inventory record, with expectations per key and an unevaluated disposition; file read/decode errors are reported separately because no trustworthy inventory/ordinal can be recovered. A late child lifecycle failure marks earlier rows unreliable while preserving their prior observation under `prior_evidence`; it does not convert missing output into a match. Tool coverage remains limited to request/response public Engine phases and the single verified deny-status mapping above. Build, launcher, malformed protocol, and child lifecycle failures are stage errors, not assertion results.
+
+## Prepared-record comparison (reporting only)
+
+`run_rust_batch.py` exposes `compare_prepared_records` for synthetic prepared
+records. Callers explicitly declare each field's stage, public/internal
+classification and reliability. `status` uses the existing public phase
+outcome status schema also used for `expected.http_code`. Both sides retain
+source identity, assertion disposition, original observation and provenance.
+Thus expected 201 paired with two reliable 202 observations remains two failed
+assertions while the observed field is equal; 202 versus 203 differs. Missing
+values are `not_comparable`, malformed statuses `invalid`, internal fields
+`internal_only`, and unreliable evidence is not comparable. This additive
+report compares no undeclared dimensions and makes no whole-case equivalence
+claim; equal hashes or equal predicate outcomes never establish compatibility.
+If the requested stage occurs more than once on either side, that field is
+`not_comparable`; the report never selects one duplicate and discards the rest.
+
+## 已准备记录比较（仅报告）
+
+`run_rust_batch.py` 提供针对合成已准备记录的 `compare_prepared_records`。调用方须
+明确声明字段阶段、公开/内部属性及可靠性。`status` 使用现有公开阶段结果状态结构，
+也是 `expected.http_code` 的依据。输出保留两侧源身份、断言处置、原始观测和来源信息。
+因此预期 201、两侧可靠观测均为 202 时，断言仍均失败，但观测字段相等；202 与 203
+则不同。缺失值为 `not_comparable`，无效状态为 `invalid`，内部字段为
+`internal_only`，不可靠证据不可比较。该附加报告不比较未声明维度，也不声称整个用例
+等价；相同哈希或断言结果不代表兼容。
+任一侧请求阶段出现多次时，该字段为 `not_comparable`；报告不会选择其中一项并丢弃其余观测。
