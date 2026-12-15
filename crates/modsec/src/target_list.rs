@@ -32,17 +32,17 @@ impl std::error::Error for ParseError {}
 peg::parser! {
     grammar targets() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']*
-        rule word() = (!("|" / ":" / "!" / "," / " " / "\t" / "\r" / "\n" / "\"" / "'") [_])+
+        rule word() = (!("|" / "," / ":" / "!" / " " / "\t" / "\r" / "\n" / "\"" / "'") [_])+
         // A slash-delimited name regex owns its interior, including target
         // separators such as `|`; escaped slashes do not terminate it.
         rule regex_selector() = !("/*" / "//") "/" (("\\" [_]) / (!"/" [_]))+ "/"
         rule selector() = regex_selector() / ("'" (!"'" [_])* "'") / ("\"" (!"\"" [_])* "\"") / (!("'" / "\"") !("|" / "," / " " / "\t" / "\r" / "\n") [_])+
         rule target() -> (usize, usize) = ws() start:position!() "!"? word() (":" selector())? end:position!() ws() { (start, end) }
-        pub rule list() -> Vec<(usize, usize)> = ws() first:target() rest:("|" next:target() { next })* ws() ![_] { let mut v = vec![first]; v.extend(rest); v }
+        pub rule list() -> Vec<(usize, usize)> = ws() first:target() rest:( ("|" next:target() { next }) / ("," ![' ' | '\t' | '\r' | '\n'] next:target() { next }) )* ws() ![_] { let mut v = vec![first]; v.extend(rest); v }
     }
 }
 
-/// Parse pipe-separated targets, preserving order, exclusions, selectors, and spans.
+/// Parse pipe- or comma-separated targets, preserving order, exclusions, selectors, and spans.
 pub fn parse(source: &str) -> Result<Vec<Target<'_>>, ParseError> {
     let ranges = targets::list(source).map_err(|e| {
         let offset = source
@@ -498,5 +498,18 @@ mod tests {
         assert_eq!(parsed[0].selector, Some("/^(alpha|beta)$/"));
         assert_eq!(parsed[1].selector, Some("'X|Quoted'"));
         assert_eq!(parsed[2].selector, Some("gamma"));
+    }
+
+    #[test]
+    fn comma_separates_targets_but_not_selector_or_regex_contents() {
+        let input = r#"REQUEST_METHOD,ARGS:'fruit,ripe',ARGS:/^(apple|pear)$/|REQUEST_URI"#;
+        let parsed = parse(input).unwrap();
+        assert_eq!(parsed.len(), 4);
+        assert_eq!(parsed[1].selector, Some("'fruit,ripe'"));
+        assert_eq!(parsed[2].selector, Some("/^(apple|pear)$/"));
+        assert_eq!(&input[parsed[2].span.clone()], "ARGS:/^(apple|pear)$/");
+        for malformed in ["REQUEST_METHOD,", ",ARGS", "ARGS,,TX"] {
+            assert!(parse(malformed).is_err(), "accepted {malformed:?}");
+        }
     }
 }
