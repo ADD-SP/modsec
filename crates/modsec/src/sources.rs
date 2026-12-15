@@ -88,7 +88,10 @@ impl std::ops::Deref for LoadedSources {
     }
 }
 
-pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> { load_with_receipt(path, false) }
+#[cfg(test)]
+pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> {
+    load_with_receipt(path, false)
+}
 
 pub(super) fn load_with_receipt(path: &Path, capture: bool) -> Result<LoadedSources, SourceError> {
     let mut stack = Vec::new();
@@ -134,7 +137,12 @@ fn expand(
         source,
     })?;
     if capture {
-        reads.push(SourceRead { requested_path: path.to_owned(), resolved_path: canonical.clone(), ancestry: stack.clone(), bytes: text.as_bytes().to_vec() });
+        reads.push(SourceRead {
+            requested_path: path.to_owned(),
+            resolved_path: canonical.clone(),
+            ancestry: stack.clone(),
+            bytes: text.as_bytes().to_vec(),
+        });
     }
     let physical_source: std::sync::Arc<str> = std::sync::Arc::from(text.as_str());
     if stack.is_empty() {
@@ -244,7 +252,15 @@ fn expand(
                     });
                 }
                 for target in matches {
-                    expand(&target, stack, output, expanded, root_source, reads, capture)?;
+                    expand(
+                        &target,
+                        stack,
+                        output,
+                        expanded,
+                        root_source,
+                        reads,
+                        capture,
+                    )?;
                 }
             } else {
                 let from_cwd = Path::new(".").join(include);
@@ -253,7 +269,15 @@ fn expand(
                 } else {
                     base.join(include)
                 };
-                expand(&target, stack, output, expanded, root_source, reads, capture)?;
+                expand(
+                    &target,
+                    stack,
+                    output,
+                    expanded,
+                    root_source,
+                    reads,
+                    capture,
+                )?;
             }
         } else {
             output.push(SourceLine {
