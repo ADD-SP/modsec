@@ -59,11 +59,17 @@ class ClientObservation:
         stages = [
             {"stage": "named_post_kat", "transaction": "post", "message_count": self.kat.messages,
              "outcome": self.kat.outcome, "native_phase_return": self.kat.phase_return,
-             "rust_result": self.kat.rust_result, "host_effect": self.kat.host_effect},
+             "native_phase_return_availability": "available" if self.kat.phase_return is not None else "unavailable",
+             "rust_result": self.kat.rust_result,
+             "rust_result_availability": "available" if self.kat.rust_result is not None else "unavailable",
+             "host_effect": self.kat.host_effect},
             {"stage": "fresh_get_nonmatch", "transaction": "fresh_get",
              "message_count": self.nonmatch.messages, "outcome": self.nonmatch.outcome,
              "native_phase_return": self.nonmatch.phase_return,
-             "rust_result": self.nonmatch.rust_result, "host_effect": self.nonmatch.host_effect},
+             "native_phase_return_availability": "available" if self.nonmatch.phase_return is not None else "unavailable",
+             "rust_result": self.nonmatch.rust_result,
+             "rust_result_availability": "available" if self.nonmatch.rust_result is not None else "unavailable",
+             "host_effect": self.nonmatch.host_effect},
         ]
         return {**identity, "reliability": "reliable", "raw_reference": f"{side}:stdout",
                 "original": {"stdout": self.stdout, "stderr": self.stderr,
@@ -87,11 +93,11 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
     if not kat:
         raise SystemExit(f"UNAVAILABLE {name} typed KAT output mismatch: {lines[1]!r}")
     method, outcome, phase_return, rust_result, host_effect, count, rule_id, message, data, tag1, tag2 = kat.groups()
-    if (method, outcome, host_effect, int(count), int(rule_id), message, data, tag1, tag2) != (
-            "POST", "Continue", "continue", 1, 6501, "fruit method", "method-data", "fruit:synthetic", "fruit:ordered") or (phase_return is None) == (rust_result is None):
+    if (method, host_effect, int(count), int(rule_id), message, data, tag1, tag2) != (
+            "POST", "continue", 1, 6501, "fruit method", "method-data", "fruit:synthetic", "fruit:ordered") or (phase_return is None) == (rust_result is None):
         raise SystemExit(f"UNAVAILABLE {name} measured KAT differs: {lines[1]!r}")
     nonmatch = re.fullmatch(r"NONMATCH method=(\S+) outcome=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+) messages=(\d+)", lines[2])
-    if not nonmatch or nonmatch.group(1, 2, 5, 6) != ("GET", "Continue", "continue", "0") or ((nonmatch.group(3) is None) == (nonmatch.group(4) is None)):
+    if not nonmatch or nonmatch.group(1, 5, 6) != ("GET", "continue", "0") or ((nonmatch.group(3) is None) == (nonmatch.group(4) is None)):
         raise SystemExit(f"UNAVAILABLE {name} typed nonmatch output mismatch: {lines[2]!r}")
     return ClientObservation(name, returncode, stdout, stderr,
                              Binding("ordinary-labels/explicit-named-kat", size, digest),
@@ -116,7 +122,8 @@ def project_pair(native, rust, fixture):
                        "bindings": {
                            "native": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction},
                            "rust": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction}}}
-        report = report_pair(n, r, declaration, ["message_count"])
+        report = report_pair(n, r, declaration, ["message_count", "outcome", "host_effect",
+                             "native_phase_return", "rust_result"])
         reports.append({"stage": stage, "transaction": transaction, "report": report})
     return {"stages": reports,
             "limitations": ["engine phase identity is not emitted by either KAT client"]}

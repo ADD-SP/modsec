@@ -7,8 +7,13 @@ IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordi
 # Extending the schema requires an explicit field contract and corresponding tests.
 ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange")),
                  "intervention": frozenset((True, False)),
-                 "message_count": frozenset((0, 1))}
-ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,), "message_count": (int,)}
+                 "message_count": frozenset((0, 1)),
+                 "outcome": frozenset(("Continue",)), "host_effect": frozenset(("continue",)),
+                 "rust_result": frozenset(("Ok(Continue)",)),
+                 "native_phase_return": frozenset((1,))}
+ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,), "message_count": (int,),
+                "outcome": (str,), "host_effect": (str,), "rust_result": (str,),
+                "native_phase_return": (int,)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
 RUST_BATCH_SCHEMA = "modsec-rust-reference-run-batch/v1"
