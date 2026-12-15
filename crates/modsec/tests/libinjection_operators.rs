@@ -38,3 +38,24 @@ fn detection_operator_names_are_reserved_and_case_insensitive() {
     let mut tx = rules.transaction(Request::new("apple"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn shared_rule_set_can_call_native_detectors_from_concurrent_transactions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@detectSQLi\" \"id:29105,phase:1,deny\"\n",
+            "SecRule REQUEST_METHOD \"@detectXSS\" \"id:29106,phase:1,deny\"\n",
+        ))
+        .unwrap();
+
+    std::thread::scope(|scope| {
+        for method in [b"apple".to_vec(), b"pear".to_vec(), Vec::new()] {
+            let rules = &rules;
+            scope.spawn(move || {
+                let mut tx = rules.transaction(Request::with_uri(&method, b"/"));
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            });
+        }
+    });
+}
