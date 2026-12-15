@@ -1,0 +1,7 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG lower_twice_control.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7125 MSG "lower_twice_control" DATA "3730363536313732"
+MESSAGE_COUNT 1

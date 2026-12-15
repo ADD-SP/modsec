@@ -1,0 +1,49 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG bare.conf INPUT "" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7100 MSG "bare" DATA ""
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG once.conf INPUT "" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7101 MSG "once" DATA ""
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG twice.conf INPUT "" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7102 MSG "twice" DATA ""
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_only.conf INPUT "" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7103 MSG "default_only" DATA ""
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_lower_explicit_hex.conf INPUT "" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7104 MSG "default_lower_explicit_hex" DATA ""
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_explicit_hex.conf INPUT "" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7105 MSG "default_hex_explicit_hex" DATA ""
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_reset_hex.conf INPUT "" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7106 MSG "default_hex_reset_hex" DATA ""
+MESSAGE_COUNT 1

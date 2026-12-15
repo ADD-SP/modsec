@@ -8,7 +8,7 @@
 
 ## Archived discriminator and pre-fix result
 
-The persistent native observations in this record are the archived result set: the version/source, configuration, input, and load/intervention observations are tabulated below (including the twice-applied `hexEncode` discriminator). The original probe executable and `/tmp/dflt.c` were ephemeral and are not represented as a checked-in harness; the observations are preserved here rather than claiming a currently rerunnable native fixture.
+The complete native observation bundle is now preserved at [`evidence/DEFAULT-TRANSFORM-001/`](evidence/DEFAULT-TRANSFORM-001/): minimal generated rule inputs and generator, client source, original raw output/error files, environment/dependency records, checksums and exact reproduction script. The supplied artifact `T-1283-native-fruit-transform-evidence-final.tar.gz` (SHA-256 `c7fe94d19f885e5eb7697d44c5b2a3ca4e952e2f2b4a0e29a049abdc8de36985`) supplied these files. Reproduction on the supplied reference image succeeded with `cd verification/gaps/evidence/DEFAULT-TRANSFORM-001 && ./reproduce.sh` (exit 0); it rebuilds the client, regenerates fixtures, then records observations to the raw files. The checked-in raw files preserve the original bundle results; `files.sha256` records original content hashes (the reproduction script overwrites generated results, so use a clean copy if preserving both runs).
 
 The Rust regression's pre-fix run is independently retained here: at commit `80ed94d0505e914632ac128b117a1b531870ada1`, command `cargo test -p modsec --test ordinary_transformations --locked phase_default_and_explicit_hex_encode_compose_in_order` failed (exit 101): expected `Deny { status: 403, rule_id: 234202 }`, got `Continue`. The test passed on the fix commit and current PR head.
 
@@ -36,4 +36,4 @@ Explicit unsupported boundaries: action chains/capture redesign are not included
 
 ## Reproduction
 
-`cargo test --workspace --locked`; focused fruit-label regressions are in `crates/modsec/tests/ordinary_transformations.rs`. Native probe outcomes above were obtained with the supplied unmodified v3.0.17 installation; `/tmp` harness and files are ephemeral and are not project sources.
+Native: on the supplied reference image, run `cd verification/gaps/evidence/DEFAULT-TRANSFORM-001 && ./reproduce.sh`; see its `REPORT.md` for focused invocations and interpretation. Rust: `cargo test --workspace --locked`; focused fruit-label regressions are in `crates/modsec/tests/ordinary_transformations.rs`.
