@@ -146,6 +146,7 @@ def project(discovery, outcomes, bindings=None):
                  bool(side["effective_input"]) and
                  side["conversion_evidence"] == side["effective_input"])
         if key[0] == "transformations":
+            measured_valid = False
             try:
                 def strict_hex(value):
                     if not isinstance(value, str) or len(value) % 2 or re.fullmatch(r"[0-9a-fA-F]*", value) is None:
@@ -162,25 +163,39 @@ def project(discovery, outcomes, bindings=None):
                 input_valid = (input_bytes is not None and source_input_bytes == input_bytes
                                and hashlib.sha256(input_bytes).hexdigest() == side.get("input_sha256")
                                and side.get("id") == f"transformations:{key[1]}#{key[2]}")
-                if "output" not in source_case:
+                raw_present = "output" in source_case
+                if not raw_present:
                     expectation_valid = expected_state == "not_asserted" and expected_bytes is None and expected_raw is None
+                    expected_verdict = "not_asserted"
+                elif not isinstance(source_case.get("output"), str):
+                    expectation_valid = (expected_state == "invalid_expected_output" and
+                                         expected_raw == source_case.get("output") and expected_bytes is None)
+                    expected_verdict = "invalid_expectation"
+                elif source_expected_bytes is None:
+                    expectation_valid = (expected_state == "indeterminate_expected_output" and
+                                         expected_raw == source_case.get("output") and expected_bytes is None)
+                    expected_verdict = "indeterminate_expectation"
                 else:
-                    expectation_valid = (expected_state == "assertable" and isinstance(source_case.get("output"), str)
-                                         and expected_raw == source_case.get("output")
+                    expectation_valid = (expected_state == "assertable" and expected_raw == source_case.get("output")
                                          and expected_bytes is not None and expected_bytes == source_expected_bytes)
-                valid = (isinstance(source_digest, str) and side_digest == source_digest
+                    expected_verdict = None
+                measured_valid = (isinstance(source_digest, str) and side_digest == source_digest
                          and side.get("adapter_error") is None and input_valid
                          and side.get("conversion_evidence") == "upstream_json2bin_v1"
-                         and actual_bytes is not None and expectation_valid)
+                         and actual_bytes is not None)
+                valid = measured_valid and expectation_valid
                 if valid and expected_bytes is not None:
                     valid = (side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
                              and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
                 elif valid:
-                    valid = side.get("actual_equals_expected") is None and side.get("assertion") == "not_asserted"
+                    valid = side.get("actual_equals_expected") is None and side.get("assertion") == expected_verdict
+                # Assertion defects do not erase independently authenticated measured bytes.
+                target["measured_output_hex"] = actual_bytes.hex() if measured_valid else None
+                target["measured_output_valid"] = measured_valid
             except (KeyError, TypeError, ValueError):
                 valid = False
                 expected_bytes = actual_bytes = None
-            target["actual_output_hex"] = actual_bytes.hex() if valid and actual_bytes is not None else None
+            target["actual_output_hex"] = actual_bytes.hex() if measured_valid else None
             target["actual_equality"] = (actual_bytes == expected_bytes) if valid and expected_bytes is not None else None
             target["assertion"] = side.get("assertion")
         else:

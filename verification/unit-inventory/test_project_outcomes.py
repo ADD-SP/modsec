@@ -200,6 +200,56 @@ class ProjectionTests(unittest.TestCase):
         rows = projection.project(sibling_discovery, [outcome(adapter_error="bad"), sibling])
         self.assertEqual([r["status"] for r in rows], ["unreliable", "comparable"])
 
+    def test_project_retains_measured_bytes_when_expectation_is_unavailable(self):
+        # The measured result remains attributable to these exact synthetic source
+        # bytes even though malformed/indeterminate fixture expectations cannot
+        # support an assertion.
+        with tempfile.TemporaryDirectory() as directory:
+            source_bytes = b"synthetic immutable lowercase projection KAT\n"
+            source_file = Path(directory) / "synthetic.json"
+            source_file.write_bytes(source_bytes)
+            source_hash = hashlib.sha256(source_file.read_bytes()).hexdigest()
+            cases = [
+                {"name": "lowercase", "input": "APPLE", "output": 7},
+                {"name": "lowercase", "input": "PEAR", "output": r"\xG1"},
+            ]
+            discovery = {"cases": [
+                {"category": "transformations", "source": "transformations/synthetic.json",
+                 "ordinal": i, "sha256": source_hash, "case": case}
+                for i, case in enumerate(cases)]}
+
+            def result(i, **changes):
+                case = cases[i]
+                row = {"category": "transformations", "source": "transformations/synthetic.json",
+                       "ordinal": i, "id": f"transformations:transformations/synthetic.json#{i}",
+                       "source_sha256": source_hash,
+                       "input_hex": case["input"].encode().hex(),
+                       "input_sha256": hashlib.sha256(case["input"].encode()).hexdigest(),
+                       "conversion_evidence": "upstream_json2bin_v1",
+                       "expected_output_raw": case["output"],
+                       "expected_output_state": ("invalid_expected_output" if i == 0 else "indeterminate_expected_output"),
+                       "expected_output_hex": None, "actual_output_hex": b"apple".hex(),
+                       "actual_equals_expected": None,
+                       "assertion": ("invalid_expectation" if i == 0 else "indeterminate_expectation"),
+                       "adapter_error": None}
+                row.update(changes)
+                return row
+
+            projected = projection.project(discovery, [result(0), result(1)])
+            self.assertEqual([row["status"] for row in projected], ["comparable", "comparable"])
+            self.assertEqual([row["measured_output_hex"] for row in projected],
+                             [b"apple".hex(), b"apple".hex()])
+            self.assertTrue(all(row["measured_output_valid"] for row in projected))
+            self.assertEqual([row["actual_equality"] for row in projected], [None, None])
+            self.assertEqual([row["assertion"] for row in projected],
+                             ["invalid_expectation", "indeterminate_expectation"])
+            for i, stale in enumerate((result(0, source_sha256="stale"),
+                                       result(1, input_sha256="stale"),
+                                       result(0, actual_output_hex="zz"))):
+                row = projection.project(discovery, [stale])[i if i < 2 else 0]
+                self.assertNotEqual(row["status"], "comparable")
+                self.assertIsNone(row["measured_output_hex"])
+
 
 if __name__ == "__main__":
     unittest.main()
