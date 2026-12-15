@@ -588,7 +588,8 @@ class AssertionDispositionTests(unittest.TestCase):
         summary = next(row["summary"] for row in rows if "summary" in row)
         self.assertEqual(case["disposition"], "adapter_error")
         self.assertEqual(case["actual"], {"kind": "not_available", "diagnostic": "child_lifecycle_failure"})
-        self.assertEqual(case["assertions"], "not_evaluated")
+        self.assertEqual(case["assertions"]["http_code"]["disposition"], "not_evaluated")
+        self.assertEqual(case["prior_evidence"]["kind"], "diagnostic")
         self.assertEqual(summary, {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"adapter_error": 1}})
 
 class LateChildFailureAccountingTests(unittest.TestCase):
@@ -649,3 +650,62 @@ class LateChildFailureAccountingTests(unittest.TestCase):
         self.assertEqual(record["disposition"], "adapter_error")
         self.assertEqual(rows[-1]["summary"]["replayed"], 0)
         self.assertEqual(rows[-1]["summary"]["dispositions"], {"adapter_error": 1})
+
+    def test_build_failure_unreadable_file_has_explicit_missing_hash_reason(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory, "case.json")
+            fixture.write_text("[]")
+            readable = Path(directory, "readable.json")
+            readable.write_text("[{}]")
+            original_read = Path.read_bytes
+
+            def fail_fixture_read(path):
+                if path == fixture:
+                    raise OSError("synthetic unreadable fixture")
+                return original_read(path)
+
+            output = io.StringIO()
+            failed_build = type("Build", (), {"returncode": 1, "stderr": "synthetic build failure"})()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=failed_build), \
+                 patch.object(Path, "read_bytes", fail_fixture_read), \
+                 contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(MODULE.main(), 1)
+        row = json.loads(output.getvalue().splitlines()[0])
+        self.assertEqual(row["disposition"], "file_error")
+        self.assertEqual(row["path"], "case.json")
+        self.assertIsNone(row["source_file_sha256"])
+        self.assertEqual(row["hash_unavailable_reason"], "file_read_failed")
+        readable_row = json.loads(output.getvalue().splitlines()[1])
+        self.assertEqual(readable_row["source_file_sha256"], MODULE.hashlib.sha256(b"[{}]").hexdigest())
+        self.assertNotIn("hash_unavailable_reason", readable_row)
+
+    def test_normal_replay_unreadable_file_has_explicit_missing_hash_reason(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory, "case.json")
+            fixture.write_text("[]")
+            original_read = Path.read_bytes
+
+            def fail_fixture_read(path):
+                if path == fixture:
+                    raise OSError("synthetic unreadable fixture")
+                return original_read(path)
+
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=OSError("synthetic launch failure")), \
+                 patch.object(Path, "read_bytes", fail_fixture_read), \
+                 contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        row = next(item for item in rows if item.get("path") == "case.json")
+        self.assertEqual(row["disposition"], "file_error")
+        self.assertIsNone(row["source_file_sha256"])
+        self.assertEqual(row["hash_unavailable_reason"], "file_read_failed")
