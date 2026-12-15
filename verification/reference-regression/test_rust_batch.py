@@ -50,18 +50,18 @@ class RustBatchFrameTests(unittest.TestCase):
                 "request": {"method": "GET", "uri": "/", "headers": {}}}
         fields = frame(case).split("\t")
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
-        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0", "-1", "-1", "-1"])
+        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0", "-1", "-", "-1", "-1"])
 
     def test_synthetic_response_frame_keeps_status_headers_chunks_and_empty_presence(self):
         case = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}},
-                "response": {"status": 204, "headers": {"X-Control": "yes"}, "body": ["a", "", "b"]}}
+                "response": {"status": 204, "protocol": "HTTP/2", "headers": {"X-Control": "yes"}, "body": ["a", "", "b"]}}
         fields = frame(case).split("\t")
-        self.assertEqual(fields[-8:], ["204", "1", b"X-Control".hex(), b"yes".hex(), "3", b"a".hex(), "", b"b".hex()])
+        self.assertEqual(fields[-9:], ["204", "+" + b"HTTP/2".hex(), "1", b"X-Control".hex(), b"yes".hex(), "3", b"a".hex(), "", b"b".hex()])
         empty = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}},
                  "response": {"status": 201, "headers": {}, "body": []}}
-        self.assertEqual(frame(empty).split("\t")[-3:], ["201", "0", "0"])
+        self.assertEqual(frame(empty).split("\t")[-4:], ["201", "-", "0", "0"])
         absent = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}}}
-        self.assertEqual(frame(absent).split("\t")[-3:], ["-1", "-1", "-1"])
+        self.assertEqual(frame(absent).split("\t")[-4:], ["-1", "-", "-1", "-1"])
 
     def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
         rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']

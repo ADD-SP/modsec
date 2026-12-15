@@ -151,14 +151,16 @@ JSON bytes are not represented as SecLang. It also records the upstream
 per-case config source `SecDebugLogLevel 9\n`, but does **not** apply it to the
 Rust engine. It does not reproduce fixture skip gates or other configuration.
 It executes request headers, request body, response headers, response body,
-then logging in order. An append-only response frame carries status, ordered
-headers and body chunks. `-1` preserves an absent response component while
-zero preserves an explicitly empty collection; omitted response status is not
-invented. Response header/body variables are consumed by their corresponding
+then logging in order. An append-only response frame carries status, protocol,
+ordered headers and body chunks. Each component's presence is independent;
+`-1` preserves an absent status/collection and zero preserves an explicitly
+empty collection. Omitted protocol remains absent. Response header/body variables are consumed by their corresponding
 phases. The engine exposes a contiguous borrowed body, so chunk boundaries are
 preserved on the wire but necessarily concatenated for engine consumption.
-Observed denial status is taken from the phase `Outcome`, never from fixture
-expectations. These controls are local synthetic tests, not corpus replays.
+Observed effective status is taken from the last phase `Outcome` carrying an
+intervention status, matching `regression.cc`'s per-stage `actions()` updates;
+it is never taken from fixture expectations. These controls are local synthetic
+tests, not corpus replays.
 Per-case expected assertions are retained individually. Only `expected.http_code`
 with a Rust `Outcome::Deny { status, .. }` is evaluated; that mapping records
 expected and actual status and a matched/mismatched disposition. All other

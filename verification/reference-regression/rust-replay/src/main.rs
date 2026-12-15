@@ -59,6 +59,7 @@ fn process(line: &str) -> String {
             values.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
         }
         let status = parse_count(it.next(), "response_status")?;
+        let response_protocol = parse_optional_hex(it.next(), "response_protocol")?;
         let response_headers_count = parse_count(it.next(), "response_header_count")?;
         let mut response_names = Vec::new();
         let mut response_values = Vec::new();
@@ -77,13 +78,6 @@ fn process(line: &str) -> String {
                 response_chunks
                     .push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
             }
-        }
-        if status.is_none() != response_headers_count.is_none()
-            || status.is_none() != response_body_count.is_none()
-        {
-            return Err(ReplayError::Frame(
-                "inconsistent_response_presence".to_owned(),
-            ));
         }
         if it.next().is_some() {
             return Err(ReplayError::Frame("trailing_frame_data".to_owned()));
@@ -107,15 +101,16 @@ fn process(line: &str) -> String {
             if !(100..=999).contains(&status) {
                 return Err(ReplayError::Frame("invalid_response_status".to_owned()));
             }
-            request = request
-                .with_response_status(status as u16)
-                .with_response_protocol(b"HTTP/1.1");
-            if response_headers_count.is_some() {
-                request = request.with_response_headers(&response_headers);
-            }
-            if response_body_count.is_some() {
-                request = request.with_response_body(&response_body);
-            }
+            request = request.with_response_status(status as u16);
+        }
+        if let Some(protocol) = response_protocol.as_deref() {
+            request = request.with_response_protocol(protocol);
+        }
+        if response_headers_count.is_some() {
+            request = request.with_response_headers(&response_headers);
+        }
+        if response_body_count.is_some() {
+            request = request.with_response_body(&response_body);
         }
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
@@ -174,6 +169,19 @@ fn parse_count(value: Option<&str>, field: &str) -> Result<Option<usize>, Replay
     }
 }
 
+fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>>, ReplayError> {
+    let value = value.ok_or_else(|| ReplayError::Frame(format!("missing_{field}")))?;
+    if value == "-" {
+        Ok(None)
+    } else if let Some(hex) = value.strip_prefix('+') {
+        decode(hex)
+            .map(Some)
+            .map_err(|error| ReplayError::Frame(error.to_owned()))
+    } else {
+        Err(ReplayError::Frame(format!("invalid_{field}")))
+    }
+}
+
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
@@ -189,7 +197,7 @@ mod tests {
     use super::process;
     fn frame(r: &str, m: &str) -> String {
         format!(
-            "1\t{}\t{}\t{}\t0\t-1\t-1\t-1",
+            "1\t{}\t{}\t{}\t0\t-1\t-\t-1\t-1",
             r.as_bytes()
                 .iter()
                 .map(|b| format!("{b:02x}"))
@@ -219,10 +227,10 @@ mod tests {
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-1\t-1\t-1")
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-1\t-\t-1\t-1")
                 .starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0\t-1\t-1\t-1").starts_with("load_error\t"));
+        assert!(process("1\t00\t47\t2f\t0\t-1\t-\t-1\t-1").starts_with("load_error\t"));
     }
     #[test]
     fn multiline_rules_and_separate_records_keep_framing() {
@@ -244,7 +252,7 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\t");
         let mut input = input;
-        input.push_str("\t201\t1\t582d436f6e74726f6c\t796573\t2\t61\t62");
+        input.push_str("\t201\t+485454502f322e30\t1\t582d436f6e74726f6c\t796573\t2\t61\t62");
         let output = process(&input);
         assert!(
             output.contains("response_headers=deny(status=418;rule_id=77)"),
@@ -255,18 +263,21 @@ mod tests {
     }
 
     #[test]
-    fn inconsistent_and_truncated_response_frames_are_rejected() {
+    fn independently_absent_response_parts_are_allowed_and_truncation_is_rejected() {
         let base = frame("SecRuleEngine On", "GET")
             .split('\t')
             .take(5)
             .collect::<Vec<_>>()
             .join("\t");
+        assert!(process(&format!("{base}\t200\t-\t-1\t-1")).starts_with("observed\t"));
+        assert!(process(&format!("{base}\t-1\t-\t0\t-1")).starts_with("observed\t"));
         assert!(
-            process(&format!("{base}\t200\t-1\t-1"))
-                .starts_with("frame_error\tinconsistent_response_presence")
+            process(&format!("{base}\t200\t-\t0\t1"))
+                .starts_with("frame_error\tmissing_frame_field")
         );
         assert!(
-            process(&format!("{base}\t200\t0\t1")).starts_with("frame_error\tmissing_frame_field")
+            process(&format!("{base}\t-1\tbad\t-1\t-1"))
+                .starts_with("frame_error\tinvalid_response_protocol")
         );
     }
 }

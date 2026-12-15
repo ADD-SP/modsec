@@ -150,7 +150,7 @@ def frame(case):
     # counts distinguish absent collections from explicitly empty ones.
     response = case.get("response")
     if response is None:
-        fields.extend(("-1", "-1", "-1"))
+        fields.extend(("-1", "-", "-1", "-1"))
     else:
         if not isinstance(response, dict):
             raise ValueError("unsupported_response")
@@ -163,7 +163,11 @@ def frame(case):
             raise ValueError("unsupported_response_headers")
         if response_body is not None and (not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body)):
             raise ValueError("unsupported_response_body")
-        fields.extend((str(status), str(len(response_headers) if response_headers is not None else -1)))
+        response_protocol = response.get("protocol")
+        if response_protocol is not None and not isinstance(response_protocol, str):
+            raise ValueError("unsupported_response_protocol")
+        protocol_field = "-" if response_protocol is None else "+" + hx(response_protocol)
+        fields.extend((str(status), protocol_field, str(len(response_headers) if response_headers is not None else -1)))
         if response_headers is not None:
             for name, value in response_headers.items():
                 fields.extend((hx(name), hx(value)))
