@@ -43,7 +43,49 @@ fn malformed_or_unsupported_update_is_rejected() {
         "SecRuleUpdateActionById nope \"msg:'x'\"",
         "SecRuleUpdateActionById 42301 \"unknown:'x'\"",
         "SecRuleUpdateActionById 42301 \"\"",
+        "SecRuleUpdateActionById 42301 \"severity:purple\"",
     ] {
         assert!(Engine.load(input).is_err(), "accepted {input}");
     }
+}
+
+#[test]
+fn severity_updates_are_applied_in_order_and_keep_message_and_other_metadata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42310,phase:1,pass,tag:'orchard',severity:2\"\n",
+            "SecRuleUpdateActionById 42310 \"severity:WARNING\"\n",
+            "SecRuleUpdateActionById 42310 \"msg:'pear',severity:4\"\n",
+            "SecRuleUpdateActionById 42310 \"severity:CRITICAL\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    let message = &tx.messages()[0];
+    assert_eq!(message.rule_id, 42310);
+    assert_eq!(message.message.as_deref(), Some("pear"));
+    assert_eq!(message.severity, Some(modsec::Severity::Critical));
+    assert_eq!(message.tags, ["orchard"]);
+}
+
+#[test]
+fn severity_update_without_message_preserves_original_message_and_missing_id_is_noop() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42311 \"severity:4\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42311,phase:1,pass,msg:'apple',tag:'fruit'\"\n",
+            "SecRuleUpdateActionById 42399 \"severity:CRITICAL\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    let message = &tx.messages()[0];
+    assert_eq!(message.rule_id, 42311);
+    assert_eq!(message.message.as_deref(), Some("apple"));
+    assert_eq!(message.severity, Some(modsec::Severity::Numeric(4)));
+    assert_eq!(message.tags, ["fruit"]);
 }
