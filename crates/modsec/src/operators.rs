@@ -130,6 +130,10 @@ pub enum StringOperator {
     Streq,
     /// Search for `parameter` as a byte subsequence of `input` (`@contains`).
     Contains,
+    /// Match a complete ASCII word in the input (`@containsWord`).
+    ContainsWord,
+    /// Search for the parameter as a byte substring (`@strmatch`).
+    Strmatch,
     /// Test whether `input` starts with `parameter` (`@beginsWith`).
     BeginsWith,
     /// Test whether `input` ends with `parameter` (`@endsWith`).
@@ -156,6 +160,10 @@ impl StringOperator {
             Self::Contains => {
                 parameter.is_empty() || input.windows(parameter.len()).any(|part| part == parameter)
             }
+            Self::ContainsWord => contains_word(input, parameter),
+            Self::Strmatch => {
+                parameter.is_empty() || input.windows(parameter.len()).any(|part| part == parameter)
+            }
             Self::BeginsWith => input.starts_with(parameter),
             Self::EndsWith => input.ends_with(parameter),
             Self::Within => {
@@ -163,6 +171,22 @@ impl StringOperator {
             }
         }
     }
+}
+
+fn contains_word(input: &[u8], word: &[u8]) -> bool {
+    if word.is_empty() {
+        return true;
+    }
+    input.windows(word.len()).enumerate().any(|(start, part)| {
+        let end = start + part.len();
+        part == word
+            && (start == 0 || !is_word_byte(input[start - 1]))
+            && (end == input.len() || !is_word_byte(input[end]))
+    })
+}
+
+fn is_word_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_'
 }
 
 /// Supported integer comparison operators.
@@ -265,6 +289,29 @@ mod tests {
         assert!(StringOperator::BeginsWith.evaluate(b"abc", b""));
         assert!(StringOperator::EndsWith.evaluate(b"abc", b""));
         assert!(!StringOperator::Contains.evaluate(b"", b"a"));
+    }
+
+    #[test]
+    fn word_search_uses_ascii_word_boundaries_and_raw_bytes() {
+        let op = StringOperator::ContainsWord;
+        assert!(op.evaluate(b"red apple, green pear", b"apple"));
+        assert!(!op.evaluate(b"pineapple", b"apple"));
+        assert!(op.evaluate(b"apple apple", b"apple"));
+        assert!(op.evaluate(b"apple\0pear", b"apple"));
+        assert!(op.evaluate(b"x", b""));
+        assert!(!op.evaluate(b"", b"fruit"));
+        assert!(op.evaluate(b"fruit", b"fruit"));
+        assert!(!op.evaluate(b"Fruit", b"fruit"));
+    }
+
+    #[test]
+    fn strmatch_is_a_byte_substring_search() {
+        let op = StringOperator::Strmatch;
+        assert!(op.evaluate(b"fruit", b""));
+        assert!(op.evaluate(b"red apple", b"apple"));
+        assert!(op.evaluate(b"pineapple", b"apple"));
+        assert!(!op.evaluate(b"", b"fruit"));
+        assert!(op.evaluate(b"pear", b"pear"));
     }
 
     #[test]
