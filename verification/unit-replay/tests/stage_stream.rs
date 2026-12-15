@@ -73,6 +73,7 @@ fn malformed_and_incomplete_frames_are_terminal_failures_not_partial_success() {
         "STAGE\tgood\t474554\t2f\t\nHEADER\tgood\t582d58\t4z\n",
         "HEADER\tnone\t582d58\t76\n",
         "STAGE\tgood\t474554\t2f\t\nUNKNOWN\tx\n",
+        "STAGE\tgood\t474554\t2f\t\nBODY\tgood\t61\nBODY\tgood\t62\n",
     ] {
         let output = run(&format!("{RULES_FRAME}STAGE\tqueued\t474554\t2f\t\n{bad}"));
         assert!(!output.status.success());
@@ -92,6 +93,41 @@ fn malformed_and_incomplete_frames_are_terminal_failures_not_partial_success() {
         String::from_utf8(no_rules.stdout)
             .unwrap()
             .contains("rules_frame_missing")
+    );
+}
+
+#[test]
+fn request_body_known_answers_preserve_presence_empty_and_arbitrary_bytes() {
+    let rules = "SecRuleEngine On\nSecRule REQUEST_BODY \"@streq 3\" \"id:73201,phase:2,pass\"\n";
+    let hex: String = rules.bytes().map(|byte| format!("{byte:02x}")).collect();
+    let frames = format!(
+        "RULES\t{hex}\nSTAGE\tabsent\t474554\t2f\t\nSTAGE\tempty\t474554\t2f\t\nBODY\tempty\t\nSTAGE\tbinary\t474554\t2f\t\nBODY\tbinary\t003dff\nSTAGE\tmatch\t474554\t2f\t\nBODY\tmatch\t33\n"
+    );
+    let output = run(&frames);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(!stdout.contains("STAGE\tabsent\tBODY"), "{stdout}");
+    assert!(!stdout.contains("STAGE\tempty\tBODY"), "{stdout}");
+    assert!(
+        stdout.contains("STAGE\tbinary\tBODY\tContinue\t\n"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tmatch\tBODY\tContinue\t73201"),
+        "{stdout}"
+    );
+    let absent_empty = run(&format!(
+        "RULES\t{hex}\nSTAGE\tx\t474554\t2f\t\nBODY\tx\ta\n"
+    ));
+    assert!(!absent_empty.status.success());
+    assert!(
+        String::from_utf8(absent_empty.stdout)
+            .unwrap()
+            .contains("invalid_hex_length")
     );
 }
 
