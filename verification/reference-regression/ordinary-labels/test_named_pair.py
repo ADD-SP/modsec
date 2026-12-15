@@ -41,9 +41,9 @@ class CoordinatorValidation(unittest.TestCase):
     def test_valid_output_preserves_raw_stream_and_typed_binding(self):
         lines = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}\n"
-                 "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method "
+                 "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=1 id=6501 msg=fruit method "
                  "data=method-data tags=fruit:synthetic,fruit:ordered\n"
-                 "NONMATCH method=GET outcome=Continue messages=0\n").encode()
+                 "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n").encode()
         stderr = b"client diagnostic\n"
         result = coordinator.parse_client("rust", lines, stderr, 0, coordinator.EXPECTED_SHA256, 164)
         self.assertEqual(result.stdout, lines)
@@ -53,16 +53,16 @@ class CoordinatorValidation(unittest.TestCase):
             "ordinary-labels/explicit-named-kat", 164, coordinator.EXPECTED_SHA256))
         self.assertEqual(result.kat, coordinator.KatObservation(
             "POST", "Continue", 1, 6501, "fruit method", "method-data",
-            ("fruit:synthetic", "fruit:ordered")))
-        self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", 0))
+            ("fruit:synthetic", "fruit:ordered"), None, "Ok(Continue)", "continue"))
+        self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", 0, None, "Ok(Continue)", "continue"))
 
     def test_measured_records_reach_stage_projection(self):
         from stage_projection import project_pair
         line = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
                 f"bytes_hex={coordinator.EXPECTED.hex()}\n"
-                "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method "
+                "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=1 id=6501 msg=fruit method "
                 "data=method-data tags=fruit:synthetic,fruit:ordered\n"
-                "NONMATCH method=GET outcome=Continue messages=0\n").encode()
+                "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n").encode()
         n = coordinator.parse_client("native", line, b"native diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
         r = coordinator.parse_client("rust", line, b"rust diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
         result = coordinator.project_pair(n, r, coordinator.EXPECTED)

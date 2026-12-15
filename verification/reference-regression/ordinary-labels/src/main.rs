@@ -47,7 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
         assert_eq!(outcome, Outcome::Continue);
         println!(
-            "KAT method=POST outcome={outcome:?} messages={} id={} msg={} data={} tags={}",
+            "KAT method=POST outcome={outcome:?} rust_result=Ok(Continue) host_effect=continue messages={} id={} msg={} data={} tags={}",
             messages.len(),
             m.rule_id,
             m.message.as_deref().unwrap_or(""),
@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut miss = rules.transaction(Request::with_uri(b"GET", b"/fruit/item"));
         assert_eq!(miss.process_request_headers()?, Outcome::Continue);
         assert!(miss.messages().is_empty());
-        println!("NONMATCH method=GET outcome=Continue messages=0");
+        println!("NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0");
         return Ok(());
     }
     let engine = Engine;
