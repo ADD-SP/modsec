@@ -36,3 +36,16 @@ records, reordered rows, duplicate labels, missing and
 orphan positions, wrong verdict types, stale digest, absent binding, and
 conflicting/missing conversion evidence. This projection is not a rewrite of
 VERIF-REF-REGRESSION-001 and claims no broader replay coverage.
+
+Transformation records are validated independently: row ID, category/path/ordinal,
+source digest, converted input bytes and SHA-256, conversion marker, original
+expected value, expected bytes, measured output bytes, actual-equality boolean,
+assertion and adapter status must cohere. Both byte outputs remain available;
+equality does not replace the fixture assertion. A reliably measured wrong
+output is `comparable` with equality false and assertion failure, not a pass.
+Empty bytes differ from missing fields. KATs cover same/different wrong outputs,
+empty versus absent, stale hashes, changed identity, malformed expectation,
+duplicates and a valid later sibling. Schema/conversion changes invalidate
+transformation projections; input-conversion changes also invalidate its hashes
+and prior transformation replays, but not operator verdicts. Checked-in legacy
+transformation results predate this schema and must be regenerated before join.

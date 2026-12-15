@@ -1,0 +1,1 @@
+Repeated raw public-field output identical; cmp exit=0

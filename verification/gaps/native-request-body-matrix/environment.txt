@@ -1,0 +1,75 @@
+Tue Dec 15 11:51:30 UTC 2026
+Linux 12d7d766a27f 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+3.0.17
+/usr/local
+-I/usr/local/include -lmodsecurity 
+	linux-vdso.so.1 (0x00007ffcf7394000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000077259c6e4000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000077259c47a000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000077259c44d000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000077259c259000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000077259c167000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000077259c129000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000077259bf71000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000077259bf2d000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000077259be7e000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000077259be77000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000077259be6e000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000077259be62000)
+	/lib64/ld-linux-x86-64.so.2 (0x000077259c96d000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000077259bd72000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000077259bd48000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000077259bd16000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000077259bce1000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000077259bcc3000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000077259bc7a000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000077259bc66000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000077259bb56000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000077259b518000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000077259b4c0000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000077259b45c000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000077259b44b000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000077259b381000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000077259b373000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000077259b353000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000077259b320000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000077259b138000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000077259af0f000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000077259aec4000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000077259ae6e000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000077259ade2000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000077259ad0a000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000077259acdc000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000077259acd6000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000077259acc8000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000077259acaa000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000077259ac87000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000077259aae6000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000077259aad0000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000077259aac9000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000077259aab6000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000077259aaa9000)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+f7e112972d8d58b7991d847dc01d4e81b0ffdfc383ecd0d19654954e8e5d0a54  matrix.cpp
+d15feadbd7b80154537131fcf8d7957f1745850d8d6af4e36e1c16f2bfc0c70b  matrix
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+LD_LIBRARY_PATH=/usr/local/lib
+configure: LMDB is disabled by default. Use --with-lmdb to enable.

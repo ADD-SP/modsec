@@ -1,0 +1,48 @@
+runtime=ModSecurity v3.0.17 (Linux)
+loaded=5 parser_error=""
+transaction=1 uri=/fruit method="apple" version=1.1
+processURI=1
+point=before_request_headers retained=0
+processRequestHeaders=1
+point=after_request_headers retained=4
+id=85901 phase=1 disruptive=0 match="Matched \"Operator `StrEq' with parameter `apple' against variable `REQUEST_METHOD' (Value: `apple' )" message="literal exact" data="method=apple;name=REQUEST_METHOD;value=apple;names=REQUEST_METHOD;values=apple" reference="v0,5"
+id=85902 phase=1 disruptive=0 match="Matched \"Operator `Contains' with parameter `apple' against variable `REQUEST_METHOD' (Value: `apple' )" message="literal contains" data="method=apple;name=REQUEST_METHOD;value=apple;names=REQUEST_METHOD;values=apple" reference="o0,5v0,5"
+id=85903 phase=1 disruptive=0 match="Matched \"Operator `StrEq' with parameter `APPLE' against variable `REQUEST_METHOD' (Value: `apple' )" message="uppercase exact" data="method=apple;name=REQUEST_METHOD;value=APPLE;names=REQUEST_METHOD;values=APPLE" reference="v0,5t:uppercase"
+id=85904 phase=1 disruptive=0 match="" message="later macros" data="method=apple;name=;value=;names=;values=" reference=""
+transaction=2 uri=/fruit method="pineapple" version=1.1
+processURI=1
+point=before_request_headers retained=0
+processRequestHeaders=1
+point=after_request_headers retained=2
+id=85902 phase=1 disruptive=0 match="Matched \"Operator `Contains' with parameter `apple' against variable `REQUEST_METHOD' (Value: `pineapple' )" message="literal contains" data="method=pineapple;name=REQUEST_METHOD;value=pineapple;names=REQUEST_METHOD;values=pineapple" reference="o4,5v0,9"
+id=85904 phase=1 disruptive=0 match="" message="later macros" data="method=pineapple;name=;value=;names=;values=" reference=""
+transaction=3 uri=/fruit method="pear" version=1.1
+processURI=1
+point=before_request_headers retained=0
+processRequestHeaders=1
+point=after_request_headers retained=2
+id=85904 phase=1 disruptive=0 match="" message="later macros" data="method=pear;name=;value=;names=;values=" reference=""
+id=85905 phase=1 disruptive=0 match="Matched \"Operator `StrEq' with parameter `pear' against variable `REQUEST_METHOD' (Value: `pear' )" message="later pear" data="method=pear;name=REQUEST_METHOD;value=pear;names=REQUEST_METHOD;values=pear" reference="v0,4"
+transaction=4 uri=/fruit method="APPLE" version=1.1
+processURI=1
+point=before_request_headers retained=0
+processRequestHeaders=1
+point=after_request_headers retained=2
+id=85903 phase=1 disruptive=0 match="Matched \"Operator `StrEq' with parameter `APPLE' against variable `REQUEST_METHOD' (Value: `APPLE' )" message="uppercase exact" data="method=APPLE;name=REQUEST_METHOD;value=APPLE;names=REQUEST_METHOD;values=APPLE" reference="v0,5t:uppercase"
+id=85904 phase=1 disruptive=0 match="" message="later macros" data="method=APPLE;name=;value=;names=;values=" reference=""
+transaction=5 uri=/fruit method="apple" version=1.1
+processURI=1
+point=before_request_headers retained=0
+processRequestHeaders=1
+point=after_request_headers retained=4
+id=85901 phase=1 disruptive=0 match="Matched \"Operator `StrEq' with parameter `apple' against variable `REQUEST_METHOD' (Value: `apple' )" message="literal exact" data="method=apple;name=REQUEST_METHOD;value=apple;names=REQUEST_METHOD;values=apple" reference="v0,5"
+id=85902 phase=1 disruptive=0 match="Matched \"Operator `Contains' with parameter `apple' against variable `REQUEST_METHOD' (Value: `apple' )" message="literal contains" data="method=apple;name=REQUEST_METHOD;value=apple;names=REQUEST_METHOD;values=apple" reference="o0,5v0,5"
+id=85903 phase=1 disruptive=0 match="Matched \"Operator `StrEq' with parameter `APPLE' against variable `REQUEST_METHOD' (Value: `apple' )" message="uppercase exact" data="method=apple;name=REQUEST_METHOD;value=APPLE;names=REQUEST_METHOD;values=APPLE" reference="v0,5t:uppercase"
+id=85904 phase=1 disruptive=0 match="" message="later macros" data="method=apple;name=;value=;names=;values=" reference=""
+transaction=6 uri=/fruit method="pear" version=1.1
+processURI=1
+point=before_request_headers retained=0
+processRequestHeaders=1
+point=after_request_headers retained=2
+id=85904 phase=1 disruptive=0 match="" message="later macros" data="method=pear;name=;value=;names=;values=" reference=""
+id=85905 phase=1 disruptive=0 match="Matched \"Operator `StrEq' with parameter `pear' against variable `REQUEST_METHOD' (Value: `pear' )" message="later pear" data="method=pear;name=REQUEST_METHOD;value=pear;names=REQUEST_METHOD;values=pear" reference="v0,4"

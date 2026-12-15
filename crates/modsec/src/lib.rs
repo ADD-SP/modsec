@@ -162,6 +162,8 @@ pub mod phrase;
 pub mod process_clock;
 pub mod regex;
 pub mod request_body;
+pub mod request_body_buffer;
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -2241,6 +2243,15 @@ pub struct RuleMessageContext {
 pub enum MatchReason {
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
+    /// A successful method string comparison, retaining its subject identity,
+    /// original and transformed bytes, operator spelling, and literal operand.
+    RequestMethodMatch {
+        subject_name: String,
+        original: Vec<u8>,
+        transformed: Vec<u8>,
+        operator: String,
+        operand: Vec<u8>,
+    },
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -2525,7 +2536,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
     /// must keep it alive and immutable until the transaction is dropped. This API
-    /// accepts one complete body; streaming and chunk delivery are not supported.
+    /// accepts one complete body. For chunked host input, stage ordinary chunks in
+    /// [`RequestBodyBuffer`] and attach its slice once; this does not stream processing.
     /// A body supplied to [`Request`] at construction counts as already present.
     ///
     /// # Example
