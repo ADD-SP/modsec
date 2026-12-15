@@ -158,8 +158,9 @@ fn metadata_expansion_distinguishes_surviving_and_deleted_tx_labels() {
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:1160,phase:1,pass,setvar:TX.fruit=apple\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:1161,phase:1,pass,logdata:'survivor=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1162,phase:1,pass,setvar:!TX.fruit\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1163,phase:1,pass,logdata:'deleted=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1162,phase:1,pass,setvar:TX.fruit=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1163,phase:1,pass,setvar:!TX.fruit\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1164,phase:1,pass,logdata:'deleted=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
     )).unwrap();
 
     let mut get = rules.transaction(Request::new("GET"));
@@ -168,13 +169,16 @@ fn metadata_expansion_distinguishes_surviving_and_deleted_tx_labels() {
     assert_eq!(surviving.logdata.as_deref(), Some("survivor=apple"));
     assert_eq!(surviving.tags, ["fruit:apple"]);
 
-    // POST is a genuine method control: it cannot execute the GET setup rule.
+    // POST seeds and deletes the label within this transaction before the
+    // observation, proving deletion rather than merely testing absence.
     let mut post = rules.transaction(Request::new("POST"));
     post.process_request_headers().unwrap();
-    let deleted = post.messages().iter().find(|m| m.rule_id == 1163).unwrap();
+    let deleted = post.messages().iter().find(|m| m.rule_id == 1164).unwrap();
     assert_eq!(deleted.logdata.as_deref(), Some("deleted="));
     assert_eq!(deleted.tags, ["fruit:"]);
     assert!(post.messages().iter().all(|m| m.rule_id != 1160));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1162));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1163));
 }
 
 #[test]
