@@ -318,7 +318,7 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if member_capture && yes && captures.is_none() {
+                                        if member_capture && yes {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -375,7 +375,7 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if member_capture && yes && captures.is_none() {
+                                        if member_capture && yes {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -439,7 +439,7 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let matched = found.is_some();
-                                        if member_capture && matched && captures.is_none() {
+                                        if member_capture && matched {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -663,7 +663,7 @@ pub(super) fn request_headers(
                                                 candidate,
                                             )?;
                                             let matched = found.is_some();
-                                            if member_capture && matched && captures.is_none() {
+                                            if member_capture && matched {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
                                             }
@@ -774,7 +774,7 @@ pub(super) fn request_headers(
                                             value,
                                         )?;
                                         let found_matches = found.is_some();
-                                        if member_capture && found_matches && captures.is_none() {
+                                        if member_capture && found_matches {
                                             captures = found;
                                             capture_subject = Some(value.to_vec());
                                         }
