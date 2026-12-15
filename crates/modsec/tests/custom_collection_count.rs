@@ -88,7 +88,9 @@ fn custom_collection_count_preserves_typed_provider_error() {
     let modsec::TransactionError::Variable(provider) = error else {
         panic!("expected typed variable transaction error");
     };
-    assert!(provider.source().is_some_and(|source| {
-        source.downcast_ref::<FruitFailure>() == Some(&FruitFailure)
-    }));
+    assert!(
+        provider
+            .source()
+            .is_some_and(|source| { source.downcast_ref::<FruitFailure>() == Some(&FruitFailure) })
+    );
 }
