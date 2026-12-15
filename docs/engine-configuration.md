@@ -6,7 +6,7 @@ Implement `Operator` as a `Send + Sync + Debug` synchronous byte predicate, then
 
 Registrations reject names already dispatched unconditionally as built-ins, with typed `Builtin` registration errors. Operator built-in aliases and case-insensitive spelling follow operator dispatch; action built-ins are protected case-insensitively. Names outside the current built-in vocabulary remain available for custom implementations. Invalid syntax and duplicate names have separate registration errors.
 
-`EngineConfig` can also hold a `TransformationRegistry` through `transformations_mut()` or `with_transformations()`. This is a composable configuration slot only: the current loader does not resolve or execute custom transformation syntax. Do not infer transformation support from successful registration. Variable registry integration is not part of this configuration API yet.
+`EngineConfig` also accepts custom transformations and variables through `transformations_mut()` and `variables_mut()` (or the corresponding builder methods). `load_with_config` resolves these registrations while compiling a ruleset: registered transformations run in rule transformation sequences, and registered variables resolve as rule targets. Unknown names remain load errors; runtime provider failures remain transaction errors. For the deliberately bounded transformation behavior, see [custom transformations](custom-transformations.md); for variable selectors, request-aware resolution, and supported target forms, see [custom variables](custom-variables.md). These extensions do not imply complete native syntax parity.
 
 ## 引擎配置与自定义操作符
 
@@ -14,4 +14,4 @@ Registrations reject names already dispatched unconditionally as built-ins, with
 
 实现满足 `Send + Sync + Debug` 的同步字节谓词 `Operator`，再通过 `config.operators_mut()` 注册名称（不带 `@`）。实现同步的 `Action` 并通过 `config.actions_mut()` 注册。两类注册表均在编译时解析，可共同用于内存规则或 `load_file_with_config` 加载的 `SecRule`。未知名称仍是加载错误，运行期失败仍是事务错误。公开 `EngineConfig` Rustdoc 示例演示内置表达式和注册操作符；动作示例见[自定义动作](custom-actions.zh-CN.md)。
 
-`EngineConfig` 也可通过 `transformations_mut()` 或 `with_transformations()` 保存 `TransformationRegistry`。这只是可组合的配置槽位：当前加载器不会解析或执行自定义转换语法。注册成功不代表已支持转换功能。变量注册表集成目前尚未加入此配置 API。
+`EngineConfig` 也可通过 `transformations_mut()` 和 `variables_mut()`（或对应构建方法）配置自定义转换和变量。`load_with_config` 会在编译规则集时解析这些注册项：已注册转换会在规则转换序列中运行，已注册变量可作为规则目标解析。未知名称仍是加载错误；提供者运行期错误仍是事务错误。受限的转换行为见[自定义转换](custom-transformations.md)；变量选择器、请求感知解析及支持的目标形式见[自定义变量](custom-variables.zh-CN.md)。这些扩展不代表完整的原生语法兼容性。

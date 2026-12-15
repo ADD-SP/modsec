@@ -1,7 +1,7 @@
 # 自定义变量
 
 `Variable` 提供者在加载规则前同步注册到 `VariableRegistry`，并实现
-`Send + Sync`。`Engine::load_with_variables` 在编译时解析已注册目标名称，
+`Send + Sync`。`Engine::load_with_variables` 和 `Engine::load_with_config` 在编译时解析已注册目标名称，
 并将提供者句柄保存在不可变规则集中。名称仅允许 ASCII 字母数字和下划线，
 且不区分大小写；未注册的名称仍会导致加载错误。
 
@@ -36,8 +36,10 @@ let rules = Engine.load_with_variables(
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-自定义变量目前参与普通请求变量规则求值，但不是事务修改 API。无法保持提供者
-语义的目标更新和计数目标形式会被拒绝。
+通过已配置的 loader，自定义变量可参与规则目标求值；存在 `Request` 时也可进行
+请求感知解析。提供者返回自有值序列，此 API 没有引擎施加的变量/成员数量上限。
+自定义变量不是事务修改 API：目标更新形式不受支持。计数目标仅支持下文所述的
+已注册提供者形式；不支持的形式会在加载时明确失败，不会静默丢弃提供者语义。
 
 带键 `resolve_values` 结果匹配时，`%{MATCHED_VAR_NAME}` 会保留所选成员身份，
 格式为规则中的原始选择器、冒号和键字节（例如 `FRUIT:first`）。空键投影为
