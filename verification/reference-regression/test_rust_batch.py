@@ -14,6 +14,31 @@ engine_rule_source = MODULE.engine_rule_source
 
 
 class RustOutcomeKatTests(unittest.TestCase):
+    def test_actual_rust_producer_emits_distinct_redirect_paths(self):
+        crate = Path(__file__).with_name("rust-replay")
+        built = __import__("subprocess").run(
+            ["cargo", "build", "--locked", "--manifest-path", str(crate / "Cargo.toml")],
+            check=True, capture_output=True, text=True)
+        executable = crate / "target/debug/modsec-reference-regression-replay"
+        def run(path):
+            rule = f'SecRule REQUEST_METHOD "@streq GET" "id:41,phase:1,redirect:{path},status:307"'
+            case = {"rules": ["SecRuleEngine On", rule], "request": {"method": "GET", "uri": "/", "headers": {}}}
+            result = __import__("subprocess").run([str(executable)], input=frame(case)+"\n", text=True,
+                                                    capture_output=True, check=True)
+            row = result.stdout.strip().split("\t")
+            self.assertEqual(row[0], "ok")
+            parsed = MODULE.parse_observation(row[1])
+            self.assertNotEqual(parsed.get("kind"), "diagnostic", result.stdout)
+            return row[1], parsed
+        raw_a, a = run("/fruit/pear")
+        raw_b, b = run("/fruit/plum")
+        left, right = a["stages"][0], b["stages"][0]
+        self.assertEqual((left["result"], left["status"], left["rule_id"]), ("redirect", 307, 41))
+        self.assertEqual((right["result"], right["status"], right["rule_id"]), ("redirect", 307, 41))
+        self.assertNotEqual(left["path_utf8_hex"], right["path_utf8_hex"])
+        self.assertIn("path_hex=2f66727569742f70656172", raw_a)
+        self.assertIn("path_hex=2f66727569742f706c756d", raw_b)
+
     def test_redirect_path_and_status_are_distinct_typed_observations(self):
         def observation(path):
             return MODULE.parse_observation("accepted=true;stages=request_headers=redirect(status=307;rule_id=41;path_hex=" + path.encode().hex() + ")|request_body=continue|response_headers=continue|response_body=continue|logging=continue")
