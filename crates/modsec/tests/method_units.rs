@@ -195,13 +195,26 @@ fn ordered_three_unit_sources_preserve_order_and_skip_nonmatching_middle() {
 
 #[test]
 fn reordering_and_repeated_labels_keep_input_order() {
-    let a = ConfigSource::new("same.conf", "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:996010,phase:1,pass,log,msg:'alpha'\"\n");
-    let b = ConfigSource::new("same.conf", "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:996011,phase:1,pass,log,msg:'beta'\"\n");
-    for (units, expected) in [([a.clone(), b.clone()], ["alpha", "beta"]), ([b, a], ["beta", "alpha"])] {
+    let a = ConfigSource::new(
+        "same.conf",
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:996010,phase:1,pass,log,msg:'alpha'\"\n",
+    );
+    let b = ConfigSource::new(
+        "same.conf",
+        "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:996011,phase:1,pass,log,msg:'beta'\"\n",
+    );
+    for (units, expected) in [
+        ([a.clone(), b.clone()], ["alpha", "beta"]),
+        ([b, a], ["beta", "alpha"]),
+    ] {
         let set = Engine.load_method_sources(&units).unwrap();
         let mut tx = set.transaction(Request::new("PEAR"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        let messages: Vec<_> = tx.messages().iter().filter_map(|m| m.message.as_deref()).collect();
+        let messages: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect();
         assert_eq!(messages, expected);
     }
 }
@@ -229,6 +242,10 @@ fn continuation_stops_at_each_unit_boundary_and_failed_candidate_is_atomic() {
     ]).unwrap_err();
     assert!(matches!(error, SourceError::RuleAt { path, .. } if path.ends_with("invalid.conf")));
     assert_eq!(live.process_request_headers().unwrap(), Outcome::Continue);
-    let messages: Vec<_> = live.messages().iter().filter_map(|m| m.message.as_deref()).collect();
+    let messages: Vec<_> = live
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect();
     assert_eq!(messages, ["first", "last"]);
 }
