@@ -1,7 +1,9 @@
 //! Safe access to the process CPU clock used by ModSecurity's DURATION.
 //!
-//! Values are seconds as `f64`, matching the native `cpu_seconds()` source
-//! (CLOCK_PROCESS_CPUTIME_ID, with native clock() fallback). This is not wall time.
+//! Values are seconds as `f64` from `CLOCK_PROCESS_CPUTIME_ID`. Unlike the
+//! native `cpu_seconds()` helper, this component does not fall back to
+//! `clock()` if the clock read fails; it returns the operating-system error.
+//! This is not wall time.
 
 /// Read process CPU time in seconds from the operating system's process clock.
 ///
