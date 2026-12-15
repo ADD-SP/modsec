@@ -824,29 +824,107 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
 
 #[test]
 fn json_projection_keeps_query_origin_and_does_not_promote_json_to_post() {
-    let rules = modsec::Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:209980,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
-        "SecRule ARGS_GET:fruit \"@streq query\" \"id:209981,phase:2,deny,status:401\"\n",
-        "SecRule ARGS_POST:fruit \"@streq body\" \"id:209982,phase:2,deny,status:402\"\n",
-    )).unwrap();
     let uri = b"/?fruit=query&soil=earth";
     let headers = [Header {
         name: b"Content-Type",
         value: b"application/json",
     }];
     let body = br#"{"fruit":"body","color":"green"}"#;
+    // Check every projection in an independent transaction: a terminating
+    // match must not hide the following assertion.
+    for (target, operator, matched) in [
+        ("ARGS:fruit", "@streq query", true),
+        ("ARGS:json.fruit", "@streq body", true),
+        ("ARGS:json.color", "@streq green", true),
+        ("ARGS_GET:fruit", "@streq query", true),
+        ("ARGS_GET:soil", "@streq earth", true),
+        ("ARGS_GET:json.fruit", "@streq body", false),
+        ("ARGS_POST:fruit", "@streq body", false),
+        ("ARGS_POST:json.fruit", "@streq body", false),
+        ("ARGS_POST_COUNT", "@eq 0", true),
+        ("ARGS_COUNT", "@eq 4", true),
+        ("ARGS_GET_COUNT", "@eq 2", true),
+        ("ARGS_GET:missing", "@rx .+", false),
+    ] {
+        let rules = modsec::Engine.load(&format!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:209980,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule {target} \"{operator}\" \"id:209981,phase:2,deny,status:401\"\n"
+        )).unwrap();
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", uri)
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            if matched {
+                modsec::Outcome::Deny {
+                    status: 401,
+                    rule_id: 209981,
+                }
+            } else {
+                modsec::Outcome::Continue
+            },
+            "{target} {operator}"
+        );
+    }
+
+    // The same origins remain projected in a later phase after body parsing.
+    let rules = modsec::Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:209980,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule ARGS:json.fruit \"@streq body\" \"id:209983,phase:5,deny,status:403\"\n",
+    )).unwrap();
     let mut tx = rules.transaction(
         Request::with_uri(b"POST", uri)
             .with_headers(&headers)
             .with_request_body(body),
     );
-    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
     assert_eq!(
         tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_logging().unwrap(),
         modsec::Outcome::Deny {
-            status: 401,
-            rule_id: 209981
+            status: 403,
+            rule_id: 209983
+        }
+    );
+
+    // Query arguments are visible before body processing; an empty value is
+    // still an argument, whereas a missing name has no keyed value.
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRule ARGS_GET:empty \"@streq\" \"id:209984,phase:1,deny,status:404\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/?empty=")
+            .with_headers(&headers)
+            .with_request_body(b"{}"),
+    );
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 404,
+            rule_id: 209984
         }
     );
 }
