@@ -108,7 +108,7 @@ fn local_minute_and_second_are_two_digit_ordinary_targets() {
 #[test]
 fn calendar_components_are_ordinary_scalar_targets_and_reject_keys() {
     for (target, id, pattern) in [
-        ("TIME_YEAR", 9430, "[0-9]{4}"),
+        ("TIME_YEAR", 9430, "-?[0-9]+"),
         ("TIME_MON", 9431, "(?:[1-9]|1[0-2])"),
         ("TIME_DAY", 9432, "(?:0[1-9]|[12][0-9]|3[01])"),
         ("TIME_WDAY", 9433, "[1-7]"),

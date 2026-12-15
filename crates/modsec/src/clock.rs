@@ -82,7 +82,7 @@ pub fn local_date_at(unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError>
         let local = unix_seconds
             .checked_add(offset)
             .ok_or(ClockError::TimestampOutOfRange)?;
-        Ok(civil_date(local.div_euclid(86_400)))
+        civil_date(local.div_euclid(86_400))
     }
     #[cfg(not(unix))]
     {
@@ -91,8 +91,8 @@ pub fn local_date_at(unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError>
     }
 }
 
-fn civil_date(days: i64) -> (i32, u8, u8, u8) {
-    let z = days + 719_468;
+fn civil_date(days: i64) -> Result<(i32, u8, u8, u8), ClockError> {
+    let z = days.checked_add(719_468).ok_or(ClockError::TimestampOutOfRange)?;
     let era = z.div_euclid(146_097);
     let doe = z - era * 146_097;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
@@ -103,7 +103,8 @@ fn civil_date(days: i64) -> (i32, u8, u8, u8) {
     let month = mp + if mp < 10 { 3 } else { -9 };
     year += i64::from(month <= 2);
     let weekday = (days + 3).rem_euclid(7) + 1;
-    (year as i32, month as u8, day as u8, weekday as u8)
+    let year = i32::try_from(year).map_err(|_| ClockError::TimestampOutOfRange)?;
+    Ok((year, month as u8, day as u8, weekday as u8))
 }
 
 fn local_component(component: u8) -> Result<u8, ClockError> {
@@ -181,10 +182,29 @@ mod tests {
 
     #[test]
     fn civil_dates_cover_epoch_leap_day_rollover_and_iso_weekdays() {
-        assert_eq!(civil_date(0), (1970, 1, 1, 4));
-        assert_eq!(civil_date(19_782), (2024, 2, 29, 4));
-        assert_eq!(civil_date(19_783), (2024, 3, 1, 5));
-        assert_eq!(civil_date(19_784), (2024, 3, 2, 6));
+        assert_eq!(civil_date(0).unwrap(), (1970, 1, 1, 4));
+        assert_eq!(civil_date(19_782).unwrap(), (2024, 2, 29, 4));
+        assert_eq!(civil_date(19_783).unwrap(), (2024, 3, 1, 5));
+        assert_eq!(civil_date(19_784).unwrap(), (2024, 3, 2, 6));
+    }
+
+    #[test]
+    fn civil_date_rejects_years_outside_public_representation() {
+        let min_days = days_from_civil(i64::from(i32::MIN), 1, 1);
+        let max_days = days_from_civil(i64::from(i32::MAX), 12, 31);
+        assert!(civil_date(min_days).is_ok());
+        assert!(civil_date(max_days).is_ok());
+        assert!(matches!(civil_date(min_days - 1), Err(ClockError::TimestampOutOfRange)));
+        assert!(matches!(civil_date(max_days + 1), Err(ClockError::TimestampOutOfRange)));
+    }
+
+    fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+        let adjusted = year - i64::from(month <= 2);
+        let era = adjusted.div_euclid(400);
+        let yoe = adjusted - era * 400;
+        let doy = (153 * (month + if month > 2 { -3 } else { 9 }) + 2) / 5 + day - 1;
+        let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+        era * 146_097 + doe - 719_468
     }
 
     #[test]
