@@ -89,7 +89,14 @@ def report(discovery, native, rust):
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
     inventory = project_outcomes.project(discovery, [])
     declared = [row for row in inventory if row.get("identity") is not None]
+    declared_keys = [tuple(row["identity"]) for row in declared]
+    unique_declared = set(declared_keys)
     return {"accounting": {"declared_cases": len(declared),
+            "unique_declared_identities": len(unique_declared),
+            "duplicate_declared_case_rows": len(declared) - len(unique_declared),
+            "discovered_case_dispositions": {
+                status: sum(row.get("status") == status for row in declared)
+                for status in sorted({row.get("status") for row in declared})},
             "paired_cases": sum(item["status"] == "compared" for item in comparisons),
             "unavailable_cases": sum(item["status"] == "unavailable" for item in comparisons),
             "ambiguous_cases": sum(item["status"] == "ambiguous" for item in comparisons),

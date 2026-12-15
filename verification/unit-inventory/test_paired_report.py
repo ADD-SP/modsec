@@ -109,8 +109,40 @@ class PairedReportTests(unittest.TestCase):
             self.assertEqual(result["accounting"]["declared_cases"], 2)
             self.assertEqual(len(result["comparisons"]), 2)
             self.assertTrue(all(item["status"] == "unavailable" for item in result["comparisons"]))
-            self.assertTrue(all(item["native"]["status"] == "missing" for item in result["comparisons"]))
-            self.assertTrue(all(item["rust"]["status"] == "missing" for item in result["comparisons"]))
+            self.assertTrue(all(all(row["status"] == "missing" for row in item["native"]) for item in result["comparisons"]))
+            self.assertTrue(all(all(row["status"] == "missing" for row in item["rust"]) for item in result["comparisons"]))
+
+    def test_duplicate_discovery_positions_are_counted_as_rows_and_identity(self):
+        duplicate = {"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
+                     "sha256": "fruit-hash", "case": {"name": "duplicate", "input": "x", "param": "x", "ret": 1}}
+        discovery = {"cases": [self.discovery["cases"][0], duplicate]}
+        result = paired_report.report(discovery, None, None)
+        self.assertEqual(result["accounting"]["declared_cases"], 2)
+        self.assertEqual(result["accounting"]["unique_declared_identities"], 1)
+        self.assertEqual(result["accounting"]["duplicate_declared_case_rows"], 1)
+        self.assertEqual(result["accounting"]["discovered_case_dispositions"], {"duplicate_source": 2})
+        self.assertEqual(result["comparisons"][0]["status"], "unavailable")
+
+    def test_failed_discovery_source_and_unexpected_records_remain_accounted(self):
+        discovery = {"files": [
+            {"category": "operators", "path": "operators/failed.json", "status": "failed",
+             "failure_category": "read_error", "cases": []},
+            {"category": "operators", "path": "operators/fruit.json", "status": "discovered",
+             "sha256": "fruit-hash", "cases": [{"status": "discovered", "identity": {
+                 "relative_path": "operators/fruit.json", "ordinal": 0, "sha256": "fruit-hash"},
+                 "case": {"name": "contains", "input": "apple", "param": "pear", "ret": 1}}]}]}
+        n, r = self.stream("native"), self.stream("rust")
+        unexpected = dict(n["rows"][0], source="operators/unexpected.json",
+                          id="operators:operators/unexpected.json#9", ordinal=9)
+        n["rows"] = [unexpected]
+        result = paired_report.report(discovery, n, r)
+        self.assertEqual(result["accounting"]["declared_cases"], 1)
+        self.assertEqual(result["accounting"]["unmatched_records"], 4)
+        self.assertTrue(any(row["status"] == "unresolved_source" for side in ("native", "rust")
+                            for row in result["streams"][side]["rows"]))
+        self.assertTrue(any(row["status"] == "orphan" for row in result["streams"]["native"]["rows"]))
+        self.assertEqual(len(result["comparisons"]), 1)
+        self.assertNotEqual(result["comparisons"][0]["status"], "compared")
 
     def test_non_object_rows_are_preserved_as_invalid_not_missing(self):
         n, r = self.stream("native"), self.stream("rust")
