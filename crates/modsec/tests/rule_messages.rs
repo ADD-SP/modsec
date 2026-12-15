@@ -153,6 +153,31 @@ fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
 }
 
 #[test]
+fn metadata_expansion_distinguishes_surviving_and_deleted_tx_labels() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1160,phase:1,pass,setvar:TX.fruit=apple\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1161,phase:1,pass,logdata:'survivor=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1162,phase:1,pass,setvar:!TX.fruit\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1163,phase:1,pass,logdata:'deleted=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+    )).unwrap();
+
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    let surviving = get.messages().iter().find(|m| m.rule_id == 1161).unwrap();
+    assert_eq!(surviving.logdata.as_deref(), Some("survivor=apple"));
+    assert_eq!(surviving.tags, ["fruit:apple"]);
+
+    // POST is a genuine method control: it cannot execute the GET setup rule.
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    let deleted = post.messages().iter().find(|m| m.rule_id == 1163).unwrap();
+    assert_eq!(deleted.logdata.as_deref(), Some("deleted="));
+    assert_eq!(deleted.tags, ["fruit:"]);
+    assert!(post.messages().iter().all(|m| m.rule_id != 1160));
+}
+
+#[test]
 fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
