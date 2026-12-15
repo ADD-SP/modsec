@@ -28,13 +28,18 @@ that implicit-rule scenario; it does not imply that a rule explicitly assigned
 to another phase should be scheduled at headers. Preserve the raw output as
 evidence; do not infer default-action semantics from SecAction.
 
-An additional public-API probe contrasts actual explicit rule phases with
+An additional public-API probe tests actual explicit rule phases paired with
 same-phase defaults for REQUEST/1, RESPONSE/4, and LOGGING/5. In each case the
-defaulted rule message first appears at the matching stage (request body,
-response body, or logging). The implicit-rule matrix above independently
-shows the message at request headers even with a RESPONSE default. These
-observations distinguish explicit scheduling from default-action selection;
-they do not establish behavior for untested rule shapes.
+rule message first appears at the matching stage (request body, response body,
+or logging). Because the rule's explicit phase itself explains its timing and
+the defaults use indistinguishable metadata, these matching pairs do not
+establish which native phase-scoped default slot was selected. The implicit-
+rule matrix above independently shows the message at request headers even
+with a RESPONSE default, but likewise does not establish which slot was
+selected. Native SecDefaultAction slot selection is therefore not established
+by these probes, for either explicit matching-phase pairs or the tested
+implicit-rule timing case. These observations are limited to measured timing
+and do not establish behavior for untested rule shapes.
 
 The Rust implementation maps the three supported names through the same typed
 `Phase::parse` path used for phase resolution and default-action interpretation.
