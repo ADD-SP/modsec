@@ -1412,6 +1412,27 @@ impl Engine {
         units: &[ConfigSource<'_>],
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
+        self.load_sources_internal(units, config, None)
+    }
+
+    /// Compile sources and return receipts for successful phrase-file reads.
+    /// Receipts contain the exact bytes used to compile each matcher, in rule
+    /// order; ordinary loading remains unchanged and stores none by default.
+    pub fn load_sources_with_phrase_receipts(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<(RuleSet, Vec<phrase::PhraseResourceReceipt>), SourceError> {
+        let mut receipts = Vec::new();
+        let rules = self.load_sources_internal(units, &EngineConfig::default(), Some(&mut receipts))?;
+        Ok((rules, receipts))
+    }
+
+    fn load_sources_internal(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+        receipts: Option<&mut Vec<phrase::PhraseResourceReceipt>>,
+    ) -> Result<RuleSet, SourceError> {
         let mut text = String::new();
         let mut lines = Vec::new();
         for unit in units {
@@ -1447,6 +1468,7 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            receipts,
         )
         .map_err(|source| {
             // `load_impl` reports the combined-stream line. Resolve it through
@@ -1477,6 +1499,7 @@ impl Engine {
             &VariableRegistry::new(),
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1543,6 +1566,7 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            None,
         )
         .map_err(|source| SourceError::RuleAt { path, source })
     }
@@ -1560,6 +1584,7 @@ impl Engine {
             variables,
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1577,6 +1602,7 @@ impl Engine {
             &VariableRegistry::new(),
             &ActionRegistry::new(),
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1593,6 +1619,7 @@ impl Engine {
             &VariableRegistry::new(),
             actions,
             &TransformationRegistry::new(),
+            None,
         )
     }
 
@@ -1611,6 +1638,7 @@ impl Engine {
             &config.variables,
             &config.actions,
             &config.transformations,
+            None,
         )
     }
 
@@ -1622,6 +1650,7 @@ impl Engine {
         variables: &VariableRegistry,
         actions: &ActionRegistry,
         transformations: &TransformationRegistry,
+        phrase_receipts: Option<&mut Vec<phrase::PhraseResourceReceipt>>,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -2281,6 +2310,7 @@ impl Engine {
             actions,
             transformations,
             pcre_match_limit,
+            phrase_receipts,
         )?;
         let rule_origins = compiled
             .declaration_lines
@@ -2381,6 +2411,7 @@ impl Engine {
                 &config.variables,
                 &config.actions,
                 &config.transformations,
+                None,
             )
             .map_err(|error| {
                 let source_line = lines.get(error.line.saturating_sub(1));

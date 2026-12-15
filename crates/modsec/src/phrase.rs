@@ -70,6 +70,7 @@ impl PhraseMatcher {
     /// Load one phrase per line from a local file. Blank lines and lines whose
     /// first non-whitespace byte is `#` are ignored.
     pub fn from_file(path: impl AsRef<Path>) -> Result<Self, PhraseError> {
+        let path = path.as_ref();
         let contents = fs::read(path).map_err(PhraseError::Io)?;
         Self::from_file_contents(&contents)
     }
@@ -80,9 +81,10 @@ impl PhraseMatcher {
     pub fn from_file_with_receipt(
         path: impl AsRef<Path>,
     ) -> Result<(Self, PhraseResourceReceipt), PhraseError> {
+        let path = path.as_ref();
         let contents = fs::read(path).map_err(PhraseError::Io)?;
         let matcher = Self::from_file_contents(&contents)?;
-        Ok((matcher, PhraseResourceReceipt { contents }))
+        Ok((matcher, PhraseResourceReceipt { path: path.to_owned(), contents }))
     }
 
     fn from_file_contents(contents: &[u8]) -> Result<Self, PhraseError> {
@@ -139,7 +141,9 @@ impl PhraseMatcher {
                 .unwrap_or_else(|| Path::new("."))
                 .join(path)
         };
-        Self::from_file_with_receipt(resolved)
+        let (matcher, mut receipt) = Self::from_file_with_receipt(&resolved)?;
+        receipt.path = resolved;
+        Ok((matcher, receipt))
     }
 
     /// Return whether any compiled phrase occurs in the input bytes.
@@ -168,6 +172,7 @@ impl PhraseMatcher {
 /// Exact byte input successfully read for a compiled phrase-file matcher.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PhraseResourceReceipt {
+    path: std::path::PathBuf,
     contents: Vec<u8>,
 }
 
@@ -176,6 +181,9 @@ impl PhraseResourceReceipt {
     pub fn contents(&self) -> &[u8] {
         &self.contents
     }
+
+    /// Path used for the successful read (resolved relative to the rule source).
+    pub fn path(&self) -> &Path { &self.path }
 }
 
 fn trim_ascii(mut bytes: &[u8]) -> &[u8] {
