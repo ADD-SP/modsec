@@ -91,12 +91,21 @@ def report(discovery, native, rust):
     declared = [row for row in inventory if row.get("identity") is not None]
     declared_keys = [tuple(row["identity"]) for row in declared]
     unique_declared = set(declared_keys)
+    # Keep a one-for-one declaration ledger, including repeated identities and
+    # each declaration's own digest. Pair comparisons intentionally group by
+    # identity; they are not a substitute for this case-level denominator.
+    declared_case_ledger = [{
+        "identity": {**row["identity"], "sha256": row.get("source", {}).get("sha256")
+                     if isinstance(row.get("source"), dict) else None},
+        "disposition": row.get("status"),
+    } for row in declared]
     return {"accounting": {"declared_cases": len(declared),
             "unique_declared_identities": len(unique_declared),
             "duplicate_declared_case_rows": len(declared) - len(unique_declared),
             "discovered_case_dispositions": {
                 status: sum(row.get("status") == status for row in declared)
                 for status in sorted({row.get("status") for row in declared})},
+            "declared_case_ledger": declared_case_ledger,
             "paired_cases": sum(item["status"] == "compared" for item in comparisons),
             "unavailable_cases": sum(item["status"] == "unavailable" for item in comparisons),
             "ambiguous_cases": sum(item["status"] == "ambiguous" for item in comparisons),

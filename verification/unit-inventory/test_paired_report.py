@@ -114,13 +114,17 @@ class PairedReportTests(unittest.TestCase):
 
     def test_duplicate_discovery_positions_are_counted_as_rows_and_identity(self):
         duplicate = {"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
-                     "sha256": "fruit-hash", "case": {"name": "duplicate", "input": "x", "param": "x", "ret": 1}}
+                     "sha256": "different-fruit-digest", "case": {"name": "duplicate", "input": "x", "param": "x", "ret": 1}}
         discovery = {"cases": [self.discovery["cases"][0], duplicate]}
         result = paired_report.report(discovery, None, None)
         self.assertEqual(result["accounting"]["declared_cases"], 2)
         self.assertEqual(result["accounting"]["unique_declared_identities"], 1)
         self.assertEqual(result["accounting"]["duplicate_declared_case_rows"], 1)
         self.assertEqual(result["accounting"]["discovered_case_dispositions"], {"duplicate_source": 2})
+        ledger = result["accounting"]["declared_case_ledger"]
+        self.assertEqual([row["identity"]["sha256"] for row in ledger],
+                         ["fruit-hash", "different-fruit-digest"])
+        self.assertEqual([row["disposition"] for row in ledger], ["duplicate_source"] * 2)
         self.assertEqual(result["comparisons"][0]["status"], "unavailable")
 
     def test_failed_discovery_source_and_unexpected_records_remain_accounted(self):
