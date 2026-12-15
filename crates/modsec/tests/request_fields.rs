@@ -124,6 +124,52 @@ fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
 }
 
 #[test]
+fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:209952,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let unquoted_headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let quoted_headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"b\"",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
+
+    let mut plain = rules.transaction(
+        Request::new("POST")
+            .with_headers(&unquoted_headers)
+            .with_request_body(body),
+    );
+    plain.process_request_headers().unwrap();
+    assert_eq!(plain.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209952 });
+
+    let mut quoted = rules.transaction(
+        Request::new("POST")
+            .with_headers(&quoted_headers)
+            .with_request_body(body),
+    );
+    quoted.process_request_headers().unwrap();
+    assert_eq!(quoted.process_request_body().unwrap(), Outcome::Continue);
+
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&unquoted_headers)
+            .with_request_body(b"not multipart"),
+    );
+    malformed.process_request_headers().unwrap();
+    assert!(matches!(
+        malformed.process_request_body(),
+        Err(modsec::TransactionError::RequestBodyProcessing(_))
+    ));
+}
+
+#[test]
 fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     let rules = modsec::Engine
         .load(concat!(
