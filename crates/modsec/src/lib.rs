@@ -679,6 +679,7 @@ pub struct RuleSet {
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
+    parse_xml_into_args: request_body::XmlArgsMode,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
@@ -741,6 +742,7 @@ impl RuleSet {
             request_body_decision: None,
             response_headers_processed: false,
             response_body_processed: false,
+            response_body_phase_entered: false,
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
@@ -929,6 +931,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
+        let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
@@ -1056,6 +1059,20 @@ impl Engine {
                                 return Err(LoadError::new(
                                     line,
                                     "invalid SecRequestBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecParseXmlIntoArgs" => {
+                        parse_xml_into_args = match directive.body.trim() {
+                            "Off" => request_body::XmlArgsMode::Off,
+                            "On" => request_body::XmlArgsMode::On,
+                            "OnlyArgs" => request_body::XmlArgsMode::OnlyArgs,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecParseXmlIntoArgs value",
                                 ));
                             }
                         };
@@ -1440,6 +1457,7 @@ impl Engine {
                 engine: body_mode,
             },
             request_body_json_depth_limit,
+            parse_xml_into_args,
             response_body_mime_types_cleared,
             arguments_limit,
             argument_separator,
@@ -1602,6 +1620,7 @@ pub struct Transaction<'s, 'r> {
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_body_processed: bool,
+    response_body_phase_entered: bool,
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
@@ -1632,6 +1651,23 @@ pub struct Transaction<'s, 'r> {
     labels: Vec<String>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 }
+/// A response field could not be attached at the transaction's current point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResponseAttachmentError {
+    /// The corresponding response phase (or a later phase) has already run.
+    PhaseAlreadyProcessed,
+    /// The field was supplied at transaction creation or attached previously.
+    AlreadyAttached,
+}
+impl fmt::Display for ResponseAttachmentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::PhaseAlreadyProcessed => f.write_str("response phase already processed"),
+            Self::AlreadyAttached => f.write_str("response field already attached"),
+        }
+    }
+}
+impl Error for ResponseAttachmentError {}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
@@ -1660,6 +1696,48 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Attach response headers after request setup and before response-header processing.
+    /// Borrowed bytes remain caller-owned and are read directly. `Some(&[])` is present-empty.
+    pub fn attach_response_headers(
+        &mut self,
+        headers: &'r [Header<'r>],
+    ) -> Result<(), ResponseAttachmentError> {
+        if self.response_headers_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_headers().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_headers(headers);
+        Ok(())
+    }
+
+    /// Attach a response status before response-header processing.
+    pub fn attach_response_status(&mut self, status: u16) -> Result<(), ResponseAttachmentError> {
+        if self.response_headers_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_status().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_status(status);
+        Ok(())
+    }
+
+    /// Attach response body bytes before response-body processing. `Some(&[])` is present-empty.
+    pub fn attach_response_body(&mut self, body: &'r [u8]) -> Result<(), ResponseAttachmentError> {
+        if self.response_body_phase_entered {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.logging_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_body().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_body(body);
+        Ok(())
+    }
     /// Elapsed process CPU seconds since this transaction was created.
     ///
     /// This is process-wide CPU time (not wall time); precision is limited by
@@ -1970,6 +2048,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
@@ -2053,6 +2132,38 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         if !self.body_processed
+            && self.request_body_processor == "XML"
+            && self.ruleset.parse_xml_into_args != request_body::XmlArgsMode::Off
+            && self.request.request_body().is_some()
+        {
+            match std::str::from_utf8(decision.inspected_body())
+                .map_err(|error| error.to_string())
+                .and_then(|body| {
+                    crate::xml::leaf_arguments(body).map_err(|error| error.to_string())
+                }) {
+                Ok(values) => {
+                    self.request_body_arguments = Some(
+                        values
+                            .into_iter()
+                            .map(|value| OwnedArgument {
+                                name: crate::fields::ArgumentBytes::Decoded(
+                                    format!("xml.{}", value.attribute.unwrap_or_default())
+                                        .into_bytes(),
+                                ),
+                                value: crate::fields::ArgumentBytes::Decoded(
+                                    value.value.into_bytes(),
+                                ),
+                            })
+                            .collect(),
+                    );
+                }
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error);
+                }
+            }
+        }
+        if !self.body_processed
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
@@ -2119,7 +2230,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .filter(|_| {
                 matches!(
                     self.request_body_processor.as_str(),
-                    "JSON" | "URLENCODED" | "MULTIPART"
+                    "JSON" | "URLENCODED" | "MULTIPART" | "XML"
                 )
             })
             .map(<[_]>::to_vec);
@@ -2177,6 +2288,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(4, PhaseBoundary::Started, None);
         let result = self.process_response_body_inner();
+        self.response_body_phase_entered = true;
         self.observe_result(4, &result);
         result
     }
@@ -2363,6 +2475,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
@@ -2408,6 +2521,42 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::LoadErrorKind;
+
+    #[test]
+    fn late_response_attachment_is_borrowed_and_phase_scoped() {
+        use super::{Engine, Header, Request, ResponseAttachmentError};
+        let rules = Engine.load("SecRuleEngine On").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let headers = [Header {
+            name: b"X-Test",
+            value: b"raw\xff",
+        }];
+        tx.attach_response_headers(&headers).unwrap();
+        assert_eq!(tx.response_headers().unwrap().as_ptr(), headers.as_ptr());
+        assert_eq!(
+            tx.attach_response_headers(&headers),
+            Err(ResponseAttachmentError::AlreadyAttached)
+        );
+        tx.process_response_headers().unwrap();
+        assert_eq!(
+            tx.attach_response_status(200),
+            Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+        );
+        let body = [0xff, 0];
+        tx.attach_response_body(&body).unwrap();
+        assert_eq!(tx.response_body().unwrap().as_ptr(), body.as_ptr());
+        tx.process_response_body().unwrap();
+        assert_eq!(
+            tx.attach_response_body(&body),
+            Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+        );
+        let empty: &[u8] = &[];
+        let mut other = rules.transaction(Request::new("GET"));
+        other.attach_response_body(empty).unwrap();
+        assert_eq!(other.response_body(), Some(empty));
+        assert_eq!(tx.request_body(), None);
+    }
 
     #[test]
     fn unsupported_load_features_have_stable_kind() {

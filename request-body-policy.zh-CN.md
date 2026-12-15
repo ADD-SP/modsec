@@ -27,3 +27,9 @@ phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且
 将未经修改的上游推荐配置（SHA-256：`3c48278f2746593bb98ba342cc0c9eeb0ee447829c1f74bad8756770afd8533a`）直接交给 `Engine::load_file`。本次指令支持前首次拒绝第 46 行（`SecRequestBodyNoFilesLimit`）；支持后首个拒绝推进到第 58 行（`invalid or unsupported directive syntax`）。原生 `modsec-rules-check` 接受同一文件并报告加载 7 条规则。此记录只表示进展，不代表完整推荐配置兼容。
 
 原生 `modsec-rules-check` 配置阶段探测：在 Engine On、请求正文上限 1,048,576 时，`SecRequestBodyNoFilesLimit` 取 `0`、`1`、`131072`、`999999999` 均成功加载（规则数为零）；`Off`、`-1`、`nope` 均配置加载失败。这仅验证配置加载，不是原生事务/正文阶段对照。Rust 加载测试拒绝负数和非数字；`Off` 不作为数值接受。
+
+## `SecParseXmlIntoArgs`（普通叶文本范围）
+
+加载器接受 `Off`（默认）、`On` 和 `OnlyArgs`；其他值会报错。必须通过 phase-1 `ctl:requestBodyProcessor=XML` 显式选择 XML 处理器；仅设置 `Content-Type: application/xml` 不会选择处理器。处理器选定后，`On` 与 `OnlyArgs` 会按文档顺序将非空普通叶元素文本投影为名为 `xml.<元素名>` 的请求参数。重复兄弟元素保留为同名重复参数（因此 `ARGS_NAMES` 也会重复出现），不会合并。本范围不会将这些值投影至 `ARGS_POST`/`ARGS_POST_NAMES`。`Off` 不创建这些参数。`On` 保留 XML 选择器可见性；`OnlyArgs` 保留 XML 处理器标记，但 XML 选择器不返回值。无效 XML 会成为处理错误，不会被静默忽略。
+
+定向集成测试覆盖 `<root><color>blue</color></root>`、重复兄弟水果文本、三种模式、缺省设置及无效设置、显式处理器选择，以及 XML 与 ARGS 可见性。针对该普通标签范围的原生公共 API 观察：缺省为 Off；`On` 和 `OnlyArgs` 均使用 `ARGS:xml.root.color=blue`；重复水果参数保留 apple/pear 顺序；两种模式均不投影至 ARGS_POST。OnlyArgs 保留裸 `&XML=1`，但 `&XML:/*` 和 `&XML:/root/*` 返回零；Off/On 可见文档。必须通过 phase-1 XML 处理器 ctl 选择处理器；仅 Content-Type 不会选择。原生观察到的 limit 1 分块边界行为是保留 `apple` 并设置错误标记，而 On 仍可见两个 XML 水果；limit 2 保留两者且无错误。观察基线限额为 1000；不据此声称其他正文限额默认行为。实现复用现有安全 `roxmltree` 解析器，不启用外部数据访问。

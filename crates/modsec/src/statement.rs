@@ -106,7 +106,7 @@ peg::parser! {
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" /
-            "SecRequestBodyAccess" / "SecResponseBodyAccess" /
+            "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /

@@ -1,0 +1,16 @@
+runtime=ModSecurity v3.0.17 (Linux)
+CASE message=1 severity=1 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4,msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:4"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:4"
+SecRuleUpdateActionById 42310 "severity:CRITICAL"
+SecRuleUpdateActionById 42399 "severity:CRITICAL"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" 
+message="pear" severity=4 tags=
