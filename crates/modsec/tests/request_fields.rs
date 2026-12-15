@@ -1036,7 +1036,10 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
     assert!(!array.request_body_error());
     let array_args = array.request_body_arguments().unwrap();
     assert_eq!(
-        array_args.iter().map(|a| (a.name.as_bytes(), a.value.as_bytes())).collect::<Vec<_>>(),
+        array_args
+            .iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>(),
         vec![
             (b"json.orchard.array_0".as_slice(), b"apple".as_slice()),
             (b"json.orchard.array_1", b"17"),
@@ -1050,8 +1053,11 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
             (b"json.orchard.array_9.array_0", b"plum"),
         ]
     );
-    assert!(!array_args.iter().any(|a| a.name.as_bytes() == b"json.empty"));
-
+    assert!(
+        !array_args
+            .iter()
+            .any(|a| a.name.as_bytes() == b"json.empty")
+    );
 }
 
 #[test]
