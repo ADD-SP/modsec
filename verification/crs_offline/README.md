@@ -113,6 +113,27 @@ the pinned PyYAML virtual environment.
 
 ### Stored transaction observations and missing fields
 
+#### Paired producer report (synthetic controls only)
+
+`paired_report.py` provides `native_observations(replay_json)` and
+`rust_observations(identity, assessment)` adapters for the actual producer
+records, then `paired_report(inventory, native, rust)` joins by fixture path,
+source SHA-256, fixture ordinal, stage ordinal, and producer. Keep the raw
+producer transcript in each record. A completed empty stored channel is `[]`;
+missing completion, stored-channel evidence, or stage boundary is unavailable,
+never an empty result. Callback registration/observations and host phase status
+are retained separately. Duplicate producer rows remain separate observations.
+The report evaluates only stored-channel ID predicates after completion and
+boundary evidence; it does not infer outcomes from callbacks or assertions.
+
+中文：`paired_report.py` 提供 `native_observations(replay_json)` 与
+`rust_observations(identity, assessment)` 适配器，并通过
+`paired_report(inventory, native, rust)` 按路径、源 SHA-256、用例序号、阶段序号和
+producer 配对。每条记录保留原始 producer transcript。已完成但为空的存储通道为
+`[]`；缺少完成、通道或阶段边界证据时为不可用，绝不视为空。回调及宿主阶段状态
+分别保留；重复 producer 记录不合并。只有完成且边界明确后才检查存储通道 ID，
+不从回调或断言推断结果。
+
 ### Rust Engine stage bridge (limited known-answer path)
 
 `engine_stage.py` consumes the same parsed stage records as the offline adapter

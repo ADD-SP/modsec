@@ -35,7 +35,7 @@ static void logCallback(void *, const void *value) {
                                              << static_cast<unsigned>(byte);
     std::cout << std::dec << "\n";
 }
-static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSet &rules, const char *initial_magic=nullptr) {
+static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSet &rules, uint32_t stage, const char *initial_magic=nullptr) {
     char magic[4]; std::string method,uri,version;
     if ((initial_magic ? (std::copy(initial_magic, initial_magic+4, magic), false) : !std::cin.read(magic,4)) || (std::string(magic,4)!="MRQ1" && std::string(magic,4)!="MRQ2" && std::string(magic,4)!="MRQ3" && std::string(magic,4)!="MRQ4") || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
     const std::string frame_type(magic,4);
@@ -79,7 +79,10 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
     }
     // Logging is the transaction's phase 5. Observe stored messages only after
     // that lifecycle call, while callback records remain a separate channel.
-    tx.processLogging();
+    const int logging_rc = tx.processLogging();
+    // Explicit lifecycle evidence: an empty following rule list is meaningful
+    // only when this call completed and the enclosing stage boundary arrives.
+    std::cout << "logging\t" << stage << "\t" << logging_rc << "\tstored_channel=observed\n";
     for(const auto &m:tx.m_rulesMessages) std::cout << "rule\t" << m.m_rule.m_ruleId << "\tphase=" << m.getPhase() << "\n";
     return rc<0?1:0;
 }
@@ -93,12 +96,16 @@ int main(int argc, char **argv) {
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char first[4];
     if (!std::cin.read(first,4)) { std::cerr << "invalid_frame\n"; return 2; }
-    if (std::string(first,4)!="MRS1") return processRequest(engine, rules, first);
+    if (std::string(first,4)!="MRS1") {
+        int rc = processRequest(engine, rules, 1, first);
+        std::cout << "stage\t1\tresult=" << rc << "\n";
+        return rc;
+    }
     uint32_t count;
     if (!readU32(count) || count==0 || count>100000) { std::cerr << "invalid_sequence_count\n"; return 2; }
     int overall=0;
     for (uint32_t i=0; i<count; ++i) {
-        int rc=processRequest(engine,rules);
+        int rc=processRequest(engine,rules,i+1);
         std::cout << "stage\t" << (i+1) << "\tresult=" << rc << "\n";
         if (rc!=0 && overall==0) overall=rc;
         if (rc==2) return rc;
