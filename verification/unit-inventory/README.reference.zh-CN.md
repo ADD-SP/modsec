@@ -49,3 +49,11 @@ PY
 ```
 
 14 条回放差异为 `phpArgsNames.json` ordinal 2–12（11 条）、`cssDecode.json` ordinal 3、`escapeSeqDecode.json` ordinal 5，以及 `validateByteRange.json` ordinal 3。从 `/opt/modsecurity-3.0.17/test` 运行原始 harness 得到的 11 个失败全部来自 `phpArgsNames.json`，其 fixture ordinal 集合恰为 2–12，与这 11 条回放记录完全相同。因此这 11 条 PHP 名称差异不是回放器额外引入的偏差。其余三条是回放与 fixture 预期不一致，未包含在 harness 的 11 个失败内。原生回放实际值、fixture 预期及原 harness 输出分别保留；未修改 fixture 或预期。此对照不支持修改运行器：PHP 名称行与上游 harness 失败集合一致；其余三条为原生结果与 fixture 预期的观测差异，不应通过替换预期“修复”。
+
+## 报告行完整性与范围限制
+
+命令行工具会先运行已知答案（KAT）预检，再回放语料。若 KAT 启动或断言失败，将阻止回放，并为每个已声明的受支持输入输出 unreliable-not-run 行（不支持的类型保留其自身状态）；不会将预检失败报告为语料比较结果。构建失败也采用相同处理。这些失败路径保留测试输入身份及预期状态。
+
+回放报告对每个声明的 fixture 输入保留一行，以来源和从零开始的序号标识，也包括不支持的输入类型。`expectation_state` 独立区分 `missing`、`indeterminate`（操作符 `ret: null`）和 `declared`；`expected` 绝不作为观测值。`raw_observation` 保留原生响应行，`actual` 与其相同，是原始协议观测，不是推断或归一化结果。支持的请求若无法启动、解码或可靠分帧，状态为 `unreliable-not-run`，不得计为差异或通过。响应缺失/多余会使受影响批次行失效，原生 `ERROR` 也保持不可靠。Capture 仍明确不支持。导入 `run_reference.py` 不会构建或执行原生运行器；调用其 CLI 才会。
+
+上文已发布的全量回放及上游 harness 计数描述的是先前运行，属于历史证据，并非修订后的行完整性处理验证。保留原始产物；若无法确认响应与行的关联/数量，则相关行应视为不可靠；依赖该证据时须用当前适配器重跑。当前验证仅使用模拟的合成 A/B 标签及 smoke 已知答案输入，不读取或回放语料。模拟测试覆盖身份、未知类型、响应缺失/多余/格式错误/错误、启动失败及独立期望状态；不据此声称有更广泛的语料结果。

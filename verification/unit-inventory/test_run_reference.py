@@ -1,0 +1,105 @@
+"""Tiny adapter contract tests; no upstream corpus or reference binary is read."""
+import importlib.util
+import pathlib
+import tempfile
+import unittest
+import contextlib
+import io
+import json
+from unittest.mock import patch
+
+PATH = pathlib.Path(__file__).with_name("run_reference.py")
+spec = importlib.util.spec_from_file_location("run_reference", PATH)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+
+class ReportTests(unittest.TestCase):
+    def test_identity_reordering_unsupported_and_raw(self):
+        # Input order is the protocol's association rule: deliberately submit
+        # B before A and verify responses remain attached to those identities.
+        cases = [{"type": "op", "name": "B", "ret": True},
+                 {"type": "op", "name": "A", "ret": False},
+                 {"type": "other", "name": "U"}]
+        observed_requests = []
+        def invoke(lines):
+            observed_requests.extend(lines)
+            return "MATCH\t\nNO_MATCH\t"
+        rows = runner.replay_cases([("mock", cases, "operators")], invoke)
+        self.assertEqual([r["name"] for r in rows], ["B", "A", "U"])
+        self.assertEqual([r["status"] for r in rows], ["pass", "pass", "unsupported-type"])
+        self.assertEqual(rows[0]["raw_observation"], "MATCH\t")
+        self.assertEqual(len(observed_requests), 2)
+
+    def test_build_failure_creates_rows_for_all_declared_inputs(self):
+        cases = [{"type": "op", "name": "A", "ret": True},
+                 {"type": "op", "name": "B", "ret": False},
+                 {"type": "other", "name": "unsupported"}]
+        with tempfile.TemporaryDirectory() as directory:
+            fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
+            fixtures.mkdir(parents=True)
+            (fixtures / "labels.json").write_text(json.dumps(cases), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(runner, "SOURCE", pathlib.Path(directory)), \
+                 patch.object(runner, "build_runner", side_effect=RuntimeError("compiler error")), \
+                 contextlib.redirect_stdout(output):
+                runner.main()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["name"] for r in rows], ["A", "B", "unsupported"])
+        self.assertEqual([r["status"] for r in rows], ["unreliable-not-run", "unreliable-not-run", "unsupported-type"])
+        self.assertEqual([r["raw_observation"] for r in rows], [None, None, None])
+        self.assertEqual([r["expectation_state"] for r in rows], ["declared", "declared", "missing"])
+        self.assertIn("build failed", rows[0]["error"])
+
+    def test_kat_launch_failure_reports_every_input_without_comparison(self):
+        cases = [{"type": "op", "name": "A", "ret": True},
+                 {"type": "op", "name": "B"},
+                 {"type": "other", "name": "unsupported"}]
+        with tempfile.TemporaryDirectory() as directory:
+            fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
+            fixtures.mkdir(parents=True)
+            (fixtures / "labels.json").write_text(json.dumps(cases), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(runner, "SOURCE", pathlib.Path(directory)), \
+                 patch.object(runner, "build_runner"), \
+                 patch.object(runner.subprocess, "run", side_effect=OSError("runner launch failed")), \
+                 contextlib.redirect_stdout(output):
+                runner.main()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["name"] for r in rows], ["A", "B", "unsupported"])
+        self.assertEqual([r["status"] for r in rows], ["unreliable-not-run", "unreliable-not-run", "unsupported-type"])
+        self.assertEqual([r["expectation_state"] for r in rows], ["declared", "missing", "missing"])
+        self.assertTrue(all(r["raw_observation"] is None and "comparison" not in r for r in rows))
+        self.assertIn("KAT preflight/launch failed", rows[0]["error"])
+
+    def test_kat_assertion_failure_is_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
+            fixtures.mkdir(parents=True)
+            (fixtures / "labels.json").write_text(json.dumps([{"type": "op", "name": "A", "ret": True}]), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(runner, "SOURCE", pathlib.Path(directory)), \
+                 patch.object(runner, "build_runner"), \
+                 patch.object(runner, "run_kats", side_effect=SystemExit("known-answer mismatch")), \
+                 contextlib.redirect_stdout(output):
+                runner.main()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["status"] for r in rows], ["unreliable-not-run"])
+        self.assertIn("known-answer mismatch", rows[0]["error"])
+
+
+    def test_expectations_independent_and_errors_not_run(self):
+        cases = [{"type": "op", "name": "missing"}, {"type": "op", "name": "unknown", "ret": None}]
+        rows = runner.replay_cases([("mock", cases, "operators")], lambda _: "MATCH\tx\nERROR\tunknown operator")
+        self.assertEqual([r["status"] for r in rows], ["missing-expectation", "unreliable-not-run"])
+        self.assertEqual(rows[1]["expectation_state"], "indeterminate")
+        self.assertEqual(rows[1]["raw_observation"], "ERROR\tunknown operator")
+
+    def test_startup_missing_surplus_and_malformed(self):
+        case = [{"type": "op", "name": "A", "ret": True}]
+        for invoke, expected in [(lambda _: (_ for _ in ()).throw(OSError("launch")), "unreliable-not-run"),
+                                 (lambda _: "", "unreliable-not-run"),
+                                 (lambda _: "MATCH\tx\nEXTRA\tx", "unreliable-not-run"),
+                                 (lambda _: "broken", "unreliable-not-run")]:
+            self.assertEqual(runner.replay_cases([("mock", case, "operators")], invoke)[0]["status"], expected)
+
+if __name__ == "__main__": unittest.main()
