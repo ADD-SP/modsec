@@ -13,6 +13,26 @@ import paired_report
 import run_reference
 
 
+def _verify_discovery_sources(discovery, sources):
+    """Reject missing or changed admitted files before accepting any measurement."""
+    expected = {record.get("path"): record for record in discovery.get("files", [])
+                if isinstance(record, dict) and record.get("status") == "discovered"}
+    if set(expected) != set(sources):
+        raise ValueError("discovery file inventory does not match admitted source bytes")
+    for path, record in sources.items():
+        source = Path(discovery["source_root"]) / path
+        try:
+            current = source.read_bytes()
+        except OSError as error:
+            raise ValueError(f"discovery source is unavailable: {path}") from error
+        digest = hashlib.sha256(current).hexdigest()
+        if current != record["bytes"] or digest != record["sha256"]:
+            raise ValueError(f"discovery source changed during measurement: {path}")
+        file_record = expected[path]
+        if file_record.get("sha256") != digest:
+            raise ValueError(f"discovery digest does not bind admitted source: {path}")
+
+
 def _native_rows(discovery, bindings):
     """Invoke the native reference component on exact discovered cases."""
     groups_by_source = {}
@@ -152,10 +172,12 @@ def _rust_rows(bindings):
 def measure():
     batch = fruit_batch_ledger.discover()
     try:
+        _verify_discovery_sources(batch["discovery"], batch["sources"])
         native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
                   "source_sha256": "per-row", "rows": _native_rows(batch["discovery"], batch["bindings"])}
         rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
                 "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
+        _verify_discovery_sources(batch["discovery"], batch["sources"])
         return {"discovery": batch["discovery"], "native": native, "rust": rust,
                 "source_bytes_base64": {path: base64.b64encode(record["bytes"]).decode("ascii")
                                          for path, record in batch["sources"].items()},

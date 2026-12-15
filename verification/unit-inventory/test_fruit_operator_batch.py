@@ -1,5 +1,7 @@
 """Explicit KAT for paired measurements bound to the five-case fruit ledger."""
 import copy
+import base64
+import hashlib
 import unittest
 from pathlib import Path
 import sys
@@ -84,6 +86,24 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         rust_row = operator["rust"]["outcomes"][0]
         self.assertEqual(native_row["observation"], True)
         self.assertNotEqual(native_row["assertion"], rust_row["assertion"])
+
+    def test_changed_or_missing_source_cannot_be_measured(self):
+        batch = self.batch
+        path = Path(batch["discovery"]["source_root"]) / "operators/fruit.json"
+        original = path.read_bytes()
+        sources = {name: {"bytes": base64.b64decode(encoded),
+                          "sha256": hashlib.sha256(base64.b64decode(encoded)).hexdigest()}
+                   for name, encoded in batch["source_bytes_base64"].items()}
+        try:
+            path.write_bytes(original + b" ")
+            with self.assertRaisesRegex(ValueError, "source changed"):
+                fruit_operator_batch._verify_discovery_sources(batch["discovery"], sources)
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "source is unavailable"):
+                fruit_operator_batch._verify_discovery_sources(batch["discovery"], sources)
+        finally:
+            path.write_bytes(original)
+        fruit_operator_batch._verify_discovery_sources(batch["discovery"], sources)
 
 
 if __name__ == "__main__":
