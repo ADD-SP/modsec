@@ -360,14 +360,22 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
-                        if selector.eq_ignore_ascii_case("MATCHED_VARS") {
+                        if selector.eq_ignore_ascii_case("MATCHED_VARS")
+                            || selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                        {
                             // Plural values accumulate across successful links
                             // in this chain; the singular target above continues
                             // to use only its existing preceding-link context.
                             for (value, name) in &matched_values {
+                                let candidate_source =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
-                                    value,
+                                    candidate_source,
                                     transformations,
                                     unicode_map,
                                 )?;
@@ -497,7 +505,17 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("DURATION") {
+                        let candidate_values = if selector
+                            .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
+                            && phase == 1
+                        {
+                            // Native v3.0.17 publishes the pre-body length (zero) to
+                            // phase 1, even when the host has already attached bytes.
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(b"0"),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("DURATION") {
                             let start =
                                 process_cpu_start.map_err(TransactionError::ProcessClock)?;
                             let now = crate::process_clock::process_cpu_seconds()
@@ -719,6 +737,16 @@ pub(super) fn request_headers(
                                             if !selector.contains(':')
                                                 && selector
                                                     .eq_ignore_ascii_case("REQUEST_HEADERS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector
+                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS") =>
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
@@ -1021,7 +1049,8 @@ pub(super) fn request_headers(
             } else {
                 matched_values.extend(leaf_matched_contexts);
             }
-            if matched.is_none() {
+            // Each successful chain member advances the singular match context. A later MATCHED_VAR(_NAME) condition therefore tests the immediately preceding successful member, not the starter.
+            if leaf_matched.is_some() {
                 matched = leaf_matched.clone();
             }
             if let Some((actions, member_id)) = member_actions {
@@ -1201,9 +1230,15 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
-                RuleAction::Custom(action) => action
-                    .execute(&mut crate::ActionContext::new(rule.id, labels))
-                    .map_err(crate::TransactionError::Action)?,
+                RuleAction::Custom { action, argument } => {
+                    let context = &mut crate::ActionContext::new(rule.id, labels);
+                    if let Some(argument) = argument {
+                        action.execute_with_argument(context, argument)
+                    } else {
+                        action.execute(context)
+                    }
+                    .map_err(crate::TransactionError::Action)?;
+                }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
                 RuleAction::ForceRequestBodyVariable => {}
@@ -1481,10 +1516,6 @@ pub(super) fn request_headers(
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
-                        if let Some(message) = message_record.take() {
-                            message_match_reasons.push(method_streq_reason(rule, request.method()));
-                            messages.push(message);
-                        }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_rule_context(crate::RuleObservation {
@@ -1497,6 +1528,22 @@ pub(super) fn request_headers(
                                     },
                                 })
                             }));
+                        }
+                        if let Some(message) = message_record.take() {
+                            message_match_reasons.push(method_streq_reason(rule, request.method()));
+                            messages.push(message);
+                            if let Some(observer) = observer {
+                                let occurrence = messages.len() - 1;
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_message(crate::MessageObservation {
+                                            transaction_id,
+                                            phase,
+                                            occurrence,
+                                            message: &messages[occurrence],
+                                        })
+                                    }));
+                            }
                         }
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
@@ -1511,7 +1558,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
-        if let Some(message) = message_record {
+        let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
                     "%{REQBODY_ERROR_MSG}",
@@ -1568,9 +1615,10 @@ pub(super) fn request_headers(
                     })
                     .collect::<Result<Vec<_>, _>>()?;
             }
-            message_match_reasons.push(method_streq_reason(rule, request.method()));
-            messages.push(message);
-        }
+            Some(message)
+        } else {
+            None
+        };
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 observer.on_rule_context(crate::RuleObservation {
@@ -1583,6 +1631,21 @@ pub(super) fn request_headers(
                     },
                 })
             }));
+        }
+        if let Some(message) = retained_message {
+            message_match_reasons.push(method_streq_reason(rule, request.method()));
+            messages.push(message);
+            if let Some(observer) = observer {
+                let occurrence = messages.len() - 1;
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_message(crate::MessageObservation {
+                        transaction_id,
+                        phase,
+                        occurrence,
+                        message: &messages[occurrence],
+                    })
+                }));
+            }
         }
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);

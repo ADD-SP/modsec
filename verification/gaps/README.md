@@ -29,5 +29,5 @@ engine behavior from verification-adapter faults.
 - [CHAIN-TX-ASSIGNMENT-001](CHAIN-TX-ASSIGNMENT-001.md) — chain member TX assignments execute at their successful member point; native public-API evidence and local regressions recorded, independent re-verification pending.
 - [VERIF-RESPONSE-LABELS-001](VERIF-RESPONSE-LABELS-001.md) — withdrawn phase-comparison setups excluded; corrected narrow five-case synthetic response header/body evidence and limits recorded.
 - [RESPONSE-CONTENT-TYPE-WS-001](RESPONSE-CONTENT-TYPE-WS-001.md) — phase-3 `RESPONSE_CONTENT_TYPE` projection trims token padding unlike the native comparison; corrected locally, independent confirmation pending.
-
+- [XML-ARGS-LEAF-001](XML-ARGS-LEAF-001.md) — simple XML leaf argument path projection correction; paired native evidence and regression recorded, scope limited to ordinary XML text.
 - [ARGS-KEYED-TX-ASSIGNMENT-001](ARGS-KEYED-TX-ASSIGNMENT-001.md) — combined keyed ARGS TX assignment source selection and native probe; Rust regression added.
