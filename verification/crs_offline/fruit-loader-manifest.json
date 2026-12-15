@@ -1,0 +1,12 @@
+{
+  "profile": "synthetic-local-loader-kat-v1",
+  "root": "main.conf",
+  "settings": {"rule_engine": "On"},
+  "include_order": ["a.conf", "b.conf"],
+  "sources": {
+    "main.conf": "SecRuleEngine On\nInclude a.conf\nInclude b.conf\n",
+    "a.conf": "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:74601,phase:1,pass,log\"\n",
+    "b.conf": "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:74602,phase:1,pass,log\"\n"
+  },
+  "scope": "Benign synthetic local fixtures only; no official rule content or native per-source read claim."
+}
