@@ -555,26 +555,33 @@ impl ActionRegistry {
 }
 
 fn is_builtin_action_name(name: &str) -> bool {
-    [
+    // Keep the comparison mode aligned with the action dispatch branches in
+    // compile.rs: most actions are matched ASCII-insensitively, while these
+    // spellings are deliberately exact matches there.
+    if [
         "id",
         "phase",
+        "status",
         "deny",
         "block",
         "pass",
-        "log",
-        "nolog",
-        "status",
-        "chain",
-        "setvar",
-        "msg",
-        "tag",
-        "severity",
         "skip",
         "skipAfter",
-        "ctl",
+        "log",
+        "nolog",
+        "auditlog",
+        "noauditlog",
+        "multiMatch",
         "initcol",
         "capture",
-        "t",
+    ]
+    .contains(&name)
+    {
+        return true;
+    }
+    [
+        "chain", "setvar", "msg", "tag", "severity", "ctl", "t", "logdata", "ver", "rev",
+        "accuracy", "maturity",
     ]
     .iter()
     .any(|builtin| builtin.eq_ignore_ascii_case(name))
@@ -683,12 +690,40 @@ mod tests {
 
         let mut actions = ActionRegistry::new();
         assert!(matches!(
-            actions.register("STATUS", Label),
+            actions.register("status", Label),
             Err(ActionRegistrationError::Builtin(_))
         ));
         actions
             .register_arc("fruitAction", Arc::new(Label))
             .unwrap();
+        for builtin in [
+            "auditlog",
+            "noauditlog",
+            "logdata",
+            "multiMatch",
+            "ver",
+            "rev",
+            "accuracy",
+            "maturity",
+        ] {
+            assert!(
+                matches!(
+                    actions.register(builtin, Label),
+                    Err(ActionRegistrationError::Builtin(name)) if name == builtin
+                ),
+                "expected built-in collision for {builtin}"
+            );
+        }
+        // These compiler branches compare exact spellings. Non-dispatching
+        // case variants remain available to custom registrations.
+        actions.register("AUDITLOG", Label).unwrap();
+        actions.register("STATUS", Label).unwrap();
+        actions.register("MULTIMATCH", Label).unwrap();
+        actions.register("SKIPAFTER", Label).unwrap();
+        assert!(matches!(
+            actions.register_arc("VER", Arc::new(Label)),
+            Err(ActionRegistrationError::Builtin(name)) if name == "VER"
+        ));
     }
 
     #[test]
