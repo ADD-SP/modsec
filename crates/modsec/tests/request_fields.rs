@@ -147,7 +147,13 @@ fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() 
             .with_request_body(body),
     );
     plain.process_request_headers().unwrap();
-    assert_eq!(plain.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209952 });
+    assert_eq!(
+        plain.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209952
+        }
+    );
 
     let mut quoted = rules.transaction(
         Request::new("POST")
