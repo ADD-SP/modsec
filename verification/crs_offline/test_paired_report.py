@@ -76,6 +76,27 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(result["unmatched"]["native"][0]["key"][1], "other-source-digest")
         self.assertEqual(result["unmatched"]["rust"][0]["key"][2], 9)
 
+    def test_missing_unsupported_and_comparison_are_not_assertion_results(self):
+        inv = inventory()
+        missing = observation("native", 0, [41])
+        missing["status"] = "missing"
+        unsupported = observation("rust", 0, [41])
+        unsupported["status"] = "unsupported"
+        result = paired_report(inv, [missing], [unsupported])
+        row = result["rows"][0]
+        self.assertEqual(row["native"][0]["observation_status"], "missing")
+        self.assertEqual(row["rust"][0]["observation_status"], "unsupported")
+        self.assertEqual(row["actual_ids_comparison"], "unavailable")
+        self.assertEqual(row["native"][0]["assertions"], [])
+
+    def test_actual_comparison_requires_unique_complete_records(self):
+        native = observation("native", 0, [41, 42])
+        rust = observation("rust", 0, [42, 41])
+        row = paired_report(inventory(), [native], [rust])["rows"][0]
+        self.assertEqual(row["actual_ids_comparison"], "different")
+        row = paired_report(inventory(), [native, native], [rust])["rows"][0]
+        self.assertEqual(row["actual_ids_comparison"], "unavailable")
+
 
 if __name__ == "__main__":
     unittest.main()
