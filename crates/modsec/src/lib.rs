@@ -216,6 +216,7 @@ impl fmt::Display for TransactionReadError {
 impl Error for TransactionReadError {}
 mod sources;
 pub use sources::SourceError;
+pub use sources::SourceRead;
 pub mod cookies;
 mod fields;
 mod multipart;
@@ -2380,7 +2381,27 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let loaded = sources::load(path.as_ref())?;
+        self.load_file_internal(path.as_ref(), config, false)
+            .map(|(rules, _)| rules)
+    }
+
+    /// Load a file and return immutable receipts of successful source reads.
+    /// Captures exact bytes already consumed by the loader; never rereads files.
+    pub fn load_file_with_receipt(
+        &self,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_file_internal(path.as_ref(), &EngineConfig::default(), true)
+    }
+
+    fn load_file_internal(
+        &self,
+        path: &std::path::Path,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        let loaded = sources::load_with_receipt(path, capture)?;
+        let reads = loaded.reads;
         let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
         // physical source. Any include can shift byte offsets, including a
@@ -2423,7 +2444,7 @@ impl Engine {
                     None => SourceError::Rule(error),
                 }
             })?;
-        Ok(rules)
+        Ok((rules, reads))
     }
 }
 
