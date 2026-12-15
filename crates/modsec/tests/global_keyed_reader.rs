@@ -362,7 +362,6 @@ fn malformed_global_assignment_macro_remains_a_typed_transaction_error() {
     ));
 }
 
-
 #[test]
 fn ordinary_setvar_unset_deletes_only_the_bound_global_member() {
     use modsec::collections::GlobalCollection;
