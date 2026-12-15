@@ -24,3 +24,11 @@ The local run observed matching ID 6501, `fruit method`, `method-data`, tags `fr
 两端均断言（或检查并以非零状态退出）POST 匹配有一条消息，两个 GET 控制均为零条；匹配项必须具有精确 ID、内容、tag 顺序，并保持 `Continue`/非干预行为。`LOAD_ERROR` / Rust `Error: LoadError` 表示规则加载失败；`INVOCATION_ERROR` / Rust 处理错误表示事务 API 调用失败，二者都不代表“没有消息”。有效运行会对负事务明确打印 `messages=0`。无效规则控制必须报告 parser/load 错误并显示 `transaction=not-created`，它不是负事务。未配置服务器日志回调时，原生 ModSecurity 可能输出服务器日志警告；该警告不是调用错误。Rust 使用 `RuleMessage::logdata`，原生 C++ 公共 API 使用 `RuleMessage::m_data`；示例分别读取各自实际公开类型字段，而非臆测字段名。
 
 本地观测为 POST 匹配 ID 6501、`fruit method`、`method-data`，tag 依次为 `fruit:synthetic`、`fruit:ordered`；两个 GET 控制均无消息。两端均加载同一夹具并拒绝无效 mode。这些固定观测不构成一般性等价声明。原生 phase 原始返回值会打印，但不与 Rust `Outcome` 直接等同；结论仅限实际捕获字段。
+
+### Explicit paired file KAT
+
+Build the Rust binary and native consumer as above, then invoke `python3 verification/reference-regression/ordinary-labels/run_named_pair.py /tmp/ordinary-labels-native target/debug/ordinary-labels-rust`. This narrow coordinator invokes only `--named-pair-kat` on both clients, passing the same physical `fixtures.rules` path. It attests exact expected bytes and SHA-256 before and after, requires exactly one POST/pass/log observation and one fresh GET nonmatch from each independently typed client, and retains each raw output separately. A missing/ambiguous output, changed bytes or nonzero client exit is unavailable, never a pass. The scope is one local synthetic KAT; it is not sufficient for `stage_projection`.
+
+### 显式配对文件 KAT
+
+按上文构建 Rust 二进制和原生客户端后，执行 `python3 verification/reference-regression/ordinary-labels/run_named_pair.py /tmp/ordinary-labels-native target/debug/ordinary-labels-rust`。协调器仅以 `--named-pair-kat` 调用两个客户端，并传入同一个物理 `fixtures.rules` 路径；运行前后校验精确预期字节及 SHA-256，分别保留两种客户端的原始输出，并要求各自产生一个 POST/pass/log 观测及一个新 GET 负匹配。缺失或歧义输出、字节变化或客户端非零退出均记为不可用，不能算通过。范围仅为一个本地合成 KAT，不足以支持 `stage_projection`。
