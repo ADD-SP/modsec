@@ -63,6 +63,27 @@
 //! assert_eq!(outcomes[0], RuleEvent { rule_id: 7001, matched: false, intervention: None });
 //! assert_eq!(outcomes[1], RuleEvent { rule_id: 7002, matched: true, intervention: Some(403) });
 //! ```
+//!
+//! # Retained message observation
+//!
+//! ```
+//! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug, Default)]
+//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u32)>>>);
+//! impl Observer for Messages {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_message(&self, e: MessageObservation<'_>) {
+//!         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.occurrence, e.message.rule_id));
+//!     }
+//! }
+//! let events = Messages::default();
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit'\"")).unwrap()
+//!     .with_phase_observer(events.clone());
+//! let mut tx = rules.transaction(Request::new("GET"));
+//! tx.process_request_headers().unwrap();
+//! assert_eq!(events.0.lock().unwrap().as_slice(), &[(tx.observer_transaction_id(), 1, 0, 7101)]);
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 pub mod clock;
@@ -342,6 +363,13 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a message only after it has been retained by the transaction.
+    /// `occurrence` is its zero-based position in that transaction's `messages()`
+    /// sequence, including messages from earlier phases. Called after the matching
+    /// rule callback; phase-finished callbacks occur after all message callbacks.
+    /// No ordering is guaranteed between concurrent transactions. The borrowed
+    /// record is read-only and valid only during this synchronous call.
+    fn on_message(&self, _event: MessageObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -352,6 +380,19 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// A retained rule message correlated with its transaction and phase.
+#[derive(Debug, Clone, Copy)]
+pub struct MessageObservation<'a> {
+    /// Existing process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Stable zero-based position in the transaction's retained message list.
+    pub occurrence: usize,
+    /// The exact retained record; duplicate message text remains distinguishable.
+    pub message: &'a RuleMessage,
 }
 
 /// Successful ordinary transaction-local TX assignment, reported at its action point.
