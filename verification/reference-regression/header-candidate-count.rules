@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B "@streq pear" "id:4611,phase:1,pass,log,setvar:TX.fruit_count=+1,msg:'candidate matched',logdata:'count=%{TX.fruit_count}'"
+SecRule TX:fruit_count "@streq 1" "id:4612,phase:1,pass,log,msg:'child marker',logdata:'child=%{TX.fruit_count}'"
+SecRule TX:fruit_count "@streq 2" "id:4613,phase:1,pass,log,msg:'later reader two',logdata:'reader=%{TX.fruit_count}'"
+SecRule TX:fruit_count "@streq 1" "id:4614,phase:1,pass,log,msg:'later reader one',logdata:'reader=%{TX.fruit_count}'"

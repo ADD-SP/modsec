@@ -55,7 +55,7 @@ pub(super) enum Statement {
         line: usize,
     },
     TargetUpdate {
-        rule_id: u32,
+        rule_id: crate::RuleId,
         targets: String,
         line: usize,
     },
@@ -69,7 +69,7 @@ pub(super) enum Statement {
         line: usize,
     },
     ActionUpdate {
-        rule_id: u32,
+        rule_id: crate::RuleId,
         actions: String,
         line: usize,
     },
@@ -81,6 +81,11 @@ fn ctl_remove_tag(control: &str) -> Option<&str> {
     let allowed = |byte: u8| byte.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&byte);
     (name.eq_ignore_ascii_case("ruleRemoveByTag") && !tag.is_empty() && tag.bytes().all(allowed))
         .then_some(tag)
+}
+
+fn parse_rule_id_selector(value: &str) -> Result<u32, ()> {
+    let value = value.parse::<i32>().map_err(|_| ())?;
+    u32::try_from(value).map_err(|_| ())
 }
 
 fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
@@ -98,14 +103,14 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
             if right.contains('-') {
                 return None;
             }
-            let start = left.parse::<u32>().ok()?;
-            let end = right.parse::<u32>().ok()?;
+            let start = parse_rule_id_selector(left).ok()?;
+            let end = parse_rule_id_selector(right).ok()?;
             if start > end {
                 return None;
             }
             ranges.push((start, end));
         } else {
-            ids.push(value.parse::<u32>().ok()?);
+            ids.push(parse_rule_id_selector(value).ok()?);
         }
     }
     if ids.is_empty() && ranges.is_empty() {
@@ -212,7 +217,7 @@ pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
     pub(super) rules: Vec<Rule>,
     pub(super) component_signatures: Vec<String>,
-    pub(super) declaration_lines: std::collections::HashMap<u32, usize>,
+    pub(super) declaration_lines: std::collections::HashMap<crate::RuleId, usize>,
 }
 
 pub(super) fn compile(
@@ -248,7 +253,7 @@ pub(super) fn compile(
     let mut startup_removals = Vec::new();
     let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
-    let mut continuation: Option<(u32, u8)> = None;
+    let mut continuation: Option<(crate::RuleId, u8)> = None;
     for statement in statements.into_iter().chain(updates) {
         match statement {
             Statement::ComponentSignature { value } => {
@@ -559,12 +564,11 @@ pub(super) fn compile(
                     let (a, b) = part
                         .split_once('-')
                         .map_or((part, None), |(a, b)| (a, Some(b)));
-                    let start = a
-                        .parse::<u32>()
+                    let start = parse_rule_id_selector(a)
                         .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
                     let end = b
                         .map(|v| {
-                            v.parse::<u32>().map_err(|_| {
+                            parse_rule_id_selector(v).map_err(|_| {
                                 LoadError::new(line, "invalid SecRuleRemoveById range")
                             })
                         })
@@ -666,7 +670,7 @@ pub(super) fn compile(
                     if action == "id" {
                         let v = argument.unwrap_or("");
                         id = Some(
-                            v.parse::<u32>()
+                            v.parse::<crate::RuleId>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
                     } else if action == "phase" {
@@ -924,7 +928,11 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if id == 0 || !(1..=5).contains(&phase) || !ids.insert(id) {
+                // v3.0.17 does not apply the SecRule ID uniqueness check to
+                // SecAction declarations. In particular, repeated includes
+                // containing SecAction retain both actions; the `ids` set is
+                // populated and checked only for conditional SecRule entries.
+                if id == 0 || !(1..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
@@ -1199,7 +1207,7 @@ pub(super) fn compile(
                     if action == "id" {
                         let v = value.unwrap_or("");
                         id = Some(
-                            v.parse::<u32>()
+                            v.parse::<crate::RuleId>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
                     } else if action == "status" {
@@ -1834,7 +1842,9 @@ pub(super) fn compile(
                                 && target.selector.is_some_and(|key| !key.is_empty()))
                             && !(target.variable.eq_ignore_ascii_case("RULE")
                                 && target.selector.as_ref().is_some_and(|s| {
-                                    s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")
+                                    s.eq_ignore_ascii_case("id")
+                                        || s.eq_ignore_ascii_case("msg")
+                                        || s.eq_ignore_ascii_case("rev")
                                 }))
                             && variables.get(&family).is_none()
                         {
@@ -2146,7 +2156,7 @@ pub(super) fn compile(
             }
         }) && !startup_removals
             .iter()
-            .any(|(a, b)| (*a..=*b).contains(&rule.id))
+            .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     for rule in &mut grouped {

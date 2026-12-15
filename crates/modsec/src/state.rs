@@ -260,6 +260,28 @@ impl TransactionState {
         )
     }
 
+    /// Expand retained logdata with the transaction's currently selected
+    /// GLOBAL collection. Other message contexts intentionally remain scoped
+    /// to their existing macro support.
+    pub(crate) fn expand_logdata_with_global(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        global: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            Some(request),
+            true,
+            Some((global, scope)),
+        )
+    }
+
     /// Expand macros using borrowed request fields in addition to transaction state.
     pub fn expand_bytes_with_request(
         &self,
@@ -695,7 +717,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
-        rule_id: Option<u32>,
+        rule_id: Option<crate::RuleId>,
     ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
@@ -716,7 +738,29 @@ impl TransactionState {
                 .map_err(|_| StateError::InvalidName(display_action()))?;
             return self.set(name, "1");
         };
-        let name = std::str::from_utf8(&expression[..separator])
+        let raw_name = &expression[..separator];
+        // ModSecurity expands a TX macro in an ordinary TX assignment target
+        // once, against the transaction state at this action's execution time.
+        // Keep all non-macro targets on the historical validation path.
+        let expanded_name;
+        let is_ordinary_tx_destination = raw_name
+            .get(..3)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."));
+        let name_bytes =
+            if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
+                expanded_name = self.expand_bytes_with_rule_revision(
+                    raw_name,
+                    matched,
+                    request_method,
+                    request,
+                    rule_revision,
+                    rule_id,
+                )?;
+                expanded_name.as_slice()
+            } else {
+                raw_name
+            };
+        let name = std::str::from_utf8(name_bytes)
             .map_err(|_| StateError::InvalidName(display_action()))?;
         let value = &expression[separator + 1..];
         let (operator, operand) = match value.first() {
@@ -765,7 +809,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
-        rule_id: Option<u32>,
+        rule_id: Option<crate::RuleId>,
     ) -> Result<Vec<u8>, StateError> {
         // Expand each macro from the original RHS independently. In particular,
         // bytes supplied by the revision are data, not another macro template.

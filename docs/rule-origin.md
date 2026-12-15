@@ -11,3 +11,11 @@ assert_eq!(rules.rule_origin(7), None); // In-memory input has no filesystem ori
 ```
 
 File-loaded rules retain their actual declaration origin, including included files. Unknown IDs and rules without file-backed provenance return `None`; this API does not infer locations from rule text.
+
+Call `Engine::load_with_source(text, path)` when text was supplied by the host
+but should resolve local resources relative to a caller-designated source.
+The path is provenance only: its rules are not read, `Include` is not
+expanded, and no working-directory or wildcard behavior is changed. Errors
+from this entry point use `SourceError::RuleAt` with the supplied path and
+typed `LoadError` line. `Engine::load(text)` remains originless. Use
+`load_with_source_and_config` to retain custom registries.

@@ -74,7 +74,7 @@ fn request_scalar_macros_expand_in_tx_assignments_and_feed_later_rules() {
             tx.process_request_headers().unwrap(),
             modsec::Outcome::Deny {
                 status: expected_status,
-                rule_id: u32::from(id)
+                rule_id: u64::from(id)
             }
         );
         let assigned = match name {

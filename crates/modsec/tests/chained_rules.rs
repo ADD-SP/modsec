@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 #[derive(Debug, Default, Clone)]
 struct AssignmentObserver(Arc<Mutex<Vec<ObservedAssignment>>>);
 
-type ObservedAssignment = (Option<u32>, String, Vec<u8>);
+type ObservedAssignment = (Option<u64>, String, Vec<u8>);
 
 impl Observer for AssignmentObserver {
     fn on_tx_assignment(&self, event: TxAssignment<'_>) {

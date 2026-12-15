@@ -70,7 +70,7 @@
 //! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
-//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u32)>>>);
+//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u64)>>>);
 //! impl Observer for Messages {
 //!     fn on_phase(&self, _: PhaseEvent) {}
 //!     fn on_message(&self, e: MessageObservation<'_>) {
@@ -138,6 +138,11 @@ mod unsigned_body_limit_tests {
 
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
+/// Decimal identifier attached to a compiled SecRule/SecAction.
+///
+/// This is `u64` so valid identifiers above the 32-bit range remain distinct
+/// throughout loading, evaluation, extensions, and retained observations.
+pub type RuleId = u64;
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
@@ -163,6 +168,8 @@ pub mod phrase;
 pub mod process_clock;
 pub mod regex;
 pub mod request_body;
+pub mod request_body_buffer;
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -400,7 +407,7 @@ pub enum Outcome {
     /// No supported rule denied this request at the request-header phase.
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
-    Deny { status: u16, rule_id: u32 },
+    Deny { status: u16, rule_id: RuleId },
     /// The configured request-body limit rejected the request before phase-two rules.
     RequestBodyRejected { status: u16 },
     /// The configured response-body limit rejected response processing (host should return this status).
@@ -496,7 +503,7 @@ pub struct TxAssignment<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: Option<u32>,
+    pub rule_id: Option<RuleId>,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
@@ -511,7 +518,7 @@ pub struct TxDeletion<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: Option<u32>,
+    pub rule_id: Option<RuleId>,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
 }
@@ -536,7 +543,7 @@ pub struct RuleObservation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RuleEvent {
     /// SecRule identifier.
-    pub rule_id: u32,
+    pub rule_id: RuleId,
     /// Whether all conditions of this rule matched.
     pub matched: bool,
     /// Status code when this matching rule denied the transaction.
@@ -613,7 +620,7 @@ enum RuleCondition {
         transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
         actions: Vec<RuleAction>,
-        rule_id: u32,
+        rule_id: RuleId,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
@@ -758,7 +765,7 @@ struct Rule {
     chain: bool,
     /// This source rule was parsed immediately after an explicit chain starter/member.
     continuation_member: bool,
-    id: u32,
+    id: RuleId,
     phase: u8,
     transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
@@ -787,8 +794,7 @@ pub enum Severity {
     Numeric(i32),
 }
 
-/// Recognized audit log part identifiers. Body and sink-specific parts are
-/// recognized for configuration compatibility but are not materialized yet.
+/// Recognized audit log part identifiers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogPart {
     A,
@@ -814,13 +820,17 @@ pub struct AuditLogSection<'a> {
     pub request_headers: Option<&'a [Header<'a>]>,
     /// Ordinary ordered response headers for supported section F.
     pub response_headers: Option<&'a [Header<'a>]>,
+    /// Borrowed request body for selected section C; absent if no body was attached.
+    pub request_body: Option<&'a [u8]>,
+    /// Borrowed response body for selected section E; absent if no body was attached.
+    pub response_body: Option<&'a [u8]>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
-    rule_origins: std::collections::HashMap<u32, RuleOrigin>,
+    rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
@@ -867,7 +877,7 @@ impl RuleSet {
     /// assert_eq!(rules.rule_origin(7), None);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
-    pub fn rule_origin(&self, id: u32) -> Option<&RuleOrigin> {
+    pub fn rule_origin(&self, id: RuleId) -> Option<&RuleOrigin> {
         self.rule_origins.get(&id)
     }
 
@@ -1047,6 +1057,73 @@ impl Engine {
         )
     }
 
+    /// Load in-memory rules with a caller-supplied local source path.
+    ///
+    /// The path supplies the origin for relative local resources such as
+    /// `SecUnicodeMapFile`; it is not read as a rules file and `Include`
+    /// directives are not expanded. Diagnostics retain the source path and
+    /// line. Without this method, [`Engine::load`] remains originless.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-doc-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// let rules = Engine.load_with_source("SecRuleEngine On\n", dir.join("memory.conf"))?;
+    /// let _ = rules;
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<RuleSet, SourceError> {
+        self.load_with_source_and_config(source, path, &EngineConfig::default())
+    }
+
+    /// Like [`Engine::load_with_source`], using caller-supplied extension registries.
+    pub fn load_with_source_and_config(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let path = path.as_ref().to_owned();
+        let backing: Arc<str> = Arc::from(source);
+        let mut offset = 0;
+        let lines = source
+            .split_inclusive('\n')
+            .enumerate()
+            .map(|(index, physical)| {
+                let text = physical
+                    .strip_suffix('\n')
+                    .unwrap_or(physical)
+                    .strip_suffix('\r')
+                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                let start = offset;
+                offset += physical.len();
+                sources::SourceLine {
+                    text: text.to_owned(),
+                    path: path.clone(),
+                    line: index + 1,
+                    bytes: start..start + text.len(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                }
+            })
+            .collect::<Vec<_>>();
+        self.load_impl(
+            source,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+        )
+        .map_err(|source| SourceError::RuleAt { path, source })
+    }
+
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
     pub fn load_with_variables(
         &self,
@@ -1196,9 +1273,8 @@ impl Engine {
             let line = source_map
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
-            let source_path = origins
-                .and_then(|items| items.get(line.saturating_sub(1)))
-                .map(|item| item.path.clone());
+            let source_line = origins.and_then(|items| items.get(line.saturating_sub(1)));
+            let source_path = source_line.map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
@@ -1708,6 +1784,24 @@ impl Engine {
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let mut rule_source_path = source_path.clone();
+            if source_line.is_some_and(|origin| origin.memory_reference)
+                && let Some((name, operand)) = operator.split_once(char::is_whitespace)
+                && name.eq_ignore_ascii_case("@pmFromFile")
+            {
+                let path = std::path::Path::new(operand.trim_matches(['\'', '"']));
+                if !path.is_absolute()
+                    && std::env::current_dir()
+                        .ok()
+                        .is_some_and(|cwd| cwd.join(path).is_file())
+                {
+                    // Native v3.0.17 checks the process CWD before the in-memory
+                    // source reference directory for this measured operator.
+                    rule_source_path = std::env::current_dir()
+                        .ok()
+                        .map(|cwd| cwd.join("memory.conf"));
+                }
+            }
             let actions = parsed
                 .actions
                 .strip_prefix('"')
@@ -1718,7 +1812,7 @@ impl Engine {
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
-                source_path,
+                source_path: rule_source_path,
             });
         }
 
@@ -2019,7 +2113,7 @@ impl Error for ResponseAttachmentError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
-    pub rule_id: u32,
+    pub rule_id: RuleId,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -2076,6 +2170,15 @@ pub struct RuleMessageContext {
 pub enum MatchReason {
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
+    /// A successful method string comparison, retaining its subject identity,
+    /// original and transformed bytes, operator spelling, and literal operand.
+    RequestMethodMatch {
+        subject_name: String,
+        original: Vec<u8>,
+        transformed: Vec<u8>,
+        operator: String,
+        operand: Vec<u8>,
+    },
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -2263,9 +2366,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Return the selected audit section view after logging processing.
-    /// Parts A and Z are mandatory. Only B (request headers), F (response
-    /// headers), and H (matched-rule messages) currently expose facts; other selected
-    /// parts remain present with empty payloads. No audit sink is written.
+    /// Parts A and Z are mandatory. B, C, E, F, and H expose available
+    /// request headers/body, response body/headers, and matched-rule messages.
+    /// Body sections borrow the host-attached body, independently of body
+    /// processing access settings. An unattached body is `None`; empty attached
+    /// bodies are `Some(&[])`. No audit sink is written.
     pub fn audit_sections(&self) -> Option<Vec<AuditLogSection<'_>>> {
         if self.audit_decision != Some(true) {
             return None;
@@ -2300,6 +2405,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     request_headers: (part == AuditLogPart::B).then_some(self.request.headers()),
                     response_headers: (part == AuditLogPart::F)
                         .then(|| self.request.response_headers())
+                        .flatten(),
+                    request_body: (part == AuditLogPart::C)
+                        .then(|| self.request_body())
+                        .flatten(),
+                    response_body: (part == AuditLogPart::E)
+                        .then(|| self.response_body())
                         .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
                 })
@@ -2352,7 +2463,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
     /// must keep it alive and immutable until the transaction is dropped. This API
-    /// accepts one complete body; streaming and chunk delivery are not supported.
+    /// accepts one complete body. For chunked host input, stage ordinary chunks in
+    /// [`RequestBodyBuffer`] and attach its slice once; this does not stream processing.
     /// A body supplied to [`Request`] at construction counts as already present.
     ///
     /// # Example

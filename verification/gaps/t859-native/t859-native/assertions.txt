@@ -1,0 +1,1 @@
+PASS: six transaction sequences, clean pre-phase messages, public call returns, original-vs-transformed value, full contains subject, later macro clearing.

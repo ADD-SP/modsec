@@ -56,6 +56,8 @@ pub(super) struct SourceLine {
     pub(super) bytes: std::ops::Range<usize>,
     /// Exact contents of the physical file (shared by its line records).
     pub(super) source: std::sync::Arc<str>,
+    /// Only in-memory references preserve native phrase-file CWD precedence.
+    pub(super) memory_reference: bool,
 }
 
 pub(super) struct LoadedSources {
@@ -143,6 +145,7 @@ fn expand(
                 line: index + 1,
                 bytes: bytes.clone(),
                 source: physical_source.clone(),
+                memory_reference: false,
             });
             let tokens = super::lexer::lex(line).ok();
             let include = tokens.as_ref().and_then(|tokens| {
@@ -174,40 +177,34 @@ fn expand(
             let base = canonical.parent().unwrap_or_else(|| Path::new("."));
             if include.contains('*') || include.contains('?') {
                 let pattern = Path::new(include);
-                let name = pattern.file_name().and_then(|v| v.to_str()).unwrap_or("");
-                let parent = pattern
-                    .parent()
-                    .filter(|p| !p.as_os_str().is_empty())
-                    .unwrap_or(Path::new("."));
-                if name.is_empty() || parent.to_string_lossy().contains(['*', '?']) {
+                let components: Vec<_> = pattern.components().collect();
+                if components.is_empty()
+                    || components.iter().any(|part| {
+                        matches!(
+                            part,
+                            std::path::Component::ParentDir
+                                | std::path::Component::RootDir
+                                | std::path::Component::Prefix(_)
+                        )
+                    })
+                {
                     stack.pop();
                     return Err(SourceError::RuleAt {
                         path: canonical.clone(),
                         source: super::LoadError::new(
                             index + 1,
-                            "wildcards are supported only in a single filename component",
+                            "Include wildcard paths support only relative normal components",
                         ),
                     });
                 }
-                let dir = base.join(parent);
-                let mut matches = Vec::new();
-                let entries = fs::read_dir(&dir).map_err(|source| SourceError::Io {
-                    path: dir.clone(),
-                    source,
-                })?;
-                for entry in entries {
-                    let entry = entry.map_err(|source| SourceError::Io {
-                        path: dir.clone(),
-                        source,
-                    })?;
-                    let file = entry.file_name();
-                    if file.to_str().is_some_and(|candidate| {
-                        wildcard_match(name.as_bytes(), candidate.as_bytes())
-                    }) {
-                        matches.push(entry.path());
-                    }
+                // ModSecurity first interprets a relative Include from the
+                // process working directory, then falls back to the including
+                // file's directory. Prefer the first location only when the
+                // complete pattern has at least one regular-file match.
+                let mut matches = expand_pattern(Path::new("."), &components)?;
+                if matches.is_empty() && base != Path::new(".") {
+                    matches = expand_pattern(base, &components)?;
                 }
-                matches.sort();
                 if matches.is_empty() {
                     stack.pop();
                     return Err(SourceError::RuleAt {
@@ -222,7 +219,13 @@ fn expand(
                     expand(&target, stack, output, expanded, root_source)?;
                 }
             } else {
-                expand(&base.join(include), stack, output, expanded, root_source)?;
+                let from_cwd = Path::new(".").join(include);
+                let target = if from_cwd.is_file() {
+                    from_cwd
+                } else {
+                    base.join(include)
+                };
+                expand(&target, stack, output, expanded, root_source)?;
             }
         } else {
             output.push(SourceLine {
@@ -231,6 +234,7 @@ fn expand(
                 line: index + 1,
                 bytes,
                 source: physical_source.clone(),
+                memory_reference: false,
             });
         }
     }
@@ -238,11 +242,67 @@ fn expand(
     Ok(())
 }
 
+fn expand_pattern(
+    root: &Path,
+    components: &[std::path::Component<'_>],
+) -> Result<Vec<PathBuf>, SourceError> {
+    let mut matches = vec![root.to_owned()];
+    for component in components {
+        let std::path::Component::Normal(component) = component else {
+            continue;
+        };
+        let segment = component.to_string_lossy();
+        let mut next = Vec::new();
+        for current in matches {
+            if segment.contains(['*', '?']) {
+                let entries = match fs::read_dir(&current) {
+                    Ok(entries) => entries,
+                    Err(source)
+                        if matches!(
+                            source.kind(),
+                            std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+                        ) =>
+                    {
+                        continue;
+                    }
+                    Err(source) => {
+                        return Err(SourceError::Io {
+                            path: current.clone(),
+                            source,
+                        });
+                    }
+                };
+                for entry in entries {
+                    let entry = entry.map_err(|source| SourceError::Io {
+                        path: current.clone(),
+                        source,
+                    })?;
+                    if entry
+                        .file_name()
+                        .to_str()
+                        .is_some_and(|name| wildcard_match(segment.as_bytes(), name.as_bytes()))
+                    {
+                        next.push(entry.path());
+                    }
+                }
+            } else {
+                next.push(current.join(component));
+            }
+        }
+        next.sort();
+        matches = next;
+    }
+    let mut matches: Vec<_> = matches.into_iter().filter(|path| path.is_file()).collect();
+    matches.sort();
+    Ok(matches)
+}
+
 // Byte-oriented filename matcher: `?` matches one byte and `*` any sequence.
 fn wildcard_match(pattern: &[u8], text: &[u8]) -> bool {
     let (mut p, mut t, mut star, mut retry) = (0, 0, None, 0);
     while t < text.len() {
-        if p < pattern.len() && (pattern[p] == b'?' || pattern[p] == text[t]) {
+        if p < pattern.len() && pattern[p] != b'*' && (pattern[p] == b'?' || pattern[p] == text[t])
+        {
             p += 1;
             t += 1;
         } else if p < pattern.len() && pattern[p] == b'*' {
@@ -317,6 +377,43 @@ mod tests {
                 status: 403,
                 rule_id: 9
             }
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn relative_include_prefers_working_directory_then_falls_back_to_parent() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        let cwd_file = std::env::current_dir().unwrap().join(format!(
+            "include-{}-{}.conf",
+            std::process::id(),
+            dir.file_name().unwrap().to_string_lossy()
+        ));
+        let include_name = cwd_file.file_name().unwrap().to_string_lossy();
+        fs::write(
+            dir.join("nested/main.conf"),
+            format!("Include {include_name}\n"),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("nested").join(include_name.as_ref()),
+            "SecRuleEngine On\n",
+        )
+        .unwrap();
+        fs::write(&cwd_file, "SecRuleEngine Off\n").unwrap();
+        let loaded = load(&dir.join("nested/main.conf")).unwrap();
+        assert_eq!(loaded[1].path, fs::canonicalize(&cwd_file).unwrap());
+        fs::remove_file(&cwd_file).unwrap();
+        fs::write(
+            dir.join("nested/main.conf"),
+            format!("Include {include_name}\n"),
+        )
+        .unwrap();
+        let loaded = load(&dir.join("nested/main.conf")).unwrap();
+        assert_eq!(
+            loaded[1].path,
+            fs::canonicalize(dir.join("nested").join(include_name.as_ref())).unwrap()
         );
         fs::remove_dir_all(dir).unwrap();
     }
@@ -527,6 +624,125 @@ mod tests {
     }
 
     #[test]
+    fn expands_wildcard_directory_and_leaf_in_sorted_order_and_repeats_direct_include() {
+        let dir = directory();
+        let root = dir.join("ordinary-fruit");
+        fs::create_dir_all(root.join("apple*garden/pear")).unwrap();
+        fs::create_dir_all(root.join("apricot-garden/pear")).unwrap();
+        fs::write(
+            root.join("main.conf"),
+            "Include apple*/pear/rule-?.conf\nInclude apple*/pear/shared.conf\nInclude apple*/pear/shared.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/shared.conf"),
+            "SecRuleEngine On\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/rule-a.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8801,phase:1,pass,msg:'fruit-apple'\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/rule-b.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8802,phase:1,pass,msg:'fruit-banana'\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apricot-garden/pear/rule-a.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8803,phase:1,pass,msg:'fruit-apricot'\"\n",
+        )
+        .unwrap();
+        let rules = super::super::Engine
+            .load_file(root.join("main.conf"))
+            .unwrap();
+        assert_eq!(
+            rules.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            [8801, 8802],
+            "wildcard matches load in path order; the unrelated directory is excluded"
+        );
+        fs::write(
+            root.join("duplicate.conf"),
+            "Include apple*/pear/once.conf\nInclude apple*/pear/once.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/once.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8804,phase:1,pass,msg:'direct-include'\"\n",
+        )
+        .unwrap();
+        let expanded = load(&root.join("duplicate.conf")).unwrap();
+        assert_eq!(
+            expanded
+                .iter()
+                .filter(|line| line.text.starts_with("SecRule "))
+                .count(),
+            2,
+            "source expansion preserves repeated includes before compilation"
+        );
+        assert!(
+            super::super::Engine
+                .load_file(root.join("duplicate.conf"))
+                .is_err(),
+            "duplicate conditional SecRule IDs remain rejected; repeated SecRule-include semantics remain a separate gap"
+        );
+        fs::write(
+            root.join("repeated-action.conf"),
+            "Include apple*/pear/action.conf\nInclude apple*/pear/action.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/action.conf"),
+            "SecAction \"id:8805,phase:1,pass,msg:'repeated-action'\"\n",
+        )
+        .unwrap();
+        let repeated_actions = super::super::Engine
+            .load_file(root.join("repeated-action.conf"))
+            .unwrap();
+        assert_eq!(
+            repeated_actions
+                .rules
+                .iter()
+                .map(|rule| rule.id)
+                .collect::<Vec<_>>(),
+            [8805, 8805],
+            "v3.0.17 accepts repeated SecAction IDs from repeated physical includes"
+        );
+        fs::write(
+            root.join("duplicate-action-declarations.conf"),
+            "SecAction \"id:8806,phase:1,pass,msg:'first-action'\"\nSecAction \"id:8806,phase:1,pass,msg:'second-action'\"\n",
+        )
+        .unwrap();
+        let duplicate_actions = super::super::Engine
+            .load_file(root.join("duplicate-action-declarations.conf"))
+            .unwrap();
+        assert_eq!(
+            duplicate_actions
+                .rules
+                .iter()
+                .map(|rule| rule.id)
+                .collect::<Vec<_>>(),
+            [8806, 8806],
+            "duplicate SecAction IDs in one ordinary source are accepted"
+        );
+        fs::write(
+            root.join("mixed-declaration-kinds.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8807,phase:1,pass,msg:'conditional'\"\nSecAction \"id:8807,phase:1,pass,msg:'action'\"\n",
+        )
+        .unwrap();
+        let mixed = super::super::Engine
+            .load_file(root.join("mixed-declaration-kinds.conf"))
+            .unwrap();
+        assert_eq!(
+            mixed.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            [8807, 8807],
+            "native v3.0.17 permits a SecAction ID matching a SecRule ID"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn unmatched_glob_and_shell_forms_fail_at_include_source() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
@@ -534,6 +750,12 @@ mod tests {
         assert!(
             matches!(load(&dir.join("main.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 1)
         );
+        fs::write(dir.join("main.conf"), "Include absent*/child.conf\n").unwrap();
+        assert!(matches!(
+            load(&dir.join("main.conf")),
+            Err(SourceError::RuleAt { source, .. })
+                if source.line() == 1 && source.to_string().contains("matched no files")
+        ));
         fs::write(dir.join("main.conf"), "Include $(touch nope)\n").unwrap();
         assert!(load(&dir.join("main.conf")).is_err());
         assert!(!dir.join("nope").exists());

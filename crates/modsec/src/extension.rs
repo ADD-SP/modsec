@@ -256,6 +256,11 @@ pub trait Transformation: Send + Sync + fmt::Debug {
     /// Transform the input bytes and return owned output bytes.
     fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError>;
     /// Execute with an optionally source-preserving failure; default preserves legacy behavior.
+    ///
+    /// Override this method to return [`TransformationFailure::new`] for typed
+    /// causes. The concrete cause is available from the returned
+    /// [`crate::TransactionError`] through its `std::error::Error::source()`.
+    /// Existing implementations only need to implement [`Self::transform`].
     fn try_transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationFailure> {
         self.transform(value)
             .map_err(TransformationFailure::from_legacy)
@@ -622,16 +627,16 @@ pub trait Action: Send + Sync + fmt::Debug {
 /// Restricted context exposed to a custom action.
 #[derive(Debug)]
 pub struct ActionContext<'a> {
-    rule_id: u32,
+    rule_id: crate::RuleId,
     labels: &'a mut Vec<String>,
 }
 impl<'a> ActionContext<'a> {
     /// Create an action context for the matching rule.
-    pub fn new(rule_id: u32, labels: &'a mut Vec<String>) -> Self {
+    pub fn new(rule_id: crate::RuleId, labels: &'a mut Vec<String>) -> Self {
         Self { rule_id, labels }
     }
     /// ID of the rule that matched.
-    pub fn rule_id(&self) -> u32 {
+    pub fn rule_id(&self) -> crate::RuleId {
         self.rule_id
     }
     /// Add a transaction-local label.

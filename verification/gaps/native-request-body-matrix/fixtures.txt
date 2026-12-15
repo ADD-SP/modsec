@@ -1,0 +1,11 @@
+whole: "banana"
+split: "ba" "na" "na"
+split-empty: "ba" "" "nana"
+empty-only: ""
+absent:
+boundary-whole: "bananaaa"
+boundary-split: "bana" "naaa"
+beyond-whole: "bananaaaa"
+beyond-split: "bana" "naaaa"
+beyond-after-boundary: "bananaaa" "a"
+fresh-whole: "banana"

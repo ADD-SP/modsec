@@ -26,6 +26,17 @@ fn public_loader_smoke_for_intact_request_922() {
     // supports every directive in the full CRS rule file.
 }
 
+/// The intact REQUEST-949 file contains actionless chain continuations. Keep
+/// this load-only diagnostic tied to the pinned upstream source.
+#[test]
+#[ignore = "requires configured /opt/owasp-crs-4.31.0 fixtures"]
+fn public_loader_smoke_for_intact_request_949() {
+    let path = Path::new(CRS).join("rules/REQUEST-949-BLOCKING-EVALUATION.conf");
+    let result = Engine.load_file(&path);
+    println!("intact REQUEST-949 load: {}: {result:?}", path.display());
+    assert!(result.is_ok(), "intact REQUEST-949 should load: {result:?}");
+}
+
 /// Measures the real public loader against the intact configured CRS tree.
 /// This is not a claim that all included directives have execution semantics.
 #[test]

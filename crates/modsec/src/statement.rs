@@ -43,7 +43,7 @@ pub struct Directive<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleTargetUpdate<'a> {
     /// Rule identifier selected by the directive.
-    pub rule_id: u32,
+    pub rule_id: crate::RuleId,
     /// Quoted target expression, including delimiters.
     pub targets: &'a str,
 }
@@ -52,7 +52,7 @@ pub struct RuleTargetUpdate<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleActionUpdate<'a> {
     /// Rule identifier selected by the directive.
-    pub rule_id: u32,
+    pub rule_id: crate::RuleId,
     /// Quoted action-list spelling, including delimiters.
     pub actions: &'a str,
 }
@@ -384,12 +384,18 @@ mod tests {
         let update =
             parse_action_update(r#"SecRuleUpdateActionById 123 "msg:'fruit label'""#).unwrap();
         assert_eq!(update.rule_id, 123);
+        assert_eq!(
+            parse_action_update(r#"SecRuleUpdateActionById 7730636769 "msg:x""#)
+                .unwrap()
+                .rule_id,
+            7_730_636_769
+        );
         assert_eq!(update.actions, r#""msg:'fruit label'""#);
         for input in [
             r#"SecRuleUpdateActionById nope "msg:x""#,
             r#"SecRuleUpdateActionById 1"#,
             r#"SecRuleUpdateActionById 1 "msg:x" trailing"#,
-            r#"SecRuleUpdateActionById 4294967296 "msg:x""#,
+            r#"SecRuleUpdateActionById 18446744073709551616 "msg:x""#,
         ] {
             assert!(parse_action_update(input).is_err(), "accepted {input:?}");
         }

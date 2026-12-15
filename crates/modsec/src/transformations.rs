@@ -77,6 +77,18 @@ pub fn apply_prepared(
     }
 }
 
+pub(crate) fn apply_prepared_failure(
+    input: &[u8],
+    transformation: &PreparedTransformation,
+) -> Result<Vec<u8>, crate::extension::TransformationFailure> {
+    match transformation {
+        PreparedTransformation::Custom(t) => t.try_transform(input),
+        PreparedTransformation::BuiltIn(t) => {
+            Ok(apply_transformations(input, std::slice::from_ref(t)).into_owned())
+        }
+    }
+}
+
 /// Apply a compiled sequence while preserving the borrowed-input fast path until
 /// a transformation actually needs owned bytes. `None` resets the sequence to
 /// its original input, matching `t:none`; failures stop evaluation immediately.
@@ -98,6 +110,31 @@ pub fn apply_prepared_sequence<'a>(
                 current,
                 std::slice::from_ref(builtin),
                 unicode_map.map(UnicodeMap::table),
+            )
+            .into_owned(),
+        });
+    }
+    Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
+}
+
+pub(crate) fn apply_prepared_sequence_failure<'a>(
+    input: &'a [u8],
+    transformations: &[PreparedTransformation],
+    map: Option<&UnicodeMap>,
+) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
+    let start = transformations
+        .iter()
+        .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
+        .map_or(0, |index| index + 1);
+    let mut value: Option<Vec<u8>> = None;
+    for transformation in &transformations[start..] {
+        let current = value.as_deref().unwrap_or(input);
+        value = Some(match transformation {
+            PreparedTransformation::Custom(_) => apply_prepared_failure(current, transformation)?,
+            PreparedTransformation::BuiltIn(builtin) => apply_transformations_with_unicode_map(
+                current,
+                std::slice::from_ref(builtin),
+                map.map(UnicodeMap::table),
             )
             .into_owned(),
         });
@@ -626,7 +663,7 @@ pub(crate) fn prepared_transformation_rounds_with_map(
     input: &[u8],
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
-) -> Result<Vec<Vec<u8>>, crate::extension::TransformationError> {
+) -> Result<Vec<Vec<u8>>, crate::extension::TransformationFailure> {
     let mut rounds = Vec::with_capacity(transformations.len() + 1);
     rounds.push(input.to_vec());
     let mut current = input.to_vec();
@@ -642,7 +679,7 @@ pub(crate) fn prepared_transformation_rounds_with_map(
                 map.map(UnicodeMap::table),
             )
             .into_owned(),
-            PreparedTransformation::Custom(_) => apply_prepared(&current, transformation)?,
+            PreparedTransformation::Custom(_) => apply_prepared_failure(&current, transformation)?,
         };
         rounds.push(current.clone());
     }

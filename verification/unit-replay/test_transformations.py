@@ -5,8 +5,11 @@ import subprocess
 import unittest
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 SPEC = importlib.util.spec_from_file_location("replay_transformations", Path(__file__).with_name("replay_transformations.py"))
 replay = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(replay)
@@ -78,6 +81,39 @@ class TransformationByteKAT(unittest.TestCase):
                 self.assertEqual(row["adapter_error"], error)
                 self.assertIsNone(row["actual_output_hex"])
 
+    def test_dispatched_operator_producer_fruit_byte_kat(self):
+        """Exercise replay.main -> real Rust operator adapter, not just input helper."""
+        import json
+        import sys
+        import replay as producer
+        cases = [
+            ("literal_param_escape", "apple", r"\x61pple", 0),
+            ("converted_input_escape", r"\x61pple", "apple", 1),
+            ("plain_positive", "apple", "apple", 1),
+            ("plain_negative", "pear", "apple", 0),
+            ("empty_input", "", "apple", 0),
+            ("empty_param", "apple", "", 1),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            inventory = Path(directory) / "synthetic.jsonl"
+            output = Path(directory) / "results.jsonl"
+            inventory.write_text("".join(json.dumps({
+                "category": "operators", "source": "fruit-kat.json", "ordinal": i,
+                "case": {"name": "contains", "input": inp, "param": param, "ret": expected},
+            }) + "\n" for i, (_, inp, param, expected) in enumerate(cases, 1)))
+            with mock.patch.object(producer, "INVENTORY", inventory), \
+                 mock.patch.object(sys, "argv", ["replay.py", "--output", str(output), "--mode", "batch"]):
+                producer.main()
+            rows = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([row["id"] for row in rows],
+                         [f"operators:fruit-kat.json#{i}" for i in range(1, 7)])
+        for row, (name, _inp, _param, expected) in zip(rows, cases):
+            with self.subTest(case=name):
+                self.assertEqual(row["expected"], bool(expected))
+                self.assertEqual(row["observation"], bool(expected))
+                self.assertEqual(row["assertion"], "pass")
+                self.assertIsNone(row["adapter_error"])
+
     def test_results_writer_creates_missing_directory_and_keeps_counts(self):
         rows = [
             replay.replay_entry({"source": "x", "ordinal": 1, "case": {"name": "hexEncode", "input": "pear", "output": "70656172"}}, lambda _: (b"70656172\n", 0)),
@@ -124,6 +160,24 @@ class TransformationByteKAT(unittest.TestCase):
         row = replay.replay_entry(good, lambda _request: {"stdout": b"70656172\n", "stderr": b"", "returncode": 0})
         self.assertEqual(row["id"], "transformations:mock.json#9")
         self.assertIsNone(row["adapter_error"])
+
+    def test_real_transformation_producer_fruit_byte_known_answers(self):
+        """Exercise replay_entry -> real Rust transformation adapter."""
+        cases = [("lowercase", "APPLE", "apple"), ("none", "pear", "pear"),
+                 ("hexEncode", "plum", "706c756d"), ("lowercase", "", "")]
+        rows = [replay.replay_entry(
+            {"source": "fruit-kat.json", "ordinal": i,
+             "case": {"name": name, "input": value, "output": expected}},
+            replay.run_adapter) for i, (name, value, expected) in enumerate(cases)]
+        self.assertEqual([bytes.fromhex(row["actual_output_hex"]) for row in rows],
+                         [b"apple", b"pear", b"706c756d", b""])
+        for row, (_, value, expected) in zip(rows, cases):
+            with self.subTest(input=value):
+                self.assertEqual(row["expected_output_raw"], expected)
+                self.assertEqual(row["expected_output_hex"], expected.encode().hex())
+                self.assertTrue(row["actual_equals_expected"])
+                self.assertEqual(row["assertion"], "pass")
+                self.assertIsNone(row["adapter_error"])
 
 if __name__ == "__main__":
     unittest.main()
