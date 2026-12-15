@@ -708,6 +708,16 @@ pub(super) fn request_headers(
                                             name.extend_from_slice(key);
                                             name
                                         }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector
+                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
                                         _ => selector.as_bytes().to_vec(),
                                     };
                                     if effective_match && matched_context.is_none() {
