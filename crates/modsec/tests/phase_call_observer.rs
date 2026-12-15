@@ -147,13 +147,24 @@ fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events()
         ]
     );
     let legacy = events.legacy.lock().unwrap();
-    assert_eq!(legacy.iter().map(|e| (e.phase, e.boundary)).collect::<Vec<_>>(), vec![
-        (4, modsec::PhaseBoundary::Started), (4, modsec::PhaseBoundary::Finished),
-        (5, modsec::PhaseBoundary::Started), (5, modsec::PhaseBoundary::Finished),
-        (5, modsec::PhaseBoundary::Started), (5, modsec::PhaseBoundary::Finished),
-        (4, modsec::PhaseBoundary::Started), (4, modsec::PhaseBoundary::Finished),
-        (4, modsec::PhaseBoundary::Started), (4, modsec::PhaseBoundary::Finished),
-    ]);
+    assert_eq!(
+        legacy
+            .iter()
+            .map(|e| (e.phase, e.boundary))
+            .collect::<Vec<_>>(),
+        vec![
+            (4, modsec::PhaseBoundary::Started),
+            (4, modsec::PhaseBoundary::Finished),
+            (5, modsec::PhaseBoundary::Started),
+            (5, modsec::PhaseBoundary::Finished),
+            (5, modsec::PhaseBoundary::Started),
+            (5, modsec::PhaseBoundary::Finished),
+            (4, modsec::PhaseBoundary::Started),
+            (4, modsec::PhaseBoundary::Finished),
+            (4, modsec::PhaseBoundary::Started),
+            (4, modsec::PhaseBoundary::Finished),
+        ]
+    );
 }
 
 #[test]
@@ -201,10 +212,18 @@ fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
         assert_eq!(got[0].transaction_id, tx.observer_transaction_id());
         assert_eq!(got[1].transaction_id, tx.observer_transaction_id());
         let legacy = events.legacy.lock().unwrap();
-        assert_eq!(legacy.iter().map(|e| (e.phase, e.boundary)).collect::<Vec<_>>(), vec![
-            (phase, modsec::PhaseBoundary::Started), (phase, modsec::PhaseBoundary::Finished),
-            (phase, modsec::PhaseBoundary::Started), (phase, modsec::PhaseBoundary::Finished),
-        ]);
+        assert_eq!(
+            legacy
+                .iter()
+                .map(|e| (e.phase, e.boundary))
+                .collect::<Vec<_>>(),
+            vec![
+                (phase, modsec::PhaseBoundary::Started),
+                (phase, modsec::PhaseBoundary::Finished),
+                (phase, modsec::PhaseBoundary::Started),
+                (phase, modsec::PhaseBoundary::Finished),
+            ]
+        );
         assert_eq!(legacy[1].result, Some(modsec::PhaseResult::Error));
         assert_eq!(legacy[3].result, Some(modsec::PhaseResult::Error));
     }
