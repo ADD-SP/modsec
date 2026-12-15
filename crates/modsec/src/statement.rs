@@ -218,7 +218,7 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
         }
         let text = pending.trim();
         let normalized;
-        let (keyword, body) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+        let (keyword, _) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
         let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
             Some("SecRuleEngine")
         } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
@@ -229,7 +229,9 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
             None
         };
         let text = if let Some(canonical) = canonical {
-            normalized = format!("{canonical} {body}");
+            // Canonical declaration keywords and their ASCII case variants
+            // have equal byte lengths. Preserve all following source bytes.
+            normalized = format!("{canonical}{}", &text[keyword.len()..]);
             normalized.as_str()
         } else {
             text
@@ -404,6 +406,17 @@ mod tests {
             "SecRuleEngine",
         ] {
             assert!(parse_directive(input).is_err(), "accepted {input:?}");
+        }
+    }
+
+    #[test]
+    fn mixed_case_declaration_keeps_original_separator_bytes() {
+        for separator in ["\t", "  "] {
+            let input = format!("SeCwEbApPiD{separator}");
+            let error = parse_config(&input).unwrap_err();
+            // The parser's failure location is measured in the original line;
+            // canonicalization must not collapse the source separator.
+            assert_eq!(error.offset, input.trim_end().len());
         }
     }
 

@@ -1077,7 +1077,7 @@ impl Engine {
                 ));
             }
             let normalized_text;
-            let (keyword, body) = original_text
+            let (keyword, _) = original_text
                 .split_once(char::is_whitespace)
                 .unwrap_or((original_text, ""));
             let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
@@ -1090,7 +1090,10 @@ impl Engine {
                 None
             };
             let text = if let Some(canonical) = canonical {
-                normalized_text = format!("{canonical} {body}");
+                // All accepted canonical spellings are ASCII and have exactly
+                // the same byte length as their case variants. Replace only
+                // those bytes, retaining the original separator and offsets.
+                normalized_text = format!("{canonical}{}", &original_text[keyword.len()..]);
                 normalized_text.as_str()
             } else {
                 original_text
