@@ -16,6 +16,14 @@ fn reads_ordered_effective_component_signatures() {
 }
 
 #[test]
+fn component_signature_keyword_is_ascii_case_insensitive() {
+    let rules = Engine
+        .load("sEcCoMpOnEnTsIgNaTuRe \"ordinary/1\"\n")
+        .unwrap();
+    assert_eq!(rules.component_signatures(), &["ordinary/1"]);
+}
+
+#[test]
 fn rejects_malformed_or_empty_component_signatures() {
     for directive in [
         "SecComponentSignature",
