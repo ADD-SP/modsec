@@ -14,6 +14,7 @@ int main() {
       {"/fruit/pe&unknown;ar", "/fruit/pe&unknown;ar"},
       {"/fruit/pe&#97;r", "/fruit/pear"},
       {"/fruit/pe&#65;r", "/fruit/peAr"},
+      {"/fruit/pear&#38applex", "/fruit/pear&applex"},
   };
   for (const auto &test : cases) {
     modsecurity::RulesSet rules;

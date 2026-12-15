@@ -1027,7 +1027,7 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
                     }
                     end += 1;
                 }
-                if end > start && rest.get(end) == Some(&b';') {
+                if end > start && (!hex_mode || rest.get(end) == Some(&b';')) {
                     let digits = &rest[start..end];
                     let parsed = if hex_mode {
                         u32::from_str_radix(std::str::from_utf8(digits).unwrap_or(""), 16).ok()
@@ -1038,7 +1038,7 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
                     };
                     if let Some(cp) = parsed.filter(|cp| *cp <= 0xff) {
                         out.push(cp as u8);
-                        i += end + 1;
+                        i += end + usize::from(rest.get(end) == Some(&b';'));
                         continue;
                     }
                 }
