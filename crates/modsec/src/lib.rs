@@ -3380,6 +3380,92 @@ SecRule MATCHED_VARS "@streq apple"
     }
 
     #[test]
+    fn matched_vars_names_reads_chain_target_names_not_values() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900097,phase:1,deny,status:457,chain"
+SecRule MATCHED_VARS_NAMES "@streq REQUEST_HEADERS:Fruit"
+"#,
+            )
+            .unwrap();
+        let headers = [Header {
+            name: b"Fruit",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 457,
+                rule_id: 900097
+            }
+        );
+    }
+
+    #[test]
+    fn matched_vars_names_bare_target_distinguishes_names_and_cleans_up() {
+        let name_rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:apple "@streq pear" "id:900098,phase:1,deny,status:461,chain"
+SecRule MATCHED_VARS_NAMES "@streq ARGS:apple" "chain"
+SecRule REQUEST_METHOD "@streq GET"
+"#,
+            )
+            .unwrap();
+        let request = || Request::with_uri(b"GET", b"/fruit?apple=pear");
+        let mut tx = name_rules.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900098
+            }
+        );
+        let mut fresh = name_rules.transaction(Request::with_uri(b"GET", b"/fruit?orange=lime"));
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let mut repeated = name_rules.transaction(request());
+        assert_eq!(
+            repeated.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900098
+            }
+        );
+
+        let value_rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:apple "@streq pear" "id:900099,phase:1,deny,status:462,chain"
+SecRule MATCHED_VARS "@streq ARGS:apple" "chain"
+SecRule REQUEST_METHOD "@streq GET"
+"#,
+            )
+            .unwrap();
+        let mut tx = value_rules.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let independent = Engine
+            .load(
+                r#"SecRule ARGS:apple "@streq pear" "id:900100,phase:1,pass,nolog"
+SecRule MATCHED_VARS_NAMES "@streq ARGS:apple" "id:900101,phase:1,deny,status:460"
+"#,
+            )
+            .unwrap();
+        let mut tx = independent.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
     fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
         let rules = Engine
             .load(
