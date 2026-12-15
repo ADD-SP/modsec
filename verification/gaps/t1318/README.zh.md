@@ -120,3 +120,11 @@ Rust 客户端本身可以编译，但尚未对该夹具执行六个事务。保
 增量源代码版本的 Rust 配对客户端命令为 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/minimal-rust.conf`；从缩减证据规则中移除此不支持宏后，命令成功。提交前的针对性测试 `cargo test -p modsec --test request_fields explicit_json_processor_obeys_no_files_limit_and_is_transaction_local -- --exact` 通过。上文记录的前一版本干净锁定构建、工作区测试、Clippy 和 nightly 格式结果不能证明增量版本通过；须在新检查点重跑适用检查。
 
 在源代码检查点 `3791c6108cb8735ab3c1bc8d1a2a28570f6e430f`（下列测试使用相同源代码树，文档更新除外）分别验证：定向 JSON 回归 `cargo test -p modsec --test request_fields explicit_json_processor_obeys_no_files_limit_and_is_transaction_local -- --exact` 通过；`cargo test --workspace --locked` 通过（250项单元测试及工作区集成测试、文档测试）；干净目标目录 `CARGO_TARGET_DIR=/tmp/t1318-clean-followup RUSTFLAGS='-D warnings' cargo build --workspace --locked` 通过；`cargo clippy --workspace --all-targets --locked -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过；`git diff --check` 通过。简化 Rust 客户端和原版客户端对该确切夹具的运行均退出0，原始 stdout/stderr 已入库。完整夹具 Rust 加载局限如前所述。未修改依赖、FFI 或 `unsafe`。
+
+## 保留的 ARGS 插值后续（有界配对）
+
+双方客户端再次读取同一物理且未修改的 `minimal-rust.conf`（SHA-256：`369c903b960cd3b40a613f42a6e5dc81ce5f3fe6ccea67f267396577b7f2d274`），直接检查阶段2 `logdata`。原版客户端使用公开 v3.0.17 API 读取 `tx.m_rulesMessages` 的 `m_data`；Rust 客户端读取公开保留的 `RuleMessage::logdata`。原始源码、stdout/stderr、环境及命令见 `args-logdata-native.cpp`、`args-logdata-{native,rust}.{stdout,stderr}` 和 `args-logdata-environment.txt`。五个合成顺序用例为 application/json 的 apple（17字节）、pear（16）、fig（15）、新事务 pear（16），以及 text/plain 新事务 pear（16）；均为 `POST /fruit?q=plum`，Content-Type 和 Content-Length 两端一致。客户端只执行阶段1、阶段2及日志处理，不调用连接或响应阶段。
+
+现在保留的阶段2消息（规则1318102）中，两端对 pear 和新事务 pear 均得到 `q=plum`、`json_fruit=pear`，fig 得到 `json_fruit=fig`；超过上限的 apple 与未选择 JSON 的 text/plain pear 均为空。原版原始数据还显示 JSON 选择状态、原版空/非空 processor-error 区别及错误消息；此处配对结论仅限 query 和 JSON 参数值及空值可见性。Rust 公共 `request_body_arguments()` 也分别显示解析后的 `json.fruit=pear` / `fig`。既有计数探针继续核验存在/缺失。此结果不代表所有 logdata 完全一致：同一行还暴露了本修复明确不处理的 processor 差异（原版 `processor=JSON`，Rust 为空）。不改变 cap 行为、错误文本、XML、源优先级或广泛选择器行为。完整 `common.conf` 的 Rust 解析限制及先前列出的配对限制仍然有效。
+
+永久回归 `retained_phase_two_logdata_expands_query_and_selected_json_arguments` 直接断言 query、已选 JSON、缺失值及纯文本控制的消息 logdata。五例原始输出均予保留；旧版原版矩阵未覆盖或替换。

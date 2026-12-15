@@ -3318,6 +3318,63 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
 }
 
 #[test]
+fn retained_phase_two_logdata_expands_query_and_selected_json_arguments() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRequestBodyAccess On
+SecRequestBodyNoFilesLimit 16
+SecRule REQUEST_HEADERS:Content-Type "@streq application/json" "id:1318101,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON"
+SecAction "id:1318102,phase:2,pass,log,msg:'snapshot',logdata:'q=[%{ARGS:q}];fruit=[%{ARGS:json.fruit}];missing=[%{ARGS:missing}]'"
+"#,
+        )
+        .unwrap();
+    for (content_type, body, expected) in [
+        (
+            &b"application/json"[..],
+            &br#"{"fruit":"apple"}"#[..],
+            "q=[plum];fruit=[];missing=[]",
+        ),
+        (
+            &b"application/json"[..],
+            &br#"{"fruit":"pear"}"#[..],
+            "q=[plum];fruit=[pear];missing=[]",
+        ),
+        (
+            &b"application/json"[..],
+            &br#"{"fruit":"fig"}"#[..],
+            "q=[plum];fruit=[fig];missing=[]",
+        ),
+        (
+            &b"text/plain"[..],
+            &br#"{"fruit":"pear"}"#[..],
+            "q=[plum];fruit=[];missing=[]",
+        ),
+    ] {
+        let content_length = body.len().to_string();
+        let headers = [
+            Header {
+                name: b"Content-Type",
+                value: content_type,
+            },
+            Header {
+                name: b"Content-Length",
+                value: content_length.as_bytes(),
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/fruit?q=plum")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.messages()[0].rule_id, 1318102);
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+    }
+}
+
+#[test]
 fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

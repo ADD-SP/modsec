@@ -620,6 +620,26 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // Retained message metadata may interpolate a keyed request
+            // argument. Resolve through the same source-aware variable
+            // implementation used by rule evaluation (including JSON's
+            // `json.` argument names), rather than only consulting the
+            // transaction macro store.
+            if reference
+                .get(..5)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case("ARGS:"))
+                && let Some(request) = request
+            {
+                if let Some(values) =
+                    crate::variables::RequestVariables::resolve(request, reference.as_bytes())
+                {
+                    if let Some(value) = values.first() {
+                        output.extend_from_slice(&value.bytes);
+                    }
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("WEBAPPID") {
                 let value = self
                     .web_app_id
