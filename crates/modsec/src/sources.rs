@@ -544,6 +544,93 @@ mod tests {
     }
 
     #[test]
+    fn public_load_error_kind_survives_file_mapping_and_causes_remain_chained() {
+        use super::super::LoadErrorKind;
+        use std::error::Error;
+
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("direct.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:no,phase:1,pass\"\n",
+        )
+        .unwrap();
+        let direct = super::super::Engine
+            .load_file(dir.join("direct.conf"))
+            .unwrap_err();
+        let source = direct
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        assert_eq!(source.kind(), LoadErrorKind::Syntax);
+
+        fs::write(
+            dir.join("child.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:no,phase:1,pass\"\n",
+        )
+        .unwrap();
+        fs::write(dir.join("main.conf"), "Include child.conf\n").unwrap();
+        let included = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap_err();
+        let source = included
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        assert_eq!(source.kind(), LoadErrorKind::Syntax);
+        assert_eq!(source.line(), 1);
+
+        // The included-file wrapper must retain the original typed cause,
+        // rather than replacing it with a display-only diagnostic.
+        fs::write(
+            dir.join("child.conf"),
+            "SecRule ARGS \"@validateByteRange 0-300\" \"id:1001,phase:1,pass\"\n",
+        )
+        .unwrap();
+        let ranged = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap_err();
+        let source = ranged
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        assert_eq!(source.kind(), LoadErrorKind::Syntax);
+        assert!(source.source().is_some(), "byte-range cause was lost");
+        assert!(source.to_string().contains("line 1:"));
+
+        fs::write(dir.join("child.conf"), "SecRule ARGS \"unterminated\n").unwrap();
+        let truncated = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap_err();
+        let source = truncated
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        assert_eq!(source.kind(), LoadErrorKind::Syntax);
+        assert_eq!(source.line(), 1);
+        assert!(source.to_string().contains("line 1:"));
+
+        fs::write(dir.join("direct.conf"), "SecRequestBodyLimit nope\n").unwrap();
+        let numeric = super::super::Engine
+            .load_file(dir.join("direct.conf"))
+            .unwrap_err();
+        assert_eq!(
+            numeric
+                .source()
+                .unwrap()
+                .downcast_ref::<super::super::LoadError>()
+                .unwrap()
+                .kind(),
+            LoadErrorKind::Configuration
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn continuation_error_maps_to_original_physical_line() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
