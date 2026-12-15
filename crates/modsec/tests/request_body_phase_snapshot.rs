@@ -56,7 +56,10 @@ fn phase_one_body_length_empty_scalar_is_distinct_from_missing_member() {
     let mut tx = rules.transaction(request(Some(b"apple")));
     assert_eq!(
         tx.process_request_headers().unwrap(),
-        Outcome::Deny { status: 454, rule_id: 971004 }
+        Outcome::Deny {
+            status: 454,
+            rule_id: 971004
+        }
     );
     assert_eq!(tx.request_body(), Some(b"apple".as_slice()));
 
@@ -67,8 +70,10 @@ fn phase_one_body_length_empty_scalar_is_distinct_from_missing_member() {
         ))
         .unwrap();
     let mut missing_tx = missing.transaction(request(Some(b"apple")));
-    assert_eq!(missing_tx.process_request_headers().unwrap(), Outcome::Continue);
-
+    assert_eq!(
+        missing_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
 }
 
 #[test]
