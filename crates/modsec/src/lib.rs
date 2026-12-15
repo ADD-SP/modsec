@@ -272,6 +272,11 @@ pub struct PhaseEvent {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe a successful literal assignment to a transaction-local `TX` name.
+    /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
+    /// and non-TX mutations. The callback is synchronous and its byte slice is
+    /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
+    fn on_tx_assignment(&self, _event: TxAssignment) {}
     /// Observe an ordinary rule that was actually evaluated. This excludes rules
     /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
     /// The event contains rule identity and the final predicate result; `intervention`
@@ -287,6 +292,21 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
+}
+
+/// Successful ordinary transaction-local TX assignment, reported at its action point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxAssignment<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Numeric rule ID, when present.
+    pub rule_id: Option<u32>,
+    /// Normalized, lowercase TX name without its `TX.` prefix.
+    pub name: &'a str,
+    /// Newly assigned value, borrowed only during callback.
+    pub value: &'a [u8],
 }
 
 /// Rule result annotated with a process-local transaction token and evaluation phase.

@@ -18,6 +18,7 @@ impl TransactionState {
         self.matched_value = Some(value);
         self.matched_name = Some(name);
     }
+
 }
 
 /// A parsed reference to a transaction variable. `&TX:key` requests the
@@ -434,6 +435,10 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_ascii_lowercase())
+}
+
+pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateError> {
+    normalize_name(name)
 }
 
 #[cfg(test)]
