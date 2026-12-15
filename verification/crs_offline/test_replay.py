@@ -10,6 +10,28 @@ from adapter import evaluate_log_ids, parse_fixture
 
 
 class NativeReplayTests(unittest.TestCase):
+    def test_single_stage_boundary_requires_explicit_unique_marker(self):
+        import tempfile
+        fixture_text = b"tests:\n- test_id: one\n  stages: [{input: {method: GET, uri: /, version: '1.1'}}]\n"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fruit.yaml"; fixture.write_bytes(fixture_text)
+            for output, expected in ((b"logging\t1\t0\tstored_channel=observed\nstage\t1\tresult=0\n", True),
+                                     (b"logging\t1\t0\tstored_channel=observed\n", False),
+                                     (b"stage\t1\tresult=0\nstage\t1\tresult=0\n", False)):
+                with self.subTest(output=output), patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=output, stderr=b"", returncode=0)):
+                    result = replay(fixture, Path("rules"), Path("runner"), "one")
+                    self.assertEqual(result["stage_observations"][0]["stage_boundary"], expected)
+
+    def test_logging_completion_is_keyed_to_explicit_stage_not_row_position(self):
+        import tempfile
+        fixture_text = b"tests:\n- test_id: pair\n  stages:\n  - input: {method: GET, uri: /1, version: '1.1'}\n  - input: {method: GET, uri: /2, version: '1.1'}\n"
+        output = b"logging\t2\t0\tstored_channel=observed\nstage\t1\tresult=0\nstage\t2\tresult=0\n"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fruit.yaml"; fixture.write_bytes(fixture_text)
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=output, stderr=b"", returncode=0)):
+                result = replay(fixture, Path("rules"), Path("runner"), "pair")
+        self.assertEqual([s["logging_completed"] for s in result["stage_observations"]], [False, True])
+
     def test_duplicate_labels_require_matching_ordinal_and_preserve_every_stage_metadata(self):
         import tempfile
         fixture_text = b'''rule_id: 5\nroot_extra: fruit\ntests:\n- test_id: same\n  test_extra: first\n  stages:\n  - input: {method: GET, uri: /a, version: '1.1'}\n    output: {key: apple}\n    stage_extra: one\n  - input: {method: POST, uri: /b, version: '1.1'}\n    output: {key: pear}\n    nested_unknown: {fruit: plum}\n- test_id: same\n  test_extra: second\n  stages: [{input: {method: GET, uri: /c, version: '1.1'}, output: {key: berry}}]\n- test_id: other\n  stages: [{input: {method: GET, uri: /d, version: '1.1'}}]\n'''

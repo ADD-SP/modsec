@@ -56,7 +56,7 @@ SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:
         # this installed v3.0.17 callback path did not deliver RuleMessage.
         self.assertNotIn("log\t910001\t", result.stdout)
         self.assertIn("rule\t910001\tphase=1", result.stdout)
-        self.assertIn("logging\t1\tstored_channel=observed", result.stdout)
+        self.assertIn("logging\t1\t1\tstored_channel=observed", result.stdout)
         self.assertIn("intervention=1\tstatus=403", result.stdout)
         self.assertEqual(result.stdout.count("rule\t"), 1)
 
@@ -85,7 +85,8 @@ SecRule REQUEST_URI "@streq /mark" "id:71002,phase:1,pass,log"
         rules_seen=[line for line in result.stdout.splitlines() if line.startswith(b"rule\t")]
         self.assertEqual(rules_seen,[b"rule\t71001\tphase=1",b"rule\t71002\tphase=1"])
         self.assertIn(b"stage\t3\tresult=0",result.stdout)
-        self.assertEqual(result.stdout.count(b"logging\t1\tstored_channel=observed"), 3)
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"logging\t")],
+                         [b"logging\t1\t1\tstored_channel=observed", b"logging\t2\t1\tstored_channel=observed", b"logging\t3\t1\tstored_channel=observed"])
 
     def test_time_epoch_assignment_is_visible_to_later_native_rule(self) -> None:
         result = self.run_rules('''SecRuleEngine On
