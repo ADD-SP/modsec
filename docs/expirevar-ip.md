@@ -8,4 +8,4 @@
 
 ## Native evidence
 
-The controlled local v3.0.17 measurement and exact inputs/results are recorded in [`verification/evidence/T-902-native-expirevar.md`](../verification/evidence/T-902-native-expirevar.md). It used synthetic fruit labels, one writer and independent read-only transactions on shared in-memory state. At 0.900153–0.900213 s the 2-second member was present; at 2.201937–2.202017 s it was absent, while a same-key no-expiry control persisted and an alternate key was isolated. The exact boundary was not sampled. Scope limitations and reproduction steps are in that report.
+The controlled local v3.0.17 measurement and exact inputs/results are recorded in [`verification/evidence/fruit-expiry/REPORT.md`](../verification/evidence/fruit-expiry/REPORT.md). It used synthetic fruit labels, one writer and independent read-only transactions on shared in-memory state. At 0.900153–0.900213 s the 2-second member was present; at 2.201937–2.202017 s it was absent, while a same-key no-expiry control persisted and an alternate key was isolated. The exact boundary was not sampled. Scope limitations and reproduction steps are in that report.

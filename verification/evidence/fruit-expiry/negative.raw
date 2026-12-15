@@ -1,0 +1,27 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "negative.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=banana;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/write"] [unique_id "179733675715.427528"] [ref ""] [hostname ""] [uri "/write"] [unique_id "179733675715.427528"]
+TX /write KEY peach BEFORE 0.000040 AFTER 0.000221 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "negative.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=banana;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675754.765484"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675754.765484"]
+TX /read KEY peach BEFORE 0.000248 AFTER 0.000264 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "negative.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=;pear="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675727.240266"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675727.240266"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:apple' (Value: `0' ) [file "negative.conf"] [line "6"] [id "1104"] [rev ""] [msg "apple absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675727.240266"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675727.240266"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `IP:pear' (Value: `0' ) [file "negative.conf"] [line "7"] [id "1105"] [rev ""] [msg "pear absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675727.240266"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675727.240266"]
+TX /read KEY plum BEFORE 0.000281 AFTER 0.000308 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=;pear=
+MESSAGE 1104 apple absent DATA 
+MESSAGE 1105 pear absent DATA 
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "negative.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=banana;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675788.273590"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675788.273590"]
+TX /read KEY peach BEFORE 0.111148 AFTER 0.111207 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "negative.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=banana;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675875.866488"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675875.866488"]
+TX /read KEY peach BEFORE 0.900253 AFTER 0.900625 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "negative.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=banana;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733675934.486887"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733675934.486887"]
+TX /read KEY peach BEFORE 2.201693 AFTER 2.201748 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "negative.conf"] [line "5"] [id "1103"] [rev ""] [msg "fruit snapshot"] [data "apple=banana;pear=cherry"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733676087.230112"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733676087.230112"]
+TX /read KEY peach BEFORE 3.304505 AFTER 3.304550 RETURNS 1,1,1
+MESSAGE 1103 fruit snapshot DATA apple=banana;pear=cherry
