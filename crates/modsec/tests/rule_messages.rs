@@ -162,13 +162,21 @@ fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
     )).unwrap();
     let mut populated = rules.transaction(Request::new("GET"));
     populated.process_request_headers().unwrap();
-    let record = populated.messages().iter().find(|m| m.rule_id == 1157).unwrap();
+    let record = populated
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1157)
+        .unwrap();
     assert_eq!(record.logdata.as_deref(), Some("fruit=café"));
     assert_eq!(record.tags, ["fruit:café"]);
 
     let mut absent = rules.transaction(Request::new("POST"));
     absent.process_request_headers().unwrap();
-    let record = absent.messages().iter().find(|m| m.rule_id == 1158).unwrap();
+    let record = absent
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 1158)
+        .unwrap();
     assert_eq!(record.logdata.as_deref(), Some("fruit="));
     assert_eq!(record.tags, ["fruit:"]);
 }
