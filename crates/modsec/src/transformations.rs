@@ -1224,35 +1224,60 @@ fn js_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b'\\' && i + 1 < bytes.len() {
-            let decoded = match bytes[i + 1] {
-                b'\\' => Some(b'\\'),
-                b'\'' => Some(b'\''),
-                b'"' => Some(b'"'),
-                b'/' => Some(b'/'),
-                b'n' => Some(b'\n'),
-                b'r' => Some(b'\r'),
-                b't' => Some(b'\t'),
-                b'b' => Some(8),
-                b'f' => Some(12),
-                _ => None,
-            };
-            if let Some(byte) = decoded {
-                out.push(byte);
-                i += 2;
-                continue;
-            }
-            if bytes[i + 1] == b'x'
-                && i + 3 < bytes.len()
-                && let (Some(a), Some(b)) = (hex(bytes[i + 2]), hex(bytes[i + 3]))
-            {
-                out.push((a << 4) | b);
-                i += 4;
-                continue;
-            }
+        if bytes[i] != b'\\' || i + 1 == bytes.len() {
+            out.push(bytes[i]);
+            i += 1;
+            continue;
         }
-        out.push(bytes[i]);
-        i += 1;
+        let next = bytes[i + 1];
+        if next == b'u'
+            && i + 5 < bytes.len()
+            && let (Some(a), Some(b), Some(c), Some(d)) = (
+                hex(bytes[i + 2]),
+                hex(bytes[i + 3]),
+                hex(bytes[i + 4]),
+                hex(bytes[i + 5]),
+            )
+        {
+            let high = (a << 4) | b;
+            let mut low = (c << 4) | d;
+            if low > 0 && low < 0x5f && high.eq_ignore_ascii_case(&0xff) {
+                low += 0x20;
+            }
+            out.push(low);
+            i += 6;
+        } else if next == b'x'
+            && i + 3 < bytes.len()
+            && let (Some(a), Some(b)) = (hex(bytes[i + 2]), hex(bytes[i + 3]))
+        {
+            out.push((a << 4) | b);
+            i += 4;
+        } else if (b'0'..=b'7').contains(&next) {
+            let mut end = i + 1;
+            while end < bytes.len() && end < i + 4 && (b'0'..=b'7').contains(&bytes[end]) {
+                end += 1;
+            }
+            if end - (i + 1) == 3 && bytes[i + 1] > b'3' {
+                end -= 1;
+            }
+            let decoded = bytes[i + 1..end]
+                .iter()
+                .fold(0u16, |acc, digit| acc * 8 + u16::from(digit - b'0'));
+            out.push(decoded as u8);
+            i = end;
+        } else {
+            out.push(match next {
+                b'a' => 7,
+                b'b' => 8,
+                b'f' => 12,
+                b'n' => 10,
+                b'r' => 13,
+                b't' => 9,
+                b'v' => 11,
+                other => other,
+            });
+            i += 2;
+        }
     }
     if out == bytes { value } else { Cow::Owned(out) }
 }
@@ -2194,7 +2219,35 @@ mod tests {
         );
         assert_eq!(
             apply_transformations(br"a\\n\x41\q", &[Transformation::JsDecode]).as_ref(),
-            b"a\\nA\\q"
+            b"a\\nAq"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\u0061\u0070\u0070\u006c\u0065",
+                &[Transformation::JsDecode]
+            )
+            .as_ref(),
+            b"apple"
+        );
+        assert_eq!(
+            apply_transformations(br"\141\160\160\154\145", &[Transformation::JsDecode]).as_ref(),
+            b"apple"
+        );
+        assert_eq!(
+            apply_transformations(br"\p\p\l\e", &[Transformation::JsDecode]).as_ref(),
+            b"pple"
+        );
+        assert_eq!(
+            apply_transformations(br"\x61\x70\x70\x6c\x65", &[Transformation::JsDecode]).as_ref(),
+            b"apple"
+        );
+        assert_eq!(
+            apply_transformations(br"\400\777\08", &[Transformation::JsDecode]).as_ref(),
+            &[32, b'0', 63, 55, 0, b'8']
+        );
+        assert_eq!(
+            apply_transformations(br"\uZZZZ\xZZ\u", &[Transformation::JsDecode]).as_ref(),
+            b"uZZZZxZZu"
         );
         assert_eq!(
             apply_transformations(b"plain", &[Transformation::JsDecode]),

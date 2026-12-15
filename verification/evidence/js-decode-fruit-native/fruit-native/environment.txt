@@ -1,0 +1,114 @@
+Tue Dec 15 10:22:38 UTC 2026
+Linux 7f059b156280 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+3.0.17
+prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: ModSecurity
+Description: ModSecurity API
+Version: 3.0.17
+Cflags: -I${prefix}/include
+Libs: -L${exec_prefix}/lib -lmodsecurity
+Libs.private: -lcurl  -lGeoIP  -lmaxminddb  -lrt   -lxml2   -llua5.4   -lpcre2-8  -lfuzzy -lyajl 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+	linux-vdso.so.1 (0x00007fff27bad000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000075cb0bb9e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000075cb0b934000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000075cb0b907000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000075cb0b713000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000075cb0b621000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000075cb0b5e3000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000075cb0b42b000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000075cb0b3e7000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000075cb0b338000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000075cb0b331000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000075cb0b328000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000075cb0b31c000)
+	/lib64/ld-linux-x86-64.so.2 (0x000075cb0be29000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000075cb0b22c000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000075cb0b202000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000075cb0b1d0000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000075cb0b19b000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000075cb0b17d000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000075cb0b134000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000075cb0b120000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000075cb0b010000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000075cb0a9d2000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000075cb0a97a000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000075cb0a916000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000075cb0a905000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000075cb0a83b000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000075cb0a82d000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000075cb0a80d000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000075cb0a7da000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000075cb0a5f2000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000075cb0a3c9000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000075cb0a37e000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000075cb0a328000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000075cb0a29c000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000075cb0a1c4000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000075cb0a196000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000075cb0a190000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000075cb0a182000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000075cb0a164000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000075cb0a141000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000075cb09fa0000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000075cb09f8a000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000075cb09f83000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000075cb09f70000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000075cb09f63000)
+
+Relevant environment
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+LD_LIBRARY_PATH=/usr/local/lib
+PATH=/opt/rust/bin:/opt/codex/bin:/opt/codex/codex-path:/opt/venv/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+Native build invocation
+This file contains any messages produced by compilers while
+running configure, to aid debugging if configure makes a mistake.
+
+It was created by modsecurity configure 3.0, which was
+generated by GNU Autoconf 2.73.  Invocation command line was
+
+  $ ./configure --prefix=/usr/local --disable-static
+
+## --------- ##
+## Platform. ##
+## --------- ##
+
+hostname = buildkitsandbox
+uname -m = x86_64
+uname -r = 6.8.0-151-generic
+uname -s = Linux
+uname -v = #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026
+
+/usr/bin/uname -p = unknown
+/bin/uname -X     = unknown
+
+Installed package dependency versions
+libcurl4t64:amd64	8.14.1-2+deb13u7
+libfuzzy2:amd64	2.14.1+git20180629.57fcfff-3+b2
+libgeoip1	
+liblua5.4-0:amd64	5.4.7-1+b2
+libmaxminddb0:amd64	1.12.2-1
+libpcre2-8-0:amd64	10.46-1~deb13u3
+libxml2:amd64	2.12.7+dfsg+really2.9.14-2.1+deb13u3
+libyajl2:amd64	2.1.0-5+b2
