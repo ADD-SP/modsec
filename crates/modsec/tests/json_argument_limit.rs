@@ -1,0 +1,42 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+fn run(body: &'static [u8]) -> (bool, Option<String>, usize, Outcome) {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecArgumentsLimit 3\n",
+            "SecAction \"id:982700,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule ARGS_COUNT \"@eq 3\" \"id:982701,phase:2,pass\"\n",
+            "SecRule ARGS:json.apple \"@streq red\" \"id:982702,phase:2,pass\"\n",
+            "SecRule ARGS:json.pear \"@streq green\" \"id:982703,phase:2,pass\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit?apple=query")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"application/json",
+        }])
+        .with_request_body(body);
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    let outcome = tx.process_request_body().unwrap();
+    (
+        tx.request_body_error(),
+        tx.request_body_error_message().map(str::to_owned),
+        tx.request_body().unwrap().len(),
+        outcome,
+    )
+}
+
+#[test]
+fn json_count_caps_combined_arguments_and_preserves_processor_error() {
+    let (error, _, length, outcome) = run(br#"{"apple":"red","pear":"green"}"#);
+    assert!(!error);
+    assert_eq!(length, 30);
+    assert_eq!(outcome, Outcome::Continue);
+    let (error, message, length, outcome) =
+        run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
+    assert!(error);
+    assert!(message.unwrap().contains("SecArgumentsLimit"));
+    assert_eq!(length, 46);
+    assert_eq!(outcome, Outcome::Continue);
+}
