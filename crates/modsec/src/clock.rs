@@ -92,7 +92,9 @@ pub fn local_date_at(unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError>
 }
 
 fn civil_date(days: i64) -> Result<(i32, u8, u8, u8), ClockError> {
-    let z = days.checked_add(719_468).ok_or(ClockError::TimestampOutOfRange)?;
+    let z = days
+        .checked_add(719_468)
+        .ok_or(ClockError::TimestampOutOfRange)?;
     let era = z.div_euclid(146_097);
     let doe = z - era * 146_097;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
@@ -194,8 +196,14 @@ mod tests {
         let max_days = days_from_civil(i64::from(i32::MAX), 12, 31);
         assert!(civil_date(min_days).is_ok());
         assert!(civil_date(max_days).is_ok());
-        assert!(matches!(civil_date(min_days - 1), Err(ClockError::TimestampOutOfRange)));
-        assert!(matches!(civil_date(max_days + 1), Err(ClockError::TimestampOutOfRange)));
+        assert!(matches!(
+            civil_date(min_days - 1),
+            Err(ClockError::TimestampOutOfRange)
+        ));
+        assert!(matches!(
+            civil_date(max_days + 1),
+            Err(ClockError::TimestampOutOfRange)
+        ));
     }
 
     fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
