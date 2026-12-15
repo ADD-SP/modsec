@@ -2075,17 +2075,6 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
-                // Native v3.0.17 runs SecDefaultAction setvar after explicit
-                // setvar actions, and only for a rule that matched.
-                if let Some((_, metadata)) = inherited_default {
-                    compiled_actions.extend(
-                        metadata
-                            .setvars
-                            .iter()
-                            .cloned()
-                            .map(|expression| RuleAction::SetVar { expression }),
-                    );
-                }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
                 }
@@ -2243,6 +2232,21 @@ pub(super) fn compile(
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     for rule in &mut grouped {
+        // Defaults apply to the completed phase table, including rules
+        // declared before their phase's SecDefaultAction. Appended actions
+        // preserve native ordering after explicit rule actions.
+        if let Some((_, metadata)) = phase_defaults
+            .get(rule.phase as usize - 1)
+            .and_then(Option::as_ref)
+        {
+            rule.actions.extend(
+                metadata
+                    .setvars
+                    .iter()
+                    .cloned()
+                    .map(|expression| RuleAction::SetVar { expression }),
+            );
+        }
         if let Some((_, metadata)) = phase_defaults
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)

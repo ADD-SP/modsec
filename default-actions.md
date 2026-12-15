@@ -34,6 +34,15 @@ overrides to a default policy. It does not compile arbitrary rule actions.
 Transformations are processed in source order; `t:none` resets the accumulated
 transform list at its position.
 
+Scalar `setvar:TX.name=literal`, numeric `+N`, and `!TX.name` defaults are
+compiled as post-rule actions for each matching rule in the selected phase.
+The completed phase table is used, so a matching rule declared before its
+`SecDefaultAction` receives the default too. Ordinary unconditional `SecAction`
+participates as a matching action. Phase 1 and phase 2 are observed at their
+respective request-header and request-body processing calls; nonmatching rules
+do not apply a default. Unsupported targets and macro-valued assignments remain
+load errors. Regression and native evidence: `verification/gaps/DEFAULT-ACTION-TX-SETVAR-001.md`.
+
 ## Compatibility evidence / 兼容性证据
 
 ### DEFAULTS-001 — `t:none` transformation reset
@@ -95,7 +104,9 @@ transform list at its position.
 不会静默忽略。
 
 `inherit` 将规则级中断、日志和转换覆盖应用于默认策略；它不会编译任意规则动作。
-转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。重复的 `phase`
+转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。标量 `setvar:TX.name=literal`、数值 `+N` 和 `!TX.name` 默认赋值会作为所选阶段中每条匹配规则的后置动作编译。
+编译器使用完整阶段规则表，因此即使匹配规则先于对应的 `SecDefaultAction` 声明，也会应用该默认值。普通无条件 `SecAction` 同样参与匹配动作。阶段 1 和阶段 2 分别在请求头和请求体处理时观察；未匹配规则不会应用默认值。不支持的目标和含宏默认赋值仍会在加载时报错。回归及原生证据见 `verification/gaps/DEFAULT-ACTION-TX-SETVAR-001.md`。
+重复的 `phase`
 actions select the final valid phase. An omitted default-action phase selects
 phase 1. Native v3.0.17 accepts both forms; invalid phases and duplicate
 independent declarations for one phase are rejected. See DEFAULTS-002 above for
