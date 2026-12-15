@@ -11,3 +11,4 @@ sha1 = { version = "=0.11.0", default-features = false }
 pcre2 = "=0.2.11"
 json-event-parser = { version = "=0.3.0", default-features = false }
 roxmltree = { version = "=0.20.0", default-features = false, features = ["std"] }
+nix = { version = "=0.29.0", default-features = false, features = ["time"] }
