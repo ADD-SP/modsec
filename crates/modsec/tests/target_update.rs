@@ -1,4 +1,14 @@
-use modsec::{Argument, Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
+
+#[test]
+fn tag_target_update_is_explicitly_unsupported_by_public_loader() {
+    let error = Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n")
+        .unwrap_err();
+    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+    assert_eq!(error.line(), 2);
+    assert!(error.to_string().contains("SecRuleUpdateTargetByTag"));
+}
 
 #[test]
 fn target_update_metadata_targets_match_as_in_v3_0_17() {
