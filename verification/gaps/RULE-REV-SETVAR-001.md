@@ -1,11 +1,11 @@
 # RULE-REV-SETVAR-001: current rule revision in ordinary setvar
 
-**Status:** fixed in `a9a0e339e6d8857eb0422c060ac7453c9d0954fa`; self-tested, awaiting independent review and fixed-main verification.  
+**Status:** fixed; self-tested, awaiting independent review and fixed-main verification.
 **Category:** semantic difference. **Scope:** ordinary matching `SecRule` setvar RHS only.
 
 ## Reproduction and paired observation
 
-The supplied unmodified v3.0.17 C++ public-API probe and output are preserved in
+The unmodified v3.0.17 C++ public-API probe and output are preserved in
 `T737-rule-rev-probe.cc`, `T737-rule-rev-native-summary.txt`, and
 `T737-rule-rev-native-raw.txt`. The probe exercises logged synthetic fruit
 rules, multiple ordered GET/POST/GET transactions, absent, literal `7`,
@@ -16,9 +16,12 @@ bytes (`7`, `007`, `Pear`), or empty bytes if absent. `RULE:REV` and
 `RULE.rev` are distinct spellings and expand empty; key/separator spelling is
 not normalized. Earlier rule revision values do not leak into a later rule.
 
-At the triggering revision the Rust ordinary TX assignment path returned an
-empty current revision (the participant's reproduction expected the fruit
-revision). Root cause: setvar RHS expansion received transaction and match
+The native artifacts preserve the official-side raw output; Rust-side observations
+are retained as executable regression assertions rather than a separate raw
+transcript. The prior Rust observation was that the triggering current revision
+expanded empty instead of to the configured literal; the exact old-run output
+was not retained, so this report does not claim a preserved paired raw transcript.
+Root cause: setvar RHS expansion received transaction and match
 context, but not the current rule's revision metadata. The fix passes revision
 as call-scoped context only from matching rule evaluation and expands only the
 documented exact selector in that RHS; known near-spellings map to empty in
@@ -29,8 +32,10 @@ SecAction, revision parsing or loading semantics are changed.
 
 `crates/modsec/tests/rule_messages.rs::ordinary_setvar_reads_only_its_own_rule_revision`
 checks literal and zero-padded current revisions, absent revision, exact
-case-sensitive selector, alternate separator, rendered values, no-match and
-fresh-transaction isolation. Existing `RULE:id` tests remain intact. This is
+case-sensitive selector, alternate separator and rendered values. It executes
+GET / POST / GET as three independent transactions, checking no-match and that
+the second GET reproduces the first GET's values without leaked state. Existing
+`RULE:id` tests remain intact. This is
 focused paired evidence, not a claim of complete compatibility; independent
 review/replay and broader compatibility testing remain due.
 

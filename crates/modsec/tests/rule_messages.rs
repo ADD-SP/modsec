@@ -122,6 +122,13 @@ fn ordinary_setvar_reads_only_its_own_rule_revision() {
     let mut post = rules.transaction(Request::new("POST"));
     post.process_request_headers().unwrap();
     assert!(post.messages().is_empty());
+
+    let mut second_get = rules.transaction(Request::new("GET"));
+    second_get.process_request_headers().unwrap();
+    assert_eq!(
+        second_get.messages().last().unwrap().logdata.as_deref(),
+        Some("Fruit-R1|0007|||")
+    );
 }
 
 #[test]
