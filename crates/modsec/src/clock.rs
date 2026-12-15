@@ -1,0 +1,105 @@
+//! Fallible local civil-time projection used by clock-backed rule variables.
+//!
+//! The local system-zone lookup currently uses `/etc/localtime` on Unix via
+//! `tz-rs`; it deliberately does not claim to honor process `TZ`/`TZDIR`.
+//! Call [`hour_in_timezone`] with a POSIX TZ string when explicit zone control
+//! is required. Non-Unix local-zone lookup is explicitly unsupported.
+
+use std::{
+    error::Error,
+    fmt,
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+/// Failure to obtain or project a local clock value.
+#[derive(Debug)]
+pub enum ClockError {
+    /// The system clock predates Unix epoch or cannot be represented.
+    SystemTime(std::time::SystemTimeError),
+    /// Timezone loading or timestamp projection failed.
+    TimeZone(tz::Error),
+    /// Host local-zone lookup is not implemented on this platform.
+    UnsupportedPlatform,
+    /// The clock value cannot be represented by the timezone library.
+    TimestampOutOfRange,
+}
+
+impl fmt::Display for ClockError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::SystemTime(error) => write!(f, "system clock error: {error}"),
+            Self::TimeZone(error) => write!(f, "local timezone error: {error}"),
+            Self::UnsupportedPlatform => {
+                f.write_str("local timezone is unsupported on this platform")
+            }
+            Self::TimestampOutOfRange => f.write_str("system clock timestamp is out of range"),
+        }
+    }
+}
+
+impl Error for ClockError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::SystemTime(error) => Some(error),
+            Self::TimeZone(error) => Some(error),
+            Self::UnsupportedPlatform => None,
+            Self::TimestampOutOfRange => None,
+        }
+    }
+}
+
+/// Return current local hour in `00..=23`, sampled at call time.
+pub fn local_hour() -> Result<u8, ClockError> {
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(ClockError::SystemTime)?
+        .as_secs();
+    let seconds = i64::try_from(seconds).map_err(|_| ClockError::TimestampOutOfRange)?;
+    local_hour_at(seconds)
+}
+
+/// Return local hour for Unix seconds, useful for deterministic callers/tests.
+pub fn local_hour_at(unix_seconds: i64) -> Result<u8, ClockError> {
+    #[cfg(unix)]
+    {
+        let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
+        hour_for_zone(&zone, unix_seconds)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = unix_seconds;
+        Err(ClockError::UnsupportedPlatform)
+    }
+}
+
+/// Project Unix seconds through an explicit POSIX `TZ` string.
+pub fn hour_in_timezone(unix_seconds: i64, timezone: &str) -> Result<u8, ClockError> {
+    let zone = tz::TimeZone::from_posix_tz(timezone).map_err(ClockError::TimeZone)?;
+    hour_for_zone(&zone, unix_seconds)
+}
+
+fn hour_for_zone(zone: &tz::TimeZone, unix_seconds: i64) -> Result<u8, ClockError> {
+    let offset = zone
+        .find_local_time_type(unix_seconds)
+        .map_err(|error| ClockError::TimeZone(error.into()))?
+        .ut_offset() as i64;
+    let local_seconds = unix_seconds
+        .checked_add(offset)
+        .ok_or(ClockError::TimestampOutOfRange)?;
+    Ok(local_seconds.div_euclid(3600).rem_euclid(24) as u8)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn explicit_zones_project_boundaries_and_reject_invalid_input() {
+        assert_eq!(hour_in_timezone(0, "UTC0").unwrap(), 0);
+        assert_eq!(hour_in_timezone(0, "EST5").unwrap(), 19);
+        assert_eq!(hour_in_timezone(0, "JST-9").unwrap(), 9);
+        assert!(hour_in_timezone(0, "").is_err());
+        assert!(hour_in_timezone(i64::MAX, "JST-9").is_err());
+        assert_eq!(hour_in_timezone(i64::MIN, "UTC0").unwrap(), 8);
+    }
+}

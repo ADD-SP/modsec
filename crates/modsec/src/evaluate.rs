@@ -593,12 +593,22 @@ pub(super) fn request_headers(
                                         } else {
                                             crate::operators::negate(matched, *negated)
                                         };
-                                    // Custom collection keys are member identity, not
-                                    // merely a hint to the provider. Expose them in
-                                    // MATCHED_VAR_NAME while preserving the selector
-                                    // unchanged for scalar/unkeyed providers.
+                                    // Preserve identity for the selected candidate. The
+                                    // ordinary unkeyed REQUEST_HEADERS selector gets its
+                                    // field name from the real request candidate; other
+                                    // built-in families retain their existing projection.
                                     let matched_name = match value.key {
                                         Some(key) if custom_resolved.is_some() => {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector
+                                                    .eq_ignore_ascii_case("REQUEST_HEADERS") =>
+                                        {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
                                             name.extend_from_slice(key);
@@ -1018,6 +1028,26 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    // Observe only literal ordinary TX assignments (no macros,
+                    // arithmetic, regex candidates, chains, or other collections).
+                    let observed_tx = if tx_regex_matches.is_empty() && !rule.chain {
+                        expression
+                            .get(..7)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                            .map(|_| &expression[7..])
+                            .filter(|tail| {
+                                tail.get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"TX."))
+                            })
+                            .and_then(|tail| {
+                                tail.iter()
+                                    .position(|b| *b == b'=')
+                                    .map(|sep| (&tail[..sep], &tail[sep + 1..]))
+                            })
+                            .filter(|(_, value)| !value.windows(2).any(|w| w == b"%{"))
+                    } else {
+                        None
+                    };
                     let global_setvar =
                         [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
                             .into_iter()
@@ -1172,6 +1202,27 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                             )?;
+                        }
+                    }
+                    if let (Some((name, _)), Some(observer)) = (observed_tx, observer) {
+                        let name = std::str::from_utf8(name).ok();
+                        if let Some(name) = name
+                            && let Ok(normalized) = crate::state::normalize_name_for_observer(name)
+                        {
+                            // Report the expanded bytes now available in TX state.
+                            if let Some(value) = state.get(&normalized)? {
+                                let event = crate::TxAssignment {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(rule.id),
+                                    name: &normalized,
+                                    value,
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_tx_assignment(event)
+                                    }));
+                            }
                         }
                     }
                 }
