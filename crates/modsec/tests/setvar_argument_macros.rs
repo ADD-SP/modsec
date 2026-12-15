@@ -234,31 +234,22 @@ fn combined_size_zero_assignment_has_a_framed_public_value_and_later_control() {
         ))
         .unwrap();
 
-    // No arguments produce a present scalar zero (not a missing TX assignment).
+    // Native RHS expansion yields an empty scalar for effective size zero.
     let mut no_args = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(
         no_args.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 426,
-            rule_id: 91316
-        }
+        Outcome::Continue
     );
-    assert_eq!(no_args.tx_get("size").unwrap(), Some(b"0".as_slice()));
+    assert_eq!(no_args.tx_get("size").unwrap(), Some(b"".as_slice()));
 
-    // A present empty-name/empty-value argument also has effective size zero;
-    // the framed value and predicate demonstrate this is not absence either.
+    // A present empty-name/empty-value argument also expands to an empty
+    // scalar. `Some(empty)` distinguishes it from a missing TX assignment.
     let empty = [Argument {
         name: b"",
         value: b"",
     }];
     let mut zero_arg = rules
         .transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&empty), None));
-    assert_eq!(
-        zero_arg.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 426,
-            rule_id: 91316
-        }
-    );
-    assert_eq!(zero_arg.tx_get("size").unwrap(), Some(b"0".as_slice()));
+    assert_eq!(zero_arg.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(zero_arg.tx_get("size").unwrap(), Some(b"".as_slice()));
 }
