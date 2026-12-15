@@ -3329,10 +3329,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// # Examples
     /// ```
     /// use modsec::{Engine, Outcome, Request};
-    /// let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'fruit',tag:'pear',tag:''\"\n").unwrap();
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'fruit',tag:'pear',tag:'pear'\"\n").unwrap();
     /// let mut tx = rules.transaction(Request::new("GET"));
     /// assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    /// assert_eq!(tx.message_tag_bytes(0), Some(&[b"pear".to_vec(), Vec::new()][..]));
+    /// assert_eq!(tx.message_tag_bytes(0), Some(&[b"pear".to_vec(), b"pear".to_vec()][..]));
     /// assert_eq!(tx.message_tag_bytes(1), None);
     /// ```
     /// The outer slice is in tag occurrence order (duplicates included). Returns
