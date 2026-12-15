@@ -1423,7 +1423,8 @@ impl Engine {
         units: &[ConfigSource<'_>],
     ) -> Result<(RuleSet, Vec<phrase::PhraseResourceReceipt>), SourceError> {
         let mut receipts = Vec::new();
-        let rules = self.load_sources_internal(units, &EngineConfig::default(), Some(&mut receipts))?;
+        let rules =
+            self.load_sources_internal(units, &EngineConfig::default(), Some(&mut receipts))?;
         Ok((rules, receipts))
     }
 

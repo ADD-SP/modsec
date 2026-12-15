@@ -84,7 +84,13 @@ impl PhraseMatcher {
         let path = path.as_ref();
         let contents = fs::read(path).map_err(PhraseError::Io)?;
         let matcher = Self::from_file_contents(&contents)?;
-        Ok((matcher, PhraseResourceReceipt { path: path.to_owned(), contents }))
+        Ok((
+            matcher,
+            PhraseResourceReceipt {
+                path: path.to_owned(),
+                contents,
+            },
+        ))
     }
 
     fn from_file_contents(contents: &[u8]) -> Result<Self, PhraseError> {
@@ -183,7 +189,9 @@ impl PhraseResourceReceipt {
     }
 
     /// Path used for the successful read (resolved relative to the rule source).
-    pub fn path(&self) -> &Path { &self.path }
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
 }
 
 fn trim_ascii(mut bytes: &[u8]) -> &[u8] {

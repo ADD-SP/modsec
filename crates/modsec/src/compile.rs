@@ -1172,7 +1172,10 @@ pub(super) fn compile(
                     let source = source_path.as_deref().ok_or_else(|| {
                         LoadError::new(line, "@pmFromFile requires a local rule source")
                     })?;
-                    let (matcher, receipt) = crate::phrase::PhraseMatcher::from_file_relative_to_with_receipt(path, source)
+                    let (matcher, receipt) =
+                        crate::phrase::PhraseMatcher::from_file_relative_to_with_receipt(
+                            path, source,
+                        )
                         .map_err(|_| LoadError::new(line, "cannot load phrase file"))?;
                     if let Some(receipts) = phrase_receipts.as_deref_mut() {
                         receipts.push(receipt);
