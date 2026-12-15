@@ -65,6 +65,7 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+pub mod clock;
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
