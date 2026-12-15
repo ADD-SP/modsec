@@ -1368,13 +1368,15 @@ pub(super) fn request_headers(
                             request_body_error_message.unwrap_or(""),
                         );
                         state
-                            .expand_message_with_request(
+                            .expand_logdata_with_global(
                                 with_body_error.as_bytes(),
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
                             )
                             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
                     })
@@ -1847,13 +1849,15 @@ pub(super) fn request_headers(
                 );
                 message.logdata = Some(
                     state
-                        .expand_message_with_request(
+                        .expand_logdata_with_global(
                             with_body_error.as_bytes(),
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
                             request,
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
                         )
                         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
                 );
