@@ -290,9 +290,15 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
-        context: (&crate::collections::GlobalBinding, &str, Option<&str>),
+        context: (
+            &crate::collections::GlobalBinding,
+            &str,
+            Option<&str>,
+            &crate::collections::CollectionStore,
+            Option<&str>,
+        ),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, _revision) = context;
+        let (global, scope, _revision, collections, ip_key) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -310,6 +316,31 @@ impl TransactionState {
                 // Native's retained m_data is empty for these selectors even
                 // when revision metadata is present. `revision` remains an
                 // argument for API-call compatibility but is not projected.
+            } else if let Some(member) = selector
+                .get(..3)
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case(b"IP:") || prefix.eq_ignore_ascii_case(b"IP.")
+                })
+                .map(|_| &selector[3..])
+            {
+                if member.is_empty()
+                    || !member
+                        .iter()
+                        .all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                let member = std::str::from_utf8(member)
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
+                let key = format!("{}:{}", ip_key.unwrap_or(""), member.to_ascii_lowercase());
+                if let Some(value) = collections
+                    .get(crate::collections::Collection::Ip, &key)
+                    .map_err(StateError::from)?
+                {
+                    staged.extend_from_slice(&value);
+                }
             } else {
                 staged.extend_from_slice(&rest[start..start + 2 + end + 1]);
             }
@@ -434,7 +465,7 @@ impl TransactionState {
             }
             if reference.eq_ignore_ascii_case("UNIQUE_ID") {
                 let value = request
-                    .and_then(crate::Request::unique_id)
+                    .and_then(crate::Request::effective_unique_id)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
                 remaining = &after[end + 1..];
@@ -814,8 +845,10 @@ impl TransactionState {
             rule_id,
         )?;
         if let Some(sign) = operator {
-            let amount = parse_integer(&expanded)
-                .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
+            // ModSecurity's relative setvar operand uses C-style integer
+            // prefix conversion: a numeric prefix is sufficient (unlike the
+            // current value, which retains strict handling for integer syntax).
+            let amount = parse_integer_prefix(&expanded).unwrap_or(0);
             let current_bytes = self.get(name)?;
             let current = match current_bytes {
                 None => 0,
@@ -894,6 +927,24 @@ impl TransactionState {
 
 fn parse_integer(bytes: &[u8]) -> Option<i64> {
     std::str::from_utf8(bytes).ok()?.parse().ok()
+}
+
+fn parse_integer_prefix(bytes: &[u8]) -> Option<i64> {
+    let start = bytes.iter().position(|byte| !byte.is_ascii_whitespace())?;
+    let rest = &bytes[start..];
+    let sign_len = usize::from(matches!(rest.first(), Some(b'+') | Some(b'-')));
+    let digits = rest.get(sign_len..)?;
+    let digit_count = digits
+        .iter()
+        .take_while(|byte| byte.is_ascii_digit())
+        .count();
+    if digit_count == 0 {
+        return None;
+    }
+    std::str::from_utf8(&rest[..sign_len + digit_count])
+        .ok()?
+        .parse()
+        .ok()
 }
 
 fn is_integer_syntax(bytes: &[u8]) -> bool {
@@ -1014,7 +1065,7 @@ mod tests {
     }
 
     #[test]
-    fn relative_setvar_expands_macro_and_checks_errors() {
+    fn relative_setvar_expands_macro_and_coerces_nonnumeric_operand() {
         let mut state = TransactionState::default();
         state.set("critical_anomaly_score", "5").unwrap();
         state
@@ -1033,10 +1084,8 @@ mod tests {
             state.get("TX.signed_fruit").unwrap(),
             Some(b"-3".as_slice())
         );
-        assert!(matches!(
-            state.apply_setvar("setvar:TX.score=+not-a-number"),
-            Err(StateError::InvalidSetVar(_))
-        ));
+        state.apply_setvar("setvar:TX.score=+not-a-number").unwrap();
+        assert_eq!(state.get("score").unwrap(), Some(b"3".as_slice()));
         assert!(state.apply_setvar("setvar:TX.score=+1").is_ok());
         state.set("large", i64::MAX.to_string()).unwrap();
         assert!(matches!(
@@ -1090,7 +1139,8 @@ mod tests {
         action = b"setvar:TX.empty=".to_vec();
         state.apply_setvar_bytes(&action).unwrap();
         assert_eq!(state.get_bytes("empty").unwrap(), Some(b"".as_slice()));
-        assert!(state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").is_err());
+        state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").unwrap();
+        assert_eq!(state.get_bytes("x").unwrap(), Some(b"0".as_slice()));
         assert!(matches!(
             state.apply_setvar_bytes(b"bad\xff"),
             Err(StateError::InvalidSetVar(_))
@@ -1139,6 +1189,43 @@ mod tests {
         );
         assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
         assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
+    }
+
+    #[test]
+    fn retained_logdata_projects_ip_members_for_colon_and_dot_syntax() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, Some("melon")),
+            )
+        };
+        assert_eq!(expand(b"%{IP:color}").unwrap(), b"");
+        collections
+            .store(
+                crate::collections::Collection::Ip,
+                "melon:color",
+                b"ripe".to_vec(),
+            )
+            .unwrap();
+        assert_eq!(expand(b"%{IP:color}/%{IP.color}").unwrap(), b"ripe/ripe");
+        assert_eq!(expand(b"%{IP:absent}").unwrap(), b"");
+        assert!(matches!(
+            expand(b"%{IP:bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+        assert_eq!(
+            collections
+                .get(crate::collections::Collection::Ip, "melon:color")
+                .unwrap(),
+            Some(b"ripe".to_vec())
+        );
     }
 
     #[test]

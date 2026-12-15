@@ -11,5 +11,17 @@ transaction's value.
 Regression coverage frames the ID with literal text, then checks the assigned
 TX value in a subsequent rule, including a preceding TX macro, empty and
 omitted inputs, and two sequential transactions sharing one compiled ruleset.
-Native v3.0.17 public-API comparison is not recorded for this slice; no claim
-of parity for omitted-ID behavior is made.
+Native v3.0.17 comparison (evidence artifact `2c09911a-6491-499a-ba2b-07eb7267390d`)
+used initialized transactions (`processConnection`, URI, headers/body) and
+interleaved apple/pear transactions. Native v3.0.17 creates a distinct,
+nonempty ID when constructor ID is omitted; explicitly supplied empty remains
+empty. UNIQUE_ID, TX assignment and retained error-log attribution agree per
+transaction. Without `processConnection`, rule reads are empty in both phases
+for every constructor mode even though the retained log tail can contain an
+ID. The Rust default intentionally remains unchanged: omission is still a
+missing-variable error and explicit empty remains empty. Hosts needing a usable
+effective ID can opt in with `Request::with_effective_unique_id`; it is borrowed
+and byte-preserving, and does not change `Request::unique_id()` (the supplied
+value). Transaction `unique_id()` and rule/macro reads use the effective value.
+The Rust side does not synthesize a fallback, including after host errors.
+These results cover only the measured initialized local request path.

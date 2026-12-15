@@ -1,0 +1,3 @@
+raw.txt: PASS: six transactions, both phases, exact retained snapshots, supplied/empty/generated distinction and all public call return values.
+raw-without-connection.txt: PASS: six transactions, both phases, exact retained snapshots, supplied/empty/generated distinction and all public call return values.
+
