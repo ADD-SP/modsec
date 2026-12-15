@@ -11,6 +11,53 @@ engine_rule_source = MODULE.engine_rule_source
 
 
 class RustBatchFrameTests(unittest.TestCase):
+    def test_optional_connection_fields_preserve_numeric_text_and_absence(self):
+        case = {"rules": [], "client": {"ip": "192.0.2.7", "port": 0},
+                "server": {"ip": "2001:db8::1", "port": "00443"},
+                "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
+        self.assertEqual(frame(case).split("\t")[4:9], ["+" + b"192.0.2.7".hex(), "+30",
+                       "+" + b"2001:db8::1".hex(), "+3030343433", "+312e3130"])
+        for key in ("client", "server"):
+            case[key] = {}
+        case["request"].pop("http_version")
+        self.assertEqual(frame(case).split("\t")[4:9], ["-", "-", "-", "-", "-"])
+
+    def test_json_numeric_version_token_keeps_trailing_zeroes(self):
+        import json
+        record = json.loads('{"http_version": 1.10}', parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token({"request": record})
+        self.assertEqual(frame({"rules": [], "client": {}, "server": {},
+                                "request": {"method": "GET", "uri": "/", "headers": {},
+                                            "http_version": record["http_version"]}}).split("\t")[8],
+                         "+312e3130")
+
+    def test_json_integer_version_is_consumed_as_exact_protocol_bytes(self):
+        import json
+        record = json.loads('{"rules":[],"client":{},"server":{},"request":{"method":"GET","uri":"/","headers":{},"http_version":11}}', parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token(record)
+        self.assertEqual(frame(record).split("\t")[8], "+3131")
+        self.assertEqual(MODULE.fixture_field_dispositions(record)["request.http_version"],
+                         "supplied_to_engine_as_protocol_bytes")
+
+    def test_scoped_numeric_tokens_preserve_expected_integer_assertions(self):
+        import json
+        case = json.loads('{"request":{"http_version":1.10},"expected":{"http_code":403}}',
+                          parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token(case)
+        self.assertEqual(case["request"]["http_version"], "1.10")
+        self.assertEqual(case["expected"]["http_code"], 403)
+        actual = {"kind": "rejection", "stages": [{"result": "deny", "status": 403}]}
+        disposition = MODULE.assertion_dispositions(case["expected"], actual)["http_code"]
+        self.assertEqual((disposition["expected"], disposition["disposition"]), (403, "matched"))
+
+    def test_boolean_version_is_not_misreported_as_numeric(self):
+        record = {"rules": [], "client": {}, "server": {},
+                  "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": True}}
+        self.assertEqual(MODULE.fixture_field_dispositions(record)["request.http_version"],
+                         "supplied_but_not_consumed")
+        with self.assertRaisesRegex(ValueError, "unsupported_connection_field"):
+            frame(record)
+
     def test_known_answer_fruit_status_and_unmapped_expectation(self):
         expected = {"fruit": "plum", "http_code": 421}
         actual = {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 421, "rule_id": 7}]}
@@ -42,7 +89,7 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["request.method"], "not_supplied")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
-        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
         self.assertEqual(fields["expected"], "retained; assertions not evaluated")
 
     def test_multiline_rules_are_individually_exact_utf8_fields(self):
@@ -50,7 +97,9 @@ class RustBatchFrameTests(unittest.TestCase):
                 "request": {"method": "GET", "uri": "/", "headers": {}}}
         fields = frame(case).split("\t")
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
-        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0", "0", ""])
+        self.assertEqual(fields[3:6], [b"GET".hex(), b"/".hex(), "0"])
+        self.assertEqual(fields[6:11], ["-", "-", "-", "-", "-"])
+        self.assertEqual(fields[11:], ["0", ""])
 
     def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
         rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
@@ -140,6 +189,45 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("accepted=false;stages=request_headers=deny(status=418;rule_id=17)", replies[0])
         self.assertIn("accepted=true;stages=request_headers=continue", replies[1])
 
+    def test_real_engine_consumes_connection_fields_and_exact_numeric_version(self):
+        import subprocess
+        rules = ["SecRuleEngine On",
+                 'SecRule REMOTE_ADDR "@streq 192.0.2.7" "id:31,phase:1,deny,status:431"',
+                 'SecRule REMOTE_PORT "@streq 00080" "id:32,phase:1,deny,status:432"',
+                 'SecRule SERVER_ADDR "@streq 2001:db8::1" "id:33,phase:1,deny,status:433"',
+                 'SecRule SERVER_PORT "@streq 00443" "id:34,phase:1,deny,status:434"',
+                 'SecRule REQUEST_PROTOCOL "@streq HTTP/1.10" "id:35,phase:1,deny,status:435"']
+        case = {"rules": rules, "client": {"ip": "192.0.2.7", "port": "00080"},
+                "server": {"ip": "2001:db8::1", "port": "00443"},
+                "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
+        cases = [{**case, "rules": [rules[0], rule]} for rule in rules[1:]]
+        output = subprocess.run([str(self.binary)], input="\n".join(map(frame, cases)) + "\n", text=True,
+                                capture_output=True, check=True).stdout
+        replies = output.splitlines()
+        self.assertEqual(len(replies), 5)
+        for expected_id in range(31, 36):
+            self.assertIn(f"rule_id={expected_id}", replies[expected_id - 31])
+        # Metadata and body coexist in one public Engine request.
+        combined = {"rules": ["SecRuleEngine On", "SecRequestBodyAccess On",
+                              'SecRule REMOTE_ADDR "@streq 192.0.2.7" "id:36,phase:1,deny,status:436"',
+                              'SecRule REQUEST_BODY "@streq payload" "id:37,phase:2,deny,status:437"'],
+                    "client": {"ip": "192.0.2.7"},
+                    "request": {"method": "POST", "uri": "/", "headers": {}, "body": ["pay", "load"]}}
+        combined_out = subprocess.run([str(self.binary)], input=frame(combined) + "\n", text=True,
+                                      capture_output=True, check=True).stdout
+        self.assertIn("request_headers=deny(status=436;rule_id=36)", combined_out)
+        # A separate body rule proves the supplied body is available when metadata does not deny.
+        combined["rules"] = [combined["rules"][0], combined["rules"][1], combined["rules"][3]]
+        combined_out = subprocess.run([str(self.binary)], input=frame(combined) + "\n", text=True,
+                                      capture_output=True, check=True).stdout
+        self.assertIn("request_body=deny(status=437;rule_id=37)", combined_out)
+        # An absent version is not synthesized; the same metadata reaches the
+        # Engine while the version predicate no longer matches.
+        case["request"].pop("http_version")
+        output = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                                capture_output=True, check=True).stdout
+        self.assertIn("deny(status=431;rule_id=31)", output)
+        self.assertNotIn("rule_id=35", output)
     def test_body_known_answers_through_public_engine_binary(self):
         import subprocess
         rule = 'SecRule REQUEST_BODY "@streq café" "id:71,phase:2,deny,status:418"'
@@ -349,7 +437,7 @@ class AssertionDispositionTests(unittest.TestCase):
         fields = row["field_disposition"]
         self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
-        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
 
     def test_each_assertion_has_explicit_missing_mapping_and_provenance(self):
         result = MODULE.assertion_dispositions({"http_code": 403, "audit_log": ["event"]})
