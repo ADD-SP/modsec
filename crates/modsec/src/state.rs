@@ -732,6 +732,7 @@ impl TransactionState {
                     request_method,
                     request,
                     rule_revision,
+                    rule_id,
                 )?;
                 expanded_name.as_slice()
             } else {
