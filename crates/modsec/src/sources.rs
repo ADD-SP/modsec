@@ -665,8 +665,11 @@ mod tests {
     fn ordinary_file_parse_error_keeps_its_source_range() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("rules.conf"), "SecRule REQUEST_METHOD \"@streq POST\n")
-            .unwrap();
+        fs::write(
+            dir.join("rules.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\n",
+        )
+        .unwrap();
         let error = super::super::Engine
             .load_file(dir.join("rules.conf"))
             .unwrap_err();
