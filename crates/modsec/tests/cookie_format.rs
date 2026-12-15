@@ -15,9 +15,10 @@ fn accepted_formats_resolve_the_same_borrowed_cookie_collection() {
         name: b"Cookie",
         value: b"color=green; fruit=pear; color=blue; empty=",
     }];
+    // Public v3.0.17 projection evidence exists for all three values.
     for (format, id) in [(0, 1), (2, 2), (3, 3)] {
         let source = format!(
-            "SecCookieFormat {format}\nSecRuleEngine On\nSecRule REQUEST_COOKIES:color \"@streq blue\" \"id:{id},phase:1,deny\""
+            "SecCookieFormat {format}\nSecRuleEngine On\nSecRule REQUEST_COOKIES:fruit \"@streq pear\" \"id:{id},phase:1,deny\""
         );
         assert_eq!(
             run(&source, Request::new("GET").with_headers(&headers)),
