@@ -1082,7 +1082,7 @@ pub struct AuditLogSection<'a> {
     pub response_status: Option<u16>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
-    /// Retained expanded phase-1 logdata entries parallel to `messages` in H.
+    /// Retained expanded logdata entries from any rule phase, parallel to `messages` in H.
     /// `None` denotes omitted logdata; `Some(Vec::new())` denotes supported
     /// empty data. Present only for selected H; borrow each value as bytes via
     /// [`Option::as_deref`]. No text conversion is performed here.
