@@ -77,7 +77,7 @@ impl<'a> TxReference<'a> {
         else {
             return Err(StateError::InvalidName(reference.to_owned()));
         };
-        normalize_name(name)?;
+        normalize_rule_name(name)?;
         Ok(Self { name, count })
     }
 
@@ -148,7 +148,8 @@ impl TransactionState {
     /// Resolve a parsed TX key or count reference without conflating missing
     /// variables with assigned empty values.
     pub fn lookup<'a>(&'a self, reference: TxReference<'_>) -> Result<TxLookup<'a>, StateError> {
-        let value = match self.get(reference.name)? {
+        let key = normalize_rule_name(reference.name)?;
+        let value = match self.values.get(&key).map(Vec::as_slice) {
             Some(value) => TxValue::Present(value),
             None => TxValue::Missing,
         };
@@ -684,7 +685,8 @@ impl TransactionState {
             else {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             };
-            match self.get(name)? {
+            let key = normalize_rule_name(name)?;
+            match self.values.get(&key).map(Vec::as_slice) {
                 Some(value) => output.extend_from_slice(value),
                 None if missing_tx_is_empty => {}
                 None => return Err(StateError::MissingVariable(name.to_owned())),
@@ -767,13 +769,17 @@ impl TransactionState {
         if let Some(name) = expression.strip_prefix(b"!") {
             let name =
                 std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
-            return self.remove(name).map(|_| ());
+            let key = normalize_rule_name(name)?;
+            self.values.remove(&key);
+            return Ok(());
         }
         let Some(separator) = expression.iter().position(|byte| *byte == b'=') else {
             // ModSecurity's setvar grammar treats a bare variable as set-to-one.
             let name = std::str::from_utf8(expression)
                 .map_err(|_| StateError::InvalidName(display_action()))?;
-            return self.set(name, "1");
+            let key = normalize_rule_name(name)?;
+            self.values.insert(key, b"1".to_vec());
+            return Ok(());
         };
         let raw_name = &expression[..separator];
         // ModSecurity expands a TX macro in an ordinary TX assignment target
@@ -816,7 +822,8 @@ impl TransactionState {
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
-            let current_bytes = self.get(name)?;
+            let key = normalize_rule_name(name)?;
+            let current_bytes = self.values.get(&key).map(Vec::as_slice);
             let current = match current_bytes {
                 None => 0,
                 Some(bytes) => match parse_integer(bytes) {
@@ -833,9 +840,12 @@ impl TransactionState {
                 current.checked_sub(amount)
             }
             .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
-            self.set(name, value.to_string())
+            self.values.insert(key, value.to_string().into_bytes());
+            Ok(())
         } else {
-            self.set_bytes(name, expanded)
+            let key = normalize_rule_name(name)?;
+            self.values.insert(key, expanded);
+            Ok(())
         }
     }
 
@@ -918,6 +928,21 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
     Ok(name.to_ascii_lowercase())
 }
 
+// Rule-language TX destinations and references have a bounded extended
+// spelling: ASCII letters/digits/underscore plus ordinary internal hyphens.
+// The public host state API deliberately retains its stricter identifier set.
+fn normalize_rule_name(name: &str) -> Result<String, StateError> {
+    let name = name.get(..3).filter(|p| p.eq_ignore_ascii_case("TX.")).map_or(name, |_| &name[3..]);
+    normalize_rule_name_unprefixed(name)
+}
+
+fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
+    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_ascii_lowercase())
+}
+
 pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateError> {
     normalize_name(name)
 }
@@ -948,6 +973,19 @@ mod tests {
         assert_eq!(pre_set.value, TxValue::Present(b""));
         assert_eq!(pre_set.count, 1);
         assert_eq!(pre_set.name, "eMpTy");
+    }
+
+    #[test]
+    fn rule_tx_names_allow_hyphens_without_relaxing_host_state_api() {
+        let mut state = TransactionState::default();
+        assert!(matches!(state.set("fruit-label", "bad"), Err(StateError::InvalidName(_))));
+        state.apply_setvar("setvar:TX.fruit-label=apple").unwrap();
+        assert_eq!(state.lookup(TxReference::parse("TX:FRUIT-LABEL").unwrap()).unwrap().value,
+            TxValue::Present(b"apple"));
+        state.apply_setvar("setvar:TX.Fruit-Label=pear").unwrap();
+        assert_eq!(state.lookup(TxReference::parse("TX:fruit-label").unwrap()).unwrap().value,
+            TxValue::Present(b"pear"));
+        assert!(matches!(TxReference::parse("TX:fruit--label!"), Err(StateError::InvalidName(_))));
     }
 
     #[test]
