@@ -14,9 +14,11 @@ fn run(body: &'static [u8]) -> RunResult {
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecArgumentsLimit 3\n",
             "SecAction \"id:982700,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
             "SecRule ARGS_COUNT \"@eq 3\" \"id:982701,phase:2,pass\"\n",
+            "SecRule ARGS:apple \"@streq query\" \"id:982705,phase:2,pass\"\n",
             "SecRule ARGS:json.apple \"@streq red\" \"id:982704,phase:2,pass,log,msg:'apple retained'\"\n",
             "SecRule ARGS:json.apple \"@streq red\" \"id:982702,phase:2,pass\"\n",
             "SecRule ARGS:json.pear \"@streq green\" \"id:982703,phase:2,pass\"\n",
+            "SecRule ARGS:json.plum \"@streq purple\" \"id:982706,phase:2,pass\"\n",
         ))
         .unwrap();
     let request = Request::with_uri(b"POST", b"/fruit?apple=query")
@@ -46,10 +48,18 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
     assert!(!error);
     assert_eq!(length, 30);
     assert_eq!(outcome, Outcome::Continue);
+    for id in ["982701", "982703", "982705"] {
+        assert!(messages.iter().any(|(actual, _)| actual == id), "{messages:?}");
+    }
+    assert!(!messages.iter().any(|(id, _)| id == "982706"), "{messages:?}");
     assert!(
         messages.iter().any(|(id, _)| id == "982702"),
         "{messages:?}"
     );
+    for id in ["982701", "982703", "982705"] {
+        assert!(messages.iter().any(|(actual, _)| actual == id), "{messages:?}");
+    }
+    assert!(!messages.iter().any(|(id, _)| id == "982706"), "{messages:?}");
     let (error, message, length, outcome, messages) =
         run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
     assert!(error);
