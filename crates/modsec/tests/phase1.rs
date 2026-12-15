@@ -937,6 +937,74 @@ fn engine_modes_control_disruptive_actions_and_repeated_mode_uses_last_value() {
 }
 
 #[test]
+fn omitted_engine_mode_defaults_to_detection_only_and_keeps_effects_scoped() {
+    let source = concat!(
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,setvar:tx.fruit=pear,msg:'fruit matched'\"\n",
+        "SecRule TX:fruit \"@streq pear\" \"id:82,phase:1,deny,status:421,msg:'fruit read back'\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut hit = rules.transaction(Request::new("GET"));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(hit.tx_get("fruit").unwrap(), Some(&b"pear"[..]));
+    assert_eq!(
+        hit.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("fruit matched"), Some("fruit read back")]
+    );
+
+    let mut miss = rules.transaction(Request::new("POST"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("fruit").unwrap(), None);
+    assert!(miss.messages().is_empty());
+
+    let on_rules = Engine.load(&format!("SecRuleEngine On\n{source}")).unwrap();
+    let mut explicit_on = on_rules.transaction(Request::new("GET"));
+    assert_eq!(
+        explicit_on.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 421,
+            rule_id: 82
+        }
+    );
+
+    for (mode, expected, message_count) in [
+        ("Off", Outcome::Continue, 0),
+        ("DetectionOnly", Outcome::Continue, 2),
+    ] {
+        let source = format!("SecRuleEngine {mode}\n{source}");
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected, "{mode}");
+        assert_eq!(tx.messages().len(), message_count, "{mode}");
+        assert_eq!(
+            tx.tx_get("fruit").unwrap(),
+            (message_count == 2).then_some(&b"pear"[..]),
+            "{mode}"
+        );
+    }
+
+    // The last setting in one combined stream takes effect; absent settings
+    // do not erase an earlier explicit mode.
+    for (prefix, denied) in [
+        ("SecRuleEngine On\nSecRuleEngine Off\n", false),
+        ("SecRuleEngine Off\nSecRuleEngine On\n", true),
+        ("SecRuleEngine Off\n", false),
+        ("SecRuleEngine On\n", true),
+        ("SecRuleEngine DetectionOnly\n", false),
+    ] {
+        let rules = Engine.load(&format!("{prefix}{source}")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { .. }),
+            denied,
+            "{prefix}"
+        );
+    }
+}
+
+#[test]
 fn engine_mode_case_and_duplicate_directives_match_effective_behavior() {
     let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:18,phase:1,deny,status:419\"\n";
     for (source, expected, label) in [

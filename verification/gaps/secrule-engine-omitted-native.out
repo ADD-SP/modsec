@@ -1,0 +1,8 @@
+On load=2 intervention=1 status=421 messages=2
+ABSENT load=2 intervention=0 status=0 messages=2
+Off load=2 intervention=0 status=0 messages=0
+DetectionOnly load=2 intervention=0 status=0 messages=2
+Off
+SecRuleEngine On load=2 intervention=1 status=421 messages=2
+On
+SecRuleEngine Off load=2 intervention=0 status=0 messages=0
