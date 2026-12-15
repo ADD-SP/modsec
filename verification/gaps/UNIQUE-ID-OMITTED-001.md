@@ -7,3 +7,5 @@
 - Rust: default omission remains missing-variable error (existing public behavior); explicit empty remains empty. Additive `Request::with_effective_unique_id` lets host opt into borrowed effective identity without modifying supplied `Request::unique_id()`. Rule/macro identity and `Transaction::unique_id()` use effective identity. No synthesized fallback.
 - Permanent tests: `crates/modsec/tests/setvar_unique_id.rs`; initialized-path interleaved transactions, supplied override, empty opt-in and missing default.
 - Limits: no host errors, malformed labels, network, or real log sink. Native output discarded from sink; only retained log data inspected. Fix scope is opt-in; native default difference remains.
+
+- Reproducible evidence committed in `verification/evidence/native-unique-id/`: exact public C++ client and rules, build/run commands, initialized and omitted-`processConnection` raw captures, normalization/mapping, environment/source checks, and result checks. `README.md` explains reproduction and evidence limits. The original artifact remains an archival source, not a prerequisite to review.
