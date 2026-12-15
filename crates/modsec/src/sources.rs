@@ -705,6 +705,36 @@ mod tests {
             [8805, 8805],
             "v3.0.17 accepts repeated SecAction IDs from repeated physical includes"
         );
+        fs::write(
+            root.join("duplicate-action-declarations.conf"),
+            "SecAction \"id:8806,phase:1,pass,msg:'first-action'\"\nSecAction \"id:8806,phase:1,pass,msg:'second-action'\"\n",
+        )
+        .unwrap();
+        let duplicate_actions = super::super::Engine
+            .load_file(root.join("duplicate-action-declarations.conf"))
+            .unwrap();
+        assert_eq!(
+            duplicate_actions
+                .rules
+                .iter()
+                .map(|rule| rule.id)
+                .collect::<Vec<_>>(),
+            [8806, 8806],
+            "duplicate SecAction IDs in one ordinary source are accepted"
+        );
+        fs::write(
+            root.join("mixed-declaration-kinds.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8807,phase:1,pass,msg:'conditional'\"\nSecAction \"id:8807,phase:1,pass,msg:'action'\"\n",
+        )
+        .unwrap();
+        let mixed = super::super::Engine
+            .load_file(root.join("mixed-declaration-kinds.conf"))
+            .unwrap();
+        assert_eq!(
+            mixed.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            [8807, 8807],
+            "native v3.0.17 permits a SecAction ID matching a SecRule ID"
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 
