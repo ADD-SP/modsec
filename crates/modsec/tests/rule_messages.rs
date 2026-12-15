@@ -547,6 +547,35 @@ fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
 }
 
 #[test]
+fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9901,phase:1,pass,msg:'one',accuracy:'7',maturity:'8'\"\n",
+        "SecAction \"id:9902,phase:1,pass,msg:'two',mAtUrItY:'7',AcCuRaCy:'8'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9903,phase:1,pass,msg:'three',accuracy:'7',maturity:'8'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9904,phase:1,pass,msg:'four',maturity:'8',accuracy:'7'\"\n",
+        "SecAction \"id:9905,phase:1,pass,msg:'five',accuracy:7,maturity:8\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    let values = tx
+        .messages()
+        .iter()
+        .map(|m| (m.accuracy, m.maturity))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        values,
+        [
+            (Some(7), Some(8)),
+            (Some(8), Some(7)),
+            (Some(7), Some(8)),
+            (Some(7), Some(8)),
+            (Some(7), Some(0)),
+        ]
+    );
+}
+
+#[test]
 fn accuracy_maturity_reject_missing_empty_and_non_integer_operands() {
     for action in ["accuracy", "maturity"] {
         for operand in ["", "nope", "2147483648", "-2147483649"] {

@@ -689,13 +689,17 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // v3.0.17 exposes only the first accuracy/maturity action
-                        // on a rule message; later metadata actions do not replace it.
-                        if accuracy.is_none() && maturity.is_none() {
+                        // Unquoted accuracy/maturity operands share the native
+                        // first-metadata slot. Quoted operands are distinct
+                        // fields and may independently initialize each value.
+                        let quoted = entry.argument.is_some_and(|raw| {
+                            raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
+                        });
+                        if quoted || (accuracy.is_none() && maturity.is_none()) {
                             if action.eq_ignore_ascii_case("accuracy") {
-                                accuracy = Some(parsed);
+                                accuracy.get_or_insert(parsed);
                             } else {
-                                maturity = Some(parsed);
+                                maturity.get_or_insert(parsed);
                             }
                         }
                     } else if (action.eq_ignore_ascii_case("t")
@@ -1185,12 +1189,17 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // Match the first-metadata-action projection of v3.0.17.
-                        if accuracy.is_none() && maturity.is_none() {
+                        // Unquoted accuracy/maturity operands share the native
+                        // first-metadata slot. Quoted operands are distinct
+                        // fields and may independently initialize each value.
+                        let quoted = entry.argument.is_some_and(|raw| {
+                            raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
+                        });
+                        if quoted || (accuracy.is_none() && maturity.is_none()) {
                             if action.eq_ignore_ascii_case("accuracy") {
-                                accuracy = Some(parsed);
+                                accuracy.get_or_insert(parsed);
                             } else {
-                                maturity = Some(parsed);
+                                maturity.get_or_insert(parsed);
                             }
                         }
                     } else if action.eq_ignore_ascii_case("ctl") {
