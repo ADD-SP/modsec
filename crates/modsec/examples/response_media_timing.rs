@@ -13,11 +13,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         (
             "plain-at-limit",
             b"text/plain".as_slice(),
-            b"abc".as_slice(),
+            b"pear".as_slice(),
         ),
-        ("plain-over-limit", b"text/plain", b"abcd"),
-        ("other-at-limit", b"application/json", b"abc"),
-        ("other-over-limit", b"application/json", b"abcd"),
+        ("plain-over-limit", b"text/plain", b"pears"),
+        ("other-at-limit", b"application/json", b"pear"),
+        ("other-over-limit", b"application/json", b"pears"),
     ] {
         let headers = [Header {
             name: b"Content-Type",
