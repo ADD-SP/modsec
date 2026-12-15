@@ -133,3 +133,17 @@ class NativeProducerAdapterTests(unittest.TestCase):
         m={"producer_schema":"modsec-reference-run-batch/v1", "source_root":"/synthetic",
            "relative_path":"pear.json", "source_sha256":"a"*64,"ordinal":False,"stage_bindings":[]}
         with self.assertRaises(ValueError): adapt_native_batch(n,m)
+
+    def test_malformed_child_exit_code_is_unreliable_and_retained(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+        record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
+                  "ordinal":0, "status":"observed", "execution":"child_result_valid", "child_exit_code":False,
+                  "observation":{"stages":[{"phase":"request_headers", "status":451}]}}
+        manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                    "base":"native", "raw_reference":"source:0", "source_root":"/fixtures",
+                    "relative_path":"x.json", "source_sha256":"a"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"txn-1"}]}
+        projected = adapt_native_batch(record, manifest)
+        self.assertEqual(projected["reliability"], "unreliable")
+        self.assertIs(projected["original"]["child_exit_code"], False)
+        self.assertEqual(projected["observation"]["stages"][0]["status"], 451)

@@ -52,7 +52,7 @@ def adapt_native_batch(record, manifest):
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
             "root": record.get("source_root"), "relative_path": record.get("relative_path"),
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
-            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and record.get("child_exit_code") == 0 else "unreliable",
+            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
             "assertion": record.get("http_assertion"), "observation": {"stages": projected}}
 
