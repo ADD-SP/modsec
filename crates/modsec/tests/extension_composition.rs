@@ -7,7 +7,6 @@ use std::sync::{
     Arc, Mutex,
     atomic::{AtomicUsize, Ordering},
 };
-
 // A host-owned byte collection exposed as a rule variable.
 #[derive(Debug)]
 struct FruitCollection;
@@ -498,6 +497,45 @@ fn configured_receipt_loaders_preserve_extensions_and_errors() {
     assert!(
         Engine
             .load_file_with_config_and_receipt(&missing, &config)
+            .is_err()
+    );
+    let labels = dir.join("labels.txt");
+    std::fs::write(&labels, b"pear\n").unwrap();
+    let units = [
+        modsec::ConfigSource::new(dir.join("first.conf"), "SecRuleEngine On\n"),
+        modsec::ConfigSource::new(
+            dir.join("second.conf"),
+            "SecRule FRUIT \"@byteeq pear\" \"id:99104,phase:1,pass,nolog\"\nSecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99105,phase:1,deny\"\n",
+        ),
+    ];
+    let (source_rules, phrase_receipts) = Engine
+        .load_sources_with_config_and_phrase_receipts(&units, &config)
+        .unwrap();
+    assert_eq!(phrase_receipts.len(), 1);
+    assert_eq!(phrase_receipts[0].path(), labels);
+    assert_eq!(phrase_receipts[0].contents(), b"pear\n");
+    let mut source_tx = source_rules.transaction(Request::new("pear"));
+    assert_eq!(
+        source_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 99105
+        }
+    );
+    assert!(Engine.load_sources_with_phrase_receipts(&units).is_err());
+    let bad = [
+        modsec::ConfigSource::new(
+            dir.join("good-first.conf"),
+            "SecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99106,phase:1,deny\"\n",
+        ),
+        modsec::ConfigSource::new(
+            dir.join("bad.conf"),
+            "SecRule REQUEST_METHOD \"@pmFromFile absent.txt\" \"id:99107,phase:1,deny\"\n",
+        ),
+    ];
+    assert!(
+        Engine
+            .load_sources_with_config_and_phrase_receipts(&bad, &config)
             .is_err()
     );
     std::fs::remove_dir_all(dir).unwrap();
