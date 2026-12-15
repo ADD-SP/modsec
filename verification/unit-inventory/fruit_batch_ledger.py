@@ -20,29 +20,30 @@ CASES = (
 
 def discover():
     """Return immutable source bytes and rows from the real extractor."""
-    with tempfile.TemporaryDirectory(prefix="synthetic-fruit-discovery-") as tmp:
-        root = Path(tmp)
-        sources = {}
-        for category in ("operators", "transformations"):
-            path = root / category / "fruit.json"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            cases = [case for kind, case in CASES if kind == category]
-            raw = (json.dumps(cases, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
-            path.write_bytes(raw)
-            relpath = path.relative_to(root).as_posix()
-            sources[relpath] = {"bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}
-        rows, _, ledger = extract.extract(root, "synthetic-fruit-five-case-v1")
-        bindings = []
-        for global_ordinal, row in enumerate(rows):
-            source = sources[row["source"]]
-            bindings.append({
-                "global_ordinal": global_ordinal,
-                "identity": {"category": row["category"], "path": row["source"], "ordinal": row["ordinal"]},
-                "source_sha256": source["sha256"],
-                "input_bytes": row["case"]["input"].encode("ascii"),
-            })
-        return {"sources": sources, "discovery": ledger, "bindings": bindings}
-
+    # Keep the source tree alive because discovery.source_root refers to it.
+    temporary_directory = tempfile.TemporaryDirectory(prefix="synthetic-fruit-discovery-")
+    root = Path(temporary_directory.name)
+    sources = {}
+    for category in ("operators", "transformations"):
+        path = root / category / "fruit.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cases = [case for kind, case in CASES if kind == category]
+        raw = (json.dumps(cases, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+        path.write_bytes(raw)
+        relpath = path.relative_to(root).as_posix()
+        sources[relpath] = {"bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}
+    rows, _, ledger = extract.extract(root, "synthetic-fruit-five-case-v1")
+    bindings = []
+    for global_ordinal, row in enumerate(rows):
+        source = sources[row["source"]]
+        bindings.append({
+            "global_ordinal": global_ordinal,
+            "identity": {"category": row["category"], "path": row["source"], "ordinal": row["ordinal"]},
+            "source_sha256": source["sha256"],
+            "input_bytes": row["case"]["input"].encode("ascii"),
+        })
+    return {"sources": sources, "discovery": ledger, "bindings": bindings,
+        "_temporary_directory": temporary_directory}
 
 def accepts_changed_source(original: bytes, changed: bytes, expected_sha256: str) -> bool:
     """Whether changed bytes match an admitted digest."""
