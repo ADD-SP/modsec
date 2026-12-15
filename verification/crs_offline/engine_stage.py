@@ -53,8 +53,14 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
         return [{"path": path, "state": "invalid"}]
     states: list[dict[str, str]] = []
 
-    def classify(key: str, child: object, child_path: str) -> None:
-        if key == "status":
+    def classify(key: str, child: object, child_path: str, *, recognized: bool) -> None:
+        if not recognized:
+            if isinstance(child, dict) and child:
+                for nested_key, nested in child.items():
+                    classify(str(nested_key), nested, f"{child_path}.{nested_key}", recognized=False)
+            else:
+                states.append({"path": child_path, "state": "unknown"})
+        elif key == "status":
             state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
             states.append({"path": child_path, "state": state})
         elif key in {"expect_id", "no_expect_id"}:
@@ -68,17 +74,61 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
                 states.append({"path": child_path, "state": "unknown"})
             else:
                 for nested_key, nested in child.items():
-                    classify(str(nested_key), nested, f"{child_path}.{nested_key}")
+                    classify(str(nested_key), nested, f"{child_path}.{nested_key}", recognized=False)
         else:
             states.append({"path": child_path, "state": "unknown"})
 
     for key, child in value.items():
         child_path = f"{path}.{key}"
-        if key == "log" and not isinstance(child, dict):
+        if path != "output":
+            classify(str(key), child, child_path, recognized=False)
+        elif key == "status":
+            classify(str(key), child, child_path, recognized=True)
+        elif key == "log" and not isinstance(child, dict):
             states.append({"path": child_path, "state": "invalid"})
+        elif key == "log":
+            for nested_key, nested in child.items():
+                classify(str(nested_key), nested, f"{child_path}.{nested_key}",
+                         recognized=nested_key in {"expect_id", "expect_ids", "no_expect_id", "no_expect_ids"})
         else:
-            classify(str(key), child, child_path)
+            classify(str(key), child, child_path, recognized=False)
     return states
+
+
+def stage_predicate_dispositions(expectation: object, present: bool, assessment: dict[str, object],
+                                 stage_index: int) -> list[dict[str, object]]:
+    """Return per-element verdict records, never deriving host values from Rust outcomes.
+
+    The current bridge has no trusted host-status or rule-log-ID observation channel;
+    consequently recognized assertions are explicitly unsupported, not guessed.
+    """
+    states = _predicate_states(expectation)
+    complete = assessment.get("complete") is True
+    records: list[dict[str, object]] = []
+    for item in states:
+        path, state = item["path"], item["state"]
+        predicate = path.rsplit(".", 1)[-1]
+        value: object = expectation
+        for component in path.split(".")[1:]:
+            value = value[component] if isinstance(value, dict) and component in value else None
+        values = value if predicate.endswith("_ids") and isinstance(value, list) else [value]
+        for ordinal, expected in enumerate(values):
+            if state == "invalid":
+                disposition, reason = "malformed", "predicate value has invalid type"
+            elif state == "unknown":
+                disposition, reason = "unknown", "unsupported output predicate"
+            elif not complete:
+                disposition, reason = "incomplete", "stage transcript is not complete"
+            else:
+                disposition = "unsupported"
+                reason = ("no trusted host status observation" if predicate == "status" else
+                          "no trusted stage-local rule log ID observation")
+            records.append({"stage_index": stage_index, "path": path, "element_index": ordinal,
+                            "expected": expected, "disposition": disposition, "reason": reason})
+    if not present:
+        return [{"stage_index": stage_index, "path": "output", "element_index": None,
+                 "expected": None, "disposition": "missing", "reason": "output expectation absent"}]
+    return records
 def invocation_ledger(case: object, output: str, fixture_path: str = "",
                       fixture_sha256: str = "", test_ordinal: int = 0) -> list[dict[str, object]]:
     """Index host phase calls in order; distinguish omitted phases from empty data.
@@ -316,6 +366,11 @@ def main() -> None:
     selected_case = cases[selected_ordinal]
     fixture_hash = hashlib.sha256(fixture_bytes).hexdigest()
     output = result.stdout.decode("utf-8", errors="replace")
+    assessment = assess_stage_output(selected_case, result.stdout)
+    prepared = stage_expectations(selected_case, args.fixture.as_posix(), fixture_hash, selected_ordinal)
+    for stage, record in zip(selected_case.stages, prepared):
+        record["predicate_dispositions"] = stage_predicate_dispositions(
+            stage.predictions, stage.predictions_present, assessment, stage.index)
     report = {"test_id": args.test_id, "fixture": args.fixture.as_posix(),
               "fixture_sha256": fixture_hash,
               "identity": {"path": args.fixture.as_posix(), "ordinal": selected_ordinal,
@@ -323,11 +378,11 @@ def main() -> None:
               "rules_bytes": len(rules_bytes), "rules_sha256": hashlib.sha256(rules_bytes).hexdigest(),
               "stage_output": output,
               "stage_output_raw_base64": base64.b64encode(result.stdout).decode("ascii"),
-              "stage_output_assessment": assess_stage_output(selected_case, result.stdout),
+              "stage_output_assessment": assessment,
               "invocation_ledger": invocation_ledger(selected_case, output, args.fixture.as_posix(), fixture_hash, selected_ordinal),
               "stderr": result.stderr.decode("utf-8", errors="replace"),
               "returncode": result.returncode, "unsupported_or_unobserved": unsupported,
-              "prepared_stages": stage_expectations(selected_case, args.fixture.as_posix(), fixture_hash, selected_ordinal)}
+              "prepared_stages": prepared}
     print(json.dumps(report, indent=2))
     if result.returncode:
         raise SystemExit(result.returncode)
