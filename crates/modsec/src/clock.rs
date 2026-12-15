@@ -251,12 +251,62 @@ mod tests {
     fn child_process_timezone_projection() {
         const CHILD: &str = "MODSEC_CLOCK_TZ_CHILD";
         if let Ok(zone) = std::env::var(CHILD) {
+            if zone == "<omitted>" {
+                assert!(std::env::var_os("TZ").is_none());
+                let stamp = 1_704_067_200;
+                let native = tz::TimeZone::local().unwrap();
+                let offset = native.find_local_time_type(stamp).unwrap().ut_offset() as i64;
+                assert_eq!(
+                    local_date_at(stamp).unwrap(),
+                    civil_date((stamp + offset).div_euclid(86_400)).unwrap()
+                );
+                return;
+            }
             let expected = match zone.as_str() {
                 ":UTC" => (2024, 1, 1, 1),
                 "America/Los_Angeles" => (2023, 12, 31, 7),
                 _ => panic!("unexpected test zone"),
             };
-            assert_eq!(local_date_at(1_704_067_200).unwrap(), expected);
+            for (stamp, expected_date, expected_time) in [
+                (
+                    1_704_067_199,
+                    if zone == ":UTC" {
+                        (2023, 12, 31, 7)
+                    } else {
+                        (2023, 12, 31, 7)
+                    },
+                    if zone == ":UTC" {
+                        "23:59:59"
+                    } else {
+                        "15:59:59"
+                    },
+                ),
+                (
+                    1_704_067_200,
+                    expected,
+                    if zone == ":UTC" {
+                        "00:00:00"
+                    } else {
+                        "16:00:00"
+                    },
+                ),
+                (
+                    1_704_153_600,
+                    if zone == ":UTC" {
+                        (2024, 1, 2, 2)
+                    } else {
+                        (2024, 1, 1, 1)
+                    },
+                    if zone == ":UTC" {
+                        "00:00:00"
+                    } else {
+                        "16:00:00"
+                    },
+                ),
+            ] {
+                assert_eq!(local_date_at(stamp).unwrap(), expected_date);
+                assert_eq!(local_time_at(stamp).unwrap(), expected_time);
+            }
             assert_eq!(
                 local_time_at(1_704_067_200).unwrap(),
                 if zone == ":UTC" {
@@ -267,13 +317,17 @@ mod tests {
             );
             return;
         }
-        for zone in [":UTC", "America/Los_Angeles"] {
-            let status = std::process::Command::new(std::env::current_exe().unwrap())
+        for zone in [":UTC", "America/Los_Angeles", "<omitted>"] {
+            let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+            command
                 .args(["--exact", "clock::tests::child_process_timezone_projection"])
-                .env(CHILD, zone)
-                .env("TZ", zone)
-                .status()
-                .unwrap();
+                .env(CHILD, zone);
+            if zone != "<omitted>" {
+                command.env("TZ", zone);
+            } else {
+                command.env_remove("TZ");
+            }
+            let status = command.status().unwrap();
             assert!(status.success(), "child failed for TZ={zone}");
         }
     }
