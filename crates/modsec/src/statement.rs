@@ -89,7 +89,11 @@ peg::parser! {
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
             (!ws() [_])+ t1:position!() ws() o0:position!() quoted() o1:position!()
-            actions:(ws() a0:position!() quoted() a1:position!() { (a0, a1) })?
+            // The native v3.0.17 SecRule grammar accepts an unterminated
+            // final action string at EOF (unlike operator strings). Keep this
+            // recovery local to this final field; it must not consume a later
+            // statement or relax other quoted operands.
+            actions:(ws() a0:position!() (quoted() / "\"" [_]*) a1:position!() { (a0, a1) })?
             ws0:position!() ![_]
             { let (a0, a1) = actions.unwrap_or((start, start)); (t0, t1, o0, o1, a0, a1) }
         pub rule sec_action() -> (usize, usize) =
@@ -453,6 +457,20 @@ mod tests {
         assert_eq!(parsed.targets, "TX:EARLY_BLOCKING");
         assert_eq!(parsed.operator, r#""@eq 1""#);
         assert_eq!(parsed.actions, "");
+    }
+
+    #[test]
+    fn accepts_native_final_unterminated_action_only_at_eof() {
+        for newline in ["", "\n"] {
+            let input = format!(
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:76124,phase:1,pass,nolog{newline}"
+            );
+            let parsed = parse(&input).unwrap();
+            assert!(parsed.actions.starts_with('"'));
+        }
+        assert!(
+            parse("SecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,pass\"\nSecRule").is_err()
+        );
     }
 
     #[test]
