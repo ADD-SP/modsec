@@ -2464,6 +2464,26 @@ pub(super) fn request_headers(
                                             decision: message_contexts[occurrence].decision,
                                             status: message_contexts[occurrence].status,
                                             message: &messages[occurrence],
+                                            message_bytes: message_text_bytes
+                                                .get(occurrence)
+                                                .and_then(Option::as_deref),
+                                            logdata_bytes: message_logdata_bytes
+                                                .get(occurrence)
+                                                .and_then(Option::as_deref)
+                                                .map(|bytes| {
+                                                    if bytes.is_empty() {
+                                                        messages[occurrence]
+                                                            .logdata
+                                                            .as_deref()
+                                                            .unwrap_or("")
+                                                            .as_bytes()
+                                                    } else {
+                                                        bytes
+                                                    }
+                                                }),
+                                            tag_bytes: message_tag_bytes
+                                                .get(occurrence)
+                                                .and_then(Option::as_deref),
                                         })
                                     }));
                             }
@@ -2655,6 +2675,24 @@ pub(super) fn request_headers(
                         decision: message_contexts[occurrence].decision,
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
+                        message_bytes: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata_bytes: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tag_bytes: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
                     })
                 }));
                 if rule.log {
@@ -2666,6 +2704,24 @@ pub(super) fn request_headers(
                         decision: message_contexts[occurrence].decision,
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
+                        message_bytes: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata_bytes: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tag_bytes: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
                     };
                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         observer.on_log_delivery(event)

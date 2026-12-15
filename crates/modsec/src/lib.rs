@@ -103,11 +103,14 @@
 //! impl Observer for Messages {
 //!     fn on_phase(&self, _: PhaseEvent) {}
 //!     fn on_message(&self, e: MessageObservation<'_>) {
+//!         assert_eq!(e.message_bytes, Some(b"fruit".as_slice()));
+//!         assert_eq!(e.logdata_bytes, None);
+//!         assert_eq!(e.tag_bytes, Some([b"label".to_vec()].as_slice()));
 //!         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.occurrence, e.message.rule_id));
 //!     }
 //! }
 //! let events = Messages::default();
-//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit'\"")).unwrap()
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit',tag:'label'\"")).unwrap()
 //!     .with_phase_observer(events.clone());
 //! let mut tx = rules.transaction(Request::new("GET"));
 //! tx.process_request_headers().unwrap();
@@ -663,6 +666,13 @@ pub struct MessageObservation<'a> {
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
+    /// Original expanded `msg` octets when retained for this ordinary occurrence.
+    /// `None` distinguishes an absent/unsupported value from an empty value.
+    pub message_bytes: Option<&'a [u8]>,
+    /// Original expanded `logdata` octets when available.
+    pub logdata_bytes: Option<&'a [u8]>,
+    /// Ordered original expanded tag octets; duplicates and empty tags are retained.
+    pub tag_bytes: Option<&'a [Vec<u8>]>,
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
@@ -687,6 +697,12 @@ pub struct LogDeliveryObservation<'a> {
     pub status: Option<u16>,
     /// Retained record associated with this delivery, if any.
     pub message: &'a RuleMessage,
+    /// Original expanded byte metadata, with absence distinct from empty.
+    pub message_bytes: Option<&'a [u8]>,
+    /// Original expanded `logdata` octets when available.
+    pub logdata_bytes: Option<&'a [u8]>,
+    /// Ordered original expanded tag octets; duplicates and empty tags are retained.
+    pub tag_bytes: Option<&'a [Vec<u8>]>,
 }
 
 /// Successful ordinary transaction-local TX assignment, reported at its action point.
