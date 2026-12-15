@@ -127,6 +127,26 @@ fn body_processor_default_is_urlencoded_only_and_transaction_local() {
 }
 
 #[test]
+fn uri_query_survives_phase_one_into_combined_form_arguments() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit \"@streq query\" \"id:209903,phase:1,pass,nolog\"\n",
+        "SecRule ARGS_POST:fruit \"@streq form\" \"id:209904,phase:2,pass,nolog\"\n",
+        "SecRule ARGS:fruit \"@streq form\" \"id:209905,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let headers = [Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" }];
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"POST", b"/?fruit=query&keep=host")
+            .with_headers(&headers).with_request_body(b"fruit=form&color=green"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209905 });
+    }
+    let mut omitted = rules.transaction(Request::new("POST").with_headers(&headers).with_request_body(b"fruit=form"));
+    omitted.process_request_headers().unwrap();
+    assert_eq!(omitted.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209905 });
+}
+
+#[test]
 fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     let rules = modsec::Engine.load(
         "SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209902,phase:2,deny,status:403\"\n",

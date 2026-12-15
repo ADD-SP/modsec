@@ -2273,8 +2273,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
+        // Preserve URI-derived query arguments from phase 1 in the phase-2
+        // combined ARGS view. The transaction owns decoded URI components;
+        // explicit host-supplied query arguments still take precedence.
+        let owned_query_arguments = self.query_arguments.as_deref().map(<[_]>::to_vec);
+        let query_arguments = owned_query_arguments.as_deref().map(|args| {
+            args.iter()
+                .map(|arg| Argument {
+                    name: arg.name.as_bytes(),
+                    value: arg.value.as_bytes(),
+                })
+                .collect::<Vec<_>>()
+        });
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(self.request.query_arguments(), Some(arguments))
+            request.with_argument_sources(
+                query_arguments
+                    .as_deref()
+                    .or(self.request.query_arguments()),
+                Some(arguments),
+            )
         } else {
             request
         };
