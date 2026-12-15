@@ -1706,8 +1706,17 @@ pub(super) fn compile(
                     }
                     let count_operator = match operator {
                         MethodOperator::Numeric(_) => operator,
-                        MethodOperator::String(crate::StringOperator::Streq) if family.starts_with("REQUEST_HEADERS") => operator,
-                        _ => return Err(LoadError::new(line, "request collection count supports numeric operators and @streq")),
+                        MethodOperator::String(crate::StringOperator::Streq)
+                            if family.starts_with("REQUEST_HEADERS") =>
+                        {
+                            operator
+                        }
+                        _ => {
+                            return Err(LoadError::new(
+                                line,
+                                "request collection count supports numeric operators and @streq",
+                            ));
+                        }
                     };
                     RuleCondition::RequestCount {
                         selector: family.to_owned(),
