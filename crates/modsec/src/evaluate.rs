@@ -370,7 +370,11 @@ pub(super) fn request_headers(
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
                             .and_then(|variable| variable.resolve_values(selector.as_bytes()));
-                        let candidate_values = if custom_variables
+                        let candidate_values = if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
+                            && phase != 3
+                        {
+                            None
+                        } else if custom_variables
                             .get(selector_index)
                             .is_some_and(Option::is_some)
                         {

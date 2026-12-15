@@ -45,6 +45,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_PROTOCOL",
         "REQUEST_LINE",
         "RESPONSE_STATUS",
+        "RESPONSE_PROTOCOL",
         "UNIQUE_ID",
         "REMOTE_ADDR",
         "REMOTE_PORT",
@@ -304,6 +305,12 @@ impl RequestVariables {
                 vec![Value {
                     key: None,
                     bytes: Cow::Owned(status.to_string().into_bytes()),
+                }]
+            }),
+            b"RESPONSE_PROTOCOL" => request.response_protocol().map(|protocol| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Borrowed(protocol),
                 }]
             }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
