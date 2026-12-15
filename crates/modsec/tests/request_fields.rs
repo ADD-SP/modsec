@@ -831,11 +831,24 @@ fn json_projection_keeps_query_origin_and_does_not_promote_json_to_post() {
         "SecRule ARGS_POST:fruit \"@streq body\" \"id:209982,phase:2,deny,status:402\"\n",
     )).unwrap();
     let uri = b"/?fruit=query&soil=earth";
-    let headers = [Header { name: b"Content-Type", value: b"application/json" }];
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
     let body = br#"{"fruit":"body","color":"green"}"#;
-    let mut tx = rules.transaction(Request::with_uri(b"POST", uri).with_headers(&headers).with_request_body(body));
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", uri)
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Deny { status: 401, rule_id: 209981 });
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 401,
+            rule_id: 209981
+        }
+    );
 }
 
 #[test]

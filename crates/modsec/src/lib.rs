@@ -3088,7 +3088,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 (Some(query), None) => {
                     request.with_argument_sources(Some(query), self.request.form_arguments())
                 }
-                (None, Some(body)) => request.with_argument_sources(None, None).with_json_arguments(body),
+                (None, Some(body)) => request
+                    .with_argument_sources(None, None)
+                    .with_json_arguments(body),
                 (None, None) => request,
             }
         } else {
