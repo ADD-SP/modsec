@@ -7,6 +7,23 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+/// Route the evaluator's compiled built-in list through the same prepared
+/// sequence executor used by registered transformations. Rules still retain
+/// their established built-in representation at this stage.
+fn apply_rule_transformations<'a>(
+    input: &'a [u8],
+    transformations: &[crate::Transformation],
+    unicode_map: Option<&crate::UnicodeMap>,
+) -> Result<std::borrow::Cow<'a, [u8]>, TransactionError> {
+    let prepared: Vec<_> = transformations
+        .iter()
+        .cloned()
+        .map(crate::transformations::PreparedTransformation::BuiltIn)
+        .collect();
+    crate::transformations::apply_prepared_sequence(input, &prepared, unicode_map)
+        .map_err(TransactionError::Transformation)
+}
+
 pub(super) struct EvaluationStage {
     pub phase: u8,
     pub mode: RuleEngineMode,
@@ -55,6 +72,7 @@ pub(super) fn request_headers(
     global_binding: &crate::collections::GlobalBinding,
     unicode_map: Option<&crate::UnicodeMap>,
     labels: &mut Vec<String>,
+    observer: Option<&dyn crate::Observer>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -168,8 +186,11 @@ pub(super) fn request_headers(
                             if let Some((value, name)) = prior_match_context.as_ref() {
                                 let context_name = name.clone();
                                 has_candidate = true;
-                                let transformed =
-                                    crate::apply_transformations(value, transformations);
+                                let transformed = apply_rule_transformations(
+                                    value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
@@ -223,8 +244,11 @@ pub(super) fn request_headers(
                             // to use only its existing preceding-link context.
                             for (value, name) in &matched_values {
                                 has_candidate = true;
-                                let transformed =
-                                    crate::apply_transformations(value, transformations);
+                                let transformed = apply_rule_transformations(
+                                    value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -285,12 +309,11 @@ pub(super) fn request_headers(
                                 .map_err(StateError::from)?
                             {
                                 has_candidate = true;
-                                let transformed =
-                                    crate::transformations::apply_transformations_with_unicode_map(
-                                        &value,
-                                        transformations,
-                                        unicode_map.map(crate::UnicodeMap::table),
-                                    );
+                                let transformed = apply_rule_transformations(
+                                    &value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
@@ -447,10 +470,11 @@ pub(super) fn request_headers(
                                     )
                                 } else {
                                     vec![
-                                        crate::transformations::apply_transformations_with_unicode_map(
-                                            &value.bytes, transformations,
-                                            unicode_map.map(crate::UnicodeMap::table),
-                                        )
+                                        apply_rule_transformations(
+                                            &value.bytes,
+                                            transformations,
+                                            unicode_map,
+                                        )?
                                         .into_owned(),
                                     ]
                                 };
@@ -783,6 +807,15 @@ pub(super) fn request_headers(
             }
         }
         if !rule_matches {
+            if let Some(observer) = observer {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_rule(crate::RuleEvent {
+                        rule_id: rule.id,
+                        matched: false,
+                        intervention: None,
+                    })
+                }));
+            }
             continue;
         }
         if let Some((value, name)) = &matched {
@@ -806,6 +839,7 @@ pub(super) fn request_headers(
                 logdata: expand_body_error_macro(&rule.logdata),
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
+                revision: rule.revision.clone(),
                 severity: rule.severity.clone(),
                 audit_logging: rule.audit_logging,
             });
@@ -1037,6 +1071,15 @@ pub(super) fn request_headers(
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
+                        if let Some(observer) = observer {
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_rule(crate::RuleEvent {
+                                    rule_id: rule.id,
+                                    matched: true,
+                                    intervention: Some(*status),
+                                })
+                            }));
+                        }
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
                         }
@@ -1050,6 +1093,15 @@ pub(super) fn request_headers(
                     }
                 }
             }
+        }
+        if let Some(observer) = observer {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                observer.on_rule(crate::RuleEvent {
+                    rule_id: rule.id,
+                    matched: true,
+                    intervention: None,
+                })
+            }));
         }
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
@@ -1094,6 +1146,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                revision: None,
                 severity: None,
                 audit_logging: None,
             },
@@ -1118,6 +1171,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                revision: None,
                 severity: None,
                 audit_logging: None,
             },
@@ -1142,6 +1196,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                revision: None,
                 severity: None,
                 audit_logging: None,
             },
@@ -1167,6 +1222,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap()
             .0,
@@ -1196,6 +1252,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap()
             .0,
@@ -1222,6 +1279,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap()
             .0,
@@ -1252,6 +1310,7 @@ mod tests {
             logdata: None,
             tags: Vec::new(),
             version: None,
+            revision: None,
             severity: None,
             audit_logging: None,
         };
@@ -1300,6 +1359,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap(),
             (
@@ -1314,6 +1374,7 @@ mod tests {
                         logdata: None,
                         tags: Vec::new(),
                         version: None,
+                        revision: None,
                         severity: None,
                         audit_logging: None,
                     },
@@ -1323,6 +1384,7 @@ mod tests {
                         logdata: None,
                         tags: Vec::new(),
                         version: None,
+                        revision: None,
                         severity: None,
                         audit_logging: None,
                     },
@@ -1358,6 +1420,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
