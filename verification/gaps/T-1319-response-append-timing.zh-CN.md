@@ -2,7 +2,7 @@
 
 状态：开放；保留已测差异，不作推测性修复。发现时 SHA：`1125de02c4b6d65e86f33724cf9d1c62f6306f19`。成对证据及复现命令见 [`verification/probes/paired-media/README.md`](../probes/paired-media/README.md)。本记录仅描述两个不同的公开 API 生命周期，不表示 Rust API 应修改调用方缓冲区。保留 `response_body_limit.rs` 既有断言及此前 MIME 选择记录。
 
-检查点 `c7cdd091b3db3db1db339a5c12e6f07626f50817` 的实现检查：`RUSTFLAGS='-D warnings' cargo build --locked --workspace` 通过；`cargo test --locked --workspace` 通过（全部目标，包括 `response_body_submission` 5/5、既有 `response_body_limit` 5/5、doctests 42/42 和一个 compile-fail doctest）；`RUSTFLAGS='-D warnings' cargo clippy --locked --workspace --all-targets` 通过；`cargo +nightly fmt --all -- --check` 通过。新增提交示例分别使用 Reject 和 ProcessPartial 夹具运行 `RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example response_body_submission -- <config>`，均退出 0，18 行输出记录全部六个输入。`python3 verification/probes/paired-media/T-1342-native/check-observations.py` 通过 41 项原生输出检查。均为实现者自测，非独立验证。
+检查点 `1e1b5e8e7003e3ebee1bfa3bdb3879a5a915c4d6` 的实现检查：`RUSTFLAGS='-D warnings' cargo build --locked --workspace` 通过；`cargo test --locked --workspace` 通过（全部目标，包括 `response_body_submission` 5/5、既有 `response_body_limit` 5/5、doctests 42/42 和一个 compile-fail doctest）；`RUSTFLAGS='-D warnings' cargo clippy --locked --workspace --all-targets` 通过；`cargo +nightly fmt --all -- --check` 通过。新增提交示例分别使用 Reject 和 ProcessPartial 夹具运行 `RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example response_body_submission -- <config>`，均退出 0，18 行输出记录全部六个输入。`python3 verification/probes/paired-media/T-1342-native/check-observations.py` 通过 41 项原生输出检查，`sha256sum -c verification/probes/paired-media/T-1342-native/SHA256SUMS` 对保留文本材料校验通过。均为实现者自测，非独立验证。
 
 ## 观测范围
 
