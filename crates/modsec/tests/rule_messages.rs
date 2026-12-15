@@ -44,7 +44,10 @@ fn ordinary_msg_projection_preserves_transaction_phase_and_effective_decision() 
         )
         .unwrap();
     let mut transaction = rules.transaction(Request::new("POST"));
-    assert_eq!(transaction.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     let record = &transaction.messages()[0];
     assert_eq!(record.rule_id, 12);
     assert_ne!(record.transaction_id, 0);
