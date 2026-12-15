@@ -69,7 +69,9 @@ pub struct DefaultAction {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Metadata {
     pub(crate) message: Option<String>,
+    pub(crate) logdata: Option<String>,
     pub(crate) tags: Vec<String>,
+    pub(crate) setvars: Vec<Vec<u8>>,
 }
 /// Invalid or unsupported default-action declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,7 +162,28 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
                 }
                 metadata.message = Some(value.to_owned());
             }
+            ("logdata", Some(v)) => metadata.logdata = Some(unquote(v).to_owned()),
             ("tag", Some(v)) => metadata.tags.push(unquote(v).to_owned()),
+            ("setvar", Some(v)) => {
+                let expression = unquote(v);
+                let target = expression.strip_prefix('!').unwrap_or(expression);
+                if !target
+                    .get(..3)
+                    .is_some_and(|p| p.eq_ignore_ascii_case("TX."))
+                    || expression.contains("%{")
+                {
+                    return Err(unsupported_err(
+                        a.span.start,
+                        "only literal scalar TX setvar is supported in SecDefaultAction",
+                    ));
+                }
+                if !expression.contains('=') && !expression.starts_with('!') {
+                    return Err(err(a.span.start, "invalid default setvar"));
+                }
+                metadata
+                    .setvars
+                    .push(format!("setvar:{expression}").into_bytes());
+            }
             ("t", Some(v)) => {
                 let name = unquote(v);
                 if name == "none" {

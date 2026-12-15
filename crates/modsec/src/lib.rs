@@ -171,8 +171,8 @@ pub mod xml;
 
 mod extension;
 pub use extension::{
-    Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
-    OperatorError, OperatorRegistrationError, OperatorRegistry,
+    Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
+    Operator, OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
@@ -297,6 +297,8 @@ pub enum TransactionError {
     Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// A custom action failure raised through the source-preserving opt-in hook.
+    ActionFailure(extension::ActionFailure),
     /// A time-derived request variable could not be resolved.
     VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
@@ -318,6 +320,7 @@ impl fmt::Display for TransactionError {
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
@@ -335,6 +338,7 @@ impl Error for TransactionError {
             Self::Transformation(error) => Some(error),
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::ActionFailure(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
@@ -576,6 +580,7 @@ enum RuleCondition {
     RequestVariables {
         selectors: Vec<String>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
+        custom_exclusions: Vec<Vec<Vec<u8>>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
@@ -2880,6 +2885,30 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Multipart parse facts belong to the transaction, not just the temporary
         // phase-2 request view. Reapply them to every phase-specific request so
         // rules and macro expansion observe the same retained status.
+        // Successfully parsed request-body arguments are transaction state, not
+        // a phase-2-only view. Re-project their borrowed byte slices for every
+        // later phase; never parse the body again. Host-supplied form arguments
+        // remain authoritative when present.
+        let body_arguments = if phase > 2
+            && request.form_arguments().is_none()
+            && matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED")
+        {
+            self.request_body_arguments.as_deref().map(|args| {
+                args.iter()
+                    .map(|arg| Argument {
+                        name: arg.name.as_bytes(),
+                        value: arg.value.as_bytes(),
+                    })
+                    .collect::<Vec<_>>()
+            })
+        } else {
+            None
+        };
+        let request = if let Some(arguments) = body_arguments.as_deref() {
+            request.with_argument_sources(request.query_arguments(), Some(arguments))
+        } else {
+            request
+        };
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))

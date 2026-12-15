@@ -1602,6 +1602,31 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
+                    let custom_excluded = targets
+                        .iter()
+                        .filter(|t| {
+                            t.excluded && variables.get(&t.variable.to_ascii_uppercase()).is_some()
+                        })
+                        .collect::<Vec<_>>();
+                    if !custom_excluded.is_empty() {
+                        let family = custom_excluded[0].variable.to_ascii_uppercase();
+                        let positive = targets
+                            .iter()
+                            .filter(|t| !t.excluded && t.variable.eq_ignore_ascii_case(&family))
+                            .collect::<Vec<_>>();
+                        if custom_excluded.len() != 1
+                            || positive.len() != 1
+                            || targets
+                                .iter()
+                                .any(|t| !t.variable.eq_ignore_ascii_case(&family))
+                            || custom_excluded[0].selector.is_none()
+                        {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported custom collection exclusion",
+                            ));
+                        }
+                    }
                     for target in &targets {
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
@@ -1673,12 +1698,6 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        if target.excluded && variables.get(&family).is_some() {
-                            return Err(LoadError::new(
-                                line,
-                                "custom variable exclusions are not supported",
-                            ));
-                        }
                         let supported = (family == "GLOBAL"
                             && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -1796,6 +1815,28 @@ pub(super) fn compile(
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
                             .collect(),
+                        custom_exclusions: targets
+                            .iter()
+                            .map(|target| {
+                                if target.excluded {
+                                    Vec::new()
+                                } else {
+                                    targets
+                                        .iter()
+                                        .filter(|excluded| {
+                                            excluded.excluded
+                                                && excluded
+                                                    .variable
+                                                    .eq_ignore_ascii_case(target.variable)
+                                        })
+                                        .filter_map(|excluded| excluded.selector)
+                                        .map(|name| {
+                                            name.trim_matches(['\'', '"']).as_bytes().to_vec()
+                                        })
+                                        .collect()
+                                }
+                            })
+                            .collect(),
                         selectors: targets
                             .iter()
                             .map(|t| {
@@ -1817,7 +1858,8 @@ pub(super) fn compile(
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
-                                }) {
+                                }) && variables.get(&t.variable.to_ascii_uppercase()).is_none()
+                                {
                                     String::new()
                                 } else {
                                     t.selector.map_or_else(
@@ -1879,14 +1921,19 @@ pub(super) fn compile(
                                     })
                                     .map(|(position, _)| position)
                                     .collect::<Vec<_>>();
+                                if collection_targets.is_empty() {
+                                    return Ok(None);
+                                }
                                 let collection_targets = collection_targets.join("|");
                                 crate::target_list::Compiled::new_positioned(
                                     &collection_targets,
                                     &collection_positions,
                                 )
+                                .map(Some)
                                 .map_err(|e| LoadError::new(line, e.to_string()))
                             })
-                            .transpose()?,
+                            .transpose()?
+                            .flatten(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -1917,6 +1964,17 @@ pub(super) fn compile(
                 }
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
+                }
+                // Native v3.0.17 runs SecDefaultAction setvar after explicit
+                // setvar actions, and only for a rule that matched.
+                if let Some((_, metadata)) = inherited_default {
+                    compiled_actions.extend(
+                        metadata
+                            .setvars
+                            .iter()
+                            .cloned()
+                            .map(|expression| RuleAction::SetVar { expression }),
+                    );
                 }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
@@ -1985,6 +2043,8 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
+            let mut chain_message_seen = starter.message.is_some();
+            let mut chain_logdata_seen = starter.logdata.is_some();
             let mut conditions = vec![RuleCondition::ChainMember {
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
@@ -1999,6 +2059,26 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
+                // Native v3.0.17 retains the starter as the message owner,
+                // while each scalar message field comes from the highest
+                // ancestor that specifies it. Tags are accumulated from the
+                // leaf toward the starter, preserving duplicates.
+                if !chain_message_seen && let Some(value) = &member.message {
+                    chain_message_seen = true;
+                    if !value.contains('%') {
+                        starter.message.clone_from(&member.message);
+                    }
+                }
+                if !chain_logdata_seen && let Some(value) = &member.logdata {
+                    chain_logdata_seen = true;
+                    if !value.contains('%') {
+                        starter.logdata.clone_from(&member.logdata);
+                    }
+                }
+                starter.tags.splice(
+                    0..0,
+                    member.tags.iter().filter(|tag| !tag.contains('%')).cloned(),
+                );
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
@@ -2037,6 +2117,9 @@ pub(super) fn compile(
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)
         {
+            if rule.logdata.is_none() {
+                rule.logdata.clone_from(&metadata.logdata);
+            }
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;

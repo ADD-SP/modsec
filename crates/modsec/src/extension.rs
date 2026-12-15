@@ -515,6 +515,32 @@ pub trait Action: Send + Sync + fmt::Debug {
         self.execute_with_argument(context, argument)
     }
 
+    /// Fallible, source-preserving counterpart to [`Action::execute_with_view`].
+    /// Override this opt-in hook to return an arbitrary typed error; the default
+    /// delegates through the legacy hook without changing existing implementors.
+    fn try_execute_with_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionFailure> {
+        self.execute_with_view(context, request, phase)
+            .map_err(ActionFailure::from_legacy)
+    }
+
+    /// Source-preserving argument-bearing counterpart to the legacy argument hook.
+    /// The default retains existing validation and delegation behavior.
+    fn try_execute_with_argument_and_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionFailure> {
+        self.execute_with_argument_and_view(context, argument, request, phase)
+            .map_err(ActionFailure::from_legacy)
+    }
+
     /// Whether this provider accepts literal arguments on an individual use.
     fn supports_arguments(&self) -> bool {
         false
@@ -564,6 +590,44 @@ impl fmt::Display for ActionError {
     }
 }
 impl Error for ActionError {}
+
+/// Custom Action failure retaining its original typed error as an error source.
+#[derive(Debug)]
+pub struct ActionFailure {
+    source: Box<dyn Error + Send + Sync + 'static>,
+    legacy: Option<ActionError>,
+}
+impl ActionFailure {
+    /// Preserve an arbitrary typed provider error.
+    pub fn new(error: impl Error + Send + Sync + 'static) -> Self {
+        Self {
+            source: Box::new(error),
+            legacy: None,
+        }
+    }
+    fn from_legacy(error: ActionError) -> Self {
+        Self {
+            source: Box::new(error.clone()),
+            legacy: Some(error),
+        }
+    }
+    pub(crate) fn into_transaction_error(self) -> crate::TransactionError {
+        match self.legacy {
+            Some(error) => crate::TransactionError::Action(error),
+            None => crate::TransactionError::ActionFailure(self),
+        }
+    }
+}
+impl fmt::Display for ActionFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.source.fmt(f)
+    }
+}
+impl Error for ActionFailure {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(self.source.as_ref())
+    }
+}
 
 /// Per-loader collection of custom action implementations.
 #[derive(Clone, Default)]
@@ -897,13 +961,15 @@ mod compiler_lookup_tests {
             .load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:902,phase:1,pass\"")
             .unwrap_err();
         assert!(rules.to_string().contains("unsupported variable"));
-        let error = crate::Engine
-            .load_with_variables(
-                "SecRuleEngine On\nSecRule FRUIT|!FRUIT:small \"@streq pear\" \"id:906,phase:1,pass\"",
-                &variables,
-            )
-            .unwrap_err();
-        assert!(error.to_string().contains("custom variable exclusions"));
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq plum\" \"id:906,phase:1,deny,status:403\"",
+            &variables,
+        ).unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
     }
 
     #[test]
