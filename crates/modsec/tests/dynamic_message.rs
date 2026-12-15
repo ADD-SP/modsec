@@ -7,7 +7,8 @@ fn message_observes_same_rule_tx_actions_and_prior_rules() {
             "SecRuleEngine On\n",
             "SecAction \"id:459001,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:459002,phase:1,pass,msg:'before=%{TX.fruit};missing=%{TX.absent}',setvar:TX.fruit=pear\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:459003,phase:1,pass,msg:'after=%{TX.fruit}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:459003,phase:1,pass,setvar:TX.fruit=plum,msg:'setvar-first=%{TX.fruit}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:459004,phase:1,pass,msg:'after=%{TX.fruit}'\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
@@ -16,7 +17,11 @@ fn message_observes_same_rule_tx_actions_and_prior_rules() {
         tx.messages()[0].message.as_deref(),
         Some("before=pear;missing=")
     );
-    assert_eq!(tx.messages()[1].message.as_deref(), Some("after=pear"));
+    assert_eq!(
+        tx.messages()[1].message.as_deref(),
+        Some("setvar-first=plum")
+    );
+    assert_eq!(tx.messages()[2].message.as_deref(), Some("after=plum"));
 }
 
 #[test]
