@@ -30,15 +30,16 @@ verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用�
 
 ### Rust 公共 Engine 批量回放
 
-运行 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`，通过独立 Rust 适配器回放未修改的本地 JSON 回归记录。每条结果保留源路径/索引及完整原始记录（`original_record`）。Rust 加载拒绝与各阶段观测分别报告，均不等同于与原生实现断言兼容。请求/响应正文和 fixture 预期被保留，但适配器尚未消费这些字段。本工具不宣称完整 fixture 语义覆盖。
+运行 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`，通过独立 Rust 适配器回放未修改的本地 JSON 回归记录。每条结果保留源路径/索引及完整原始记录（`original_record`）。Rust 加载拒绝与各阶段观测分别报告，均不等同于与原生实现断言兼容。请求正文 JSON 字符串块按上游方式无分隔拼接为精确 UTF-8 字节并传入 `Request`；缺失正文与已提供空正文使用不同帧标记，但当前公开引擎观测无法区分这两种输入。响应输入及 fixture 预期仍未消费。本工具不宣称完整 fixture 语义覆盖。
 
 
 ### Rust 适配器的回放忠实度与范围
 
-v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `regression_test.cc`。它解析 `rules` 字符串数组，将每个条目及 LF 拼接为 SecLang 源码（`update_rules_from_yajl_node`）；每项测试加载规则前还加载 `SecDebugLogLevel 9`，并按 enabled/resource 条件跳过测试。随后通过事务阶段传入客户端/服务器连接元数据、URI/方法/版本、请求头/正文和响应输入。Rust 适配器保存完整原始 JSON 文件 SHA-256、每条记录在文件中的 UTF-8 字节范围及原始 JSON 编码字节；另保存解码规则条目及 `Engine::load` 收到的精确 UTF-8 字节（条目后跟 LF）。原始 JSON 字节不是 SecLang 源码，二者明确区分。上游配置源 `SecDebugLogLevel 9\n` 也逐例记录，但**没有**传给 Rust 引擎；适配器不声称复现它、enabled/resource 跳过逻辑或其他夹具配置。随后仅执行有限的方法/URI/请求头请求，不会虚构缺少的设置。
+v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `regression_test.cc`。它解析 `rules` 字符串数组，将每个条目及 LF 拼接为 SecLang 源码（`update_rules_from_yajl_node`）；每项测试加载规则前还加载 `SecDebugLogLevel 9`，并按 enabled/resource 条件跳过测试。随后通过事务阶段传入客户端/服务器连接元数据、URI/方法/版本、请求头/正文和响应输入。Rust 适配器保存完整原始 JSON 文件 SHA-256、每条记录在文件中的 UTF-8 字节范围及原始 JSON 编码字节；另保存解码规则条目及 `Engine::load` 收到的精确 UTF-8 字节（条目后跟 LF）。原始 JSON 字节不是 SecLang 源码，二者明确区分。上游配置源 `SecDebugLogLevel 9\n` 也逐例记录，但**没有**传给 Rust 引擎；适配器不声称复现它、enabled/resource 跳过逻辑或其他夹具配置。正文块无分隔拼接为字节；每个解码块均在首个 NUL 处截断，以复现上游 `stringstream << YAJL_GET_STRING`。原始 JSON 块另行保留；公共 `Request` 不保留块边界。缺失正文与已提供的空数组分别编码，并通过可观察控制区分；非字符串数组等不支持形状明确报告为 `unsupported_input`。随后执行有限的方法/URI/请求头/正文请求，不会虚构缺少的设置。响应正文、连接元数据、enabled/resource 跳过门控和上游配置仍未复现。
+
+成功的 Rust 观测标记为 `phase1_only_incomplete`；预期断言逐项保留。仅当 `expected.http_code` 且 Rust 返回 `Outcome::Deny { status, .. }` 时进行比较，记录期望/实际状态及匹配或不匹配；其他断言标记为 `not_evaluated`。实际观测以结构化字段区分 acceptance、rejection 和 diagnostic；frame 错误、规则加载拒绝、阶段执行错误采用不同协议标签，不混为规则拒绝。未修改本地清单的 780 条记录最终处置为：166 条阶段观测、581 条加载拒绝、33 条阶段执行错误（`replayed: 747`、`unsupported: 0`）。阶段执行失败保留为 `stage_execution_error`，与 frame/适配器错误区分，且不计为成功回放。774 条提供正文数组的记录中，329 条拼接后非空，214 条包含多个块，445 条拼接后为空。这些仅是输入计数，不代表兼容性结论。除上述 `Deny.status` 对应的 `http_code` 外，没有其他 fixture 断言被评估。不支持的请求/规则形状标记 `unsupported_input`。这只是记录回放覆盖，不是语义断言覆盖。请求正文已传入 Rust 请求但不保留块边界；响应输入、连接元数据、enabled/version/resource 门控、运行器的 `SecDebugLogLevel 9` 设置及非 phase-1 断言仍不可用.
 
 成功的 Rust 观测标记为 `phase1_only_incomplete`；预期断言逐项保留。仅当 `expected.http_code` 且 Rust 返回 `Outcome::Deny { status, .. }` 时进行比较，记录期望/实际状态及匹配或不匹配；其他断言标记为 `not_evaluated`。实际观测以结构化字段区分 acceptance、rejection 和 diagnostic；frame 错误、规则加载拒绝、阶段执行错误采用不同协议标签，不混为规则拒绝。未修改本地清单的 780 条记录最终处置为：139 条 `phase1_only_incomplete`（134 条接受阶段观测、5 条拒绝阶段观测）、639 条 `rust_rejected` 加载拒绝、2 条 `stage_execution_error` 阶段执行错误；因此 `replayed: 778`、`errors: 2`、`unsupported: 0`。两条记录的来源为 `action-skip.json` 第 0、2 项，记录 SHA-256 分别为 `72d986338d56e80908d4c50d39e6860fd75d52227b47dcdd890a9c22675be895` 和 `0d1bfa13b34e985406c575ffe30c4f86ab5c7eed1415bb6c215df5fff332743b`。每项包含预期 skip-diagnostic 断言（规则 ID 分别为 2、3）及 `http_code`；各断言均为 `not_evaluated`，观测类别均为 `stage_execution_error`。此公开摘要不包含诊断负载、原始记录字段或报告句柄；未重新运行或重新分类这两项。除 `Deny.status` 对应的 `http_code` 外，没有其他 fixture 断言被评估。不支持的请求/规则形状标记为 `unsupported_input`。这只是记录回放覆盖，不是语义断言覆盖。正文、enabled/version/resource 门控、响应输入、运行器的 `SecDebugLogLevel 9` 设置及非 phase-1 断言仍不可用；连接元数据仅按下文所述支持。
-
 每个预期断言均单独输出 `disposition`、显式 `mapping` 和原始 JSON 预期及现有 Rust 公共观测的来源说明。除 `http_code` 到 `Deny.status` 的明确映射外，不会因断言名称与阶段结果相似就暗中建立映射。非对象形式的预期标记为 `not_comparable`。这不是完整断言覆盖或原生运行器等价。
 # 断言比较边界
 

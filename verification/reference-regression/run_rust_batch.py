@@ -81,6 +81,11 @@ def hx(value):
     return value.encode("utf-8").hex()
 
 
+def upstream_body_bytes(chunks):
+    """Mirror regression_test.cc's per-element YAJL C-string insertion."""
+    return b"".join(chunk.encode("utf-8").split(b"\0", 1)[0] for chunk in chunks)
+
+
 def engine_rule_source(rules):
     """Match regression_test.cc: append each decoded JSON rule and LF."""
     return "".join(rule + "\n" for rule in rules)
@@ -134,12 +139,13 @@ def fixture_field_dispositions(case):
         if not isinstance(request, dict) or field not in request:
             result[f"request.{field}"] = "not_supplied"
         else:
-            result[f"request.{field}"] = "supplied_to_phase1_adapter" if field in ("method", "uri", "headers") else "supplied_but_not_consumed"
+            result[f"request.{field}"] = "supplied_to_engine" if field in ("method", "uri", "headers", "body") else "supplied_but_not_consumed"
     if isinstance(request, dict):
         for field in request:
             if field == "http_version":
                 result["request.http_version"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
-            elif field not in ("method", "uri", "headers"):
+            elif field not in ("method", "uri", "headers", "body"):
+                result[f"request.{field}"] = "supplied_but_not_consumed"
                 result[f"request.{field}"] = "supplied_but_not_consumed"
     for section, engine_fields in (("client", {"ip": "remote_addr", "port": "remote_port"}),
                                    ("server", {"ip": "server_addr", "port": "server_port"})):
@@ -178,21 +184,22 @@ def frame(case):
     fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
-    # Optional fields use '-' for absent and '+' plus hex for supplied bytes;
-    # this distinguishes absent from supplied-empty without inventing defaults.
+    # Optional connection and version fields preserve absent versus supplied-empty.
     client, server = case.get("client", {}), case.get("server", {})
     def optional_bytes(value):
-        if value is None:
-            return "-"
-        if isinstance(value, (str, int)) and not isinstance(value, bool):
-            return "+" + hx(str(value))
+        if value is None: return "-"
+        if isinstance(value, (str, int)) and not isinstance(value, bool): return "+" + hx(str(value))
         raise ValueError("unsupported_connection_field")
     for obj, keys in ((client, ("ip", "port")), (server, ("ip", "port"))):
-        if not isinstance(obj, dict):
-            raise ValueError("unsupported_connection_object")
-        for key in keys:
-            fields.append(optional_bytes(obj.get(key)))
+        if not isinstance(obj, dict): raise ValueError("unsupported_connection_object")
+        for key in keys: fields.append(optional_bytes(obj.get(key)))
     fields.append(optional_bytes(request.get("http_version")))
+    body = request.get("body")
+    # Preserve absent separately from a supplied empty body array.
+    if body is None and "body" not in request: fields.extend(("0", ""))
+    elif isinstance(body, list) and all(isinstance(chunk, str) for chunk in body):
+        fields.extend(("1", upstream_body_bytes(body).hex()))
+    else: raise ValueError("unsupported_request_body; expected array of strings")
     return "\t".join(fields)
 
 
@@ -334,7 +341,10 @@ def main():
                             # followed by LF; retain the precise source bytes
                             # handed to Engine::load as well as each element.
                             "engine_rule_source_utf8_hex": hx(engine_rule_source(case["rules"])),
-                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
+                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"],
+                                               "body_present": "body" in case["request"],
+                                               "body_chunks_utf8_hex": [hx(chunk) for chunk in case["request"].get("body", [])],
+                                               "body_combined_utf8_hex": upstream_body_bytes(case["request"].get("body", [])).hex() if "body" in case["request"] else None},
                             "source_to_engine_rule_conversion": "fixture JSON strings decoded and each followed by LF; matches upstream regression_test.cc update_rules_from_yajl_node; engine_rule_source_utf8_hex is exact Engine::load input, not original JSON bytes",
                             "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
                             "rust_config_applied": False,

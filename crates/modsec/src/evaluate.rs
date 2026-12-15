@@ -14,10 +14,25 @@ pub(super) struct EvaluationStage {
 
 /// Iterate grouped predicates in source order. All leaves share the ordinary
 /// condition evaluator below, so captures and candidate contexts are retained.
-fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = &RuleCondition> + '_> {
+type Condition<'a> = (
+    &'a RuleCondition,
+    Option<&'a [crate::Transformation]>,
+    Option<bool>,
+);
+
+fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
     match condition {
         RuleCondition::All(children) => Box::new(children.iter().flat_map(conditions)),
-        leaf => Box::new(std::iter::once(leaf)),
+        RuleCondition::ChainMember {
+            condition,
+            transformations,
+            multi_match,
+        } => {
+            Box::new(conditions(condition).map(move |(leaf, _, _)| {
+                (leaf, Some(transformations.as_slice()), Some(*multi_match))
+            }))
+        }
+        leaf => Box::new(std::iter::once((leaf, None, None))),
     }
 }
 
@@ -39,6 +54,7 @@ pub(super) fn request_headers(
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
     unicode_map: Option<&crate::UnicodeMap>,
+    labels: &mut Vec<String>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -88,7 +104,9 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-        for condition in conditions(&rule.condition) {
+        for (condition, member_transformations, member_multi_match) in conditions(&rule.condition) {
+            let transformations = member_transformations.unwrap_or(&rule.transformations);
+            let multi_match = member_multi_match.unwrap_or(rule.multi_match);
             // A collection selector can yield several independently successful
             // candidates. Keep all of them as chain-link state; `matched` below
             // intentionally remains the first context for MATCHED_VAR/captures.
@@ -96,7 +114,7 @@ pub(super) fn request_headers(
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
                 // would indicate a malformed recursive traversal.
-                RuleCondition::All(_) => (false, None),
+                RuleCondition::All(_) | RuleCondition::ChainMember { .. } => (false, None),
                 RuleCondition::Always => (true, None),
                 RuleCondition::Marker { .. } => (false, None),
                 RuleCondition::RequestVariables {
@@ -148,7 +166,7 @@ pub(super) fn request_headers(
                                 let context_name = name.clone();
                                 has_candidate = true;
                                 let transformed =
-                                    crate::apply_transformations(value, &rule.transformations);
+                                    crate::apply_transformations(value, transformations);
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -196,7 +214,7 @@ pub(super) fn request_headers(
                             for (value, name) in &matched_values {
                                 has_candidate = true;
                                 let transformed =
-                                    crate::apply_transformations(value, &rule.transformations);
+                                    crate::apply_transformations(value, transformations);
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -253,7 +271,7 @@ pub(super) fn request_headers(
                                 let transformed =
                                     crate::transformations::apply_transformations_with_unicode_map(
                                         &value,
-                                        &rule.transformations,
+                                        transformations,
                                         unicode_map.map(crate::UnicodeMap::table),
                                     );
                                 let candidate = transformed.as_ref();
@@ -380,16 +398,16 @@ pub(super) fn request_headers(
                         if let Some(values) = candidate_values {
                             for value in values {
                                 has_candidate = true;
-                                let candidates: Vec<Vec<u8>> = if rule.multi_match {
+                                let candidates: Vec<Vec<u8>> = if multi_match {
                                     crate::transformations::transformation_rounds_with_map(
                                         &value.bytes,
-                                        &rule.transformations,
+                                        transformations,
                                         unicode_map,
                                     )
                                 } else {
                                     vec![
                                         crate::transformations::apply_transformations_with_unicode_map(
-                                            &value.bytes, &rule.transformations,
+                                            &value.bytes, transformations,
                                             unicode_map.map(crate::UnicodeMap::table),
                                         )
                                         .into_owned(),
@@ -612,14 +630,28 @@ pub(super) fn request_headers(
                     parameter,
                     negated,
                 } => {
-                    let count = crate::RequestVariables::resolve_with_processor(
-                        request,
-                        selector.as_bytes(),
-                        request_body_processor,
-                        request_body_error,
-                        request_body_error_message,
-                    )
-                    .map_or(0, |values| values.len());
+                    let multipart_key = selector.split_once(':').and_then(|(family, key)| {
+                        family
+                            .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
+                            .then_some(key)
+                    });
+                    let count = multipart_key
+                        .and_then(|key| {
+                            crate::RequestVariables::multipart_part_header_count(
+                                request,
+                                key.as_bytes(),
+                            )
+                        })
+                        .unwrap_or_else(|| {
+                            crate::RequestVariables::resolve_with_processor(
+                                request,
+                                selector.as_bytes(),
+                                request_body_processor,
+                                request_body_error,
+                                request_body_error_message,
+                            )
+                            .map_or(0, |values| values.len())
+                        });
                     let bytes = count.to_string().into_bytes();
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
@@ -731,6 +763,9 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::Custom(action) => action
+                    .execute(&mut crate::ActionContext::new(rule.id, labels))
+                    .map_err(crate::TransactionError::Action)?,
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
                 RuleAction::ForceRequestBodyVariable => {}
@@ -1075,6 +1110,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap()
             .0,
@@ -1103,6 +1139,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap()
             .0,
@@ -1128,6 +1165,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap()
             .0,
@@ -1204,6 +1242,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap(),
             (
@@ -1261,6 +1300,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
