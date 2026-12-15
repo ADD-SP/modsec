@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from engine_stage import encode
+from engine_stage import encode, invocation_ledger
 
 
 class EngineStageTests(unittest.TestCase):
@@ -19,6 +19,21 @@ class EngineStageTests(unittest.TestCase):
             "HEADER\t0\t582d4c6162656c\t636f6c6f72",
             "BODY\t0\t70656172",
         ])
+
+
+    def test_invocation_ledger_distinguishes_absent_empty_and_nonempty_body(self):
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "synthetic.yaml"
+            fixture.write_text('''tests:\n- test_id: x\n  stages:\n  - input: {method: GET}\n  - input: {method: GET, data: ""}\n  - input: {method: GET, data: pear}\n''')
+            case = parse_fixture(fixture.read_bytes(), fixture.name)[0]
+        ledger = invocation_ledger(case, "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=unavailable\t\n")
+        body_rows = [row for row in ledger if row["phase"] == "BODY"]
+        self.assertEqual([row["status"] for row in body_rows], ["not_called", "not_called", "not_called"])
+        self.assertEqual(body_rows[0]["reason"], body_rows[1]["reason"])
+        self.assertNotEqual(body_rows[2]["reason"], "host invokes request body only for non-empty bytes")
+        self.assertEqual([row["call_index"] for row in ledger], list(range(len(ledger))))
+        self.assertEqual(ledger[0]["status"], "outcome")
 
     def test_unsupported_fields_and_assertions_are_not_hidden(self):
         with tempfile.TemporaryDirectory() as directory:
