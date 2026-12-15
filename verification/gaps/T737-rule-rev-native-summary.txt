@@ -1,0 +1,176 @@
+CASE spelling=RULE.rev rev=ABSENT
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.rev rev=7
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+CASE spelling=RULE.rev rev=007
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+CASE spelling=RULE.rev rev=Pear
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+CASE spelling=RULE:rev rev=ABSENT
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE:rev rev=7
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+CASE spelling=RULE:rev rev=007
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+CASE spelling=RULE:rev rev=Pear
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+CASE spelling=RULE.REV rev=ABSENT
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.REV rev=7
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.REV rev=007
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.REV rev=Pear
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=rule.rev rev=ABSENT
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=rule.rev rev=7
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+CASE spelling=rule.rev rev=007
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+CASE spelling=rule.rev rev=Pear
+LOAD=9 error=
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
