@@ -109,8 +109,8 @@ impl GlobalCollection {
 
 /// Shared, application-owned backing state for explicitly keyed RESOURCE data.
 ///
-/// This safe-Rust component does not add SecLang parsing or transaction
-/// integration. Clone to share state; construct separately to isolate apps.
+/// This safe-Rust component provides explicit host access; rule evaluation and
+/// SecLang integration are separate. Clone to share state; construct separately to isolate apps.
 #[derive(Debug, Clone, Default)]
 pub struct ResourceCollection {
     store: CollectionStore,
@@ -120,6 +120,10 @@ impl ResourceCollection {
     /// Create an isolated RESOURCE namespace.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub(crate) fn from_store(store: CollectionStore) -> Self {
+        Self { store }
     }
 
     /// Bind a transaction to an exact, non-empty literal resource key.
