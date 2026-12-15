@@ -98,6 +98,11 @@ pub(super) enum Statement {
         target: String,
         line: usize,
     },
+    MsgTargetUpdate {
+        message: String,
+        target: String,
+        line: usize,
+    },
     RemoveById {
         operands: String,
         line: usize,
@@ -304,6 +309,7 @@ pub(super) fn compile(
             statement,
             Statement::TargetUpdate { .. }
                 | Statement::TagTargetUpdate { .. }
+                | Statement::MsgTargetUpdate { .. }
                 | Statement::ActionUpdate { .. }
         )
     });
@@ -333,6 +339,7 @@ pub(super) fn compile(
     let mut action_updates = Vec::new();
     let mut metadata_removals = Vec::new();
     let mut tag_target_updates = Vec::new();
+    let mut msg_target_updates = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
     // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
@@ -659,6 +666,14 @@ pub(super) fn compile(
             Statement::TagTargetUpdate { tag, target, line } => {
                 continuation = None;
                 tag_target_updates.push((tag, target, line));
+            }
+            Statement::MsgTargetUpdate {
+                message,
+                target,
+                line,
+            } => {
+                continuation = None;
+                msg_target_updates.push((message, target, line));
             }
             Statement::RemoveById { operands, line } => {
                 continuation = None;
@@ -2540,6 +2555,49 @@ pub(super) fn compile(
                     return Err(LoadError::unsupported(
                         line,
                         "tag target update matched a rule with unsupported target form",
+                    ));
+                }
+            }
+        }
+    }
+    for (message, target, line) in msg_target_updates {
+        let parsed = crate::target_list::parse(&target)
+            .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+        if parsed.len() != 1
+            || parsed[0].excluded
+            || parsed[0].selector.is_none()
+            || !matches!(
+                parsed[0].variable.to_ascii_uppercase().as_str(),
+                "REQUEST_HEADERS"
+            )
+        {
+            return Err(LoadError::unsupported(
+                line,
+                "only one positive REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
+            ));
+        }
+        let addition = format!(
+            "{}:{}",
+            parsed[0].variable,
+            parsed[0].selector.unwrap_or("")
+        );
+        for rule in &mut grouped {
+            if rule.message.as_deref() != Some(message.as_str()) {
+                continue;
+            }
+            match &mut rule.condition {
+                RuleCondition::RequestVariables {
+                    selectors,
+                    compiled_targets,
+                    ..
+                } => {
+                    selectors.push(addition.clone());
+                    *compiled_targets = None;
+                }
+                _ => {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "message target update matched a rule with unsupported target form",
                     ));
                 }
             }
