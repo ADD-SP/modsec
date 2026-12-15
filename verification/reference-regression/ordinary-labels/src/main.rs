@@ -48,13 +48,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         let messages = tx.messages();
         let m = messages.iter().find(|message| message.rule_id == 6501);
-        let (host_effect, status) = match outcome {
-            Outcome::Deny { status, .. } => ("intervention", Some(status)),
-            Outcome::Continue => ("continue", None),
-            _ => ("other", None),
+        let (observed_outcome, host_effect, status) = match outcome {
+            Outcome::Deny { status, .. } => ("Deny", "intervention", Some(status)),
+            Outcome::Continue => ("Continue", "continue", None),
+            _ => ("Other", "other", None),
         };
         println!(
-            "KAT method=POST outcome={outcome:?} rust_result={result:?} host_effect={}{} messages={} id={} msg={} data={} tags={}",
+            "KAT method=POST outcome={} rust_result={result:?} host_effect={}{} messages={} id={} msg={} data={} tags={}",
+            observed_outcome,
             host_effect,
             status.map_or_else(String::new, |value| format!(" status={value}")),
             messages.len(),

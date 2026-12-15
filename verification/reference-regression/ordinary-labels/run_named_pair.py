@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parent
 # Independent constant: never derive the expected input from the mutable fixture.
-EXPECTED = b"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:6501,phase:1,pass,log,msg:'fruit method',logdata:'method-data',tag:'fruit:synthetic',tag:'fruit:ordered'\"\n"
+EXPECTED = b"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:6501,phase:1,pass,log,msg:'fruit method',logdata:'method-data',tag:'fruit:synthetic',tag:'fruit:ordered'\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:6502,phase:1,deny,status:418,log,msg:'fruit intervention',tag:'fruit:synthetic'\"\n"
 EXPECTED_SHA256 = hashlib.sha256(EXPECTED).hexdigest()
 
 @dataclass(frozen=True)
@@ -96,13 +96,13 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
     binding = f"READ binding=ordinary-labels/explicit-named-kat bytes={size} bytes_hex={EXPECTED.hex()}"
     if lines[0] != binding:
         raise SystemExit(f"UNAVAILABLE {name} read binding/identity mismatch: {lines[0]!r}")
-    kat = re.fullmatch(r"KAT method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+) id=(\d+) msg=(.*?) data=(.*?) tags=(\S+),(\S+)", lines[1])
+    kat = re.fullmatch(r"KAT method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(.+?))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+) id=(\d+) msg=(.*?) data=(.*?) tags=(\S+),(\S+)", lines[1])
     if not kat:
         raise SystemExit(f"UNAVAILABLE {name} typed KAT output mismatch: {lines[1]!r}")
     method, outcome, phase_return, rust_result, host_effect, status, count, rule_id, message, data, tag1, tag2 = kat.groups()
     if method != "POST" or (phase_return is None) == (rust_result is None):
         raise SystemExit(f"UNAVAILABLE {name} KAT identity/framing differs: {lines[1]!r}")
-    nonmatch = re.fullmatch(r"NONMATCH method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+)", lines[2])
+    nonmatch = re.fullmatch(r"NONMATCH method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(.+?))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+)", lines[2])
     if not nonmatch or nonmatch.group(1) != "GET" or ((nonmatch.group(3) is None) == (nonmatch.group(4) is None)):
         raise SystemExit(f"UNAVAILABLE {name} typed nonmatch output mismatch: {lines[2]!r}")
     return ClientObservation(name, returncode, stdout, stderr,
@@ -138,7 +138,7 @@ def project_pair(native, rust, fixture):
 def main():
     if len(sys.argv) != 3:
         raise SystemExit("usage: run_named_pair.py NATIVE_BINARY RUST_BINARY")
-    fixture = ROOT / "fixtures.rules"
+    fixture = ROOT / "paired-intervention.rules"
     before = fixture.read_bytes()
     digest = hashlib.sha256(before).hexdigest()
     if before != EXPECTED or digest != EXPECTED_SHA256:
