@@ -38,17 +38,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 m.rule_id, m.message, m.logdata, m.tags
             );
         }
-        let matched = fruit == b"pear";
+        let matched = method == b"POST";
         assert_eq!(
             messages.len(),
             usize::from(matched),
-            "message presence must distinguish pear from apple"
+            "message presence must distinguish POST from GET"
         );
         if matched {
             let m = &messages[0];
             assert_eq!(m.rule_id, 6501);
-            assert_eq!(m.message.as_deref(), Some("fruit label"));
-            assert_eq!(m.logdata.as_deref(), Some("fruit-data"));
+            assert_eq!(m.message.as_deref(), Some("fruit method"));
+            assert_eq!(m.logdata.as_deref(), Some("method-data"));
             assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
             assert_eq!(outcome, Outcome::Continue, "pass action must not disrupt");
         } else {
@@ -65,23 +65,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn synthetic_header_control_really_discriminates() {
+    fn method_control_really_discriminates() {
         let rules_text = read_rules(RULES_PATH).unwrap();
         let rules = Engine.load(&rules_text).unwrap();
-        for (fruit, expected_count) in [(b"pear".as_slice(), 1), (b"apple", 0)] {
+        for (method, expected_count) in [(b"POST".as_slice(), 1), (b"GET", 0)] {
             let headers = [Header {
                 name: b"X-Fruit",
-                value: fruit,
+                value: b"pear",
             }];
             let mut tx =
-                rules.transaction(Request::with_uri(b"GET", b"/fruit/item").with_headers(&headers));
+                rules.transaction(Request::with_uri(method, b"/fruit/item").with_headers(&headers));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             assert_eq!(tx.messages().len(), expected_count);
             if expected_count == 1 {
                 let m = &tx.messages()[0];
                 assert_eq!(
                     (m.rule_id, m.message.as_deref(), m.logdata.as_deref()),
-                    (6501, Some("fruit label"), Some("fruit-data"))
+                    (6501, Some("fruit method"), Some("method-data"))
                 );
                 assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
             }

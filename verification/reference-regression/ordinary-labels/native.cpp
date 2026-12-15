@@ -27,14 +27,14 @@ int main() {
         const int phase = header < 0 ? header : tx.processRequestHeaders();
         if (connection < 0 || setup < 0 || header < 0 || phase < 0) { std::cerr << "INVOCATION_ERROR method=" << method << " returns=" << connection << ',' << setup << ',' << header << ',' << phase << '\n'; return 3; }
         std::cout << "method=" << method << " uri=/fruit/item fruit=" << fruit << " phase_raw=" << phase << " messages=" << tx.m_rulesMessages.size() << '\n';
-        const bool matched = std::string(fruit) == "pear";
+        const bool matched = std::string(method) == "POST";
         if (tx.m_rulesMessages.size() != (matched ? 1u : 0u)) { std::cerr << "MESSAGE_COUNT_MISMATCH\n"; return 4; }
         if (matched) {
             const auto &m = tx.m_rulesMessages.front();
             std::cout << "  id=" << m.m_rule.m_ruleId << " msg=" << m.m_message << " data=" << m.m_data << " tags=";
             for (const auto &tag : m.m_tags) std::cout << '[' << tag << ']';
             std::cout << '\n';
-            if (m.m_rule.m_ruleId != 6501 || m.m_message != "fruit label" || m.m_data != "fruit-data" || m.m_tags.size() != 2 || m.m_tags.front() != "fruit:synthetic" || m.m_tags.back() != "fruit:ordered") { std::cerr << "MESSAGE_CONTENT_MISMATCH\n"; return 5; }
+            if (m.m_rule.m_ruleId != 6501 || m.m_message != "fruit method" || m.m_data != "method-data" || m.m_tags.size() != 2 || m.m_tags.front() != "fruit:synthetic" || m.m_tags.back() != "fruit:ordered") { std::cerr << "MESSAGE_CONTENT_MISMATCH\n"; return 5; }
             if (m.m_isDisruptive) { std::cerr << "PASS_RULE_DISRUPTED\n"; return 6; }
         }
     }
