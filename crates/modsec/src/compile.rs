@@ -1508,8 +1508,8 @@ pub(super) fn compile(
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
                 }
-                if explicit_id && !ids.insert(id) {
-                    return Err(LoadError::new(line, "duplicate rule id"));
+                if explicit_id {
+                    ids.insert(id);
                 }
                 if parent.is_none() && explicit_id {
                     declaration_lines.insert(id, line);
