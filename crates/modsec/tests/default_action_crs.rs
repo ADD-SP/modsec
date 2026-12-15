@@ -68,6 +68,32 @@ fn phase_metadata_order_and_rule_message_are_ordinary() {
 }
 
 #[test]
+fn named_phase_actions_schedule_logged_messages_at_phase_boundaries() {
+    use modsec::{Engine, Request};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7096,phase:REQUEST,pass,log,msg:'fruit request'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7097,phase:request_body,pass,log,msg:'fruit body'\"\n",
+            "SecDefaultAction \"phase:REQUEST_BODY,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7098,pass,log,msg:'fruit inherited'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7096]
+    );
+    tx.process_request_body().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7096, 7097, 7098]
+    );
+}
+
+#[test]
 fn repeated_and_distinct_default_phases_select_the_last_phase_in_engine() {
     use modsec::{Engine, Request};
 
