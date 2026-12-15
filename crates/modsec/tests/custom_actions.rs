@@ -116,6 +116,52 @@ fn action_error_keeps_prior_messages_but_not_failing_or_later_messages() {
 }
 
 #[test]
+fn action_error_on_first_rule_and_in_later_phase_keeps_only_committed_prefix() {
+    let mut a = ActionRegistry::new();
+    a.register("fail", Fail).unwrap();
+    let rules = Engine
+        .load_with_actions(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:8850,phase:1,pass,log,msg:'phase one fruit'\"\n",
+                "SecAction \"id:8851,phase:2,pass,log,msg:'failure fruit',fail\"\n",
+                "SecAction \"id:8852,phase:2,pass,log,msg:'later fruit'\"\n",
+            ),
+            &a,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [8850]
+    );
+    let error = tx.process_request_body().unwrap_err();
+    assert!(matches!(error, modsec::TransactionError::Action(ref e) if e.0 == "synthetic failure"));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [8850]
+    );
+
+    let first_fails = Engine
+        .load_with_actions(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:8853,phase:1,pass,log,msg:'failure fruit',fail\"\n",
+                "SecAction \"id:8854,phase:1,pass,log,msg:'later fruit'\"\n",
+            ),
+            &a,
+        )
+        .unwrap();
+    let mut tx = first_fails.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::Action(_))
+    ));
+    assert!(tx.messages().is_empty());
+}
+
+#[test]
 fn shared_ruleset_runs_custom_actions_concurrently_without_transaction_leaks() {
     let calls = Arc::new(AtomicUsize::new(0));
     let actions = registry("shared", calls.clone());
