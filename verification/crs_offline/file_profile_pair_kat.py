@@ -59,6 +59,13 @@ def main() -> None:
                                capture_output=True)
             assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
             nout, rout = n.stdout.decode(), r.stdout.decode()
+            # Both producers must report transaction-scoped startup facts before
+            # phase observations; rule outcomes are not a substitute for these.
+            for native_stage, stage_id in (("1", "pear"), ("2", "plum")):
+                assert f"ENGINE_STATE\t{native_stage}\tinitial\tnative.getRuleEngineState\t1\tEnabled\n" in nout, nout
+                assert f"ENGINE_STATE\t{stage_id}\tinitial\trust.rule_engine_mode_setting\tExplicit(On)\n" in rout, rout
+                assert f"ENGINE_STATE\t{stage_id}\tinitial\trust.rule_engine_mode\tOn\n" in rout, rout
+                assert rout.index(f"ENGINE_STATE\t{stage_id}\tinitial\trust.rule_engine_mode\tOn") < rout.index(f"STAGE\t{stage_id}\tHEADERS")
             native_ids = ",".join(line.split("\t")[1] for line in nout.splitlines() if line.startswith("rule\t"))
             rust_ids = next(line.split("\t", 4)[4] for line in rout.splitlines()
                             if line.startswith("STAGE\tpear\tHEADERS\t"))
