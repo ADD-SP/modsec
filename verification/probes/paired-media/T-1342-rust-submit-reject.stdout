@@ -1,11 +1,11 @@
-case=text/plain-4 phase3=Continue submission=ResponseBodySubmission { intervention_status: None, retained_len: 4 } host=Some([112, 101, 97, 114]) retained=Some([112, 101, 97, 114])
+case=text/plain-4 phase3=Continue status=Some(200) protocol=Some([72, 84, 84, 80, 47, 49, 46, 49]) submission=ResponseBodySubmission { intervention_status: None, retained_len: 4 } host=Some([112, 101, 97, 114]) retained=Some([112, 101, 97, 114])
 phase4=Continue host=Some([112, 101, 97, 114]) retained=Some([112, 101, 97, 114]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
 phase5=Continue retained=Some([112, 101, 97, 114])
-case=text/plain-5 phase3=Continue submission=ResponseBodySubmission { intervention_status: None, retained_len: 5 } host=Some([112, 101, 97, 99, 104]) retained=Some([112, 101, 97, 99, 104])
+case=text/plain-5 phase3=Continue status=Some(200) protocol=Some([72, 84, 84, 80, 47, 49, 46, 49]) submission=ResponseBodySubmission { intervention_status: None, retained_len: 5 } host=Some([112, 101, 97, 99, 104]) retained=Some([112, 101, 97, 99, 104])
 phase4=Continue host=Some([112, 101, 97, 99, 104]) retained=Some([112, 101, 97, 99, 104]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
 phase5=Continue retained=Some([112, 101, 97, 99, 104])
-case=text/plain-6 phase3=Continue submission=ResponseBodySubmission { intervention_status: Some(403), retained_len: 0 } host=Some([98, 97, 110, 97, 110, 97]) retained=Some([])
+case=text/plain-6 phase3=Continue status=Some(200) protocol=Some([72, 84, 84, 80, 47, 49, 46, 49]) submission=ResponseBodySubmission { intervention_status: Some(403), retained_len: 0 } host=Some([98, 97, 110, 97, 110, 97]) retained=Some([])
 phase4=Continue host=Some([98, 97, 110, 97, 110, 97]) retained=Some([]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
 phase5=Continue retained=Some([])
-case=application/octet-stream-4 phase3=Continue submission=ResponseBodySubmission { intervention_status: None, retained_len: 0 } host=Some([112, 101, 97, 114]) retained=Some([])
+case=application/octet-stream-4 phase3=Continue status=Some(200) protocol=Some([72, 84, 84, 80, 47, 49, 46, 49]) submission=ResponseBodySubmission { intervention_status: None, retained_len: 0 } host=Some([112, 101, 97, 114]) retained=Some([])
 phase4=Continue host=Some([112, 101, 97, 114]) retained=Some([]) messages=[Some("FRUIT_P3")]
