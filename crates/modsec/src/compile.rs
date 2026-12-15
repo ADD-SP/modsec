@@ -939,8 +939,17 @@ pub(super) fn compile(
                     } else if action == "t" {
                         match value.unwrap_or("") {
                             "none" => transformations.clear(),
+                            // The generated v3 SecLang lexer recognizes this
+                            // built-in token case-insensitively (t:cmdLine).
+                            // Keep the underscore-separated replay spelling
+                            // distinct; it is not a lexer alias.
                             t => transformations.push(
-                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
+                                (if t.eq_ignore_ascii_case("cmdLine") {
+                                    Some(crate::Transformation::CmdLine)
+                                } else {
+                                    crate::transformations::resolve_builtin(t)
+                                })
+                                .ok_or_else(|| {
                                     LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
