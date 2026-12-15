@@ -46,7 +46,7 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
                                             digest, list(range(len(native_cases))), source_bytes)], native_invoke)
         for i, ((name, value, _), wanted) in enumerate(zip(CASES, expected)):
             base = {"source": "synthetic-fruit", "source_path": source_path,
-                    "ordinal": i, "case": {"name": name, "input": value.decode("ascii"),
+                    "ordinal": i, "case": {"type": "tfn", "name": name, "input": value.decode("ascii"),
                                              "output": wanted.decode("ascii")}}
             # Replay uses a detached immutable snapshot as its source path.
             # This prevents a filesystem mutation from changing the Rust
