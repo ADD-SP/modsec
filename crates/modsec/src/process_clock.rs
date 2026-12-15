@@ -40,7 +40,10 @@ mod tests {
         // used by `?` and TransactionError instead.
         let error = Errno::EINVAL;
         let result: Result<f64, Errno> = Err(error);
-        let observed = result.unwrap_err();
+        let observed = match result {
+            Err(error) => error,
+            Ok(_) => panic!("constructed result must be an error"),
+        };
         assert_eq!(observed, Errno::EINVAL);
         assert_eq!(observed.to_string(), "EINVAL: Invalid argument");
         assert!(observed.source().is_none());
