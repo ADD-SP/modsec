@@ -1477,7 +1477,7 @@ SecRule TX:number "@ge %{TX.expected}" "id:74,phase:1,deny,status:409"
 
     let source = r#"SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:81,phase:1,pass,setvar:TX.empty="
-SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
+SecRule TX:empty "@rx ^$" "id:82,phase:1,deny,status:410"
 "#;
     // Native v3.0.17 rejects this exact SecLang assignment during loading;
     // present-empty values remain available via the public transaction API.
