@@ -1,14 +1,14 @@
 use modsec::{Engine, Header, Outcome, Request};
 
-fn run(
-    body: &'static [u8],
-) -> (
+type RunResult = (
     bool,
     Option<String>,
     usize,
     Outcome,
     Vec<(String, Option<String>)>,
-) {
+);
+
+fn run(body: &'static [u8]) -> RunResult {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecArgumentsLimit 3\n",
