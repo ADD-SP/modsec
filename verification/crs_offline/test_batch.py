@@ -1,0 +1,29 @@
+import tempfile
+import unittest
+from pathlib import Path
+from batch import batch
+
+class BatchKat(unittest.TestCase):
+    def test_same_basename_stages_failure_timeout_and_missing_sibling(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); src=root/'inventory'; cfg=root/'config'; src.write_text('{}'); cfg.write_text('fruit only')
+            digest='a'*64
+            def test(path): return {'ordinal':0,'test_id':'fruit','identity':{'path':path,'ordinal':0,'sha256':digest},'stages':[{'ordinal':i} for i in range(2)]}
+            inv={'files':[{'path':'a/same.yaml','sha256':digest,'tests':[test('a/same.yaml')]},{'path':'b/same.yaml','sha256':digest,'tests':[test('b/same.yaml')]}]}
+            def record(path,stage,status): return {'root_binding':d,'digest_binding':'v1','path':path,'ordinal':0,'stage_ordinal':stage,'sha256':digest,'status':status,'raw_output_ref':f'raw/{path}/{stage}'}
+            out=batch(inv,[record('a/same.yaml',0,'observed'),record('a/same.yaml',1,'timed_out'),record('b/same.yaml',0,'failed')],root=d,digest_source='v1',source_path=str(src),config_path=str(cfg),output_dir='raw')
+            self.assertEqual([s['status'] for s in out['tests'][0]['stages']],['observed','timed_out'])
+            self.assertEqual([s['status'] for s in out['tests'][1]['stages']],['failed','missing'])
+            self.assertIn('raw_output_ref',out['tests'][0]['stages'][0]['records'][0]['original'])
+            self.assertEqual(out['provenance']['config_source_sha256'],__import__('hashlib').sha256(cfg.read_bytes()).hexdigest())
+    def test_malformed_inventory_and_wrong_digest(self):
+        with tempfile.TemporaryDirectory() as d:
+            src=Path(d)/'s'; cfg=Path(d)/'c'; src.write_text('x'); cfg.write_text('y')
+            kw=dict(root=d,digest_source='v',source_path=str(src),config_path=str(cfg),output_dir='raw')
+            with self.assertRaises(ValueError): batch({},[],**kw)
+            inv={'files':[{'path':'x','sha256':'b'*64,'tests':[{'ordinal':0,'stages':[{'ordinal':0}]}]}]}
+            r={'root_binding':d,'digest_binding':'v','path':'x','ordinal':0,'stage_ordinal':0,'sha256':'c'*64,'status':'observed'}
+            out=batch(inv,[r],**kw)
+            self.assertEqual(out['tests'][0]['stages'][0]['status'],'missing')
+            self.assertIn('digest_mismatch_or_orphan',out['ingress']['records'][0]['reasons'])
+if __name__=='__main__': unittest.main()

@@ -1,0 +1,23 @@
+# Local batch accounting / 本地批次记账
+
+This verification-only layer binds already-produced local stage records to the structural inventory. It does not read or run a corpus, generate requests/rules/payloads, launch commands, evaluate predicates, or claim CRS completion. It reuses `inventory.py`, `prepared_ingress.py`, and the existing replay producer's records; producer execution remains a separate explicit local action.
+
+本验证专用层将已有的本地阶段记录绑定到结构清单。它不读取或运行语料、不生成请求/规则/载荷、不启动命令、不评估断言，也不宣称 CRS 已完成。它复用 `inventory.py`、`prepared_ingress.py` 和现有回放生产器记录；生产器仍须由调用方单独显式运行。
+
+Inputs are the inventory JSON, an array of existing producer records, explicit root and digest-source attestations, plus source/config files whose SHA-256 values are recorded. Each record must include the ingress bindings, path, inventory digest, test ordinal and stage ordinal. File path is part of identity, so equal basenames in different directories remain distinct. Stage order follows inventory order. `observed` and `not_called` are distinct local observations; `failed`, `timed_out`, missing, duplicate and invalid statuses remain terminal failures on their stage without erasing sibling results. Raw-output references are retained verbatim. Neither row totals nor an `accounted` status asserts fixture success.
+
+输入为清单 JSON、已有生产器记录数组、显式 root/digest-source 证明，以及用于记录 SHA-256 的来源和配置文件。每条记录必须包含 ingress 绑定、路径、清单摘要、测试序号和阶段序号。文件路径属于身份，因此不同目录中的同名文件不会合并。阶段顺序遵循清单；`observed` 与 `not_called` 是不同的本地观测；失败、超时、缺失、重复及无效状态会作为阶段终态失败保留，不会抹除兄弟阶段结果。原始输出引用原样保留。行数及 `accounted` 状态均不表示夹具断言成功。
+
+```sh
+python3 verification/crs_offline/batch.py --inventory inventory.json --records existing-records.json \
+  --root /absolute/local/root --digest-source supplied-config-v1 --source inventory.json \
+  --config local-config.conf --output-dir raw-output --output batch-report.json
+python3 -m unittest discover -s verification/crs_offline -p 'test_batch.py'
+```
+
+```sh
+python3 verification/crs_offline/batch.py --inventory inventory.json --records existing-records.json \
+  --root /absolute/local/root --digest-source supplied-config-v1 --source inventory.json \
+  --config local-config.conf --output-dir raw-output --output batch-report.json
+python3 -m unittest discover -s verification/crs_offline -p 'test_batch.py'
+```
