@@ -1,5 +1,5 @@
 pkg-config version: 3.0.17
-source checksum: 17e61b832e154f8cce0acf916fe55caf9c9c9ba359045cada4e7985794379bbc  /tmp/native.cpp
+source checksum: 17e61b832e154f8cce0acf916fe55caf9c9c9ba359045cada4e7985794379bbc  native.cpp
 
 ===== rule=zero case=omitted =====
 load=1

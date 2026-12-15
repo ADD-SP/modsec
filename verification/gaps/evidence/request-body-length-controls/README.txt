@@ -1,4 +1,5 @@
-Unmodified native ModSecurity v3.0.17 public C++ API probe. Only synthetic local transactions; no external traffic. Built with:
-g++ -std=c++17 /tmp/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/native
-Run: /tmp/length-controls/run.sh
-Rule files are LF-terminated. Each file has only one SecRule and SecRuleEngine On; phase-2 runs contain no phase-1 rule. Fresh transactions per rule/input. processConnection and processURI precede request-header processing. Intervention sampled after phase 1 and after phase 2 independently; phase return codes printed. Source calls getParserError on failed load.
+Unmodified native ModSecurity v3.0.17 public C++ API probe. Only synthetic local transactions; no external traffic. From a clean checkout run:
+
+  bash verification/gaps/evidence/request-body-length-controls/run.sh
+
+The script compiles the committed native.cpp against pkg-config modsecurity into a temporary directory and uses the committed independent rule files. pkg-config must resolve the unmodified v3.0.17 reference build (reported by the command). output.txt preserves the captured raw measurements for this source/build. Rule files each contain SecRuleEngine On and one SecRule; each transaction is fresh. processConnection and processURI precede request-header processing. Intervention is sampled independently after phase 1 and phase 2; phase return codes are printed. The consumer calls getParserError on failed load. The `phase1` case is a positive-control test: `@eq 4` must not intervene in phase 1 with preattached `pear`; `phase1-zero` independently measures exact-zero behavior.
