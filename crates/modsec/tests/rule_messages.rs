@@ -22,6 +22,14 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
         Some("paired diagnostic")
     );
     assert_eq!(post.messages()[0].logdata, None);
+    assert_eq!(post.messages()[0].phase, 1);
+    assert_ne!(post.messages()[0].transaction_id, 0);
+    assert_eq!(
+        post.messages()[0].decision,
+        modsec::RuleMessageDecision::Deny
+    );
+    assert_eq!(post.messages()[0].status, Some(402));
+    assert!(post.messages()[0].origin.is_none());
 
     let mut get = rules.transaction(Request::new("GET"));
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
