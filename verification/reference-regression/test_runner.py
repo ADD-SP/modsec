@@ -193,6 +193,9 @@ class NativeMessageTests(unittest.TestCase):
                             'SecRule REQUEST_URI "@streq /" "id:987651,phase:1,pass,log,msg:\'duplicate\'"',
                             'SecRule REQUEST_URI "@streq /" "id:987652,phase:1,pass,log,msg:\'duplicate\'"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}},
+                  # Supply the host response explicitly; an absent status is not
+                  # an observation of the harness default (200).
+                  "response": {"status": 200},
                   "expected": {"http_code": 200}}
         with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
             json.dump([record], f)
@@ -339,6 +342,9 @@ class RunnerTests(unittest.TestCase):
         record = {"title": "benign non-HTTP evidence assertion",
                   "rules": ["SecRuleEngine On", 'SecRule REQUEST_URI "@streq /" "id:987654,phase:1,pass"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}},
+                  # This KAT asserts host HTTP status, so provide it rather than
+                  # relying on the runner's non-observed default.
+                  "response": {"status": 200},
                   "expected": {"http_code": 200, "debug_log": "Executing operator.*REQUEST_URI",
                                "redirect_url": ""}}
         with tempfile.TemporaryDirectory() as directory:
