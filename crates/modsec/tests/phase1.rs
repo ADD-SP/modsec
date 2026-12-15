@@ -2070,3 +2070,82 @@ fn global_init_set_and_read_is_shared_across_transactions() {
         }
     );
 }
+
+#[derive(Debug, Clone)]
+struct RuleEvents(std::sync::Arc<std::sync::Mutex<Vec<modsec::RuleEvent>>>);
+impl modsec::Observer for RuleEvents {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_rule(&self, event: modsec::RuleEvent) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+#[test]
+fn observer_reports_actual_rule_miss_hit_and_deny_in_order() {
+    let events = RuleEvents(Default::default());
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq pear\" \"id:8801,phase:1,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:8802,phase:1,deny,status:419\"\n"
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("apple"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 8802
+        }
+    );
+    assert_eq!(
+        *events.0.lock().unwrap(),
+        vec![
+            modsec::RuleEvent {
+                rule_id: 8801,
+                matched: false,
+                intervention: None
+            },
+            modsec::RuleEvent {
+                rule_id: 8802,
+                matched: true,
+                intervention: Some(419)
+            },
+        ]
+    );
+}
+
+#[test]
+fn observer_does_not_report_rule_whose_evaluation_errors() {
+    let events = RuleEvents(Default::default());
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:9931,phase:1,pass,nolog\"\n",
+            "SecAction \"id:9932,phase:1,pass,nolog,setvar:TX.gate=wanted\"\n",
+            "SecRule TX:/[/ \"@streq wanted\" \"id:9933,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::InvalidTxSelector(_))
+    ));
+    assert_eq!(
+        *events.0.lock().unwrap(),
+        vec![
+            modsec::RuleEvent {
+                rule_id: 9931,
+                matched: true,
+                intervention: None,
+            },
+            modsec::RuleEvent {
+                rule_id: 9932,
+                matched: true,
+                intervention: None,
+            },
+        ]
+    );
+}
