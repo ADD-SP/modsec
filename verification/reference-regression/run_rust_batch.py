@@ -359,16 +359,20 @@ def main():
                            text=True, capture_output=True)
     if build.returncode:
         for path in sorted(root.rglob("*.json")):
+            raw = None
             try:
                 raw = path.read_bytes()
                 records = json.loads(raw.decode("utf-8"), parse_float=JsonDecimal, parse_int=JsonNumber)
             except (OSError, UnicodeError, json.JSONDecodeError) as error:
-                print(json.dumps({"source": str(path), "source_file_sha256": None,
+                print(json.dumps({"source": str(path), "root": str(root),
+                                  "path": str(path.relative_to(root)),
+                                  "source_file_sha256": hashlib.sha256(raw).hexdigest() if raw is not None else None,
                                   "ordinal": None, "disposition": "file_error",
                                   "stage_error": str(error), "prior_evidence": None}))
                 continue
             if not isinstance(records, list):
                 print(json.dumps({"source": str(path), "source_file_sha256": hashlib.sha256(raw).hexdigest(),
+                                  "root": str(root), "path": str(path.relative_to(root)),
                                   "ordinal": None, "disposition": "invalid_fixture_shape",
                                   "stage_error": "top-level JSON value is not an array", "prior_evidence": None}))
                 continue
