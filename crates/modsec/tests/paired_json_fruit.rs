@@ -7,7 +7,7 @@ fn fixtures() -> PathBuf {
 
 #[test]
 fn shared_json_fixtures_have_positive_and_no_label_controls() {
-    type Case<'a> = (&'a str, &'a [u8], &'a str, Option<(u64, u16)>);
+    type Case<'a> = (&'a str, &'a [u8], &'a str, Option<(u64, u16, &'a str)>);
     let root = fixtures();
     let rules = fs::read_to_string(root.join("rules.conf")).unwrap();
     let engine = Engine.load(&rules).unwrap();
@@ -20,13 +20,13 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
             "object-and-query",
             b"/fruit?apple=query",
             "object.body",
-            Some((901002, 418)),
+            Some((901002, 418, "json apple red")),
         ),
         (
             "query-positive",
             b"/fruit?apple=query",
             "query.body",
-            Some((901003, 419)),
+            Some((901003, 419, "query apple query")),
         ),
         (
             "object-no-label",
@@ -34,7 +34,12 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
             "object-no-label.body",
             None,
         ),
-        ("array-labels", b"/fruit", "array.body", Some((901004, 420))),
+        (
+            "array-labels",
+            b"/fruit",
+            "array.body",
+            Some((901004, 420, "array zero plum")),
+        ),
         (
             "array-no-label",
             b"/fruit?pear=gold",
@@ -53,7 +58,7 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         assert_eq!(phase1, Outcome::Continue, "{name}: phase 1");
         let actual = tx.process_request_body().unwrap();
         match expected {
-            Some((rule_id, status)) => {
+            Some((rule_id, status, expected_message)) => {
                 assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}")
             }
             None => assert_eq!(actual, Outcome::Continue, "{name}"),
@@ -65,6 +70,7 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
                 let message = messages.iter().find(|m| m.rule_id == id).unwrap();
                 assert!(matched.contains(&id), "{name}: {matched:?}");
                 assert!(message.message.is_some(), "{name}: retained message");
+                assert_eq!(message.message.as_deref(), Some(expected_message), "{name}");
                 assert_eq!(tx.messages().len(), 1, "{name}: public messages");
             }
             None => assert!(matched.is_empty(), "{name}: {matched:?}"),
