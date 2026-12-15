@@ -338,7 +338,9 @@ impl RequestVariables {
                 }]
             }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
-            b"REMOTE_ADDR" => request.remote_addr().and_then(one),
+            // ModSecurity's REMOTE_HOST is the host-provided remote address;
+            // it does not perform reverse DNS lookup.
+            b"REMOTE_ADDR" | b"REMOTE_HOST" => request.remote_addr().and_then(one),
             b"REMOTE_PORT" => request.remote_port().and_then(one),
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
