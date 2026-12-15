@@ -867,10 +867,7 @@ pub(super) fn request_headers(
                                 } else {
                                     vec![
                                         apply_rule_transformations(
-                                            &combined_size_match_bytes(
-                                                selector,
-                                                &value.bytes,
-                                            ),
+                                            &combined_size_match_bytes(selector, &value.bytes),
                                             transformations,
                                             unicode_map,
                                         )?
@@ -2689,10 +2686,7 @@ pub(super) fn request_headers(
     Ok(Outcome::Continue)
 }
 
-fn combined_size_match_bytes<'a>(
-    selector: &str,
-    bytes: &'a [u8],
-) -> std::borrow::Cow<'a, [u8]> {
+fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow::Cow<'a, [u8]> {
     if !selector.eq_ignore_ascii_case("ARGS_COMBINED_SIZE")
         || bytes.is_empty()
         || !bytes.iter().all(u8::is_ascii_digit)
