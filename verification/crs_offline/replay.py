@@ -171,7 +171,9 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
     observed_ordered = []
     callback_ordered = []
     callback_state = "missing"
+    native_calls: dict[int, list[dict[str, object]]] = {}
     stdout = result.stdout.decode("utf-8", errors="replace")
+    current_native_stage = 1
     for line in stdout.splitlines():
         parts = line.split("\t")
         if parts[0] == "log_callback" and len(parts) > 1:
@@ -185,6 +187,30 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                       "transaction": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("tx=")), None),
                       "source": "callback"}
             callback_ordered.append(record)
+        elif parts[0] in ("request", "response") and len(parts) >= 2:
+            try:
+                stage_number = current_native_stage
+                outcome = int(parts[1])
+            except (ValueError, IndexError):
+                continue
+            native_calls.setdefault(stage_number, []).append({
+                "stage_index": stage_number, "call_group": parts[0],
+                "channel": "native_api_call_return", "result": outcome,
+                "raw_record": line})
+        elif parts[0] == "logging" and len(parts) >= 3:
+            try:
+                number, outcome = int(parts[1]), int(parts[2])
+            except ValueError:
+                continue
+            native_calls.setdefault(number, []).append({
+                "stage_index": number, "call_group": "LOGGING",
+                "channel": "native_api_call_return", "result": outcome,
+                "raw_record": line})
+        elif parts[0] == "stage" and len(parts) >= 2:
+            try:
+                current_native_stage = int(parts[1]) + 1
+            except ValueError:
+                pass
     stage_records = []
     logging_rows = {}
     stage_markers = []
@@ -280,6 +306,8 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "unsupported_predicates": unsupported_predicates,
             "fixture_sha256": hashlib.sha256(source_bytes).hexdigest(),
             "stage_observations": [{"stage": i + 1, "observed_log_records": records,
+                                    "ordered_native_call_outcomes": native_calls.get(i + 1, []),
+                                    "native_stage_runner_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None),
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
                                     "logging_completed": logging_rows.get(i + 1, False),
                                     "logging_outcome": logging_markers.get(i + 1),

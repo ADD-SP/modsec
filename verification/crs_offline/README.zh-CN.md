@@ -163,3 +163,7 @@ python3 verification/crs_offline/file_profile_pair_kat.py
 ### 合成文件配置配对 KAT
 
 `test_static_file_profile_pair.py` 使用同一份不可变水果夹具字节和固定的三文件配置树运行两个本地生产者。每个生产者只加载一次配置，并在新事务中依序观察两个阶段。Rust 来源收据单独核验；原生调用、加载器输出、标准输出、标准错误及退出状态分别保留。单个 `paired_report` 按夹具摘要、测试序号和阶段序号关联双方实际观测。生产者断言处置与保留 ID 的有序比较彼此区分。此范围有限的本地 KAT 不构成兼容性声明，也不表示 Rust 能证明原生文件读取。缺失、格式错误、被更改或不存在的证据均不可用，不算已验证配对。
+
+### 有序实测阶段结果（合成水果 KAT）
+
+Rust 阶段评估保留每次实际阶段调用结果及独立的终止审计决策，作为带原始记录的有序观测。原生回放也保留实际 request/response 调用组返回值和 phase-5 logging 返回值，通道标记为 `native_api_call_return`，并与事务规则消息及回调日志分开。这些是 runner/API 返回值，不是 HTTP 状态码，也不能与 Rust 阶段结果互换。缺失调用组仍表示缺失；原生进程返回码和阶段边界是独立证据。`test_replay` 含正向及缺失控制。使用上文固定 Python 环境运行定向测试；子适配器通过该环境的解释器（`sys.executable`）启动，以继承其固定 PyYAML。

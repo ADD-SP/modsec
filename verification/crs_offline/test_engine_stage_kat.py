@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 import os
+import sys
 from pathlib import Path
 
 from adapter import FixtureError, parse_fixture
@@ -32,7 +33,7 @@ class StageKatTests(unittest.TestCase):
             rules.write_bytes(b"")
 
             def run():
-                result = subprocess.run(["python3", str(adapter_script), str(fixture), str(rules), "fruit",
+                result = subprocess.run([sys.executable, str(adapter_script), str(fixture), str(rules), "fruit",
                                          "--runner", str(runner), "--file-profile-root", str(d)],
                                         capture_output=True, check=False)
                 self.assertTrue(result.stdout, result.stderr.decode())
@@ -61,7 +62,7 @@ class StageKatTests(unittest.TestCase):
             # or fabricate a SOURCE receipt.
             (d / "inline.conf").write_bytes(
                 b'SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n')
-            inline = subprocess.run(["python3", str(adapter_script), str(fixture), str(d / "inline.conf"),
+            inline = subprocess.run([sys.executable, str(adapter_script), str(fixture), str(d / "inline.conf"),
                                      "fruit", "--runner", str(runner)],
                                     capture_output=True, check=False)
             inline_report = json.loads(inline.stdout)
