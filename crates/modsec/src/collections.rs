@@ -400,6 +400,16 @@ mod global_binding_tests {
 }
 
 impl CollectionStore {
+    pub(crate) fn get_resource(
+        &self,
+        key: &str,
+        member: &str,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.get_global_key(StorageKey::ScopedResource(
+            key.to_owned(),
+            member.to_owned(),
+        ))
+    }
     fn get_global_key(&self, key: StorageKey) -> Result<Option<Vec<u8>>, CollectionError> {
         self.values
             .read()

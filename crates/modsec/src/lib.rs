@@ -862,6 +862,13 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Compare a literal member of the transaction's bound RESOURCE collection.
+    ResourceValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
     /// Apply an operator to values whose TX key matches a compiled regex.
     TxRegex {
         regex: Result<regex::Regex, String>,
