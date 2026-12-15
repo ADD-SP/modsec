@@ -1,0 +1,37 @@
+use modsec::{Engine, Outcome, Request};
+use std::{fs, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
+
+struct Fixture(PathBuf);
+impl Fixture {
+    fn new() -> Self {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let path = std::env::temp_dir().join(format!("modsec-final-action-{}-{nonce}", std::process::id()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); } }
+
+const HISTORICAL: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:76124,phase:1,deny,status:403\n";
+
+fn assert_effect(rules: &modsec::RuleSet) {
+    let outcome = rules.transaction(Request::new("POST")).process_request_headers().unwrap();
+    assert_eq!(outcome, Outcome::Deny { status: 403, rule_id: 76124 });
+    let control = rules.transaction(Request::new("GET")).process_request_headers().unwrap();
+    assert_eq!(control, Outcome::Continue);
+}
+
+#[test]
+fn historical_continued_unterminated_action_loads_and_takes_effect_directly() {
+    let rules = Engine.load(HISTORICAL).expect("historical native-accepted fixture loads");
+    assert_effect(&rules);
+}
+
+#[test]
+fn historical_continued_unterminated_action_loads_and_takes_effect_from_include() {
+    let fixture = Fixture::new();
+    fs::write(fixture.0.join("child.conf"), HISTORICAL).unwrap();
+    fs::write(fixture.0.join("main.conf"), "Include child.conf\n").unwrap();
+    let rules = Engine.load_file(fixture.0.join("main.conf")).expect("included fixture loads");
+    assert_effect(&rules);
+}
