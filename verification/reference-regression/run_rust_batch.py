@@ -58,6 +58,11 @@ def hx(value):
     return value.encode("utf-8").hex()
 
 
+def upstream_body_bytes(chunks):
+    """Mirror regression_test.cc's per-element YAJL C-string insertion."""
+    return b"".join(chunk.encode("utf-8").split(b"\0", 1)[0] for chunk in chunks)
+
+
 def engine_rule_source(rules):
     """Match regression_test.cc: append each decoded JSON rule and LF."""
     return "".join(rule + "\n" for rule in rules)
@@ -111,10 +116,10 @@ def fixture_field_dispositions(case):
         if not isinstance(request, dict) or field not in request:
             result[f"request.{field}"] = "not_supplied"
         else:
-            result[f"request.{field}"] = "supplied_to_phase1_adapter" if field in ("method", "uri", "headers") else "supplied_but_not_consumed"
+            result[f"request.{field}"] = "supplied_to_engine" if field in ("method", "uri", "headers", "body") else "supplied_but_not_consumed"
     if isinstance(request, dict):
         for field in request:
-            if field not in ("method", "uri", "headers"):
+            if field not in ("method", "uri", "headers", "body"):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
     if "expected" in case:
         result["expected"] = "retained; assertions not evaluated"
@@ -144,6 +149,15 @@ def frame(case):
     fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
+    body = request.get("body")
+    # regression_test.cc converts each JSON string through a C-string pointer;
+    # retain absent separately from a supplied empty array.
+    if body is None and "body" not in request:
+        fields.extend(("0", ""))
+    elif isinstance(body, list) and all(isinstance(chunk, str) for chunk in body):
+        fields.extend(("1", upstream_body_bytes(body).hex()))
+    else:
+        raise ValueError("unsupported_request_body; expected array of strings")
     return "\t".join(fields)
 
 
@@ -282,7 +296,10 @@ def main():
                             # followed by LF; retain the precise source bytes
                             # handed to Engine::load as well as each element.
                             "engine_rule_source_utf8_hex": hx(engine_rule_source(case["rules"])),
-                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
+                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"],
+                                               "body_present": "body" in case["request"],
+                                               "body_chunks_utf8_hex": [hx(chunk) for chunk in case["request"].get("body", [])],
+                                               "body_combined_utf8_hex": upstream_body_bytes(case["request"].get("body", [])).hex() if "body" in case["request"] else None},
                             "source_to_engine_rule_conversion": "fixture JSON strings decoded and each followed by LF; matches upstream regression_test.cc update_rules_from_yajl_node; engine_rule_source_utf8_hex is exact Engine::load input, not original JSON bytes",
                             "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
                             "rust_config_applied": False,
@@ -290,6 +307,12 @@ def main():
                     # A stage execution failure is not a completed replay. Keep
                     # its source row and diagnostic, but account it as an error.
                     if status == "execution_error":
+                        # Preserve the engine's stage error as an observation,
+                        # while marking each original assertion unevaluated.
+                        # An execution error is neither a pass nor a fixture
+                        # adapter failure and must not erase per-key expectations.
+                        item["disposition"] = "stage_execution_error"
+                        item["assertions"] = assertion_dispositions(case.get("expected"), actual)
                         totals["errors"] += 1
                     else:
                         totals["replayed"] += 1

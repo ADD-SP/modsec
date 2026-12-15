@@ -143,6 +143,7 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
+    action_registry: &crate::ActionRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -585,6 +586,15 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
+                    } else if entry.argument.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
+                            ));
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -656,8 +666,21 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
                     .filter(|p| (1..=5).contains(p));
-                let inherited_default = requested_phase
-                    .and_then(|phase| phase_defaults[phase - 1].as_ref())
+                // Resolve the same effective phase used below before selecting
+                // phase-scoped defaults. An omitted rule phase follows the most
+                // recently declared default phase (not always phase 1).
+                let effective_phase = requested_phase
+                    .map(|phase| phase as u8)
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .position(Option::is_some)
+                            .map(|offset| (5 - offset) as u8)
+                    });
+                let inherited_default = effective_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());
                 let inherited = inherited_default
                     .map(|d| {
@@ -883,41 +906,14 @@ pub(super) fn compile(
                     } else if action == "t" {
                         match value.unwrap_or("") {
                             "none" => transformations.clear(),
-                            t => transformations.push(match t {
-                                "lowercase" => crate::Transformation::Lowercase,
-                                "uppercase" => crate::Transformation::Uppercase,
-                                "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
-                                "trim" => crate::Transformation::Trim,
-                                "trimLeft" => crate::Transformation::TrimLeft,
-                                "trimRight" => crate::Transformation::TrimRight,
-                                "removeWhitespace" => crate::Transformation::RemoveWhitespace,
-                                "removeNulls" => crate::Transformation::RemoveNulls,
-                                "replaceNulls" => crate::Transformation::ReplaceNulls,
-                                "urlDecode" => crate::Transformation::UrlDecode,
-                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
-                                "hexEncode" => crate::Transformation::HexEncode,
-                                "sha1" => crate::Transformation::Sha1,
-                                "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
-                                "jsDecode" => crate::Transformation::JsDecode,
-                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
-                                "cssDecode" => crate::Transformation::CssDecode,
-                                "normalizePath" => crate::Transformation::NormalizePath,
-                                "normalisePath" => crate::Transformation::NormalizePath,
-                                "normalizePathWin" => crate::Transformation::NormalizePathWin,
-                                "normalisePathWin" => crate::Transformation::NormalizePathWin,
-                                "base64Decode" => crate::Transformation::Base64Decode,
-                                "length" => crate::Transformation::Length,
-                                "compressWhitespace" => crate::Transformation::CompressWhitespace,
-                                "cmdLine" => crate::Transformation::CmdLine,
-                                "replaceComments" => crate::Transformation::ReplaceComments,
-                                "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
-                                _ => {
-                                    return Err(LoadError::new(
+                            t => transformations.push(
+                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
+                                    LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
-                                    ));
-                                }
-                            }),
+                                    )
+                                })?,
+                            ),
                         }
                     } else if action == "multiMatch" {
                         if value.is_some() {
@@ -1031,6 +1027,15 @@ pub(super) fn compile(
                                 "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
+                    } else if raw_value.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled_actions.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
+                            ));
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1047,7 +1052,14 @@ pub(super) fn compile(
                 };
                 let phase = phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .flatten()
+                            .next()
+                            .map(|d| d.phase as u8)
+                    })
                     .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
@@ -1076,6 +1088,7 @@ pub(super) fn compile(
                     || (parent.is_none()
                         && !effective_deny
                         && !effective_pass
+                        && !block
                         && compiled_actions.is_empty()
                         && inherited.is_none()
                         && skip.is_none()
@@ -1206,8 +1219,26 @@ pub(super) fn compile(
                             ));
                         }
                         if matches!(operator, MethodOperator::Numeric(_))
-                            && target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
-                            && target.selector.is_none()
+                            && matches!(
+                                target.variable.to_ascii_uppercase().as_str(),
+                                "REQUEST_HEADERS"
+                                    | "RESPONSE_HEADERS"
+                                    | "REQUEST_COOKIES"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                            )
+                            && !matches!(
+                                target.variable.to_ascii_uppercase().as_str(),
+                                "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                                    | "ARGS_NAMES"
+                                    | "ARGS_GET_NAMES"
+                                    | "ARGS_POST_NAMES"
+                            )
+                            && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                && target.selector.is_some())
                         {
                             return Err(LoadError::new(
                                 line,
@@ -1442,7 +1473,11 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
-            let mut conditions = vec![starter.condition.clone()];
+            let mut conditions = vec![RuleCondition::ChainMember {
+                condition: Box::new(starter.condition.clone()),
+                transformations: starter.transformations.clone(),
+                multi_match: starter.multi_match,
+            }];
             if !rules
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
@@ -1450,7 +1485,11 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
-                conditions.push(member.condition.clone());
+                conditions.push(RuleCondition::ChainMember {
+                    condition: Box::new(member.condition.clone()),
+                    transformations: member.transformations.clone(),
+                    multi_match: member.multi_match,
+                });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
                 index += 1;

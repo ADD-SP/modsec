@@ -1009,6 +1009,14 @@ fn numeric_request_header_collection_compares_each_candidate_in_order() {
         }
     );
     assert_eq!(run(rule, Request::new("GET")), Outcome::Continue);
+    let boundary = [Header {
+        name: b"X-Fruit-Count",
+        value: b"9",
+    }];
+    assert_eq!(
+        run(rule, Request::new("GET").with_headers(&boundary)),
+        Outcome::Continue
+    );
     let malformed =
         r#"SecRule REQUEST_HEADERS:X-Fruit-Count "@gt not-a-number" "id:917,phase:1,deny""#;
     assert_eq!(
@@ -1032,6 +1040,13 @@ fn unsupported_variable_and_operator_are_errors() {
             .load("SecRuleEngine On\nSecRule REQUEST_HEADERS \"@gt 1\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
+    for variable in ["RESPONSE_HEADERS:X-Fruit-Count", "REQUEST_COOKIES:fruit"] {
+        let rule = format!("SecRule {variable} \"@gt 1\" \"id:1,phase:1,deny\"\n");
+        assert!(
+            Engine.load(&rule).is_err(),
+            "unexpected numeric support: {variable}"
+        );
+    }
 }
 
 #[test]

@@ -81,11 +81,15 @@ pub mod validation;
 pub mod xml;
 
 mod extension;
-pub use extension::{Operator, OperatorError, OperatorRegistrationError, OperatorRegistry};
+pub use extension::{
+    Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
+    OperatorError, OperatorRegistrationError, OperatorRegistry,
+};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
 };
+pub use transformations::{PreparedTransformation, TransformationResolutionError, apply_prepared};
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -158,6 +162,8 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A registered custom rule action failed.
+    Action(extension::ActionError),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -172,6 +178,7 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::Action(error) => write!(f, "custom action failed: {error}"),
         }
     }
 }
@@ -184,6 +191,7 @@ impl Error for TransactionError {
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
+            Self::Action(error) => Some(error),
         }
     }
 }
@@ -298,6 +306,12 @@ enum RuleCondition {
     Always,
     /// Every member of an explicit chain must match before its actions run.
     All(Vec<RuleCondition>),
+    /// One chain member predicate with its independent transform policy.
+    ChainMember {
+        condition: Box<RuleCondition>,
+        transformations: Vec<Transformation>,
+        multi_match: bool,
+    },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
@@ -370,6 +384,8 @@ enum MethodOperator {
 enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
+    /// Invoke a registered caller-defined action.
+    Custom(Arc<dyn extension::Action>),
     /// Stop request processing with the configured status.
     Deny {
         status: u16,
@@ -589,6 +605,7 @@ impl RuleSet {
             audit_decision: None,
             audit_override: None,
             global_binding: self.global_collection.bind(),
+            labels: Vec::new(),
         }
     }
 
@@ -613,7 +630,12 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &OperatorRegistry::new())
+        self.load_impl(
+            source,
+            None,
+            &OperatorRegistry::new(),
+            &ActionRegistry::new(),
+        )
     }
 
     /// Load using an explicitly configured operator registry. Registered operators
@@ -623,7 +645,27 @@ impl Engine {
         source: &str,
         operators: &OperatorRegistry,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, operators)
+        self.load_impl(source, None, operators, &ActionRegistry::new())
+    }
+
+    /// Load rules with explicitly registered synchronous custom actions.
+    pub fn load_with_actions(
+        &self,
+        source: &str,
+        actions: &ActionRegistry,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None, &OperatorRegistry::new(), actions)
+    }
+
+    /// Load with a reusable configuration. Registries are copied into the
+    /// compiled ruleset as immutable shared registrations; configuration is
+    /// scoped to this load and does not alter the stateless `Engine` value.
+    pub fn load_with_config(
+        &self,
+        source: &str,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None, &config.operators, &ActionRegistry::new())
     }
 
     fn load_impl(
@@ -631,6 +673,7 @@ impl Engine {
         source: &str,
         origins: Option<&[sources::SourceLine]>,
         operators: &OperatorRegistry,
+        actions: &ActionRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -1028,7 +1071,7 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, pcre_match_limit)?;
+            compile::compile(statements, operators, actions, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1072,23 +1115,104 @@ impl Engine {
     /// Load a local rule file, expanding `Include` directives in place.
     /// Include paths are resolved relative to the file containing the directive.
     pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        self.load_file_with_config(path, &EngineConfig::default())
+    }
+
+    /// Load a local rule file with an explicit configuration, preserving
+    /// include-relative paths and source origins in diagnostics.
+    pub fn load_file_with_config(
+        &self,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
         let lines = sources::load(path.as_ref())?;
         let source = lines
             .iter()
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines), &OperatorRegistry::new())
-            .map_err(|error| {
-                let source_line = lines.get(error.line.saturating_sub(1));
-                match source_line {
-                    Some(line) => SourceError::RuleAt {
-                        path: line.path.clone(),
-                        source: LoadError::new(line.line, error.message),
-                    },
-                    None => SourceError::Rule(error),
-                }
-            })
+        self.load_impl(
+            &source,
+            Some(&lines),
+            &config.operators,
+            &ActionRegistry::new(),
+        )
+        .map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
+    }
+}
+
+/// Registries and compile-time extension settings for one Engine load.
+///
+/// This configuration currently supports custom operators. It is the shared
+/// configuration boundary for subsequently supported extension registries;
+/// registering a transformation does not yet make it executable in rules.
+///
+/// ```
+/// use modsec::{Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
+/// #[derive(Debug)] struct HasPrefix;
+/// impl Operator for HasPrefix {
+///     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+///         Ok(value.starts_with(parameter))
+///     }
+/// }
+/// let mut config = EngineConfig::new();
+/// config.operators_mut().register("prefix", HasPrefix)?;
+/// let rules = Engine.load_with_config(
+///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@prefix P\" \"id:2,phase:1,deny,status:401\"",
+///     &config,
+/// )?;
+/// let mut builtin = rules.transaction(Request::new("POST"));
+/// assert_eq!(builtin.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 1 });
+/// let mut custom = rules.transaction(Request::new("PATCH"));
+/// assert_eq!(custom.process_request_headers()?, Outcome::Deny { status: 401, rule_id: 2 });
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+#[derive(Clone, Default)]
+pub struct EngineConfig {
+    operators: OperatorRegistry,
+    transformations: TransformationRegistry,
+}
+
+impl EngineConfig {
+    /// Create an empty configuration.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Access the custom operator registry for registration.
+    pub fn operators_mut(&mut self) -> &mut OperatorRegistry {
+        &mut self.operators
+    }
+
+    /// Access transformation registrations for APIs that support compiling and
+    /// executing custom transformations. Registration alone does not enable
+    /// transformation syntax in the current Engine loader.
+    pub fn transformations_mut(&mut self) -> &mut TransformationRegistry {
+        &mut self.transformations
+    }
+
+    /// Replace custom operator registrations.
+    pub fn with_operators(mut self, operators: OperatorRegistry) -> Self {
+        self.operators = operators;
+        self
+    }
+
+    /// Replace the custom transformation registry.
+    ///
+    /// This stores registrations but does not make unsupported transformation
+    /// syntax executable by the current Engine loader.
+    pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
+        self.transformations = transformations;
+        self
     }
 }
 
@@ -1129,6 +1253,7 @@ pub struct Transaction<'s, 'r> {
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
     global_binding: collections::GlobalBinding,
+    labels: Vec<String>,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1152,6 +1277,11 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Read-only labels added by matched custom actions.
+    pub fn labels(&self) -> &[String] {
+        &self.labels
+    }
+
     /// Selected supported request body processor, or an empty string.
     pub fn request_body_processor(&self) -> &str {
         &self.request_body_processor
@@ -1396,6 +1526,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
+            &mut self.labels,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1705,6 +1836,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
+            &mut self.labels,
         );
         match evaluated {
             Ok((outcome, messages)) => {

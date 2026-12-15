@@ -18,3 +18,4 @@ engine behavior from verification-adapter faults.
 - [VERIF-UTF8-FIXTURE-001](VERIF-UTF8-FIXTURE-001.md): five official
   `validateUtf8Encoding` fixture assertion discrepancies on #127; unresolved
   fixture/adapter/reference cause, not an established engine difference.
+- [CHAIN-MEMBER-TRANSFORMS-001](CHAIN-MEMBER-TRANSFORMS-001.md) — heterogeneous chain-member transformation settings differ from native v3.0.17; local fix and synthetic evidence recorded, independent re-verification pending.

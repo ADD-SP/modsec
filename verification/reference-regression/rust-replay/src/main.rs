@@ -58,6 +58,13 @@ fn process(line: &str) -> String {
             names.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
             values.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
         }
+        let body_present = match it.next() {
+            Some("0") => false,
+            Some("1") => true,
+            Some(_) => return Err(ReplayError::Frame("invalid_body_presence".to_owned())),
+            None => return Err(ReplayError::Frame("missing_body_presence".to_owned())),
+        };
+        let body = read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
         if it.next().is_some() {
             return Err(ReplayError::Frame("trailing_frame_data".to_owned()));
         }
@@ -69,7 +76,10 @@ fn process(line: &str) -> String {
         let ruleset = Engine
             .load(&rules)
             .map_err(|e| ReplayError::Load(e.to_string()))?;
-        let request = Request::with_uri(&method, &uri).with_headers(&headers);
+        let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
+        if body_present {
+            request = request.with_request_body(&body);
+        }
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
             match outcome {
@@ -126,7 +136,7 @@ mod tests {
     use super::process;
     fn frame(r: &str, m: &str) -> String {
         format!(
-            "1\t{}\t{}\t{}\t0",
+            "1\t{}\t{}\t{}\t0\t0\t",
             r.as_bytes()
                 .iter()
                 .map(|b| format!("{b:02x}"))
@@ -154,11 +164,16 @@ mod tests {
     }
     #[test]
     fn malformed_and_bad_frame_are_errors() {
-        assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
+        assert!(process("1\tzz\t47\t2f\t0\t0\t").starts_with("frame_error\tinvalid_hex"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t")
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t0\t")
+                .starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0").starts_with("load_error\t"));
+        assert!(process("1\t00\t47\t2f\t0\t0\t").starts_with("load_error\t"));
+        assert!(
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t2\t")
+                .starts_with("frame_error\tinvalid_body_presence")
+        );
     }
     #[test]
     fn multiline_rules_and_separate_records_keep_framing() {
