@@ -36,6 +36,35 @@ fn ordinary_current_rule_metadata_counts_presence_not_value_length() {
 }
 
 #[test]
+fn ordinary_current_rule_logdata_counts_presence_not_value_length() {
+    for (data, expected, should_mark) in [
+        (",logdata:'pear'", "1", true),
+        (",logdata:'pear'", "0", false),
+        ("", "0", true),
+        ("", "1", false),
+        (",logdata:'%{TX.fruit}'", "1", true),
+        (",logdata:'%{TX.fruit}'", "0", false),
+    ] {
+        let rule = format!(
+            "SecAction \"id:88910,phase:1,pass,nolog,setvar:TX.fruit=pear\"\nSecRule &RULE:logdata \"@eq {expected}\" \"id:88911,phase:1,pass,nolog{data},setvar:TX.seen=ok\"\nSecRule TX:seen \"@streq ok\" \"id:88912,phase:1,deny,status:451\""
+        );
+        let outcome = run(&rule, Request::new("GET"));
+        if should_mark {
+            assert_eq!(
+                outcome,
+                Outcome::Deny {
+                    status: 451,
+                    rule_id: 88912
+                },
+                "{data}, expected={expected}"
+            );
+        } else {
+            assert_eq!(outcome, Outcome::Continue, "{data}, expected={expected}");
+        }
+    }
+}
+
+#[test]
 fn whole_request_collection_count_is_numeric_and_preserves_multiplicity() {
     let args = [
         Argument {
