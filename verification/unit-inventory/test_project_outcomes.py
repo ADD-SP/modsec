@@ -64,7 +64,8 @@ class ProjectionTests(unittest.TestCase):
                     self.outcome(0, conversion_evidence=None),
                     self.outcome(0, conversion_evidence=None, effective_input=None),
                     self.outcome(0, conversion_evidence="", effective_input=""),
-                    self.outcome(0, adapter_error="unavailable")):
+                    self.outcome(0, adapter_error="unavailable"),
+                    {k: v for k, v in self.outcome(0).items() if k != "adapter_error"}):
             result = projection.project(self.discovery, [row])
             self.assertNotEqual(result[0]["status"], "comparable")
         missing_digest = self.outcome(0)

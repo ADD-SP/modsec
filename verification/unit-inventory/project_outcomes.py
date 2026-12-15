@@ -117,7 +117,7 @@ def project(discovery, outcomes, bindings=None):
                  side_digest == source_digest and
                  type(side.get("expected")) is bool and
                  type(side.get("observation")) is bool and
-                 side.get("adapter_error") is None and
+                 "adapter_error" in side and side["adapter_error"] is None and
                  side.get("assertion") in ("pass", "fail") and
                  side.get("assertion") == ("pass" if side["expected"] == side["observation"] else "fail") and
                  isinstance(side.get("conversion_evidence"), str) and
