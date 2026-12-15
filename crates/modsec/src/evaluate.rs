@@ -502,9 +502,13 @@ pub(super) fn request_headers(
                         let custom_resolved = custom_variables
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
-                            .and_then(|variable| {
-                                variable.resolve_values_with_request(selector.as_bytes(), request)
-                            });
+                            .map(|variable| {
+                                variable
+                                    .try_resolve_values_with_request(selector.as_bytes(), request)
+                                    .map_err(TransactionError::Variable)
+                            })
+                            .transpose()?
+                            .flatten();
                         let candidate_values = if selector
                             .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
                             && phase == 1
