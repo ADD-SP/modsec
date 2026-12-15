@@ -401,6 +401,7 @@ def main():
     bridge_failed = False
     pending = []
     for path in sorted(root.rglob("*.json")):
+        raw = None
         try:
             raw = path.read_bytes()
             decoder = json.JSONDecoder(parse_float=JsonDecimal, parse_int=JsonNumber)
@@ -408,19 +409,28 @@ def main():
             records = json.loads(source_text, parse_float=JsonDecimal, parse_int=JsonNumber)
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             print(json.dumps({"source": str(path), "root": str(root), "path": str(path.relative_to(root)),
-                              "ordinal": None, "source_file_sha256": None, "disposition": "file_error",
-                              "stage_error": str(e), "prior_evidence": None}))
+                              "ordinal": None,
+                              "source_file_sha256": hashlib.sha256(raw).hexdigest() if raw is not None else None,
+                              "disposition": "file_error", "stage_error": str(e),
+                              "prior_evidence": None,
+                              "hash_unavailable_reason": "file_read_failed" if raw is None else None}))
             totals["errors"] += 1
             continue
         if not isinstance(records, list):
-            print(json.dumps({"source": str(path), "disposition": "invalid_fixture_shape", "original": records}))
+            print(json.dumps({"source": str(path), "root": str(root), "path": str(path.relative_to(root)),
+                              "ordinal": None, "source_file_sha256": hashlib.sha256(raw).hexdigest(),
+                              "disposition": "invalid_fixture_shape", "original": records,
+                              "stage_error": "top-level JSON value is not an array", "prior_evidence": None}))
             totals["errors"] += 1
             continue
         cursor = 0
         while cursor < len(source_text) and source_text[cursor].isspace():
             cursor += 1
         if cursor >= len(source_text) or source_text[cursor] != "[":
-            print(json.dumps({"source": str(path), "disposition": "invalid_fixture_shape", "reason": "record array source not found"}))
+            print(json.dumps({"source": str(path), "root": str(root), "path": str(path.relative_to(root)),
+                              "ordinal": None, "source_file_sha256": hashlib.sha256(raw).hexdigest(),
+                              "disposition": "invalid_fixture_shape", "reason": "record array source not found",
+                              "stage_error": "record array source not found", "prior_evidence": None}))
             totals["errors"] += 1
             continue
         cursor += 1
