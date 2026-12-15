@@ -246,6 +246,26 @@ fn response_header_collection_is_unavailable_before_response_phase() {
 }
 
 #[test]
+fn response_protocol_is_a_host_field_but_not_yet_a_rule_variable() {
+    // ModSecurity 3.0.17 accepts and evaluates RESPONSE_PROTOCOL (see the
+    // native public-API control recorded on PR #267). This Rust slice does
+    // not implement that variable, so do not imply that hiding the staged
+    // protocol exercises rule-phase availability here.
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/1.1\" \"id:205,phase:3,deny,status:422\"\n",
+        ))
+        .unwrap_err();
+    assert!(error.to_string().contains("unsupported variable"));
+
+    let protocol = b"HTTP/1.1";
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let tx = rules.transaction(Request::new("GET").with_response_protocol(protocol));
+    assert_eq!(tx.response_protocol(), Some(&protocol[..]));
+}
+
+#[test]
 fn keyed_response_header_empty_duplicate_and_unrelated_values() {
     let rules = Engine
         .load(concat!(
