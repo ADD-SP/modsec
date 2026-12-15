@@ -22,7 +22,16 @@ fn ordinary_current_rule_metadata_counts_presence_not_value_length() {
         let rule = format!(
             "SecRule {selector} \"@eq {expected}\" \"id:88901,phase:1,pass,nolog{metadata},setvar:TX.seen=ok\"\nSecRule TX:seen \"@streq ok\" \"id:88902,phase:1,deny,status:451\""
         );
-        assert!(matches!(run(&rule, Request::new("GET")), Outcome::Deny { status: 451, rule_id: 88902 }), "{selector} {metadata}");
+        assert!(
+            matches!(
+                run(&rule, Request::new("GET")),
+                Outcome::Deny {
+                    status: 451,
+                    rule_id: 88902
+                }
+            ),
+            "{selector} {metadata}"
+        );
     }
 }
 
