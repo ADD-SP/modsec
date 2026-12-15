@@ -112,17 +112,18 @@ class TransformationByteKAT(unittest.TestCase):
                 self.assertEqual(base64.b64decode(row["adapter_stdout_base64"]), result["stdout"])
                 self.assertEqual(base64.b64decode(row["adapter_stderr_base64"]), result["stderr"])
 
-    def test_real_launch_exception_is_converted_without_losing_case(self):
+    def test_launch_oserror_is_converted_and_following_case_continues(self):
         base = {"source": "mock.json", "ordinal": 8,
                 "case": {"name": "hexEncode", "input": "pear"}}
-        def fail(_request):
-            raise FileNotFoundError("cargo absent")
-        # The production wrapper catches process creation errors; replay_entry
-        # itself also preserves identity if a test double raises.
-        row = replay.replay_entry(base, lambda _request: {"stdout": b"", "stderr": b"cargo absent", "returncode": None, "failure": "adapter_launch_error"})
-        self.assertEqual(row["id"], "transformations:mock.json#8")
-        self.assertEqual(row["adapter_error"], "adapter_launch_error")
-        self.assertEqual(row["assertion"], "not_asserted")
+        with unittest.mock.patch.object(replay.subprocess, "run", side_effect=PermissionError("EACCES: denied")):
+            failed = replay.replay_entry(base, replay.run_adapter)
+        self.assertEqual(failed["id"], "transformations:mock.json#8")
+        self.assertEqual(failed["adapter_error"], "adapter_launch_error")
+        self.assertIn(b"EACCES", __import__("base64").b64decode(failed["adapter_stderr_base64"]))
+        good = dict(base, ordinal=9)
+        row = replay.replay_entry(good, lambda _request: {"stdout": b"70656172\n", "stderr": b"", "returncode": 0})
+        self.assertEqual(row["id"], "transformations:mock.json#9")
+        self.assertIsNone(row["adapter_error"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Replay unchanged transformation inventory through the public byte API."""
 import json
-import subprocess
 import re
 import base64
 import subprocess
@@ -90,6 +89,20 @@ def replay_entry(row, run_adapter):
 def write_results(output, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(x, ensure_ascii=True) + "\n" for x in output), encoding="utf-8")
+
+def run_adapter(request):
+    """Run the adapter, converting process startup and timeout faults to rows."""
+    try:
+        proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True, timeout=60)
+        return {"stdout": proc.stdout, "stderr": proc.stderr, "returncode": proc.returncode}
+    except OSError as exc:
+        return {"stdout": b"", "stderr": str(exc).encode(), "returncode": None, "failure": "adapter_launch_error"}
+    except subprocess.TimeoutExpired as exc:
+        stdout, stderr = exc.stdout or b"", exc.stderr or b""
+        return {"stdout": stdout.encode() if isinstance(stdout, str) else stdout,
+                "stderr": stderr.encode() if isinstance(stderr, str) else stderr,
+                "returncode": None, "failure": "adapter_timeout"}
+
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
 SUPPORTED = {"none", "lowercase", "utf8toUnicode", "trim", "compressWhitespace", "cmdLine", "removeWhitespace", "removeNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode", "escapeSeqDecode", "cssDecode", "normalizePath", "normalizePathWin", "base64Decode", "base64DecodeExt", "length", "replaceComments", "removeComments", "removeCommentsChar", "parityEven7bit", "parityOdd7bit", "parityZero7bit"}
 
@@ -101,17 +114,6 @@ ALIASES = {"cmd_line": "cmdLine", "normalisePath": "normalizePath",
 def main():
     entries = [json.loads(line) for line in INVENTORY.read_text(encoding="utf-8").split("\n") if line]
     entries = [row for row in entries if row["category"] == "transformations"]
-    def run_adapter(request):
-        try:
-            proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True, timeout=60)
-            return {"stdout": proc.stdout, "stderr": proc.stderr, "returncode": proc.returncode}
-        except FileNotFoundError as exc:
-            return {"stdout": b"", "stderr": str(exc).encode(), "returncode": None, "failure": "adapter_launch_error"}
-        except subprocess.TimeoutExpired as exc:
-            stdout, stderr = exc.stdout or b"", exc.stderr or b""
-            return {"stdout": stdout.encode() if isinstance(stdout, str) else stdout,
-                    "stderr": stderr.encode() if isinstance(stderr, str) else stderr,
-                    "returncode": None, "failure": "adapter_timeout"}
     output = [replay_entry(row, run_adapter) for row in entries]
     path = ROOT / "verification/unit-replay/results/transformations.jsonl"
     write_results(output, path)
