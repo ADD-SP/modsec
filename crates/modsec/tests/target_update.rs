@@ -1,6 +1,136 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
+fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
+    let cases = [
+        (
+            "REQUEST_PROTOCOL",
+            "HTTP/1.1",
+            "REQUEST_PROTOCOL",
+            false,
+            Request::new("GET").with_protocol(b"1.1"),
+            Request::new("GET").with_protocol(b"2.0"),
+        ),
+        (
+            "REQUEST_LINE",
+            "GET /fruit HTTP/1.1",
+            "REQUEST_LINE",
+            false,
+            Request::with_uri(b"GET", b"/fruit")
+                .with_protocol(b"1.1")
+                .with_request_line(b"GET /fruit HTTP/1.1"),
+            Request::with_uri(b"GET", b"/other")
+                .with_protocol(b"1.1")
+                .with_request_line(b"GET /other HTTP/1.1"),
+        ),
+        (
+            "RESPONSE_CONTENT_TYPE",
+            "text/plain",
+            "RESPONSE_CONTENT_TYPE",
+            true,
+            Request::new("GET")
+                .with_response_status(200)
+                .with_response_headers(&[Header {
+                    name: b"Content-Type",
+                    value: b"text/plain",
+                }]),
+            Request::new("GET")
+                .with_response_status(200)
+                .with_response_headers(&[Header {
+                    name: b"Content-Type",
+                    value: b"application/json",
+                }]),
+        ),
+        (
+            "RESPONSE_HEADERS:X-Fruit",
+            "apple",
+            "RESPONSE_HEADERS:X-Fruit",
+            true,
+            Request::new("GET")
+                .with_response_status(200)
+                .with_response_headers(&[Header {
+                    name: b"X-Fruit",
+                    value: b"apple",
+                }]),
+            Request::new("GET")
+                .with_response_status(200)
+                .with_response_headers(&[Header {
+                    name: b"X-Fruit",
+                    value: b"pear",
+                }]),
+        ),
+    ];
+    for (index, (target, condition, update_target, response, positive, negative)) in
+        cases.into_iter().enumerate()
+    {
+        let phase = if response { 3 } else { 1 };
+        let base = "REQUEST_METHOD";
+        for (is_positive, request) in [(true, positive), (false, negative)] {
+            let id = 20901 + index as u32;
+            let direct = Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecRule {target} \"@streq {condition}\" \"id:{id},phase:{phase},deny,status:493\"\n"
+                ))
+                .unwrap();
+            let mut direct_tx = direct.transaction(request);
+            if response {
+                assert_eq!(
+                    direct_tx.process_request_headers().unwrap(),
+                    Outcome::Continue
+                );
+                assert_eq!(
+                    direct_tx.process_response_headers().unwrap(),
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
+                );
+            } else {
+                assert_eq!(
+                    direct_tx.process_request_headers().unwrap(),
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
+                );
+            }
+
+            // Keep the same operator operand as the direct control. The method
+            // candidate differs from that metadata value, so it cannot match.
+            let update = Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecRule {base} \"@streq {condition}\" \"id:{id},phase:{phase},deny,status:493\"\nSecRuleUpdateTargetById {id} \"{update_target}\"\n"
+                ))
+                .unwrap();
+            let mut update_tx = update.transaction(request);
+            if response {
+                assert_eq!(
+                    update_tx.process_request_headers().unwrap(),
+                    Outcome::Continue
+                );
+                assert_eq!(
+                    update_tx.process_response_headers().unwrap(),
+                    Outcome::Continue
+                );
+            } else {
+                assert_eq!(
+                    update_tx.process_request_headers().unwrap(),
+                    Outcome::Continue
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn startup_remove_by_id_applies_to_rules_declared_later_too() {
     let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19101,phase:1,deny,status:403\"\nSecRuleRemoveById 19101\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19102,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));

@@ -11,9 +11,13 @@ pub struct TransactionState {
     values: BTreeMap<String, Vec<u8>>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
+    web_app_id: Option<Vec<u8>>,
 }
 
 impl TransactionState {
+    pub(crate) fn set_web_app_id(&mut self, value: &[u8]) {
+        self.web_app_id = Some(value.to_vec());
+    }
     pub(crate) fn set_matched(&mut self, value: Vec<u8>, name: Vec<u8>) {
         self.matched_value = Some(value);
         self.matched_name = Some(name);
@@ -272,11 +276,40 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("WEBAPPID") {
+                let value = self
+                    .web_app_id
+                    .as_deref()
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("UNIQUE_ID") {
                 let value = request
                     .and_then(crate::Request::unique_id)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // Response metadata is transaction-owned and becomes available only
+            // in phases whose request view retains it (phase 3 onward).
+            if reference.eq_ignore_ascii_case("RESPONSE_STATUS")
+                || reference.eq_ignore_ascii_case("STATUS")
+                || reference.eq_ignore_ascii_case("STATUS_LINE")
+                || reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
+            {
+                let Some(request) = request else {
+                    return Err(StateError::MissingVariable(reference.to_owned()));
+                };
+                if reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL") {
+                    if let Some(protocol) = request.response_protocol() {
+                        output.extend_from_slice(protocol);
+                    }
+                } else if let Some(status) = request.response_status() {
+                    output.extend_from_slice(status.to_string().as_bytes());
+                }
                 remaining = &after[end + 1..];
                 continue;
             }

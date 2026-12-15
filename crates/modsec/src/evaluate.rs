@@ -92,6 +92,41 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
+fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason> {
+    // The typed explanation currently describes raw byte equality only. If
+    // evaluation transformed the subject or expanded the operand, these AST
+    // bytes are not necessarily the operands that actually matched.
+    if !rule.transformations.is_empty() {
+        return None;
+    }
+    let mut leaves = conditions(&rule.condition);
+    let (leaf, transformations, _) = leaves.next()?;
+    if leaves.next().is_some() {
+        return None;
+    }
+    if transformations.is_some_and(|items| !items.is_empty()) {
+        return None;
+    }
+    match leaf {
+        RuleCondition::RequestVariables {
+            selectors,
+            operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+            parameter,
+            negated: false,
+            ..
+        } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD") => {
+            if parameter.contains("%{") {
+                return None;
+            }
+            Some(crate::MatchReason::RequestMethodEquals {
+                method: method.to_vec(),
+                expected: parameter.as_bytes().to_vec(),
+            })
+        }
+        _ => None,
+    }
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -116,6 +151,7 @@ pub(super) fn request_headers(
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
+    message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
@@ -511,6 +547,8 @@ pub(super) fn request_headers(
                                 || family == "ARGS_GET_NAMES"
                                 || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
+                                || family == "REQUEST_HEADERS_NAMES"
+                                || family == "RESPONSE_HEADERS_NAMES"
                                 || family == "REQUEST_COOKIES"
                             {
                                 let mut values = Vec::new();
@@ -1359,6 +1397,7 @@ pub(super) fn request_headers(
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         if let Some(message) = message_record.take() {
+                            message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
                         }
                         if let Some(observer) = observer {
@@ -1444,6 +1483,7 @@ pub(super) fn request_headers(
                     })
                     .collect::<Result<Vec<_>, _>>()?;
             }
+            message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
         }
         if let Some(observer) = observer {
@@ -1589,6 +1629,7 @@ mod tests {
                 None,
                 0,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1623,6 +1664,7 @@ mod tests {
                 None,
                 0,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1653,6 +1695,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
             )
@@ -1741,6 +1784,7 @@ mod tests {
                 None,
                 0,
                 &mut messages,
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1811,6 +1855,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
             ),
