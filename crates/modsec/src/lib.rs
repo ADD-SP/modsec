@@ -3491,6 +3491,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        // Phase 2 computes a bounded inspected view retained by the transaction.
+        // Rebind only this rule-facing snapshot in subsequent stages; the public
+        // request and caller-owned bytes continue to borrow the original input.
+        let request = if phase > 2 && self.body_processed {
+            self.request_body_decision
+                .filter(|decision| decision.inspection_enabled())
+                .map(|decision| request.with_request_body(decision.inspected_body()))
+                .unwrap_or(request)
+        } else {
+            request
+        };
         let processed = match phase {
             2 => &mut self.body_processed,
             3 => &mut self.response_headers_processed,
