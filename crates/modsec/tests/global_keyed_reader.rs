@@ -662,3 +662,42 @@ fn global_expirevar_namespace_is_case_sensitive_and_does_not_skip_later_actions(
         );
     }
 }
+
+#[test]
+fn global_expiry_original_two_second_sequence_keeps_uppercase_value() {
+    use modsec::collections::GlobalCollection;
+    use std::time::Duration;
+
+    let state = GlobalCollection::new();
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\n\
+             SecRule REQUEST_URI \"@streq /seed\" \"id:812301,phase:1,pass,nolog,setvar:GLOBAL.positive=apple,expirevar:GLOBAL.positive=2,setvar:GLOBAL.baseline=apple\"\n\
+             SecRule GLOBAL:positive \"@streq apple\" \"id:812303,phase:1,pass,log,msg:'positive-apple',logdata:'value=%{GLOBAL.positive}'\"\n\
+             SecRule GLOBAL:baseline \"@streq apple\" \"id:812304,phase:1,pass,log,msg:'baseline-apple',logdata:'value=%{GLOBAL.baseline}'\"\n",
+        )
+        .unwrap()
+        .with_global_state(&state);
+
+    for uri in ["/seed", "/read"] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let labels: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect();
+        assert!(labels.contains(&"positive-apple"));
+        assert!(labels.contains(&"baseline-apple"));
+    }
+    std::thread::sleep(Duration::from_millis(2500));
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/read-after-natural-wait"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let labels: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect();
+    assert!(labels.contains(&"positive-apple"));
+    assert!(labels.contains(&"baseline-apple"));
+}
