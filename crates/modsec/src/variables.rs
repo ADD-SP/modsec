@@ -8,20 +8,39 @@ use std::borrow::Cow;
 use std::{error::Error, fmt, time::SystemTime};
 
 /// Failure while resolving a time-derived request variable.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug)]
 pub enum VariableResolutionError {
     /// The system clock is earlier than the Unix epoch.
     ClockBeforeUnixEpoch,
+    /// Local civil-time projection failed.
+    LocalTime(crate::clock::ClockError),
 }
 
 impl fmt::Display for VariableResolutionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::ClockBeforeUnixEpoch => f.write_str("system clock is before the Unix epoch"),
+            Self::LocalTime(error) => write!(f, "local time resolution failed: {error}"),
         }
     }
 }
-impl Error for VariableResolutionError {}
+impl Error for VariableResolutionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::LocalTime(error) => Some(error),
+            Self::ClockBeforeUnixEpoch => None,
+        }
+    }
+}
+impl PartialEq for VariableResolutionError {
+    fn eq(&self, other: &Self) -> bool {
+        matches!(
+            (self, other),
+            (Self::ClockBeforeUnixEpoch, Self::ClockBeforeUnixEpoch)
+        )
+    }
+}
+impl Eq for VariableResolutionError {}
 
 fn epoch_seconds(now: SystemTime) -> Result<u64, VariableResolutionError> {
     now.duration_since(std::time::UNIX_EPOCH)
@@ -128,10 +147,11 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "TIME",
         "TIME_DAY",
         "TIME_EPOCH",
+        "DURATION",
         "TIME_HOUR",
         "TIME_MIN",
-        "TIME_MON",
         "TIME_SEC",
+        "TIME_MON",
         "TIME_WDAY",
         "TIME_YEAR",
         "XML",
@@ -209,6 +229,27 @@ impl RequestVariables {
     ) -> Result<Option<Vec<Value<'a>>>, VariableResolutionError> {
         if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
             return Self::time_epoch_at(SystemTime::now()).map(Some);
+        }
+        if selector.eq_ignore_ascii_case(b"TIME_HOUR") {
+            let hour = crate::clock::local_hour().map_err(VariableResolutionError::LocalTime)?;
+            return Ok(Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(format!("{hour:02}").into_bytes()),
+            }]));
+        }
+        for (name, component) in [(b"TIME_MIN".as_slice(), 1u8), (b"TIME_SEC".as_slice(), 2u8)] {
+            if selector.eq_ignore_ascii_case(name) {
+                let value = if component == 1 {
+                    crate::clock::local_minute()
+                } else {
+                    crate::clock::local_second()
+                }
+                .map_err(VariableResolutionError::LocalTime)?;
+                return Ok(Some(vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(format!("{value:02}").into_bytes()),
+                }]));
+            }
         }
         Ok(Self::resolve(request, selector))
     }
@@ -417,15 +458,14 @@ impl RequestVariables {
                     bytes: Cow::Borrowed(protocol),
                 }]
             }),
-            // v3.0.17 exposes only the media type token (not parameters or
-            // the complete Content-Type field). Preserve the field's bytes.
+            // v3.0.17 exposes the pre-parameter media type token without
+            // trimming its bytes. Whitespace around the token is observable.
             b"RESPONSE_CONTENT_TYPE" => request.response_headers().map(|headers| {
                 let value = headers
                     .iter()
                     .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                     .map_or(&[][..], |header| header.value);
                 let token = value.split(|byte| *byte == b';').next().unwrap_or_default();
-                let token = trim_ascii(token);
                 vec![Value {
                     key: None,
                     bytes: Cow::Borrowed(token),
@@ -637,16 +677,6 @@ impl RequestVariables {
             })
             .collect()
     }
-}
-
-fn trim_ascii(mut bytes: &[u8]) -> &[u8] {
-    while bytes.first().is_some_and(u8::is_ascii_whitespace) {
-        bytes = &bytes[1..];
-    }
-    while bytes.last().is_some_and(u8::is_ascii_whitespace) {
-        bytes = &bytes[..bytes.len() - 1];
-    }
-    bytes
 }
 
 fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {

@@ -104,6 +104,7 @@ pub(super) fn request_headers(
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    parse_xml_into_args: crate::request_body::XmlArgsMode,
     web_app_id: &str,
     request_body_error: bool,
     request_body_error_message: Option<&str>,
@@ -114,12 +115,13 @@ pub(super) fn request_headers(
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
-) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
+    messages: &mut Vec<crate::RuleMessage>,
+    process_cpu_start: Result<f64, nix::errno::Errno>,
+) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
-        return Ok((Outcome::Continue, Vec::new()));
+        return Ok(Outcome::Continue);
     }
-    let mut messages = Vec::new();
     let mut global_key: Option<String> = None;
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
@@ -220,7 +222,9 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
-                        if selector.eq_ignore_ascii_case("MATCHED_VAR") {
+                        if selector.eq_ignore_ascii_case("MATCHED_VAR")
+                            || selector.eq_ignore_ascii_case("MATCHED_VAR_NAME")
+                        {
                             // MATCHED_VAR is scoped to the current rule evaluation.
                             // In a chain, `matched` carries the preceding member's
                             // successful context; an independent rule starts with
@@ -228,8 +232,14 @@ pub(super) fn request_headers(
                             if let Some((value, name)) = prior_match_context.as_ref() {
                                 let context_name = name.clone();
                                 has_candidate = true;
+                                let target_value =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
                                 let transformed = apply_rule_transformations(
-                                    value,
+                                    target_value,
                                     transformations,
                                     unicode_map,
                                 )?;
@@ -424,7 +434,22 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("TIME_EPOCH") {
+                        let candidate_values = if selector.eq_ignore_ascii_case("DURATION") {
+                            let start =
+                                process_cpu_start.map_err(TransactionError::ProcessClock)?;
+                            let now = crate::process_clock::process_cpu_seconds()
+                                .map_err(TransactionError::ProcessClock)?;
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(
+                                    format!("{:.6}", now - start).into_bytes(),
+                                ),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("TIME_EPOCH")
+                            || selector.eq_ignore_ascii_case("TIME_HOUR")
+                            || selector.eq_ignore_ascii_case("TIME_MIN")
+                            || selector.eq_ignore_ascii_case("TIME_SEC")
+                        {
                             Some(
                                 crate::RequestVariables::try_resolve(request, selector.as_bytes())
                                     .map_err(TransactionError::VariableResolution)?
@@ -450,7 +475,9 @@ pub(super) fn request_headers(
                             .next()
                             .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
                         {
-                            if request_body_processor != "XML" {
+                            if request_body_processor != "XML"
+                                || parse_xml_into_args == crate::request_body::XmlArgsMode::OnlyArgs
+                            {
                                 None
                             } else {
                                 let query = selector
@@ -1353,13 +1380,10 @@ pub(super) fn request_headers(
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
                         }
-                        return Ok((
-                            Outcome::Deny {
-                                status: *status,
-                                rule_id: rule.id,
-                            },
-                            messages,
-                        ));
+                        return Ok(Outcome::Deny {
+                            status: *status,
+                            rule_id: rule.id,
+                        });
                     }
                 }
             }
@@ -1445,7 +1469,7 @@ pub(super) fn request_headers(
             global_key = Some(key);
         }
     }
-    Ok((Outcome::Continue, messages))
+    Ok(Outcome::Continue)
 }
 
 #[cfg(test)]
@@ -1556,6 +1580,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1566,9 +1591,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
+                Ok(0.0),
             )
-            .unwrap()
-            .0,
+            .unwrap(),
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
@@ -1588,6 +1614,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1598,9 +1625,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
+                Ok(0.0),
             )
-            .unwrap()
-            .0,
+            .unwrap(),
             Outcome::Continue
         );
         assert_eq!(
@@ -1617,6 +1645,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1627,9 +1656,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
+                Ok(0.0),
             )
-            .unwrap()
-            .0,
+            .unwrap(),
             Outcome::Continue
         );
     }
@@ -1687,6 +1717,7 @@ mod tests {
             ),
         ];
         let mut state = TransactionState::default();
+        let mut messages = Vec::new();
         assert_eq!(
             request_headers(
                 EvaluationStage {
@@ -1701,6 +1732,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1711,40 +1743,43 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut messages,
+                Ok(0.0),
             )
             .unwrap(),
-            (
-                Outcome::Deny {
-                    status: 403,
-                    rule_id: 2
+            Outcome::Deny {
+                status: 403,
+                rule_id: 2
+            }
+        );
+        assert_eq!(
+            messages,
+            vec![
+                crate::RuleMessage {
+                    rule_id: 1,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
                 },
-                vec![
-                    crate::RuleMessage {
-                        rule_id: 1,
-                        message: None,
-                        logdata: None,
-                        tags: Vec::new(),
-                        version: None,
-                        revision: None,
-                        severity: None,
-                        accuracy: Some(0),
-                        maturity: Some(0),
-                        audit_logging: None,
-                    },
-                    crate::RuleMessage {
-                        rule_id: 2,
-                        message: None,
-                        logdata: None,
-                        tags: Vec::new(),
-                        version: None,
-                        revision: None,
-                        severity: None,
-                        accuracy: Some(0),
-                        maturity: Some(0),
-                        audit_logging: None,
-                    },
-                ]
-            )
+                crate::RuleMessage {
+                    rule_id: 2,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
+                },
+            ]
         );
         assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
         assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
@@ -1768,6 +1803,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1778,6 +1814,8 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
+                Ok(0.0),
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));

@@ -36,3 +36,30 @@ fn rejects_malformed_or_empty_component_signatures() {
         assert!(Engine.load(&source).is_err(), "accepted {directive:?}");
     }
 }
+
+#[test]
+fn component_signatures_must_remain_on_one_physical_line() {
+    let rejected = [
+        "SecComponentSignature \\\n  \"LocalCheck/1.0\"\n",
+        "SecComponentSignature\\\n  \"LocalCheck/1.0\"\n",
+        "SecComponentSignature \"LocalCheck\\\n  /1.0\"\n",
+    ];
+    for input in rejected {
+        assert!(Engine.load(input).is_err(), "accepted {input:?}");
+        let path = std::env::temp_dir().join(format!(
+            "modsec-signature-continuation-{}-{}.conf",
+            std::process::id(),
+            input.len()
+        ));
+        std::fs::write(&path, input).unwrap();
+        assert!(Engine.load_file(&path).is_err(), "accepted file {input:?}");
+        std::fs::remove_file(path).unwrap();
+    }
+
+    let continued_rule = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \\\n",
+        "  \"@streq POST\" \"id:76123,phase:1,pass,nolog\"\n",
+    );
+    assert!(Engine.load(continued_rule).is_ok());
+}

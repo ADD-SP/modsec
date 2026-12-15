@@ -272,9 +272,19 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("UNIQUE_ID") {
+                let value = request
+                    .and_then(crate::Request::unique_id)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("REQUEST_URI_RAW")
                 || reference.eq_ignore_ascii_case("QUERY_STRING")
                 || reference.eq_ignore_ascii_case("REQUEST_PROTOCOL")
+                || reference.eq_ignore_ascii_case("REQUEST_FILENAME")
+                || reference.eq_ignore_ascii_case("REQUEST_BASENAME")
             {
                 let Some(request) = request else {
                     return Err(StateError::MissingVariable(reference.to_owned()));
@@ -286,6 +296,20 @@ impl TransactionState {
                     // ModSecurity, distinct from a request that is unavailable.
                     if let Some(value) = request.uri_query() {
                         output.extend_from_slice(value);
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_FILENAME") {
+                    if let Some(value) =
+                        crate::variables::RequestVariables::resolve(request, b"REQUEST_FILENAME")
+                            .and_then(|values| values.into_iter().next())
+                    {
+                        output.extend_from_slice(&value.bytes);
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_BASENAME") {
+                    if let Some(value) =
+                        crate::variables::RequestVariables::resolve(request, b"REQUEST_BASENAME")
+                            .and_then(|values| values.into_iter().next())
+                    {
+                        output.extend_from_slice(&value.bytes);
                     }
                 } else {
                     let Some(version) = request.protocol() else {
@@ -308,11 +332,74 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("TIME_EPOCH") {
+                let Some(request) = request else {
+                    return Err(StateError::MissingVariable(reference.to_owned()));
+                };
+                let values = crate::RequestVariables::try_resolve(request, b"TIME_EPOCH")
+                    .map_err(|error| StateError::InvalidMacro(format!("TIME_EPOCH: {error}")))?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let value = values
+                    .first()
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(&value.bytes);
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("SERVER_NAME") {
                 let value = request
                     .and_then(crate::Request::server_name)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            let reference_bytes = reference.as_bytes();
+            let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
+                prefix.eq_ignore_ascii_case(b"ARGS")
+                    && reference_bytes
+                        .get(4)
+                        .is_some_and(|separator| matches!(separator, b':' | b'.'))
+            }) {
+                Some((None, &reference_bytes[5..]))
+            } else if reference_bytes
+                .get(..9)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
+            {
+                Some((Some(true), &reference_bytes[9..]))
+            } else if reference_bytes
+                .get(..10)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
+            {
+                Some((Some(false), &reference_bytes[10..]))
+            } else {
+                None
+            };
+            if let Some((source, name)) = argument_source {
+                if name.is_empty() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let req =
+                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let arguments: Vec<&crate::Argument<'_>> = match source {
+                    Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
+                    Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
+                    None => match req.argument_view() {
+                        crate::ArgumentView::Query(args) | crate::ArgumentView::Form(args) => {
+                            args.iter().collect()
+                        }
+                        crate::ArgumentView::Combined { query, form } => {
+                            query.iter().chain(form).collect()
+                        }
+                    },
+                };
+                if let Some(value) = arguments
+                    .into_iter()
+                    .rev()
+                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                {
+                    output.extend_from_slice(value.value);
+                }
                 remaining = &after[end + 1..];
                 continue;
             }
@@ -663,5 +750,19 @@ mod tests {
         );
         assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
         assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
+    }
+
+    #[test]
+    fn empty_keyed_argument_macros_are_invalid() {
+        let request = crate::Request::with_uri(b"GET", b"/");
+        for reference in [b"%{ARGS:}".as_slice(), b"%{ARGS.}".as_slice()] {
+            let mut state = TransactionState::default();
+            let mut action = b"setvar:TX.value=".to_vec();
+            action.extend_from_slice(reference);
+            assert!(matches!(
+                state.apply_setvar_bytes_with_request(&action, None, None, Some(&request)),
+                Err(StateError::InvalidMacro(_))
+            ));
+        }
     }
 }

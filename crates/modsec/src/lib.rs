@@ -662,6 +662,7 @@ pub struct AuditLogSection<'a> {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
+    rule_origins: std::collections::HashMap<u32, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
@@ -679,6 +680,7 @@ pub struct RuleSet {
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
+    parse_xml_into_args: request_body::XmlArgsMode,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
@@ -687,6 +689,19 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Return the declaration location for a uniquely numbered rule loaded from files.
+    /// Rules loaded from in-memory text have no fabricated filesystem location.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7,phase:1,pass\"")?;
+    /// assert_eq!(rules.rule_origin(7), None);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn rule_origin(&self, id: u32) -> Option<&RuleOrigin> {
+        self.rule_origins.get(&id)
+    }
+
     /// Register a synchronous, stateful observer for request-header boundaries.
     /// The observer is shared only by transactions using this ruleset; use interior
     /// synchronization for captured state. It receives no request contents.
@@ -817,6 +832,23 @@ impl RuleSet {
     }
 }
 
+/// File and one-based physical line containing a rule declaration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleOrigin {
+    path: std::path::PathBuf,
+    line: usize,
+}
+impl RuleOrigin {
+    /// Source file path (canonicalized by file loading).
+    pub fn path(&self) -> &std::path::Path {
+        &self.path
+    }
+    /// One-based source line.
+    pub fn line(&self) -> usize {
+        self.line
+    }
+}
+
 /// Stateless loader for supported SecLang rules.
 ///
 /// ```
@@ -930,6 +962,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
+        let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
@@ -956,6 +989,20 @@ impl Engine {
             .map(Ok)?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
+            if logical.is_continued()
+                && original_text
+                    .split_once(char::is_whitespace)
+                    .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecComponentSignature"))
+                && statement::parse_component_signature(original_text).is_ok()
+            {
+                let line = source_map
+                    .position(logical.start_byte())
+                    .map_or(1, |position| position.line);
+                return Err(LoadError::new(
+                    line,
+                    "SecComponentSignature cannot use physical line continuation",
+                ));
+            }
             let normalized_text;
             let text = if original_text
                 .split_once(char::is_whitespace)
@@ -1057,6 +1104,20 @@ impl Engine {
                                 return Err(LoadError::new(
                                     line,
                                     "invalid SecRequestBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecParseXmlIntoArgs" => {
+                        parse_xml_into_args = match directive.body.trim() {
+                            "Off" => request_body::XmlArgsMode::Off,
+                            "On" => request_body::XmlArgsMode::On,
+                            "OnlyArgs" => request_body::XmlArgsMode::OnlyArgs,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecParseXmlIntoArgs value",
                                 ));
                             }
                         };
@@ -1400,7 +1461,7 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) = compile::compile(
+        let compiled = compile::compile(
             statements,
             operators,
             variables,
@@ -1408,7 +1469,21 @@ impl Engine {
             transformations,
             pcre_match_limit,
         )?;
-        let body_mode = match mode {
+        let rule_origins = compiled
+            .declaration_lines
+            .into_iter()
+            .filter_map(|(id, line)| {
+                let origin = origins?.get(line.checked_sub(1)?)?;
+                Some((
+                    id,
+                    RuleOrigin {
+                        path: origin.path.clone(),
+                        line: origin.line,
+                    },
+                ))
+            })
+            .collect();
+        let body_mode = match compiled.mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
             RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
@@ -1418,16 +1493,17 @@ impl Engine {
             path,
         });
         Ok(RuleSet {
+            rule_origins,
             phase_observer: None,
-            mode,
+            mode: compiled.mode,
             audit_engine,
             audit_log_parts,
             audit_destination,
             audit_relevant_status,
-            rules,
+            rules: compiled.rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
-            component_signatures,
+            component_signatures: compiled.component_signatures,
             response_body_access,
             response_body_limit,
             response_body_limit_action,
@@ -1441,6 +1517,7 @@ impl Engine {
                 engine: body_mode,
             },
             request_body_json_depth_limit,
+            parse_xml_into_args,
             response_body_mime_types_cleared,
             arguments_limit,
             argument_separator,
@@ -1464,32 +1541,47 @@ impl Engine {
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
         let lines = sources::load(path.as_ref())?;
+        // Preserve parser spans when the expanded input is still a single
+        // physical source. Any include can shift byte offsets, including a
+        // later parent line, so ranges are withheld for the whole expanded
+        // source unless every line originates in the same file.
+        let source_is_unexpanded = lines
+            .first()
+            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         let source = lines
             .iter()
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(
-            &source,
-            Some(&lines),
-            &config.operators,
-            &config.variables,
-            &config.actions,
-            &config.transformations,
-        )
-        .map_err(|error| {
-            let source_line = lines.get(error.line.saturating_sub(1));
-            match source_line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError {
-                        line: line.line,
-                        ..error
+        let rules = self
+            .load_impl(
+                &source,
+                Some(&lines),
+                &config.operators,
+                &config.variables,
+                &config.actions,
+                &config.transformations,
+            )
+            .map_err(|error| {
+                let source_line = lines.get(error.line.saturating_sub(1));
+                match source_line {
+                    Some(line) => SourceError::RuleAt {
+                        path: line.path.clone(),
+                        source: LoadError {
+                            line: line.line,
+                            // Expanded-source spans are not child-local offsets.
+                            diagnostic_range: if source_is_unexpanded {
+                                error.diagnostic_range
+                            } else {
+                                None
+                            },
+                            ..error
+                        },
                     },
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+                    None => SourceError::Rule(error),
+                }
+            })?;
+        Ok(rules)
     }
 }
 
@@ -2031,6 +2123,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
@@ -2041,8 +2134,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            &mut self.messages,
+            self.process_cpu_start,
         );
-        let (outcome, messages) = match evaluated {
+        let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
                 self.processing_failed = true;
@@ -2050,7 +2145,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Err(error);
             }
         };
-        self.messages.extend(messages);
         self.observe_phase(
             PhaseBoundary::Finished,
             Some(match outcome {
@@ -2112,6 +2206,38 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !decision.inspection_enabled() {
             self.body_processed = true;
             return Ok(Outcome::Continue);
+        }
+        if !self.body_processed
+            && self.request_body_processor == "XML"
+            && self.ruleset.parse_xml_into_args != request_body::XmlArgsMode::Off
+            && self.request.request_body().is_some()
+        {
+            match std::str::from_utf8(decision.inspected_body())
+                .map_err(|error| error.to_string())
+                .and_then(|body| {
+                    crate::xml::leaf_arguments(body).map_err(|error| error.to_string())
+                }) {
+                Ok(values) => {
+                    self.request_body_arguments = Some(
+                        values
+                            .into_iter()
+                            .map(|value| OwnedArgument {
+                                name: crate::fields::ArgumentBytes::Decoded(
+                                    format!("xml.{}", value.attribute.unwrap_or_default())
+                                        .into_bytes(),
+                                ),
+                                value: crate::fields::ArgumentBytes::Decoded(
+                                    value.value.into_bytes(),
+                                ),
+                            })
+                            .collect(),
+                    );
+                }
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error);
+                }
+            }
         }
         if !self.body_processed
             && self.request_body_processor == "URLENCODED"
@@ -2180,7 +2306,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .filter(|_| {
                 matches!(
                     self.request_body_processor.as_str(),
-                    "JSON" | "URLENCODED" | "MULTIPART"
+                    "JSON" | "URLENCODED" | "MULTIPART" | "XML"
                 )
             })
             .map(<[_]>::to_vec);
@@ -2425,6 +2551,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
@@ -2435,10 +2562,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            &mut self.messages,
+            self.process_cpu_start,
         );
         match evaluated {
-            Ok((outcome, messages)) => {
-                self.messages.extend(messages);
+            Ok(outcome) => {
                 if phase != 2 && phase < 4 {
                     self.observe_phase_number(
                         phase,
@@ -2848,7 +2976,7 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
 SecRule MATCHED_VAR "@streq pear"
 "#,
             )
@@ -2863,6 +2991,81 @@ SecRule MATCHED_VAR "@streq pear"
             super::Outcome::Deny {
                 status: 452,
                 rule_id: 900093
+            }
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_uses_chain_match_name_and_resets() {
+        let chain = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900096,phase:1,deny,status:461,chain"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color"
+"#,
+            )
+            .unwrap();
+        let mut positive = chain.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            positive.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900096
+            }
+        );
+        let mut negative = chain.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            negative.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+
+        let independent = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900097,phase:1,pass,nolog"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
+"#,
+            )
+            .unwrap();
+        let mut first = independent.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            first.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        // This fresh transaction must not inherit the preceding green match context.
+        let mut reused = independent.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            reused.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_rejects_empty_selector() {
+        assert!(
+            Engine
+                .load("SecRule MATCHED_VAR_NAME: \"@streq x\" \"id:900099,phase:1,pass\"\n")
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn matched_var_name_target_matches_multibyte_argument_label() {
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS:café \"@streq green\" \"id:900100,phase:1,deny,status:463,chain\"\nSecRule MATCHED_VAR_NAME \"@streq ARGS:café\"\n",
+            )
+            .unwrap();
+        let args = [crate::Argument {
+            name: "café".as_bytes(),
+            value: b"green",
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_arguments(&args));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 463,
+                rule_id: 900100
             }
         );
     }
@@ -2895,8 +3098,8 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
-SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq orange" "id:900089,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
 "#,
             )
@@ -2922,7 +3125,7 @@ SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
         let empty_rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
 "#,
             )
@@ -2943,7 +3146,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
 SecRule MATCHED_VARS "@streq pear"
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,

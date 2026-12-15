@@ -153,6 +153,35 @@ fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
 }
 
 #[test]
+fn metadata_expansion_distinguishes_surviving_and_deleted_tx_labels() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1160,phase:1,pass,setvar:TX.fruit=apple\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1161,phase:1,pass,logdata:'survivor=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1162,phase:1,pass,setvar:TX.fruit=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1163,phase:1,pass,setvar:!TX.fruit\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1164,phase:1,pass,logdata:'deleted=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+    )).unwrap();
+
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    let surviving = get.messages().iter().find(|m| m.rule_id == 1161).unwrap();
+    assert_eq!(surviving.logdata.as_deref(), Some("survivor=apple"));
+    assert_eq!(surviving.tags, ["fruit:apple"]);
+
+    // POST seeds and deletes the label within this transaction before the
+    // observation, proving deletion rather than merely testing absence.
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    let deleted = post.messages().iter().find(|m| m.rule_id == 1164).unwrap();
+    assert_eq!(deleted.logdata.as_deref(), Some("deleted="));
+    assert_eq!(deleted.tags, ["fruit:"]);
+    assert!(post.messages().iter().all(|m| m.rule_id != 1160));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1162));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1163));
+}
+
+#[test]
 fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -1035,4 +1064,49 @@ fn repeated_audit_log_type_directives_use_last_value_in_both_orders() {
         let rules = Engine.load(&source).unwrap();
         assert_eq!(rules.audit_destination().unwrap().log_type, expected);
     }
+}
+
+#[test]
+fn descriptive_metadata_names_accept_ascii_case_variants_on_rules_and_actions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:891,phase:1,pass,ReV:'r Rule',AcCuRaCy:12,MsG:'Rule label'\"\n",
+        "SecAction \"id:892,phase:1,pass,REV:'r Action',MATURITY:78,MSG:'Action label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:893,phase:1,pass,REV:'r Mixed',aCcUrAcY:90,MSG:'Mixed label'\"\n",
+        "SecAction \"id:894,phase:1,pass,REV:'r Mixed action',mAtUrItY:12,MSG:'Mixed action label'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 4);
+    assert_eq!(messages[0].revision.as_deref(), Some("r Rule"));
+    assert_eq!(
+        (messages[0].accuracy, messages[0].maturity),
+        (Some(12), Some(0))
+    );
+    assert_eq!(messages[0].message.as_deref(), Some("Rule label"));
+    assert_eq!(messages[1].revision.as_deref(), Some("r Action"));
+    assert_eq!(
+        (messages[1].accuracy, messages[1].maturity),
+        (Some(0), Some(78))
+    );
+    assert_eq!(messages[1].message.as_deref(), Some("Action label"));
+    assert_eq!(messages[2].revision.as_deref(), Some("r Mixed"));
+    assert_eq!(
+        (messages[2].accuracy, messages[2].maturity),
+        (Some(90), Some(0))
+    );
+    assert_eq!(messages[3].revision.as_deref(), Some("r Mixed action"));
+    assert_eq!(
+        (messages[3].accuracy, messages[3].maturity),
+        (Some(0), Some(12))
+    );
+}
+
+#[test]
+fn unknown_metadata_action_still_fails_loading() {
+    let error = Engine
+        .load("SecRuleEngine On\nSecAction \"id:895,phase:1,pass,unknownMeta:'label'\"\n")
+        .expect_err("unknown action must remain rejected");
+    assert!(error.to_string().contains("unsupported"));
 }

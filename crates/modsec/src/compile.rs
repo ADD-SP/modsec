@@ -196,6 +196,13 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     })
 }
 
+pub(super) struct CompiledRules {
+    pub(super) mode: RuleEngineMode,
+    pub(super) rules: Vec<Rule>,
+    pub(super) component_signatures: Vec<String>,
+    pub(super) declaration_lines: std::collections::HashMap<u32, usize>,
+}
+
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
@@ -203,7 +210,7 @@ pub(super) fn compile(
     action_registry: &crate::ActionRegistry,
     transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
-) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+) -> Result<CompiledRules, LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
     // compiled so a positive update can refer forward as well as backward.
@@ -217,6 +224,7 @@ pub(super) fn compile(
     });
     let mut mode = None;
     let mut rules = Vec::new();
+    let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
@@ -305,7 +313,8 @@ pub(super) fn compile(
                     let scalar_supported = matches!(
                         family.as_str(),
                         "MATCHED_VAR"
-                            | "MATCHED_VARS_NAMES"
+| "MATCHED_VARS_NAMES"
+                            | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
                             | "STATUS"
@@ -658,7 +667,7 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
-                    } else if action == "rev" {
+                    } else if action.eq_ignore_ascii_case("rev") {
                         let rev = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
@@ -681,7 +690,9 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if action == "accuracy" || action == "maturity" {
+                    } else if action.eq_ignore_ascii_case("accuracy")
+                        || action.eq_ignore_ascii_case("maturity")
+                    {
                         let v = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, format!("{action} requires a value"))
                         })?;
@@ -690,7 +701,7 @@ pub(super) fn compile(
                         // v3.0.17 exposes only the first accuracy/maturity action
                         // on a rule message; later metadata actions do not replace it.
                         if accuracy.is_none() && maturity.is_none() {
-                            if action == "accuracy" {
+                            if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy = Some(parsed);
                             } else {
                                 maturity = Some(parsed);
@@ -1152,7 +1163,7 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
-                    } else if action == "rev" {
+                    } else if action.eq_ignore_ascii_case("rev") {
                         let rev = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
@@ -1175,7 +1186,9 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if action == "accuracy" || action == "maturity" {
+                    } else if action.eq_ignore_ascii_case("accuracy")
+                        || action.eq_ignore_ascii_case("maturity")
+                    {
                         let v = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, format!("{action} requires a value"))
                         })?;
@@ -1183,7 +1196,7 @@ pub(super) fn compile(
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
                         // Match the first-metadata-action projection of v3.0.17.
                         if accuracy.is_none() && maturity.is_none() {
-                            if action == "accuracy" {
+                            if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy = Some(parsed);
                             } else {
                                 maturity = Some(parsed);
@@ -1349,6 +1362,9 @@ pub(super) fn compile(
                 if explicit_id && !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
+                if parent.is_none() && explicit_id {
+                    declaration_lines.insert(id, line);
+                }
                 if chain {
                     continuation = Some((id, phase));
                 }
@@ -1509,6 +1525,7 @@ pub(super) fn compile(
                             || matches!(
                                 family.as_str(),
                                 "MATCHED_VAR"
+                                    | "MATCHED_VAR_NAME"
                                     | "MATCHED_VARS"
                                     | "MATCHED_VARS_NAMES"
                                     | "REQUEST_METHOD"
@@ -1570,6 +1587,10 @@ pub(super) fn compile(
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
+                                    | "DURATION"
+                                    | "TIME_HOUR"
+                                    | "TIME_MIN"
+                                    | "TIME_SEC"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
@@ -1807,9 +1828,11 @@ pub(super) fn compile(
             .iter()
             .any(|(a, b)| (*a..=*b).contains(&rule.id))
     });
-    Ok((
-        mode.unwrap_or(RuleEngineMode::On),
-        grouped,
+    declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
+    Ok(CompiledRules {
+        mode: mode.unwrap_or(RuleEngineMode::On),
+        rules: grouped,
         component_signatures,
-    ))
+        declaration_lines,
+    })
 }

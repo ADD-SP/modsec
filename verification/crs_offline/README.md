@@ -10,7 +10,7 @@ The supplied tree is `/opt/owasp-crs-4.31.0`; the mission pins it to CRS commit 
 python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
 ```
 
-The inventory tool uses only Python's standard library and does not execute fixture content. It reports every YAML file; it never filters cases based on support, result, or category.
+The structural inventory uses the existing safe YAML parser and does not execute fixture content. For each relative path it retains the source SHA-256, parsed test ordinal and label, every ordered stage ordinal, original inputs and expectations. Duplicate labels/IDs remain separate by path and ordinal. Read, parse, and unsupported conditions are explicit statuses rather than omitted rows. Output is path-sorted and repeatable. This identity inventory complements the `(suite, revision, source, ordinal, hash)` reconciliation contract in `RECONCILE.md`; it does not itself produce runner comparisons or assert exhaustive discovery. The `engine_stage.py` invocation ledger remains the record of actual calls and outcomes, not a substitute for declared test/stage inventory. A later coordinator must join those ledgers by stable source identity and ordinal/hash, preserve unmatched/error rows, and must not infer coverage from counts. Synthetic KATs exercise this boundary only; this is not CRS replay or compatibility evidence.
 
 ## Local stage adapter
 
@@ -150,3 +150,9 @@ The native transaction `m_rulesMessages` collection is the ordered stored rule-m
 The scoped offline sequence run covered two selected multi-stage cases (8 expected log-ID assertions total) using the generated 27-file profile and native v3.0.17 runner. All 8 expected-ID assertions failed. This records only the observed assertion outcomes for those selected fixtures; it does **not** establish CRS parity, official divergence, or a complete suite result. Cause and attribution remain pending. Preserve the raw run report and fixture inventory alongside any reproduction; do not infer an engine defect from these assertions alone. Adapter/profile/native known-answer controls pass locally, but establish transport and observation behavior only, not fixture compatibility.
 
 The public-engine stage bridge now invokes phase-five logging after each transaction's available request/response stages. Its `LOGGING` observation reports the actual engine outcome, audit eligibility (`true`/`false`/`unavailable`), and accumulated message rule IDs; it does not dispatch or write audit records. A failed rules load remains a failed load, and fixture assertions remain explicitly unobserved unless separately evaluated.
+
+## Reporting-only inventory join
+
+`join_ledger.py` joins a saved inventory JSON document and an array of already-recorded stage reports (`--inventory` and `--reports`). It does not invoke an engine, parse fixtures, or evaluate predicates. Exact path/ordinal/source-hash identity is used; repeated identities remain repeated and are flagged. The full source reports (including raw transcript encodings), inventory status, stage ledger rows, transcript completeness assessments, transport/read/timeout/parse indicators, and prepared assertion states remain available in output. Missing and extra reports are explicit. Transport reliability, transcript completeness, and assertion evaluation are separate; a zero process exit does not establish completeness or success. Predicate support/evaluation is a later increment.
+
+Focused synthetic KATs: `python3 -m unittest discover -s verification/crs_offline -p 'test_join_ledger.py'`. No engine executable or corpus is needed.
