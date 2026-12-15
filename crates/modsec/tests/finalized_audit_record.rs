@@ -362,8 +362,10 @@ fn phase_three_selected_h_and_sink_keep_original_logdata_occurrences() {
         [7341, 7342, 7343, 7344]
     );
 
+    type MessageIds = Vec<u64>;
+    type RawLogdata = Vec<Option<Vec<u8>>>;
     #[derive(Default)]
-    struct Projected(Vec<(Vec<u64>, Vec<Option<Vec<u8>>>)>);
+    struct Projected(Vec<(MessageIds, RawLogdata)>);
     impl modsec::AuditFactsSink for Projected {
         type Error = &'static str;
         fn write_facts(
