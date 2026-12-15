@@ -5,6 +5,8 @@
 - [MATCHED-VAR-TARGET-001](MATCHED-VAR-TARGET-001.md) — native v3.0.17 and Rust do not match a subsequent `MATCHED_VAR` target in the measured ordinary-rule case; broader lifecycle semantics remain open.
 
 This directory records reproducible behavior differences by stable identifier.
+
+- [NAMED-PHASE-ALIASES-001](NAMED-PHASE-ALIASES-001.md) — named REQUEST/RESPONSE/LOGGING mappings have bounded ordinary-rule evidence; native SecDefaultAction slot selection is not established by the tested matching-phase or implicit-rule timing cases.
 Evidence artifacts retain full raw inputs and results; this index distinguishes
 engine behavior from verification-adapter faults.
 
