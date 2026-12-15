@@ -445,3 +445,20 @@ A native row is reliable only when every explicit stage binding resolves to an e
 ### Declaration-level channel ledger
 
 `inventory_report.py` preserves every declared stage/transaction actual comparison independently from native and Rust fixture assertions. Each actual field reports `equal`/`different` when measured, `not_applicable` only when both bound observations explicitly mark it outside their observation domain, `unavailable` when a known mapped channel is absent, `unknown_mapping` for an unmapped requested field, `untrusted_binding` when declaration-to-position linkage fails, or `prerequisite_failure` when provenance/execution prerequisites fail. Missing values alone do not establish non-applicability. Assertions remain verbatim, separate evidence; they never substitute for measurements. A phase return is not an outcome, and a `Continue` result is not treated as HTTP 200. This reporting-only inventory is not a suite run or compatibility claim.
+
+`inventory_report.py` emits `declaration_summary` from manifest test positions and
+explicit pair stage bindings, independently of native/Rust output presence. Case,
+stage, and expected-key denominators are separate; unresolved expectation schema
+is explicit. Comparison totals count only measured `equal`/`different` actual
+fields; paired declarations with missing or unbound observations remain outside
+that count. Assertion totals count producer assertions, not fixture assertion
+results. This is reporting over supplied synthetic/local artifacts, not execution,
+and does not establish unlisted stages, keys, or compatibility.
+
+The focused report KAT uses two synthetic fruit cases, two declared stages per
+case, and two expectation keys per case. It checks empty, one-sided, and paired
+observations, plus digest mismatch, duplicate/orphan rows, and unresolved
+expectation schema; no missing observation is measured or passed. A generated
+780-position ledger checks declaration arithmetic without reading fixtures or
+running producers. These are schema/report checks only; this is not a general
+denominator or compatibility claim.
