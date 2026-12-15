@@ -77,6 +77,34 @@ pub fn apply_prepared(
     }
 }
 
+/// Apply a compiled sequence while preserving the borrowed-input fast path until
+/// a transformation actually needs owned bytes. `None` resets the sequence to
+/// its original input, matching `t:none`; failures stop evaluation immediately.
+pub fn apply_prepared_sequence<'a>(
+    input: &'a [u8],
+    transformations: &[PreparedTransformation],
+    unicode_map: Option<&UnicodeMap>,
+) -> Result<Cow<'a, [u8]>, crate::extension::TransformationError> {
+    let start = transformations
+        .iter()
+        .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
+        .map_or(0, |index| index + 1);
+    let mut value: Option<Vec<u8>> = None;
+    for transformation in &transformations[start..] {
+        let current = value.as_deref().unwrap_or(input);
+        value = Some(match transformation {
+            PreparedTransformation::Custom(custom) => custom.transform(current)?,
+            PreparedTransformation::BuiltIn(builtin) => apply_transformations_with_unicode_map(
+                current,
+                std::slice::from_ref(builtin),
+                unicode_map.map(UnicodeMap::table),
+            )
+            .into_owned(),
+        });
+    }
+    Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
+}
+
 #[cfg(test)]
 mod prepared_extension_tests {
     use super::*;
@@ -107,6 +135,30 @@ mod prepared_extension_tests {
             apply_prepared(b"apple", &PreparedTransformation::Custom(Arc::new(Fail))),
             Err(TransformationError("failed".into()))
         );
+    }
+
+    #[test]
+    fn prepared_sequence_composes_in_order_resets_and_borrows_without_changes() {
+        let mut registry = crate::TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let custom = registry.prepare("fruit").unwrap();
+        let lowercase = registry.prepare("lowercase").unwrap();
+        let value =
+            apply_prepared_sequence(b"APPLE", &[custom.clone(), lowercase.clone()], None).unwrap();
+        assert_eq!(value.as_ref(), b"fruit:apple");
+        let reset = apply_prepared_sequence(
+            b"APPLE",
+            &[
+                lowercase,
+                PreparedTransformation::BuiltIn(Transformation::None),
+                custom,
+            ],
+            None,
+        )
+        .unwrap();
+        assert_eq!(reset.as_ref(), b"fruit:APPLE");
+        let unchanged = apply_prepared_sequence(b"APPLE", &[], None).unwrap();
+        assert!(matches!(unchanged, Cow::Borrowed(b"APPLE")));
     }
 
     #[test]
@@ -318,6 +370,12 @@ pub enum Transformation {
     UrlEncode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
+    /// Set the high bit so each byte has even parity over its low seven bits.
+    ParityEven7bit,
+    /// Set the high bit so each byte has odd parity over its low seven bits.
+    ParityOdd7bit,
+    /// Clear the high bit of every byte.
+    ParityZero7bit,
     /// Replace each `/* ... */` comment with one space; unterminated comments
     /// consume the rest of the input and are also replaced with one space.
     ReplaceComments,
@@ -353,6 +411,9 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "hexDecode" => Transformation::HexDecode,
         "urlEncode" => Transformation::UrlEncode,
         "length" => Transformation::Length,
+        "parityEven7bit" => Transformation::ParityEven7bit,
+        "parityOdd7bit" => Transformation::ParityOdd7bit,
+        "parityZero7bit" => Transformation::ParityZero7bit,
         "compressWhitespace" => Transformation::CompressWhitespace,
         "cmdLine" => Transformation::CmdLine,
         "replaceComments" => Transformation::ReplaceComments,
@@ -431,11 +492,22 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::HexDecode => hex_decode(value),
             Transformation::UrlEncode => url_encode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
+            Transformation::ParityEven7bit => parity_7bit(value, true),
+            Transformation::ParityOdd7bit => parity_7bit(value, false),
+            Transformation::ParityZero7bit => map_if_changed(value, |byte| byte & 0x7f),
             Transformation::ReplaceComments => replace_comments(value),
             Transformation::RemoveCommentsChar => remove_comments_char(value),
         };
     }
     value
+}
+
+fn parity_7bit(value: Cow<'_, [u8]>, even: bool) -> Cow<'_, [u8]> {
+    map_if_changed(value, |byte| {
+        let low = byte & 0x7f;
+        let odd_ones = low.count_ones() % 2 != 0;
+        if odd_ones == even { low | 0x80 } else { low }
+    })
 }
 
 pub(crate) fn transformation_rounds_with_map(
@@ -709,7 +781,8 @@ fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     for &byte in value.as_ref() {
         if byte == b' ' {
             output.push(b'+');
-        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_')
+        {
             output.push(byte);
         } else {
             output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
@@ -1155,6 +1228,42 @@ mod tests {
     use super::*;
 
     #[test]
+    fn seven_bit_parity_transforms_cover_every_byte_and_borrow_unchanged_inputs() {
+        let input: Vec<u8> = (0..=255).collect();
+        for (transformation, even) in [
+            (Transformation::ParityEven7bit, true),
+            (Transformation::ParityOdd7bit, false),
+        ] {
+            let output = apply_transformations(&input, &[transformation]);
+            let expected: Vec<u8> = input
+                .iter()
+                .map(|byte| {
+                    let low = byte & 0x7f;
+                    let odd_ones = low.count_ones() % 2 != 0;
+                    if odd_ones == even { low | 0x80 } else { low }
+                })
+                .collect();
+            assert_eq!(output.as_ref(), expected);
+        }
+        assert_eq!(
+            apply_transformations(b"label", &[Transformation::ParityZero7bit]).as_ref(),
+            b"label"
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::ParityEven7bit]).as_ref(),
+            b""
+        );
+        assert!(matches!(
+            apply_transformations(b"label", &[Transformation::ParityZero7bit]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(&[0xff, 0x80, 0x41], &[Transformation::ParityZero7bit]).as_ref(),
+            &[0x7f, 0, 0x41]
+        );
+    }
+
+    #[test]
     fn byte_conversion_transformations_cover_known_answers_and_invalid_hex() {
         assert_eq!(
             apply_transformations(b"", &[Transformation::Base64Encode]).as_ref(),
@@ -1183,6 +1292,10 @@ mod tests {
         assert_eq!(
             apply_transformations(b"*~", &[Transformation::UrlEncode]).as_ref(),
             b"*%7E"
+        );
+        assert_eq!(
+            apply_transformations(b"-._", &[Transformation::UrlEncode]).as_ref(),
+            b"-._"
         );
         assert_eq!(
             apply_transformations(b"fruit", &[Transformation::UrlEncode]).as_ref(),

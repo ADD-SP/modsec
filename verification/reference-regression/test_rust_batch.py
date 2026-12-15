@@ -35,11 +35,11 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertTrue(all(value["disposition"] == "not_evaluated" for value in result.values()))
 
     def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
-        case = {"rules": ["exact"], "request": {"body": "opaque"}, "response": {"body": ["x"]},
+        case = {"rules": ["exact"], "request": {"body": ["opaque"]}, "response": {"body": ["x"]},
                 "client": {"ip": "127.0.0.1"}, "expected": {"http_code": 200}}
         fields = MODULE.fixture_field_dispositions(case)
         self.assertTrue(fields["rules"].startswith("supplied_and_preserved_in_original_record"))
-        self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
+        self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["request.method"], "not_supplied")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
         self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
@@ -50,7 +50,7 @@ class RustBatchFrameTests(unittest.TestCase):
                 "request": {"method": "GET", "uri": "/", "headers": {}}}
         fields = frame(case).split("\t")
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
-        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0"])
+        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0", "0", ""])
 
     def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
         rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
@@ -139,6 +139,48 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertEqual(len(replies), 2)
         self.assertIn("accepted=false;stages=request_headers=deny(status=418;rule_id=17)", replies[0])
         self.assertIn("accepted=true;stages=request_headers=continue", replies[1])
+
+    def test_body_known_answers_through_public_engine_binary(self):
+        import subprocess
+        rule = 'SecRule REQUEST_BODY "@streq café" "id:71,phase:2,deny,status:418"'
+        base = ["SecRuleEngine On", "SecRequestBodyAccess On", rule]
+        def case(body_marker):
+            value = {"method": "POST", "uri": "/", "headers": {}}
+            if body_marker is not None:
+                value["body"] = body_marker
+            return {"rules": base, "request": value}
+        cases = [case(None), case([]), case([""]), case(["caf", "é"]), case(["café"])]
+        nul_case = case(["caf\0ignored", "é"])
+        cases.append(nul_case)
+        # An engine-visible known answer: the official C-string conversion
+        # truncates this chunk to `caf`, which the phase-2 rule must observe.
+        nul_control = {"rules": ["SecRuleEngine On", "SecRequestBodyAccess On",
+                                 'SecRule REQUEST_BODY "@streq caf" "id:72,phase:2,deny,status:419"'],
+                       "request": {"method": "POST", "uri": "/", "headers": {},
+                                   "body": ["caf\0ignored"]}}
+        cases.append(nul_control)
+        wires = [frame(item) for item in cases]
+        for item, wire in zip(cases, wires):
+            request = item["request"]
+            expected = b"" if "body" not in request else MODULE.upstream_body_bytes(request["body"])
+            encoded = wire.split("\t")[-1]
+            self.assertEqual(bytes.fromhex(encoded), expected)
+        self.assertEqual(wires[0].split("\t")[-2:], ["0", ""])
+        self.assertEqual(wires[1].split("\t")[-2:], ["1", ""])
+        self.assertEqual(wires[2].split("\t")[-2:], ["1", ""])
+        self.assertEqual(bytes.fromhex(wires[5].split("\t")[-1]), b"caf\xc3\xa9")
+        malformed = wires[0].rsplit("\t", 1)[0] + "\tzz"
+        child = subprocess.run([str(self.binary)], input="\n".join(wires + [malformed]) + "\n",
+                               text=True, capture_output=True, check=True)
+        replies = child.stdout.splitlines()
+        self.assertEqual(len(replies), 8)
+        self.assertIn("request_body=deny(status=418;rule_id=71)", replies[3])
+        self.assertIn("request_body=deny(status=418;rule_id=71)", replies[4])
+        self.assertTrue(replies[0].startswith("observed\t"))
+        self.assertTrue(replies[1].startswith("observed\t"))
+        self.assertIn("request_body=deny(status=418;rule_id=71)", replies[5])
+        self.assertIn("request_body=deny(status=419;rule_id=72)", replies[6])
+        self.assertTrue(replies[7].startswith("frame_error\tinvalid_hex"))
 
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
@@ -289,7 +331,7 @@ class AssertionDispositionTests(unittest.TestCase):
             def __init__(self, *args, **kwargs):
                 self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(), io.StringIO()
                 self.returncode = 0
-        case_data = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}, "body": "opaque"},
+        case_data = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}, "body": ["opaque"]},
                      "response": {"body": ["x"]}, "client": {"ip": "127.0.0.1"},
                      "expected": {"http_code": 200}}
         with tempfile.TemporaryDirectory() as directory:
@@ -305,7 +347,7 @@ class AssertionDispositionTests(unittest.TestCase):
         row = next(json.loads(line) for line in output.getvalue().splitlines() if '"source"' in line)
         self.assertEqual(row["disposition"], "phase1_only_incomplete")
         fields = row["field_disposition"]
-        self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
+        self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
         self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
 

@@ -17,6 +17,10 @@ int main(){
  const std::string direct="SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:98101,phase:1,deny,status:451\"\n";
  const std::string chain="SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:98201,phase:1,deny,status:452,chain\"\nSecRule MATCHED_VARS \"@streq pear\" \"id:98202\"\n";
  int rc=0; rc|=run("direct",direct,{"pear"}); rc|=run("direct",direct,{"apple"});
+ const std::string transform_chain_a="SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:98501,phase:1,deny,status:457,t:lowercase,chain\"\nSecRule MATCHED_VAR \"@streq PEAR\" \"t:none\"\n";
+ const std::string transform_chain_b="SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq PEAR\" \"id:98502,phase:1,deny,status:458,t:none,chain\"\nSecRule MATCHED_VAR \"@streq pear\" \"t:lowercase\"\n";
+ rc|=run("member-transform-lowercase-none",transform_chain_a,{"PEAR"});
+ rc|=run("member-transform-none-lowercase",transform_chain_b,{"PEAR"});
  rc|=run("chain-one",chain,{"pear"}); rc|=run("chain-one-miss",chain,{"apple"});
  rc|=run("chain-distinct",chain,{"apple","pear"});
  rc|=run("chain-repeat",chain,{"pear","pear"});

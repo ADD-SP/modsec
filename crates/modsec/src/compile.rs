@@ -140,9 +140,36 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 }
 
 /// Validate parsed statements and compile their supported semantics.
+fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
+    Some(match name.to_ascii_lowercase().as_str() {
+        "@unconditionalmatch" => "@unconditionalMatch",
+        "@pm" => "@pm",
+        "@pmfromfile" | "@pmf" => "@pmFromFile",
+        "@rx" => "@rx",
+        "@streq" => "@streq",
+        "@validatebyterange" => "@validateByteRange",
+        "@validateurlencoding" => "@validateUrlEncoding",
+        "@validateutf8encoding" => "@validateUtf8Encoding",
+        "@ipmatch" => "@ipMatch",
+        "@ipmatchfromfile" | "@ipmatchf" | "@ipmfromfile" | "@ipmf" => "@ipMatchFromFile",
+        "@contains" => "@contains",
+        "@beginswith" => "@beginsWith",
+        "@endswith" => "@endsWith",
+        "@within" => "@within",
+        "@eq" => "@eq",
+        "@gt" => "@gt",
+        "@ge" => "@ge",
+        "@lt" => "@lt",
+        "@le" => "@le",
+        _ => return None,
+    })
+}
+
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
+    variables: &crate::VariableRegistry,
+    action_registry: &crate::ActionRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -586,6 +613,15 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
+                    } else if entry.argument.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
+                            ));
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -724,6 +760,10 @@ pub(super) fn compile(
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
                 };
+                // The v3.0.17 built-in operator scanner compares names
+                // without case sensitivity. Canonicalize only recognized
+                // built-ins; custom operator names retain their exact spelling.
+                let name = canonical_builtin_operator_name(name).unwrap_or(name);
                 let phrase_matcher = if matches!(name, "@pm") {
                     Some(
                         crate::phrase::PhraseMatcher::compile(parameter)
@@ -741,6 +781,8 @@ pub(super) fn compile(
                 } else {
                     None
                 };
+                let word_operator = name.eq_ignore_ascii_case("@containsWord");
+                let strmatch_operator = name.eq_ignore_ascii_case("@strmatch");
                 let operator = match name {
                     "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@pm" => MethodOperator::Phrase(
@@ -770,7 +812,7 @@ pub(super) fn compile(
                         crate::operators::IpMatch::parse(parameter)
                             .map_err(|e| LoadError::new(line, e.to_string()))?,
                     ),
-                    "@ipMatchFromFile" | "@ipmFromFile" | "@ipmF" => {
+                    "@ipMatchFromFile" | "@ipMatchF" | "@ipmFromFile" | "@ipmF" => {
                         let source = source_path.as_deref().ok_or_else(|| {
                             LoadError::new(line, "@ipMatchFromFile requires a local rule source")
                         })?;
@@ -791,6 +833,8 @@ pub(super) fn compile(
                         )
                     }
                     "@contains" => MethodOperator::String(StringOperator::Contains),
+                    _ if word_operator => MethodOperator::String(StringOperator::ContainsWord),
+                    _ if strmatch_operator => MethodOperator::String(StringOperator::Strmatch),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
                     "@within" => MethodOperator::String(StringOperator::Within),
@@ -897,8 +941,17 @@ pub(super) fn compile(
                     } else if action == "t" {
                         match value.unwrap_or("") {
                             "none" => transformations.clear(),
+                            // The generated v3 SecLang lexer recognizes this
+                            // built-in token case-insensitively (t:cmdLine).
+                            // Keep the underscore-separated replay spelling
+                            // distinct; it is not a lexer alias.
                             t => transformations.push(
-                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
+                                (if t.eq_ignore_ascii_case("cmdLine") {
+                                    Some(crate::Transformation::CmdLine)
+                                } else {
+                                    crate::transformations::resolve_builtin(t)
+                                })
+                                .ok_or_else(|| {
                                     LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
@@ -1016,6 +1069,15 @@ pub(super) fn compile(
                             return Err(LoadError::new(
                                 line,
                                 "only initcol:ip=... and literal initcol:global=... are supported",
+                            ));
+                        }
+                    } else if raw_value.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled_actions.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
                             ));
                         }
                     } else {
@@ -1219,6 +1281,8 @@ pub(super) fn compile(
                                     | "ARGS_GET_NAMES"
                                     | "ARGS_POST_NAMES"
                             )
+                            && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                && target.selector.is_some())
                         {
                             return Err(LoadError::new(
                                 line,
@@ -1230,6 +1294,12 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
+                        if target.excluded && variables.get(&family).is_some() {
+                            return Err(LoadError::new(
+                                line,
+                                "custom variable exclusions are not supported",
+                            ));
+                        }
                         let supported = (family == "GLOBAL"
                             && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -1287,6 +1357,7 @@ pub(super) fn compile(
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "XML"
                             ) && target.selector.is_none()
+                            || variables.get(&family).is_some()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),
@@ -1301,11 +1372,15 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported {
+                        if !supported && variables.get(&family).is_none() {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
                     RuleCondition::RequestVariables {
+                        custom_variables: targets
+                            .iter()
+                            .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
+                            .collect(),
                         selectors: targets
                             .iter()
                             .map(|t| {
@@ -1454,7 +1529,11 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
-            let mut conditions = vec![starter.condition.clone()];
+            let mut conditions = vec![RuleCondition::ChainMember {
+                condition: Box::new(starter.condition.clone()),
+                transformations: starter.transformations.clone(),
+                multi_match: starter.multi_match,
+            }];
             if !rules
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
@@ -1462,7 +1541,11 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
-                conditions.push(member.condition.clone());
+                conditions.push(RuleCondition::ChainMember {
+                    condition: Box::new(member.condition.clone()),
+                    transformations: member.transformations.clone(),
+                    multi_match: member.multi_match,
+                });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
                 index += 1;

@@ -81,12 +81,18 @@ pub mod validation;
 pub mod xml;
 
 mod extension;
-pub use extension::{Operator, OperatorError, OperatorRegistrationError, OperatorRegistry};
+pub use extension::{
+    Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
+    OperatorError, OperatorRegistrationError, OperatorRegistry,
+};
+pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
 };
-pub use transformations::{PreparedTransformation, TransformationResolutionError, apply_prepared};
+pub use transformations::{
+    PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
+};
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -159,6 +165,8 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A registered custom rule action failed.
+    Action(extension::ActionError),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -173,6 +181,7 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::Action(error) => write!(f, "custom action failed: {error}"),
         }
     }
 }
@@ -185,6 +194,7 @@ impl Error for TransactionError {
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
+            Self::Action(error) => Some(error),
         }
     }
 }
@@ -299,9 +309,16 @@ enum RuleCondition {
     Always,
     /// Every member of an explicit chain must match before its actions run.
     All(Vec<RuleCondition>),
+    /// One chain member predicate with its independent transform policy.
+    ChainMember {
+        condition: Box<RuleCondition>,
+        transformations: Vec<Transformation>,
+        multi_match: bool,
+    },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
@@ -371,6 +388,8 @@ enum MethodOperator {
 enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
+    /// Invoke a registered caller-defined action.
+    Custom(Arc<dyn extension::Action>),
     /// Stop request processing with the configured status.
     Deny {
         status: u16,
@@ -622,6 +641,7 @@ impl RuleSet {
             audit_decision: None,
             audit_override: None,
             global_binding: self.global_collection.bind(),
+            labels: Vec::new(),
         }
     }
 
@@ -646,7 +666,28 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &OperatorRegistry::new())
+        self.load_impl(
+            source,
+            None,
+            &OperatorRegistry::new(),
+            &VariableRegistry::new(),
+            &ActionRegistry::new(),
+        )
+    }
+
+    /// Load rules with configured custom variables, resolved synchronously at evaluation time.
+    pub fn load_with_variables(
+        &self,
+        source: &str,
+        variables: &VariableRegistry,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(
+            source,
+            None,
+            &OperatorRegistry::new(),
+            variables,
+            &ActionRegistry::new(),
+        )
     }
 
     /// Load using an explicitly configured operator registry. Registered operators
@@ -656,7 +697,28 @@ impl Engine {
         source: &str,
         operators: &OperatorRegistry,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, operators)
+        self.load_impl(
+            source,
+            None,
+            operators,
+            &VariableRegistry::new(),
+            &ActionRegistry::new(),
+        )
+    }
+
+    /// Load rules with explicitly registered synchronous custom actions.
+    pub fn load_with_actions(
+        &self,
+        source: &str,
+        actions: &ActionRegistry,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(
+            source,
+            None,
+            &OperatorRegistry::new(),
+            &VariableRegistry::new(),
+            actions,
+        )
     }
 
     /// Load with a reusable configuration. Registries are copied into the
@@ -667,7 +729,13 @@ impl Engine {
         source: &str,
         config: &EngineConfig,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &config.operators)
+        self.load_impl(
+            source,
+            None,
+            &config.operators,
+            &config.variables,
+            &ActionRegistry::new(),
+        )
     }
 
     fn load_impl(
@@ -675,6 +743,8 @@ impl Engine {
         source: &str,
         origins: Option<&[sources::SourceLine]>,
         operators: &OperatorRegistry,
+        variables: &VariableRegistry,
+        actions: &ActionRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -1114,7 +1184,7 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, pcre_match_limit)?;
+            compile::compile(statements, operators, variables, actions, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1175,17 +1245,23 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines), &config.operators)
-            .map_err(|error| {
-                let source_line = lines.get(error.line.saturating_sub(1));
-                match source_line {
-                    Some(line) => SourceError::RuleAt {
-                        path: line.path.clone(),
-                        source: LoadError::new(line.line, error.message),
-                    },
-                    None => SourceError::Rule(error),
-                }
-            })
+        self.load_impl(
+            &source,
+            Some(&lines),
+            &config.operators,
+            &VariableRegistry::new(),
+            &ActionRegistry::new(),
+        )
+        .map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
     }
 }
 
@@ -1219,6 +1295,7 @@ impl Engine {
 pub struct EngineConfig {
     operators: OperatorRegistry,
     transformations: TransformationRegistry,
+    variables: VariableRegistry,
 }
 
 impl EngineConfig {
@@ -1230,6 +1307,17 @@ impl EngineConfig {
     /// Access the custom operator registry for registration.
     pub fn operators_mut(&mut self) -> &mut OperatorRegistry {
         &mut self.operators
+    }
+
+    /// Access custom variable registrations used by [`Engine::load_with_config`].
+    pub fn variables_mut(&mut self) -> &mut VariableRegistry {
+        &mut self.variables
+    }
+
+    /// Replace custom variable registrations.
+    pub fn with_variables(mut self, variables: VariableRegistry) -> Self {
+        self.variables = variables;
+        self
     }
 
     /// Access transformation registrations for APIs that support compiling and
@@ -1292,6 +1380,7 @@ pub struct Transaction<'s, 'r> {
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
     global_binding: collections::GlobalBinding,
+    labels: Vec<String>,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1315,6 +1404,11 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Read-only labels added by matched custom actions.
+    pub fn labels(&self) -> &[String] {
+        &self.labels
+    }
+
     /// Selected supported request body processor, or an empty string.
     pub fn request_body_processor(&self) -> &str {
         &self.request_body_processor
@@ -1604,6 +1698,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
+            &mut self.labels,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1625,12 +1720,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn observe_phase(&self, boundary: PhaseBoundary, result: Option<PhaseResult>) {
+        self.observe_phase_number(1, boundary, result);
+    }
+
+    fn observe_phase_number(
+        &self,
+        phase: u8,
+        boundary: PhaseBoundary,
+        result: Option<PhaseResult>,
+    ) {
         if let Some(observer) = &self.ruleset.phase_observer {
             // Observer failures must not influence engine behavior. Catch only ordinary
             // Rust unwinding; panic=abort terminates before this handler can run.
             let _ = catch_unwind(AssertUnwindSafe(|| {
                 observer.on_phase(PhaseEvent {
-                    phase: 1,
+                    phase,
                     boundary,
                     result,
                 })
@@ -1640,6 +1744,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        let result = self.process_request_body_inner();
+        self.observe_result(2, &result);
+        result
+    }
+
+    fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         let decision = self
             .ruleset
             .request_body_policy
@@ -1770,6 +1881,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate response-body phase rules once.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(4, PhaseBoundary::Started, None);
+        let result = self.process_response_body_inner();
+        self.observe_result(4, &result);
+        result
+    }
+
+    fn process_response_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
@@ -1829,6 +1947,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate logging phase rules once.
     pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(5, PhaseBoundary::Started, None);
+        let result = self.process_logging_inner();
+        self.observe_result(5, &result);
+        result
+    }
+
+    fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {
         let outcome = self.process_phase_once(5)?;
         self.audit_decision = Some(
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
@@ -1867,6 +1992,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(outcome)
     }
 
+    fn observe_result(&self, phase: u8, result: &Result<Outcome, TransactionError>) {
+        self.observe_phase_number(
+            phase,
+            PhaseBoundary::Finished,
+            Some(match result {
+                Err(_) => PhaseResult::Error,
+                Ok(Outcome::Continue) => PhaseResult::Continue,
+                Ok(_) => PhaseResult::Intervene,
+            }),
+        );
+    }
+
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
         self.process_phase_once_with_request(phase, self.request)
     }
@@ -1898,6 +2035,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
+        if phase != 2 && phase < 4 {
+            self.observe_phase_number(phase, PhaseBoundary::Started, None);
+        }
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -1917,14 +2057,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
+            &mut self.labels,
         );
         match evaluated {
             Ok((outcome, messages)) => {
                 self.messages.extend(messages);
+                if phase != 2 && phase < 4 {
+                    self.observe_phase_number(
+                        phase,
+                        PhaseBoundary::Finished,
+                        Some(if outcome == Outcome::Continue {
+                            PhaseResult::Continue
+                        } else {
+                            PhaseResult::Intervene
+                        }),
+                    );
+                }
                 Ok(outcome)
             }
             Err(error) => {
                 self.processing_failed = true;
+                if phase != 2 && phase < 4 {
+                    self.observe_phase_number(
+                        phase,
+                        PhaseBoundary::Finished,
+                        Some(PhaseResult::Error),
+                    );
+                }
                 Err(error)
             }
         }
@@ -2562,6 +2721,141 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                     phase: 1,
                     boundary: PhaseBoundary::Finished,
                     result: Some(PhaseResult::Intervene)
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn response_body_and_logging_observe_early_returns_and_repeated_calls() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecResponseBodyAccess Off\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        let events = observer.0.lock().unwrap();
+        assert_eq!(
+            events
+                .iter()
+                .filter(|e| e.phase == 4)
+                .copied()
+                .collect::<Vec<_>>(),
+            vec![
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Continue)
+                },
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Continue)
+                },
+            ]
+        );
+        assert_eq!(events.iter().filter(|e| e.phase == 5).count(), 2);
+    }
+
+    #[test]
+    fn request_body_observer_brackets_disabled_inspection_early_return() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecRequestBodyAccess Off\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            observer.0.lock().unwrap().as_slice(),
+            &[
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Continue)
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn request_body_observer_reports_rejection_and_processing_error() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecRequestBodyLimit 1\nSecRequestBodyLimitAction Reject\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let body = b"fruit";
+        let mut rejected = rules.transaction(Request::new("POST").with_request_body(body));
+        assert_eq!(
+            rejected.process_request_body().unwrap(),
+            Outcome::RequestBodyRejected { status: 403 }
+        );
+        assert_eq!(
+            observer.0.lock().unwrap().as_slice(),
+            &[
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Intervene)
+                },
+            ]
+        );
+
+        observer.0.lock().unwrap().clear();
+        let rules = Engine
+            .load("SecRuleEngine On\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"multipart/form-data; boundary=fruit",
+        }];
+        let mut malformed = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(b"not a multipart body"),
+        );
+        let error = malformed.process_request_body().unwrap_err();
+        assert!(matches!(
+            error,
+            super::TransactionError::RequestBodyProcessing(_)
+        ));
+        assert_eq!(
+            observer.0.lock().unwrap().as_slice(),
+            &[
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Error)
                 },
             ]
         );
