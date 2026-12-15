@@ -114,6 +114,8 @@ fn process_line(line: &str) -> String {
             "validateUtf8Encoding" => invalid_utf8_encoding(&input),
             "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
             "contains" => StringOperator::Contains.evaluate(&input, &param),
+            "containsWord" => StringOperator::ContainsWord.evaluate(&input, &param),
+            "strmatch" => StringOperator::Strmatch.evaluate(&input, &param),
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
             "within" => StringOperator::Within.evaluate(&input, &param),
             "streq" => StringOperator::Streq.evaluate(&input, &param),
@@ -434,6 +436,28 @@ fn run_stage_stream() -> bool {
                         stage_failed = true;
                     }
                 }
+            }
+        }
+        match tx.process_logging() {
+            Ok(outcome) => {
+                let audit = match tx.audit_decision() {
+                    Some(true) => "true",
+                    Some(false) => "false",
+                    None => "unavailable",
+                };
+                println!(
+                    "STAGE\t{id}\tLOGGING\t{:?}\taudit={audit}\t{}",
+                    outcome,
+                    tx.messages()
+                        .iter()
+                        .map(|m| m.rule_id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(",")
+                );
+            }
+            Err(error) => {
+                println!("STAGE\t{id}\tLOGGING\terror\t{error}");
+                stage_failed = true;
             }
         }
     }

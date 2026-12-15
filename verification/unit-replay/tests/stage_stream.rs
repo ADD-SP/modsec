@@ -193,3 +193,30 @@ fn invalid_response_controls_are_terminal_and_missing_controls_do_not_run_respon
     assert!(!stdout.contains("RESPONSE_HEADERS"), "{stdout}");
     assert!(!stdout.contains("RESPONSE_BODY"), "{stdout}");
 }
+
+#[test]
+fn logging_phase_runs_public_engine_and_preserves_prior_intervention() {
+    let rules = "SecRuleEngine On\nSecAction \"id:73401,phase:5,log,msg:'logging marker',pass\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:73402,phase:1,deny,status:403\"\n";
+    let hex: String = rules.bytes().map(|byte| format!("{byte:02x}")).collect();
+    let output = run(&format!(
+        "RULES\t{hex}\nSTAGE\tdenied\t504f5354\t2f\t\nSTAGE\tallowed\t474554\t2f\t\n"
+    ));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        stdout.contains("STAGE\tdenied\tHEADERS\tDeny { status: 403, rule_id: 73402 }\t73402"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tdenied\tLOGGING\tContinue\taudit=false\t73402,73401"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tallowed\tLOGGING\tContinue\taudit=false\t73401"),
+        "{stdout}"
+    );
+}

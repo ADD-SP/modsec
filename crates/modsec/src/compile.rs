@@ -290,6 +290,7 @@ pub(super) fn compile(
                             | "ARGS_GET_COUNT"
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
+                            | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
                         family.as_str(),
@@ -1350,6 +1351,7 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
                                     | "XML"
                             ) && target.selector.is_none()
