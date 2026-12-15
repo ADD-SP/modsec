@@ -9,6 +9,31 @@ from engine_stage import encode, stage_expectations, stage_predicate_disposition
 
 
 class StageKatTests(unittest.TestCase):
+    def test_stored_log_id_predicates_follow_actual_ordered_stage_output(self):
+        raw = b'''tests:\n- test_id: fruit\n  stages:\n  - input: {method: GET}\n    output: {log: {expect_ids: [71, 71], no_expect_id: 72}}\n  - input: {method: POST}\n    output: {log: {expect_id: 72, no_expect_id: 71}}\n'''
+        case = parse_fixture(raw, "synthetic-fruit.yaml")[0]
+        output = (b"LOAD\tok\t1\n"
+                  b"STAGE\t0\tHEADERS\tContinue\t\n"
+                  b"STAGE\t0\tLOGGING\tContinue\taudit=false\t71,71\n"
+                  b"STAGE\t1\tHEADERS\tContinue\t\n"
+                  b"STAGE\t1\tLOGGING\tContinue\taudit=unavailable\t72\n")
+        assessed = __import__("engine_stage").assess_stage_output(case, output)
+        self.assertTrue(assessed["complete"])
+        first = stage_predicate_dispositions(case.stages[0].predictions, True, assessed, 0)
+        second = stage_predicate_dispositions(case.stages[1].predictions, True, assessed, 1)
+        self.assertEqual([r["disposition"] for r in first], ["passed", "passed", "passed"])
+        self.assertEqual([r["disposition"] for r in second], ["passed", "passed"])
+
+    def test_stored_log_predicate_needs_complete_transcript_and_distinguishes_empty(self):
+        case = parse_fixture(b'''tests:\n- test_id: empty\n  stages:\n  - input: {method: GET}\n    output: {log: {no_expect_id: 71}}\n''')[0]
+        from engine_stage import assess_stage_output
+        complete = assess_stage_output(case, b"LOAD\tok\t1\nSTAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        self.assertEqual(complete["stored_log_ids"], {0: []})
+        self.assertEqual(stage_predicate_dispositions(case.stages[0].predictions, True, complete, 0)[0]["disposition"], "passed")
+        truncated = assess_stage_output(case, b"LOAD\tok\t1\nSTAGE\t0\tHEADERS\tContinue\t\n")
+        self.assertNotIn(0, truncated["stored_log_ids"])
+        self.assertEqual(stage_predicate_dispositions(case.stages[0].predictions, True, truncated, 0)[0]["disposition"], "incomplete")
+
     def test_predicates_are_stage_local_ordered_and_never_inferred(self):
         case = parse_fixture(b'''tests:
 - test_id: stages
