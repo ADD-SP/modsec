@@ -596,7 +596,8 @@ pub(super) fn request_headers(
                                         }
                                         Some(key)
                                             if !selector.contains(':')
-                                                && selector.eq_ignore_ascii_case("REQUEST_HEADERS") =>
+                                                && selector
+                                                    .eq_ignore_ascii_case("REQUEST_HEADERS") =>
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');

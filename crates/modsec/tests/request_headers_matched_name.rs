@@ -71,6 +71,12 @@ fn ordinary_request_headers_miss_has_no_name_and_transactions_are_fresh() {
         name: b"Fruit",
         value: b"orchard",
     }];
-    assert_eq!(run(&fruit), Outcome::Deny { status: 451, rule_id: 772 });
+    assert_eq!(
+        run(&fruit),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 772
+        }
+    );
     assert_eq!(run(&miss), Outcome::Continue);
 }
