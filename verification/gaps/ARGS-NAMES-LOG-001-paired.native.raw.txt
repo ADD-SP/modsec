@@ -1,0 +1,25 @@
+LOAD 6
+CASE single URI /fruit?fruit=apple
+P1 1
+P2 ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "2"] [id "98103"] [rev ""] [msg "p2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "single"] [ref ""]
+1
+P3 1
+P4 1
+P5 ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "3"] [id "98104"] [rev ""] [msg "p5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "single"] [ref ""]
+1
+CASE repeated URI /fruit?fruit=apple&fruit=pear
+P1 1
+P2 ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "<<reference missing or not informed>>"] [line "4"] [id "98105"] [rev ""] [msg "p2two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref ""]
+1
+P3 1
+P4 1
+P5 ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "<<reference missing or not informed>>"] [line "5"] [id "98106"] [rev ""] [msg "p5two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "<<reference missing or not informed>>"] [line "6"] [id "98107"] [rev ""] [msg "args"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Eq' with parameter `19' against variable `ARGS_COMBINED_SIZE' (Value: `19.000000' ) [file "<<reference missing or not informed>>"] [line "7"] [id "98108"] [rev ""] [msg "combined-size"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref "v11,5v17,5v23,5v29,4"]
+1
+CASE absent URI /fruit
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1

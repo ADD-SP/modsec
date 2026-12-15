@@ -1,0 +1,12 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.26s
+     Running tests/transaction_readback.rs (target/debug/build/modsec/572cd2d21b4bcabf/out/transaction_readback-572cd2d21b4bcabf)
+
+running 1 test
+CASE single URI /fruit?fruit=apple phases=1,2,5 names_p2=true names_p5=true
+CASE repeated URI /fruit?fruit=apple&fruit=pear phases=1,2,5 names_p2=true names_p5=true args_p5=true combined_size_p5=true
+CASE absent URI /fruit phases=1,2,5 names_p2=false names_p5=false args_p5=false combined_size_p5=false
+test shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+

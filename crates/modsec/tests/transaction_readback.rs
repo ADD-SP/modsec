@@ -75,6 +75,11 @@ fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
     single.process_response_headers().unwrap();
     single.process_response_body().unwrap();
     single.process_logging().unwrap();
+    println!(
+        "CASE single URI /fruit?fruit=apple phases=1,2,5 names_p2={} names_p5={}",
+        single.tx_get("one2").unwrap().is_some(),
+        single.tx_get("one5").unwrap().is_some()
+    );
     assert_eq!(single.tx_get("one5").unwrap(), Some(b"matched".as_slice()));
     assert_eq!(single.tx_get("two5").unwrap(), None);
 
@@ -86,6 +91,13 @@ fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
     repeated.process_response_headers().unwrap();
     repeated.process_response_body().unwrap();
     repeated.process_logging().unwrap();
+    println!(
+        "CASE repeated URI /fruit?fruit=apple&fruit=pear phases=1,2,5 names_p2={} names_p5={} args_p5={} combined_size_p5={}",
+        repeated.tx_get("two2").unwrap().is_some(),
+        repeated.tx_get("two5").unwrap().is_some(),
+        repeated.tx_get("args5").unwrap().is_some(),
+        repeated.tx_get("size5").unwrap().is_some()
+    );
     assert_eq!(repeated.tx_get("two5").unwrap(), Some(b"matched".as_slice()));
     assert_eq!(repeated.tx_get("args5").unwrap(), Some(b"matched".as_slice()));
     assert_eq!(repeated.tx_get("size5").unwrap(), Some(b"matched".as_slice()));
@@ -97,6 +109,13 @@ fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
     absent.process_response_headers().unwrap();
     absent.process_response_body().unwrap();
     absent.process_logging().unwrap();
+    println!(
+        "CASE absent URI /fruit phases=1,2,5 names_p2={} names_p5={} args_p5={} combined_size_p5={}",
+        absent.tx_get("one2").unwrap().is_some(),
+        absent.tx_get("one5").unwrap().is_some(),
+        absent.tx_get("args5").unwrap().is_some(),
+        absent.tx_get("size5").unwrap().is_some()
+    );
     assert_eq!(absent.tx_get("one5").unwrap(), None);
     assert_eq!(absent.tx_get("two5").unwrap(), None);
     assert_eq!(absent.tx_get("args5").unwrap(), None);
