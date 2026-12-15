@@ -974,6 +974,7 @@ impl RuleSet {
             response_headers_processed: false,
             response_body_processed: false,
             response_body_phase_entered: false,
+            response_body_snapshot: None,
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
@@ -2206,6 +2207,8 @@ pub struct Transaction<'s, 'r> {
     response_headers_processed: bool,
     response_body_processed: bool,
     response_body_phase_entered: bool,
+    /// Bounded response body retained for the logging phase.
+    response_body_snapshot: Option<&'r [u8]>,
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
@@ -3191,6 +3194,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Ok(Outcome::Continue);
             }
         }
+        let retained_len = if exceeds
+            && self.ruleset.response_body_limit_action
+                == request_body::BodyLimitAction::ProcessPartial
+        {
+            self.ruleset.response_body_limit
+        } else {
+            body.len()
+        };
+        self.response_body_snapshot = self
+            .request
+            .response_body()
+            .map(|body| &body[..retained_len]);
         let request = if exceeds
             && self.ruleset.response_body_limit_action
                 == request_body::BodyLimitAction::ProcessPartial
@@ -3212,7 +3227,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {
-        let outcome = self.process_phase_once(5)?;
+        let request = self
+            .response_body_snapshot
+            .map_or(self.request, |body| self.request.with_response_body(body));
+        let outcome = self.process_phase_once_with_request(5, request)?;
         self.audit_decision = Some(
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
                 AuditEngineMode::Off => false,

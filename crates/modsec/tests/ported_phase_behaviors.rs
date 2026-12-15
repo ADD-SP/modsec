@@ -931,3 +931,35 @@ fn phase_two_rules_can_match_the_inspected_plain_request_body() {
     let mut tx = rules.transaction(Request::new("POST").with_request_body(b"xxxxxxneedle"));
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn response_process_partial_retains_only_the_inspected_prefix_for_logging() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecResponseBodyLimit 5\nSecResponseBodyLimitAction ProcessPartial\n",
+            "SecRule RESPONSE_BODY ",
+            "\"@streq apple\" ",
+            "\"id:729,phase:5,deny,status:429\"\n",
+        ))
+        .unwrap();
+    let body = b"apple-pie";
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_body(body),
+    );
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_logging().unwrap(),
+        Outcome::Deny {
+            status: 429,
+            rule_id: 729
+        }
+    );
+    assert_eq!(tx.response_body().unwrap(), body);
+}
