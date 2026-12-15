@@ -105,8 +105,8 @@ def project_pair(native, rust, fixture):
                                ("fresh_get_nonmatch", "fresh_get")):
         declaration = {**common, "stage": stage, "transaction": transaction,
                        "bindings": {
-                           "native": {"ordinal": 0, "stage": stage, "transaction": transaction},
-                           "rust": {"ordinal": 0, "stage": stage, "transaction": transaction}}}
+                           "native": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction},
+                           "rust": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction}}}
         report = report_pair(n, r, declaration, ["message_count"])
         reports.append({"stage": stage, "transaction": transaction, "report": report})
     return {"stages": reports,

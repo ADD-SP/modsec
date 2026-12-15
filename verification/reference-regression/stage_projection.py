@@ -207,15 +207,35 @@ def project_pair(native, rust, declaration, fields):
             return False
         ordinal = binding.get("ordinal")
         stage = binding.get("stage")
-        if type(ordinal) is not int or ordinal < 0 or type(stage) is not str:
+        transaction = binding.get("transaction")
+        source_index = binding.get("source_index")
+        if (type(ordinal) is not int or ordinal < 0 or type(stage) is not str
+                or type(transaction) is not str or (source_index is not None and
+                (type(source_index) is not int or source_index < 0))):
             return False
-        return type(record.get("ordinal")) is int and record.get("ordinal") == ordinal and stage == identity["stage"]
+        section = "observation" if side == "native" else "actual"
+        parent = record.get(section)
+        stages = parent.get("stages") if isinstance(parent, dict) else None
+        return (type(record.get("ordinal")) is int and record.get("ordinal") == ordinal
+                and stage == identity["stage"] and transaction == identity["transaction"]
+                and isinstance(stages, list)
+                and ((source_index is None and len([x for x in stages if isinstance(x, dict) and x.get("stage") == stage and x.get("transaction") == transaction]) == 1)
+                     or (source_index is not None and source_index < len(stages)
+                         and isinstance(stages[source_index], dict)
+                         and stages[source_index].get("stage") == stage
+                         and stages[source_index].get("transaction") == transaction)))
 
     correspondence = (valid and strict_source_matches(native) and strict_source_matches(rust)
                       and binding_matches(native, "native") and binding_matches(rust, "rust"))
-    ns, rs = _stage(native, "observation", {**identity, "stage": declaration.get("bindings", {}).get("native", {}).get("stage") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("native"), dict) else None,
-                                                  "transaction": declaration.get("bindings", {}).get("native", {}).get("transaction") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("native"), dict) else None}), _stage(rust, "actual", {**identity, "stage": declaration.get("bindings", {}).get("rust", {}).get("stage") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("rust"), dict) else None,
-                                                  "transaction": declaration.get("bindings", {}).get("rust", {}).get("transaction") if isinstance(declaration.get("bindings"), dict) and isinstance(declaration.get("bindings", {}).get("rust"), dict) else None})
+    bindings = declaration.get("bindings", {})
+    nb = bindings.get("native", {}) if isinstance(bindings, dict) else {}
+    rb = bindings.get("rust", {}) if isinstance(bindings, dict) else {}
+    ns = _stage(native, "observation", {**identity, "stage": nb.get("stage"), "transaction": nb.get("transaction")})
+    rs = _stage(rust, "actual", {**identity, "stage": rb.get("stage"), "transaction": rb.get("transaction")})
+    if ns is not None and nb.get("source_index") is not None and nb.get("source_index") != next((i for i, item in enumerate(native.get("observation", {}).get("stages", [])) if item is ns), None):
+        ns = None
+    if rs is not None and rb.get("source_index") is not None and rb.get("source_index") != next((i for i, item in enumerate(rust.get("actual", {}).get("stages", [])) if item is rs), None):
+        rs = None
     correspondence = correspondence and ns is not None and rs is not None
     reliability = ("reliable" if correspondence and native.get("reliability") == "reliable"
                    and rust.get("reliability") == "reliable" else "unavailable_or_unreliable")
