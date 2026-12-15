@@ -98,12 +98,18 @@ pub(crate) fn parse_json_arguments(
 }
 
 fn next_array_key<'a>(arrays: &mut [usize], key: Option<Cow<'a, str>>) -> Option<Cow<'a, str>> {
+    // Object members retain their names even when the object itself is an
+    // element of an enclosing array. Only unnamed array values consume an
+    // array index.
+    if key.is_some() {
+        return key;
+    }
     if let Some(index) = arrays.last_mut() {
         let current = *index;
         *index += 1;
         Some(Cow::Owned(format!("array_{current}")))
     } else {
-        key
+        None
     }
 }
 
