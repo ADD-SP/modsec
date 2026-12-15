@@ -61,14 +61,14 @@ fn public_file_loading_matches_final_unterminated_phrase_and_reports_misses() {
 }
 
 #[test]
-fn public_file_loading_reports_empty_and_comment_only_phrase_sources_and_missing_file() {
+fn public_file_loading_accepts_empty_and_comment_only_sources_but_reports_missing_file() {
     let fixture = Fixture::new();
     let source_path = fixture.write("rules.conf", b"");
     for contents in [&b""[..], &b"# only a comment\n  # another\n"[..]] {
         fixture.write("labels.txt", contents);
         fs::write(&source_path, rule_file("labels.txt")).unwrap();
-        let error = Engine.load_file(&source_path).unwrap_err();
-        assert!(error.to_string().contains("phrase"), "{error}");
+        let engine = Engine.load_file(&source_path).unwrap();
+        assert_eq!(outcome(&engine, "apple"), Outcome::Continue);
     }
     fs::write(&source_path, rule_file("missing.txt")).unwrap();
     let error = Engine.load_file(&source_path).unwrap_err();
