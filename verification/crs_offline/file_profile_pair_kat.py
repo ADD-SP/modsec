@@ -70,9 +70,11 @@ def validate_startup_pair(native_output: str, rust_output: str,
     for stage, output in [(s, native_output) for s in native_stages] + [(s, rust_output) for s in rust_stages]:
             state_positions = [i for i, line in enumerate(output.splitlines())
                                if line.startswith(f"ENGINE_STATE\t{stage}\t")]
-            boundary = next((i for i, line in enumerate(output.splitlines())
-                             if line.startswith((f"stage\t{stage}\t", f"STAGE\t{stage}\tHEADERS"))), None)
-            if boundary is not None and (not state_positions or max(state_positions) >= boundary):
+            boundary_positions = [i for i, line in enumerate(output.splitlines())
+                                  if line.startswith((f"stage\t{stage}\t", f"STAGE\t{stage}\tHEADERS"))]
+            if len(boundary_positions) != 1:
+                raise AssertionError(f"missing or duplicate stage boundary for {stage}")
+            if not state_positions or max(state_positions) >= boundary_positions[0]:
                 raise AssertionError(f"startup observation follows stage output for {stage}")
 
 
@@ -132,6 +134,7 @@ def main() -> None:
             (nbase.replace("ENGINE_STATE\t1\t", "ENGINE_STATE\textra\t", 1), rbase),
             (nbase, rbase.replace("ENGINE_STATE\tstartup\tinitial\trust.rule_engine_mode\tOn", "", 1)),
             (nbase, rbase + next(x + "\n" for x in rbase.splitlines() if x.startswith("ENGINE_STATE\t"))),
+            ("\n".join(line for line in nbase.splitlines() if not line.startswith("stage\t1\t")) + "\n", rbase),
         ):
             try:
                 validate_startup_pair(bad_native, bad_rust, {"1": ("1", "Enabled")},
