@@ -630,13 +630,31 @@ fn omitted_action_terminal_chain_link_rejects_a_later_rule_but_empty_list_does_n
 }
 
 #[test]
-fn omitted_action_boundary_survives_blank_and_comment_before_following_rule() {
-    for boundary in ["\n", " \n# benign boundary comment\n"] {
+fn omitted_action_boundary_distinguishes_a_blank_line_from_comment_or_eof() {
+    for boundary in ["", "# benign boundary comment\n"] {
         let source = format!(
-            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7050,phase:1,pass,chain\"\nSecRule REQUEST_METHOD \"@streq GET\"{boundary}SecRule REQUEST_METHOD \"@streq GET\" \"id:7051,phase:1,pass\"\n"
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7050,phase:1,pass,chain\"\nSecRule REQUEST_METHOD \"@streq GET\"\n{boundary}SecRule REQUEST_METHOD \"@streq GET\" \"id:7051,phase:1,pass\"\n"
         );
         assert!(Engine.load(&source).is_err(), "accepted {boundary:?}");
     }
+
+    let bare_blank = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7055,phase:1,pass,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\"\n",
+        "\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7056,phase:1,pass\"\n"
+    );
+    assert!(Engine.load(bare_blank).is_ok());
+
+    let separated = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7053,phase:1,pass,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\"\n",
+        "\n# benign boundary comment\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7054,phase:1,pass\"\n"
+    );
+    assert!(Engine.load(separated).is_ok());
 
     // Keep the accepted control and its observable effects in this regression:
     // an actionless final continuation closes the chain and runs its starter.
