@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run measured native and Rust UNIT producers on the same benign fruit files."""
 import hashlib
+import base64
 import json
 import pathlib
 import subprocess
@@ -39,8 +40,8 @@ def main():
         native_process = subprocess.run([sys.executable, str(HERE / "unit_smoke.py"), "--fixture-root", str(fixture),
                         "--output", str(native_path)], capture_output=True)
         native_raw.append({"process": "unit_smoke.py", "returncode": native_process.returncode,
-            "stdout": native_process.stdout.decode("utf-8", "replace"),
-            "stderr": native_process.stderr.decode("utf-8", "replace")})
+            "stdout_base64": base64.b64encode(native_process.stdout).decode("ascii"),
+            "stderr_base64": base64.b64encode(native_process.stderr).decode("ascii")})
         if native_path.exists():
             for number, line in enumerate(native_path.read_text(encoding="utf-8").splitlines(), 1):
                 try:
@@ -87,7 +88,10 @@ def main():
                     failures.append({"producer": "rust", "source": source, "ordinal": ordinal,
                         "status": "framing_failure", "detail": str(error)})
                 lines = stdout.splitlines()
-                rust_raw.append({"source": source, "ordinal": ordinal, "stdout": stdout, "stderr": stderr, "returncode": measured.returncode})
+                rust_raw.append({"source": source, "ordinal": ordinal,
+                    "stdout_base64": base64.b64encode(measured.stdout).decode("ascii"),
+                    "stderr_base64": base64.b64encode(measured.stderr).decode("ascii"),
+                    "returncode": measured.returncode})
                 if measured.returncode != 0:
                     failures.append({"producer": "rust", "source": source, "ordinal": ordinal,
                         "status": "process_failure", "returncode": measured.returncode})

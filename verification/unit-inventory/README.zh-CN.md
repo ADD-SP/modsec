@@ -36,4 +36,4 @@ python3 verification/unit-inventory/paired_report.py discovery.json native.json 
 KAT 局限：仅覆盖两条合成 UTF-8 字符串上的 `contains`、预期断言的两种结果、路径/序号/摘要绑定及记录可用性。它不验证其他操作符、转换、capture、完整 Rust 引擎、上游语料行为或广泛兼容性。断言是独立元数据；报告比较实际布尔值，即使断言失败亦然。
 
 
-配对果实冒烟测试可用 `python3 verification/unit-inventory/run_paired_smoke.py --output-dir /tmp/fruit-run` 执行。输出目录保存原始合成夹具、发现清单、native/Rust 原始进程观测、规范化 producer streams 和配对报告。此证据仅涵盖本地合成的 `contains` 输入，不代表上游语料、其他操作符、转换或完整引擎兼容性。
+配对果实冒烟测试可用 `python3 verification/unit-inventory/run_paired_smoke.py --output-dir /tmp/fruit-run` 执行。输出目录保存原始合成夹具、发现清单、native/Rust 原始进程观测、规范化 producer streams 和配对报告。原始 stdout/stderr 由原始进程字节进行 Base64 编码，因此无效 UTF-8 也可精确往返；用于 framing 的解码文本不会替代原始证据。此证据仅涵盖本地合成的 `contains` 输入，不代表上游语料、其他操作符、转换或完整引擎兼容性。
