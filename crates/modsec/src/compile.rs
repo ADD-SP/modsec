@@ -1707,7 +1707,7 @@ pub(super) fn compile(
                     if !matches!(operator, MethodOperator::Numeric(_)) {
                         return Err(LoadError::new(line, "TX count requires numeric operator"));
                     }
-                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                    crate::state::TxReference::parse_rule(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
                     let MethodOperator::Numeric(numeric) = operator else {
                         return Err(LoadError::new(line, "TX count requires numeric operator"));
@@ -1733,7 +1733,7 @@ pub(super) fn compile(
                 {
                     return Err(LoadError::new(line, "invalid TX regex target"));
                 } else if let Some(name) = tx_value {
-                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                    crate::state::TxReference::parse_rule(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
                     RuleCondition::TxValue {
                         name: name.to_owned(),
