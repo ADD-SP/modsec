@@ -83,6 +83,82 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn transformation_action_syntax_matches_v3_argument_boundaries() {
+    // The public v3.0.17 RulesSet::load control accepts the canonical builtin,
+    // but rejects empty/quoted arguments, whitespace after the separator,
+    // quoting the label, and an extra trailing parameter.
+    let valid = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:81001,phase:1,pass,t:lowercase\"\n")
+        .unwrap();
+    let mut tx = valid.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    for (id, action) in [
+        (81002, "t:lowercase:"),
+        (81003, "t:lowercase:\"x\""),
+        (81004, "t: lowercase"),
+        (81005, "t:\"lowercase\""),
+        (81006, "t:lowercase,extra"),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{action}\"\n"
+        );
+        assert!(
+            Engine.load(&source).is_err(),
+            "unexpected acceptance: {action}"
+        );
+    }
+}
+
+#[test]
+fn builtin_transform_spellings_and_reset_are_ascii_case_insensitive() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq pear\" \"id:24,phase:1,deny,T:LOWERCASE,t:TRIM\"\n",
+        ))
+        .unwrap();
+    let mut hit = rules.transaction(Request::new(" PEAR "));
+    assert!(matches!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny { .. }
+    ));
+
+    let reset = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:25,phase:1,deny,t:lowercase,T:NONE\"\n",
+        ))
+        .unwrap();
+    let mut reset_hit = reset.transaction(Request::new("PEAR"));
+    assert!(matches!(
+        reset_hit.process_request_headers().unwrap(),
+        Outcome::Deny { .. }
+    ));
+    let mut reset_miss = reset.transaction(Request::new("pear"));
+    assert_eq!(
+        reset_miss.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let miss = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq apple\" \"id:26,phase:1,deny,t:LoWeRcAsE\"\n")
+        .unwrap();
+    let mut no_match = miss.transaction(Request::new("pear"));
+    assert_eq!(
+        no_match.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let invalid = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq pear\" \"id:27,phase:1,deny,t:lowercaseExtra\"\n");
+    assert!(
+        invalid
+            .unwrap_err()
+            .to_string()
+            .contains("unsupported transformation")
+    );
+}
+
+#[test]
 fn official_transformation_spellings_are_exact_and_byte_preserving() {
     // Each spelling is exercised through the public loader and a real
     // transaction; values are inert fruit labels, not command/path payloads.
@@ -350,11 +426,12 @@ fn compress_whitespace_loads_and_matches_benign_label_text_through_public_api() 
             rule_id: 243
         }
     );
-    let malformed = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:244,phase:1,deny,t:compressWhiteSpace\"\n");
-    assert!(
-        malformed.is_err(),
-        "incorrect transform spelling must fail loading"
-    );
+    let case_variant = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST USER\" \"id:244,phase:1,deny,t:compressWhiteSpace\"\n").unwrap();
+    let mut variant = case_variant.transaction(Request::new("POST  USER"));
+    assert!(matches!(
+        variant.process_request_headers().unwrap(),
+        Outcome::Deny { .. }
+    ));
 }
 
 #[test]

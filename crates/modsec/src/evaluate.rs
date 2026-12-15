@@ -7,6 +7,23 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+/// Route the evaluator's compiled built-in list through the same prepared
+/// sequence executor used by registered transformations. Rules still retain
+/// their established built-in representation at this stage.
+fn apply_rule_transformations<'a>(
+    input: &'a [u8],
+    transformations: &[crate::Transformation],
+    unicode_map: Option<&crate::UnicodeMap>,
+) -> Result<std::borrow::Cow<'a, [u8]>, TransactionError> {
+    let prepared: Vec<_> = transformations
+        .iter()
+        .cloned()
+        .map(crate::transformations::PreparedTransformation::BuiltIn)
+        .collect();
+    crate::transformations::apply_prepared_sequence(input, &prepared, unicode_map)
+        .map_err(TransactionError::Transformation)
+}
+
 pub(super) struct EvaluationStage {
     pub phase: u8,
     pub mode: RuleEngineMode,
@@ -169,8 +186,11 @@ pub(super) fn request_headers(
                             if let Some((value, name)) = prior_match_context.as_ref() {
                                 let context_name = name.clone();
                                 has_candidate = true;
-                                let transformed =
-                                    crate::apply_transformations(value, transformations);
+                                let transformed = apply_rule_transformations(
+                                    value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
@@ -217,8 +237,11 @@ pub(super) fn request_headers(
                             // to use only its existing preceding-link context.
                             for (value, name) in &matched_values {
                                 has_candidate = true;
-                                let transformed =
-                                    crate::apply_transformations(value, transformations);
+                                let transformed = apply_rule_transformations(
+                                    value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -272,12 +295,11 @@ pub(super) fn request_headers(
                                 .map_err(StateError::from)?
                             {
                                 has_candidate = true;
-                                let transformed =
-                                    crate::transformations::apply_transformations_with_unicode_map(
-                                        &value,
-                                        transformations,
-                                        unicode_map.map(crate::UnicodeMap::table),
-                                    );
+                                let transformed = apply_rule_transformations(
+                                    &value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
@@ -435,10 +457,11 @@ pub(super) fn request_headers(
                                     )
                                 } else {
                                     vec![
-                                        crate::transformations::apply_transformations_with_unicode_map(
-                                            &value.bytes, transformations,
-                                            unicode_map.map(crate::UnicodeMap::table),
-                                        )
+                                        apply_rule_transformations(
+                                            &value.bytes,
+                                            transformations,
+                                            unicode_map,
+                                        )?
                                         .into_owned(),
                                     ]
                                 };
@@ -791,6 +814,7 @@ pub(super) fn request_headers(
                 logdata: expand_body_error_macro(&rule.logdata),
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
+                revision: rule.revision.clone(),
                 severity: rule.severity.clone(),
                 audit_logging: rule.audit_logging,
             });
@@ -1097,6 +1121,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                revision: None,
                 severity: None,
                 audit_logging: None,
             },
@@ -1121,6 +1146,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                revision: None,
                 severity: None,
                 audit_logging: None,
             },
@@ -1145,6 +1171,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                revision: None,
                 severity: None,
                 audit_logging: None,
             },
@@ -1258,6 +1285,7 @@ mod tests {
             logdata: None,
             tags: Vec::new(),
             version: None,
+            revision: None,
             severity: None,
             audit_logging: None,
         };
@@ -1321,6 +1349,7 @@ mod tests {
                         logdata: None,
                         tags: Vec::new(),
                         version: None,
+                        revision: None,
                         severity: None,
                         audit_logging: None,
                     },
@@ -1330,6 +1359,7 @@ mod tests {
                         logdata: None,
                         tags: Vec::new(),
                         version: None,
+                        revision: None,
                         severity: None,
                         audit_logging: None,
                     },

@@ -97,6 +97,114 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
 }
 
 #[test]
+fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:209950,phase:2,deny,status:403\"\n",
+        "SecRule MULTIPART_BOUNDARY_QUOTED \"@streq 1\" \"id:209951,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"b\"",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209950
+        }
+    );
+}
+
+#[test]
+fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:209952,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let unquoted_headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let quoted_headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"b\"",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
+
+    let mut plain = rules.transaction(
+        Request::new("POST")
+            .with_headers(&unquoted_headers)
+            .with_request_body(body),
+    );
+    plain.process_request_headers().unwrap();
+    assert_eq!(
+        plain.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209952
+        }
+    );
+
+    let mut quoted = rules.transaction(
+        Request::new("POST")
+            .with_headers(&quoted_headers)
+            .with_request_body(body),
+    );
+    quoted.process_request_headers().unwrap();
+    assert_eq!(quoted.process_request_body().unwrap(), Outcome::Continue);
+
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&unquoted_headers)
+            .with_request_body(b"not multipart"),
+    );
+    malformed.process_request_headers().unwrap();
+    assert!(matches!(
+        malformed.process_request_body(),
+        Err(modsec::TransactionError::RequestBodyProcessing(_))
+    ));
+}
+
+#[test]
+fn multipart_status_is_retained_for_later_phase_rules() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:209953,phase:3,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"b\"",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209953,
+        }
+    );
+}
+
+#[test]
 fn files_combined_size_counts_only_uploaded_file_payload_bytes_per_transaction() {
     let rules = modsec::Engine
         .load(concat!(

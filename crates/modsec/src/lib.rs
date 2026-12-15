@@ -131,6 +131,7 @@ peg::parser! {
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+        pub rule rule_remove_by_id_line() = is(lexer::Token::SecRuleRemoveById) number() eol()
     }
 }
 
@@ -189,6 +190,8 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A registered custom transformation failed while evaluating a request value.
+    Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
 }
@@ -205,6 +208,7 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
         }
     }
@@ -218,6 +222,7 @@ impl Error for TransactionError {
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
+            Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
         }
     }
@@ -498,6 +503,7 @@ struct Rule {
     logdata: Option<String>,
     tags: Vec<String>,
     version: Option<String>,
+    revision: Option<String>,
     severity: Option<Severity>,
     audit_logging: Option<bool>,
 }
@@ -675,6 +681,7 @@ impl RuleSet {
             request_body_error: false,
             request_body_error_message: None,
             request_body_part_headers: None,
+            request_body_multipart_boundary_quoted: None,
             request_body_file_sizes: None,
             query_arguments: None,
             collections: self.collections.clone(),
@@ -1196,6 +1203,21 @@ impl Engine {
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name.eq_ignore_ascii_case("SecRuleRemoveById")
+            {
+                statements.push(compile::Statement::RemoveById {
+                    operands: directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned(),
+                    line,
+                });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -1444,6 +1466,7 @@ pub struct Transaction<'s, 'r> {
     /// Multipart part headers are kept separately to preserve OwnedArgument's
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
+    request_body_multipart_boundary_quoted: Option<bool>,
     request_body_file_sizes: Option<Vec<usize>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
@@ -1466,6 +1489,8 @@ pub struct RuleMessage {
     pub tags: Vec<String>,
     /// Optional `ver` action value.
     pub version: Option<String>,
+    /// Optional `rev` action value, associated with this rule's message.
+    pub revision: Option<String>,
     /// Optional rule severity (textual name or numeric level).
     pub severity: Option<Severity>,
     /// Rule-level audit-log override (`true` for `auditlog`, `false` for
@@ -1670,6 +1695,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn server_port(&self) -> Option<&'r [u8]> {
         self.request.server_port()
     }
+    /// Borrow the host-supplied server name, if available.
+    pub fn server_name(&self) -> Option<&'r [u8]> {
+        self.request.server_name()
+    }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
         self.request.unique_id()
@@ -1752,6 +1781,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let evaluation_request = evaluation_request
             .without_response_status()
+            .without_response_headers_and_protocol()
             .without_response_body();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
@@ -1890,7 +1920,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, file_sizes) =
+            let (arguments, headers, quoted_boundary, file_sizes) =
                 multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
                     |error| {
                         TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
@@ -1898,6 +1928,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_part_headers = Some(headers);
+            self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
             self.request_body_file_sizes = Some(file_sizes);
         }
         let request = if self.request.request_body().is_some() {
@@ -1942,6 +1973,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let request = self
+            .request_body_multipart_boundary_quoted
+            .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
         let request = if let Some(sizes) = file_sizes {
@@ -2096,6 +2131,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
+        // Multipart parse facts belong to the transaction, not just the temporary
+        // phase-2 request view. Reapply them to every phase-specific request so
+        // rules and macro expansion observe the same retained status.
+        let request = self
+            .request_body_multipart_boundary_quoted
+            .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
         let processed = match phase {
             2 => &mut self.body_processed,
             3 => &mut self.response_headers_processed,
@@ -2110,7 +2152,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
         let request = if phase < 3 {
-            request.without_response_status().without_response_body()
+            request
+                .without_response_status()
+                .without_response_headers_and_protocol()
+                .without_response_body()
         } else if phase == 3 {
             request.without_response_body()
         } else if phase == 5 && !self.response_body_processed {
