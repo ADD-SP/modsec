@@ -474,12 +474,44 @@ pub enum Severity {
     Debug,
     Numeric(i32),
 }
+
+/// Recognized audit log part identifiers. Body and sink-specific parts are
+/// recognized for configuration compatibility but are not materialized yet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogPart {
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+    G,
+    H,
+    I,
+    J,
+    K,
+    Z,
+}
+
+/// Host-visible selected audit section backed by facts currently available.
+#[derive(Debug, Clone, Copy)]
+pub struct AuditLogSection<'a> {
+    /// Section identifier in canonical output order (mandatory A and Z included).
+    pub part: AuditLogPart,
+    /// Ordinary ordered request headers for supported section B.
+    pub request_headers: Option<&'a [Header<'a>]>,
+    /// Ordinary ordered response headers for supported section F.
+    pub response_headers: Option<&'a [Header<'a>]>,
+    /// Rule message metadata for supported section H.
+    pub messages: Option<&'a [RuleMessage]>,
+}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_log_parts: Vec<AuditLogPart>,
     audit_destination: Option<AuditDestination>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
@@ -734,6 +766,15 @@ impl Engine {
         let mut cookie_format = 0u8;
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
+        // ModSecurity's implicit default differs from its recommended config.
+        // The latter explicitly declares ABIJDEFHZ; omission defaults to ABFHZ.
+        let mut audit_log_parts = vec![
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::F,
+            AuditLogPart::H,
+            AuditLogPart::Z,
+        ];
         let mut audit_log_type = AuditLogType::Serial;
         let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
@@ -914,6 +955,39 @@ impl Engine {
                             "relevantonly" => AuditEngineMode::RelevantOnly,
                             _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogParts") => {
+                        let mut selected = Vec::new();
+                        for byte in directive.body.trim().bytes() {
+                            let part = match byte {
+                                b'A' => AuditLogPart::A,
+                                b'B' => AuditLogPart::B,
+                                b'C' => AuditLogPart::C,
+                                b'D' => AuditLogPart::D,
+                                b'E' => AuditLogPart::E,
+                                b'F' => AuditLogPart::F,
+                                b'G' => AuditLogPart::G,
+                                b'H' => AuditLogPart::H,
+                                b'I' => AuditLogPart::I,
+                                b'J' => AuditLogPart::J,
+                                b'K' => AuditLogPart::K,
+                                b'Z' => AuditLogPart::Z,
+                                _ => {
+                                    return Err(LoadError::new(
+                                        line,
+                                        "invalid SecAuditLogParts value",
+                                    ));
+                                }
+                            };
+                            if !selected.contains(&part) {
+                                selected.push(part);
+                            }
+                        }
+                        if selected.is_empty() {
+                            return Err(LoadError::new(line, "empty SecAuditLogParts value"));
+                        }
+                        audit_log_parts = selected;
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecTmpDir")
@@ -1123,6 +1197,7 @@ impl Engine {
             phase_observer: None,
             mode,
             audit_engine,
+            audit_log_parts,
             audit_destination,
             audit_relevant_status,
             rules,
@@ -1381,6 +1456,51 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// does not write files or invoke an audit sink.
     pub fn audit_decision(&self) -> Option<bool> {
         self.audit_decision
+    }
+
+    /// Return the selected audit section view after logging processing.
+    /// Parts A and Z are mandatory. Only B (request headers), F (response
+    /// headers), and H (matched-rule messages) currently expose facts; other selected
+    /// parts remain present with empty payloads. No audit sink is written.
+    pub fn audit_sections(&self) -> Option<Vec<AuditLogSection<'_>>> {
+        if self.audit_decision != Some(true) {
+            return None;
+        }
+        let requested = self.ruleset.audit_log_parts.to_vec();
+        // v3.0.17 serial output is canonical regardless of directive order;
+        // preserve that observable ordering in this host-side projection.
+        let parts = [
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::C,
+            AuditLogPart::D,
+            AuditLogPart::E,
+            AuditLogPart::F,
+            AuditLogPart::G,
+            AuditLogPart::H,
+            AuditLogPart::I,
+            AuditLogPart::J,
+            AuditLogPart::K,
+            AuditLogPart::Z,
+        ]
+        .into_iter()
+        .filter(|part| {
+            matches!(part, AuditLogPart::A | AuditLogPart::Z) || requested.contains(part)
+        })
+        .collect::<Vec<_>>();
+        Some(
+            parts
+                .into_iter()
+                .map(|part| AuditLogSection {
+                    part,
+                    request_headers: (part == AuditLogPart::B).then_some(self.request.headers()),
+                    response_headers: (part == AuditLogPart::F)
+                        .then(|| self.request.response_headers())
+                        .flatten(),
+                    messages: (part == AuditLogPart::H).then_some(self.messages()),
+                })
+                .collect(),
+        )
     }
 
     /// Dispatch a caller-produced record when audit selection is eligible.

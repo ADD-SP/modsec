@@ -1,0 +1,18 @@
+# GAP-0110: SecAuditLogParts payload semantics incomplete
+
+- Category: functional missing
+- Status: partial
+- Scope: host-visible audit section projection
+- Discovery revision: T-265 implementation
+
+`SecAuditLogParts` selection and mandatory A/Z ordering are implemented, with currently available facts exposed for B (request headers), F (response headers), and H (matched-rule message metadata). The engine does not produce serial audit-log records or a file sink. Request/response bodies (C/G), intermediary/trailer/file data (D/E/I/J), producer-specific payloads, formatting/escaping, and exact serialization are not implemented. Selected unsupported sections are identified but have no payload.
+
+## Bounded reference observation
+
+An isolated probe against installed unmodified ModSecurity 3.0.17 used a disposable private directory, Serial audit output, one synthetic `/fruit` request, and a harmless matching rule message. Raw configs, probe source, command, stdout/stderr and audit records are retained in artifact `4e06bd66-3fbf-48c5-932e-504682aa2e09` (SHA-256 `8127474d0fd20dd24db8ed6dae11e79a9e48f416a75db4e92338ae44904ed530`). With no parts directive, sections observed in output order were A/B/F/H. Explicit `ABIJDEFHZ` produced A/B/D/F/H/I/J/Z; explicit `A` produced A/Z. A and Z are mandatory, and output follows canonical order rather than directive order. The recommended-config fixture explicitly specifies `ABIJDEFHZ`; that selection is not the omitted-directive default. The engine default and regressions now distinguish these cases.
+
+Further isolated probes used the same unmodified v3.0.17 installation and private serial sinks. Empty, unknown (`ABQ`), and lowercase directives were rejected; repeated directives loaded, and two sequential transactions established last-directive-wins output for both orders (ABFHZ then A yielded A/Z; A then ABFHZ yielded A/B/F/H/Z). The matched synthetic fruit rule's message was in H; the no-match transaction had empty H. A transaction that called processConnection then processLogging without URI, headers, or phase processing emitted A/Z. Sources, raw logs, commands, and limitations are recorded in PR comments/artifacts 7714803257, 7715161483, and 7715284810. These are bounded observations, not a complete compatibility claim.
+
+Explicit response-header payload coverage, bodies, all partial-phase/error paths, and exact serialization remain unverified. The supported message view corresponds to H, not I; I remains an unsupported selected section with no payload.
+
+The vocabulary also includes K. Against installed unmodified v3.0.17, private Serial-sink probes loaded `SecAuditLogParts K` and `SecAuditLogParts ABFKHZ` successfully. The K-only record contained mandatory A, an empty K section, and Z; the ABFKHZ record included K as an empty section after H. The public source's `Transaction::toAuditLog` emits K framing but contains a `TODO: write audit_log K part`, so this implementation accepts/exposes K as a selected section with no payload, without claiming K payload semantics. Probe used a synthetic `/fruit` request and harmless fruit-label rule; exact probe summary and observations are retained in artifact `e03c0108-8b1e-4a2e-b667-284f1a4f75bb` (SHA-256 `f292dc8887e7328e9f18b87704cd10772bec5be34b147cfe5cc967d3697c2d0c`).
