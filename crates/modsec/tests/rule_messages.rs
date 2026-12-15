@@ -321,7 +321,11 @@ fn current_rule_revision_matches_exact_own_value_without_inheritance() {
     let mut transaction = rules.transaction(Request::new("GET"));
     transaction.process_request_headers().unwrap();
     assert_eq!(
-        transaction.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        transaction
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         [1170, 1171, 1172, 1173, 1174, 1177]
     );
 }
