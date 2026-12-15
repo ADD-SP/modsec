@@ -1239,3 +1239,40 @@ fn unknown_metadata_action_still_fails_loading() {
         .expect_err("unknown action must remain rejected");
     assert!(error.to_string().contains("unsupported"));
 }
+
+#[test]
+fn contexts_attribute_messages_to_their_matching_phase_and_transaction() {
+    use modsec::RuleMessageDecision;
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1201,phase:1,pass,msg:'header fruit'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1202,phase:2,deny,status:419,msg:'body fruit'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.message_contexts().len(), tx.messages().len());
+    let first_id = tx.message_contexts()[0].transaction_id;
+    assert_eq!(tx.message_contexts()[0].phase, 1);
+    assert_eq!(tx.message_contexts()[0].decision, RuleMessageDecision::Ordinary);
+    assert_eq!(tx.message_contexts()[0].status, None);
+    assert_eq!(first_id, tx.observer_transaction_id());
+
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 419, rule_id: 1202 });
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.message_contexts().len(), tx.messages().len());
+    let second = &tx.message_contexts()[1];
+    assert_eq!(second.phase, 2);
+    assert_eq!(second.decision, RuleMessageDecision::Deny);
+    assert_eq!(second.status, Some(419));
+    assert_eq!(second.transaction_id, first_id);
+
+    let mut other = rules.transaction(Request::new("GET"));
+    assert_eq!(other.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(other.messages().is_empty());
+    assert!(other.message_contexts().is_empty());
+    assert_ne!(other.observer_transaction_id(), first_id);
+}
