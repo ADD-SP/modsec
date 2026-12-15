@@ -525,7 +525,7 @@ pub trait Action: Send + Sync + fmt::Debug {
         phase: crate::defaults::Phase,
     ) -> Result<(), ActionFailure> {
         self.execute_with_view(context, request, phase)
-            .map_err(ActionFailure::new)
+            .map_err(ActionFailure::from_legacy)
     }
 
     /// Source-preserving argument-bearing counterpart to the legacy argument hook.
@@ -538,7 +538,7 @@ pub trait Action: Send + Sync + fmt::Debug {
         phase: crate::defaults::Phase,
     ) -> Result<(), ActionFailure> {
         self.execute_with_argument_and_view(context, argument, request, phase)
-            .map_err(ActionFailure::new)
+            .map_err(ActionFailure::from_legacy)
     }
 
     /// Whether this provider accepts literal arguments on an individual use.
@@ -593,21 +593,39 @@ impl Error for ActionError {}
 
 /// Custom Action failure retaining its original typed error as an error source.
 #[derive(Debug)]
-pub struct ActionFailure(Box<dyn Error + Send + Sync + 'static>);
+pub struct ActionFailure {
+    source: Box<dyn Error + Send + Sync + 'static>,
+    legacy: Option<ActionError>,
+}
 impl ActionFailure {
     /// Preserve an arbitrary typed provider error.
     pub fn new(error: impl Error + Send + Sync + 'static) -> Self {
-        Self(Box::new(error))
+        Self {
+            source: Box::new(error),
+            legacy: None,
+        }
+    }
+    fn from_legacy(error: ActionError) -> Self {
+        Self {
+            source: Box::new(error.clone()),
+            legacy: Some(error),
+        }
+    }
+    pub(crate) fn into_transaction_error(self) -> crate::TransactionError {
+        match self.legacy {
+            Some(error) => crate::TransactionError::Action(error),
+            None => crate::TransactionError::ActionFailure(self),
+        }
     }
 }
 impl fmt::Display for ActionFailure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.fmt(f)
+        self.source.fmt(f)
     }
 }
 impl Error for ActionFailure {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        Some(self.0.as_ref())
+        Some(self.source.as_ref())
     }
 }
 

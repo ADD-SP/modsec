@@ -1334,7 +1334,7 @@ pub(super) fn request_headers(
                     } else {
                         action.try_execute_with_view(context, action_request, phase)
                     }
-                    .map_err(crate::TransactionError::ActionFailure)?;
+                    .map_err(crate::ActionFailure::into_transaction_error)?;
                 }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
