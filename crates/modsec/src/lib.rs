@@ -1599,10 +1599,20 @@ impl Engine {
             }
             let parsed = statement::parse(text).map_err(|cause| {
                 let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
-                error.diagnostic_range = logical
-                    .map_span(cause.offset..cause.offset, &source_map)
-                    .ok()
-                    .map(Box::new);
+                if !logical.is_continued()
+                    && let Some(origin) =
+                        origins.and_then(|items| items.get(line.saturating_sub(1)))
+                {
+                    let relative = cause.offset;
+                    let offset = origin.bytes.start.saturating_add(relative);
+                    let physical = source_map::SourceMap::new(&origin.source);
+                    error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                } else if origins.is_none() {
+                    error.diagnostic_range = logical
+                        .map_span(cause.offset..cause.offset, &source_map)
+                        .ok()
+                        .map(Box::new);
+                }
                 error
             })?;
             let operator = parsed.operator;
@@ -1709,9 +1719,6 @@ impl Engine {
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
         // source unless every line originates in the same file.
-        let source_is_unexpanded = lines
-            .first()
-            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         // For a direct file, parse the exact bytes read from disk rather than
         // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
         let source = if let Some(source) = loaded.direct_source {
@@ -1739,12 +1746,10 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
-                            // Expanded-source spans are not child-local offsets.
-                            diagnostic_range: if source_is_unexpanded {
-                                error.diagnostic_range
-                            } else {
-                                None
-                            },
+                            // Included lines are mapped from parser-relative byte offsets
+                            // to their original physical file above. Cross-file mappings
+                            // remain unavailable rather than implying a false range.
+                            diagnostic_range: error.diagnostic_range,
                             ..error
                         },
                     },
