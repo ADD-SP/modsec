@@ -22,6 +22,31 @@ rule that denies with status 403. Reproduce with
 the low-level projection and trailing-data error are covered by
 `cargo test -p modsec --lib json_root_array --locked`.
 
+The local native reference is the unmodified installed ModSecurity v3.0.17
+(`pkg-config --modversion modsecurity` reports `3.0.17`; compile/link flags
+come from `pkg-config`). Reproduce the public-API test from the repository root:
+
+```sh
+g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/JSON-ROOT-ARRAY-PROJECTION-001-probe.cpp -o /tmp/json-array $(pkg-config --libs modsecurity)
+/tmp/json-array
+```
+
+Raw output is preserved in `JSON-ROOT-ARRAY-PROJECTION-001-native.out`:
+
+```text
+ARGS:json.array_0.label expected=apple load=2 body=1 hit=1 status=403
+ARGS:json.array_1.array_0 expected=pear load=2 body=1 hit=1 status=403
+ARGS:json.array_2 expected=plum load=2 body=1 hit=1 status=403
+ARGS:json.array_3.label expected=lime load=2 body=1 hit=1 status=403
+```
+
+Each independent native transaction explicitly activates JSON in phase 1,
+processes this same fruit-only body in phase 2, and tests one candidate keyed
+selector with its literal value. All four interventions establish positive
+selector observations including a nested array, a scalar array element, and
+continuation to the following object sibling. This is bounded native evidence,
+not a Rust-vs-native full matrix or a broad JSON parity claim.
+
 The event-parser projection assigns indexes only to unnamed array elements;
 object members retain their keys, numeric text remains unchanged, and values
 retain the existing byte-backed argument representation. Existing object-root
