@@ -171,6 +171,26 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("response_headers=continue", reply)
         self.assertIn("response_body=deny(status=419;rule_id=72)", reply)
 
+    def test_joint_request_and_response_frame_discriminator(self):
+        import subprocess
+        case = {
+            "rules": ["SecRuleEngine On", "SecRequestBodyAccess On", "SecResponseBodyAccess On",
+                      'SecRule REQUEST_BODY "@streq request-control" "id:81,phase:2,deny,status:412"',
+                      'SecRule RESPONSE_STATUS "@streq 202" "id:82,phase:3,deny,status:418"',
+                      'SecRule RESPONSE_BODY "@streq response-control" "id:83,phase:4,deny,status:419"'],
+            "request": {"method": "POST", "uri": "/synthetic", "headers": {},
+                        "http_version": "2.0", "body": ["request-", "control"]},
+            "client": {"ip": "192.0.2.10", "port": 12001},
+            "server": {"ip": "192.0.2.20", "port": 8081},
+            "response": {"status": 202, "protocol": "HTTP/2", "headers": {"X-Frame": "joint"},
+                         "body": ["response-", "control"]},
+        }
+        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                               capture_output=True, check=True).stdout.strip()
+        self.assertIn("request_body=deny(status=412;rule_id=81)", reply)
+        self.assertIn("response_headers=deny(status=418;rule_id=82)", reply)
+        self.assertIn("response_body=deny(status=419;rule_id=83)", reply)
+
     def test_provided_status_is_observed_by_phase_three_rule(self):
         import subprocess
         case = {
