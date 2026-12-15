@@ -39,3 +39,12 @@ let rules = Engine.load_with_variables(
 Custom variables currently participate in ordinary request-variable rule
 evaluation. They are not transaction mutation APIs; target-update and
 count-target forms that cannot preserve provider semantics are rejected.
+
+For a keyed `resolve_values` result that matches, `%{MATCHED_VAR_NAME}` retains
+the selected member identity as the original rule selector, a colon, and the
+key bytes (for example `FRUIT:first`). An empty key therefore projects as
+`FRUIT:`. An unkeyed result, including values returned through the default
+`resolve` adapter, keeps the pre-existing selector-only name. Matching remains
+in provider order; duplicate values remain distinct members and the first
+successful match supplies singular match context. This is the Rust extension
+contract, not a claim of native custom-provider parity.
