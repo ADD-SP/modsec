@@ -28,3 +28,7 @@ python3 verification/unit-inventory/paired_report.py discovery.json native.json 
 
 既有清单证据仅证明源发现；既有项目结果仅校验单侧 Rust 流，不证明两侧对照。
 本功能不声称已回放语料。
+
+## 合成 native producer 冒烟测试（有限增量）
+
+运行 `python3 verification/unit-inventory/unit_smoke.py --output /tmp/native.jsonl`：生成两个内容相同的合成果测试文件（路径不同但 basename 和 ordinal 相同），通过 `extract.py` 按真实字节发现，调用已安装的公开 reference runner，并输出逐用例实测 JSONL。脚本不会遍历官方测试夹具目录。本增量尚未编排 Rust producer 或 paired report；不得将其视为配对证据。

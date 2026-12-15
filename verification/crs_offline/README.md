@@ -210,6 +210,10 @@ Focused synthetic KATs: `python3 -m unittest discover -s verification/crs_offlin
 
 `paired_report.py` independently binds native and Rust observations using exact source path, SHA-256, test ordinal, stage ordinal, and producer identity. Raw producer records are retained. Valid keys that do not match inventory appear in `unmatched` with their key, raw record, and index; malformed-key records remain in `malformed`. Duplicate records remain distinct. Identity matching does not prove producer authenticity or source attribution. Completed logging, explicit stored-channel observation, and the native stage boundary are required before any ID predicate is evaluated. A completed empty ordered ID list is meaningful; absent rows, callback-only records, or incomplete logging/boundaries are unavailable, not empty. Duplicate IDs and order are preserved. Expected predicates, status, callbacks, and transport never stand in for actual IDs.
 
+`producer_conversion.py` adds a narrow transcript-to-report path. `discover_source(inventory, path, ordinal)` resolves a unique inventory source identity, including its digest; `convert_native` and `convert_rust` validate LF framing, load completion, lifecycle/stage records, then extract only each producer's stored rule-ID channel. Feed those rows separately to `paired_report`. Conversion is not runner orchestration, authenticity attestation, general FTW support, or a claim that arbitrary source attribution is proven. Synthetic fruit KAT: `python3 -m unittest discover -s verification/crs_offline -p 'test_producer_conversion.py' -v`.
+
+Run ordinary synthetic fruit controls (no corpus or runner): `python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`. The report now keeps `missing`, `unsupported`, and incomplete/unattested observations separate from complete records, and reports an actual-ID comparison only when exactly one complete record exists for each producer. Assertion disposition is independent of that comparison: matching failed assertions can still have equal actuals, or different actuals. KATs cover overlapping ordinals across distinct source files, reordered producer rows, both-same and both-different failed actuals, duplicate ambiguity, and unavailable statuses, alongside the existing stage, empty, and unmatched controls. `paired_report` accepts normalized rows; the bounded `producer_conversion` APIs convert producer transcripts, but do not attest authenticity, run fixtures, or establish compatibility. Earlier conclusions that substituted predicates/callbacks/status/transport for actual ordered IDs, treated missing logging/stage boundaries as empty, or dropped unmatched producer records are invalid; retain their raw references but mark assertions unsubstantiated pending fresh paired records. The Chinese-language instructions follow.
+
 Run the ordinary synthetic fruit controls (no corpus or runner): `python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`. Five KATs cover distinct IDs in two stages, a swapped second-stage ID (both assertions fail), completed-empty versus missing/incomplete logging, distinct actual orders with the same predicates, and valid wrong-digest/ordinal observations retained as unmatched. This is not observation production or compatibility evidence. Earlier conclusions that substituted predicates/callbacks/status/transport for actual ordered IDs, treated missing logging/stage boundaries as empty, or dropped unmatched producer records are invalid; retain their raw references but mark those assertions unsubstantiated pending fresh paired records. The Chinese-language instructions follow.
 
 ## Initial profile provenance manifest
@@ -224,3 +228,20 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manife
 The manifest hashes setup, ordered include sources and upstream regression README/conftest/config.ini. It reuses `profile.py`, records its 27-file generated load order, and distinguishes it from FTW's documented DetectionOnly plus SecAction 900005 settings. Upstream `conftest.py` defaults to modsec2-apache; this record explicitly selects the `modsec3-nginx` metadata section and its log path. README describes tuning injection into setup, but this does not prove injection/application in this locally generated profile. Effective installed runtime setup is unavailable here and marked unavailable; no applied state is inferred from filenames. The CRS version and commit are assignment-pinned metadata, not independently verified from local git metadata.
 
 The generator extracts the documented 900005 settings from README and validates conftest default plus the selected config section before writing; changed/missing facts fail closed. It validates the observed generated include sequence against the expected sequence. KATs use temporary synthetic fruit data to exercise ordered control, reorder/missing drift rejection, missing metadata, wrong version, changed setting and wrong harness selection. They do not run scenarios or rules; controls are not engine behavior evidence.
+
+#### Explicit local file-profile startup (synthetic KAT only)
+
+The Rust stage executable also has an opt-in file-backed mode. The root is a
+local CLI argument, never read from a fixture or stage frame; `RULES` frames are
+rejected in this mode. Memory mode (`--stage` plus one `RULES` frame) remains
+unchanged. For an isolated benign tree, run `target/debug/modsec-unit-replay
+--stage --file-profile /absolute/local/root.conf` and send ordinary `STAGE`
+frames on stdin. It calls public `Engine::load_file`, so local `Include` order,
+configuration, and missing-include errors are real engine effects. A separate
+stderr `file_profile` marker identifies the selected root; it does not alter
+the existing stdout transcript. The paired native runner accepts the same
+`--file-profile LOCAL_ROOT` selector (`native_runner --file-profile
+/absolute/local/root.conf`). Never pass corpus paths or stage-controlled paths.
+The scoped KAT is `explicit_file_profile_loads_in_include_order_and_reports_missing_include`:
+synthetic fruit rules assert both include-order outcomes and an actual missing
+include error. It is not a corpus or compatibility run.

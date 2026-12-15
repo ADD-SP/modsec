@@ -70,3 +70,14 @@ PY
 不匹配；输入 `p\\x65ar` 会转换为 `pear`，并与参数 `pear` 匹配。另分别断言普通
 正例、反例和空值。此检查仅覆盖普通 `contains` 行为；不证明畸形 `sscanf` 转换语义
 或语料库行为。
+
+## 绑定来源的配对投影
+
+对调用方提供的源夹具，先运行 `python3 verification/unit-inventory/extract.py FIXTURE_ROOT --output /tmp/unit-discovery`
+生成发现账本，再投影已准备的 native 与 Rust producer JSON 文件（每个文件包含 side/producer/source_sha256/rows 对象）：
+
+```sh
+python3 verification/unit-inventory/paired_report.py /tmp/unit-discovery/discovery.json native.json rust.json
+```
+
+每条 producer 记录必须以类别、相对路径、ordinal 和源文件精确摘要绑定发现记录；记录的转换证据也必须有效，operator 有效字节还必须提供 SHA-256。缺失、不支持、格式错误、重复或过期证据均不可比较。实际观测与夹具断言分开比较，即使双方断言都失败也如此。该命令只转换并校验已准备记录，不会启动或认证 producer 二进制。使用调用方合成夹具进行一致性检查，不运行官方语料库。

@@ -25,6 +25,33 @@ PCRE_HELPER = pathlib.Path(__file__).with_name("pcre_match.cpp")
 _pcre_binary = None
 
 
+def native_runtime_identity(path):
+    """Measure runner and the ModSecurity shared object resolved by its loader."""
+    if not path.is_file():
+        return None
+    result = {"runner_path": str(path.resolve()),
+              "runner_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    try:
+        listing = subprocess.check_output(["ldd", str(path.resolve())], text=True, stderr=subprocess.DEVNULL)
+        library = next((line.split("=>", 1)[1].strip().split(" (", 1)[0]
+                        for line in listing.splitlines()
+                        if "libmodsecurity" in line and "=>" in line), None)
+        if library and pathlib.Path(library).is_file():
+            resolved = pathlib.Path(library).resolve()
+            result["modsecurity_library"] = str(resolved)
+            result["modsecurity_sha256"] = hashlib.sha256(resolved.read_bytes()).hexdigest()
+            version = subprocess.check_output(["pkg-config", "--modversion", "modsecurity"],
+                                              text=True, stderr=subprocess.DEVNULL)
+            result["modsecurity_pkg_version"] = version.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return result
+
+
+NATIVE_RUNTIME_IDENTITY = native_runtime_identity(
+    pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner")))
+
+
 def child_output_evidence(value):
     """Return bounded, JSON-safe child output plus a digest of the full stream."""
     if value is None:
@@ -226,6 +253,25 @@ def main():
             identity = {"source_root": str(root), "relative_path": path.relative_to(root).as_posix(),
                         "ordinal": index, "source_sha256": hashlib.sha256(raw_source).hexdigest(),
                         "failure_scope": "case"}
+            identity["producer_scope"] = {
+                "schema": "native-batch-scope-v3", "producer": "run_batch.py",
+                "producer_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
+                "runner": str(SINGLE), "runner_sha256": hashlib.sha256(SINGLE.read_bytes()).hexdigest(),
+                # Hash the exact executable selected by run_fixture before the
+                # child invocation. Missing runners are explicitly unattested.
+                "runtime_identity": NATIVE_RUNTIME_IDENTITY,
+                "argv": [sys.executable, str(SINGLE), str(path), str(index)],
+                "fixture_identity": {k: identity[k] for k in
+                    ("source_root", "relative_path", "source_sha256", "ordinal")},
+                # The ordinal is a source position, not a measured global
+                # execution sequence. Each child invocation receives one
+                # transaction; phase observations are filled from its result.
+                "phase_order": None,
+                "transaction_order": {"source_ordinal": index, "child_invocation": 0},
+                "initial_state": {"kind": "fresh_child_process_per_fixture_record"},
+                "configuration": {"kind": "fixture_rules_only", "explicit_engine_configuration": False},
+                "load_evidence": None,
+            }
             source = f"{path}:{index}"
             try:
                 result = subprocess.run([sys.executable, str(SINGLE), str(path), str(index)],
@@ -279,6 +325,10 @@ def main():
                 print(json.dumps(item, sort_keys=True)); continue
             if isinstance(parsed_child, dict) and isinstance(parsed_child.get("stages"), list):
                 observation = parsed_child
+                identity["producer_scope"]["phase_order"] = [
+                    stage.get("stage") for stage in observation["stages"]
+                    if isinstance(stage, dict) and isinstance(stage.get("stage"), str)]
+                identity["producer_scope"]["load_evidence"] = "child_result_valid_after_rule_load"
                 item = {"source": source, **identity, "status": "observed" if result.returncode == 0 else "failure",
                         "category": "native_observation" if result.returncode == 0 else "child_nonzero_with_observation",
                         "execution": "child_result_valid" if result.returncode == 0 else "child_nonzero_result_valid",
@@ -322,6 +372,8 @@ def main():
                 message = result.stderr.strip()
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
                 is_load_rejection = "reference rejected fixture rules" in message
+                identity["producer_scope"]["load_evidence"] = (
+                    "load_rejection_diagnostic" if is_load_rejection else "unavailable")
                 item = {"source": source, **identity, "execution": "child_nonzero_exit",
                         "status": "unhandled" if unsupported else "failure",
                         "category": "child_nonzero_exit",

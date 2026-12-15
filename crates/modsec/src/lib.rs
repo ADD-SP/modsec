@@ -40,6 +40,35 @@
 //! assert_eq!(events.0.lock().unwrap().len(), 2);
 //! ```
 //!
+//! # Typed response-header call completions
+//!
+//! ```
+//! use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug, Default)]
+//! struct Calls(Arc<Mutex<Vec<PhaseCallObservation>>>);
+//! impl Observer for Calls {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_phase_call(&self, call: PhaseCallObservation) { self.0.lock().unwrap().push(call); }
+//! }
+//! let calls = Calls::default();
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", r#"SecRule RESPONSE_CONTENT_TYPE "@streq apple" "id:7201,phase:3,deny,status:403""#)).unwrap()
+//!     .with_phase_observer(calls.clone());
+//! let apple = [Header { name: b"Content-Type", value: b"apple" }];
+//! let pear = [Header { name: b"Content-Type", value: b"pear" }];
+//! let mut first = rules.transaction(Request::new("GET").with_response_headers(&apple));
+//! let mut second = rules.transaction(Request::new("GET").with_response_headers(&pear));
+//! assert!(matches!(first.process_response_headers().unwrap(), modsec::Outcome::Deny { .. }));
+//! second.process_response_headers().unwrap();
+//! first.process_response_headers().unwrap();
+//! let observations = calls.0.lock().unwrap();
+//! assert_eq!(observations.iter().map(|e| e.result).collect::<Vec<_>>(),
+//!     [PhaseCallResult::Deny, PhaseCallResult::Continue, PhaseCallResult::Continue]);
+//! assert_eq!(observations[0].transaction_id, first.observer_transaction_id());
+//! assert_ne!(observations[0].transaction_id, observations[1].transaction_id);
+//! assert_eq!(observations[2].invocation, 2);
+//! ```
+//!
 //! # Per-rule outcomes
 //!
 //! ```
@@ -83,6 +112,29 @@
 //! let mut tx = rules.transaction(Request::new("GET"));
 //! tx.process_request_headers().unwrap();
 //! assert_eq!(events.0.lock().unwrap().as_slice(), &[(tx.observer_transaction_id(), 1, 0, 7101)]);
+//! ```
+//!
+//! # Retained message attribution
+//!
+//! Read `message_contexts()` alongside `messages()` after evaluation. Both
+//! slices are transaction-owned and index-aligned; each context's occurrence
+//! and transaction token therefore stay bound to its message, even if phases
+//! are interleaved with other transactions. Contexts also remain available
+//! when a later phase returns an error.
+//!
+//! ```
+//! use modsec::{Engine, Request};
+//! let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,msg:'fruit'\"").unwrap();
+//! let mut apple = rules.transaction(Request::new("GET"));
+//! let mut pear = rules.transaction(Request::new("GET"));
+//! apple.process_request_headers().unwrap();
+//! pear.process_request_headers().unwrap();
+//! let message = &apple.messages()[0];
+//! let context = &apple.message_contexts()[0];
+//! assert_eq!(message.rule_id, 7102);
+//! assert_eq!(context.transaction_id, apple.observer_transaction_id());
+//! assert_ne!(context.transaction_id, pear.observer_transaction_id());
+//! assert_eq!((context.phase, context.status), (1, None));
 //! ```
 
 use operators::{NumericOperator, StringOperator};
@@ -474,6 +526,10 @@ pub struct PhaseObservation {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe completion of an explicit response-header phase call. This callback
+    /// runs once per public invocation, including repeats and previous-error returns.
+    /// It is opt-in through the configured observer and does not change the returned result.
+    fn on_phase_call(&self, _event: PhaseCallObservation) {}
     /// Observe a successful literal assignment to a transaction-local `TX` name.
     /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
     /// and non-TX mutations. The callback is synchronous and its byte slice is
@@ -523,6 +579,48 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// Typed, bounded summary of one public response-header phase invocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PhaseCallObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Invocation ordinal for response-header calls in this transaction, starting at one.
+    pub invocation: u64,
+    /// Typed return classification (never includes error text or input bytes).
+    pub result: PhaseCallResult,
+}
+
+/// Return classification for a public response-header phase invocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseCallResult {
+    Continue,
+    Deny,
+    Redirect,
+    RequestBodyRejected,
+    ResponseBodyRejected,
+    Error(PhaseCallFailure),
+}
+
+/// Typed category for errors returned by the response-header phase call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseCallFailure {
+    RequestBodyUnavailable,
+    State,
+    Regex,
+    InvalidTxSelector,
+    InvalidAuditRelevantStatus,
+    RequestBodyProcessing,
+    Operator,
+    OperatorFailure,
+    Transformation,
+    TransformationFailure,
+    Variable,
+    Action,
+    ActionFailure,
+    VariableResolution,
+    ProcessClock,
 }
 
 /// A retained rule message correlated with its transaction and phase.
@@ -812,9 +910,9 @@ enum RuleAction {
     InitIp {
         key: Vec<u8>,
     },
-    /// Bind the transaction to a literal RESOURCE key after a matching rule.
+    /// Bind the transaction to an expanded RESOURCE key after a matching rule.
     InitResource {
-        key: String,
+        key: Vec<u8>,
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
@@ -1041,6 +1139,7 @@ impl RuleSet {
             body_processed: false,
             request_body_decision: None,
             response_headers_processed: false,
+            response_headers_call_count: 0,
             response_body_processed: false,
             response_body_phase_entered: false,
             response_body_snapshot: None,
@@ -2440,6 +2539,7 @@ pub struct Transaction<'s, 'r> {
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
+    response_headers_call_count: u64,
     response_body_processed: bool,
     response_body_phase_entered: bool,
     /// Bounded response body retained for the logging phase.
@@ -3521,7 +3621,49 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
         // Native phase 3 runs before response-body inspection: attached body bytes
         // and their derived length are not yet visible to response-header rules.
-        self.process_phase_once(3)
+        self.response_headers_call_count = self.response_headers_call_count.saturating_add(1);
+        let result = self.process_phase_once(3);
+        if let Some(observer) = &self.ruleset.phase_observer {
+            let classification = match &result {
+                Ok(Outcome::Continue) => PhaseCallResult::Continue,
+                Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
+                Ok(Outcome::Redirect { .. }) => PhaseCallResult::Redirect,
+                Ok(Outcome::RequestBodyRejected { .. }) => PhaseCallResult::RequestBodyRejected,
+                Ok(Outcome::ResponseBodyRejected { .. }) => PhaseCallResult::ResponseBodyRejected,
+                Err(error) => PhaseCallResult::Error(match error {
+                    TransactionError::RequestBodyUnavailable(_) => {
+                        PhaseCallFailure::RequestBodyUnavailable
+                    }
+                    TransactionError::State(_) => PhaseCallFailure::State,
+                    TransactionError::Regex(_) => PhaseCallFailure::Regex,
+                    TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
+                    TransactionError::InvalidAuditRelevantStatus(_) => {
+                        PhaseCallFailure::InvalidAuditRelevantStatus
+                    }
+                    TransactionError::RequestBodyProcessing(_) => {
+                        PhaseCallFailure::RequestBodyProcessing
+                    }
+                    TransactionError::Operator(_) => PhaseCallFailure::Operator,
+                    TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                    TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
+                    TransactionError::TransformationFailure(_) => {
+                        PhaseCallFailure::TransformationFailure
+                    }
+                    TransactionError::Variable(_) => PhaseCallFailure::Variable,
+                    TransactionError::Action(_) => PhaseCallFailure::Action,
+                    TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
+                    TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
+                    TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                }),
+            };
+            let event = PhaseCallObservation {
+                transaction_id: self.observer_transaction_id,
+                invocation: self.response_headers_call_count,
+                result: classification,
+            };
+            let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase_call(event)));
+        }
+        result
     }
 
     /// Evaluate response-body phase rules once.
@@ -4376,6 +4518,37 @@ SecRule MATCHED_VAR "@streq pear"
                 rule_id: 900110,
             }
         );
+    }
+
+    #[test]
+    fn tx_member_dot_and_colon_select_same_rule_variable() {
+        for (id, selector, value, should_match) in [
+            (99020, "TX.fruit", "apple", true),
+            (99021, "TX:fruit", "apple", true),
+            (99022, "TX.Fruit", "apple", true),
+            (99023, "TX:absent", "apple", false),
+            (99024, "TX.absent", "apple", false),
+        ] {
+            let rules = Engine.load(&format!(
+                "SecRuleEngine On\nSecRule {selector} \"@streq apple\" \"id:{id},phase:1,deny,status:432\"\n"
+            )).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.tx_set("fruit", value.as_bytes()).unwrap();
+            assert_eq!(
+                matches!(
+                    tx.process_request_headers().unwrap(),
+                    super::Outcome::Deny { .. }
+                ),
+                should_match,
+                "{selector}"
+            );
+        }
+        // The host API remains intentionally stricter than rule spellings.
+        let rules = Engine.load("SecRuleEngine On\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.tx_set("fruit", b"apple").unwrap();
+        assert!(tx.tx_get("fruit").is_ok());
+        assert!(tx.tx_get("fruit-label").is_err());
     }
 
     #[test]

@@ -1,0 +1,220 @@
+import unittest
+import copy
+import hashlib
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from inventory_report import report
+
+
+class InventoryReportTests(unittest.TestCase):
+    def _bound_case(self, *, native_status=403, rust_status=403, native_execution="child_result_valid",
+                    rust_disposition="all_phases_observed_incomplete"):
+        """Actual v1 batch producer envelopes; declarations pin the synthetic slice."""
+        path, digest, root = "suite/a/case.json", "a" * 64, "/synthetic/root"
+        base = Path(__file__).resolve().parent
+        native_producer = hashlib.sha256((base / "run_batch.py").read_bytes()).hexdigest()
+        rust_producer = hashlib.sha256((base / "run_rust_batch.py").read_bytes()).hexdigest()
+        runner_digest = hashlib.sha256((base / "run_fixture.py").read_bytes()).hexdigest()
+        runtime_path = sys.executable
+        native_runner = Path("/usr/local/lib/libmodsecurity.so").resolve()
+        runtime_identity = {"runner_path": runtime_path,
+                            "runner_sha256": hashlib.sha256(Path(runtime_path).read_bytes()).hexdigest(),
+                            "modsecurity_library": str(native_runner),
+                            "modsecurity_sha256": hashlib.sha256(native_runner.read_bytes()).hexdigest(),
+                            "modsecurity_pkg_version": "3.0.17"}
+        rust_binary = base.parents[1] / "target" / "debug" / "modsec-reference-regression-replay"
+        rust_runtime_identity = {"binary_path": str(rust_binary),
+                                 "binary_sha256": hashlib.sha256(rust_binary.read_bytes()).hexdigest()}
+        inventory = {"files": [{"tests": [{"identity": {"path": path, "sha256": digest, "ordinal": 0}}]}]}
+        native = [{"source_root": root, "relative_path": path, "source_sha256": digest,
+                   "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
+                   "producer_scope": {"schema": "native-batch-scope-v2", "producer": "run_batch.py", "producer_sha256": native_producer,
+                       "runner_sha256": runner_digest, "runtime_identity": runtime_identity, "load_evidence": "observed", "initial_state": "fresh",
+                       "configuration": {"kind": "fixture_rules_only", "explicit_engine_configuration": False},
+                       "transaction_order": [0], "phase_order": ["phase1"], "fixture_identity": {"source_root": root,
+                           "relative_path": path, "source_sha256": digest, "ordinal": 0}},
+                   "http_assertion": {"disposition": "failed", "actual": 401},
+                   "observation": {"stages": [{"phase": "request_headers", "status": native_status,
+                                                "intervention": True}]}}]
+        rust = [{"root": root, "path": path, "source_file_sha256": digest, "ordinal": 0,
+                 "disposition": rust_disposition,
+                 "producer_scope": {"schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py", "producer_sha256": rust_producer,
+                     "crate_manifest": str(base / "rust-replay" / "Cargo.toml"),
+                     "crate_manifest_sha256": hashlib.sha256((base / "rust-replay" / "Cargo.toml").read_bytes()).hexdigest(),
+                     "runtime_identity": rust_runtime_identity,
+                     "load_evidence": "observed", "initial_state": "fresh", "phase_order": ["phase1"],
+                     "configuration": {"engine": "On"}, "transaction_order": [0],
+                     "fixture_identity": {"root": root, "path": path,
+                         "source_file_sha256": digest, "ordinal": 0}},
+                 "assertions": [{"disposition": "failed", "actual": 402}],
+                 "actual": {"kind": "acceptance", "stages": [{"stage": "request_headers", "status": rust_status,
+                                         "intervention": True}]}}]
+        common = {"suite": "synthetic", "revision": "fixture-v1", "root": root,
+                  "relative_path": path, "source_sha256": digest, "ordinal": 0,
+                  "base": "synthetic-base", "raw_reference": "fixture"}
+        native[0]["producer_scope"]["initial_state"] = {"kind": "fresh_child_process_per_fixture_record"}
+        rust[0]["producer_scope"]["initial_state"] = {"kind": "fresh_transaction_per_fixture_record"}
+        common["verification_context"] = None
+        binding = {"producer_versions": {"native": "run_batch.py", "rust": "run_rust_batch.py"},
+                   "configuration": {"native": native[0]["producer_scope"]["configuration"], "rust": rust[0]["producer_scope"]["configuration"]},
+                   "initial_state": {"native": native[0]["producer_scope"]["initial_state"], "rust": rust[0]["producer_scope"]["initial_state"]},
+                   "transaction_order": {"native": [0], "rust": [0]}, "phase_order": {"native": ["phase1"], "rust": ["phase1"]},
+                   "native_manifest": {**common, "producer_schema": "modsec-reference-run-batch/v1",
+                       "source_root": root, "stage_bindings": [{"source_index": 0, "source_phase": "request_headers", "stage": "request_headers", "transaction": "tx0"}]},
+                   "rust_manifest": {**common, "producer_schema": "modsec-rust-reference-run-batch/v1",
+                       "stage_bindings": [{"source_index": 0, "source_stage": "request_headers", "stage": "request_headers", "transaction": "tx0"}]},
+                   "correspondence": {**common, "stage": "request_headers", "transaction": "tx0",
+                       "bindings": {"native": {"ordinal": 0, "stage": "request_headers", "transaction": "tx0"},
+                                    "rust": {"ordinal": 0, "stage": "request_headers", "transaction": "tx0"}}},
+                   "fields": ["status", "intervention"]}
+        return inventory, native, rust, {"pairs": {"|".join((path, digest, "0")): binding}}
+
+    def test_end_to_end_real_batch_shapes_compare_actual_despite_failed_assertions(self):
+        out = report(*self._bound_case())
+        comparison = out["paired_comparisons"][0]
+        self.assertEqual(comparison["disposition"], "compared")
+        self.assertEqual(comparison["execution_disposition"], "compared")
+        self.assertEqual(comparison["actual_fields"][0]["disposition"], "equal")
+        self.assertEqual(comparison["identity"], ("suite/a/case.json", "a" * 64, 0))
+        self.assertEqual(out["matches"][0]["native"][0]["http_assertion"]["actual"], 401)
+        self.assertEqual(out["matches"][0]["rust"][0]["assertions"][0]["actual"], 402)
+
+
+    def test_end_to_end_different_actuals_and_unavailable_status_stay_visible(self):
+        inv, native, rust, decl = self._bound_case(native_status=401, rust_status=403)
+        changed = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(changed["disposition"], "compared")
+        self.assertEqual(changed["actual_fields"][0]["disposition"], "different")
+        inv, native, rust, decl = self._bound_case()
+        del native[0]["observation"]["stages"][0]["status"]
+        missing = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(missing["disposition"], "compared")
+        self.assertEqual(missing["actual_fields"][0]["disposition"], "invalid_or_missing")
+        self.assertEqual(missing["identity"][0], "suite/a/case.json")
+
+    def test_equal_rejection_is_not_execution_and_unavailable_load_is_explicit(self):
+        inv, native, rust, decl = self._bound_case()
+        native[0]["execution_disposition"] = "load_rejected"
+        rust[0]["actual"] = {"kind": "load_rejection"}
+        rejected = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(rejected["disposition"], "load_only_no_execution_comparison")
+        self.assertEqual(rejected["load_acceptance"]["disposition"], "equal_rejection_not_execution")
+        self.assertTrue(all(f["disposition"] == "not_executed_or_unverified" for f in rejected["actual_fields"]))
+        rust[0]["producer_scope"].pop("load_evidence")
+        unavailable = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(unavailable["load_acceptance"]["disposition"], "unavailable_evidence")
+
+    def test_declared_scope_must_match_both_producer_records(self):
+        inv, native, rust, decl = self._bound_case()
+        native[0]["producer_scope"]["fixture_identity"]["ordinal"] = 7
+        outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(outcome["disposition"], "scope_unavailable")
+        self.assertIn("scope_identity_mismatch", outcome["reason"])
+
+    def test_scope_binding_mismatch_is_rejected(self):
+        inv, native, rust, decl = self._bound_case()
+        decl["pairs"]["|".join(("suite/a/case.json", "a" * 64, "0"))]["transaction_order"]["rust"] = [9]
+        outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(outcome["disposition"], "scope_unavailable")
+        self.assertIn("binding_mismatch:transaction_order", outcome["reason"])
+
+    def test_rust_crate_manifest_hash_must_identify_runtime_manifest(self):
+        inv, native, rust, decl = self._bound_case()
+        rust[0]["producer_scope"]["crate_manifest_sha256"] = "c" * 64
+        outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(outcome["disposition"], "scope_unavailable")
+        self.assertIn("crate_manifest_hash_mismatch", outcome["reason"])
+
+    def test_missing_or_mismatched_measured_runtime_withholds_comparison(self):
+        inv, native, rust, decl = self._bound_case()
+        native[0]["producer_scope"].pop("runtime_identity")
+        result = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(result["disposition"], "scope_unavailable")
+        self.assertIn("runtime_identity_unavailable", result["reason"])
+        inv, native, rust, decl = self._bound_case()
+        rust[0]["producer_scope"]["runtime_identity"]["binary_sha256"] = "0" * 64
+        result = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(result["disposition"], "scope_unavailable")
+        self.assertIn("runtime_identity_unverified", result["reason"])
+
+    def test_scope_hash_must_identify_local_producer_artifact(self):
+        inv, native, rust, decl = self._bound_case()
+        native[0]["producer_scope"]["producer_sha256"] = "b" * 64
+        outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(outcome["disposition"], "scope_unavailable")
+        self.assertIn("producer_artifact_hash_mismatch", outcome["reason"])
+
+    def test_end_to_end_same_basename_sources_and_later_sibling(self):
+        inv, n1, r1, d1 = self._bound_case()
+        # Two source files with the same basename are carried through inventory,
+        # native and Rust batches; one unavailable channel cannot swallow its sibling.
+        left_path, right_path = "suite/a/case.json", "suite/b/case.json"
+        for rows, key, digest_key in ((inv["files"][0]["tests"], "identity", "sha256"),):
+            sibling = dict(rows[0]["identity"], path=right_path, sha256="b" * 64)
+            rows.append({"identity": sibling})
+        def clone(row, path, digest, rust_side=False):
+            row = copy.deepcopy(row); row["path" if rust_side else "relative_path"] = path
+            row["source_file_sha256" if rust_side else "source_sha256"] = digest
+            fact = row["producer_scope"]["fixture_identity"]
+            fact["path" if rust_side else "relative_path"] = path
+            fact["source_file_sha256" if rust_side else "source_sha256"] = digest
+            return row
+        n1.append(clone(n1[0], right_path, "b" * 64)); r1.append(clone(r1[0], right_path, "b" * 64, True))
+        del n1[0]["observation"]["stages"][0]["status"]
+        original = d1["pairs"].pop("|".join((left_path, "a" * 64, "0")))
+        sibling = copy.deepcopy(original)
+        for manifest in (sibling["native_manifest"], sibling["rust_manifest"], sibling["correspondence"]):
+            manifest["relative_path"] = right_path; manifest["source_sha256"] = "b" * 64
+        d1["pairs"]["|".join((left_path, "a" * 64, "0"))] = original
+        d1["pairs"]["|".join((right_path, "b" * 64, "0"))] = sibling
+        out = report(inv, n1, r1, d1)
+        self.assertEqual([x["identity"][0] for x in out["paired_comparisons"]], [left_path, right_path])
+        self.assertEqual([x["disposition"] for x in out["paired_comparisons"]], ["compared", "compared"])
+        self.assertEqual(out["matches"][0]["native"][0]["observation"]["stages"][0].get("status"), None)
+        self.assertEqual(out["matches"][1]["native"][0]["observation"]["stages"][0]["status"], 403)
+
+    def test_same_basename_is_distinguished_and_failures_preserved(self):
+        inventory = {"files": [{"tests": [
+            {"identity": {"path": "a/case.json", "sha256": "a" * 64, "ordinal": 0}},
+            {"identity": {"path": "b/case.json", "sha256": "b" * 64, "ordinal": 0}},
+        ]}]}
+        native = [{"relative_path": p, "source_sha256": d, "ordinal": 0,
+                   "assertion": "failed", "actual": {"status": 403}}
+                  for p, d in (("a/case.json", "a" * 64), ("b/case.json", "b" * 64))]
+        rust = [{"path": "a/case.json", "source_file_sha256": "a" * 64,
+                 "ordinal": 0, "assertions": [{"disposition": "failed"}]}]
+        out = report(inventory, native, rust, {"producer_versions": ["native", "rust"]})
+        self.assertEqual([x["disposition"] for x in out["matches"]],
+                         ["unique_pair", "missing_or_duplicate"])
+        self.assertEqual(out["matches"][0]["native"][0]["actual"]["status"], 403)
+        self.assertEqual(out["matches"][1]["native"][0]["assertion"], "failed")
+
+    def test_orphan_and_duplicate_retained(self):
+        inv = {"files": [{"tests": [{"identity": {"path": "x", "sha256": "c" * 64, "ordinal": 0}}]}]}
+        row = {"relative_path": "x", "source_sha256": "c" * 64, "ordinal": 0}
+        out = report(inv, [row, row], [{"path": "else", "source_file_sha256": "d" * 64, "ordinal": 0}], {})
+        self.assertEqual(out["matches"][0]["native_count"], 2)
+        self.assertEqual(out["native_orphans"], [])
+        self.assertEqual(len(out["rust_orphans"]), 1)
+
+    def test_repeated_manifest_identity_is_not_collapsed_or_positionally_paired(self):
+        identity = {"path": "a/same.json", "sha256": "e" * 64, "ordinal": 0}
+        inv = {"files": [{"tests": [{"identity": identity}, {"identity": identity}]}]}
+        native = [{"relative_path": identity["path"], "source_sha256": identity["sha256"],
+                   "ordinal": 0, "assertion": "failed", "actual": {"status": 401}}]
+        rust = [{"path": identity["path"], "source_file_sha256": identity["sha256"],
+                 "ordinal": 0, "assertions": [{"disposition": "failed"}],
+                 "actual": {"stages": [{"status": 402}]}}]
+        out = report(inv, native, rust, {})
+        self.assertEqual(len(out["inventory_entries"]), 1)  # original file entry retained
+        self.assertEqual(len(out["matches"]), 2)  # duplicate test declarations remain visible
+        self.assertEqual([row["manifest_count"] for row in out["matches"]], [2, 2])
+        self.assertTrue(all(row["disposition"] == "missing_or_duplicate" for row in out["matches"]))
+        self.assertEqual(out["matches"][0]["native"][0]["actual"]["status"], 401)
+        self.assertEqual(out["matches"][0]["rust"][0]["actual"]["stages"][0]["status"], 402)
+
+
+if __name__ == "__main__":
+    unittest.main()
