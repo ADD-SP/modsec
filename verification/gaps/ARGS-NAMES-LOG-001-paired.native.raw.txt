@@ -1,25 +1,97 @@
-LOAD 6
-CASE single URI /fruit?fruit=apple
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 40
+BEGIN fruit-0 GET /fruit?fruit=apple headers=0 request_body=0 response_headers=0 response_body=0
+URI 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "7"] [id "98201"] [rev ""] [msg "phase=1 &ARGS_NAMES=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "11"] [id "98205"] [rev ""] [msg "phase=1 &ARGS=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `10' against variable `ARGS_COMBINED_SIZE' (Value: `10.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "15"] [id "98209"] [rev ""] [msg "phase=1 ARGS_COMBINED_SIZE=10"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref "v11,5v17,5"]
 P1 1
-P2 ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "2"] [id "98103"] [rev ""] [msg "p2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "single"] [ref ""]
-1
-P3 1
-P4 1
-P5 ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "3"] [id "98104"] [rev ""] [msg "p5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "single"] [ref ""]
-1
-CASE repeated URI /fruit?fruit=apple&fruit=pear
-P1 1
-P2 ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "<<reference missing or not informed>>"] [line "4"] [id "98105"] [rev ""] [msg "p2two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref ""]
-1
-P3 1
-P4 1
-P5 ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "<<reference missing or not informed>>"] [line "5"] [id "98106"] [rev ""] [msg "p5two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref ""]
-ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "<<reference missing or not informed>>"] [line "6"] [id "98107"] [rev ""] [msg "args"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref ""]
-ModSecurity: Warning. Matched "Operator `Eq' with parameter `19' against variable `ARGS_COMBINED_SIZE' (Value: `19.000000' ) [file "<<reference missing or not informed>>"] [line "7"] [id "98108"] [rev ""] [msg "combined-size"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "repeated"] [ref "v11,5v17,5v23,5v29,4"]
-1
-CASE absent URI /fruit
-P1 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "2"] [id "98103"] [rev ""] [msg "p2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "19"] [id "98213"] [rev ""] [msg "phase=2 &ARGS_NAMES=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "23"] [id "98217"] [rev ""] [msg "phase=2 &ARGS=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `10' against variable `ARGS_COMBINED_SIZE' (Value: `10.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "27"] [id "98221"] [rev ""] [msg "phase=2 ARGS_COMBINED_SIZE=10"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref "v11,5v17,5"]
 P2 1
 P3 1
 P4 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "3"] [id "98104"] [rev ""] [msg "p5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "5"] [id "98106"] [rev ""] [msg "args"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "31"] [id "98225"] [rev ""] [msg "phase=5 &ARGS_NAMES=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS' (Value: `1' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "35"] [id "98229"] [rev ""] [msg "phase=5 &ARGS=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `10' against variable `ARGS_COMBINED_SIZE' (Value: `10.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "39"] [id "98233"] [rev ""] [msg "phase=5 ARGS_COMBINED_SIZE=10"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-0"] [ref "v11,5v17,5"]
 P5 1
+INTERVENTION 0 status=0 disruptive=0
+END fruit-0
+BEGIN fruit-1 GET /fruit headers=0 request_body=0 response_headers=0 response_body=0
+URI 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_NAMES' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "6"] [id "98200"] [rev ""] [msg "phase=1 &ARGS_NAMES=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "10"] [id "98204"] [rev ""] [msg "phase=1 &ARGS=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "14"] [id "98208"] [rev ""] [msg "phase=1 ARGS_COMBINED_SIZE=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+P1 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_NAMES' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "18"] [id "98212"] [rev ""] [msg "phase=2 &ARGS_NAMES=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "22"] [id "98216"] [rev ""] [msg "phase=2 &ARGS=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "26"] [id "98220"] [rev ""] [msg "phase=2 ARGS_COMBINED_SIZE=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+P2 1
+P3 1
+P4 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_NAMES' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "30"] [id "98224"] [rev ""] [msg "phase=5 &ARGS_NAMES=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "34"] [id "98228"] [rev ""] [msg "phase=5 &ARGS=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "38"] [id "98232"] [rev ""] [msg "phase=5 ARGS_COMBINED_SIZE=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-1"] [ref ""]
+P5 1
+INTERVENTION 0 status=0 disruptive=0
+END fruit-1
+BEGIN fruit-2 GET /fruit?fruit=apple&fruit=pear headers=0 request_body=0 response_headers=0 response_body=0
+URI 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "8"] [id "98202"] [rev ""] [msg "phase=1 &ARGS_NAMES=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "12"] [id "98206"] [rev ""] [msg "phase=1 &ARGS=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `19' against variable `ARGS_COMBINED_SIZE' (Value: `19.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "17"] [id "98211"] [rev ""] [msg "phase=1 ARGS_COMBINED_SIZE=19"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref "v11,5v17,5v23,5v29,4"]
+P1 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "20"] [id "98214"] [rev ""] [msg "phase=2 &ARGS_NAMES=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "24"] [id "98218"] [rev ""] [msg "phase=2 &ARGS=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `19' against variable `ARGS_COMBINED_SIZE' (Value: `19.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "29"] [id "98223"] [rev ""] [msg "phase=2 ARGS_COMBINED_SIZE=19"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref "v11,5v17,5v23,5v29,4"]
+P2 1
+P3 1
+P4 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "4"] [id "98105"] [rev ""] [msg "p5two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "32"] [id "98226"] [rev ""] [msg "phase=5 &ARGS_NAMES=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "36"] [id "98230"] [rev ""] [msg "phase=5 &ARGS=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `19' against variable `ARGS_COMBINED_SIZE' (Value: `19.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "41"] [id "98235"] [rev ""] [msg "phase=5 ARGS_COMBINED_SIZE=19"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-2"] [ref "v11,5v17,5v23,5v29,4"]
+P5 1
+INTERVENTION 0 status=0 disruptive=0
+END fruit-2
+BEGIN fruit-3 GET /fruit?fruit=apple&color=red headers=0 request_body=0 response_headers=0 response_body=0
+URI 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "8"] [id "98202"] [rev ""] [msg "phase=1 &ARGS_NAMES=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "12"] [id "98206"] [rev ""] [msg "phase=1 &ARGS=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `18' against variable `ARGS_COMBINED_SIZE' (Value: `18.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "16"] [id "98210"] [rev ""] [msg "phase=1 ARGS_COMBINED_SIZE=18"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref "v11,5v17,5v23,5v29,3"]
+P1 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "20"] [id "98214"] [rev ""] [msg "phase=2 &ARGS_NAMES=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "24"] [id "98218"] [rev ""] [msg "phase=2 &ARGS=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `18' against variable `ARGS_COMBINED_SIZE' (Value: `18.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "28"] [id "98222"] [rev ""] [msg "phase=2 ARGS_COMBINED_SIZE=18"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref "v11,5v17,5v23,5v29,3"]
+P2 1
+P3 1
+P4 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "4"] [id "98105"] [rev ""] [msg "p5two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_NAMES' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "32"] [id "98226"] [rev ""] [msg "phase=5 &ARGS_NAMES=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS' (Value: `2' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "36"] [id "98230"] [rev ""] [msg "phase=5 &ARGS=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `18' against variable `ARGS_COMBINED_SIZE' (Value: `18.000000' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "40"] [id "98234"] [rev ""] [msg "phase=5 ARGS_COMBINED_SIZE=18"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-3"] [ref "v11,5v17,5v23,5v29,3"]
+P5 1
+INTERVENTION 0 status=0 disruptive=0
+END fruit-3
+BEGIN fruit-4 GET /fruit headers=0 request_body=0 response_headers=0 response_body=0
+URI 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_NAMES' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "6"] [id "98200"] [rev ""] [msg "phase=1 &ARGS_NAMES=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "10"] [id "98204"] [rev ""] [msg "phase=1 &ARGS=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "14"] [id "98208"] [rev ""] [msg "phase=1 ARGS_COMBINED_SIZE=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+P1 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_NAMES' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "18"] [id "98212"] [rev ""] [msg "phase=2 &ARGS_NAMES=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "22"] [id "98216"] [rev ""] [msg "phase=2 &ARGS=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "26"] [id "98220"] [rev ""] [msg "phase=2 ARGS_COMBINED_SIZE=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+P2 1
+P3 1
+P4 1
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_NAMES' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "30"] [id "98224"] [rev ""] [msg "phase=5 &ARGS_NAMES=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS' (Value: `0' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "34"] [id "98228"] [rev ""] [msg "phase=5 &ARGS=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+LOG ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_COMBINED_SIZE' (Value: `' ) [file "/workspace/verification/gaps/ARGS-NAMES-LOG-001.rules"] [line "38"] [id "98232"] [rev ""] [msg "phase=5 ARGS_COMBINED_SIZE=0"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "fruit-4"] [ref ""]
+P5 1
+INTERVENTION 0 status=0 disruptive=0
+END fruit-4

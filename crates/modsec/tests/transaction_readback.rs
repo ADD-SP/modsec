@@ -70,70 +70,63 @@ fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
         ))
         .unwrap();
 
-    let mut single = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple"));
-    single.process_request_headers().unwrap();
-    single.process_request_body().unwrap();
-    assert_eq!(single.tx_get("one2").unwrap(), Some(b"matched".as_slice()));
-    single.process_response_headers().unwrap();
-    single.process_response_body().unwrap();
-    single.process_logging().unwrap();
-    println!(
-        "CASE single URI /fruit?fruit=apple phases=1,2,5 names_p2={} names_p5={}",
-        single.tx_get("one2").unwrap().is_some(),
-        single.tx_get("one5").unwrap().is_some()
-    );
-    assert_eq!(single.tx_get("one5").unwrap(), Some(b"matched".as_slice()));
-    assert_eq!(single.tx_get("two5").unwrap(), None);
+    fn assert_counts(tx: &modsec::Transaction<'_, '_>, phase: u32, values: (u64, u64, u64)) {
+        let (names, args, size) = values;
+        let base: u64 = match phase {
+            1 => 98200,
+            2 => 98212,
+            5 => 98224,
+            _ => unreachable!(),
+        };
+        let matched: Vec<_> = tx.messages().iter().map(|message| message.rule_id).collect();
+        for (offset, expected) in [(0, names), (4, args)] {
+            for count in 0..=3 {
+                assert_eq!(
+                    matched.contains(&(base + offset + count)),
+                    count == expected,
+                    "phase {phase}: expected count {expected}, observed {matched:?}"
+                );
+            }
+        }
+        for (offset, expected) in [(8, 0), (9, 10), (10, 18), (11, 19)] {
+            assert_eq!(
+                matched.contains(&(base + offset)),
+                expected == size,
+                "phase {phase}: expected combined size {size}, observed {matched:?}"
+            );
+        }
+    }
 
-    let mut repeated =
-        rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple&fruit=pear"));
-    repeated.process_request_headers().unwrap();
-    repeated.process_request_body().unwrap();
-    assert_eq!(
-        repeated.tx_get("two2").unwrap(),
-        Some(b"matched".as_slice())
-    );
-    repeated.process_response_headers().unwrap();
-    repeated.process_response_body().unwrap();
-    repeated.process_logging().unwrap();
-    println!(
-        "CASE repeated URI /fruit?fruit=apple&fruit=pear phases=1,2,5 names_p2={} names_p5={} args_p5={} combined_size_p5={}",
-        repeated.tx_get("two2").unwrap().is_some(),
-        repeated.tx_get("two5").unwrap().is_some(),
-        repeated.tx_get("args5").unwrap().is_some(),
-        repeated.tx_get("size5").unwrap().is_some()
-    );
-    assert_eq!(
-        repeated.tx_get("two5").unwrap(),
-        Some(b"matched".as_slice())
-    );
-    assert_eq!(
-        repeated.tx_get("args5").unwrap(),
-        Some(b"matched".as_slice())
-    );
-    assert_eq!(
-        repeated.tx_get("size5").unwrap(),
-        Some(b"matched".as_slice())
-    );
-
-    let mut absent = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
-    absent.process_request_headers().unwrap();
-    absent.process_request_body().unwrap();
-    assert_eq!(absent.tx_get("one2").unwrap(), None);
-    absent.process_response_headers().unwrap();
-    absent.process_response_body().unwrap();
-    absent.process_logging().unwrap();
-    println!(
-        "CASE absent URI /fruit phases=1,2,5 names_p2={} names_p5={} args_p5={} combined_size_p5={}",
-        absent.tx_get("one2").unwrap().is_some(),
-        absent.tx_get("one5").unwrap().is_some(),
-        absent.tx_get("args5").unwrap().is_some(),
-        absent.tx_get("size5").unwrap().is_some()
-    );
-    assert_eq!(absent.tx_get("one5").unwrap(), None);
-    assert_eq!(absent.tx_get("two5").unwrap(), None);
-    assert_eq!(absent.tx_get("args5").unwrap(), None);
-    assert_eq!(absent.tx_get("size5").unwrap(), None);
+    let cases = [
+        ("fruit-0", b"/fruit?fruit=apple".as_slice(), (1, 1, 10)),
+        ("fruit-1", b"/fruit".as_slice(), (0, 0, 0)),
+        (
+            "fruit-2",
+            b"/fruit?fruit=apple&fruit=pear".as_slice(),
+            (2, 2, 19),
+        ),
+        (
+            "fruit-3",
+            b"/fruit?fruit=apple&color=red".as_slice(),
+            (2, 2, 18),
+        ),
+        ("fruit-4", b"/fruit".as_slice(), (0, 0, 0)),
+    ];
+    for (id, uri, expected) in cases {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        tx.process_request_headers().unwrap();
+        assert_counts(&tx, 1, expected);
+        tx.process_request_body().unwrap();
+        assert_counts(&tx, 2, expected);
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        assert_counts(&tx, 5, expected);
+        println!(
+            "{id} GET {} phases=1,2,5 counts={expected:?}",
+            String::from_utf8_lossy(uri)
+        );
+    }
 }
 
 #[test]
