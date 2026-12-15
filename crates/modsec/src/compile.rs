@@ -203,7 +203,15 @@ pub(super) fn compile(
     action_registry: &crate::ActionRegistry,
     transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
-) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+) -> Result<
+    (
+        RuleEngineMode,
+        Vec<Rule>,
+        Vec<String>,
+        std::collections::HashMap<u32, usize>,
+    ),
+    LoadError,
+> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
     // compiled so a positive update can refer forward as well as backward.
@@ -217,6 +225,7 @@ pub(super) fn compile(
     });
     let mut mode = None;
     let mut rules = Vec::new();
+    let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
@@ -1336,6 +1345,9 @@ pub(super) fn compile(
                 if explicit_id && !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
+                if parent.is_none() && explicit_id {
+                    declaration_lines.insert(id, line);
+                }
                 if chain {
                     continuation = Some((id, phase));
                 }
@@ -1778,9 +1790,11 @@ pub(super) fn compile(
             .iter()
             .any(|(a, b)| (*a..=*b).contains(&rule.id))
     });
+    declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     Ok((
         mode.unwrap_or(RuleEngineMode::On),
         grouped,
         component_signatures,
+        declaration_lines,
     ))
 }

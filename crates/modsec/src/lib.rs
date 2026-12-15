@@ -1412,7 +1412,7 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) = compile::compile(
+        let (mode, rules, component_signatures, declaration_lines) = compile::compile(
             statements,
             operators,
             variables,
@@ -1420,6 +1420,19 @@ impl Engine {
             transformations,
             pcre_match_limit,
         )?;
+        let rule_origins = declaration_lines
+            .into_iter()
+            .filter_map(|(id, line)| {
+                let origin = origins?.get(line.checked_sub(1)?)?;
+                Some((
+                    id,
+                    RuleOrigin {
+                        path: origin.path.clone(),
+                        line: origin.line,
+                    },
+                ))
+            })
+            .collect();
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1430,7 +1443,7 @@ impl Engine {
             path,
         });
         Ok(RuleSet {
-            rule_origins: std::collections::HashMap::new(),
+            rule_origins,
             phase_observer: None,
             mode,
             audit_engine,
@@ -1482,7 +1495,7 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        let mut rules = self
+        let rules = self
             .load_impl(
                 &source,
                 Some(&lines),
@@ -1504,31 +1517,6 @@ impl Engine {
                     None => SourceError::Rule(error),
                 }
             })?;
-        for item in &lines {
-            let text = item.text.trim();
-            if !text.starts_with("SecRule ") {
-                continue;
-            }
-            if let Some((_, actions)) = text
-                .rsplit_once('"')
-                .and_then(|(left, _)| left.rsplit_once('"'))
-            {
-                for action in actions.split(',') {
-                    if let Some((name, value)) = action.trim().split_once(':')
-                        && name.eq_ignore_ascii_case("id")
-                        && let Ok(id) = value.parse::<u32>()
-                    {
-                        rules.rule_origins.insert(
-                            id,
-                            RuleOrigin {
-                                path: item.path.clone(),
-                                line: item.line,
-                            },
-                        );
-                    }
-                }
-            }
-        }
         Ok(rules)
     }
 }
