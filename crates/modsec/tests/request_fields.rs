@@ -2163,6 +2163,19 @@ fn xml_explicit_and_self_closing_empty_leaves_match_native_projection() {
     assert_eq!(args[0].value.as_bytes(), b"");
     assert_eq!(args[1].value.as_bytes(), b"");
     assert_eq!(args[2].value.as_bytes(), b"pear");
+
+    let absent_rules = modsec::Engine
+        .load("SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:209952,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:xml.root.fruit \"@rx ^$\" \"id:209953,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let mut absent = absent_rules.transaction(
+        Request::new("POST").with_request_body(b"<root><color>blue</color></root>"),
+    );
+    absent.process_request_headers().unwrap();
+    assert_eq!(absent.process_request_body().unwrap(), modsec::Outcome::Continue);
+    let args = absent.request_body_arguments().unwrap();
+    assert_eq!(args.len(), 1);
+    assert_eq!(args[0].name.as_bytes(), b"xml.root.color");
+    assert_eq!(args[0].value.as_bytes(), b"blue");
 }
 
 #[test]
