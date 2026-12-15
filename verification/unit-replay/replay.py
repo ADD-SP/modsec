@@ -105,7 +105,11 @@ def snapshot_rows(snapshot_path):
             if not isinstance(cases, list) or type(ordinal) is not int or ordinal < 0 or ordinal >= len(cases):
                 raise ValueError("ordinal unavailable")
             source_case = cases[ordinal]
-            if source_case != case or record.get("case") != case:
+            # The digest-authenticated source bytes and explicit ordinal bind
+            # each row. A per-record `case` field is legacy single-entry
+            # metadata; when supplied it must agree, but is not required for
+            # multi-entry source snapshots.
+            if source_case != case or ("case" in record and record["case"] != case):
                 raise ValueError("case differs")
         except (KeyError, ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
             yield {**meta, "source_sha256": None}, case, "source_snapshot_unavailable: changed_or_invalid_evidence"

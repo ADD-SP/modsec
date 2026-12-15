@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import tempfile
+import sys
 from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
@@ -15,6 +16,37 @@ SPEC.loader.exec_module(replay)
 
 
 class ExpectationTests(unittest.TestCase):
+    def test_snapshot_to_report_uses_zero_based_ordinals_and_real_component(self):
+        """Exercise trusted adapter results through source binding and report emission."""
+        cases = [
+            {"name": "contains", "input": "apple", "param": "app", "ret": 1},
+            {"name": "futureOperator", "input": "pear", "param": "pea", "ret": 1},
+            # A measured observation is retained even when its fixture assertion is wrong.
+            {"name": "streq", "input": "plum", "param": "plum", "ret": 0},
+        ]
+        raw = json.dumps({"cases": cases}, separators=(",", ":")).encode()
+        record = {"category": "operators", "source": "operators/fruit.json",
+                  "sha256": hashlib.sha256(raw).hexdigest(),
+                  "bytes_base64": base64.b64encode(raw).decode()}
+        inventory = [(dict(category="operators", source=record["source"], ordinal=i + 1,
+                           original_ordinal_zero_based=i), c)
+                     for i, c in enumerate(cases)]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot, output = root / "snapshot.json", root / "report.jsonl"
+            snapshot.write_text(json.dumps({"sources": [record]}), encoding="utf-8")
+            with patch.object(replay, "inventory_rows", return_value=iter(inventory)), \
+                 patch.object(sys, "argv", ["replay.py", "--source-snapshot", str(snapshot),
+                                             "--output", str(output)]):
+                replay.main()
+            rows = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([r["original_ordinal_zero_based"] for r in rows], [0, 1, 2])
+        self.assertTrue(all(r["source_sha256"] == record["sha256"] for r in rows))
+        self.assertEqual([(r["observation"], r["assertion"]) for r in rows],
+                         [(True, "pass"), (None, "not_asserted"), (True, "fail")])
+        self.assertEqual(rows[1]["adapter_error"], "unsupported_operator")
+        self.assertIsNone(rows[2]["adapter_error"])
+
     def test_snapshot_binding_kat_matrix_on_synthetic_sources(self):
         """Public snapshot path accepts only byte-bound ordinal evidence."""
         cases = [
