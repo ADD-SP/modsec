@@ -651,6 +651,7 @@ pub struct AuditLogSection<'a> {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
+    rule_origins: std::collections::HashMap<u32, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
@@ -676,6 +677,19 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Return the declaration location for a uniquely numbered rule loaded from files.
+    /// Rules loaded from in-memory text have no fabricated filesystem location.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7,phase:1,pass\"")?;
+    /// assert_eq!(rules.rule_origin(7), None);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn rule_origin(&self, id: u32) -> Option<&RuleOrigin> {
+        self.rule_origins.get(&id)
+    }
+
     /// Register a synchronous, stateful observer for request-header boundaries.
     /// The observer is shared only by transactions using this ruleset; use interior
     /// synchronization for captured state. It receives no request contents.
@@ -802,6 +816,23 @@ impl RuleSet {
     /// loaded rulesets do not. Rule actions do not yet initialize collections.
     pub fn collections(&self) -> &collections::CollectionStore {
         &self.collections
+    }
+}
+
+/// File and one-based physical line containing a rule declaration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleOrigin {
+    path: std::path::PathBuf,
+    line: usize,
+}
+impl RuleOrigin {
+    /// Source file path (canonicalized by file loading).
+    pub fn path(&self) -> &std::path::Path {
+        &self.path
+    }
+    /// One-based source line.
+    pub fn line(&self) -> usize {
+        self.line
     }
 }
 
@@ -1399,6 +1430,7 @@ impl Engine {
             path,
         });
         Ok(RuleSet {
+            rule_origins: std::collections::HashMap::new(),
             phase_observer: None,
             mode,
             audit_engine,
@@ -1450,27 +1482,54 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(
-            &source,
-            Some(&lines),
-            &config.operators,
-            &config.variables,
-            &config.actions,
-            &config.transformations,
-        )
-        .map_err(|error| {
-            let source_line = lines.get(error.line.saturating_sub(1));
-            match source_line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError {
-                        line: line.line,
-                        ..error
+        let mut rules = self
+            .load_impl(
+                &source,
+                Some(&lines),
+                &config.operators,
+                &config.variables,
+                &config.actions,
+                &config.transformations,
+            )
+            .map_err(|error| {
+                let source_line = lines.get(error.line.saturating_sub(1));
+                match source_line {
+                    Some(line) => SourceError::RuleAt {
+                        path: line.path.clone(),
+                        source: LoadError {
+                            line: line.line,
+                            ..error
+                        },
                     },
-                },
-                None => SourceError::Rule(error),
+                    None => SourceError::Rule(error),
+                }
+            })?;
+        for item in &lines {
+            let text = item.text.trim();
+            if !text.starts_with("SecRule ") {
+                continue;
             }
-        })
+            if let Some((_, actions)) = text
+                .rsplit_once('"')
+                .and_then(|(left, _)| left.rsplit_once('"'))
+            {
+                for action in actions.split(',') {
+                    if let Some((name, value)) = action.trim().split_once(':')
+                        && name.eq_ignore_ascii_case("id")
+                        && let Ok(id) = value.parse::<u32>()
+                    {
+                        rules.rule_origins.insert(
+                            id,
+                            RuleOrigin {
+                                path: item.path.clone(),
+                                line: item.line,
+                            },
+                        );
+                    }
+                }
+            }
+        }
+        Ok(rules)
     }
 }
 
