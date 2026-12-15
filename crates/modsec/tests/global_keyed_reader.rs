@@ -9,7 +9,8 @@ fn explicit_global_state_is_shared_across_rulesets_and_host_operations() {
     host.set_for("fruit", "label", b"apple".to_vec()).unwrap();
     let source = |id: u32| {
         format!(
-            "SecRuleEngine On\nSecAction \"id:{id},phase:1,initcol:global=fruit,pass,nolog\"\nSecRule GLOBAL.label \"@streq apple\" \"id:{},phase:1,deny,status:403\"\n",
+            "SecRuleEngine On\nSecAction \"id:{id},phase:1,initcol:global=fruit,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:{},phase:1,pass,nolog,setvar:GLOBAL.label=pear\"\nSecRule GLOBAL.label \"@streq apple\" \"id:{},phase:1,deny,status:403\"\n",
+            id + 2,
             id + 1
         )
     };
@@ -37,21 +38,45 @@ fn explicit_global_state_is_shared_across_rulesets_and_host_operations() {
         );
     }
 
-    // A transaction retains the binding selected when it was constructed.
-    let old = rules_a.transaction(Request::new("GET"));
-    let replacement = Engine.load(&source(217004)).unwrap();
-    let replacement = replacement.with_global_state(&GlobalCollection::new());
-    host.set_for("fruit", "label", b"pear".to_vec()).unwrap();
+    // An already-created transaction sees ordinary updates through its original
+    // state binding, even while callers use a different immutable ruleset.
+    let mut old = rules_a.transaction(Request::new("GET"));
+    let mut writer = rules_b.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(
         host.get_for("fruit", "label").unwrap(),
         Some(b"pear".to_vec())
     );
+    assert_eq!(old.process_request_headers().unwrap(), Outcome::Continue);
+
+    let other_state = GlobalCollection::new();
+    let replacement = Engine.load(&source(217004)).unwrap();
+    let replacement = replacement.with_global_state(&other_state);
+    let other_host = other_state.bind();
+    other_host
+        .set_for("fruit", "label", b"apple".to_vec())
+        .unwrap();
+    assert_eq!(
+        other_host.get_for("fruit", "label").unwrap(),
+        Some(b"apple".to_vec())
+    );
+    let mut other = replacement.transaction(Request::new("GET"));
+    assert_eq!(
+        other.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 217005
+        }
+    );
     let mut fresh = rules_b.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
-    let mut isolated = replacement.transaction(Request::new("GET"));
+    let mut same_handle = replacement.transaction(Request::new("GET"));
     assert_eq!(
-        isolated.process_request_headers().unwrap(),
-        Outcome::Continue
+        same_handle.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 217005
+        }
     );
     let default = Engine.load(&source(217006)).unwrap();
     let mut independent = default.transaction(Request::new("GET"));
