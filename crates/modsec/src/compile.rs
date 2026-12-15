@@ -1236,6 +1236,8 @@ pub(super) fn compile(
                                     | "ARGS_GET_NAMES"
                                     | "ARGS_POST_NAMES"
                             )
+                            && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                && target.selector.is_some())
                         {
                             return Err(LoadError::new(
                                 line,
