@@ -2732,6 +2732,50 @@ SecRule MATCHED_VAR "@streq pear"
     }
 
     #[test]
+    fn matched_var_name_target_uses_chain_match_name_and_resets() {
+        let chain = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900096,phase:1,deny,status:461,chain"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color"
+"#,
+            )
+            .unwrap();
+        let mut positive = chain.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            positive.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900096
+            }
+        );
+        let mut negative = chain.transaction(Request::with_uri(b"GET", b"/?color=blue"));
+        assert_eq!(
+            negative.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+
+        let independent = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:color "@streq green" "id:900097,phase:1,pass,nolog"
+SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
+"#,
+            )
+            .unwrap();
+        let mut first = independent.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            first.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let mut reused = independent.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        assert_eq!(
+            reused.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
     fn matched_var_absence_and_nonmatching_rules_do_not_invent_context() {
         let rules = Engine
             .load(
