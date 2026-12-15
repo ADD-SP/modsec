@@ -1,0 +1,74 @@
+runtime=ModSecurity v3.0.17 (Linux)
+CASE literal input_hex=6170706c65 actions=t:jsDecode expected_hex=6170706c65 load=5
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE u-first input_hex=5c753030363170706c65 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE u-all input_hex=5c75303036315c75303037305c75303037305c75303036635c7530303635 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE u-capital input_hex=5c753030343170706c65 actions=t:jsDecode expected_hex=4170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-4170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE oct-first input_hex=5c31343170706c65 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE oct-all input_hex=5c3134315c3136305c3136305c3135345c313435 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE oct-peach input_hex=705c313435616368 actions=t:jsDecode expected_hex=7065616368 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-7065616368
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE generic-first input_hex=615c70706c65 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE generic-all input_hex=615c705c705c6c5c65 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE generic-peach input_hex=5c705c65615c635c68 actions=t:jsDecode expected_hex=7065616368 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-7065616368
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE hex-first-control input_hex=5c78363170706c65 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE hex-all-control input_hex=5c7836315c7837305c7837305c7836635c783635 actions=t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE unchanged-other-fruit input_hex=7065616368 actions=t:jsDecode expected_hex=7065616368 load=5
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-7065616368
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE empty input_hex= actions=t:jsDecode expected_hex= load=5
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE none-u-negative input_hex=5c753030363170706c65 actions= expected_hex=5c753030363170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-5c753030363170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE none-oct-negative input_hex=5c31343170706c65 actions= expected_hex=5c31343170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-5c31343170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE none-generic-negative input_hex=615c70706c65 actions= expected_hex=615c70706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-615c70706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE none-hex-negative input_hex=5c78363170706c65 actions= expected_hex=5c78363170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-5c78363170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE js-then-lower-u input_hex=5c753030343150504c45 actions=t:jsDecode,t:lowercase expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE lower-then-js-u input_hex=5c753030343150504c45 actions=t:lowercase,t:jsDecode expected_hex=4170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-4170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE js-then-lower-oct input_hex=5c31303150504c45 actions=t:jsDecode,t:lowercase expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE lower-then-js-oct input_hex=5c31303150504c45 actions=t:lowercase,t:jsDecode expected_hex=4170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-4170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE js-then-lower-generic input_hex=415c50504c45 actions=t:jsDecode,t:lowercase expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+CASE lower-then-js-generic input_hex=415c50504c45 actions=t:lowercase,t:jsDecode expected_hex=6170706c65 load=6
+ MARKER rule=51001 msg=predicate-51001 data=exact-hex-6170706c65
+ RETURNS uri=1 header=1 phase=1 predicate_set=PASS
+ALL=PASS

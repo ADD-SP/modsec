@@ -1,0 +1,25 @@
+name	input_hex	actions	expected_hex
+literal	6170706c65	t:jsDecode	6170706c65
+u-first	5c753030363170706c65	t:jsDecode	6170706c65
+u-all	5c75303036315c75303037305c75303037305c75303036635c7530303635	t:jsDecode	6170706c65
+u-capital	5c753030343170706c65	t:jsDecode	4170706c65
+oct-first	5c31343170706c65	t:jsDecode	6170706c65
+oct-all	5c3134315c3136305c3136305c3135345c313435	t:jsDecode	6170706c65
+oct-peach	705c313435616368	t:jsDecode	7065616368
+generic-first	615c70706c65	t:jsDecode	6170706c65
+generic-all	615c705c705c6c5c65	t:jsDecode	6170706c65
+generic-peach	5c705c65615c635c68	t:jsDecode	7065616368
+hex-first-control	5c78363170706c65	t:jsDecode	6170706c65
+hex-all-control	5c7836315c7837305c7837305c7836635c783635	t:jsDecode	6170706c65
+unchanged-other-fruit	7065616368	t:jsDecode	7065616368
+empty		t:jsDecode	
+none-u-negative	5c753030363170706c65		5c753030363170706c65
+none-oct-negative	5c31343170706c65		5c31343170706c65
+none-generic-negative	615c70706c65		615c70706c65
+none-hex-negative	5c78363170706c65		5c78363170706c65
+js-then-lower-u	5c753030343150504c45	t:jsDecode,t:lowercase	6170706c65
+lower-then-js-u	5c753030343150504c45	t:lowercase,t:jsDecode	4170706c65
+js-then-lower-oct	5c31303150504c45	t:jsDecode,t:lowercase	6170706c65
+lower-then-js-oct	5c31303150504c45	t:lowercase,t:jsDecode	4170706c65
+js-then-lower-generic	415c50504c45	t:jsDecode,t:lowercase	6170706c65
+lower-then-js-generic	415c50504c45	t:lowercase,t:jsDecode	6170706c65
