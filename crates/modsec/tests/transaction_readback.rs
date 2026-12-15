@@ -122,25 +122,47 @@ fn form_value_matches_increment_tx_once_per_matching_argument() {
     tx.process_request_body().unwrap();
     let post = tx.readback(b"ARGS_POST").unwrap().unwrap();
     assert_eq!(post.len(), 2);
-    assert_eq!(post.iter().map(|item| item.bytes.as_ref()).collect::<Vec<_>>(),
-        [b"apple".as_slice(), b"apple"]);
+    assert_eq!(
+        post.iter()
+            .map(|item| item.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"apple".as_slice(), b"apple"]
+    );
     let all = tx.readback(b"ARGS").unwrap().unwrap();
     assert_eq!(all.len(), 2);
     assert_eq!(tx.tx_get("TX.post_count").unwrap(), Some(b"2".as_slice()));
     assert_eq!(tx.tx_get("TX.all_count").unwrap(), Some(b"2".as_slice()));
-    assert_eq!(tx.messages().iter().filter(|m| m.message.as_deref() == Some("post-fruit")).count(), 1);
-    assert_eq!(tx.messages().iter().filter(|m| m.message.as_deref() == Some("all-fruit")).count(), 1);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("post-fruit"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("all-fruit"))
+            .count(),
+        1
+    );
 
     let one_body = b"first=apple&second=pear";
-    let mut one = rules.transaction(Request::with_uri(b"POST", b"/fruit?")
-        .with_headers(&headers).with_request_body(one_body));
+    let mut one = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit?")
+            .with_headers(&headers)
+            .with_request_body(one_body),
+    );
     one.process_request_headers().unwrap();
     one.process_request_body().unwrap();
     assert_eq!(one.tx_get("TX.post_count").unwrap(), Some(b"1".as_slice()));
     assert_eq!(one.tx_get("TX.all_count").unwrap(), Some(b"1".as_slice()));
 
-    let mut none = rules.transaction(Request::with_uri(b"POST", b"/fruit?")
-        .with_headers(&headers).with_request_body(b"first=pear&second=plum"));
+    let mut none = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit?")
+            .with_headers(&headers)
+            .with_request_body(b"first=pear&second=plum"),
+    );
     none.process_request_headers().unwrap();
     none.process_request_body().unwrap();
     assert_eq!(none.tx_get("TX.post_count").unwrap(), None);
