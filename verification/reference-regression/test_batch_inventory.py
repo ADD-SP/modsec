@@ -32,7 +32,7 @@ class BatchInventoryTests(unittest.TestCase):
                 path.parent.mkdir()
                 path.write_text(json.dumps(records), encoding="utf-8")
             import subprocess
-            ok = subprocess.CompletedProcess([], 0, '{"safe_label":"observation"}', "")
+            ok = subprocess.CompletedProcess([], 0, '{"stages":[],"observed_http_code":200}', "")
             late = subprocess.CompletedProcess([], 7, "", "mock child failure")
             rows = self.invoke(root, [ok, late, ok, ok])
             cases = rows[:-1]

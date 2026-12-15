@@ -236,6 +236,28 @@ def main():
                 parsed_child = json.loads(result.stdout) if result.stdout.strip() else None
             except json.JSONDecodeError:
                 parsed_child = None
+            if result.returncode == 0 and parsed_child is None:
+                item = {"source": source, **identity, "status": "failure",
+                        "category": "malformed_child_result",
+                        "execution": "child_exit_zero_result_invalid", "raw_case": record,
+                        "expected_key_dispositions": unavailable_expected_keys(
+                            record.get("expected", {}) if isinstance(record, dict) else {}),
+                        "reason": "child did not return valid JSON",
+                        "child_output": {"stdout": child_output_evidence(result.stdout),
+                                         "stderr": child_output_evidence(result.stderr)}}
+                count(item)
+                print(json.dumps(item, sort_keys=True)); continue
+            if isinstance(parsed_child, dict) and "stages" not in parsed_child:
+                item = {"source": source, **identity, "status": "failure",
+                        "category": "malformed_child_result",
+                        "execution": "child_exit_zero_result_invalid", "raw_case": record,
+                        "expected_key_dispositions": unavailable_expected_keys(
+                            record.get("expected", {}) if isinstance(record, dict) else {}),
+                        "reason": "child JSON object lacks required stages observation",
+                        "child_output": {"stdout": child_output_evidence(result.stdout),
+                                         "stderr": child_output_evidence(result.stderr)}}
+                count(item)
+                print(json.dumps(item, sort_keys=True)); continue
             if isinstance(parsed_child, dict) and "stages" in parsed_child:
                 try:
                     observation = parsed_child

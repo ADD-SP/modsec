@@ -142,7 +142,8 @@ class BatchIntegrationKats(unittest.TestCase):
                 {"expected": {}}, {"expected": {"http_code": 200}}]), encoding="utf8")
             timeout = subprocess.TimeoutExpired(["synthetic-child"], 1, output="partial")
             rows, _ = self.invoke_batch(root, [self.child("{incomplete", code=0), timeout])
-        self.assertEqual(rows[0]["execution_disposition"], "execution_failed")
+        self.assertEqual(rows[0]["category"], "malformed_child_result")
+        self.assertEqual(rows[0]["failure_scope"], "case")
         self.assertEqual(rows[0]["expected_key_dispositions"], {})
         self.assertEqual(rows[1]["category"], "child_timeout")
         self.assertEqual(rows[1]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
@@ -399,7 +400,11 @@ class RunnerTests(unittest.TestCase):
         record["expected"]["http_code"] = 403
         result = self.run_record(record)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("expected HTTP 403, observed 400", result.stderr)
+        self.assertEqual(result.stderr, "")
+        observed = json.loads(result.stdout)
+        self.assertEqual(observed["expected_http_code"], 403)
+        self.assertEqual(observed["observed_http_code"], 400)
+        self.assertEqual(observed["http_assertion"], "mismatch")
 
     def test_actual_response_status_reaches_native_phase(self):
         record = json.loads(FIXTURE.read_text())[1]
