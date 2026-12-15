@@ -213,9 +213,8 @@ fn global_unset_transitions_preserve_other_state_and_are_repeatable() {
     host.set_for("other-fruit", "label", b"plum".to_vec()).unwrap();
     let unset = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:217200,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecAction \"id:217200,phase:1,initcol:global=fruit,pass,nolog,setvar:TX.local=preserved\"\n",
         "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:217201,phase:1,pass,nolog,setvar:!GLOBAL.label\"\n",
-        "SecRule GLOBAL.label \"@streq pear\" \"id:217202,phase:1,deny,status:403\"\n",
     )).unwrap().with_global_state(&state);
     let assign = Engine.load(concat!(
         "SecRuleEngine On\n",
