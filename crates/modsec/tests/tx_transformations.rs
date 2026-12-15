@@ -134,6 +134,22 @@ fn explicit_phase_one_default_transform_applies_to_ordinary_tx_only() {
 }
 
 #[test]
+fn explicit_phase_one_default_transform_declared_after_rule_is_applied() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:98240,phase:1,pass,t:none,setvar:TX.fruit=ApPlE\"\n",
+            "SecRule TX:fruit \"@streq apple\" \"id:98241,phase:1,pass,setvar:TX.matched=yes\"\n",
+            "SecDefaultAction \"phase:1,pass,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"ApPlE".as_slice()));
+    assert_eq!(tx.tx_get("matched").unwrap(), Some(b"yes".as_slice()));
+}
+
+#[test]
 fn tx_transform_rule_errors_remain_typed_load_errors() {
     let error = Engine
         .load("SecRuleEngine On\nSecRule TX:fruit \"@streq apple\" \"id:98220,phase:1,pass,t:not_a_real_transform\"\n")
