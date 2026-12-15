@@ -56,3 +56,18 @@ fn tx_chain_member_transforms_and_none_policy_are_local() {
     );
     assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"Apple".as_slice()));
 }
+
+#[test]
+fn tx_missing_values_do_not_match_and_transform_errors_are_typed() {
+    let missing = Engine.load("SecRuleEngine On\nSecRule TX:absent \"@streq \" \"id:98210,phase:1,deny,status:422\"\n").unwrap();
+    let mut tx = missing.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn tx_transform_rule_errors_remain_typed_load_errors() {
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule TX:fruit \"@streq apple\" \"id:98220,phase:1,pass,t:not_a_real_transform\"\n")
+        .unwrap_err();
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+}
