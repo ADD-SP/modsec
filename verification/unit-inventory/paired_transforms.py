@@ -29,8 +29,8 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
         fixture = Path(tmp) / "immutable-fruit.input"
         # The immutable source is the declared case list, not a detached marker.
         source_bytes = json.dumps([
-            {"name": name, "input_hex": value.hex(), "expected_hex": wanted.hex()}
-            for name, value, wanted in CASES
+            {"type": "tfn", "name": name, "input": value.decode("ascii"), "output": wanted.decode("ascii")}
+            for (name, value, _), wanted in zip(CASES, expected)
         ], sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
         fixture.write_bytes(source_bytes)
         digest = hashlib.sha256(source_bytes).hexdigest()
@@ -40,22 +40,36 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
         # Create and verify the immutable source before invoking either producer.
         native_cases = [{"type": "tfn", "name": n, "input": v.decode("ascii"),
                          "output": e.decode("ascii")} for (n, v, _), e in zip(CASES, expected)]
-        native_rows = runner.replay_cases([("synthetic-fruit", native_cases, "transformations")], native_invoke)
+        # Authenticate the native batch against the captured bytes before it
+        # runs; legacy three-field groups carry no producer-side provenance.
+        native_rows = runner.replay_cases([("synthetic-fruit", native_cases, "transformations",
+                                            digest, list(range(len(native_cases))), source_bytes)], native_invoke)
         for i, ((name, value, _), wanted) in enumerate(zip(CASES, expected)):
             base = {"source": "synthetic-fruit", "source_path": source_path,
                     "ordinal": i, "case": {"name": name, "input": value.decode("ascii"),
                                              "output": wanted.decode("ascii")}}
+            # Replay uses a detached immutable snapshot as its source path.
+            # This prevents a filesystem mutation from changing the Rust
+            # producer's digest after native measurement.
+            snapshot_fixture = Path(tmp) / f"rust-source-{i}.input"
+            snapshot_fixture.write_bytes(source_bytes)
+            base["source_path"] = snapshot_fixture.relative_to(ROOT).as_posix()
             rust = replay_entry(base, rust_invoke)
             native = native_rows[i] if i < len(native_rows) else {}
             # Neither producer may borrow another case's output or survive a
             # changed source. Ordinal and producer-specific input are checked.
             source_current = fixture.read_bytes() == source_bytes and hashlib.sha256(fixture.read_bytes()).hexdigest() == digest
             native_valid = (source_current and native.get("source") == "synthetic-fruit"
+                            and native.get("source_sha256") == digest
+                            and native.get("identity", {}).get("source_sha256") == digest
+                            and native.get("identity", {}).get("ordinal") == i
                             and native.get("category") == "transformations"
                             and native.get("ordinal") == i and native.get("case", {}).get("name") == name
                             and native.get("case", {}).get("input") == value.decode("ascii")
                             and native.get("effective_input_hex") == value.hex() and native.get("actual") is not None)
             rust_valid = (source_current and rust.get("source_sha256") == digest
+                          and rust.get("source_case") == {"type": "tfn", "name": name,
+                              "input": value.decode("ascii"), "output": wanted.decode("ascii")}
                           and rust.get("ordinal") == i and rust.get("id") == f"transformations:synthetic-fruit#{i}"
                           and rust.get("input_hex") == value.hex() and rust.get("actual_output_hex") is not None)
             nactual = bytes.fromhex(native["actual"]) if native_valid else None

@@ -66,6 +66,23 @@ class PairedTransformTests(unittest.TestCase):
         self.assertFalse(row["producer_validity"]["rust"])
         self.assertIsNone(row["actuals_equal"])
 
+    def test_native_row_with_stale_digest_is_unavailable(self):
+        import paired_transforms
+        original = paired_transforms.runner.replay_cases
+        def stale(groups, invoke):
+            rows = original(groups, invoke)
+            rows[0]["source_sha256"] = "0" * 64
+            rows[0]["identity"]["source_sha256"] = "0" * 64
+            return rows
+        paired_transforms.runner.replay_cases = stale
+        try:
+            row = paired_report()["rows"][0]
+        finally:
+            paired_transforms.runner.replay_cases = original
+        self.assertFalse(row["producer_validity"]["native"])
+        self.assertIsNone(row["native"]["actual_hex"])
+        self.assertIsNone(row["actuals_equal"])
+
 
 if __name__ == "__main__":
     unittest.main()
