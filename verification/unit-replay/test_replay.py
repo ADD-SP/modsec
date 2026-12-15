@@ -113,6 +113,27 @@ class ExpectationTests(unittest.TestCase):
         run.assert_called_once()
         self.assertFalse(output.exists())
 
+    def test_word_operator_replay_preserves_provenance_and_expectations(self):
+        import json
+        fixtures = [
+            (({"category": "operators", "source": "operators/containsWord.json", "ordinal": 6}),
+             {"name": "containsWord", "input": "apple", "param": "apple", "ret": 1}),
+            (({"category": "operators", "source": "operators/strmatch.json", "ordinal": 2}),
+             {"name": "strmatch", "input": "pear", "param": "apple", "ret": 1}),
+        ]
+        output = Path("/tmp/unit-replay-word-provenance.jsonl")
+        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+             patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=b"observed\t1\nobserved\t0\n", stderr=b"", returncode=0)), \
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+            replay.main()
+        rows = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([(row["source"], row["ordinal"]) for row in rows], [
+            ("operators/containsWord.json", 6), ("operators/strmatch.json", 2)])
+        self.assertEqual([row["expected"] for row in rows], [True, True])
+        self.assertEqual([row["observation"] for row in rows], [True, False])
+        self.assertEqual([row["assertion"] for row in rows], ["pass", "fail"])
+
 
 if __name__ == "__main__":
     unittest.main()
