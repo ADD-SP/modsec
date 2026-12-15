@@ -105,6 +105,13 @@ fn action_error_keeps_prior_messages_but_not_failing_or_later_messages() {
             .collect::<Vec<_>>(),
         [8840]
     );
+    assert_eq!(tx.message_contexts().len(), tx.messages().len());
+    assert_eq!(tx.message_contexts()[0].phase, 1);
+    assert_eq!(
+        tx.message_contexts()[0].decision,
+        modsec::RuleMessageDecision::Ordinary
+    );
+    assert_eq!(tx.message_contexts()[0].status, None);
     assert!(tx.process_request_headers().is_err());
     assert_eq!(
         tx.messages()
