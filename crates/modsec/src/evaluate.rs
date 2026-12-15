@@ -498,6 +498,7 @@ pub(super) fn request_headers(
                             )
                         } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
                             && phase != 3
+                            && phase != 4
                             && phase != 5
                         {
                             None

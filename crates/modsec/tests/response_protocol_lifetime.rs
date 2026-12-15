@@ -16,7 +16,28 @@ fn protocol_predicate_visibility_tracks_response_phase_lifecycle() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.response_protocol(), Some(&protocol[..]));
-    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 463,
+            rule_id: 69103
+        }
+    );
+}
+
+#[test]
+fn protocol_predicate_remains_visible_in_phase_five() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/1.1\" \"id:69104,phase:5,deny,status:464\"\n",
+        ))
+        .unwrap();
+    let protocol = b"HTTP/1.1";
+    let mut tx = rules.transaction(Request::new("GET").with_response_protocol(protocol));
+    tx.process_request_headers().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
     assert_eq!(
         tx.process_logging().unwrap(),
         Outcome::Deny {
