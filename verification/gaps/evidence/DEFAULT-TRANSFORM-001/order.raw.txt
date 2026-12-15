@@ -1,0 +1,21 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG order_upper_hex.conf INPUT "Lime" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7120 MSG "order_upper_hex" DATA "4c494d45"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG order_hex_upper.conf INPUT "Lime" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7121 MSG "order_hex_upper" DATA "6C696D65"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG phase1_lower_phase2_upper.conf INPUT "Lime" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7122 MSG "phase1_lower_phase2_upper" DATA "6c696d65"
+MESSAGE_COUNT 1

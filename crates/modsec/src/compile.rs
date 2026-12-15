@@ -1401,10 +1401,14 @@ pub(super) fn compile(
                             .map_err(|message| LoadError::new(line, message))
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                let mut transformations = inherited
-                    .as_ref()
+                // `inherited` already merges explicit rule transformations for
+                // action semantics. Seed the executable plan from raw defaults
+                // only; the ordered action loop below appends explicit `t:`
+                // actions (and applies positional `t:none`) exactly once.
+                let mut transformations = inherited_default
                     .map(|default| {
                         default
+                            .0
                             .transformations
                             .iter()
                             .map(|name| {
