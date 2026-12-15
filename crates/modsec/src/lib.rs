@@ -4053,7 +4053,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             None
         };
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(request.query_arguments(), Some(arguments))
+            if self.request_body_processor == "JSON" {
+                request.with_json_arguments(arguments)
+            } else {
+                request.with_argument_sources(request.query_arguments(), Some(arguments))
+            }
         } else {
             request
         };
