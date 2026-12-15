@@ -16,7 +16,7 @@ fn js_decode_matches_native_fruit_header_rules() {
         (br"\u0061pple".as_slice(), Some(82401)),
         (br"\u0041pple", None),
         (br"\141pple", Some(82401)),
-        (br"\160each", Some(82402)),
+        (br"p\145ach", Some(82402)),
         (br"a\pple", Some(82401)),
         (br"a\p\p\l\e", Some(82401)),
         (br"\p\ea\c\h", Some(82402)),
@@ -33,8 +33,20 @@ fn js_decode_matches_native_fruit_header_rules() {
         let mut tx = rules.transaction(request);
         let outcome = tx.process_request_headers().unwrap();
         match expected {
-            Some(82401) => assert_eq!(outcome, Outcome::Deny { status: 451, rule_id: 82401 }),
-            Some(82402) => assert_eq!(outcome, Outcome::Deny { status: 452, rule_id: 82402 }),
+            Some(82401) => assert_eq!(
+                outcome,
+                Outcome::Deny {
+                    status: 451,
+                    rule_id: 82401
+                }
+            ),
+            Some(82402) => assert_eq!(
+                outcome,
+                Outcome::Deny {
+                    status: 452,
+                    rule_id: 82402
+                }
+            ),
             None => assert_eq!(outcome, Outcome::Continue),
             _ => unreachable!(),
         }
