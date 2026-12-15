@@ -458,6 +458,7 @@ struct Rule {
     logdata: Option<String>,
     tags: Vec<String>,
     version: Option<String>,
+    revision: Option<String>,
     severity: Option<Severity>,
     audit_logging: Option<bool>,
 }
@@ -1416,6 +1417,8 @@ pub struct RuleMessage {
     pub tags: Vec<String>,
     /// Optional `ver` action value.
     pub version: Option<String>,
+    /// Optional `rev` action value, associated with this rule's message.
+    pub revision: Option<String>,
     /// Optional rule severity (textual name or numeric level).
     pub severity: Option<Severity>,
     /// Rule-level audit-log override (`true` for `auditlog`, `false` for

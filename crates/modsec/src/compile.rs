@@ -235,6 +235,7 @@ pub(super) fn compile(
                     logdata: None,
                     tags: Vec::new(),
                     version: None,
+                    revision: None,
                     severity: None,
                     audit_logging: None,
                 });
@@ -454,7 +455,8 @@ pub(super) fn compile(
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
-                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut tags, mut version, mut revision, mut severity) =
+                    (Vec::new(), None, None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -508,6 +510,11 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
+                    } else if action == "rev" {
+                        let rev = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "rev requires a non-empty value")
+                        })?;
+                        revision = Some(rev.to_owned());
                     } else if action == "severity" {
                         let v = argument
                             .filter(|v| !v.is_empty())
@@ -647,6 +654,7 @@ pub(super) fn compile(
                     logdata,
                     tags,
                     version,
+                    revision,
                     severity,
                     audit_logging,
                 });
@@ -863,7 +871,8 @@ pub(super) fn compile(
                 let mut explicit_log = false;
                 let mut chain = false;
                 let mut audit_logging = None;
-                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut tags, mut version, mut revision, mut severity) =
+                    (Vec::new(), None, None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -973,6 +982,11 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
+                    } else if action == "rev" {
+                        let rev = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "rev requires a non-empty value")
+                        })?;
+                        revision = Some(rev.to_owned());
                     } else if action == "severity" {
                         let v = value
                             .filter(|v| !v.is_empty())
@@ -1494,6 +1508,7 @@ pub(super) fn compile(
                     logdata,
                     tags,
                     version,
+                    revision,
                     severity,
                     audit_logging: audit_logging.or_else(|| {
                         inherited
