@@ -161,6 +161,31 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(row["actual_ids_comparison"], "different")
         self.assertEqual([p["disposition"] for p in row["native"][0]["assertions"]], ["failed", "failed"])
 
+    def test_two_producers_report_independent_wrong_expectation_and_behavior(self):
+        inv = inventory()
+        inv["files"][0]["tests"][0]["stages"] = [inv["files"][0]["tests"][0]["stages"][0]]
+        inv["files"][0]["tests"][0]["stages"][0]["expectation"] = {"log": {"expect_ids": [77]}}
+        native, rust = observation("native", 0, [41]), observation("rust", 0, [42])
+        result = paired_report(inv, [native], [rust])
+        row = result["rows"][0]
+        self.assertEqual(row["native_vs_expected"], "fail")
+        self.assertEqual(row["rust_vs_expected"], "fail")
+        self.assertEqual(row["observed_behavior_agreement"], "different")
+        self.assertEqual(result["run_status"], "fail")
+        self.assertEqual(row["native"][0]["source_record_index"], 0)
+        self.assertEqual(row["rust"][0]["source_record_index"], 0)
+        self.assertEqual(row["native"][0]["raw"], native)
+        self.assertEqual(row["rust"][0]["raw"], rust)
+
+    def test_sparse_inventory_missing_producer_and_missing_expectation_are_incomplete(self):
+        inv = inventory()
+        stages = inv["files"][0]["tests"][0]["stages"]
+        stages[0]["expectation"] = {}
+        result = paired_report(inv, [observation("native", 0, [41])], [])
+        self.assertEqual(result["rows"][0]["native_vs_expected"], "unavailable")
+        self.assertEqual(result["rows"][0]["rust_vs_expected"], "unavailable")
+        self.assertEqual(result["run_status"], "incomplete")
+        self.assertEqual(result["rows"][1]["native"], [])
 
 if __name__ == "__main__":
     unittest.main()
