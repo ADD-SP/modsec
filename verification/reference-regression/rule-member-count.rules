@@ -1,6 +1,8 @@
 SecRuleEngine On
-SecRule REQUEST_METHOD "@streq POST" "id:7311,phase:1,pass,log,msg:'pear current rule',tag:'fruit:synthetic'"
-SecRule &RULE:msg "@eq 1" "id:7312,phase:1,pass,log,msg:'msg-one'"
-SecRule &RULE:msg "@eq 0" "id:7313,phase:1,pass,log,msg:'msg-zero'"
-SecRule &RULE:rev "@eq 0" "id:7314,phase:1,pass,log,msg:'rev-zero'"
-SecRule &RULE:severity "@eq 0" "id:7315,phase:1,pass,log,msg:'severity-zero'"
+SecRule &RULE:msg "@eq 1" "id:7311,phase:1,pass,log,msg:'pear current rule',tag:'fruit:synthetic'"
+SecRule &RULE:msg "@eq 0" "id:7312,phase:1,pass,setvar:TX.msg_absent=1"
+SecRule &RULE:rev "@eq 0" "id:7313,phase:1,pass,setvar:TX.rev_absent=1"
+SecRule &RULE:severity "@eq 0" "id:7314,phase:1,pass,setvar:TX.sev_absent=1"
+SecRule TX:msg_absent "@streq 1" "id:7315,phase:1,pass,log,msg:'msg absent observed'"
+SecRule TX:rev_absent "@streq 1" "id:7316,phase:1,pass,log,msg:'rev absent observed'"
+SecRule TX:sev_absent "@streq 1" "id:7317,phase:1,pass,log,msg:'severity absent observed'"
