@@ -691,6 +691,56 @@ mod tests {
             .unwrap();
     }
 
+    #[test]
+    fn public_engine_custom_operator_matches_fruit_label_and_misses_other_values() {
+        #[derive(Debug)]
+        struct Fruit;
+        impl Operator for Fruit {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == b"apple" && parameter == b"ripe")
+            }
+        }
+
+        let mut config = crate::EngineConfig::new();
+        config.operators_mut().register("fruit", Fruit).unwrap();
+        #[derive(Debug)]
+        struct LabelFruit;
+        impl Action for LabelFruit {
+            fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+                context.add_label("fruit");
+                Ok(())
+            }
+        }
+        config
+            .actions_mut()
+            .register("fruit_label", LabelFruit)
+            .unwrap();
+        let rules = crate::Engine
+            .load_with_config(
+                "SecRuleEngine On\nSecRule REQUEST_HEADERS:X \"@fruit ripe\" \"id:731,phase:1,fruit_label,deny,status:403\"",
+                &config,
+            )
+            .unwrap();
+        for (value, expected) in [(b"apple".as_slice(), true), (b"pear".as_slice(), false)] {
+            let headers = [crate::Header { name: b"X", value }];
+            let mut tx = rules.transaction(crate::Request::new("GET").with_headers(&headers));
+            let outcome = tx.process_request_headers().unwrap();
+            if expected {
+                assert_eq!(
+                    outcome,
+                    crate::Outcome::Deny {
+                        status: 403,
+                        rule_id: 731
+                    }
+                );
+                assert_eq!(tx.labels(), ["fruit"]);
+            } else {
+                assert_eq!(outcome, crate::Outcome::Continue);
+                assert!(tx.labels().is_empty());
+            }
+        }
+    }
+
     #[derive(Debug)]
     struct Prefix;
     impl Transformation for Prefix {
