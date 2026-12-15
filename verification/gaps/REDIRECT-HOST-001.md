@@ -1,6 +1,6 @@
 # REDIRECT-HOST-001 — literal local redirect host observation
 
-Status: implemented, partial paired evidence; broader mode/config fixture matrix remains.
+Status: implemented, scoped paired observations for core outcome and mode gates; parser/config-control matrix remains partial.
 
 ## Native basis
 
@@ -14,6 +14,16 @@ At checkpoint `7dacb11cc199f485fc99ee2ee638c0793ba205cd`, `redirect_observation_
 
 Follow-up against the archived native observations: the implementation now selects explicit redirect statuses 301–307 and falls back to 302 for tested values 200, 300, 308 and 403; absent explicit status inherits `SecDefaultAction` status (or defaults to 302). Public regressions cover these cases. This is still author-side paired fixture evidence, not an independent comparison.
 
-## Limits
+## Reproducible paired cases (literal fruit paths only)
 
-No independent comparison was performed. Rust mode/config gates and all control fixtures are not yet paired against native; ctl mode changes and native parser acceptance boundaries remain follow-up. This record does not claim full v3.0.17 redirect compatibility. Source rule observer and typed redirect observer coexist; redirect does not become `Deny`.
+The author-only native archive above contains exact config fixtures, native client, commands and raw outputs; Rust counterparts are the public integration tests in `crates/modsec/tests/redirect_host_outcome.rs`. Re-run the Rust half with `cargo test -p modsec --test redirect_host_outcome --locked`; native reproduction commands are in the archive README. Both sides use only `/fruit/...` literals and synthetic local requests; neither contacts or follows a destination.
+
+| Case | Native archived observation | Rust public regression |
+|---|---|---|
+| On, matching GET, `/fruit/pear`, explicit 307 before/after redirect | accepted; URL `/fruit/pear`, status 307 | `redirect_is_a_host_observation_and_status_order_is_irrelevant`: typed Redirect/status 307/path/rule ID |
+| On, default `/fruit/apple`, GET hit then POST miss in fresh transaction | GET redirect status 302; fresh nonmatch no intervention | `redirect_defaults_to_302_and_does_not_leak_between_transactions`: Redirect then Continue |
+| Explicit status selected/fallback; default action status inheritance | 301–307 selected; tested 200/300/308/403 fall back to 302; inherited 307 | `redirect_status_selection_matches_v3_fallback_and_default_inheritance` |
+| Engine mode On / DetectionOnly / Off, matching GET | On intervenes; DetectionOnly and Off suppress intervention | `redirect_mode_gates_match_native_controls`: Redirect / Continue / Continue |
+| Invalid absolute, scheme-relative and relative-path operands | archive records invalid/empty controls rejected; does not assert every Rust-rejected spelling | `redirect_rejects_absolute_and_scheme_relative_destinations` (Rust boundary only) |
+
+The native matrix also records remove-by-ID, ctl mode changes, GET/POST/GET/POST reuse, parser errors, source-rule messages, and deny control. Those cases are not all implemented or paired by this bounded Rust API. In particular, per-transaction `ctl:ruleEngine` mode changes and exact native parser acceptance boundaries remain unsupported/unpaired; no compatibility-complete claim is made. Native evidence is author-side, not independent verification. Source rule observer and typed redirect observer coexist; redirect does not become `Deny`.

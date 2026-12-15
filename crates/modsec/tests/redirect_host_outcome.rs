@@ -86,3 +86,29 @@ fn redirect_rejects_absolute_and_scheme_relative_destinations() {
         assert!(Engine.load(&source).is_err(), "accepted {destination}");
     }
 }
+
+#[test]
+fn redirect_mode_gates_match_native_controls() {
+    for (mode, expected) in [
+        (
+            "On",
+            Outcome::Redirect {
+                status: 302,
+                rule_id: 83006,
+                path: "/fruit/pear".to_owned(),
+            },
+        ),
+        ("DetectionOnly", Outcome::Continue),
+        ("Off", Outcome::Continue),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine {mode}\nSecRule REQUEST_METHOD \"@streq GET\" \"id:83006,phase:1,redirect:/fruit/pear\"\n"
+        )).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            expected,
+            "mode {mode}"
+        );
+    }
+}
