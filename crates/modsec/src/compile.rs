@@ -572,8 +572,11 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if (action == "t" && argument == Some("none"))
-                        || action.starts_with("t:")
+                    } else if (action.eq_ignore_ascii_case("t")
+                        && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
+                        || action
+                            .get(..2)
+                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("t:"))
                     {
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = argument else {
@@ -986,20 +989,11 @@ pub(super) fn compile(
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
-                    } else if action == "t" {
+                    } else if action.eq_ignore_ascii_case("t") {
                         match value.unwrap_or("") {
-                            "none" => transformations.clear(),
-                            // The generated v3 SecLang lexer recognizes this
-                            // built-in token case-insensitively (t:cmdLine).
-                            // Keep the underscore-separated replay spelling
-                            // distinct; it is not a lexer alias.
+                            t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
-                                (if t.eq_ignore_ascii_case("cmdLine") {
-                                    Some(crate::Transformation::CmdLine)
-                                } else {
-                                    crate::transformations::resolve_builtin(t)
-                                })
-                                .ok_or_else(|| {
+                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
                                     LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
