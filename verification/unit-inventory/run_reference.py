@@ -121,7 +121,22 @@ def replay_cases(case_groups, invoke):
     return report
 
 def main():
-    build_runner()
+    # Load declared inputs before building so a broken reference build can still
+    # produce identity-preserving unreliable/not-run rows for every input.
+    fixtures = SOURCE / "test/test-cases/secrules-language-tests"
+    groups = []
+    for category, folder in (("transformations", "transformations"), ("operators", "operators")):
+        for path in sorted((fixtures / folder).rglob("*.json")):
+            groups.append((str(path.relative_to(fixtures)), json.loads(path.read_text(encoding="utf-8")), category))
+    try:
+        build_runner()
+    except Exception as exc:
+        failure = f"{type(exc).__name__}: {exc}"
+        def unavailable(_lines):
+            raise RuntimeError(f"reference build failed: {failure}")
+        for row in replay_cases(groups, unavailable):
+            print(json.dumps(row, ensure_ascii=True, sort_keys=True))
+        return
     # Smoke KATs above remain independent from corpus reporting.
     rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
             + encode_row(("op", "contains", "ell", "Hello", "0"))
@@ -154,13 +169,8 @@ def main():
         raise SystemExit(f"control-byte round trip failed: {control_out!r}")
     print(actual, end="")
 
-    fixtures = SOURCE / "test/test-cases/secrules-language-tests"
     def invoke(lines):
         return subprocess.run([str(BINARY)], input="".join(lines).encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
-    groups = []
-    for category, folder in (("transformations", "transformations"), ("operators", "operators")):
-        for path in sorted((fixtures / folder).rglob("*.json")):
-            groups.append((str(path.relative_to(fixtures)), json.loads(path.read_text(encoding="utf-8")), category))
     for row in replay_cases(groups, invoke): print(json.dumps(row, ensure_ascii=True, sort_keys=True))
 
 if __name__ == "__main__":

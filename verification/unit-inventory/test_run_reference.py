@@ -10,14 +10,32 @@ spec.loader.exec_module(runner)
 
 class ReportTests(unittest.TestCase):
     def test_identity_reordering_unsupported_and_raw(self):
-        cases = [{"type": "op", "name": "A", "ret": True},
-                 {"type": "op", "name": "B", "ret": False},
+        # Input order is the protocol's association rule: deliberately submit
+        # B before A and verify responses remain attached to those identities.
+        cases = [{"type": "op", "name": "B", "ret": True},
+                 {"type": "op", "name": "A", "ret": False},
                  {"type": "other", "name": "U"}]
-        results = iter(["NO_MATCH\t", "MATCH\t"])
-        rows = runner.replay_cases([("mock", cases, "operators")], lambda _: "\n".join(results))
-        self.assertEqual([r["name"] for r in rows], ["A", "B", "U"])
-        self.assertEqual([r["status"] for r in rows], ["fail", "fail", "unsupported-type"])
-        self.assertEqual(rows[0]["raw_observation"], "NO_MATCH\t")
+        observed_requests = []
+        def invoke(lines):
+            observed_requests.extend(lines)
+            return "MATCH\t\nNO_MATCH\t"
+        rows = runner.replay_cases([("mock", cases, "operators")], invoke)
+        self.assertEqual([r["name"] for r in rows], ["B", "A", "U"])
+        self.assertEqual([r["status"] for r in rows], ["pass", "pass", "unsupported-type"])
+        self.assertEqual(rows[0]["raw_observation"], "MATCH\t")
+        self.assertEqual(len(observed_requests), 2)
+
+    def test_build_failure_creates_rows_for_all_declared_inputs(self):
+        cases = [{"type": "op", "name": "A", "ret": True},
+                 {"type": "op", "name": "lowercase", "ret": False},
+                 {"type": "other", "name": "unsupported"}]
+        def invoke(_): raise RuntimeError("reference build failed: compiler error")
+        rows = runner.replay_cases([("labels.json", cases, "operators")], invoke)
+        self.assertEqual([r["name"] for r in rows], ["A", "lowercase", "unsupported"])
+        self.assertEqual([r["status"] for r in rows], ["unreliable-not-run", "unreliable-not-run", "unsupported-type"])
+        self.assertEqual([r["raw_observation"] for r in rows], [None, None, None])
+        self.assertEqual([r["expectation_state"] for r in rows], ["declared", "declared", "missing"])
+        self.assertIn("build failed", rows[0]["error"])
 
     def test_expectations_independent_and_errors_not_run(self):
         cases = [{"type": "op", "name": "missing"}, {"type": "op", "name": "unknown", "ret": None}]
