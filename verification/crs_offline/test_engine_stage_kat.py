@@ -2,6 +2,7 @@
 import subprocess
 import tempfile
 import unittest
+import os
 from pathlib import Path
 
 from adapter import FixtureError, parse_fixture
@@ -9,6 +10,65 @@ from engine_stage import encode, stage_expectations, stage_predicate_disposition
 
 
 class StageKatTests(unittest.TestCase):
+    def test_opt_in_file_profile_runs_through_adapter_entrypoint(self):
+        import json
+        root = Path(__file__).resolve().parents[2]
+        build = subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
+                               cwd=root, capture_output=True, check=False)
+        self.assertEqual(build.returncode, 0, build.stderr.decode())
+        runner = root / "target/debug/modsec-unit-replay"
+        adapter_script = Path(__file__).with_name("engine_stage.py")
+        with tempfile.TemporaryDirectory() as directory:
+            d = Path(directory)
+            (d / "main.conf").write_bytes(b"SecRuleEngine On\nInclude a.conf\nInclude b.conf\n")
+            (d / "a.conf").write_bytes(b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n')
+            (d / "b.conf").write_bytes(b'SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"\n')
+            fixture = d / "fruit.yaml"
+            fixture.write_text("""tests: [{test_id: fruit, stages: [
+              {input: {method: GET, headers: [[X-Fruit, apple]]}, output: {log: {expect_id: 74601, no_expect_id: 74602}}},
+              {input: {method: GET, headers: [[X-Fruit, pear]]}, output: {log: {expect_id: 74602, no_expect_id: 74601}}}]}]
+            """)
+            rules = d / "unused.conf"
+            rules.write_bytes(b"")
+
+            def run():
+                result = subprocess.run(["python3", str(adapter_script), str(fixture), str(rules), "fruit",
+                                         "--runner", str(runner), "--file-profile-root", str(d)],
+                                        capture_output=True, check=False)
+                self.assertTrue(result.stdout, result.stderr.decode())
+                return result, json.loads(result.stdout)
+
+            result, report = run()
+            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            self.assertTrue(report["stage_output_assessment"]["complete"],
+                            report["stage_output_assessment"])
+            self.assertTrue(report["source_receipt"]["complete"])
+            self.assertEqual([[x["disposition"] for x in stage["predicate_dispositions"]]
+                              for stage in report["prepared_stages"]], [["passed", "passed"], ["passed", "passed"]])
+            self.assertEqual([x["actual_ordered_ids"] for x in report["stage_output_assessment"]["stage_records"]],
+                             [[74601], [74602]])
+            (d / "main.conf").write_bytes(b"SecRuleEngine On\nInclude b.conf\nInclude a.conf\n")
+            reordered, reordered_report = run()
+            self.assertNotEqual(reordered.returncode, 0)
+            self.assertFalse(reordered_report["source_receipt"]["complete"])
+            self.assertFalse(reordered_report["stage_output_assessment"]["complete"])
+            (d / "main.conf").write_bytes(b"SecRuleEngine On\nInclude absent.conf\n")
+            failed, failed_report = run()
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertFalse(failed_report["source_receipt"]["complete"])
+            self.assertFalse(failed_report["stage_output_assessment"]["complete"])
+            # The original inline path remains the default and does not require
+            # or fabricate a SOURCE receipt.
+            (d / "inline.conf").write_bytes(
+                b'SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n')
+            inline = subprocess.run(["python3", str(adapter_script), str(fixture), str(d / "inline.conf"),
+                                     "fruit", "--runner", str(runner)],
+                                    capture_output=True, check=False)
+            inline_report = json.loads(inline.stdout)
+            self.assertEqual(inline.returncode, 0, inline.stderr.decode())
+            self.assertIsNone(inline_report["source_receipt"])
+            self.assertTrue(inline_report["stage_output_assessment"]["complete"])
+
     def test_file_profile_source_receipt_and_ordered_stage_observation(self):
         import engine_stage
         root = Path(__file__).resolve().parents[2]
@@ -23,7 +83,8 @@ class StageKatTests(unittest.TestCase):
             (d / "a.conf").write_bytes(b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n')
             (d / "b.conf").write_bytes(b'SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"\n')
             (d / "main.conf").write_bytes(main)
-            frame = b"STAGE\\t0\\t474554\\t2f\\t485454502f312e31\\nSTAGE\\t1\\t474554\\t2f\\t485454502f312e31\\n"
+            frame = (b"STAGE\t0\t474554\t2f\t485454502f312e31\nHEADER\t0\t582d4672756974\t6170706c65\n"
+                     b"STAGE\t1\t474554\t2f\t485454502f312e31\nHEADER\t1\t582d4672756974\t70656172\n")
             def invoke():
                 return subprocess.run([str(runner), "--stage", "--file-evidence", str(d / "main.conf")],
                                       input=frame, capture_output=True, check=False)
@@ -31,24 +92,24 @@ class StageKatTests(unittest.TestCase):
             expected = [(os.fsencode(d / "main.conf"), main),
                         (os.fsencode(d / "a.conf"), (d / "a.conf").read_bytes()),
                         (os.fsencode(d / "b.conf"), (d / "b.conf").read_bytes())]
-            receipt = engine_stage.validate_source_receipt(produced.stderr, expected)
+            receipt = engine_stage.validate_source_receipt(produced.stdout, expected)
             self.assertTrue(receipt["complete"], receipt)
             case = parse_fixture(b'tests: [{test_id: fruit, stages: [{input: {method: GET, headers: [[X-Fruit, apple]]}, output: {log: {expect_id: 74601, no_expect_id: 74602}}}, {input: {method: GET, headers: [[X-Fruit, pear]]}, output: {log: {expect_id: 74602, no_expect_id: 74601}}}]}]')[0]
             observation = engine_stage.assess_stage_output(case, produced.stdout)
             self.assertTrue(observation["complete"], observation)
             self.assertEqual(observation["stored_log_ids"], {0: [74601], 1: [74602]})
-            for mutated in (produced.stderr.replace(b"SOURCE\\t1", b"SOURCE\\t2", 1),
-                            produced.stderr.replace(b"SOURCE\\t1", b"", 1), b""):
+            for mutated in (produced.stdout.replace(b"SOURCE\t1", b"SOURCE\t2", 1),
+                            produced.stdout.replace(b"SOURCE\t1", b"", 1), b""):
                 self.assertFalse(engine_stage.validate_source_receipt(mutated, expected)["complete"])
             (d / "main.conf").write_bytes(b'SecRuleEngine On\nInclude b.conf\nInclude a.conf\n')
             reordered = invoke()
-            reordered_expected = [expected[0], expected[2], expected[1]]
-            self.assertTrue(engine_stage.validate_source_receipt(reordered.stderr, reordered_expected)["complete"])
-            self.assertFalse(engine_stage.validate_source_receipt(reordered.stderr, expected)["complete"])
+            reordered_expected = [(expected[0][0], (d / "main.conf").read_bytes()), expected[2], expected[1]]
+            self.assertTrue(engine_stage.validate_source_receipt(reordered.stdout, reordered_expected)["complete"])
+            self.assertFalse(engine_stage.validate_source_receipt(reordered.stdout, expected)["complete"])
             (d / "main.conf").write_bytes(b'SecRuleEngine On\nInclude absent.conf\n')
             failed = invoke()
             self.assertNotEqual(failed.returncode, 0)
-            self.assertFalse(engine_stage.validate_source_receipt(failed.stderr, expected)["complete"])
+            self.assertFalse(engine_stage.validate_source_receipt(failed.stdout, expected)["complete"])
             self.assertFalse(engine_stage.assess_stage_output(case, failed.stdout)["complete"])
 
     def test_predicate_projection_consumes_real_producer_output_and_changed_evidence(self):
