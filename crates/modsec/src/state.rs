@@ -985,7 +985,7 @@ impl TransactionState {
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."));
         let name_bytes =
             if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
-expanded_name = self.expand_bytes_with_rule_revision(
+                expanded_name = self.expand_bytes_with_rule_revision(
                     raw_name,
                     matched,
                     request_method,
