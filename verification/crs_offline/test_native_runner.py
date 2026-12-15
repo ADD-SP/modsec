@@ -250,10 +250,10 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
         def fixture_inventory(path, digest):
             return {"files":[{"path":path,"sha256":digest,"tests":[{"identity":{"path":path,"sha256":digest,"ordinal":0},"ordinal":0,"stages":[
                 {"ordinal":i,"identity":{"path":path,"sha256":digest,"ordinal":0,"stage_ordinal":i},"expectation":{"log":stage["output"]["log"]}} for i,stage in enumerate(stages)]}]}]}
-        def run(mutator=lambda out: out):
+        def run(mutator=lambda out: out, fixture_stages=stages):
             with tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp); fp=root/'fruit.yaml'; rp=root/'rules.conf'
-                fp.write_text(yaml.safe_dump({'tests':[{'test_id':'fruit','stages':stages}]})); rp.write_text(rules)
+                fp.write_text(yaml.safe_dump({'tests':[{'test_id':'fruit','stages':fixture_stages}]})); rp.write_text(rules)
                 real_run=replay.subprocess.run
                 def altered(*args, **kwargs):
                     result=real_run(*args, **kwargs); result.stdout=mutator(result.stdout); return result
@@ -269,10 +269,34 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
         self.assertEqual(good['stage_observations'][0]['observed_log_ids'],[912101])
         self.assertEqual(rows[0]['native'][0]['assertions'][0]['disposition'],'passed')
         self.assertEqual(rows[0]['native'][0]['raw']['callback_observation'],'registered')
-        # Completed empty channel differs from unavailable channel and missing boundary.
-        empty_rules='SecRuleEngine On\n'
-        empty, empty_report=run()
-        self.assertTrue(empty_report['rows'][0]['native'][0]['raw']['stored_channel_observed'])
+        # Mutate actual native producer bytes, then traverse every adapter/join.
+        def assert_unready(mutator, expected):
+            produced, paired = run(mutator)
+            records=[row['native'][0] for row in paired['rows']]
+            self.assertEqual([r['observation_status'] for r in records], expected)
+            self.assertTrue(all(not records[i]['assertions'] for i, status in enumerate(expected)
+                                if status != 'complete'))
+            self.assertEqual(records[0]['raw']['raw_output'], produced['native_output'])
+            return produced, records
+        _, missing=assert_unready(lambda b:b.replace(b'stage\t1\tresult=0\n',b''),
+                                   ['stage_boundary_missing_or_truncated','stage_boundary_missing_or_truncated'])
+        _, truncated=assert_unready(lambda b:b[:-1],
+                                      ['stage_boundary_missing_or_truncated','stage_boundary_missing_or_truncated'])
+        _, duplicate=assert_unready(lambda b:b+b'logging\t1\t7\tstored_channel=observed\n',
+                                      ['logging_marker_duplicate','complete'])
+        self.assertEqual(duplicate[0]['raw']['logging_outcome'],1)
+        _, malformed=assert_unready(lambda b:b.replace(b'logging\t1\t1\t',b'logging\t1\tbad\t'),
+                                      ['logging_marker_invalid','complete'])
+        self.assertEqual(malformed[0]['raw']['logging_outcome'],None)
+        _, unavailable=assert_unready(lambda b:b.replace(b'stored_channel=observed',b'stored_channel=unavailable',1),
+                                        ['stored_channel_unavailable','complete'])
+        # Equal predicates do not imply equal observations: replay fruit values
+        # are changed at the framed producer input, not by fabricating adapter rows.
+        changed_stages=yaml.safe_load(yaml.safe_dump(stages))
+        changed_stages[0]['input']['headers']['X-Fruit']='pear'
+        changed, changed_report=run(fixture_stages=changed_stages)
+        self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[912102])
+        self.assertEqual(changed_report['rows'][0]['native'][0]['assertions'][0]['disposition'],'failed')
 
     def test_connection_and_version_fields_reach_public_apis(self):
         rules='''SecRuleEngine On

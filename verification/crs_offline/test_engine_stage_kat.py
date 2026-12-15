@@ -47,6 +47,53 @@ class StageKatTests(unittest.TestCase):
                          ["failed", "failed", "passed"])
         self.assertEqual(pear_observation["stored_log_ids"][0], [73602, 73603])
 
+    def test_real_rust_producer_to_paired_report(self):
+        """Run the Rust bridge, adapt its assessment, identity-join, and gate predicates."""
+        import hashlib
+        from paired_report import paired_report, rust_observations
+        root = Path(__file__).resolve().parents[2]
+        runner = root / "target/debug/modsec-unit-replay"
+        if not runner.is_file():
+            self.skipTest("build verification/unit-replay before running KAT")
+        rules = (b'SecRuleEngine On\n'
+                 b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:73611,phase:1,pass,log"\n')
+        fixture_bytes = (b'tests:\n- test_id: fruit\n  stages:\n'
+                         b'  - input: {method: GET, uri: /apple, headers: [[X-Fruit, apple]]}\n'
+                         b'    output: {log: {expect_ids: [73611, 73611]}}\n'
+                         b'  - input: {method: GET, uri: /pear, headers: [[X-Fruit, pear]]}\n'
+                         b'    output: {log: {no_expect_id: 73611}}\n')
+        case = parse_fixture(fixture_bytes, "fruit.yaml")[0]
+        digest = hashlib.sha256(fixture_bytes).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fruit.yaml"
+            path.write_bytes(fixture_bytes)
+            wire, _ = encode(rules, path, "fruit")
+            produced = subprocess.run([str(runner), "--stage"], input=wire,
+                                      capture_output=True, check=False)
+        self.assertEqual(produced.returncode, 0, produced.stderr.decode())
+        import engine_stage
+        assessment = engine_stage.assess_stage_output(case, produced.stdout)
+        assessment["raw_output"] = produced.stdout.decode()
+        identity = {"path": "fruit.yaml", "sha256": digest, "ordinal": 0}
+        observations = rust_observations(identity, {
+            **assessment, "stage_records": [
+                {"logging_completed": True, "stage_boundary": assessment["complete"],
+                 "stored_channel_observed": i in assessment["stored_log_ids"],
+                 "actual_ordered_ids": assessment["stored_log_ids"].get(i)}
+                for i in range(2)]})
+        inventory = {"files": [{"path": "fruit.yaml", "sha256": digest, "tests": [{
+            "identity": {**identity}, "stages": [
+                {"ordinal": i, "identity": {**identity, "stage_ordinal": i},
+                 "expectation": {"log": case.stages[i].predictions["log"]}}
+                for i in range(2)]}]}]}
+        report = paired_report(inventory, [], observations)
+        self.assertEqual([row["rust"][0]["observation_status"] for row in report["rows"]],
+                         ["complete", "complete"])
+        self.assertEqual(report["rows"][0]["rust"][0]["actual_ordered_ids"], [73611])
+        self.assertEqual([a["disposition"] for a in report["rows"][0]["rust"][0]["assertions"]],
+                         ["passed", "passed"])
+        self.assertEqual(report["rows"][1]["rust"][0]["actual_ordered_ids"], [])
+
     def test_stored_log_id_predicates_follow_actual_ordered_stage_output(self):
         raw = b'''tests:\n- test_id: fruit\n  stages:\n  - input: {method: GET}\n    output: {log: {expect_ids: [71, 71], no_expect_id: 72}}\n  - input: {method: POST}\n    output: {log: {expect_id: 72, no_expect_id: 71}}\n'''
         case = parse_fixture(raw, "synthetic-fruit.yaml")[0]
