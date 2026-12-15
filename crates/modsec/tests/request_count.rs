@@ -591,18 +591,15 @@ fn added_word_string_operators_run_on_both_decimal_count_kinds() {
     for (index, (operator, matches)) in cases.into_iter().enumerate() {
         let id = 150 + index as u32;
         let rule = format!(
-            "SecRule &REQUEST_HEADERS \"{operator}\" \"id:{id},phase:1,deny,status:403,log,msg:'count-hit'\""
+            "SecRule &REQUEST_HEADERS \"{operator}\" \"id:{id},phase:1,pass,log,msg:'count-hit'\""
         );
         let rules = Engine.load(&format!("SecRuleEngine On\n{rule}\n")).unwrap();
-        let outcome = rules
-            .transaction(Request::new("GET").with_headers(&headers))
-            .process_request_headers()
-            .unwrap();
-        assert_eq!(
-            matches!(outcome, Outcome::Deny { .. }),
-            matches,
-            "{operator}"
-        );
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), usize::from(matches), "{operator}");
+        if matches {
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("count-hit"));
+        }
     }
 
     let rules = Engine.load(concat!(
