@@ -108,10 +108,28 @@ def account_expected_keys(expected, observation, *, load_rejected=False):
             out[key] = {"expected": value, "assertion": "unknown_expectation"}
         elif key == "http_code":
             actual = observation.get("observed_http_code")
+            structured = observation.get("http_status_observation")
+            evidence_valid = True
+            if structured is not None:
+                # New children carry source-aware evidence. Never let a stale or
+                # contradictory compatibility field turn unavailable evidence into a match.
+                if not isinstance(structured, dict):
+                    evidence_valid = False
+                else:
+                    status = structured.get("status")
+                    source = structured.get("source")
+                    evidence_valid = (
+                        source in ("public_intervention", "supplied_host_status") and
+                        isinstance(status, int) and not isinstance(status, bool) and
+                        actual == status
+                    ) or (
+                        source == "unavailable_host_status" and status is None and actual is None
+                    )
             valid = isinstance(value, int) and not isinstance(value, bool)
             out[key] = {"expected": value, "actual": actual,
                         "assertion": "malformed_input" if not valid else
                         "not_evaluated" if load_rejected else
+                        "unavailable_evidence" if not evidence_valid else
                         "unavailable_evidence" if actual is None else
                         "matched" if actual == value else "mismatch"}
         elif key == "parser_error":
