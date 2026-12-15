@@ -9,6 +9,44 @@ from engine_stage import encode, stage_expectations, stage_predicate_disposition
 
 
 class StageKatTests(unittest.TestCase):
+    def test_predicate_projection_consumes_real_producer_output_and_changed_evidence(self):
+        root = Path(__file__).resolve().parents[2]
+        runner = root / "target/debug/modsec-unit-replay"
+        if not runner.is_file():
+            self.skipTest("build verification/unit-replay before running KAT")
+        rules = (b'SecRuleEngine On\n'
+                 b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:73601,phase:1,pass,log"\n'
+                 b'SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:73602,phase:1,pass,log"\n'
+                 b'SecAction "id:73603,phase:5,pass,log,msg:\'fruit marker\'"\n')
+
+        def run_with(header_value):
+            raw = ("tests:\n- test_id: fruit\n  stages:\n"
+                   "  - input: {method: GET, uri: /, headers: [[X-Fruit, " + header_value + "]] }\n"
+                   "    output: {log: {expect_id: 73601, no_expect_id: 73602, expect_ids: [73603]}}\n")
+            case = parse_fixture(raw.encode(), "synthetic-fruit.yaml")[0]
+            with tempfile.TemporaryDirectory() as directory:
+                fixture = Path(directory) / "fruit.yaml"
+                fixture.write_bytes(raw.encode())
+                wire, unsupported = encode(rules, fixture, "fruit")
+                self.assertEqual(unsupported, ["stage_0:assertions_not_evaluated"])
+                produced = subprocess.run([str(runner), "--stage"], input=wire,
+                                          capture_output=True, check=False)
+            assessment = __import__("engine_stage").assess_stage_output(case, produced.stdout)
+            self.assertEqual(produced.returncode, 0, produced.stderr.decode())
+            self.assertTrue(assessment["complete"])
+            predicates = stage_predicate_dispositions(case.stages[0].predictions, True,
+                                                       assessment, 0)
+            return predicates, assessment
+
+        apple, apple_observation = run_with("apple")
+        self.assertEqual([item["disposition"] for item in apple],
+                         ["passed", "passed", "passed"])
+        self.assertEqual(apple_observation["stored_log_ids"][0], [73601, 73603])
+        pear, pear_observation = run_with("pear")
+        self.assertEqual([item["disposition"] for item in pear],
+                         ["failed", "failed", "passed"])
+        self.assertEqual(pear_observation["stored_log_ids"][0], [73602, 73603])
+
     def test_stored_log_id_predicates_follow_actual_ordered_stage_output(self):
         raw = b'''tests:\n- test_id: fruit\n  stages:\n  - input: {method: GET}\n    output: {log: {expect_ids: [71, 71], no_expect_id: 72}}\n  - input: {method: POST}\n    output: {log: {expect_id: 72, no_expect_id: 71}}\n'''
         case = parse_fixture(raw, "synthetic-fruit.yaml")[0]
