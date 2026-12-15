@@ -28,6 +28,9 @@ fn parse_stoi_prefix(value: &str) -> Option<i32> {
 }
 
 pub(super) enum Statement {
+    /// A physically empty source line. Unlike comments, this is significant to
+    /// v3.0.17's omitted-action chain grammar boundary.
+    BlankBoundary,
     Engine {
         value: String,
         line: usize,
@@ -283,6 +286,9 @@ pub(super) fn compile(
             omitted_terminal_chain_link = None;
         }
         match statement {
+            Statement::BlankBoundary => {
+                omitted_terminal_chain_link = None;
+            }
             Statement::ComponentSignature { value } => {
                 continuation = None;
                 // The native RulesSet exposes the closing quote as part of

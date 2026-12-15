@@ -1408,6 +1408,10 @@ impl Engine {
                 .map_or(1, |position| position.line);
             let source_line = origins.and_then(|items| items.get(line.saturating_sub(1)));
             let source_path = source_line.map(|item| item.path.clone());
+            if text.is_empty() {
+                statements.push(compile::Statement::BlankBoundary);
+                continue;
+            }
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
