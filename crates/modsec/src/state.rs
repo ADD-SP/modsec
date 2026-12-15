@@ -932,12 +932,19 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
 // spelling: ASCII letters/digits/underscore plus ordinary internal hyphens.
 // The public host state API deliberately retains its stricter identifier set.
 fn normalize_rule_name(name: &str) -> Result<String, StateError> {
-    let name = name.get(..3).filter(|p| p.eq_ignore_ascii_case("TX.")).map_or(name, |_| &name[3..]);
+    let name = name
+        .get(..3)
+        .filter(|p| p.eq_ignore_ascii_case("TX."))
+        .map_or(name, |_| &name[3..]);
     normalize_rule_name_unprefixed(name)
 }
 
 fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
-    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') {
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_ascii_lowercase())
@@ -978,14 +985,30 @@ mod tests {
     #[test]
     fn rule_tx_names_allow_hyphens_without_relaxing_host_state_api() {
         let mut state = TransactionState::default();
-        assert!(matches!(state.set("fruit-label", "bad"), Err(StateError::InvalidName(_))));
+        assert!(matches!(
+            state.set("fruit-label", "bad"),
+            Err(StateError::InvalidName(_))
+        ));
         state.apply_setvar("setvar:TX.fruit-label=apple").unwrap();
-        assert_eq!(state.lookup(TxReference::parse("TX:FRUIT-LABEL").unwrap()).unwrap().value,
-            TxValue::Present(b"apple"));
+        assert_eq!(
+            state
+                .lookup(TxReference::parse("TX:FRUIT-LABEL").unwrap())
+                .unwrap()
+                .value,
+            TxValue::Present(b"apple")
+        );
         state.apply_setvar("setvar:TX.Fruit-Label=pear").unwrap();
-        assert_eq!(state.lookup(TxReference::parse("TX:fruit-label").unwrap()).unwrap().value,
-            TxValue::Present(b"pear"));
-        assert!(matches!(TxReference::parse("TX:fruit--label!"), Err(StateError::InvalidName(_))));
+        assert_eq!(
+            state
+                .lookup(TxReference::parse("TX:fruit-label").unwrap())
+                .unwrap()
+                .value,
+            TxValue::Present(b"pear")
+        );
+        assert!(matches!(
+            TxReference::parse("TX:fruit--label!"),
+            Err(StateError::InvalidName(_))
+        ));
     }
 
     #[test]
