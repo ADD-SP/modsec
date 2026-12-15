@@ -55,3 +55,16 @@ v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支
 ## 检测操作符加载前沿
 
 在配置的完整 CRS v4.31.0 树中，完整 setup 与词法规则包含通过公开引擎加载 `REQUEST-941-APPLICATION-ATTACK-XSS.conf:83` 的 `@detectXSS`，以及 `REQUEST-942-APPLICATION-ATTACK-SQLI.conf:46` 的 `@detectSQLi`。仅加载诊断继续至 `REQUEST-949-BLOCKING-EVALUATION.conf:222`，此处当前首个错误为动作列表格式错误。这并不表示完整 CRS 加载，未执行 CRS 事务。测试断言该新前沿，以便后续加载变化明确可见。
+
+### 省略动作的链续接边界（v3.0.17）
+
+使用已安装的 `pkg-config modsecurity` v3.0.17，通过公共 `RulesSet::load` 原始探针（`g++ probe.cpp $(pkg-config --cflags --libs modsecurity)`）加载以下无害普通夹具：
+
+```apache
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91,phase:1,pass,chain"
+SecRule REQUEST_METHOD "@streq POST"
+SecRule REQUEST_METHOD "@streq POST" "id:92,phase:1,pass"
+```
+
+原生结果：`-1`；第 4 行解析诊断为 `Expecting an action, got: SecRule REQUEST_METHOD ...`。将中间规则中省略的动作字段替换为显式引号空列表（`""`）则返回 `2`（接受）。没有后续 SecRule 的同一省略动作终端续接在 EOF 可接受，并保留正常继承链效果（见 `actionless_final_continuation_terminates_explicit_chain`）。因此实现保留词法区别：EOF 处接受省略动作终端成员，但其后出现 SecRule 时拒绝；显式空字段不会触发该解析边界。编译器中已有指令/标记会终止续接；正向效果测试覆盖 EOF。此项是基于公共原生加载的 §5.5 兼容性差异/回归，不涉及 CRS 事务或安全规则复现。范围仅限生成式 SecRule 解析来源信息传入编译器链边界诊断，不含文件或规则专用行为。

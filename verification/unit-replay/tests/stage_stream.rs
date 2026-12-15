@@ -229,6 +229,85 @@ fn logging_phase_runs_public_engine_and_preserves_prior_intervention() {
 }
 
 #[test]
+fn fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage() {
+    // Local synthetic compatibility control only: each stage has different
+    // request metadata. The phase-five rule is deliberately the sole source
+    // of its message, so observing it before LOGGING would fail this KAT.
+    let rules = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_PROTOCOL \"@streq HTTP/1.0\" \"id:73501,phase:1,pass\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:73502,phase:1,pass\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:73503,phase:1,pass\"\n",
+        "SecAction \"id:73504,phase:5,pass,log,msg:'fruit logging marker'\"\n",
+    );
+    let hex: String = rules.bytes().map(|byte| format!("{byte:02x}")).collect();
+    let run_pair = |protocol: &str, second_value: &str| {
+        run(&format!(
+            "RULES\t{hex}\n\
+             STAGE\tapple\t474554\t2f\t{}\n\
+             HEADER\tapple\t582d4672756974\t6170706c65\n\
+             HEADER\tapple\t582d4672756974\t\n\
+             STAGE\tpear\t474554\t2f\t485454502f312e30\n\
+             HEADER\tpear\t582d4672756974\t{second_value}\n",
+            protocol
+                .bytes()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>()
+        ))
+    };
+    let positive = run_pair("HTTP/1.0", "70656172");
+    assert!(
+        positive.status.success(),
+        "{}",
+        String::from_utf8_lossy(&positive.stdout)
+    );
+    let output = String::from_utf8(positive.stdout).unwrap();
+    assert!(
+        output.contains("STAGE\tapple\tHEADERS\tContinue\t73501,73502"),
+        "{output}"
+    );
+    assert!(
+        output.contains("STAGE\tpear\tHEADERS\tContinue\t73501,73503"),
+        "{output}"
+    );
+    for id in ["apple", "pear"] {
+        let headers = output.find(&format!("STAGE\t{id}\tHEADERS")).unwrap();
+        let logging = output.find(&format!("STAGE\t{id}\tLOGGING")).unwrap();
+        assert!(headers < logging, "{output}");
+        assert!(
+            output[logging..]
+                .lines()
+                .next()
+                .unwrap()
+                .ends_with("73501,73502,73504")
+                || output[logging..]
+                    .lines()
+                    .next()
+                    .unwrap()
+                    .ends_with("73501,73503,73504"),
+            "{output}"
+        );
+    }
+
+    // Changing only supplied protocol prevents 73501; changing the second
+    // observed header value prevents its pear rule. No inferred success.
+    let changed_protocol = run_pair("HTTP/1.1", "70656172");
+    assert!(changed_protocol.status.success());
+    let output = String::from_utf8(changed_protocol.stdout).unwrap();
+    assert!(
+        output.contains("STAGE\tapple\tHEADERS\tContinue\t73502"),
+        "{output}"
+    );
+    let changed_header = run_pair("HTTP/1.0", "706c756d");
+    assert!(changed_header.status.success());
+    let output = String::from_utf8(changed_header.stdout).unwrap();
+    assert!(
+        output.contains("STAGE\tpear\tHEADERS\tContinue\t73501"),
+        "{output}"
+    );
+}
+
+#[test]
 fn caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully() {
     let malformed_rules = run("RULES\t00\nSTAGE\tqueued\t474554\t2f\t\n");
     assert!(!malformed_rules.status.success());

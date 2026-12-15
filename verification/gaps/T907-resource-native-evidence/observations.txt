@@ -1,0 +1,80 @@
+T-907 RESOURCE measurement; agent-2151; 2026-12-15 UTC.
+Native research only, not independent Rust verification. No repository edits.
+Unchanged local v3.0.17 public API, offline synthetic fruit labels only.
+No processConnection, network traffic, private inputs, instrumentation or security testing.
+
+Reproduction:
+Restore all files in this report/archive to /tmp/resource-measure with their shown names.
+Use supplied image's /usr/local headers/library and /opt upstream source.
+Run: bash /tmp/resource-measure/reproduce.sh
+The executable calls loadFromUri with main.conf, unbound.conf, rebind.conf or
+individual error fixture; processURI(uri,"GET","1.1") then processRequestHeaders().
+There is no request body or response processing. Every URI is a fresh Transaction.
+main also explicitly loads absolute /tmp/resource-measure/reader.conf,
+unbound.conf and app-reader.conf into separate RulesSet objects.
+Exact source, fixtures, command script, assertion program, environment and raw
+stdout/stderr are included below. Build uses g++ C++17, pkg-config modsecurity.
+
+Measured support:
+initcol:resource=apple and setvar:resource.fruit=apple execute, not just parse.
+RESOURCE:fruit and RESOURCE.fruit match apple; %{RESOURCE:fruit},
+%{RESOURCE.fruit}, %{resource.fruit} all expand apple in retained message data.
+Initial read missing -> empty macros and &RESOURCE:fruit == 0 matches.
+main input /read /write /read /pear /overwrite /read /unset /read /write:
+values empty, apple, apple, empty, plum, plum, empty, empty, apple.
+All three macro spellings agree. IDs 9101/9102 identify apple selector matches;
+9103 identifies plum; 9104 absence. Whole RESOURCE accepts but ID9105 never
+matches apple even when the two member selectors do: no claim of whole-set support.
+All transactions processURI=1/requestHeaders=1, intervention=false/status=200.
+
+Sharing/key boundaries:
+Same engine and ruleset retain values across transaction destruction.
+Separate RulesSet on same engine, same literal apple binding, reads apple.
+Same engine but absent binding reads empty after bound apple write.
+Same engine/same apple key with SecWebAppId pear reads empty.
+Fresh engine with original reader/ruleset reads empty. This is scope evidence for
+this built-in backend/config, not a claim about disk persistence or other builds.
+Alternate literal pear key reads empty without changing apple's retained value.
+rebind.conf /switch performs apple-scope write then initcol resource=pear:
+same transaction reads empty; next /read (apple) reads apple; /pear empty.
+Overwrite replaces apple with plum; unset removes it and later transactions stay empty.
+
+Missing binding:
+unbound.conf has no initcol. It accepts; /read /write /read /overwrite /read /unset
+/read yields empty, apple, apple, plum, plum, empty, empty. Therefore missing binding
+is NOT a runtime error in this native configuration. Stored selector names in
+existing server logs show empty-key scope; bound apple is distinct.
+
+Spelling/load error paths:
+uppercase.conf initcol:RESOURCE=apple -> -1 (collection must be ip/global/resource).
+unknown.conf initcol:orchard=apple -> -1 same collection restriction.
+missing_equals.conf initcol:resource -> -1 expecting action.
+empty_key.conf initcol:resource= -> -1 unexpected Id.
+colon_write.conf initcol:resource=apple,setvar:resource:fruit=apple -> accepted,
+but fruit selector/macros remain absent on both requests. Dot spelling is the
+measured working write syntax; do not infer support from mere accepted load.
+Full native parser errors are in raw outcomes.
+
+Source/license/advisory checks:
+Appendix-A upstream tar SHA-256 matches f283b33d...b671a50 exactly (environment).
+Runtime whoAmI and pkg-config identify v3.0.17; ldd resolves /usr/local library.
+Apache-2.0 LICENSE checked locally; no Rust dependencies introduced.
+Local published CHANGES inspected for advisory/CVE references and saved verbatim
+matching lines in local-advisory-review.txt. No online advisory lookup or security
+experiment; this bounded source-record check is not comprehensive current security
+clearance. No production use/linking proposed.
+Read-only source consulted: src/actions/init_col.cc, src/actions/set_var.cc,
+src/variables/resource.h, src/parser/seclang-parser.yy and seclang-scanner.ll.
+No source modification and no instrumentation.
+
+Limits:
+This is finite native design evidence only. No Rust run, no paired discrepancy or
+Gap closure claimed; author must retain permanent public regression tests and
+document unsupported portions/paired Gap against actual Rust implementation.
+No expiration, regex/dynamic member selector, concurrency, process restart,
+other collection namespace, or complete logs/audit compatibility claim.
+Original native server-log callback fallback warnings remain verbatim in .out;
+retained public tx.m_rulesMessages provide stable IDs/message/data observations.
+Random transaction IDs/timestamps in raw logs are not normalized or compared.
+An initial environment command used nonexistent root config.h; corrected
+src/config.h details follow its recorded failure in environment.txt.

@@ -1,0 +1,124 @@
+T-917: native-only observation, agent-2181, 2026-12-15
+===================================================
+No Rust implementation or verification performed. No repository edits.
+All execution is an offline public C++ API client against the unchanged local
+v3.0.17 reference, in a disposable scratch container. No instrumentation,
+sockets, network, credentials, persistent identity/session collections, live
+interactions or security testing. Fruit labels are synthetic opaque metadata.
+Audit is Off, debug level 0, the server-log callback discards output, and
+processLogging is never called. errorLog() only formats retained messages
+in memory for capture into this evidence file, not a real server log sink.
+
+Main observation (raw.txt, processConnection called with empty address metadata):
+                         omitted         present-empty     supplied
+m_id                     generated       empty             apple / pear
+UNIQUE_ID phase 1         same generated  empty             apple / pear
+TX:saved after phase 1    same generated  empty             apple / pear
+UNIQUE_ID phase 2         same generated  empty             apple / pear
+TX:saved phase 2          same generated  empty             apple / pear
+retained unique_id tail   same generated  empty             apple / pear
+
+The two omitted transactions had distinct nonempty native-generated IDs.
+Generated IDs are not credentials and are not used for authentication.
+Present-empty does NOT ask native to generate an ID. Both present-empty
+transactions retain empty IDs; do not invent distinct replacement identity
+values for those. Association survives through separate fruit transaction
+labels and retained-message m_transaction references (same_transaction=1).
+Supplied fruit bytes are preserved exactly in the tested ASCII cases.
+
+For all six transactions: processConnection, processURI, processRequestHeaders,
+processRequestBody return 1; rules load returns 5 with empty parser error.
+Retained rule order: phase 1 [917101,917103] except present-empty uses
+[917101,917102]. Phase 2 appends [917201,917202]. Rule 917202 confirms saved
+phase-1 value equals current UNIQUE_ID at phase 2, including empty.
+Rule 917101/917201/917202 data are uid=<VALUE>;saved=<VALUE>.
+apple phase-1 retained messages remain byte-for-byte identical after pear's
+phase 1 and after apple's phase 2. pear's phase-2 retained messages remain
+identical after apple's phase 2. Each message retains its own transaction,
+URI and ID in formatted error text; no interleaving reassignment observed.
+
+IMPORTANT input-path control:
+raw-without-connection.txt intentionally omits processConnection while otherwise
+using the same rules and stages. In that path UNIQUE_ID and saved read back
+empty for ALL three constructor modes; constructor m_id and retained log tail
+still distinguish generated / empty / supplied. Both phases match 917102
+rather than 917103, even for supplied labels. The initial experiment also
+omitted processConnection; raw-initial-no-connection.txt and its original
+client are preserved rather than discarded. This is not a host error fallback.
+Source inspection AFTER that observation locates UNIQUE_ID assignment in
+processConnection, not in the constructor. Thus any Rust comparison must name
+its native initialization path. Do not describe the no-connection result as
+the normal initialized result, and do not equate m_id with initialized rule
+UNIQUE_ID before processConnection.
+
+Exact fixtures: rules.conf; no includes or external files. URIs /apple and
+/pear, method GET, HTTP version 1.1. No headers/body bytes supplied. Empty
+connection address strings and zero ports are local in-memory metadata, not
+network endpoints. One ModSecurity instance and one RulesSet reused across
+three mode pairs. For each mode, apple and pear are simultaneously alive;
+order is create apple, create pear, initialize apple and pear, process URI
+apple and pear, apple phase 1, pear phase 1, pear phase 2, apple phase 2.
+Retained snapshots are read only while transactions and rules remain alive.
+
+Normalization: normalize.py replaces ONLY the two generated constructor ID
+strings in each run with <generated-apple> / <generated-pear>, everywhere in
+that run, including retained tails and rule logdata. The mapping files retain
+original IDs. Never collapse the two generated identities into one placeholder;
+do not replace empty or supplied strings. Transaction labels and event order
+remain unchanged. Raw captures are preserved without normalization.
+
+Reproduce in a clean kon-modsec:swarm-v2 scratch container:
+1. mkdir -p /tmp/t917-native
+2. Restore each named source/fixture section of this plain-text evidence bundle
+   into that directory (client.cpp, rules.conf, reproduce.sh, normalize.py,
+   check.py; the initial client is optional historical evidence).
+3. cd /tmp/t917-native
+4. sh reproduce.sh
+5. python3 check.py
+The executable client is built with:
+g++ -std=c++17 -Wall -Wextra -Werror client.cpp -o client $(pkg-config --cflags --libs modsecurity)
+The main command is:
+./client /tmp/t917-native/rules.conf > raw.txt 2>stderr.txt
+The input-path control is:
+./client /tmp/t917-native/rules.conf --without-connection > raw-without-connection.txt 2>stderr-without-connection.txt
+All shown captures completed exit 0, stderr empty.
+The normalized results, fixtures, exact client, helper scripts, raw observations,
+environment and source verification are included below.
+
+Source/license/advisory check:
+Archive SHA-256 equals the mission's f283b33d...b671a50. All 494 regular src/
+and headers/ archive files compare byte-for-byte equal to the local source.
+pkg-config and runtime both say 3.0.17; ldd resolves /usr/local's native library.
+Apache-2.0 LICENSE and SECURITY.md inspected. Offline upstream CHANGES carries
+published GHSA references for 3.0.17; their IDs are in environment.txt.
+No online advisory queries were made because this assignment prohibits network.
+This limited offline check is NOT a claim that no newer advisories exist.
+No Rust dependencies changed and no production native dependency introduced.
+
+Limits: six initialized transactions and six no-connection control transactions
+plus the historical initial run; phases 1 and 2 only, synchronous serial
+interleaving, GET with no body bytes. No arbitrary non-ASCII/NUL host labels,
+concurrency, response/logging phases, observer extensions, generator failure or
+host error handling tested. No claim of general native or Rust compatibility,
+and no independent acceptance conclusion. Existing Rust missing-ID rejection
+and additive host API design remain the author's work. This evidence supports
+the native side of a permanent regression / section 5.5 discrepancy record;
+it does not itself alter a gap or mark any Rust difference fixed.
+
+中文摘要：
+本次只测量未修改的 v3.0.17 公开 C++ 接口，不修改仓库、不测试 Rust。
+调用 processConnection（空地址、端口 0，仅内存元数据）后，省略 ID 会生成
+事务各自不同的 ID；显式空字符串仍为空；显式 apple/pear 原样保留。
+UNIQUE_ID、阶段 1 保存的 TX:saved、阶段 2 回读及保留消息中的事务标识一致，
+交错执行另一事务后保留消息没有被重新归属。所有被测公开处理调用返回 1。
+不调用 processConnection 的对照路径中，三种模式的规则 UNIQUE_ID 均为空，
+但构造后的 m_id 和保留日志尾部仍区分生成值、空值及显式值。
+因此比较报告必须注明输入初始化路径，不可混淆这两种观测。
+仅把生成值规范化为各事务不同且一致的占位符；空值和显式值不替换。
+完整客户端、规则、命令、原始及规范化输出、环境和限制均保存在本证据中。
+审计关闭、回调丢弃日志、不调用日志阶段，无网络或真实日志接收端。
+离线阅读许可证、来源及上游已发布公告引用；未声称完成最新在线公告核查。
+
+Reproducer smoke check: rebuilt from only the five declared source/fixture inputs
+in /tmp/t917-reproduce-check (no historical capture); both check.py controls PASS.
+

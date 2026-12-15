@@ -39,6 +39,7 @@ pub(super) enum Statement {
         variable: String,
         operator: String,
         actions: String,
+        actions_omitted: bool,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -179,6 +180,19 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
     Some(RuleAction::SetAuditEngine(mode))
 }
 
+fn ctl_audit_log_parts(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("auditLogParts") {
+        return None;
+    }
+    let (add, part) = match value.as_bytes() {
+        [b'+', b'B'] => (true, crate::AuditLogPart::B),
+        [b'-', b'B'] => (false, crate::AuditLogPart::B),
+        _ => return None,
+    };
+    Some(RuleAction::ModifyAuditPart { part, add })
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
     let name = format!("@{name}");
@@ -254,7 +268,22 @@ pub(super) fn compile(
     let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
+    // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
+    // but reports a parse error if another SecRule follows it. A quoted empty
+    // action list is a distinct token and does not have this parser boundary.
+    let mut omitted_terminal_chain_link = None;
     for statement in statements.into_iter().chain(updates) {
+        if let Some(omitted_line) = omitted_terminal_chain_link {
+            if let Statement::Rule { line, .. } = &statement {
+                return Err(LoadError::new(
+                    *line,
+                    format!(
+                        "expected end of rule chain after omitted actions on line {omitted_line}"
+                    ),
+                ));
+            }
+            omitted_terminal_chain_link = None;
+        }
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
@@ -809,11 +838,21 @@ pub(super) fn compile(
                             compiled.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled.push(policy);
+                        } else if let Some(parts) = ctl_audit_log_parts(control) {
+                            compiled.push(parts);
                         } else if control
                             .split_once('=')
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditLogParts"))
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid ctl auditLogParts value (supported: +B, -B)",
+                            ));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
@@ -851,6 +890,22 @@ pub(super) fn compile(
                         }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
+                        });
+                    } else if action
+                        .get(..9)
+                        .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
+                    {
+                        let value = if action.eq_ignore_ascii_case("expirevar") {
+                            argument.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "invalid expirevar action"));
+                        }
+                        compiled.push(RuleAction::ExpireVar {
+                            expression: value.as_bytes().to_vec(),
                         });
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
@@ -969,6 +1024,7 @@ pub(super) fn compile(
                 variable,
                 operator,
                 actions,
+                actions_omitted,
                 line,
                 source_path,
             } => {
@@ -985,6 +1041,7 @@ pub(super) fn compile(
                 }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
+                omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
@@ -1379,6 +1436,8 @@ pub(super) fn compile(
                             compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
+                        } else if let Some(parts) = ctl_audit_log_parts(control) {
+                            compiled_actions.push(parts);
                         } else if control
                             .split_once('=')
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
@@ -1412,6 +1471,22 @@ pub(super) fn compile(
                         let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
+                        });
+                    } else if action
+                        .get(..9)
+                        .is_some_and(|p| p.eq_ignore_ascii_case("expirevar"))
+                    {
+                        let expression = if action.eq_ignore_ascii_case("expirevar") {
+                            value.unwrap_or("")
+                        } else {
+                            action.get(10..).unwrap_or("")
+                        }
+                        .trim_matches(['\'', '"']);
+                        if expression.is_empty() {
+                            return Err(LoadError::new(line, "invalid expirevar action"));
+                        }
+                        compiled_actions.push(RuleAction::ExpireVar {
+                            expression: expression.as_bytes().to_vec(),
                         });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
@@ -2006,17 +2081,6 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
-                // Native v3.0.17 runs SecDefaultAction setvar after explicit
-                // setvar actions, and only for a rule that matched.
-                if let Some((_, metadata)) = inherited_default {
-                    compiled_actions.extend(
-                        metadata
-                            .setvars
-                            .iter()
-                            .cloned()
-                            .map(|expression| RuleAction::SetVar { expression }),
-                    );
-                }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
                 }
@@ -2097,6 +2161,20 @@ pub(super) fn compile(
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
             {
+                // v3.0.17 treats a chain starter at the physical end of this
+                // compiled source as an executable rule: its condition and
+                // actions (including setvar) run, but it has no completed
+                // chain message to retain. This is deliberately limited to
+                // EOF; an intervening non-continuation remains an error, and
+                // chains are never continued across separately loaded sources.
+                if index == rules.len() {
+                    starter.chain = false;
+                    starter.log = false;
+                    starter.message = None;
+                    starter.logdata = None;
+                    grouped.push(starter);
+                    continue;
+                }
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
@@ -2160,6 +2238,21 @@ pub(super) fn compile(
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     for rule in &mut grouped {
+        // Defaults apply to the completed phase table, including rules
+        // declared before their phase's SecDefaultAction. Appended actions
+        // preserve native ordering after explicit rule actions.
+        if let Some((_, metadata)) = phase_defaults
+            .get(rule.phase as usize - 1)
+            .and_then(Option::as_ref)
+        {
+            rule.actions.extend(
+                metadata
+                    .setvars
+                    .iter()
+                    .cloned()
+                    .map(|expression| RuleAction::SetVar { expression }),
+            );
+        }
         if let Some((_, metadata)) = phase_defaults
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)

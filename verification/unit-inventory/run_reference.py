@@ -187,6 +187,11 @@ def run_kats():
             + encode_row(("op", "contains", "zzz", "Hello", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
+            # Distinguish the actual subgroup from both the full input and
+            # match return value, and compare against omitted capture.
+            + encode_row(("op", "rx", "(pear)", "ripe pear", "1"))
+            + encode_row(("op", "rx", "(pear)", "ripe pear", "0"))
+            + encode_row(("op", "rx", "(pear)", "ripe apple", "1"))
             + encode_row(("op", "@rx", "foo", "foo", "0"))
             # Upstream json2bin converts the input only. The literal parameter
             # backslash sequence must not match the converted fruit input.
@@ -196,9 +201,10 @@ def run_kats():
             + encode_row(("op", "contains", "", "", "0")))
     actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                             capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-    expected = ("OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
-                "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n"
-                "NO_MATCH\t70656172\nMATCH\t70656172\nNO_MATCH\t7065616368\nMATCH\t\n")
+    expected = ("OK\t68656c6c6f\nMATCH\t\nMATCH\t\nNO_MATCH\t\n"
+                "MATCH\t666f6f626172\nNO_MATCH\t\nMATCH\t70656172\nMATCH\t\nNO_MATCH\t\n"
+                "ERROR\tunknown operator\n"
+                "NO_MATCH\t\nMATCH\t\nNO_MATCH\t\nMATCH\t\n")
     if actual != expected:
         raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
     # Resource paths in upstream operator fixtures are resolved from test/ (the
@@ -207,7 +213,7 @@ def run_kats():
                              for value in ("xxxyyyzzz", "defxxxyyy", "xxx yyy zzz"))
     resource_actual = subprocess.run([str(BINARY)], input=resource_rows.encode("ascii"),
                                      capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-    if resource_actual != "NO_MATCH\t7878787979797a7a7a\nMATCH\t646566787878797979\nMATCH\t78787820797979207a7a7a\n":
+    if resource_actual != "NO_MATCH\t\nMATCH\t\nMATCH\t\n":
         raise SystemExit(f"upstream relative resource-path known-answer mismatch: {resource_actual!r}")
     # Discriminating assertion: a deliberately wrong expected verdict must fail.
     if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":

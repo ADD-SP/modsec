@@ -1,5 +1,14 @@
 # 原生参考回归适配器
 
+`run_fixture.py` 保留 `request.http_version`（默认 `1.1`）以及夹具顶层
+`client`/`server` 的 `ip`、`port`（默认空地址、端口 0），并通过原生公开
+API 的连接和 URI 调用传递。`test_runner.py` 中的合成 KAT 使用真实原生生产器，
+分别验证版本、客户端/服务器地址和端口可改变公开事务观测；省略值用例分别验证
+默认版本、空地址和零端口，错误类型在调用运行器前被拒绝。先按下方命令构建，再运行
+`python3 -m unittest verification.reference-regression.test_runner`。这些是离线
+合成检查，不是语料回放，也不声称完整复现上游夹具行为。证据和局限见
+`verification/gaps/T891-native-request-metadata.md`。
+
 原生适配器的 `http_code` 断言与实际观测分离。`http_status_observation` 标明状态来源：公共干预、明确提供的宿主状态，或宿主状态不可用。测试夹具默认值另行标识，不会伪装成已观测宿主结果。无论预期缺失、匹配或失败，阶段记录和原始证据均保持一致。
 
 `run_fixture.py` 通过本地 ModSecurity 3.0.17 公开 API 执行原始回归夹具；不启动监听器，也不发送网络流量。请求和响应通过本地管道传输。批量回放每条源记录只计入一个终态类别。
@@ -84,3 +93,5 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 不会按位置推断事务，也不会虚构缺失或跳过的观测。生产者阶段记录和断言处置均予保留。
 未观测或绑定不符的记录不产生实际值；非完整阶段观测的记录证据标记为不可靠。此功能仅用于报告，
 测试使用合成标签，不读取语料。
+
+批处理子进程非零退出时，若 stdout 仍包含结构有效的 JSON 观测（对象且 `stages` 为数组），适配器会保留原始观测、退出码及有界 stdout/stderr，并将用例整体标记为 `failure` / `child_nonzero_result_valid`。有可靠结构化证据的单项谓词照常记录匹配或不匹配；进程非零仍绝不计成功。无效或缺失 JSON、超时、启动失败均不推断观测，相关断言保持未评估。`python3 -m unittest verification.reference-regression.test_batch_inventory verification.reference-regression.test_runner.BatchIntegrationKats` 使用合成夹具检验此行为，不读取或执行官方测试语料。

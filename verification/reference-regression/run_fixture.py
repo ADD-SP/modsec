@@ -42,7 +42,24 @@ def main():
         fail("unsupported rules representation")
     frame = str(len(rules)) + "\n"
     frame += "".join(text(rule, "rule") for rule in rules)
-    frame += text(request["method"], "method") + text(request["uri"], "URI") + text("1.1", "protocol version")
+    version = request.get("http_version", "1.1")
+    if not isinstance(version, str):
+        fail("unsupported request http_version (expected string)")
+    client = case.get("client", {})
+    server = case.get("server", {})
+    if not isinstance(client, dict) or not isinstance(server, dict):
+        fail("unsupported client/server connection representation")
+    client_ip, client_port = client.get("ip", ""), client.get("port", 0)
+    server_ip, server_port = server.get("ip", ""), server.get("port", 0)
+    for label, address in (("client.ip", client_ip), ("server.ip", server_ip)):
+        if not isinstance(address, str):
+            fail(f"unsupported {label} (expected string)")
+    for label, port in (("client.port", client_port), ("server.port", server_port)):
+        if not isinstance(port, int) or isinstance(port, bool):
+            fail(f"unsupported {label} (expected integer)")
+    frame += text(request["method"], "method") + text(request["uri"], "URI") + text(version, "protocol version")
+    frame += text(client_ip, "client address") + str(client_port) + "\n"
+    frame += text(server_ip, "server address") + str(server_port) + "\n"
     frame += str(len(headers)) + "\n"
     for name, value in headers.items():
         frame += text(name, "header name") + text(value, "header value")

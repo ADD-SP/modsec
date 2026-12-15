@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG=empty_key.conf LOAD=-1 ERROR=[Rules error. File: empty_key.conf. Line: 3. Column: 73. syntax error, unexpected Id ]

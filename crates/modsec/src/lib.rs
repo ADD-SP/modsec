@@ -154,7 +154,7 @@ mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    UploadMetadata, parse_form, parse_query, parse_query_with_separator,
+    ResponseBodyBuilder, UploadMetadata, parse_form, parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -466,6 +466,16 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe delivery to the host-facing rule log channel. This is distinct
+    /// from retaining a record in `Transaction::messages()` and from `on_message`:
+    /// it is called for the measured effective non-disruptive logged matches that
+    /// deliver host warnings and have a retained record. A retained record alone does
+    /// not imply delivery: disruptive matches are reported by `on_message` (when
+    /// retained) and the transaction outcome, not this warning channel. The delivery
+    /// carries its retained occurrence and record. This callback is synchronous and
+    /// infallible; borrowed data is valid only during the call, and panics are
+    /// contained like other observer callbacks.
+    fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -492,6 +502,30 @@ pub struct MessageObservation<'a> {
     /// Status requested by an effective deny action, if any.
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
+    pub message: &'a RuleMessage,
+}
+
+/// A measured host-facing warning delivery for an effective non-disruptive rule
+/// `log` action. The current public mapping emits this event only when the callback
+/// delivery has a corresponding retained message; a retained message alone does not
+/// imply delivery. Disruptive rule logging is represented by the transaction
+/// intervention rather than this warning callback. Fields are borrowed only during
+/// the synchronous callback.
+#[derive(Debug, Clone, Copy)]
+pub struct LogDeliveryObservation<'a> {
+    /// Process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Matched rule identifier, when present.
+    pub rule_id: RuleId,
+    /// Position in retained `messages()` for this delivery.
+    pub occurrence: usize,
+    /// Effective outcome of this logged rule.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Retained record associated with this delivery, if any.
     pub message: &'a RuleMessage,
 }
 
@@ -714,6 +748,10 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Set a bound IP member's expiry in seconds.
+    ExpireVar {
+        expression: Vec<u8>,
+    },
     /// Export regex match groups into transaction TX variables.
     Capture,
     InitIp {
@@ -740,6 +778,11 @@ enum RuleAction {
     },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
+    /// Add or remove an ordinary audit part in this transaction.
+    ModifyAuditPart {
+        part: AuditLogPart,
+        add: bool,
+    },
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Select XML request-body parsing for later request-body phases.
@@ -839,6 +882,7 @@ pub struct RuleSet {
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
+    resource_collection: collections::ResourceCollection,
     global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
@@ -1003,6 +1047,7 @@ impl RuleSet {
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
+            audit_parts: Some(self.audit_log_parts.clone()),
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
@@ -1042,9 +1087,106 @@ impl RuleOrigin {
 /// # let _ = rules;
 /// # Ok::<(), modsec::LoadError>(())
 /// ```
+/// One in-memory configuration unit and its diagnostic source path.
+#[derive(Debug, Clone)]
+pub struct ConfigSource<'a> {
+    path: std::path::PathBuf,
+    text: &'a str,
+}
+
+impl<'a> ConfigSource<'a> {
+    /// Create a labeled in-memory configuration unit. The path is not read.
+    pub fn new(path: impl AsRef<std::path::Path>, text: &'a str) -> Self {
+        Self {
+            path: path.as_ref().to_owned(),
+            text,
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
+    /// Load several in-memory rule units in order as one compilation.
+    ///
+    /// Each unit retains its own diagnostic origin, but directives are parsed
+    /// in a single combined stream: this is *not* equivalent to repeatedly
+    /// loading a mutable ModSecurity `RulesSet`. In particular, setting and
+    /// duplicate-ID behavior follows this engine's combined-stream semantics.
+    /// This bounded API does not expand `Include`; use [`Engine::load_file`]
+    /// for a file tree. The returned ruleset is immutable and shareable.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine};
+    /// let units = [
+    ///     ConfigSource::new("fruit-a.conf", "SecRuleEngine On\n"),
+    ///     ConfigSource::new("fruit-b.conf", "SecRule REQUEST_METHOD \"@streq POST\" \"id:82001,phase:1,deny,status:403\"\n"),
+    /// ];
+    /// let rules = Engine.load_sources(&units)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
+        self.load_sources_with_config(units, &EngineConfig::default())
+    }
+
+    /// Like [`Engine::load_sources`], with the usual synchronous extensions.
+    pub fn load_sources_with_config(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut text = String::new();
+        let mut lines = Vec::new();
+        for unit in units {
+            let path = unit.path.clone();
+            let backing: Arc<str> = Arc::from(unit.text);
+            let mut offset = 0;
+            for (index, physical) in unit.text.split_inclusive('\n').enumerate() {
+                let line = physical
+                    .strip_suffix('\n')
+                    .unwrap_or(physical)
+                    .strip_suffix('\r')
+                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                let start = offset;
+                offset += physical.len();
+                lines.push(sources::SourceLine {
+                    text: line.to_owned(),
+                    path: path.clone(),
+                    line: index + 1,
+                    bytes: start..start + line.len(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                });
+                text.push_str(physical);
+            }
+            if !unit.text.is_empty() && !unit.text.ends_with('\n') {
+                text.push('\n');
+            }
+        }
+        self.load_impl(
+            &text,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+        )
+        .map_err(|source| {
+            // `load_impl` reports the combined-stream line. Resolve it through
+            // the same origin table supplied to the parser; the final unit is
+            // not necessarily where a semantic or syntax error originated.
+            let path = source
+                .line()
+                .checked_sub(1)
+                .and_then(|line| lines.get(line))
+                .map(|line| line.path.clone());
+            match path {
+                Some(path) => SourceError::RuleAt { path, source },
+                None => SourceError::Rule(source),
+            }
+        })
+    }
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
         self.load_impl(
@@ -1734,8 +1876,22 @@ impl Engine {
                 && (directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag")
                     || directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg"))
             {
-                let selector = directive.body.split('#').next().unwrap_or("").trim();
-                if selector.is_empty() || selector.split_whitespace().count() != 1 {
+                let raw_selector = directive.body.split('#').next().unwrap_or("").trim();
+                let selector = if directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg") {
+                    statement::parse_remove_by_msg_selector(text)
+                        .map_err(|_| LoadError::new(line, "invalid rule metadata selector"))?
+                } else if raw_selector.starts_with('"')
+                    && raw_selector.ends_with('"')
+                    && raw_selector.len() >= 2
+                {
+                    &raw_selector[1..raw_selector.len() - 1]
+                } else {
+                    raw_selector
+                };
+                if selector.is_empty()
+                    || (raw_selector.starts_with('"') != raw_selector.ends_with('"'))
+                    || (!raw_selector.starts_with('"') && selector.split_whitespace().count() != 1)
+                {
                     return Err(LoadError::new(line, "invalid rule metadata selector"));
                 }
                 statements.push(compile::Statement::RemoveByMetadata {
@@ -1807,10 +1963,12 @@ impl Engine {
                 .strip_prefix('"')
                 .map(|s| s.strip_suffix('"').unwrap_or(s))
                 .unwrap_or("");
+            let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
+                actions_omitted,
                 line,
                 source_path: rule_source_path,
             });
@@ -1847,6 +2005,8 @@ impl Engine {
             log_type: audit_log_type,
             path,
         });
+        let collections = collections::CollectionStore::default();
+        let resource_collection = collections::ResourceCollection::from_store(collections.clone());
         Ok(RuleSet {
             rule_origins,
             phase_observer: None,
@@ -1856,7 +2016,8 @@ impl Engine {
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
-            collections: collections::CollectionStore::default(),
+            collections,
+            resource_collection,
             global_collection: collections::GlobalCollection::new(),
             component_signatures: compiled.component_signatures,
             response_body_access,
@@ -2085,6 +2246,7 @@ pub struct Transaction<'s, 'r> {
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
+    audit_parts: Option<Vec<AuditLogPart>>,
     global_binding: collections::GlobalBinding,
     labels: Vec<String>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
@@ -2338,6 +2500,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn collections(&self) -> &collections::CollectionStore {
         &self.collections
     }
+    /// Bind this transaction to a literal RESOURCE key in its ruleset's shared store.
+    /// The handle is safe to retain for this transaction; other transactions from
+    /// cloned rulesets share its values, while independently loaded rulesets do not.
+    pub fn bind_resource(
+        &self,
+        key: impl Into<String>,
+    ) -> Result<collections::ResourceBinding, collections::ResourceBindingError> {
+        self.ruleset.resource_collection.bind(key)
+    }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {
         self.ip_collection_key.as_deref()
@@ -2375,7 +2546,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.audit_decision != Some(true) {
             return None;
         }
-        let requested = self.ruleset.audit_log_parts.to_vec();
+        let requested = self
+            .audit_parts
+            .as_ref()
+            .unwrap_or(&self.ruleset.audit_log_parts);
         // v3.0.17 serial output is canonical regardless of directive order;
         // preserve that observable ordering in this host-side projection.
         let parts = [
@@ -2575,7 +2749,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
-        self.request.unique_id()
+        self.request.effective_unique_id()
     }
 
     /// Read a transaction-local TX value as bytes.
@@ -2688,6 +2862,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
+            &mut self.audit_parts,
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
@@ -3214,6 +3389,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
+            &mut self.audit_parts,
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
@@ -3525,6 +3701,115 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
                 .get(Collection::Ip, "192.0.2.8:count")
                 .unwrap(),
             None
+        );
+    }
+
+    #[test]
+    fn expirevar_zero_expires_only_the_bound_ip_member() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900006,phase:1,initcol:ip=fruit-a,setvar:IP.color=green,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        writer.process_request_headers().unwrap();
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "fruit-a:color")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn expirevar_execution_reports_invalid_inputs_as_typed_errors() {
+        for expression in [
+            "ip.color=",
+            "ip.color=-1",
+            "ip.color=1.5",
+            "ip.color=18446744073709551616",
+            "global.color=1",
+        ] {
+            let rules = Engine.load(&format!("SecRuleEngine On\nSecAction \"id:900070,phase:1,initcol:ip=fruit-invalid,expirevar:{expression},pass,nolog\"\n")).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            assert!(
+                matches!(
+                    tx.process_request_headers(),
+                    Err(super::TransactionError::State(
+                        super::state::StateError::InvalidSetVar(_)
+                    ))
+                ),
+                "{expression}"
+            );
+        }
+    }
+
+    #[test]
+    fn expirevar_execution_missing_member_is_not_created_and_order_is_observable() {
+        let missing = Engine.load("SecRuleEngine On\nSecAction \"id:900071,phase:1,initcol:ip=fruit-missing,expirevar:ip.absent=50,pass,nolog\"\n").unwrap();
+        let mut tx = missing.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            missing
+                .collections()
+                .get(Collection::Ip, "fruit-missing:absent")
+                .unwrap(),
+            None
+        );
+
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900072,phase:1,initcol:ip=fruit-order,pass,nolog\"\nSecAction \"id:900074,phase:1,expirevar:ip.color=60,setvar:IP.color=green,pass,nolog\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "fruit-order:color")
+                .unwrap(),
+            Some(b"green".to_vec())
+        );
+        // The native reverse ordering gives the subsequently written value
+        // the deadline created by expirevar on the then-missing member.
+        assert_eq!(
+            rules
+                .collections()
+                .get_at(
+                    Collection::Ip,
+                    "fruit-order:color",
+                    std::time::SystemTime::now() + std::time::Duration::from_secs(60),
+                )
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn expirevar_overwrite_replaces_expiry_and_alternate_key_is_isolated() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900073,phase:1,initcol:ip=fruit-overwrite,setvar:IP.color=green,expirevar:ip.color=60,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        // Seed another member in this engine's shared store before exercising
+        // the actual rule through a public transaction.
+        let store = rules.collections();
+        store
+            .store(Collection::Ip, "fruit-other:color", b"blue".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-other:color").unwrap(),
+            Some(b"blue".to_vec())
+        );
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-overwrite:color").unwrap(),
+            None
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit-other:color").unwrap(),
+            Some(b"blue".to_vec())
         );
     }
 
@@ -3883,7 +4168,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
             .load(
                 r#"SecRuleEngine On
 SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
-SecRule MATCHED_VARS "@streq pear"
+SecRule MATCHED_VARS "@streq pear" ""
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,
             )

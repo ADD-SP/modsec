@@ -23,7 +23,7 @@ runs GET/POST/GET transactions in order and asserts both outcomes and each
 transaction's stored message IDs. A separate malformed-rule control asserts
 the engine's line-specific load diagnostic. This is a wiring regression only;
 it does not execute CRS rules or imply support for the supplied CRS setup.
-The executable stage bridge now accepts `RESPONSE_STATUS`, ordered `RESPONSE_HEADER` (including duplicate/empty values), and `RESPONSE_BODY` frames and invokes response-header/body phases via the public engine API. Response fields require an explicit status; invalid status/hex and orphan frames are terminal errors. Executable known-answer tests assert rule IDs 73101–73103 for positive phase-3/4 results, negative controls, invalid controls, and absent response controls. This narrow bridge check does not imply fixture assertions are evaluated. The Python fixture encoder accepts textual `response_status`, `response_headers`, and `response_body`; it reports unrelated fields and unevaluated assertions as unsupported. The Python encoder tests could not run in this environment because optional PyYAML is absent (`ModuleNotFoundError: yaml`); Rust stage executable tests run independently.
+The executable stage bridge now accepts `RESPONSE_STATUS`, ordered `RESPONSE_HEADER` (including duplicate/empty values), and `RESPONSE_BODY` frames and invokes response-header/body phases via the public engine API. Response fields require an explicit status; invalid status/hex and orphan frames are terminal errors. Executable known-answer tests assert rule IDs 73101–73103 for positive phase-3/4 results, negative controls, invalid controls, and absent response controls. This narrow bridge check does not imply fixture assertions are evaluated. The Python fixture encoder accepts textual `response_status`, `response_headers`, and `response_body`; it reports unrelated fields and unevaluated assertions as unsupported. Earlier attempts lacked PyYAML; the pinned dependency was subsequently installed in a disposable venv and the scoped tests reported below ran.
 
 The existing Python/native fixture adapter remains unchanged. An ordered
 fixture-to-Rust stage bridge, full observable record alignment, and the
@@ -151,6 +151,24 @@ The scoped offline sequence run covered two selected multi-stage cases (8 expect
 
 The public-engine stage bridge now invokes phase-five logging after each transaction's available request/response stages. Its `LOGGING` observation reports the actual engine outcome, audit eligibility (`true`/`false`/`unavailable`), and accumulated message rule IDs; it does not dispatch or write audit records. A failed rules load remains a failed load, and fixture assertions remain explicitly unobserved unless separately evaluated.
 
+The real Rust stage producer has a fruit-only known-answer control in
+`verification/unit-replay/tests/stage_stream.rs`:
+`cargo test --locked -p modsec-unit-replay --test stage_stream fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage`.
+It supplies two ordered stages, HTTP/1.0 request protocols, repeated `X-Fruit`
+response-independent request headers (including an empty value), and checks
+apple/pear rule IDs. Negative controls alter the supplied protocol and pear
+header bytes and require their corresponding rule IDs to disappear. A phase-5
+only message is absent from earlier phase observations and appears in each
+`LOGGING` transcript after headers. This proves bridge transport and producer
+behavior against synthetic rules, not FTW fixture assertions or v3.0.17 parity.
+The existing load-failure/partial-transcript controls remain separate: failed
+load emits no phase-5 observation; missing rows are unobserved, policy-skipped
+empty body is `not_called`, and observed empty message lists are empty rather
+than unavailable. Neither stored transaction messages nor host callback
+records stand in for the other channel. Direct response-protocol mapping is
+not implemented by this bridge; the supplied protocol control here is the
+request protocol. No corpus was opened or run.
+
 ## Reporting-only inventory join
 
 `prepared_ingress.py` provides a pure ingress for already-prepared synthetic producer records. Call `ingress(inventory, records, root=..., digest_source=...)` with explicit caller attestations; records must repeat both bindings. Absolute paths are accepted only beneath that root, relative paths are root-relative, and exact inventory digest plus a strict nonnegative integer ordinal are required. Basenames are never joined. Original records, unknown assertions, failures, duplicate rows, and producer/native return codes remain visible; unbound records carry reasons and never become passes. This module does not execute runners, replay, fixture parsing, or predicates. KAT: `python3 -m unittest discover -s verification/crs_offline -p 'test_prepared_ingress.py'` (synthetic fruit labels only).
@@ -162,3 +180,13 @@ Focused synthetic KATs: `python3 -m unittest discover -s verification/crs_offlin
 ### Replay identity and prepared stage metadata
 
 `replay.py` rejects missing labels and ambiguous duplicate `test_id` labels. Use `--ordinal N` (zero-based position in `tests`) to select explicitly; it verifies that the selected row has that label and rejects invalid/mismatched ordinals. Reports preserve decoded root/test/stage metadata and each ordered stage's identity, input, and original output expectation. Unknown nested keys are retained and no assertion result is inferred. This preserves parsed YAML, not source bytes; retain/hash the fixture separately. The synthetic fruit-label, two-stage stub-runner KATs do not inspect corpus content, execute real replay, or establish compatibility.
+
+#### Producer-to-predicate KAT and evidence invalidation
+
+`test_engine_stage_kat.py::test_predicate_projection_consumes_real_producer_output_and_changed_evidence` builds a synthetic fruit-label case, invokes the actual Rust `--stage` producer, and passes its stdout to predicate projection. Changing only the fruit header changes stored IDs and turns both the positive and negative ID predicates from passed to failed; the phase-five marker remains separately observed. Create the pinned disposable Python environment using the `pip install -r verification/crs_offline/requirements.txt` instructions above, and build the producer using `cargo build --locked -p modsec-unit-replay`. Rerun this Python KAT and the Rust `fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage` test if producer transcript framing, stored-message channel, projection semantics, or rule/stage framing changes. These synthetic checks do not validate host status predicates, corpus behavior, full-suite behavior, or engine compatibility.
+
+#### Paired stored-ID report (reporting only)
+
+`paired_report.py` independently binds native and Rust observations using exact source path, SHA-256, test ordinal, stage ordinal, and producer identity. Raw producer records are retained. Valid keys that do not match inventory appear in `unmatched` with their key, raw record, and index; malformed-key records remain in `malformed`. Duplicate records remain distinct. Identity matching does not prove producer authenticity or source attribution. Completed logging, explicit stored-channel observation, and the native stage boundary are required before any ID predicate is evaluated. A completed empty ordered ID list is meaningful; absent rows, callback-only records, or incomplete logging/boundaries are unavailable, not empty. Duplicate IDs and order are preserved. Expected predicates, status, callbacks, and transport never stand in for actual IDs.
+
+Run the ordinary synthetic fruit controls (no corpus or runner): `python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`. Five KATs cover distinct IDs in two stages, a swapped second-stage ID (both assertions fail), completed-empty versus missing/incomplete logging, distinct actual orders with the same predicates, and valid wrong-digest/ordinal observations retained as unmatched. This is not observation production or compatibility evidence. Earlier conclusions that substituted predicates/callbacks/status/transport for actual ordered IDs, treated missing logging/stage boundaries as empty, or dropped unmatched producer records are invalid; retain their raw references but mark those assertions unsubstantiated pending fresh paired records. The Chinese-language instructions follow.

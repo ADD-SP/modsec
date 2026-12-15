@@ -1,0 +1,63 @@
+=== fixtures/deny-log.conf ===
+runtime=ModSecurity v3.0.17 (Linux)
+fixture=fixtures/deny-log.conf load=1
+transaction method=POST uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=1
+retained id=91402 msg="pear" data="pear-data" disruptive=1 same_tx=1
+intervention active=1 status=409 disruptive=1 pause=0 url_present=0 log_present=1 log="[client 127.0.0.1] ModSecurity: Access denied with code 409 (phase 1). Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"fixtures/deny-log.conf\"] [line \"5\"] [id \"91402\"] [rev \"\"] [msg \"pear\"] [data \"pear-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/apple\"] [unique_id \"179733769552.974048\"] [ref \"v0,4\"]"
+logging_return=1 callbacks_added=0 retained_after_logging=1
+transaction method=GET uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=0
+intervention active=0 status=200 disruptive=0 pause=0 url_present=0 log_present=0 log=""
+logging_return=1 callbacks_added=0 retained_after_logging=0
+=== fixtures/deny-nolog.conf ===
+runtime=ModSecurity v3.0.17 (Linux)
+fixture=fixtures/deny-nolog.conf load=1
+transaction method=POST uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=0
+intervention active=1 status=409 disruptive=1 pause=0 url_present=0 log_present=1 log="[client 127.0.0.1] ModSecurity: Access denied with code 409 (phase 1). Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"fixtures/deny-nolog.conf\"] [line \"5\"] [id \"91408\"] [rev \"\"] [msg \"melon\"] [data \"melon-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/apple\"] [unique_id \"179733769512.127104\"] [ref \"v0,4\"]"
+logging_return=1 callbacks_added=0 retained_after_logging=0
+transaction method=GET uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=0
+intervention active=0 status=200 disruptive=0 pause=0 url_present=0 log_present=0 log=""
+logging_return=1 callbacks_added=0 retained_after_logging=0
+=== fixtures/pass-log.conf ===
+runtime=ModSecurity v3.0.17 (Linux)
+fixture=fixtures/pass-log.conf load=1
+transaction method=POST uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=1 retained=1
+callback id=91401 msg="apple" data="apple-data" disruptive=0 same_tx=1
+retained id=91401 msg="apple" data="apple-data" disruptive=0 same_tx=1
+intervention active=0 status=200 disruptive=0 pause=0 url_present=0 log_present=0 log=""
+logging_return=1 callbacks_added=0 retained_after_logging=1
+transaction method=GET uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=0
+intervention active=0 status=200 disruptive=0 pause=0 url_present=0 log_present=0 log=""
+logging_return=1 callbacks_added=0 retained_after_logging=0
+=== fixtures/pass-nolog.conf ===
+runtime=ModSecurity v3.0.17 (Linux)
+fixture=fixtures/pass-nolog.conf load=1
+transaction method=POST uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=0
+intervention active=0 status=200 disruptive=0 pause=0 url_present=0 log_present=0 log=""
+logging_return=1 callbacks_added=0 retained_after_logging=0
+transaction method=GET uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=0
+intervention active=0 status=200 disruptive=0 pause=0 url_present=0 log_present=0 log=""
+logging_return=1 callbacks_added=0 retained_after_logging=0
+=== fixtures/two-warnings-one-disruption.conf ===
+runtime=ModSecurity v3.0.17 (Linux)
+fixture=fixtures/two-warnings-one-disruption.conf load=4
+transaction method=POST uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=2 retained=3
+callback id=91403 msg="apple" data="apple-data" disruptive=0 same_tx=1
+callback id=91404 msg="banana" data="banana-data" disruptive=0 same_tx=1
+retained id=91403 msg="apple" data="apple-data" disruptive=0 same_tx=1
+retained id=91404 msg="banana" data="banana-data" disruptive=0 same_tx=1
+retained id=91405 msg="pear" data="pear-data" disruptive=1 same_tx=1
+intervention active=1 status=409 disruptive=1 pause=0 url_present=0 log_present=1 log="[client 127.0.0.1] ModSecurity: Access denied with code 409 (phase 1). Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"fixtures/two-warnings-one-disruption.conf\"] [line \"7\"] [id \"91405\"] [rev \"\"] [msg \"pear\"] [data \"pear-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/apple\"] [unique_id \"179733769575.438691\"] [ref \"v0,4\"]"
+logging_return=1 callbacks_added=0 retained_after_logging=3
+transaction method=GET uri=/apple
+returns connection=1 uri=1 headers=1 callbacks_before_intervention=0 retained=0
+intervention active=0 status=200 disruptive=0 pause=0 url_present=0 log_present=0 log=""
+logging_return=1 callbacks_added=0 retained_after_logging=0

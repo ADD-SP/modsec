@@ -12,6 +12,8 @@
 
 `on_message(MessageObservation)` 仅在 `RuleMessage` 已追加到事务保留的 `messages()` 列表后报告。回调只读借用该精确记录，不格式化或写入外部日志。`transaction_id` 和阶段标识事务及求值阶段；`occurrence` 是该事务完整消息列表中的从零开始索引，因此重复文本及不同阶段的记录仍可区分。`nolog`、未匹配规则及未保留的消息不会回调。消息回调在对应规则结果回调之后（包括拒绝规则），阶段完成回调之前。发布前发生求值错误时不会回调该记录；已发布前缀仍保留并已观察。重复阶段调用不会重复发布。并发事务之间不保证全局顺序。
 
+`on_log_delivery(LogDeliveryObservation)` 报告有效且非干预性 `log` 匹配所产生的宿主 warning 交付。它是单独的通知通道，但当前有限映射仅在 warning 有对应保留的 `RuleMessage` 时报告；仅有保留记录并不意味着 warning 已交付。回调同步且不返回错误；保留记录仅在调用期间借用，回调 panic 按现有 observer 约定处理。v3.0.17 `setServerLogCb` 实测区分 warning 交付、保留记录和干预：pass/log 交付一条 warning；deny/log 保留记录并产生一次 status-409 干预，但不调用 warning 回调；两个 pass/log 后接 deny/log 产生两条 warning 和一次干预。`nolog` 和新事务未匹配均无 warning。干预动作的日志与此回调分离。Rust 结构化事件不序列化回调文本，也不执行 I/O/任意 sink 分发。Redirect 路径不在范围内。
+
 示例结果：
 
 ```text
