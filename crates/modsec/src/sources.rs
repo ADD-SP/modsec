@@ -52,6 +52,9 @@ pub(super) struct SourceLine {
     pub(super) text: String,
     pub(super) path: PathBuf,
     pub(super) line: usize,
+    /// Original byte range of this physical line, excluding its line ending.
+    #[allow(dead_code)] // Consumed by the diagnostic mapper added in the next step.
+    pub(super) bytes: std::ops::Range<usize>,
 }
 
 pub(super) struct LoadedSources {
@@ -109,7 +112,16 @@ fn expand(
         *root_source = Some(text.clone());
     }
     stack.push(canonical.clone());
-    for (index, line) in text.lines().enumerate() {
+    let mut byte_offset = 0;
+    for (index, physical) in text.split_inclusive('\n').enumerate() {
+        let line = physical
+            .strip_suffix('\n')
+            .unwrap_or(physical)
+            .strip_suffix('\r')
+            .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+        let start = byte_offset;
+        let bytes = start..start + line.len();
+        byte_offset += physical.len();
         let trimmed = line.trim();
         if trimmed
             .get(..7)
@@ -127,6 +139,7 @@ fn expand(
                 text: String::new(),
                 path: canonical.clone(),
                 line: index + 1,
+                bytes: bytes.clone(),
             });
             let tokens = super::lexer::lex(line).ok();
             let include = tokens.as_ref().and_then(|tokens| {
@@ -213,6 +226,7 @@ fn expand(
                 text: line.to_owned(),
                 path: canonical.clone(),
                 line: index + 1,
+                bytes,
             });
         }
     }
@@ -255,6 +269,24 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .map_or(0, |duration| duration.as_nanos());
         std::env::temp_dir().join(format!("modsec-sources-{}-{nonce}", std::process::id()))
+    }
+
+    #[test]
+    fn records_leaf_physical_line_byte_ranges_for_lf_and_crlf_in_nested_files() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        fs::write(dir.join("root.conf"), "Include nested/child.conf\n").unwrap();
+        let child = "🍐\r\nSecRuleEngine On\n";
+        fs::write(dir.join("nested/child.conf"), child).unwrap();
+        let loaded = load(&dir.join("root.conf")).unwrap();
+        let rule = loaded.iter().find(|line| line.line == 2).unwrap();
+        assert_eq!(&child.as_bytes()[rule.bytes.clone()], b"SecRuleEngine On");
+        assert_eq!(
+            rule.path,
+            fs::canonicalize(dir.join("nested/child.conf")).unwrap()
+        );
+        assert_eq!(rule.bytes, "🍐\r\n".len()..child.len() - 1);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
