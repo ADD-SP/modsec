@@ -35,6 +35,47 @@ def rust(binary: Path, root: Path, uri_hex: str, label: str) -> str:
     return out.stdout.decode()
 
 
+def validate_startup_pair(native_output: str, rust_output: str,
+                          native_stages: dict[str, tuple[str, str]],
+                          rust_stages: dict[str, tuple[str, str]]) -> None:
+    """Require one complete, correctly sourced startup sample per producer/stage."""
+    native_rows = [line.split("\t") for line in native_output.splitlines()
+                   if line.startswith("ENGINE_STATE\t")]
+    rust_rows = [line.split("\t") for line in rust_output.splitlines()
+                 if line.startswith("ENGINE_STATE\t")]
+    expected_native = {(stage, "initial", "native.getRuleEngineState", raw, name)
+                       for stage, (raw, name) in native_stages.items()}
+    expected_rust = {(stage, "initial", "rust.rule_engine_mode_setting", setting)
+                     for stage, (setting, _) in rust_stages.items()} | {
+                         (stage, "initial", "rust.rule_engine_mode", mode)
+                         for stage, (_, mode) in rust_stages.items()}
+
+    def exact(rows: list[list[str]], expected: set[tuple[str, ...]], width: int) -> None:
+        observed = []
+        for row in rows:
+            if len(row) != width:
+                raise AssertionError(f"malformed startup observation: {row!r}")
+            # Numeric native state must be a canonical integer, not a label guessed
+            # from the rule text or accepted through Python's permissive parsing.
+            if width == 6 and (not row[4].isdigit() or str(int(row[4])) != row[4]):
+                raise AssertionError(f"non-numeric startup state: {row!r}")
+            observed.append(tuple(row[1:]))
+        if len(observed) != len(set(observed)):
+            raise AssertionError("duplicate startup observation")
+        if set(observed) != expected or len(observed) != len(expected):
+            raise AssertionError(f"incomplete, unmatched, or unexpected startup observations: {observed!r}")
+
+    exact(native_rows, expected_native, 6)
+    exact(rust_rows, expected_rust, 5)
+    for stage, output in [(s, native_output) for s in native_stages] + [(s, rust_output) for s in rust_stages]:
+            state_positions = [i for i, line in enumerate(output.splitlines())
+                               if line.startswith(f"ENGINE_STATE\t{stage}\t")]
+            boundary = next((i for i, line in enumerate(output.splitlines())
+                             if line.startswith((f"stage\t{stage}\t", f"STAGE\t{stage}\tHEADERS"))), None)
+            if boundary is not None and (not state_positions or max(state_positions) >= boundary):
+                raise AssertionError(f"startup observation follows stage output for {stage}")
+
+
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="modsec-file-pair-") as tmp:
         root = Path(tmp)
@@ -59,6 +100,9 @@ def main() -> None:
                                capture_output=True)
             assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
             nout, rout = n.stdout.decode(), r.stdout.decode()
+            validate_startup_pair(nout, rout,
+                                  {"1": ("1", "Enabled"), "2": ("1", "Enabled")},
+                                  {"pear": ("Explicit(On)", "On"), "plum": ("Explicit(On)", "On")})
             # Both producers must report transaction-scoped startup facts before
             # phase observations; rule outcomes are not a substitute for these.
             for native_stage, stage_id in (("1", "pear"), ("2", "plum")):
@@ -76,6 +120,26 @@ def main() -> None:
             assert "request\t" in nout and nout.count("request\t") == 2, nout
 
         assert_pair("74001,74002")
+
+        # Negative controls ensure samples cannot pass by substring membership.
+        profile.write_text("SecRuleEngine On\nInclude a.conf\nInclude b.conf\n")
+        nbase = subprocess.run([str(native), "--file-profile", str(profile)], input=native_sequence(b"/pear"), capture_output=True, check=True).stdout.decode()
+        rbase = subprocess.run([str(rustbin), "--stage", "--file-profile", str(profile)], input=b"STAGE\tstartup\t474554\t2f70656172\t485454502f312e31\n", capture_output=True, check=True).stdout.decode()
+        for bad_native, bad_rust in (
+            (nbase.replace("ENGINE_STATE\t1\t", "", 1), rbase),
+            (nbase + next(x + "\n" for x in nbase.splitlines() if x.startswith("ENGINE_STATE\t")), rbase),
+            (nbase.replace("\t1\tEnabled", "\tnan\tEnabled", 1), rbase),
+            (nbase.replace("ENGINE_STATE\t1\t", "ENGINE_STATE\textra\t", 1), rbase),
+            (nbase, rbase.replace("ENGINE_STATE\tstartup\tinitial\trust.rule_engine_mode\tOn", "", 1)),
+            (nbase, rbase + next(x + "\n" for x in rbase.splitlines() if x.startswith("ENGINE_STATE\t"))),
+        ):
+            try:
+                validate_startup_pair(bad_native, bad_rust, {"1": ("1", "Enabled")},
+                                      {"startup": ("Explicit(On)", "On")})
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("invalid startup evidence was accepted")
 
         # Omitted and explicit DetectionOnly are distinct configuration facts,
         # even when effective readback agrees. Measure both on benign fruit rules.
