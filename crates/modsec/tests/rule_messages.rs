@@ -60,47 +60,59 @@ fn retained_logdata_projects_selected_cookie_bytes() {
 
 #[test]
 fn retained_metadata_interpolates_attached_response_header_member() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52720,phase:3,pass,log,msg:'%{RESPONSE_HEADERS:X-Fruit}',logdata:'fruit=%{RESPONSE_HEADERS:X-Fruit}',tag:'fruit:%{RESPONSE_HEADERS:X-Fruit}'\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:52721,phase:3,pass,log,msg:'literal',logdata:'literal',tag:'literal'\"\n",
-        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:52722,phase:3,pass,log,msg:'absent=%{RESPONSE_HEADERS:X-Fruit}',logdata:'absent=%{RESPONSE_HEADERS:X-Fruit}',tag:'absent:%{RESPONSE_HEADERS:X-Fruit}'\"\n",
-        "SecRule REQUEST_URI \"@streq /fruit\" \"id:52723,phase:3,pass,log,msg:'not-matched'\"\n",
-    )).unwrap();
-    let headers = [Header {
-        name: b"X-Fruit",
-        value: b"plum",
-    }];
-    let mut matching = rules.transaction(Request::new("GET").with_response_headers(&headers));
-    matching.process_response_headers().unwrap();
-    let record = &matching.messages()[0];
-    assert_eq!(record.message.as_deref(), Some("plum"));
-    assert_eq!(record.logdata.as_deref(), Some("fruit=plum"));
-    assert_eq!(record.tags, ["fruit:plum"]);
-
-    let changed = [Header {
-        name: b"X-Fruit",
-        value: b"peach",
-    }];
-    let mut fresh = rules.transaction(Request::new("GET").with_response_headers(&changed));
-    fresh.process_response_headers().unwrap();
-    assert_eq!(fresh.messages()[0].logdata.as_deref(), Some("fruit=peach"));
-
-    let mut absent = rules.transaction(Request::new("PUT"));
-    absent.process_response_headers().unwrap();
-    assert_eq!(absent.messages()[0].message.as_deref(), Some("absent="));
-    assert_eq!(absent.messages()[0].logdata.as_deref(), Some("absent="));
-    assert_eq!(absent.messages()[0].tags, ["absent:"]);
-
-    let mut nonmatch =
-        rules.transaction(Request::with_uri(b"GET", b"/other").with_response_headers(&headers));
-    nonmatch.process_response_headers().unwrap();
-    assert!(
-        nonmatch
-            .messages()
-            .iter()
-            .all(|message| message.rule_id != 52723)
+    let fixture = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/T1176-native/",
     );
+    for (file, field) in [
+        ("msg.conf", "msg"),
+        ("logdata.conf", "logdata"),
+        ("tag.conf", "tag"),
+    ] {
+        let rules = Engine.load_file(format!("{fixture}{file}")).unwrap();
+        let value = |method: &'static str, fruit: Option<&'static [u8]>| {
+            let headers = fruit.map(|value| {
+                [Header {
+                    name: b"X-Fruit",
+                    value,
+                }]
+            });
+            let request = match &headers {
+                Some(headers) => {
+                    Request::with_uri(method.as_bytes(), b"/other").with_response_headers(headers)
+                }
+                None => Request::with_uri(method.as_bytes(), b"/other"),
+            };
+            let mut tx = rules.transaction(request);
+            tx.process_response_headers().unwrap();
+            tx.messages().first().cloned()
+        };
+        let matching = value("GET", Some(b"apple")).unwrap();
+        let fresh = value("GET", Some(b"pear")).unwrap();
+        let literal = value("POST", Some(b"apple")).unwrap();
+        let absent = value("PUT", None).unwrap();
+        assert!(value("PATCH", Some(b"apple")).is_none());
+        match field {
+            "msg" => {
+                assert_eq!(matching.message.as_deref(), Some("fruit=apple"));
+                assert_eq!(fresh.message.as_deref(), Some("fruit=pear"));
+                assert_eq!(literal.message.as_deref(), Some("literal"));
+                assert_eq!(absent.message.as_deref(), Some("fruit="));
+            }
+            "logdata" => {
+                assert_eq!(matching.logdata.as_deref(), Some("fruit=apple"));
+                assert_eq!(fresh.logdata.as_deref(), Some("fruit=pear"));
+                assert_eq!(literal.logdata.as_deref(), Some("literal"));
+                assert_eq!(absent.logdata.as_deref(), Some("fruit="));
+            }
+            _ => {
+                assert_eq!(matching.tags, ["fruit-apple"]);
+                assert_eq!(fresh.tags, ["fruit-pear"]);
+                assert_eq!(literal.tags, ["literal"]);
+                assert_eq!(absent.tags, ["fruit-"]);
+            }
+        }
+    }
 }
 
 #[test]
