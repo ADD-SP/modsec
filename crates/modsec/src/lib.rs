@@ -154,7 +154,7 @@ mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    UploadMetadata, parse_form, parse_query, parse_query_with_separator,
+    ResponseBodyBuilder, UploadMetadata, parse_form, parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -487,6 +487,16 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe delivery to the host-facing rule log channel. This is distinct
+    /// from retaining a record in `Transaction::messages()` and from `on_message`:
+    /// it is called for the measured effective non-disruptive logged matches that
+    /// deliver host warnings and have a retained record. A retained record alone does
+    /// not imply delivery: disruptive matches are reported by `on_message` (when
+    /// retained) and the transaction outcome, not this warning channel. The delivery
+    /// carries its retained occurrence and record. This callback is synchronous and
+    /// infallible; borrowed data is valid only during the call, and panics are
+    /// contained like other observer callbacks.
+    fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -513,6 +523,30 @@ pub struct MessageObservation<'a> {
     /// Status requested by an effective deny action, if any.
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
+    pub message: &'a RuleMessage,
+}
+
+/// A measured host-facing warning delivery for an effective non-disruptive rule
+/// `log` action. The current public mapping emits this event only when the callback
+/// delivery has a corresponding retained message; a retained message alone does not
+/// imply delivery. Disruptive rule logging is represented by the transaction
+/// intervention rather than this warning callback. Fields are borrowed only during
+/// the synchronous callback.
+#[derive(Debug, Clone, Copy)]
+pub struct LogDeliveryObservation<'a> {
+    /// Process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Matched rule identifier, when present.
+    pub rule_id: RuleId,
+    /// Position in retained `messages()` for this delivery.
+    pub occurrence: usize,
+    /// Effective outcome of this logged rule.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Retained record associated with this delivery, if any.
     pub message: &'a RuleMessage,
 }
 
@@ -887,6 +921,7 @@ pub struct RuleSet {
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
+    resource_collection: collections::ResourceCollection,
     global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
@@ -2009,6 +2044,8 @@ impl Engine {
             log_type: audit_log_type,
             path,
         });
+        let collections = collections::CollectionStore::default();
+        let resource_collection = collections::ResourceCollection::from_store(collections.clone());
         Ok(RuleSet {
             rule_origins,
             phase_observer: None,
@@ -2018,7 +2055,8 @@ impl Engine {
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
-            collections: collections::CollectionStore::default(),
+            collections,
+            resource_collection,
             global_collection: collections::GlobalCollection::new(),
             component_signatures: compiled.component_signatures,
             response_body_access,
@@ -2500,6 +2538,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// across separately loaded rulesets; TX variables remain transaction-local.
     pub fn collections(&self) -> &collections::CollectionStore {
         &self.collections
+    }
+    /// Bind this transaction to a literal RESOURCE key in its ruleset's shared store.
+    /// The handle is safe to retain for this transaction; other transactions from
+    /// cloned rulesets share its values, while independently loaded rulesets do not.
+    pub fn bind_resource(
+        &self,
+        key: impl Into<String>,
+    ) -> Result<collections::ResourceBinding, collections::ResourceBindingError> {
+        self.ruleset.resource_collection.bind(key)
     }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {

@@ -2079,6 +2079,20 @@ pub(super) fn request_headers(
                         message: &messages[occurrence],
                     })
                 }));
+                if rule.log {
+                    let event = crate::LogDeliveryObservation {
+                        transaction_id,
+                        phase,
+                        rule_id: rule.id,
+                        occurrence,
+                        decision: message_contexts[occurrence].decision,
+                        status: message_contexts[occurrence].status,
+                        message: &messages[occurrence],
+                    };
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        observer.on_log_delivery(event)
+                    }));
+                }
             }
         }
         if let Some(key) = pending_ip_key {
