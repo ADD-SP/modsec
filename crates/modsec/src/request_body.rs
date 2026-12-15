@@ -6,7 +6,8 @@
 //!
 //! ```
 //! use modsec::request_body::{BodyLimitAction, BodyPolicy, BodyAccess, EngineMode};
-//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3, no_files_limit: 0,
+//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3, declared_limit: None,
+//!     no_files_limit: 0, declared_no_files_limit: None,
 //!     action: BodyLimitAction::ProcessPartial, engine: EngineMode::On };
 //! let d = policy.inspect(b"abcd");
 //! assert_eq!(d.inspected_body(), b"abc");
