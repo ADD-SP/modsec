@@ -2321,6 +2321,23 @@ mod persistent_collection_integration_tests {
     };
 
     #[test]
+    fn elapsed_cpu_is_transaction_local_and_can_be_observed_after_thread_transfer() {
+        let rules = Engine.load("SecRuleEngine On\n").unwrap();
+        let first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("GET"));
+        let elapsed = first.elapsed_cpu_seconds().unwrap();
+        assert!(elapsed.is_finite() && elapsed >= 0.0);
+        assert!(second.elapsed_cpu_seconds().unwrap().is_finite());
+        let moved = std::thread::scope(|scope| {
+            scope
+                .spawn(move || first.elapsed_cpu_seconds().unwrap())
+                .join()
+                .unwrap()
+        });
+        assert!(moved.is_finite() && moved >= elapsed);
+    }
+
+    #[test]
     fn cookie_format_accepts_observed_values_and_rejects_unsupported_values() {
         for (format, expected) in [("0", 0), ("2", 2)] {
             let rules = Engine
