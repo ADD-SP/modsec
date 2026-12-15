@@ -6,7 +6,7 @@ fn tag_target_update_adds_literal_argument_to_matching_rule_only() {
     let mut matched = rules.transaction(Request::new("GET").with_arguments(&[
         Argument {
             name: b"color",
-            value: b"blue",
+            value: b"green",
         },
         Argument {
             name: b"fruit",
@@ -20,17 +20,14 @@ fn tag_target_update_adds_literal_argument_to_matching_rule_only() {
             rule_id: 30001
         }
     );
-    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq blue\" \"id:30003,phase:1,deny,status:405,tag:'other-tag'\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:30003,phase:1,deny,status:405,tag:'other-tag'\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:fruit\"\n").unwrap();
     let mut unrelated = rules.transaction(Request::new("GET").with_arguments(&[Argument {
         name: b"fruit",
         value: b"blue",
     }]));
     assert_eq!(
         unrelated.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 405,
-            rule_id: 30003
-        }
+        Outcome::Continue
     );
 }
 
