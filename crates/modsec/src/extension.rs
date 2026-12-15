@@ -52,6 +52,37 @@ pub trait Variable: Send + Sync + fmt::Debug {
         let _ = request;
         self.resolve_values(selector)
     }
+
+    /// Fallible request-aware resolution. `Ok(None)` means unknown and
+    /// `Ok(Some(vec![]))` means known-empty; `Err` aborts rule evaluation.
+    /// The default preserves existing providers and request-aware overrides.
+    fn try_resolve_values_with_request(
+        &self,
+        selector: &[u8],
+        request: &crate::Request<'_>,
+    ) -> Result<Option<Vec<CustomVariableValue>>, VariableError> {
+        Ok(self.resolve_values_with_request(selector, request))
+    }
+}
+
+/// An operational failure reported by a custom variable provider.
+#[derive(Debug)]
+pub struct VariableError(Box<dyn Error + Send + Sync + 'static>);
+impl VariableError {
+    /// Preserve a provider's typed error as the source.
+    pub fn new(error: impl Error + Send + Sync + 'static) -> Self {
+        Self(Box::new(error))
+    }
+}
+impl fmt::Display for VariableError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl Error for VariableError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(self.0.as_ref())
+    }
 }
 
 /// One custom-variable result; a key identifies a named collection member.

@@ -55,3 +55,11 @@ key bytes (for example `FRUIT:first`). An empty key therefore projects as
 in provider order; duplicate values remain distinct members and the first
 successful match supplies singular match context. This is the Rust extension
 contract, not a claim of native custom-provider parity.
+
+Providers may override `try_resolve_values_with_request` to report operational
+failures as `Err(VariableError::new(source))`. `Ok(None)` remains an unknown
+selector and `Ok(Some(vec![]))` remains known-empty; errors stop evaluation
+immediately and are returned as `TransactionError::Variable`, whose error
+source is the provider error. Existing `resolve_values_with_request` overrides
+continue to work through the default fallible method. Adding this public
+`TransactionError` variant may require updates to exhaustive `match` expressions.

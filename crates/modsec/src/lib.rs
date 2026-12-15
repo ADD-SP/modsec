@@ -134,7 +134,9 @@ pub use extension::{
     Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
     OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
-pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
+pub use extension::{
+    CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
+};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
@@ -251,6 +253,8 @@ pub enum TransactionError {
     Operator(extension::OperatorError),
     /// A registered custom transformation failed while evaluating a request value.
     Transformation(extension::TransformationError),
+    /// A registered custom variable provider failed during request evaluation.
+    Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
     /// A time-derived request variable could not be resolved.
@@ -272,6 +276,7 @@ impl fmt::Display for TransactionError {
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
+            Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
@@ -288,6 +293,7 @@ impl Error for TransactionError {
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
+            Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
