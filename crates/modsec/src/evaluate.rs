@@ -1384,15 +1384,24 @@ pub(super) fn request_headers(
                         .map(|_| &expression[15..]);
                     if let Some(name) = global_delete {
                         let name = std::str::from_utf8(name).map_err(|_| {
-                            StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
                         })?;
-                        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
-                            return Err(StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned()).into());
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
                         }
-                        global_binding.delete_for(
-                            global_key.as_deref().unwrap_or(""),
-                            &name.to_ascii_lowercase(),
-                        ).map_err(StateError::from)?;
+                        global_binding
+                            .delete_for(
+                                global_key.as_deref().unwrap_or(""),
+                                &name.to_ascii_lowercase(),
+                            )
+                            .map_err(StateError::from)?;
                         continue;
                     }
                     let global_setvar =
