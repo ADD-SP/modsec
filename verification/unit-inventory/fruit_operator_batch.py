@@ -15,14 +15,18 @@ import run_reference
 
 def _native_rows(discovery, bindings):
     """Invoke the native reference component on exact discovered cases."""
-    groups = []
+    groups_by_source = {}
     for item in bindings:
         source_case = next(row["case"] for file_record in discovery["files"]
                            if file_record.get("path") == item["identity"]["path"]
                            for row in file_record.get("cases", [])
                            if row.get("ordinal") == item["identity"]["ordinal"])
-        groups.append((item["identity"]["path"], [source_case],
-                       item["identity"]["category"], item["source_sha256"]))
+        key = (item["identity"]["category"], item["identity"]["path"])
+        if key not in groups_by_source:
+            groups_by_source[key] = [[], item["source_sha256"]]
+        groups_by_source[key][0].append(source_case)
+    groups = [(path, cases, category, digest)
+              for (category, path), (cases, digest) in groups_by_source.items()]
     run_reference.build_runner()
 
     def invoke(lines):
@@ -34,6 +38,8 @@ def _native_rows(discovery, bindings):
     rows = []
     for item, raw in zip(bindings, observed, strict=True):
         ident = item["identity"]
+        if raw.get("ordinal") != ident["ordinal"] or raw.get("source") != ident["path"]:
+            raise ValueError("native producer identity does not match discovery")
         case = raw["case"]
         common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
                   "category": ident["category"], "source": ident["path"],
