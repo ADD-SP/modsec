@@ -22,6 +22,12 @@ fn json_selector_outcome(target: &str, expected: &str, body: &[u8]) -> Outcome {
 
 #[test]
 fn json_argument_name_selector_and_prefix_observation() {
+    // A JSON argument's effective public name includes the processor prefix;
+    // retain the bare selectors as explicit negative controls.
+    assert_eq!(
+        json_selector_outcome("ARGS_NAMES:fruit", "fruit", br#"{"fruit":"ripe"}"#),
+        Outcome::Continue
+    );
     assert_eq!(
         json_selector_outcome("ARGS_NAMES:json.fruit", "json.fruit", br#"{"fruit":"ripe"}"#),
         Outcome::Deny {
@@ -39,6 +45,14 @@ fn json_argument_name_selector_and_prefix_observation() {
             status: 403,
             rule_id: 209981
         }
+    );
+    assert_eq!(
+        json_selector_outcome(
+            "ARGS_NAMES:grove.plum",
+            "grove.plum",
+            br#"{"grove":{"plum":"ripe"}}"#
+        ),
+        Outcome::Continue
     );
     assert_eq!(
         json_selector_outcome(
