@@ -1,0 +1,1 @@
+16 runs, 112 transaction observations: return values and both marker outcomes match report. Native-only row consistency check, not Rust parity.

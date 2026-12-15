@@ -1,0 +1,1 @@
+stdout_repeat_cmp_exit=0

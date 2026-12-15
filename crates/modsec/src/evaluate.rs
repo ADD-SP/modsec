@@ -205,6 +205,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
+    extension_context: &mut crate::ExtensionContext,
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     removed_targets_by_tag: &mut Vec<(String, String)>,
@@ -227,6 +228,7 @@ pub(super) fn request_headers(
     messages: &mut Vec<crate::RuleMessage>,
     message_contexts: &mut Vec<crate::RuleMessageContext>,
     message_logdata_bytes: &mut Vec<Option<Vec<u8>>>,
+    message_text_bytes: &mut Vec<Option<Vec<u8>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -1821,7 +1823,11 @@ pub(super) fn request_headers(
             match action {
                 RuleAction::Pass => {}
                 RuleAction::Custom { action, argument } => {
-                    let context = &mut crate::ActionContext::new(rule.id, labels);
+                    let context = &mut crate::ActionContext::with_extension(
+                        rule.id,
+                        labels,
+                        extension_context,
+                    );
                     let action_request = if matches!(rule.condition, RuleCondition::Always) {
                         None
                     } else {
@@ -2312,34 +2318,42 @@ pub(super) fn request_headers(
                         .map_err(|_| invalid())?
                         .parse::<u64>()
                         .map_err(|_| invalid())?;
-                    let now = std::time::SystemTime::now();
-                    let member = String::from_utf8_lossy(name).to_ascii_lowercase();
-                    let ttl = std::time::Duration::from_secs(seconds);
-                    if namespace.eq_ignore_ascii_case(b"ip") {
-                        collections
-                            .set_expiry_after(
-                                Collection::Ip,
-                                format!("{}:{member}", ip_collection_key.as_deref().unwrap_or("")),
-                                now,
-                                ttl,
-                            )
-                            .map_err(StateError::from)?;
-                    } else if namespace.eq_ignore_ascii_case(b"global") {
-                        global_binding
-                            .set_expiry_after(
-                                global_collection_key.as_deref().unwrap_or(""),
-                                &member,
-                                now,
-                                ttl,
-                            )
-                            .map_err(StateError::from)?;
-                    } else {
-                        let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
-                        crate::collections::ResourceCollection::from_store(collections.clone())
-                            .bind(key)
-                            .map_err(|_| invalid())?
-                            .set_expiry_after(&member, now, ttl)
-                            .map_err(StateError::from)?;
+                    // ModSecurity v3.0.17 recognizes the GLOBAL expiry
+                    // namespace only in lowercase. Other action namespaces
+                    // retain their existing case-insensitive handling.
+                    if !(namespace.eq_ignore_ascii_case(b"global") && namespace != b"global") {
+                        let now = std::time::SystemTime::now();
+                        let member = String::from_utf8_lossy(name).to_ascii_lowercase();
+                        let ttl = std::time::Duration::from_secs(seconds);
+                        if namespace.eq_ignore_ascii_case(b"ip") {
+                            collections
+                                .set_expiry_after(
+                                    Collection::Ip,
+                                    format!(
+                                        "{}:{member}",
+                                        ip_collection_key.as_deref().unwrap_or("")
+                                    ),
+                                    now,
+                                    ttl,
+                                )
+                                .map_err(StateError::from)?;
+                        } else if namespace.eq_ignore_ascii_case(b"global") {
+                            global_binding
+                                .set_expiry_after(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &member,
+                                    now,
+                                    ttl,
+                                )
+                                .map_err(StateError::from)?;
+                        } else {
+                            let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
+                            crate::collections::ResourceCollection::from_store(collections.clone())
+                                .bind(key)
+                                .map_err(|_| invalid())?
+                                .set_expiry_after(&member, now, ttl)
+                                .map_err(StateError::from)?;
+                        }
                     }
                 }
                 RuleAction::Capture => {}
@@ -2392,6 +2406,7 @@ pub(super) fn request_headers(
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
                             message_logdata_bytes.push(None);
+                            message_text_bytes.push(None);
                             message_contexts.push(crate::RuleMessageContext {
                                 transaction_id,
                                 phase,
@@ -2465,6 +2480,7 @@ pub(super) fn request_headers(
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
         let mut retained_logdata_bytes = None;
+        let mut retained_message_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
@@ -2486,6 +2502,7 @@ pub(super) fn request_headers(
                     global_binding,
                     global_collection_key.as_deref().unwrap_or(""),
                 )?;
+                retained_message_bytes = Some(expanded.clone());
                 crate::RuleMessage {
                     message: Some(String::from_utf8_lossy(&expanded).into_owned()),
                     ..message
@@ -2570,6 +2587,7 @@ pub(super) fn request_headers(
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
             message_logdata_bytes.push(retained_logdata_bytes);
+            message_text_bytes.push(retained_message_bytes);
             message_contexts.push(crate::RuleMessageContext {
                 transaction_id,
                 phase,
@@ -2723,6 +2741,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2742,6 +2761,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2763,6 +2783,7 @@ mod tests {
                 &rules,
                 &Request::new("GET"),
                 &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2782,6 +2803,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2800,6 +2822,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2819,6 +2842,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2894,6 +2918,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut state,
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2914,6 +2939,7 @@ mod tests {
                 None,
                 0,
                 &mut messages,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2971,6 +2997,7 @@ mod tests {
                 &bad,
                 &Request::new("POST"),
                 &mut state,
+                &mut crate::ExtensionContext::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2990,6 +3017,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),

@@ -1,4 +1,41 @@
-use modsec::{Engine, Request};
+use modsec::{Engine, LoadErrorKind, Request};
+use std::{
+    fs,
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+fn temp_path(label: &str) -> std::path::PathBuf {
+    std::env::temp_dir().join(format!(
+        "modsec-{label}-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ))
+}
+
+#[test]
+fn zero_level_opens_destination_during_load_and_stays_silent() {
+    let path = temp_path("debug-log");
+    let source = format!(
+        "SecDebugLogLevel 0\nSecDebugLog {}\nSecRuleEngine On\n",
+        path.display()
+    );
+    let rules = Engine.load(&source).unwrap();
+    assert!(path.is_file());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(fs::metadata(&path).unwrap().len(), 0);
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn debug_destination_failure_is_typed_even_when_level_is_zero() {
+    let path = temp_path("missing-parent").join("debug.log");
+    let source = format!("SecDebugLogLevel 0\nSecDebugLog {}\n", path.display());
+    let error = Engine.load(&source).unwrap_err();
+    assert_eq!(error.kind(), LoadErrorKind::Filesystem);
+}
 
 #[test]
 fn disabled_debug_level_loads_without_changing_rule_messages_or_host_delivery() {

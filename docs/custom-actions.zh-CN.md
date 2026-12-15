@@ -40,3 +40,7 @@ assert_eq!(tx.labels(), &["rule-9001"]);
 ## 借用的请求与阶段视图
 
 可重写 `execute_with_view`（参数化动作可重写 `execute_with_argument_and_view`），接收 `Option<&Request>` 和当前 `defaults::Phase`。默认实现委托给原有 `execute` / `execute_with_argument`，保持既有实现及字面参数校验兼容。请求数据只在同步调用期间以只读借用形式提供，不能保留，也不要求 `'static`。无条件 `SecAction` 没有选中的请求匹配，因此请求视图为 `None`。目前不提供匹配值或链成员身份。否定结果或失败链不会执行动作。这是仅限 Rust 的扩展，不声称与原生实现兼容。
+
+## 事务局部扩展字节
+
+已注册动作可通过 `ActionContext::set_extension_values` 和 `extension_values` 交换自有字节集合。后续自定义动作（包括同一事务后续阶段的动作）可读取；不存在的名称返回 `None`。这是受限的 Rust 扩展上下文，不是原生 `TX`、持久化，也不开放引擎状态。每个事务从空状态开始，值为拥有所有权/复制的字节，不借用请求输入。现有动作钩子及参数行为保持不变。
