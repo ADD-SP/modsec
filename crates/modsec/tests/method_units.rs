@@ -3,10 +3,19 @@ use modsec::{ConfigSource, Engine, Outcome, Request, SourceError};
 #[test]
 fn first_explicit_mode_controls_distinct_method_unit() {
     let first = ConfigSource::new("mode.conf", "SecRuleEngine On\n");
-    let second = ConfigSource::new("methods.conf", "SecRuleEngine Off\nSecRule REQUEST_METHOD \"@streq APPLE\" \"id:995901,phase:1,deny,status:409,msg:'apple'\"\n");
+    let second = ConfigSource::new(
+        "methods.conf",
+        "SecRuleEngine Off\nSecRule REQUEST_METHOD \"@streq APPLE\" \"id:995901,phase:1,deny,status:409,msg:'apple'\"\n",
+    );
     let split = Engine.load_method_units(first, second).unwrap();
     let mut tx = split.transaction(Request::new("APPLE"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 409, rule_id: 995901 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 995901
+        }
+    );
 
     let combined = Engine.load_sources(&[
         ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
@@ -21,20 +30,30 @@ fn empty_first_unit_and_second_unit_rule_origin_are_preserved() {
     let rules = Engine.load_method_units(ConfigSource::new("empty.conf", ""), ConfigSource::new("ordinary-fruit.conf", "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:995903,phase:1,deny,status:410,msg:'pear'\"\n")).unwrap();
     let mut tx = rules.transaction(Request::new("PEAR"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("pear")));
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("pear"))
+    );
 }
 
 #[test]
 fn rejects_out_of_scope_directives_and_preserves_origin_diagnostic() {
-    let error = Engine.load_method_units(
-        ConfigSource::new("mode.conf", "SecRequestBodyAccess Off\n"),
-        ConfigSource::new("ordinary-fruit.conf", ""),
-    ).unwrap_err();
-    assert!(matches!(error, SourceError::RuleAt { path, source } if path.ends_with("mode.conf") && source.kind() == modsec::LoadErrorKind::Unsupported));
+    let error = Engine
+        .load_method_units(
+            ConfigSource::new("mode.conf", "SecRequestBodyAccess Off\n"),
+            ConfigSource::new("ordinary-fruit.conf", ""),
+        )
+        .unwrap_err();
+    assert!(
+        matches!(error, SourceError::RuleAt { path, source } if path.ends_with("mode.conf") && source.kind() == modsec::LoadErrorKind::Unsupported)
+    );
 
     let error = Engine.load_method_units(
         ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
         ConfigSource::new("ordinary-fruit.conf", "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:995904,phase:1,deny,status:410,chain\"\n"),
     ).unwrap_err();
-    assert!(matches!(error, SourceError::RuleAt { path, .. } if path.ends_with("ordinary-fruit.conf")));
+    assert!(
+        matches!(error, SourceError::RuleAt { path, .. } if path.ends_with("ordinary-fruit.conf"))
+    );
 }

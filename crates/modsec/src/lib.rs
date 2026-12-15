@@ -1183,35 +1183,80 @@ impl Engine {
         mode_unit: ConfigSource<'_>,
         method_unit: ConfigSource<'_>,
     ) -> Result<RuleSet, SourceError> {
-        fn mode_of(text: &str, path: &std::path::Path, allowed_rules: bool) -> Result<Option<RuleEngineMode>, SourceError> {
+        fn mode_of(
+            text: &str,
+            path: &std::path::Path,
+            allowed_rules: bool,
+        ) -> Result<Option<RuleEngineMode>, SourceError> {
             let mut mode = None;
             for (index, line) in text.lines().enumerate() {
                 let s = line.trim();
-                if s.is_empty() || s.starts_with('#') { continue; }
+                if s.is_empty() || s.starts_with('#') {
+                    continue;
+                }
                 let lower = s.to_ascii_lowercase();
                 if lower.starts_with("secruleengine") {
                     let fields: Vec<_> = s.split_ascii_whitespace().collect();
                     if fields.len() != 2 || !fields[0].eq_ignore_ascii_case("SecRuleEngine") {
-                        return Err(SourceError::RuleAt { path: path.to_owned(), source: LoadError::unsupported(index + 1, "only a simple SecRuleEngine mode is supported in method-unit composition") });
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only a simple SecRuleEngine mode is supported in method-unit composition",
+                            ),
+                        });
                     }
                     let parsed = match fields[1].to_ascii_lowercase().as_str() {
-                        "on" => RuleEngineMode::On, "off" => RuleEngineMode::Off,
+                        "on" => RuleEngineMode::On,
+                        "off" => RuleEngineMode::Off,
                         "detectiononly" => RuleEngineMode::DetectionOnly,
-                        _ => return Err(SourceError::RuleAt { path: path.to_owned(), source: LoadError::unsupported(index + 1, "unsupported SecRuleEngine mode") }),
+                        _ => {
+                            return Err(SourceError::RuleAt {
+                                path: path.to_owned(),
+                                source: LoadError::unsupported(
+                                    index + 1,
+                                    "unsupported SecRuleEngine mode",
+                                ),
+                            });
+                        }
                     };
                     if mode.replace(parsed).is_some() {
-                        return Err(SourceError::RuleAt { path: path.to_owned(), source: LoadError::unsupported(index + 1, "one SecRuleEngine directive per unit is supported") });
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "one SecRuleEngine directive per unit is supported",
+                            ),
+                        });
                     }
                 } else if allowed_rules && lower.starts_with("secrule ") {
                     let rest = s.get(8..).unwrap_or("");
                     if !rest.to_ascii_lowercase().starts_with("request_method ") {
-                        return Err(SourceError::RuleAt { path: path.to_owned(), source: LoadError::unsupported(index + 1, "composition accepts only ordinary REQUEST_METHOD rules") });
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composition accepts only ordinary REQUEST_METHOD rules",
+                            ),
+                        });
                     }
                     if rest.to_ascii_lowercase().contains("chain") || rest.contains('\\') {
-                        return Err(SourceError::RuleAt { path: path.to_owned(), source: LoadError::unsupported(index + 1, "split/chained SecRule syntax is unsupported in method-unit composition") });
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "split/chained SecRule syntax is unsupported in method-unit composition",
+                            ),
+                        });
                     }
                 } else {
-                    return Err(SourceError::RuleAt { path: path.to_owned(), source: LoadError::unsupported(index + 1, "directive is outside the method-unit composition subset") });
+                    return Err(SourceError::RuleAt {
+                        path: path.to_owned(),
+                        source: LoadError::unsupported(
+                            index + 1,
+                            "directive is outside the method-unit composition subset",
+                        ),
+                    });
                 }
             }
             Ok(mode)
@@ -1219,13 +1264,27 @@ impl Engine {
         let first_mode = mode_of(mode_unit.text, &mode_unit.path, false)?;
         let second_mode = mode_of(method_unit.text, &method_unit.path, true)?;
         let strip_mode = |unit: &ConfigSource<'_>| -> String {
-            unit.text.lines().map(|line| {
-                if line.trim().to_ascii_lowercase().starts_with("secruleengine") { "" } else { line }
-            }).collect::<Vec<_>>().join("\n")
+            unit.text
+                .lines()
+                .map(|line| {
+                    if line
+                        .trim()
+                        .to_ascii_lowercase()
+                        .starts_with("secruleengine")
+                    {
+                        ""
+                    } else {
+                        line
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
         };
         let second_text = strip_mode(&method_unit);
         let mut rules = self.load_sources(&[ConfigSource::new(&method_unit.path, &second_text)])?;
-        rules.mode = first_mode.or(second_mode).unwrap_or(RuleEngineMode::DetectionOnly);
+        rules.mode = first_mode
+            .or(second_mode)
+            .unwrap_or(RuleEngineMode::DetectionOnly);
         Ok(rules)
     }
     /// Load several in-memory rule units in order as one compilation.
