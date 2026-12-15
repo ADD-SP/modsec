@@ -2796,6 +2796,16 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Return the effective rule-engine mode currently owned by this transaction.
+    ///
+    /// This is read-only host readback: it does not change transaction or
+    /// ruleset configuration. The value reflects startup configuration and any
+    /// supported transaction-local rule action applied so far. A newly created
+    /// transaction reports its configured initial mode.
+    pub fn rule_engine_mode(&self) -> RuleEngineMode {
+        self.mode
+    }
+
     fn enrich_message_context_origins(&mut self, first_new: usize) {
         for (message, context) in self.messages[first_new..]
             .iter()
