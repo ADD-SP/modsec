@@ -18,8 +18,9 @@ class RustOutcomeKatTests(unittest.TestCase):
         crate = Path(__file__).with_name("rust-replay")
         built = __import__("subprocess").run(
             ["cargo", "build", "--locked", "--manifest-path", str(crate / "Cargo.toml")],
-            check=True, capture_output=True, text=True)
-        executable = crate / "target/debug/modsec-reference-regression-replay"
+            check=True, capture_output=True, text=True,
+            env={**__import__("os").environ, "CARGO_TARGET_DIR": str(crate / "target")})
+        executable = Path(__file__).resolve().parents[2] / "target/debug/modsec-reference-regression-replay"
         def run(path):
             rule = f'SecRule REQUEST_METHOD "@streq GET" "id:41,phase:1,redirect:{path},status:307"'
             case = {"rules": ["SecRuleEngine On", rule], "request": {"method": "GET", "uri": "/", "headers": {}}}
@@ -67,7 +68,7 @@ class RustOutcomeKatTests(unittest.TestCase):
 
     def test_producer_execution_failure_is_not_reported_as_a_complete_success(self):
         crate = Path(__file__).with_name("rust-replay")
-        executable = crate / "target/debug/modsec-reference-regression-replay"
+        executable = Path(__file__).resolve().parents[2] / "target/debug/modsec-reference-regression-replay"
         case = {"rules": ["SecRuleEngine On", "not-a-rule"],
                 "request": {"method": "GET", "uri": "/", "headers": {}}}
         result = __import__("subprocess").run([str(executable)], input=frame(case)+"\n", text=True,
