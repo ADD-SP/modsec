@@ -1,4 +1,4 @@
-use modsec::{Engine, Observer, PhaseEvent, Request, TxAssignment, TxDeletion};
+use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request, TxAssignment, TxDeletion};
 use std::sync::{Arc, Mutex};
 
 type Recorded = (u64, u8, Option<u32>, String, Vec<u8>);
@@ -28,6 +28,60 @@ impl Observer for Recorder {
             Vec::new(),
         ));
     }
+}
+
+#[derive(Clone, Default, Debug)]
+struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u32, Option<String>)>>>);
+impl Observer for Messages {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_message(&self, event: MessageObservation<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.occurrence,
+            event.message.rule_id,
+            event.message.message.clone(),
+        ));
+    }
+}
+
+#[test]
+fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
+    let observer = Messages::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:601,phase:1,pass,msg:'same'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:602,phase:1,pass,msg:'same'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:603,phase:1,pass,msg:'hidden',nolog\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 2);
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 2);
+    assert_eq!(
+        (
+            events[0].1,
+            events[0].2,
+            events[0].3,
+            events[0].4.as_deref()
+        ),
+        (1, 0, 601, Some("same"))
+    );
+    assert_eq!(
+        (
+            events[1].1,
+            events[1].2,
+            events[1].3,
+            events[1].4.as_deref()
+        ),
+        (1, 1, 602, Some("same"))
+    );
+    assert_eq!(events[0].0, events[1].0);
 }
 
 #[test]

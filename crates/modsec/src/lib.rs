@@ -342,6 +342,13 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a message only after it has been retained by the transaction.
+    /// `occurrence` is its zero-based position in that transaction's `messages()`
+    /// sequence, including messages from earlier phases. Called after the matching
+    /// rule callback; phase-finished callbacks occur after all message callbacks.
+    /// No ordering is guaranteed between concurrent transactions. The borrowed
+    /// record is read-only and valid only during this synchronous call.
+    fn on_message(&self, _event: MessageObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -352,6 +359,19 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// A retained rule message correlated with its transaction and phase.
+#[derive(Debug, Clone, Copy)]
+pub struct MessageObservation<'a> {
+    /// Existing process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Stable zero-based position in the transaction's retained message list.
+    pub occurrence: usize,
+    /// The exact retained record; duplicate message text remains distinguishable.
+    pub message: &'a RuleMessage,
 }
 
 /// Successful ordinary transaction-local TX assignment, reported at its action point.

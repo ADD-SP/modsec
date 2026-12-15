@@ -1356,6 +1356,18 @@ pub(super) fn request_headers(
                     if mode == RuleEngineMode::On {
                         if let Some(message) = message_record.take() {
                             messages.push(message);
+                            if let Some(observer) = observer {
+                                let occurrence = messages.len() - 1;
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_message(crate::MessageObservation {
+                                            transaction_id,
+                                            phase,
+                                            occurrence,
+                                            message: &messages[occurrence],
+                                        })
+                                    }));
+                            }
                         }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -1441,6 +1453,17 @@ pub(super) fn request_headers(
                     .collect::<Result<Vec<_>, _>>()?;
             }
             messages.push(message);
+            if let Some(observer) = observer {
+                let occurrence = messages.len() - 1;
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_message(crate::MessageObservation {
+                        transaction_id,
+                        phase,
+                        occurrence,
+                        message: &messages[occurrence],
+                    })
+                }));
+            }
         }
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
