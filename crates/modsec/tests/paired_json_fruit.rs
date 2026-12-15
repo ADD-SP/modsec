@@ -58,7 +58,7 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         assert_eq!(phase1, Outcome::Continue, "{name}: phase 1");
         let actual = tx.process_request_body().unwrap();
         match expected {
-            Some((rule_id, status, expected_message)) => {
+            Some((rule_id, status, _)) => {
                 assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}")
             }
             None => assert_eq!(actual, Outcome::Continue, "{name}"),
@@ -66,7 +66,7 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         let messages = tx.messages();
         let matched: Vec<_> = messages.iter().map(|m| m.rule_id).collect();
         match expected {
-            Some((id, _)) => {
+            Some((id, _, expected_message)) => {
                 let message = messages.iter().find(|m| m.rule_id == id).unwrap();
                 assert!(matched.contains(&id), "{name}: {matched:?}");
                 assert!(message.message.is_some(), "{name}: retained message");
