@@ -1,0 +1,6 @@
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:7311,phase:1,pass,log,msg:'pear current rule',tag:'fruit:synthetic'"
+SecRule &RULE:msg "@eq 1" "id:7312,phase:1,pass,log,msg:'msg-one'"
+SecRule &RULE:msg "@eq 0" "id:7313,phase:1,pass,log,msg:'msg-zero'"
+SecRule &RULE:rev "@eq 0" "id:7314,phase:1,pass,log,msg:'rev-zero'"
+SecRule &RULE:severity "@eq 0" "id:7315,phase:1,pass,log,msg:'severity-zero'"
