@@ -1,9 +1,8 @@
 //! Fallible local civil-time projection used by clock-backed rule variables.
 //!
-//! The local system-zone lookup currently uses `/etc/localtime` on Unix via
-//! `tz-rs`; it deliberately does not claim to honor process `TZ`/`TZDIR`.
-//! Call [`hour_in_timezone`] with a POSIX TZ string when explicit zone control
-//! is required. Non-Unix local-zone lookup is explicitly unsupported.
+//! On Unix, named process `TZ` values are resolved only beneath the system
+//! zoneinfo directory; `TZDIR` and arbitrary paths are deliberately ignored.
+//! Without `TZ`, the system local zone is used. Non-Unix lookup is unsupported.
 
 use std::{
     error::Error,
@@ -18,6 +17,8 @@ pub enum ClockError {
     SystemTime(std::time::SystemTimeError),
     /// Timezone loading or timestamp projection failed.
     TimeZone(tz::Error),
+    /// A requested process timezone is invalid or unavailable.
+    InvalidTimeZone(String),
     /// Host local-zone lookup is not implemented on this platform.
     UnsupportedPlatform,
     /// The clock value cannot be represented by the timezone library.
@@ -29,6 +30,7 @@ impl fmt::Display for ClockError {
         match self {
             Self::SystemTime(error) => write!(f, "system clock error: {error}"),
             Self::TimeZone(error) => write!(f, "local timezone error: {error}"),
+            Self::InvalidTimeZone(name) => write!(f, "invalid or unavailable timezone: {name}"),
             Self::UnsupportedPlatform => {
                 f.write_str("local timezone is unsupported on this platform")
             }
@@ -42,6 +44,7 @@ impl Error for ClockError {
         match self {
             Self::SystemTime(error) => Some(error),
             Self::TimeZone(error) => Some(error),
+            Self::InvalidTimeZone(_) => None,
             Self::UnsupportedPlatform => None,
             Self::TimestampOutOfRange => None,
         }
@@ -74,7 +77,7 @@ pub fn local_date() -> Result<(i32, u8, u8, u8), ClockError> {
 pub fn local_date_at(unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError> {
     #[cfg(unix)]
     {
-        let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
+        let zone = process_timezone()?;
         let offset = zone
             .find_local_time_type(unix_seconds)
             .map_err(|error| ClockError::TimeZone(error.into()))?
@@ -161,7 +164,7 @@ fn local_component_at(unix_seconds: i64, component: u8) -> Result<u8, ClockError
 fn local_components_at(unix_seconds: i64) -> Result<(u8, u8, u8), ClockError> {
     #[cfg(unix)]
     {
-        let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
+        let zone = process_timezone()?;
         Ok((
             component_for_zone(&zone, unix_seconds, 0)?,
             component_for_zone(&zone, unix_seconds, 1)?,
@@ -173,6 +176,43 @@ fn local_components_at(unix_seconds: i64) -> Result<(u8, u8, u8), ClockError> {
         let _ = unix_seconds;
         Err(ClockError::UnsupportedPlatform)
     }
+}
+
+#[cfg(unix)]
+fn process_timezone() -> Result<tz::TimeZone, ClockError> {
+    use std::{env, fs};
+    let Some(name) = env::var_os("TZ") else {
+        return tz::TimeZone::local().map_err(ClockError::TimeZone);
+    };
+    let name = name
+        .to_str()
+        .ok_or_else(|| ClockError::InvalidTimeZone("non-UTF-8 TZ".into()))?;
+    if name.is_empty() {
+        return Err(ClockError::InvalidTimeZone(name.into()));
+    }
+    let identifier = name.strip_prefix(':').unwrap_or(name);
+    if identifier.starts_with('/') {
+        return Err(ClockError::InvalidTimeZone(name.into()));
+    }
+    let named_zone = identifier.contains('/')
+        && !identifier.split('/').any(|part| {
+            part.is_empty()
+                || part == "."
+                || part == ".."
+                || !part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'+')
+        });
+    if identifier.contains('/') && !named_zone {
+        return Err(ClockError::InvalidTimeZone(name.into()));
+    }
+    if !named_zone {
+        return tz::TimeZone::from_posix_tz(name)
+            .map_err(|_| ClockError::InvalidTimeZone(name.into()));
+    }
+    let path = std::path::Path::new("/usr/share/zoneinfo").join(identifier);
+    let bytes = fs::read(path).map_err(|_| ClockError::InvalidTimeZone(name.into()))?;
+    tz::TimeZone::from_tz_data(&bytes).map_err(|_| ClockError::InvalidTimeZone(name.into()))
 }
 
 /// Project Unix seconds through an explicit POSIX `TZ` string.
