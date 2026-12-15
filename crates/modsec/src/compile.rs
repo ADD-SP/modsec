@@ -1450,7 +1450,11 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
-            let mut conditions = vec![starter.condition.clone()];
+            let mut conditions = vec![RuleCondition::ChainMember {
+                condition: Box::new(starter.condition.clone()),
+                transformations: starter.transformations.clone(),
+                multi_match: starter.multi_match,
+            }];
             if !rules
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
@@ -1458,7 +1462,11 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
-                conditions.push(member.condition.clone());
+                conditions.push(RuleCondition::ChainMember {
+                    condition: Box::new(member.condition.clone()),
+                    transformations: member.transformations.clone(),
+                    multi_match: member.multi_match,
+                });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
                 index += 1;
