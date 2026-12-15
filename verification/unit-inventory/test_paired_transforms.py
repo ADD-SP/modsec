@@ -12,15 +12,17 @@ class PairedTransformTests(unittest.TestCase):
     def test_same_fixed_inputs_produce_measured_bytes_including_empty(self):
         report = paired_report()
         rows = report["rows"]
-        self.assertEqual([r["ordinal"] for r in rows], [0, 1, 2])
-        self.assertEqual([r["native"]["actual_hex"] for r in rows], ["6170706c65", "50654172", ""])
-        self.assertEqual([r["rust"]["actual_hex"] for r in rows], ["6170706c65", "50654172", ""])
+        self.assertEqual([r["ordinal"] for r in rows], [0, 1, 2, 3, 4])
+        self.assertEqual([r["native"]["actual_hex"] for r in rows],
+                         ["6170706c65", "50654172", "", "6b697769", "34"])
+        self.assertEqual([r["rust"]["actual_hex"] for r in rows],
+                         ["6170706c65", "50654172", "", "6b697769", "34"])
         self.assertTrue(all(r["actuals_equal"] is True for r in rows))
         self.assertTrue(all(r["producer_validity"]["native"] and r["producer_validity"]["rust"] for r in rows))
-        self.assertEqual([r["producer_validity"]["entry_ordinal"] for r in rows], [0, 1, 2])
+        self.assertEqual([r["producer_validity"]["entry_ordinal"] for r in rows], [0, 1, 2, 3, 4])
 
     def test_equal_actuals_do_not_hide_mismatched_expectations(self):
-        wrong = [b"pear", CASES[1][2], CASES[2][2]]
+        wrong = [b"pear", *[x[2] for x in CASES[1:]]]
         row = paired_report(expected=wrong)["rows"][0]
         self.assertEqual(row["native"]["actual_hex"], row["rust"]["actual_hex"])
         self.assertTrue(row["actuals_equal"])
@@ -28,7 +30,7 @@ class PairedTransformTests(unittest.TestCase):
         self.assertFalse(row["comparisons"]["rust_expectation"])
 
     def test_wrong_expectation_does_not_change_measured_validity(self):
-        row = paired_report(expected=[b"wrong", CASES[1][2], CASES[2][2]])["rows"][0]
+        row = paired_report(expected=[b"wrong", *[x[2] for x in CASES[1:]]])["rows"][0]
         self.assertTrue(row["producer_validity"]["native"])
         self.assertTrue(row["producer_validity"]["rust"])
         self.assertEqual(row["native"]["actual_hex"], "6170706c65")
