@@ -55,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             tx.response_body(),
             tx.retained_response_body()
         );
-        let phase4 = tx.process_response_body()?;
+        let phase4 = tx.process_response_body();
         println!(
             "phase4={phase4:?} host={:?} retained={:?} messages={:?}",
             tx.response_body(),
@@ -65,7 +65,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .map(|message| message.message.as_deref())
                 .collect::<Vec<_>>()
         );
-        let phase5 = tx.process_logging()?;
+        let phase5 = tx.process_logging();
         println!(
             "phase5={phase5:?} retained={:?}",
             tx.retained_response_body()

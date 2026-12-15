@@ -3399,14 +3399,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         self.request = self.request.with_response_body(body);
         let selected = self.response_body_is_selected();
+        // A cleared list followed by explicit MIME entries has distinct native
+        // response-limit behavior: body-size enforcement applies across media,
+        // while phase-four inspection remains disabled by the clear directive.
+        let limit_applies = selected
+            || (self.ruleset.response_body_mime_types_cleared
+                && !self.ruleset.response_body_mime_types.is_empty());
         let exceeds =
             self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
-        let rejected = selected
+        let rejected = limit_applies
             && self.ruleset.response_body_access
             && exceeds
             && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
             && self.mode == RuleEngineMode::On;
-        let retained_len = if !selected || !self.ruleset.response_body_access || rejected {
+        let retained_len = if !limit_applies || !self.ruleset.response_body_access || rejected {
             0
         } else if exceeds
             && self.ruleset.response_body_limit_action
@@ -3433,8 +3439,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn response_body_is_selected(&self) -> bool {
+        if self.ruleset.response_body_mime_types_cleared {
+            return false;
+        }
         if !self.ruleset.response_body_mime_filter_enabled {
-            return !self.ruleset.response_body_mime_types_cleared;
+            return true;
         }
         let content_type = self
             .request

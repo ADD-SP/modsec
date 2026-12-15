@@ -3,7 +3,7 @@ use modsec::{Engine, Header, Outcome, Request, ResponseAttachmentError};
 fn rules(action: &str) -> modsec::RuleSet {
     Engine
         .load(&format!(
-            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeTypesClear\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 5\nSecResponseBodyLimitAction {action}\nSecAction \"id:990301,phase:3,pass,log,msg:'P3'\"\nSecAction \"id:990401,phase:4,pass,log,msg:'P4'\"\nSecRule RESPONSE_BODY \"@streq pear\" \"id:990402,phase:4,pass,log,msg:'PEAR'\"\nSecAction \"id:990501,phase:5,pass,log,msg:'P5'\"\n"
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 5\nSecResponseBodyLimitAction {action}\nSecAction \"id:990301,phase:3,pass,log,msg:'P3'\"\nSecAction \"id:990401,phase:4,pass,log,msg:'P4'\"\nSecRule RESPONSE_BODY \"@streq pear\" \"id:990402,phase:4,pass,log,msg:'PEAR'\"\nSecAction \"id:990501,phase:5,pass,log,msg:'P5'\"\n"
         ))
         .unwrap()
 }
@@ -148,5 +148,82 @@ fn submission_errors_and_transactions_are_isolated_and_old_attachment_is_unchang
     assert_eq!(fresh.response_body(), Some(&body[..]));
     assert_eq!(fresh.process_response_body().unwrap(), Outcome::Continue);
     assert_eq!(fresh.response_body(), Some(&body[..]));
-    assert_eq!(fresh.retained_response_body(), None);
+    assert_eq!(fresh.retained_response_body(), Some(&body[..]));
+}
+
+#[test]
+fn submission_preserves_later_typed_error_for_ineligible_empty_body_macro() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecAction \"id:990601,phase:5,pass,log,msg:'P5',logdata:'%{RESPONSE_BODY}'\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/octet-stream",
+    }];
+    let mut transaction = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    transaction.process_response_headers().unwrap();
+    let result = transaction.submit_response_body(b"pear").unwrap();
+    assert_eq!(result.intervention_status, None);
+    assert_eq!(result.retained_len, 0);
+    assert_eq!(
+        transaction.process_response_body().unwrap(),
+        Outcome::Continue
+    );
+    let error = transaction.process_logging().unwrap_err();
+    assert_eq!(
+        format!("{error:?}"),
+        "State(InvalidMacro(\"RESPONSE_BODY\"))"
+    );
+    assert_eq!(transaction.response_body(), Some(&b"pear"[..]));
+    assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
+}
+
+#[test]
+fn mime_list_clear_keeps_its_measured_limit_and_phase_behavior() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeTypesClear\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 5\nSecResponseBodyLimitAction Reject\nSecAction \"id:990701,phase:4,pass,log,msg:'P4'\"\nSecAction \"id:990702,phase:5,pass,log,msg:'P5'\"\n",
+        )
+        .unwrap();
+    for (media, body, status, retained_len) in [
+        (&b"text/plain"[..], &b"pear"[..], None, 4),
+        (&b"application/octet-stream"[..], &b"pear"[..], None, 4),
+        (
+            &b"application/octet-stream"[..],
+            &b"banana"[..],
+            Some(403),
+            0,
+        ),
+    ] {
+        let headers = [Header {
+            name: b"Content-Type",
+            value: media,
+        }];
+        let mut transaction =
+            rules.transaction(Request::new("GET").with_response_headers(&headers));
+        transaction.process_response_headers().unwrap();
+        let result = transaction.submit_response_body(body).unwrap();
+        assert_eq!(result.intervention_status, status);
+        assert_eq!(result.retained_len, retained_len);
+        assert_eq!(transaction.response_body(), Some(body));
+        assert_eq!(
+            transaction.process_response_body().unwrap(),
+            Outcome::Continue
+        );
+        assert!(
+            !transaction
+                .messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("P4"))
+        );
+        assert_eq!(transaction.process_logging().unwrap(), Outcome::Continue);
+        assert!(
+            transaction
+                .messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("P5"))
+        );
+    }
 }
