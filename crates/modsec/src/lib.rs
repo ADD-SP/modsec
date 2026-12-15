@@ -1665,6 +1665,28 @@ impl Engine {
         Ok((rules, receipts))
     }
 
+    /// Compile sources with the explicit extension registrations and return
+    /// receipts for successful phrase-file reads.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, EngineConfig};
+    /// let config = EngineConfig::new();
+    /// let units = [ConfigSource::new("fruit.conf", "SecRuleEngine On\n")];
+    /// let (rules, receipts) = Engine.load_sources_with_config_and_phrase_receipts(&units, &config)?;
+    /// assert!(receipts.is_empty());
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources_with_config_and_phrase_receipts(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<phrase::PhraseResourceReceipt>), SourceError> {
+        let mut receipts = Vec::new();
+        let rules = self.load_sources_internal(units, config, Some(&mut receipts))?;
+        Ok((rules, receipts))
+    }
+
     fn load_sources_internal(
         &self,
         units: &[ConfigSource<'_>],
@@ -2650,6 +2672,27 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
     ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
         self.load_file_internal(path.as_ref(), &EngineConfig::default(), true)
+    }
+
+    /// Load a file with explicit extension registrations and immutable source
+    /// read receipts. Failed loads return the same error without partial data.
+    ///
+    /// ```
+    /// use modsec::{Engine, EngineConfig};
+    /// let path = std::env::temp_dir().join(format!("modsec-read-config-{}", std::process::id()));
+    /// std::fs::write(&path, "SecRuleEngine On\n")?;
+    /// let (rules, reads) = Engine.load_file_with_config_and_receipt(&path, &EngineConfig::new())?;
+    /// assert_eq!(reads.len(), 1);
+    /// std::fs::remove_file(path)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_file_with_config_and_receipt(
+        &self,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_file_internal(path.as_ref(), config, true)
     }
 
     fn load_file_internal(
