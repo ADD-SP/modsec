@@ -1,0 +1,35 @@
+version=ModSecurity v3.0.17 (Linux)
+load=1 error=""
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:pear' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:pear=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510979.652508"] [ref "v16,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510979.652508"]
+uri="/fruit?pear=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:pear=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:plum' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:plum=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510946.141691"] [ref "v16,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510946.141691"]
+uri="/fruit?plum=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:plum=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:peach' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:peach=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510952.737102"] [ref "v17,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510952.737102"]
+uri="/fruit?peach=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:peach=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:plum' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:plum=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510910.543959"] [ref "v16,4v26,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510910.543959"]
+uri="/fruit?pear=ripe&plum=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:plum=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:plum' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:plum=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510939.297413"] [ref "v26,4v16,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510939.297413"]
+uri="/fruit?plum=ripe&pear=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:plum=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:plum' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:plum=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510927.170557"] [ref "v27,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510927.170557"]
+uri="/fruit?pear=green&plum=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:plum=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:pear' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:pear=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510936.118848"] [ref "v16,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510936.118848"]
+uri="/fruit?pear=ripe&plum=green" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:pear=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:plum' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:plum=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510985.520346"] [ref "v27,4v16,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510985.520346"]
+uri="/fruit?plum=ripe&peach=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:plum=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:plum' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:plum=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510924.837687"] [ref "v17,4v27,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510924.837687"]
+uri="/fruit?peach=ripe&plum=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:plum=ripe"
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ripe' against variable `ARGS:plum' (Value: `ripe' ) [file "fixtures/two_reverse.conf"] [line "4"] [id "6101"] [rev ""] [msg "fruit-6101"] [data "ARGS:plum=ripe"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "apple"] [hostname ""] [uri "/fruit"] [unique_id "179735510977.752727"] [ref "v16,4v37,4v26,4"] [hostname ""] [uri "/fruit"] [unique_id "179735510977.752727"]
+uri="/fruit?pear=ripe&plum=ripe&peach=ripe" processURI=1 headers=1 messages=1
+  id=6101 label="fruit-6101" data="ARGS:plum=ripe"
+uri="/fruit?pear=green&plum=green" processURI=1 headers=1 messages=0
+uri="/fruit?banana=ripe" processURI=1 headers=1 messages=0
+uri="/fruit" processURI=1 headers=1 messages=0
