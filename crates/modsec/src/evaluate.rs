@@ -821,18 +821,35 @@ pub(super) fn request_headers(
         // keep the established SecRule behavior unchanged.
         if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
         {
-            let expand_body_error_macro = |text: &Option<String>| {
-                text.as_ref().map(|text| {
+            let expand_message =
+                |text: &Option<String>| -> Result<Option<String>, TransactionError> {
+                    text.as_ref()
+                        .map(|text| {
+                            let with_body_error = text.replace(
+                                "%{REQBODY_ERROR_MSG}",
+                                request_body_error_message.unwrap_or(""),
+                            );
+                            let expanded = state.expand_message_with_request(
+                                with_body_error.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )?;
+                            Ok(String::from_utf8_lossy(&expanded).into_owned())
+                        })
+                        .transpose()
+                };
+            messages.push(crate::RuleMessage {
+                rule_id: rule.id,
+                message: expand_message(&rule.message)?,
+                logdata: rule.logdata.as_ref().map(|text| {
                     text.replace(
                         "%{REQBODY_ERROR_MSG}",
                         request_body_error_message.unwrap_or(""),
                     )
-                })
-            };
-            messages.push(crate::RuleMessage {
-                rule_id: rule.id,
-                message: expand_body_error_macro(&rule.message),
-                logdata: expand_body_error_macro(&rule.logdata),
+                }),
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
                 revision: rule.revision.clone(),
