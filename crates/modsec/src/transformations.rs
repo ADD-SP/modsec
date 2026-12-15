@@ -927,13 +927,21 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     }
     // Ordinary MIME-style line formatting permits ASCII whitespace between
     // Base64 symbols. Keep the original bytes for the failure fallback.
-    let compact: Vec<u8> = input
-        .iter()
-        .copied()
-        .filter(|byte| !matches!(byte, b' ' | b'\t' | b'\r' | b'\n' | 0x0b | 0x0c))
-        .collect();
+    let mut compact = Vec::with_capacity(input.len());
+    let mut index = 0;
+    while index < input.len() {
+        match input[index] {
+            b' ' | b'\n' => index += 1,
+            b'\r' if input.get(index + 1) == Some(&b'\n') => index += 2,
+            b'\r' | b'\t' | 0x0b | 0x0c => return value,
+            byte => {
+                compact.push(byte);
+                index += 1;
+            }
+        }
+    }
     let encoded = compact.as_slice();
-    if encoded.is_empty() || (!encoded.contains(&b'=') && encoded.len() % 4 != 0) {
+    if encoded.is_empty() || (!encoded.contains(&b'=') && !encoded.len().is_multiple_of(4)) {
         return value;
     }
     let mut output = Vec::with_capacity(encoded.len() * 3 / 4);
