@@ -1005,12 +1005,12 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     while i < bytes.len() {
         if bytes[i] == b'&' {
             let rest = &bytes[i..];
-            if let Some(end) = rest.iter().position(|byte| *byte == b';') {
-                if let Some(decoded) = decode_named_entity(&rest[1..end]) {
-                    out.push(decoded);
-                    i += end + 1;
-                    continue;
-                }
+            if let Some(end) = rest.iter().position(|byte| *byte == b';')
+                && let Some(decoded) = decode_named_entity(&rest[1..end])
+            {
+                out.push(decoded);
+                i += end + 1;
+                continue;
             }
             if rest.starts_with(b"&#") {
                 let hex_mode = rest.get(2).is_some_and(|b| matches!(b, b'x' | b'X'));
