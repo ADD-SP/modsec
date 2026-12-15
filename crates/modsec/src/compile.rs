@@ -236,6 +236,8 @@ pub(super) fn compile(
                     tags: Vec::new(),
                     version: None,
                     severity: None,
+                    accuracy: None,
+                    maturity: None,
                     audit_logging: None,
                 });
             }
@@ -454,6 +456,7 @@ pub(super) fn compile(
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut accuracy, mut maturity) = (None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -525,6 +528,18 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if action == "accuracy" || action == "maturity" {
+                        let v = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, format!("{action} requires a value"))
+                        })?;
+                        let parsed = v
+                            .parse::<i32>()
+                            .map_err(|_| LoadError::new(line, format!("invalid {action}")))?;
+                        if action == "accuracy" {
+                            accuracy = Some(parsed);
+                        } else {
+                            maturity = Some(parsed);
+                        }
                     } else if (action == "t" && argument == Some("none"))
                         || action.starts_with("t:")
                     {
@@ -647,6 +662,8 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
+                    accuracy,
+                    maturity,
                     audit_logging,
                 });
             }
@@ -863,6 +880,7 @@ pub(super) fn compile(
                 let mut chain = false;
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut accuracy, mut maturity) = (None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -990,6 +1008,18 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if action == "accuracy" || action == "maturity" {
+                        let v = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, format!("{action} requires a value"))
+                        })?;
+                        let parsed = v
+                            .parse::<i32>()
+                            .map_err(|_| LoadError::new(line, format!("invalid {action}")))?;
+                        if action == "accuracy" {
+                            accuracy = Some(parsed);
+                        } else {
+                            maturity = Some(parsed);
+                        }
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
@@ -1493,6 +1523,8 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
+                    accuracy,
+                    maturity,
                     audit_logging: audit_logging.or_else(|| {
                         inherited
                             .as_ref()

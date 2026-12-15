@@ -774,6 +774,8 @@ pub(super) fn request_headers(
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
                 severity: rule.severity.clone(),
+                accuracy: rule.accuracy,
+                maturity: rule.maturity,
                 audit_logging: rule.audit_logging,
             });
         }
@@ -1062,6 +1064,8 @@ mod tests {
                 tags: Vec::new(),
                 version: None,
                 severity: None,
+                accuracy: None,
+                maturity: None,
                 audit_logging: None,
             },
             Rule {
@@ -1086,6 +1090,8 @@ mod tests {
                 tags: Vec::new(),
                 version: None,
                 severity: None,
+                accuracy: None,
+                maturity: None,
                 audit_logging: None,
             },
             Rule {
@@ -1110,6 +1116,8 @@ mod tests {
                 tags: Vec::new(),
                 version: None,
                 severity: None,
+                accuracy: None,
+                maturity: None,
                 audit_logging: None,
             },
         ];
@@ -1220,6 +1228,8 @@ mod tests {
             tags: Vec::new(),
             version: None,
             severity: None,
+            accuracy: None,
+            maturity: None,
             audit_logging: None,
         };
         let rules = [
@@ -1282,6 +1292,8 @@ mod tests {
                         tags: Vec::new(),
                         version: None,
                         severity: None,
+                        accuracy: None,
+                        maturity: None,
                         audit_logging: None,
                     },
                     crate::RuleMessage {
@@ -1291,6 +1303,8 @@ mod tests {
                         tags: Vec::new(),
                         version: None,
                         severity: None,
+                        accuracy: None,
+                        maturity: None,
                         audit_logging: None,
                     },
                 ]
