@@ -286,6 +286,55 @@ fn response_protocol_is_a_phase_three_rule_variable_and_transaction_local() {
 }
 
 #[test]
+fn late_response_protocol_matches_preload_and_rejects_duplicates_or_closed_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/1.1\" \"id:250,phase:3,deny,status:422\"\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/2\" \"id:251,phase:3,deny,status:423\"\n",
+        ))
+        .unwrap();
+    let mut late = rules.transaction(Request::new("GET"));
+    late.process_request_headers().unwrap();
+    let protocol = b"HTTP/1.1";
+    late.attach_response_protocol(protocol).unwrap();
+    assert_eq!(late.response_protocol(), Some(&protocol[..]));
+    assert_eq!(
+        late.attach_response_protocol(b"HTTP/2"),
+        Err(modsec::ResponseAttachmentError::AlreadyAttached)
+    );
+    assert_eq!(
+        late.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 250
+        }
+    );
+    assert_eq!(
+        late.attach_response_protocol(b"HTTP/2"),
+        Err(modsec::ResponseAttachmentError::PhaseAlreadyProcessed)
+    );
+
+    let mut preload = rules.transaction(Request::new("GET").with_response_protocol(protocol));
+    preload.process_request_headers().unwrap();
+    assert_eq!(
+        preload.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 250
+        }
+    );
+
+    let mut empty = rules.transaction(Request::new("GET"));
+    empty.attach_response_protocol(b"").unwrap();
+    assert_eq!(empty.response_protocol(), Some(&b""[..]));
+    assert_eq!(empty.process_response_headers().unwrap(), Outcome::Continue);
+    let mut omitted = rules.transaction(Request::new("GET"));
+    assert_eq!(omitted.response_protocol(), None);
+    assert_eq!(omitted.attach_response_protocol(b""), Ok(()));
+}
+
+#[test]
 fn keyed_response_header_empty_duplicate_and_unrelated_values() {
     let rules = Engine
         .load(concat!(

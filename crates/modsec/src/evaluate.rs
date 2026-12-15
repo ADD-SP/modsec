@@ -115,13 +115,13 @@ pub(super) fn request_headers(
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
+    messages: &mut Vec<crate::RuleMessage>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
-) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
+) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
-        return Ok((Outcome::Continue, Vec::new()));
+        return Ok(Outcome::Continue);
     }
-    let mut messages = Vec::new();
     let mut global_key: Option<String> = None;
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
@@ -438,6 +438,7 @@ pub(super) fn request_headers(
                                 ),
                             }])
                         } else if selector.eq_ignore_ascii_case("TIME_EPOCH")
+                            || selector.eq_ignore_ascii_case("TIME")
                             || selector.eq_ignore_ascii_case("TIME_HOUR")
                             || selector.eq_ignore_ascii_case("TIME_MIN")
                             || selector.eq_ignore_ascii_case("TIME_SEC")
@@ -1376,13 +1377,10 @@ pub(super) fn request_headers(
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
                         }
-                        return Ok((
-                            Outcome::Deny {
-                                status: *status,
-                                rule_id: rule.id,
-                            },
-                            messages,
-                        ));
+                        return Ok(Outcome::Deny {
+                            status: *status,
+                            rule_id: rule.id,
+                        });
                     }
                 }
             }
@@ -1468,7 +1466,7 @@ pub(super) fn request_headers(
             global_key = Some(key);
         }
     }
-    Ok((Outcome::Continue, messages))
+    Ok(Outcome::Continue)
 }
 
 #[cfg(test)]
@@ -1590,10 +1588,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 Ok(0.0),
             )
-            .unwrap()
-            .0,
+            .unwrap(),
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
@@ -1624,10 +1622,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 Ok(0.0),
             )
-            .unwrap()
-            .0,
+            .unwrap(),
             Outcome::Continue
         );
         assert_eq!(
@@ -1655,10 +1653,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 Ok(0.0),
             )
-            .unwrap()
-            .0,
+            .unwrap(),
             Outcome::Continue
         );
     }
@@ -1716,6 +1714,7 @@ mod tests {
             ),
         ];
         let mut state = TransactionState::default();
+        let mut messages = Vec::new();
         assert_eq!(
             request_headers(
                 EvaluationStage {
@@ -1741,41 +1740,43 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut messages,
                 Ok(0.0),
             )
             .unwrap(),
-            (
-                Outcome::Deny {
-                    status: 403,
-                    rule_id: 2
+            Outcome::Deny {
+                status: 403,
+                rule_id: 2
+            }
+        );
+        assert_eq!(
+            messages,
+            vec![
+                crate::RuleMessage {
+                    rule_id: 1,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
                 },
-                vec![
-                    crate::RuleMessage {
-                        rule_id: 1,
-                        message: None,
-                        logdata: None,
-                        tags: Vec::new(),
-                        version: None,
-                        revision: None,
-                        severity: None,
-                        accuracy: Some(0),
-                        maturity: Some(0),
-                        audit_logging: None,
-                    },
-                    crate::RuleMessage {
-                        rule_id: 2,
-                        message: None,
-                        logdata: None,
-                        tags: Vec::new(),
-                        version: None,
-                        revision: None,
-                        severity: None,
-                        accuracy: Some(0),
-                        maturity: Some(0),
-                        audit_logging: None,
-                    },
-                ]
-            )
+                crate::RuleMessage {
+                    rule_id: 2,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
+                },
+            ]
         );
         assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
         assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
@@ -1810,6 +1811,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 Ok(0.0),
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))

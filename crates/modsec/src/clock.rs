@@ -109,6 +109,25 @@ fn civil_date(days: i64) -> Result<(i32, u8, u8, u8), ClockError> {
     Ok((year, month as u8, day as u8, weekday as u8))
 }
 
+/// Return one coherent local civil-time reading formatted as `HH:MM:SS`.
+pub fn local_time() -> Result<String, ClockError> {
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(ClockError::SystemTime)?
+        .as_secs();
+    let seconds = i64::try_from(seconds).map_err(|_| ClockError::TimestampOutOfRange)?;
+    local_time_at(seconds)
+}
+
+/// Project Unix seconds through the host local zone as `HH:MM:SS`.
+pub fn local_time_at(unix_seconds: i64) -> Result<String, ClockError> {
+    format_time_components(local_components_at(unix_seconds)?)
+}
+
+fn format_time_components((hour, minute, second): (u8, u8, u8)) -> Result<String, ClockError> {
+    Ok(format!("{hour:02}:{minute:02}:{second:02}"))
+}
+
 fn local_component(component: u8) -> Result<u8, ClockError> {
     let seconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -131,10 +150,23 @@ pub fn local_second_at(unix_seconds: i64) -> Result<u8, ClockError> {
 }
 
 fn local_component_at(unix_seconds: i64, component: u8) -> Result<u8, ClockError> {
+    let (hour, minute, second) = local_components_at(unix_seconds)?;
+    Ok(match component {
+        0 => hour,
+        1 => minute,
+        _ => second,
+    })
+}
+
+fn local_components_at(unix_seconds: i64) -> Result<(u8, u8, u8), ClockError> {
     #[cfg(unix)]
     {
         let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
-        component_for_zone(&zone, unix_seconds, component)
+        Ok((
+            component_for_zone(&zone, unix_seconds, 0)?,
+            component_for_zone(&zone, unix_seconds, 1)?,
+            component_for_zone(&zone, unix_seconds, 2)?,
+        ))
     }
     #[cfg(not(unix))]
     {
@@ -218,6 +250,21 @@ mod tests {
     #[test]
     fn deterministic_local_components_cover_minute_and_second_boundaries() {
         let zone = tz::TimeZone::from_posix_tz("UTC0").unwrap();
+        for (stamp, expected) in [
+            (0, "00:00:00"),
+            (59, "00:00:59"),
+            (60, "00:01:00"),
+            (3_599, "00:59:59"),
+            (86_399, "23:59:59"),
+            (86_400, "00:00:00"),
+        ] {
+            let components = (
+                component_for_zone(&zone, stamp, 0).unwrap(),
+                component_for_zone(&zone, stamp, 1).unwrap(),
+                component_for_zone(&zone, stamp, 2).unwrap(),
+            );
+            assert_eq!(format_time_components(components).unwrap(), expected);
+        }
         for (stamp, minute, second) in [(0, 0, 0), (59, 0, 59), (60, 1, 0), (3_599, 59, 59)] {
             assert_eq!(component_for_zone(&zone, stamp, 1).unwrap(), minute);
             assert_eq!(component_for_zone(&zone, stamp, 2).unwrap(), second);

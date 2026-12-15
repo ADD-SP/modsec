@@ -1,6 +1,48 @@
 use modsec::{Engine, Header, Outcome, Request};
 
 #[test]
+fn request_line_and_decoded_uri_macros_feed_later_tx_predicates_and_are_isolated() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:91220,phase:1,pass,nolog,setvar:TX.line=%{REQUEST_LINE},setvar:TX.uri=%{REQUEST_URI}\"\n",
+        "SecRule TX:line \"@streq GET /fruit?ripe=1 HTTP/1.1\" \"id:91221,phase:1,deny,status:419\"\n",
+    )).unwrap();
+    let mut first =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?ripe=1").with_protocol(b"1.1"));
+    assert_eq!(
+        first.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 91221
+        }
+    );
+    assert_eq!(
+        first.tx_get("uri").unwrap(),
+        Some(b"/fruit?ripe=1".as_slice())
+    );
+
+    let mut explicit = rules.transaction(
+        Request::with_uri(b"GET", b"/other")
+            .with_protocol(b"1.1")
+            .with_request_line(b"RAW SUPPLIED LINE"),
+    );
+    assert_eq!(
+        explicit.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        explicit.tx_get("line").unwrap(),
+        Some(b"RAW SUPPLIED LINE".as_slice())
+    );
+    let mut no_protocol = rules.transaction(Request::with_uri(b"GET", b"/other"));
+    assert!(no_protocol.process_request_headers().is_err());
+    assert_eq!(
+        first.tx_get("line").unwrap(),
+        Some(b"GET /fruit?ripe=1 HTTP/1.1".as_slice())
+    );
+}
+
+#[test]
 fn setvar_request_header_and_remote_address_macros_use_each_borrowed_transaction() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
