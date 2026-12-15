@@ -251,5 +251,8 @@ fn phase_default_transformations_execute_and_rule_none_resets_them() {
             rule_id: 93343
         }
     );
-    assert!(Engine.load("SecRuleEngine On\\nSecDefaultAction \\\"phase:1,pass\\\" \\\"t:notARealTransform\\\"\\n").is_err());
+    let error = Engine
+        .load("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:notARealTransform\"\n")
+        .expect_err("unknown default transformations must be rejected");
+    assert!(error.to_string().contains("notARealTransform"));
 }
