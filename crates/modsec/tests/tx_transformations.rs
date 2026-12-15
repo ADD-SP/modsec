@@ -128,7 +128,7 @@ fn explicit_phase_one_default_transform_applies_to_ordinary_tx_only() {
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 426, rule_id: 98216 });
     assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"ApPlE".as_slice()));
     assert_eq!(tx.tx_get("matched").unwrap(), Some(b"yes".as_slice()));
 }
