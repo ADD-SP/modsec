@@ -76,6 +76,33 @@ def main() -> None:
             assert "request\t" in nout and nout.count("request\t") == 2, nout
 
         assert_pair("74001,74002")
+
+        # Omitted and explicit DetectionOnly are distinct configuration facts,
+        # even when effective readback agrees. Measure both on benign fruit rules.
+        for directive, expected_setting in (("", "PropertyNotSet"),
+                                             ("SecRuleEngine DetectionOnly\n", "Explicit(DetectionOnly)")):
+            profile.write_text(directive + "Include a.conf\nInclude b.conf\n")
+            native_run = subprocess.run([str(native), "--file-profile", str(profile)],
+                                        input=native_sequence(b"/pear"), capture_output=True)
+            rust_run = subprocess.run([str(rustbin), "--stage", "--file-profile", str(profile)],
+                                      input=b"STAGE\tstartup\t474554\t2f70656172\t485454502f312e31\n",
+                                      capture_output=True)
+            assert native_run.returncode == rust_run.returncode == 0, (native_run.stderr, rust_run.stderr)
+            native_facts = [line for line in native_run.stdout.decode().splitlines()
+                            if line.startswith("ENGINE_STATE\t")]
+            rust_facts = [line for line in rust_run.stdout.decode().splitlines()
+                          if line.startswith("ENGINE_STATE\t")]
+            assert len(native_facts) == 1, native_facts
+            assert len(rust_facts) == 2, rust_facts
+            expected_native = ["3", "unavailable"] if not directive else ["2", "DetectionOnly"]
+            assert native_facts[0].split("\t")[4:6] == expected_native, native_facts
+            setting = next(line for line in rust_facts if "rule_engine_mode_setting" in line)
+            effective = next(line for line in rust_facts if "rule_engine_mode\t" in line)
+            assert setting.endswith("\t" + expected_setting), rust_facts
+            assert effective.endswith("\tDetectionOnly"), rust_facts
+            assert max(rust_run.stdout.index(line.encode()) for line in rust_facts) < rust_run.stdout.index(b"STAGE\tstartup\tHEADERS"), rust_run.stdout
+            assert len([line for line in native_run.stdout.decode().splitlines()
+                        if line.startswith("request\t")]) == 1, native_run.stdout
         profile.write_text("SecRuleEngine On\nInclude b.conf\nInclude a.conf\n")
         assert_pair("74002,74001")
         profile.write_text("SecRuleEngine On\nInclude absent.conf\n")
