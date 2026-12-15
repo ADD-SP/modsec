@@ -859,7 +859,7 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
-                    } else if entry.argument.is_none() {
+                    } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = argument {
                                 if !custom.supports_arguments() {
@@ -903,11 +903,6 @@ pub(super) fn compile(
                                 format!("unsupported action `{action}`"),
                             ));
                         }
-                    } else {
-                        return Err(LoadError::unsupported(
-                            line,
-                            format!("unsupported action `{action}`"),
-                        ));
                     }
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
@@ -1406,7 +1401,7 @@ pub(super) fn compile(
                                 "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
-                    } else if raw_value.is_none() {
+                    } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = raw_value {
                                 if !custom.supports_arguments() {
@@ -1450,11 +1445,6 @@ pub(super) fn compile(
                                 format!("unsupported action `{action}`"),
                             ));
                         }
-                    } else {
-                        return Err(LoadError::unsupported(
-                            line,
-                            format!("unsupported action `{action}`"),
-                        ));
                     }
                 }
                 let explicit_id = id.is_some();
