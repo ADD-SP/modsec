@@ -4336,7 +4336,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
             );
         self.request_body_decision = Some(decision);
-        self.state.set_inbound_data_error(decision.inbound_data_error());
+        self.state
+            .set_inbound_data_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
             self.request_body_error = true;
             if self.request_body_processor == "JSON" {
