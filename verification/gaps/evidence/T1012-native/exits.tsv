@@ -1,0 +1,16 @@
+fixtures/absent_tag.conf	0
+fixtures/add_original.conf	0
+fixtures/after.conf	0
+fixtures/already_duplicate.conf	0
+fixtures/already_present.conf	0
+fixtures/bad_target_after.conf	0
+fixtures/bad_target_before.conf	0
+fixtures/baseline.conf	0
+fixtures/before.conf	0
+fixtures/existing_reverse.conf	0
+fixtures/existing_reverse_baseline.conf	0
+fixtures/repeat_after.conf	0
+fixtures/repeat_before.conf	0
+fixtures/repeat_interleaved.conf	0
+fixtures/two_additions.conf	0
+fixtures/two_reverse.conf	0

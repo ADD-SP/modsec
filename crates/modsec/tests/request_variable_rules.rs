@@ -895,8 +895,13 @@ fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
         assert_eq!(
             run(
                 &format!(
-                    r#"SecRule REQUEST_URI "@streq {}" "id:31,phase:1,deny""#,
-                    String::from_utf8_lossy(decoded)
+                    r#"SecRule REQUEST_URI "{} {}" "id:31,phase:1,deny""#,
+                    if decoded.is_empty() { "@rx" } else { "@streq" },
+                    if decoded.is_empty() {
+                        "^$".to_owned()
+                    } else {
+                        String::from_utf8_lossy(decoded).into_owned()
+                    }
                 ),
                 Request::with_uri(b"GET", raw),
             ),
@@ -909,8 +914,17 @@ fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
         assert_eq!(
             run(
                 &format!(
-                    r#"SecRule REQUEST_URI_RAW "@streq {}" "id:32,phase:1,deny""#,
-                    String::from_utf8_lossy(raw_target)
+                    r#"SecRule REQUEST_URI_RAW "{} {}" "id:32,phase:1,deny""#,
+                    if raw_target.is_empty() {
+                        "@rx"
+                    } else {
+                        "@streq"
+                    },
+                    if raw_target.is_empty() {
+                        "^$".to_owned()
+                    } else {
+                        String::from_utf8_lossy(raw_target).into_owned()
+                    }
                 ),
                 Request::with_uri(b"GET", raw),
             ),
@@ -924,8 +938,13 @@ fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
             assert_eq!(
                 run(
                     &format!(
-                        r#"SecRule QUERY_STRING "@streq {}" "id:33,phase:1,deny""#,
-                        String::from_utf8_lossy(query)
+                        r#"SecRule QUERY_STRING "{} {}" "id:33,phase:1,deny""#,
+                        if query.is_empty() { "@rx" } else { "@streq" },
+                        if query.is_empty() {
+                            "^$".to_owned()
+                        } else {
+                            String::from_utf8_lossy(query).into_owned()
+                        }
                     ),
                     Request::with_uri(b"GET", raw),
                 ),
@@ -1016,7 +1035,7 @@ fn cookie_collections_named_duplicates_empty_values_and_absence_execute() {
     );
     assert_eq!(
         run(
-            r#"SecRule REQUEST_COOKIES:color "@streq " "id:35,phase:1,deny""#,
+            r#"SecRule REQUEST_COOKIES:color "@rx ^$" "id:35,phase:1,deny""#,
             Request::new("GET").with_headers(&headers)
         ),
         Outcome::Deny {
