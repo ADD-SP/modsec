@@ -100,11 +100,8 @@ fn logdata_and_tags_expand_tx_at_message_time_within_each_transaction() {
     let mut first = rules.transaction(Request::new("GET"));
     first.process_request_headers().unwrap();
     let record = first.messages().iter().find(|m| m.rule_id == 1151).unwrap();
-    assert_eq!(record.logdata.as_deref(), Some("prior-before"));
-    assert_eq!(
-        record.tags,
-        ["fruit:before", "again:before", "again:before"]
-    );
+    assert_eq!(record.logdata.as_deref(), Some("prior-after"));
+    assert_eq!(record.tags, ["fruit:after", "again:after", "again:after"]);
 
     let mut second = rules.transaction(Request::new("POST"));
     second.process_request_headers().unwrap();
@@ -115,6 +112,19 @@ fn logdata_and_tags_expand_tx_at_message_time_within_each_transaction() {
         .unwrap();
     assert_eq!(record.logdata.as_deref(), Some("missing-"));
     assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
+fn logdata_observes_same_rule_tx_write_like_native_v317() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1153,phase:1,pass,msg:'literal-msg=%{TX.berry}',logdata:'literal-log=%{TX.berry}',setvar:TX.berry=grape\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let record = &tx.messages()[0];
+    assert_eq!(record.message.as_deref(), Some("literal-msg=grape"));
+    assert_eq!(record.logdata.as_deref(), Some("literal-log=grape"));
 }
 
 #[test]
