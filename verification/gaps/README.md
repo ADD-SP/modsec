@@ -1,5 +1,7 @@
 # Compatibility gaps
 
+- [TRIM-FAMILY-001](TRIM-FAMILY-001.md) — default-C-locale vertical-tab trim semantics measured against the installed v3.0.17 public API; Rust edge behavior corrected and regressions added.
+
 - [MATCHED-VAR-TARGET-001](MATCHED-VAR-TARGET-001.md) — native v3.0.17 and Rust do not match a subsequent `MATCHED_VAR` target in the measured ordinary-rule case; broader lifecycle semantics remain open.
 
 This directory records reproducible behavior differences by stable identifier.
@@ -33,5 +35,6 @@ engine behavior from verification-adapter faults.
 - [RESPONSE-CONTENT-TYPE-WS-001](RESPONSE-CONTENT-TYPE-WS-001.md) — phase-3 `RESPONSE_CONTENT_TYPE` projection trims token padding unlike the native comparison; corrected locally, independent confirmation pending.
 - [XML-ARGS-LEAF-001](XML-ARGS-LEAF-001.md) — simple XML leaf argument path projection correction; paired native evidence and regression recorded, scope limited to ordinary XML text.
 - [ARGS-KEYED-TX-ASSIGNMENT-001](ARGS-KEYED-TX-ASSIGNMENT-001.md) — combined keyed ARGS TX assignment source selection and native probe; Rust regression added.
+- [GLOBAL-ASSIGNMENT-RHS-001](GLOBAL-ASSIGNMENT-RHS-001.md) — same-key GLOBAL RHS assignment references; native observation and Rust regression recorded, independent verification pending.
 
 - [CONTAINS-WORD-BOUNDARY-001](CONTAINS-WORD-BOUNDARY-001.md) — ordinary ASCII label boundary classification aligned to observed v3.0.17 outcomes; independent re-verification pending.

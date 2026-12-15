@@ -1220,11 +1220,11 @@ fn map_if_changed<'a>(value: Cow<'a, [u8]>, map: impl Fn(u8) -> u8) -> Cow<'a, [
 fn trim(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let start = value
         .iter()
-        .position(|byte| !byte.is_ascii_whitespace())
+        .position(|byte| !is_trim_whitespace(*byte))
         .unwrap_or(value.len());
     let end = value
         .iter()
-        .rposition(|byte| !byte.is_ascii_whitespace())
+        .rposition(|byte| !is_trim_whitespace(*byte))
         .map_or(start, |i| i + 1);
     if start == 0 && end == value.len() {
         value
@@ -1236,7 +1236,7 @@ fn trim(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 fn trim_left(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let start = value
         .iter()
-        .position(|byte| !byte.is_ascii_whitespace())
+        .position(|byte| !is_trim_whitespace(*byte))
         .unwrap_or(value.len());
     if start == 0 {
         value
@@ -1248,13 +1248,19 @@ fn trim_left(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 fn trim_right(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let end = value
         .iter()
-        .rposition(|byte| !byte.is_ascii_whitespace())
+        .rposition(|byte| !is_trim_whitespace(*byte))
         .map_or(0, |index| index + 1);
     if end == value.len() {
         value
     } else {
         Cow::Owned(value[..end].to_vec())
     }
+}
+
+// ModSecurity's default C-locale trim semantics include vertical tab, which
+// Rust's `u8::is_ascii_whitespace` intentionally does not classify as space.
+fn is_trim_whitespace(byte: u8) -> bool {
+    byte.is_ascii_whitespace() || byte == b'\x0b'
 }
 
 fn remove_nulls(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1892,6 +1898,45 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2520", &[Transformation::UrlDecode]).as_ref(),
             b"%20"
+        );
+    }
+
+    #[test]
+    fn trim_family_is_byte_oriented_and_preserves_interior_and_unchanged_values() {
+        for transformation in [
+            Transformation::Trim,
+            Transformation::TrimLeft,
+            Transformation::TrimRight,
+        ] {
+            assert_eq!(apply_transformations(b"", &[transformation]).as_ref(), b"");
+            assert_eq!(
+                apply_transformations(b"pear", &[transformation]).as_ref(),
+                b"pear"
+            );
+            assert_eq!(
+                apply_transformations(b"pe ar", &[transformation]).as_ref(),
+                b"pe ar"
+            );
+        }
+        assert_eq!(
+            apply_transformations(b" \t\x0bpear \t\x0b", &[Transformation::Trim]).as_ref(),
+            b"pear"
+        );
+        assert_eq!(
+            apply_transformations(b" \t\x0bpear \t\x0b", &[Transformation::TrimLeft]).as_ref(),
+            b"pear \t\x0b"
+        );
+        assert_eq!(
+            apply_transformations(b" \t\x0bpear \t\x0b", &[Transformation::TrimRight]).as_ref(),
+            b" \t\x0bpear"
+        );
+        assert_eq!(
+            apply_transformations(b"pe\x0bar", &[Transformation::Trim]).as_ref(),
+            b"pe\x0bar"
+        );
+        assert_eq!(
+            apply_transformations(b" \t\x0b", &[Transformation::Trim]).as_ref(),
+            b""
         );
     }
 
