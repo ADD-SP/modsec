@@ -154,7 +154,7 @@ mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    UploadMetadata, parse_form, parse_query, parse_query_with_separator,
+    ResponseBodyBuilder, UploadMetadata, parse_form, parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -459,6 +459,16 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe delivery to the host-facing rule log channel. This is distinct
+    /// from retaining a record in `Transaction::messages()` and from `on_message`:
+    /// it is called for the measured effective non-disruptive logged matches that
+    /// deliver host warnings and have a retained record. A retained record alone does
+    /// not imply delivery: disruptive matches are reported by `on_message` (when
+    /// retained) and the transaction outcome, not this warning channel. The delivery
+    /// carries its retained occurrence and record. This callback is synchronous and
+    /// infallible; borrowed data is valid only during the call, and panics are
+    /// contained like other observer callbacks.
+    fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -485,6 +495,30 @@ pub struct MessageObservation<'a> {
     /// Status requested by an effective deny action, if any.
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
+    pub message: &'a RuleMessage,
+}
+
+/// A measured host-facing warning delivery for an effective non-disruptive rule
+/// `log` action. The current public mapping emits this event only when the callback
+/// delivery has a corresponding retained message; a retained message alone does not
+/// imply delivery. Disruptive rule logging is represented by the transaction
+/// intervention rather than this warning callback. Fields are borrowed only during
+/// the synchronous callback.
+#[derive(Debug, Clone, Copy)]
+pub struct LogDeliveryObservation<'a> {
+    /// Process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Matched rule identifier, when present.
+    pub rule_id: RuleId,
+    /// Position in retained `messages()` for this delivery.
+    pub occurrence: usize,
+    /// Effective outcome of this logged rule.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Retained record associated with this delivery, if any.
     pub message: &'a RuleMessage,
 }
 
@@ -735,6 +769,11 @@ enum RuleAction {
     },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
+    /// Add or remove an ordinary audit part in this transaction.
+    ModifyAuditPart {
+        part: AuditLogPart,
+        add: bool,
+    },
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Select XML request-body parsing for later request-body phases.
@@ -834,6 +873,7 @@ pub struct RuleSet {
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
+    resource_collection: collections::ResourceCollection,
     global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
@@ -998,6 +1038,7 @@ impl RuleSet {
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
+            audit_parts: Some(self.audit_log_parts.clone()),
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
@@ -1955,6 +1996,8 @@ impl Engine {
             log_type: audit_log_type,
             path,
         });
+        let collections = collections::CollectionStore::default();
+        let resource_collection = collections::ResourceCollection::from_store(collections.clone());
         Ok(RuleSet {
             rule_origins,
             phase_observer: None,
@@ -1964,7 +2007,8 @@ impl Engine {
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
-            collections: collections::CollectionStore::default(),
+            collections,
+            resource_collection,
             global_collection: collections::GlobalCollection::new(),
             component_signatures: compiled.component_signatures,
             response_body_access,
@@ -2193,6 +2237,7 @@ pub struct Transaction<'s, 'r> {
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
+    audit_parts: Option<Vec<AuditLogPart>>,
     global_binding: collections::GlobalBinding,
     labels: Vec<String>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
@@ -2446,6 +2491,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn collections(&self) -> &collections::CollectionStore {
         &self.collections
     }
+    /// Bind this transaction to a literal RESOURCE key in its ruleset's shared store.
+    /// The handle is safe to retain for this transaction; other transactions from
+    /// cloned rulesets share its values, while independently loaded rulesets do not.
+    pub fn bind_resource(
+        &self,
+        key: impl Into<String>,
+    ) -> Result<collections::ResourceBinding, collections::ResourceBindingError> {
+        self.ruleset.resource_collection.bind(key)
+    }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {
         self.ip_collection_key.as_deref()
@@ -2483,7 +2537,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.audit_decision != Some(true) {
             return None;
         }
-        let requested = self.ruleset.audit_log_parts.to_vec();
+        let requested = self
+            .audit_parts
+            .as_ref()
+            .unwrap_or(&self.ruleset.audit_log_parts);
         // v3.0.17 serial output is canonical regardless of directive order;
         // preserve that observable ordering in this host-side projection.
         let parts = [
@@ -2683,7 +2740,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
-        self.request.unique_id()
+        self.request.effective_unique_id()
     }
 
     /// Read a transaction-local TX value as bytes.
@@ -2796,6 +2853,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
+            &mut self.audit_parts,
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
@@ -3322,6 +3380,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
+            &mut self.audit_parts,
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),

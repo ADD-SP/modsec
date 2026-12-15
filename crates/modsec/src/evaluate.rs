@@ -196,6 +196,7 @@ pub(super) fn request_headers(
     request_body_error: bool,
     request_body_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
+    audit_parts: &mut Option<Vec<crate::AuditLogPart>>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
     unicode_map: Option<&crate::UnicodeMap>,
@@ -1414,6 +1415,8 @@ pub(super) fn request_headers(
                                     global_binding,
                                     global_collection_key.as_deref().unwrap_or(""),
                                     rule.revision.as_deref(),
+                                    collections,
+                                    ip_collection_key.as_deref(),
                                 ),
                             )
                             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
@@ -1517,6 +1520,16 @@ pub(super) fn request_headers(
                     removed_targets_by_tag.push((tag.clone(), target.clone()))
                 }
                 RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
+                RuleAction::ModifyAuditPart { part, add } => {
+                    let parts = audit_parts.get_or_insert_with(Vec::new);
+                    if *add {
+                        if !parts.contains(part) {
+                            parts.push(*part);
+                        }
+                    } else {
+                        parts.retain(|candidate| candidate != part);
+                    }
+                }
                 RuleAction::RemoveById { ids, ranges } => {
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
@@ -1653,7 +1666,13 @@ pub(super) fn request_headers(
                                         )
                                     })?;
                                 let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
-                                let name = std::str::from_utf8(name).map_err(|_| {
+                                let context = (matched_value.as_slice(), matched_name.as_slice());
+                                let name = if name.eq_ignore_ascii_case(b"%{MATCHED_VAR}") {
+                                    context.0.to_vec()
+                                } else {
+                                    name.to_vec()
+                                };
+                                let name = std::str::from_utf8(&name).map_err(|_| {
                                     StateError::InvalidSetVar(
                                         String::from_utf8_lossy(expression).into_owned(),
                                     )
@@ -1666,7 +1685,6 @@ pub(super) fn request_headers(
                                     )
                                     .into());
                                 }
-                                let context = (matched_value.as_slice(), matched_name.as_slice());
                                 let expanded = state.expand_bytes_with_context(
                                     operand,
                                     Some(context),
@@ -1710,7 +1728,19 @@ pub(super) fn request_headers(
                                     )
                                 })?;
                             let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
-                            let name = std::str::from_utf8(name).map_err(|_| {
+                            let matched_context = matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()));
+                            let name = if name.eq_ignore_ascii_case(b"%{MATCHED_VAR}") {
+                                matched_context
+                                    .map(|(value, _)| value.to_vec())
+                                    .ok_or_else(|| {
+                                        StateError::MissingVariable("MATCHED_VAR".to_owned())
+                                    })?
+                            } else {
+                                name.to_vec()
+                            };
+                            let name = std::str::from_utf8(&name).map_err(|_| {
                                 StateError::InvalidSetVar(
                                     String::from_utf8_lossy(expression).into_owned(),
                                 )
@@ -1725,9 +1755,7 @@ pub(super) fn request_headers(
                             }
                             let expanded = state.expand_bytes_with_context(
                                 operand,
-                                matched
-                                    .as_ref()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                matched_context,
                                 Some(request.method()),
                             )?;
                             collections
@@ -1977,6 +2005,8 @@ pub(super) fn request_headers(
                                 global_binding,
                                 global_collection_key.as_deref().unwrap_or(""),
                                 rule.revision.as_deref(),
+                                collections,
+                                ip_collection_key.as_deref(),
                             ),
                         )
                         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
@@ -2039,6 +2069,20 @@ pub(super) fn request_headers(
                         message: &messages[occurrence],
                     })
                 }));
+                if rule.log {
+                    let event = crate::LogDeliveryObservation {
+                        transaction_id,
+                        phase,
+                        rule_id: rule.id,
+                        occurrence,
+                        decision: message_contexts[occurrence].decision,
+                        status: message_contexts[occurrence].status,
+                        message: &messages[occurrence],
+                    };
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        observer.on_log_delivery(event)
+                    }));
+                }
             }
         }
         if let Some(key) = pending_ip_key {
@@ -2168,6 +2212,7 @@ mod tests {
                 false,
                 None,
                 &mut None,
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
@@ -2205,6 +2250,7 @@ mod tests {
                 false,
                 None,
                 &mut None,
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
@@ -2238,6 +2284,7 @@ mod tests {
                 "",
                 false,
                 None,
+                &mut None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -2330,6 +2377,7 @@ mod tests {
                 false,
                 None,
                 &mut None,
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
@@ -2403,6 +2451,7 @@ mod tests {
                 "",
                 false,
                 None,
+                &mut None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),

@@ -1,0 +1,3 @@
+# Transaction-local audit section controls
+
+`ctl:auditLogParts=+B` adds the ordinary request-header section B and `ctl:auditLogParts=-B` removes it from the current transaction's selected-section projection. The action takes effect only when its rule matches. It does not alter the configured baseline or another transaction sharing the ruleset. Controls run in action order; repeated add/remove operations are idempotent. The projection keeps canonical section order and always includes mandatory A and Z. Currently only B forms are supported; malformed and other section controls fail rule loading. This describes effective projected membership, not full ModSecurity audit serialization.

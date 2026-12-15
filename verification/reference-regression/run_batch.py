@@ -277,13 +277,19 @@ def main():
                                          "stderr": child_output_evidence(result.stderr)}}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
-            if result.returncode == 0 and isinstance(parsed_child, dict):
+            if isinstance(parsed_child, dict) and isinstance(parsed_child.get("stages"), list):
                 observation = parsed_child
-                item = {"source": source, **identity, "status": "observed", "execution": "child_result_valid",
+                item = {"source": source, **identity, "status": "observed" if result.returncode == 0 else "failure",
+                        "category": "native_observation" if result.returncode == 0 else "child_nonzero_with_observation",
+                        "execution": "child_result_valid" if result.returncode == 0 else "child_nonzero_result_valid",
                         "raw_case": record,
                         "observation": observation,
                         "child_exit_code": result.returncode,
                         "http_assertion": observation.get("http_assertion")}
+                if result.returncode != 0:
+                    item["child_exit_code"] = result.returncode
+                    item["child_output"] = {"stdout": child_output_evidence(result.stdout),
+                                             "stderr": child_output_evidence(result.stderr)}
                 item["expected_key_dispositions"] = account_expected_keys(
                     record.get("expected", {}) if isinstance(record, dict) else {}, observation)
                 item["unknown_expectation_keys"] = sorted(k for k, v in item["expected_key_dispositions"].items()

@@ -1,0 +1,120 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paired_report
+
+
+class PairedReportTests(unittest.TestCase):
+    def setUp(self):
+        self.discovery = {"cases": [{"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
+            "sha256": "fruit-hash", "case": {"name": "contains", "input": "apple", "param": "pear", "ret": 1}},
+            {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
+             "sha256": "transform-hash", "case": {"name": "lowercase", "input": "APPLE", "output": "apple"}}]}
+
+    def stream(self, side, obs=True):
+        operator = {"id": "operators:operators/fruit.json#0", "category": "operators", "source": "operators/fruit.json", "ordinal": 0,
+            "expected_raw": 1, "expected": True, "observation": obs, "assertion": "pass" if obs else "fail",
+            "effective_input_hex": b"apple".hex(), "effective_param_hex": b"pear".hex(),
+            "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1", "adapter_error": None}
+        trans = {"id": "transformations:transformations/fruit.json#0", "category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
+            "input_hex": b"APPLE".hex(), "input_sha256": __import__("hashlib").sha256(b"APPLE").hexdigest(),
+            "conversion_evidence": "upstream_json2bin_v1", "expected_output_hex": b"apple".hex(), "expected_output_raw": "apple",
+            "expected_output_state": "assertable", "actual_output_hex": b"apple".hex(), "actual_equals_expected": True,
+            "assertion": "pass", "adapter_error": None}
+        return {"side": side, "producer": paired_report.PRODUCERS[side], "source_sha256": "fruit-hash",
+                "rows": [operator, trans]}
+
+    def test_two_independently_attested_sides(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = "transform-hash"
+        r["rows"][1]["source_sha256"] = "transform-hash"
+        result = paired_report.report(self.discovery, n, r)
+        self.assertEqual([x["status"] for x in result["comparisons"]], ["compared", "compared"])
+        # Both failed the same fixture assertion but their actuals differ.
+        n["rows"][0]["observation"] = False
+        n["rows"][0]["assertion"] = "fail"
+        r["rows"][0]["observation"] = False
+        r["rows"][0]["assertion"] = "fail"
+        result = paired_report.report(self.discovery, n, r)
+        op = next(x for x in result["comparisons"] if x["identity"][0] == "operators")
+        self.assertTrue(op["actuals_equal"])
+        r["rows"][0]["observation"] = True
+        r["rows"][0]["assertion"] = "pass"
+        self.assertFalse(next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")["actuals_equal"])
+
+    def test_side_attestation_missing_duplicate_stale_and_malformed(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        r["side"] = "native"
+        self.assertTrue(all(x["status"] != "compared" for x in paired_report.report(self.discovery, n, r)["comparisons"]))
+        r["side"] = "rust"
+        r["rows"][0]["source_sha256"] = "stale"
+        self.assertEqual(next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")["status"], "unavailable")
+        r["rows"][0]["ordinal"] = "zero"
+        self.assertTrue(any(x["status"] in ("unavailable", "missing_sibling") for x in paired_report.report(self.discovery, n, r)["comparisons"]))
+        r["rows"][0]["ordinal"] = 0
+        r["rows"].append(dict(r["rows"][0]))
+        self.assertTrue(any(x["status"] == "ambiguous" for x in paired_report.report(self.discovery, n, r)["comparisons"]))
+
+    def test_duplicate_on_native_left_is_ambiguous(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        n["rows"].append(dict(n["rows"][0]))
+        op = next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")
+        self.assertEqual(op["status"], "ambiguous")
+
+    def test_invalid_whole_stream_is_side_specific_unavailable(self):
+        n, r = self.stream("native"), self.stream("rust")
+        r["producer"] = "wrong-producer"
+        result = paired_report.report(self.discovery, n, r)
+        self.assertEqual(result["streams"]["rust"]["status"], "unavailable")
+        self.assertIn("producer_mismatch", result["streams"]["rust"]["reasons"])
+        self.assertEqual(result["streams"]["native"]["status"], "available")
+        self.assertTrue(all(x["status"] == "unavailable" and "rust" in x["unavailable_sides"] for x in result["comparisons"]))
+
+    def test_non_object_rows_are_preserved_as_invalid_not_missing(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        n["rows"].append("malformed fruit row")
+        result = paired_report.report(self.discovery, n, r)
+        self.assertEqual(result["streams"]["native"]["status"], "available")
+        invalid = result["malformed_rows"]["native"]
+        self.assertEqual(invalid, [{"row_index": 2, "value": "malformed fruit row", "status": "invalid_non_object_row"}])
+        self.assertTrue(any(row.get("status") == "invalid_non_object_row" for row in result["streams"]["native"]["rows"]))
+        self.assertEqual([row["status"] for row in result["comparisons"]], ["compared", "compared"])
+
+    def test_literal_operator_input_must_match_converted_fixture_bytes(self):
+        n, r = self.stream("native"), self.stream("rust")
+        n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
+        n["rows"][0]["effective_input_hex"] = b"\\x61pple".hex()
+        n["rows"][0]["observation"] = r["rows"][0]["observation"] = False
+        n["rows"][0]["assertion"] = r["rows"][0]["assertion"] = "fail"
+        op = next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")
+        self.assertEqual(op["status"], "unavailable")
+        self.assertIsNone(op["actuals_equal"])
+
+    def test_empty_transformation_output_is_distinct_from_absent_output(self):
+        discovery = {"cases": [{"category": "transformations", "source": "transformations/empty.json", "ordinal": 0,
+            "sha256": "empty-hash", "case": {"name": "identity", "input": "x", "output": ""}}]}
+        def stream(side):
+            row = {"id": "transformations:transformations/empty.json#0", "category": "transformations",
+                "source": "transformations/empty.json", "ordinal": 0, "input_hex": b"x".hex(),
+                "input_sha256": __import__("hashlib").sha256(b"x").hexdigest(),
+                "conversion_evidence": "upstream_json2bin_v1", "expected_output_hex": "", "expected_output_raw": "",
+                "expected_output_state": "assertable", "actual_output_hex": "", "actual_equals_expected": True,
+                "assertion": "pass", "adapter_error": None}
+            return {"side": side, "producer": paired_report.PRODUCERS[side], "source_sha256": "empty-hash", "rows": [row]}
+        n, r = stream("native"), stream("rust")
+        compared = paired_report.report(discovery, n, r)["comparisons"][0]
+        self.assertEqual(compared["status"], "compared")
+        self.assertEqual(compared["native_actual"], "")
+        del r["rows"][0]["actual_output_hex"]
+        absent = paired_report.report(discovery, n, r)["comparisons"][0]
+        self.assertEqual(absent["status"], "unavailable")
+        self.assertIsNone(absent["actuals_equal"])
+
+
+if __name__ == "__main__":
+    unittest.main()

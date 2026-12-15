@@ -93,7 +93,7 @@ class BatchIntegrationKats(unittest.TestCase):
     def child(self, stdout="", stderr="", code=0):
         return subprocess.CompletedProcess(["synthetic-child"], code, stdout, stderr)
 
-    def test_nonzero_child_json_is_process_failure_not_observation(self):
+    def test_nonzero_child_json_retains_reliable_observation_but_stays_failure(self):
         observation = {"stages": [{"intervention": True, "url": ""}],
                        "observed_http_code": 418, "http_assertion": "mismatch",
                        "server_log_raw_base64": base64.b64encode(b"fruit").decode()}
@@ -105,12 +105,12 @@ class BatchIntegrationKats(unittest.TestCase):
             rows, summary = self.invoke_batch(root, [self.child(json.dumps(observation), code=7)])
         row = rows[0]
         self.assertEqual(row["status"], "failure")
-        self.assertEqual(row["execution"], "child_nonzero_exit")
-        self.assertNotIn("observation", row)
-        self.assertEqual(row["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
-        self.assertEqual(row["expected_key_dispositions"]["error_log"]["assertion"], "not_evaluated")
-        self.assertNotIn(row["expected_key_dispositions"]["redirect_url"]["assertion"],
-                         {"matched", "mismatch"})
+        self.assertEqual(row["execution"], "child_nonzero_result_valid")
+        self.assertEqual(row["observation"], observation)
+        self.assertEqual(row["child_exit_code"], 7)
+        self.assertEqual(row["expected_key_dispositions"]["http_code"]["assertion"], "mismatch")
+        self.assertEqual(row["expected_key_dispositions"]["error_log"]["assertion"], "matched")
+        self.assertEqual(row["expected_key_dispositions"]["redirect_url"]["assertion"], "matched")
         self.assertEqual(row["expected_key_dispositions"]["extra"]["assertion"], "unknown_expectation")
         self.assertEqual(summary["failures"], 1)
 

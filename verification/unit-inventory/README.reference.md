@@ -31,16 +31,28 @@ prefix is indeterminate upstream because `sscanf` leaves its destination
 uninitialized; the adapter leaves that token textual rather than claiming an
 expected value.
 
-The replay driver records actual values and separately compares operator
-`ret` with actual verdict and transformation `output` with actual transformed
-bytes. The native caller creates the upstream-style context and transaction;
-operator cases build `RuleWithActions` (including the fixture capture action),
-`RuleMessage`, evaluate and read TX:0. However, the positive capture known-answer
-is not established: current native probe `rx/(foo)(bar)/foobar` reports
-`MATCH` but exposes the unmodified input rather than a verified capture.
+The upstream harness contract is directly visible in pinned
+`/opt/modsecurity-3.0.17/test/unit/unit.cc`: `OperatorTest::eval` lines 103–124
+creates the capture action only when requested, evaluates, initializes a
+default `UnitTestResult`, and copies TX:0 into `result.output` only when capture
+was requested and TX:0 exists. Its `check` lines 130–139 compares output when
+capture is requested or expected output is nonempty. The replay driver follows
+this projection contract; it separately records native outputs rather than
+substituting expected values. The native caller creates the upstream-style
+context and transaction; operator cases build `RuleWithActions`, `RuleMessage`,
+evaluate and read TX:0. The old `rx/(foo)(bar)/foobar` probe only established
+MATCH with output `foobar`, equal to input, and so was nondiscriminating.
 Therefore capture fixtures are labeled `unsupported-capture`, never passes.
 Capture remains unsupported/unverified in this slice. The original `make check`
 verdict is distinct from this adapter's computed actual values and comparisons.
+The synthetic producer KAT now also uses `(pear)` against `ripe pear` and
+`ripe apple`, with capture both requested and omitted. Its observed verdicts
+are MATCH/MATCH/NO_MATCH; TX:0 is `pear` only for the matching capture-requested
+case, and empty for the other two. This distinguishes the observed subgroup
+from the full input (`ripe pear`) and match return value, and from omitted
+capture. It establishes this direct operator producer result only, not every
+capture or complete rule-engine behavior. No expected capture is inferred:
+the assertion is grounded in the producer's actual output.
 Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 

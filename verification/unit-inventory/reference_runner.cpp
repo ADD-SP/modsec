@@ -77,7 +77,10 @@ int main() {
             modsecurity::RuleWithActions rule{actions.release(), nullptr, "dummy.conf", -1};
             modsecurity::RuleMessage message{rule, transaction};
             const bool matched = op->evaluate(&transaction, &rule, value, message);
-            std::string captured = value;
+            // unit.cc leaves UnitTestResult::output default-empty. Only the
+            // TX:0 projection below is observable when capture was requested;
+            // never substitute the operator input for absent capture data.
+            std::string captured;
             if (capture == "1") {
                 captured.clear();
                 auto tx0 = transaction.m_collections.m_tx_collection->resolveFirst("0");

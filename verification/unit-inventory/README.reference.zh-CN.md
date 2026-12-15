@@ -4,7 +4,9 @@
 
 原生操作符工厂使用不带规则语法 `@` 前缀的名称：应为 `rx`，而不是 `@rx`。未知名称返回 `ERROR` 行，不会终止后续输入。运行 `python3 verification/unit-inventory/run_reference.py` 会检查转换、contains、rx 匹配与不匹配、无效 `@rx` 以及控制字节往返。期望值仅用于断言，绝不会替代运行器输出。
 
-回放器记录实际计算值，并分别比较操作符 `ret` 与实际 verdict、转换函数 `output` 与实际转换字节。原生调用器建立与上游相同类型的 context 和 transaction；操作符用 fixture 的 capture action 构造 `RuleWithActions`、`RuleMessage`，求值并读取 TX:0。但正向 capture 已知答案尚未确立：当前 `rx/(foo)(bar)/foobar` 探测返回 `MATCH`，读取结果却是未修改输入，而非已确认的 capture。因此 capture fixture 标记为 `unsupported-capture`，绝不算通过；本切片的 capture 保持不支持/未验证。官方 `make check` 与本适配器的实际值及比较结果是不同的 verdict。
+上游 harness 契约可直接在固定源码 `/opt/modsecurity-3.0.17/test/unit/unit.cc` 核实：`OperatorTest::eval` 第 103–124 行仅在请求 capture 时创建 action，执行求值，初始化默认 `UnitTestResult`，并仅在请求 capture 且 TX:0 存在时复制到 `result.output`。第 130–139 行的 `check` 在请求 capture 或预期 output 非空时比较输出。回放器遵循该 projection 契约，记录原生实际输出而不代入预期值。原生调用器建立相同类型 context 和 transaction，构造 `RuleWithActions`、`RuleMessage`、求值并读取 TX:0。旧的 `rx/(foo)(bar)/foobar` 探测虽返回 MATCH，但输出 `foobar` 与输入相同，无法区分来源。
+
+合成 producer KAT 另以 `(pear)` 匹配 `ripe pear` 和 `ripe apple`，并分别请求和省略 capture。实测 verdict 为 MATCH/MATCH/NO_MATCH；仅匹配且请求 capture 的 TX:0 为 `pear`，另外两项为空。这将实际观测到的 subgroup 与完整输入（`ripe pear`）、match 返回值及省略 capture 区分开。该证据仅确立直接 operator producer 的结果，不代表所有 capture 或完整规则引擎行为。断言依据 producer 实际输出，并非从正则表达式推断预期值。
 
 官方回归测试可在 `/opt/modsecurity-3.0.17` 运行 `make check`。fixture 清单用 `python3 verification/unit-inventory/extract.py` 查看。仅使用本地合成输入，不向网络发送流量；适配器不修改或插桩官方安装。
 
