@@ -23,4 +23,44 @@ int main() {
     if (has) std::cout << " STATUS=" << intervention.status;
     std::cout << "\n";
   }
+
+  // Distinct immutable RulesSet objects prove that expansion is attached to
+  // the selected ruleset rather than leaking through process/global state.
+  for (const std::string app : {"mango", "guava"}) {
+    RulesSet rules;
+    const std::string text = "SecRuleEngine On\nSecWebAppId " + app +
+      "\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9010,phase:1,pass,setvar:tx.label=%{WEBAPPID}\"\n" +
+      "SecRule TX:label \"@streq " + app +
+      "\" \"id:9011,phase:1,deny,status:421\"\n";
+    const int loaded = rules.load(text.c_str());
+    Transaction tx(&ms, &rules, nullptr);
+    tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+    tx.processURI("/", "GET", "1.1"); tx.addRequestHeader("Host", "localhost");
+    const int rc = tx.processRequestHeaders(); ModSecurityIntervention intervention{};
+    const bool has = tx.intervention(&intervention);
+    std::cout << "ISOLATED=" << app << " LOAD=" << loaded
+              << " HEADER=" << rc << " INTERVENTION=" << has;
+    if (has) std::cout << " STATUS=" << intervention.status;
+    std::cout << "\n";
+  }
+
+  // Empty TX target predicate is valid here, avoiding the native parser's
+  // rejection of an empty @streq operand for a direct WEBAPPID rule.
+  {
+    RulesSet rules;
+    const std::string text =
+      "SecRuleEngine On\n"
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:9020,phase:1,pass,setvar:tx.label=%{WEBAPPID}\"\n"
+      "SecRule TX:label \"@streq expected-nonempty\" \"id:9021,phase:1,deny,status:422\"\n";
+    const int loaded = rules.load(text.c_str());
+    Transaction tx(&ms, &rules, nullptr);
+    tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+    tx.processURI("/", "GET", "1.1"); tx.addRequestHeader("Host", "localhost");
+    const int rc = tx.processRequestHeaders(); ModSecurityIntervention intervention{};
+    const bool has = tx.intervention(&intervention);
+    std::cout << "OMITTED_ASSIGNMENT LOAD=" << loaded << " HEADER=" << rc
+              << " INTERVENTION=" << has;
+    if (has) std::cout << " STATUS=" << intervention.status;
+    std::cout << "\n";
+  }
 }
