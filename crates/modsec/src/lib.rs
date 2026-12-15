@@ -2648,21 +2648,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .or(self.request.query_arguments());
         let is_json = self.request_body_processor == "JSON";
         let request = if is_json {
-            let request = match (query_arguments, body_arguments.as_deref()) {
+            match (query_arguments, body_arguments.as_deref()) {
                 (Some(_query), Some(body)) => request.with_json_arguments(body),
-                (Some(query), None) => request.with_argument_sources(Some(query), self.request.form_arguments()),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
                 (None, Some(body)) => request.with_json_arguments(body),
                 (None, None) => request,
-            };
-            request
-        } else { match (query_arguments, body_arguments.as_deref()) {
-            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
-            (Some(query), None) => {
-                request.with_argument_sources(Some(query), self.request.form_arguments())
             }
-            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
-            (None, None) => request,
-        }};
+        } else {
+            match (query_arguments, body_arguments.as_deref()) {
+                (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
+                (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+                (None, None) => request,
+            }
+        };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
             .flatten();
