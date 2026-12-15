@@ -1320,6 +1320,7 @@ impl RuleSet {
             state,
             messages: Vec::new(),
             message_contexts: Vec::new(),
+            message_logdata_bytes: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -2882,6 +2883,8 @@ pub struct Transaction<'s, 'r> {
     messages: Vec<RuleMessage>,
     /// Transaction-owned attribution parallel to the compatibility message records.
     message_contexts: Vec<RuleMessageContext>,
+    /// Lossless bytes for supported retained logdata, indexed like `messages`.
+    message_logdata_bytes: Vec<Option<Vec<u8>>>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -3192,6 +3195,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+
+    /// Return original expanded bytes for a retained ordinary phase-1 logdata value.
+    /// Returns `None` for an invalid index, absent logdata, or unsupported message path.
+    /// This is distinct from the display-oriented `RuleMessage::logdata` string.
+    pub fn message_logdata_bytes(&self, index: usize) -> Option<&[u8]> {
+        let retained = self.message_logdata_bytes.get(index)?.as_deref()?;
+        if retained.is_empty() {
+            self.messages
+                .get(index)?
+                .logdata
+                .as_deref()
+                .map(str::as_bytes)
+        } else {
+            Some(retained)
+        }
     }
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
@@ -3812,6 +3831,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observer_transaction_id,
             &mut self.messages,
             &mut self.message_contexts,
+            &mut self.message_logdata_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4499,6 +4519,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observer_transaction_id,
             &mut self.messages,
             &mut self.message_contexts,
+            &mut self.message_logdata_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
