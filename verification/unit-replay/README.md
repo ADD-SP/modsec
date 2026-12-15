@@ -104,6 +104,18 @@ claim. The byte protocol is tab-delimited framing with hex payloads; arbitrary
 binary YAML scalar adaptation and general assertion evaluation are out of
 scope.
 
+## File-backed stage evidence (opt-in)
+
+`--stage --file-evidence LOCAL_ROOT` uses `Engine::load_file_with_receipt` and
+emits ordered `SOURCE` records (index, hex-encoded resolved path, consumed byte
+length) before `LOAD`. Evidence comes from successful loader reads, not disk
+rereads; failed loads emit no source records and no successful load. Existing
+`--file-profile` and memory `RULES` framing are unchanged. This does not attest
+external resources, native consumption, or rule behavior. English KAT:
+`cargo test -p modsec-unit-replay --locked`. 中文：该模式仅输出实际成功读取的本地来源
+身份与字节长度；不重新读取磁盘，失败加载不输出伪造的成功或部分来源记录。普通内存及
+文件模式帧格式不变；不证明外部资源、原生消费或规则行为。
+
 ## Phrase and regex operator bridge
 
 `containsWord` and `strmatch` inventory cases are dispatched to the production

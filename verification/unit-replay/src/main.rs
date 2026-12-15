@@ -138,15 +138,22 @@ fn process_line(line: &str) -> String {
 fn main() {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--stage") {
-        let profile = match args.as_slice() {
-            [_] => None,
-            [_, flag, root] if flag == "--file-profile" => Some(std::path::PathBuf::from(root)),
+        let (profile, evidence) = match args.as_slice() {
+            [_] => (None, false),
+            [_, flag, root] if flag == "--file-profile" => {
+                (Some(std::path::PathBuf::from(root)), false)
+            }
+            [_, flag, root] if flag == "--file-evidence" => {
+                (Some(std::path::PathBuf::from(root)), true)
+            }
             _ => {
-                eprintln!("usage: modsec-unit-replay --stage [--file-profile LOCAL_ROOT]");
+                eprintln!(
+                    "usage: modsec-unit-replay --stage [--file-profile LOCAL_ROOT | --file-evidence LOCAL_ROOT]"
+                );
                 std::process::exit(2);
             }
         };
-        if !run_stage_stream(profile) {
+        if !run_stage_stream(profile, evidence) {
             std::process::exit(2);
         }
         return;
@@ -175,7 +182,7 @@ struct StageFrame {
     response_body: Option<Vec<u8>>,
 }
 
-fn run_stage_stream(profile: Option<std::path::PathBuf>) -> bool {
+fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool {
     use modsec::{Engine, Header, Request};
     let stdin = io::stdin();
     let mut rules = None;
@@ -184,7 +191,25 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>) -> bool {
     let mut rules_seen = profile.is_some();
     if let Some(root) = profile.as_ref() {
         eprintln!("file_profile\t{}", root.display());
-        match Engine.load_file(root) {
+        let loaded = if evidence {
+            Engine.load_file_with_receipt(root).map(|(set, reads)| {
+                use std::os::unix::ffi::OsStrExt;
+                for (index, read) in reads.iter().enumerate() {
+                    let path: String = read
+                        .resolved_path
+                        .as_os_str()
+                        .as_bytes()
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect();
+                    println!("SOURCE\t{index}\t{path}\t{}", read.bytes.len());
+                }
+                set
+            })
+        } else {
+            Engine.load_file(root)
+        };
+        match loaded {
             Ok(set) => {
                 println!("LOAD\tok\t1");
                 rules = Some(set);
