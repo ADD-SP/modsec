@@ -2260,7 +2260,9 @@ pub(super) fn compile(
         }
     }
     Ok(CompiledRules {
-        mode: mode.unwrap_or(RuleEngineMode::On),
+        // ModSecurity 3.0.17's public rules API starts in DetectionOnly when
+        // SecRuleEngine is omitted; only an explicit On enables intervention.
+        mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
         rules: grouped,
         component_signatures,
         declaration_lines,

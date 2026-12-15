@@ -1179,6 +1179,11 @@ impl Engine {
         })
     }
     /// Load supported directives; any unknown directive or option is an error.
+    ///
+    /// When `SecRuleEngine` is omitted, rules are evaluated in
+    /// [`RuleEngineMode::DetectionOnly`], matching ModSecurity 3.0.17's
+    /// public rules-loading behavior. Specify `SecRuleEngine On` to enable
+    /// disruptive interventions.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
         self.load_impl(
             source,
