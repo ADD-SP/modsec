@@ -144,24 +144,24 @@ fn host_log_delivery_is_correlated_and_nolog_is_not_delivered() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:620,phase:1,pass,log,msg:'ordinary'\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:621,phase:1,deny,status:403,log,msg:'denied'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:624,phase:1,pass,log,msg:'second warning'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:621,phase:1,deny,status:409,log,msg:'denied'\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:622,phase:1,pass,nolog,msg:'hidden'\"\n",
     )).unwrap().with_phase_observer(deliveries.clone());
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(
         tx.process_request_headers().unwrap(),
         modsec::Outcome::Deny {
-            status: 403,
+            status: 409,
             rule_id: 621
         }
     );
-    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages().len(), 3);
     let events = deliveries.0.lock().unwrap();
     assert_eq!(events.len(), 2);
-    assert_eq!(events[0].1, 0);
-    assert_eq!(events[0].2, 620);
-    assert_eq!(events[1].1, 1);
-    assert_eq!(events[1].2, 621);
+    assert_eq!((events[0].1, events[0].2), (0, 620));
+    assert_eq!((events[1].1, events[1].2), (1, 624));
+    assert_eq!(events[0].0, tx.observer_transaction_id());
     assert_eq!(events[0].0, events[1].0);
     let delivered_before = events.len();
     drop(events);
@@ -177,6 +177,20 @@ fn host_log_delivery_is_correlated_and_nolog_is_not_delivered() {
     assert!(no_log_tx.messages().is_empty());
     let mut miss_tx = no_log.transaction(Request::new("POST"));
     miss_tx.process_request_headers().unwrap();
+    assert_eq!(deliveries.0.lock().unwrap().len(), delivered_before);
+
+    let deny_nolog = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:625,phase:1,deny,status:409,nolog,msg:'intervention only'\"\n",
+    )).unwrap().with_phase_observer(deliveries.clone());
+    let mut denied_without_warning = deny_nolog.transaction(Request::new("POST"));
+    assert_eq!(
+        denied_without_warning.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 409,
+            rule_id: 625
+        }
+    );
     assert_eq!(deliveries.0.lock().unwrap().len(), delivered_before);
 }
 

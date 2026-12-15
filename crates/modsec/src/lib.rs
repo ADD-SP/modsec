@@ -461,9 +461,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_message(&self, _event: MessageObservation<'_>) {}
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
-    /// it is called only for an effective `log` rule with a retained message.
-    /// The borrowed record and correlation fields are valid only for this call.
-    /// Delivery is synchronous; panics are contained like other observer callbacks.
+    /// it is called for effective non-disruptive logged rule matches, whether or not
+    /// a record was retained. Disruptive matches are reported by the normal retained
+    /// message callback (when retained) and the transaction outcome, not this host
+    /// warning channel. `occurrence` and `message` are absent when no retained record
+    /// exists. This callback is synchronous, infallible, and borrowed data is valid
+    /// only during the call; panics are contained like other observer callbacks.
     fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
@@ -494,7 +497,11 @@ pub struct MessageObservation<'a> {
     pub message: &'a RuleMessage,
 }
 
-/// A host-facing log delivery for an effective rule `log` action. Unlike `MessageObservation`, a delivery need not have a retained message (for example, `SecAction` without `msg`). Borrowed fields last only for the synchronous callback. `occurrence` is `None` when no record was retained.
+/// A host-facing warning delivery for an effective non-disruptive rule `log` action.
+/// Disruptive rule logging is represented by the transaction intervention rather than
+/// this warning callback. Unlike [`MessageObservation`], a delivery need not have a
+/// retained message (for example, `SecAction` without `msg`). Borrowed fields last
+/// only for the synchronous callback. `occurrence` is `None` when no record was retained.
 #[derive(Debug, Clone, Copy)]
 pub struct LogDeliveryObservation<'a> {
     /// Process-local transaction token.
