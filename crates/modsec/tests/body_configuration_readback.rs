@@ -45,3 +45,26 @@ fn ordered_sources_last_setting_wins_and_repeated_declarations_are_not_reparsed(
     assert_eq!(rules.request_body_policy().limit, 20);
     assert_eq!(rules.xml_args_mode(), XmlArgsMode::Off);
 }
+
+#[test]
+fn effective_body_access_setting_drives_downstream_fruit_label_rule() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecRule ARGS_POST:fruit \"@streq pear\" \"id:972001,phase:2,pass,label:fruit-seen\"\n",
+        ))
+        .unwrap();
+    assert_eq!(rules.request_body_policy().access, BodyAccess::On);
+
+    let request = modsec::Request::with_uri(b"POST", b"/submit")
+        .with_headers(&[modsec::Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }])
+        .with_request_body(b"fruit=pear");
+    let mut tx = rules.transaction(request);
+    assert_eq!(tx.process_request_headers().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(tx.labels(), &["fruit-seen"]);
+}
