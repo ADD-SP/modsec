@@ -3389,6 +3389,67 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
 }
 
 #[test]
+fn json_no_files_limit_retains_measured_error_message_without_changing_parser_policy() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess On\n",
+        "SecRequestBodyLimit 100\n",
+        "SecRequestBodyNoFilesLimit 16\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:98124,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"@eq 1\" \"id:98125,phase:2,pass,log,msg:'body error',logdata:%{REQBODY_ERROR_MSG}\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let limit_message = b"Request body excluding files is bigger than the maximum expected.";
+    for (body, is_over) in [
+        (br#"{"fruit":"pear"}"#.as_slice(), false),
+        (br#"{"fruit":"peach"}"#, true),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.request_body_error(), is_over);
+        assert_eq!(
+            tx.request_body_error_message(),
+            is_over.then_some("Request body excluding files is bigger than the maximum expected.")
+        );
+        let message = tx.messages().iter().find(|m| m.rule_id == 98125);
+        assert_eq!(message.is_some(), is_over);
+        if is_over {
+            assert_eq!(tx.message_logdata_bytes(0), Some(limit_message.as_slice()));
+            assert!(
+                tx.request_body_arguments()
+                    .is_none_or(|args| args.is_empty())
+            );
+        } else {
+            assert!(tx.message_logdata_bytes(0).is_none());
+            assert_eq!(
+                tx.request_body_arguments()
+                    .and_then(|args| args.first())
+                    .map(|a| a.value.as_bytes()),
+                Some(&b"pear"[..])
+            );
+        }
+    }
+    // A fresh ordinary request remains unaffected by the prior over-cap diagnostic.
+    let mut fresh = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"pear"}"#),
+    );
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert!(!fresh.request_body_error());
+    assert_eq!(fresh.request_body_error_message(), None);
+}
+
+#[test]
 fn request_body_marker_collection_counts_compile_and_match() {
     let rules = Engine
         .load(
