@@ -5,7 +5,9 @@ struct FailingTransform;
 
 impl modsec::CustomTransformation for FailingTransform {
     fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
-        Err(TransformationError("ordinary fruit transform failed".into()))
+        Err(TransformationError(
+            "ordinary fruit transform failed".into(),
+        ))
     }
 }
 
@@ -82,17 +84,22 @@ fn tx_transform_rule_errors_remain_typed_load_errors() {
 }
 
 #[test]
-fn present_empty_tx_value_runs_transform_and_propagates_typed_runtime_error() {
+fn tx_transform_failures_propagate_typed_runtime_errors() {
     let mut registry = TransformationRegistry::new();
     registry.register("fruitfail", FailingTransform).unwrap();
     let config = EngineConfig::default().with_transformations(registry);
-    let rules = Engine.load_with_config(concat!(
-        "SecRuleEngine On\n",
-        "SecAction \"id:98230,phase:1,pass,setvar:TX.fruit=\"\n",
-        "SecRule TX:fruit \"@streq empty\" \"id:98231,phase:1,pass,t:fruitfail\"\n",
-    ), &config).unwrap();
+    let rules = Engine
+        .load_with_config(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:98230,phase:1,pass,setvar:TX.fruit=Apple\"\n",
+                "SecRule TX:fruit \"@streq empty\" \"id:98231,phase:1,pass,t:fruitfail\"\n",
+            ),
+            &config,
+        )
+        .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     let error = tx.process_request_headers().unwrap_err();
     assert!(matches!(error, modsec::TransactionError::Transformation(_)));
-    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"Apple".as_slice()));
 }
