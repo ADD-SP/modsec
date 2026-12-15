@@ -29,7 +29,7 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
         modsec::RuleMessageDecision::Deny
     );
     assert_eq!(post.message_contexts()[0].status, Some(402));
-    assert!(post.message_contexts()[0].origin.is_none());
+    assert_eq!(post.message_contexts()[0].origin, None);
     assert_eq!(
         post.message_match_reason(0),
         Some(&MatchReason::RequestMethodEquals {
@@ -41,6 +41,46 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
     let mut get = rules.transaction(Request::new("GET"));
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     assert!(get.messages().is_empty());
+}
+
+#[test]
+fn included_rule_message_origin_uses_declaration_identity_and_source_line() {
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let unique = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("modsec-message-origin-{unique}"));
+    fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.conf");
+    let child = dir.join("child.conf");
+    fs::write(&child, "SecRuleEngine On\n# declaration follows\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1701,phase:1,deny,status:417,msg:'origin'\"\n").unwrap();
+    fs::write(&main, "Include child.conf\n").unwrap();
+
+    let rules = Engine.load_file(&main).unwrap();
+    let expected = rules.rule_origin(1701).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 417,
+            rule_id: 1701
+        }
+    );
+    let message = &tx.messages()[0];
+    let context = &tx.message_contexts()[0];
+    assert_eq!(context.transaction_id, tx.observer_transaction_id());
+    let actual = context.origin.as_ref().unwrap();
+    assert_eq!(actual.path, expected.path());
+    assert_eq!(actual.line, expected.line());
+    assert_eq!(actual.path, child);
+    assert_eq!(actual.line, 3);
+    fs::remove_dir_all(dir).unwrap();
+    assert_eq!(message.rule_id, 1701);
 }
 
 #[test]
@@ -61,6 +101,55 @@ fn ordinary_msg_projection_preserves_transaction_phase_and_effective_decision() 
         modsec::RuleMessageDecision::Ordinary
     );
     assert_eq!(record.message.as_deref(), Some("ordinary"));
+}
+
+#[test]
+fn nolog_suppresses_saved_message_but_observer_reports_effective_rule_decision() {
+    use modsec::{Observer, PhaseEvent, PhaseObservation, RuleObservation};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug, Default)]
+    struct Events(Arc<Mutex<Vec<RuleObservation>>>);
+    impl Observer for Events {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_rule_context(&self, event: RuleObservation) {
+            self.0.lock().unwrap().push(event);
+        }
+        fn on_phase_context(&self, _: PhaseObservation) {}
+    }
+
+    let events = Events::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1702,phase:1,deny,status:416,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1703,phase:1,deny,status:415,nolog\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut post = rules.transaction(Request::new("POST"));
+    let id = post.observer_transaction_id();
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 416,
+            rule_id: 1702
+        }
+    );
+    assert!(post.messages().is_empty());
+    assert!(post.message_contexts().is_empty());
+    assert_eq!(
+        events.0.lock().unwrap().as_slice(),
+        &[RuleObservation {
+            transaction_id: id,
+            phase: 1,
+            rule: modsec::RuleEvent {
+                rule_id: 1702,
+                matched: true,
+                intervention: Some(416)
+            },
+        }]
+    );
 }
 
 #[test]
