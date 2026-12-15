@@ -1,0 +1,5 @@
+# Synthetic native transformation KAT
+
+`test_native_transform_kat.py` is a separate, explicitly invoked entry point for a fixed fruit-only synthetic dataset. It invokes the mapped `replay_cases` producer and the local `reference_runner` binary to exercise native `lowercase` and `none` transformation dispatch. It tests empty output, absent expected output, native error/unavailable output, and the missing operator-parameter distinction. A valid measurement with a mismatching expected value is reported as a reliable assertion failure, distinct from an unavailable observation.
+
+Run only this entry point with `python3 -m unittest verification/unit-inventory/test_native_transform_kat.py`. Static scope: importing `run_reference.py` defines helpers and constants only; this test does not call its `main`, discover fixture trees, read source fixtures, or consume previous reports/output. `setUpClass` compiles the local verification binary using the configured local ModSecurity source; test inputs are embedded synthetic strings. This is a narrow native producer KAT, not Rust pairing, corpus validation, or a compatibility claim.

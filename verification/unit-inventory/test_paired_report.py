@@ -126,7 +126,8 @@ class PairedReportTests(unittest.TestCase):
                          ["fruit-hash", "different-fruit-digest"])
         self.assertEqual([row["disposition"] for row in ledger], ["duplicate_source"] * 2)
         self.assertTrue(all(row["pair_disposition"] == "unavailable" for row in ledger))
-        self.assertTrue(all(row["native_observations"] == [] and row["rust_observations"] == [] for row in ledger))
+        self.assertTrue(all(len(row["native_observations"]) == len(row["rust_observations"]) == 2 for row in ledger))
+        self.assertTrue(all(all(obs["status"] == "duplicate_source" for obs in row["native_observations"] + row["rust_observations"]) for row in ledger))
         self.assertEqual(result["comparisons"][0]["status"], "unavailable")
 
     def test_failed_discovery_source_and_unexpected_records_remain_accounted(self):
@@ -151,8 +152,8 @@ class PairedReportTests(unittest.TestCase):
         self.assertNotEqual(result["comparisons"][0]["status"], "compared")
         case = result["accounting"]["declared_case_ledger"][0]
         self.assertEqual(case["pair_disposition"], result["comparisons"][0]["status"])
-        self.assertEqual(case["native_observations"], [])
-        self.assertEqual(case["rust_observations"], [])
+        self.assertEqual([row["status"] for row in case["native_observations"]], ["missing"])
+        self.assertEqual([row["status"] for row in case["rust_observations"]], ["comparable"])
 
     def test_non_object_rows_are_preserved_as_invalid_not_missing(self):
         n, r = self.stream("native"), self.stream("rust")
@@ -223,6 +224,13 @@ class PairedReportTests(unittest.TestCase):
         result = paired_report.report(discovery, streams["native"], streams["rust"])
         self.assertEqual([item["status"] for item in result["comparisons"]], ["compared", "compared"])
         self.assertTrue(all(item["actuals_equal"] for item in result["comparisons"]))
+        ledger = result["accounting"]["declared_case_ledger"]
+        self.assertEqual(result["accounting"]["unique_declared_identities"], 2)
+        self.assertEqual([item["identity"]["path"] for item in ledger],
+                         ["operators/pear.json", "operators/apple.json"])
+        self.assertEqual([item["pair_disposition"] for item in ledger], ["compared", "compared"])
+        self.assertTrue(all(len(item["native_observations"]) == len(item["rust_observations"]) == 1
+                            for item in ledger))
         streams["rust"]["rows"][0]["observation"] = False
         streams["rust"]["rows"][0]["assertion"] = "pass"
         comparison = next(item for item in paired_report.report(discovery, streams["native"], streams["rust"])["comparisons"]

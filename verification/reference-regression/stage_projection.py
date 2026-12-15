@@ -96,28 +96,55 @@ def adapt_native_batch(record, manifest):
     if not isinstance(mapping, list):
         raise ValueError("stage_bindings_must_be_list")
     for binding in mapping:
-        if not isinstance(binding, dict) or type(binding.get("source_index")) is not int or type(binding.get("stage")) is not str or type(binding.get("transaction")) is not str:
+        if (not isinstance(binding, dict) or type(binding.get("source_index")) is not int
+                or type(binding.get("source_stage")) is not str
+                or type(binding.get("stage")) is not str
+                or type(binding.get("transaction")) is not str):
             raise ValueError("invalid_native_stage_binding")
         index = binding["source_index"]
-        matches = [s for s in source_stages if isinstance(s, dict) and s.get("phase") == binding.get("source_phase")]
-        # Bind by declared original list index, not by phase search or guessed identity.
+        # A declared source stage is mandatory: never let a missing phase match
+        # an absent source_phase and turn a placeholder into evidence.
         observed = source_stages[index] if 0 <= index < len(source_stages) else None
-        if observed is not None and (not isinstance(observed, dict) or observed.get("phase") != binding.get("source_phase")):
+        if observed is not None and (not isinstance(observed, dict)
+                                     or observed.get("stage") != binding["source_stage"]):
             observed = None
         item = {"stage": binding["stage"], "transaction": binding["transaction"]}
         if observed is not None:
             # Preserve the producer's distinction between omitted status and
             # an explicit null; neither is a measured status value.
-            if "status" in observed:
+            # Native stage `status` is the FFI return code (zero on normal
+            # continuation), not an HTTP status. Only intervention status is
+            # eligible to compare as an observed HTTP status.
+            if observed.get("intervention") is True and "status" in observed:
                 item["status"] = observed["status"]
             if "intervention" in observed:
                 item["intervention"] = observed["intervention"]
             item["original"] = observed
         projected.append(item)
+    ledger = record.get("observation", {}).get("phase_calls") if isinstance(record.get("observation"), dict) else None
+    expected_calls = ("request_headers", "request_body", "response_headers", "response_body", "logging")
+    lifecycle = isinstance(ledger, list) and len(ledger) == len(expected_calls)
+    if lifecycle:
+        for entry, stage in zip(ledger, expected_calls):
+            if not isinstance(entry, dict) or entry.get("stage") != stage:
+                lifecycle = False
+                break
+            state, availability = entry.get("state"), entry.get("return_code_availability")
+            if stage == "request_body":
+                valid_state = (state, availability) in (("omitted", "unavailable"), ("called", "available"))
+            elif stage == "logging":
+                valid_state = (state, availability) == ("called", "unavailable")
+            else:
+                valid_state = (state, availability) == ("called", "available")
+            code = entry.get("return_code")
+            if (not valid_state or (availability == "available") != (code is not None)
+                    or (code is not None and (type(code) is not int))):
+                lifecycle = False
+                break
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
             "root": record.get("source_root"), "relative_path": record.get("relative_path"),
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
-            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 else "unreliable",
+            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 and lifecycle else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
             "assertion": record.get("http_assertion"), "observation": {"stages": projected},
             "actual": {"stages": projected}}
