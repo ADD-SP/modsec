@@ -933,35 +933,38 @@ pub(super) fn request_headers(
                         })?;
                         if selector.is_match(name.as_bytes())? {
                             has_candidate = true;
+                            let transformed =
+                                apply_rule_transformations(value, transformations, unicode_map)?;
+                            let subject = transformed.as_ref();
                             let current = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, &rhs)
+                                    .evaluate(subject, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::String(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Phrase(matcher) => matcher.is_match(value),
-                                MethodOperator::ValidateByteRange(range) => range.matches(value),
+                                MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Phrase(matcher) => matcher.is_match(subject),
+                                MethodOperator::ValidateByteRange(range) => range.matches(subject),
                                 MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(value)
+                                    crate::validation::invalid_url_encoding(subject)
                                 }
                                 MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(value)
+                                    crate::validation::invalid_utf8_encoding(subject)
                                 }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                                MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
                                 MethodOperator::Regex { regex, .. } => match_regex_operand(
                                     operator,
                                     regex,
                                     parameter.as_bytes(),
                                     &rhs,
-                                    value,
+                                    subject,
                                 )?
                                 .is_some(),
                             };
                             matched |= current;
                             if current {
                                 tx_regex_matches
-                                    .push((value.clone(), format!("TX:{name}").into_bytes()));
+                                    .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
                             }
                         }
                     }
