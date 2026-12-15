@@ -1005,6 +1005,7 @@ pub(super) fn request_headers(
                 }
                 RuleCondition::RequestCount {
                     selector,
+                    custom_provider,
                     operator,
                     parameter,
                     negated,
@@ -1015,24 +1016,31 @@ pub(super) fn request_headers(
                             .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
                             .then_some(key)
                     });
-                    let count = multipart_key
-                        .and_then(|key| {
-                            crate::RequestVariables::multipart_part_header_count(
-                                request,
-                                key.as_bytes(),
-                            )
-                        })
-                        .unwrap_or_else(|| {
-                            crate::RequestVariables::resolve_with_web_app_id(
-                                request,
-                                selector.as_bytes(),
-                                request_body_processor,
-                                request_body_error,
-                                request_body_error_message,
-                                web_app_id,
-                            )
+                    let count = if let Some(provider) = custom_provider {
+                        provider
+                            .try_resolve_values_with_request(selector.as_bytes(), request)
+                            .map_err(TransactionError::Variable)?
                             .map_or(0, |values| values.len())
-                        });
+                    } else {
+                        multipart_key
+                            .and_then(|key| {
+                                crate::RequestVariables::multipart_part_header_count(
+                                    request,
+                                    key.as_bytes(),
+                                )
+                            })
+                            .unwrap_or_else(|| {
+                                crate::RequestVariables::resolve_with_web_app_id(
+                                    request,
+                                    selector.as_bytes(),
+                                    request_body_processor,
+                                    request_body_error,
+                                    request_body_error_message,
+                                    web_app_id,
+                                )
+                                .map_or(0, |values| values.len())
+                            })
+                    };
                     let bytes = count.to_string().into_bytes();
                     let transformed = apply_rule_transformations(&bytes, transformations, None)?;
                     let rhs = state.expand_operator_operand_with_request(

@@ -85,3 +85,15 @@ let modsec::TransactionError::Variable(error) = error else { return Err("unexpec
 assert!(error.source().is_some_and(|source| source.downcast_ref::<Unavailable>().is_some()));
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
+
+A registered provider family also supports request collection counts: use the
+`&FRUIT` count target with a numeric operator (for example `@eq 2`). The
+compiled ruleset binds the registered provider, and evaluation calls its
+request-aware fallible resolver with the exact selector. The count is the number
+of returned values, not distinct keys or decoded text; empty and unknown
+selectors both count as zero, while provider errors remain errors. Binary keys
+and values and duplicate members are therefore preserved. Existing count-target
+transformations apply to the decimal count after counting. Unregistered names,
+unsupported custom exclusions and non-numeric count operators remain explicit
+load errors. This documents the Rust provider contract, not a claim of native
+custom-provider parity.
