@@ -52,9 +52,9 @@ class CoordinatorValidation(unittest.TestCase):
         self.assertEqual(result.binding, coordinator.Binding(
             "ordinary-labels/explicit-named-kat", 164, coordinator.EXPECTED_SHA256))
         self.assertEqual(result.kat, coordinator.KatObservation(
-            "POST", "Continue", 1, 6501, "fruit method", "method-data",
+            "POST", "Continue", None, 1, 6501, "fruit method", "method-data",
             ("fruit:synthetic", "fruit:ordered"), None, "Ok(Continue)", "continue"))
-        self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", 0, None, "Ok(Continue)", "continue"))
+        self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", None, 0, None, "Ok(Continue)", "continue"))
 
     def test_measured_records_reach_stage_projection(self):
         from stage_projection import project_pair

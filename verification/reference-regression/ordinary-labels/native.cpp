@@ -37,13 +37,13 @@ int main(int argc, char **argv) {
         if (tx.m_rulesMessages.size() != 1 || tx.m_it.disruptive != 0 || tx.m_it.status != 200) { std::cerr << "KAT_MISMATCH\n"; return 4; }
         const auto &m = tx.m_rulesMessages.front();
         if (m.m_rule.m_ruleId != 6501 || m.m_message != "fruit method" || m.m_data != "method-data" || m.m_tags.size() != 2 || m.m_tags.front() != "fruit:synthetic" || m.m_tags.back() != "fruit:ordered" || m.m_isDisruptive) { std::cerr << "OUTPUT_MISMATCH\n"; return 5; }
-        std::cout << "KAT method=POST outcome=Continue phase_return=" << phase << " host_effect=continue messages=1 id=" << m.m_rule.m_ruleId << " msg=" << m.m_message << " data=" << m.m_data << " tags=" << m.m_tags.front() << ',' << m.m_tags.back() << '\n';
+        std::cout << "KAT method=POST expected_outcome=Continue phase_return=" << phase << " host_effect=continue messages=1 id=" << m.m_rule.m_ruleId << " msg=" << m.m_message << " data=" << m.m_data << " tags=" << m.m_tags.front() << ',' << m.m_tags.back() << '\n';
         modsecurity::Transaction miss(&engine, &rules, nullptr);
         const int mc = miss.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
         const int mu = mc < 0 ? mc : miss.processURI("/fruit/item", "GET", "1.1");
         const int mp = mu < 0 ? mu : miss.processRequestHeaders();
         if (mc < 0 || mu < 0 || mp != 1 || !miss.m_rulesMessages.empty()) { std::cerr << "NONMATCH_ERROR\n"; return 6; }
-        std::cout << "NONMATCH method=GET outcome=Continue phase_return=" << mp << " host_effect=continue messages=0\n";
+        std::cout << "NONMATCH method=GET expected_outcome=Continue phase_return=" << mp << " host_effect=continue messages=0\n";
         return 0;
     }
     for (const auto &[method, fruit] : {std::pair{"GET", "pear"}, {"POST", "pear"}, {"GET", "pear"}, {"GET", "apple"}}) {
