@@ -60,18 +60,25 @@ def join_inventory(inventory: dict[str, Any], reports: list[Any]) -> dict[str, A
                 by_id[key]  # retain source duplicate cardinality; no deduplication
             stage_rows = []
             for stage in test.get("stages", []):
+                if not isinstance(stage, dict):
+                    stage_rows.append({"identity": None, "inventory": stage, "reports": [],
+                                       "assertion_status": "unevaluated"})
+                    continue
                 stage_id = stage.get("identity", {})
                 stage_key = (file_path, test.get("ordinal"), digest, stage.get("ordinal"))
                 stage_matches = [r for r in matches if any(
-                    stage_identity(s.get("identity")) == stage_key
-                    for s in r.get("invocation_ledger", [])
+                    isinstance(s, dict) and stage_identity(s.get("identity")) == stage_key
+                    for s in (r.get("invocation_ledger", [])
+                              if isinstance(r.get("invocation_ledger", []), list) else [])
                 )]
                 stage_rows.append({"identity": stage_id, "inventory": stage,
                                    "reports": stage_matches,
                                    "assertion_status": next((p.get("assertion_status") for r in stage_matches
-                                                              for p in r.get("prepared_stages", [])
+                                                              for p in (r.get("prepared_stages", []) if isinstance(r.get("prepared_stages", []), list) else [])
+                                                              if isinstance(p, dict)
                                                               if stage_identity(p.get("identity")) == stage_key), "unevaluated")})
-            statuses = [r.get("stage_output_assessment", {}) for r in matches]
+            statuses = [r.get("stage_output_assessment", {}) for r in matches
+                        if isinstance(r.get("stage_output_assessment", {}), dict)]
             reports_failed = [r for r in matches if r.get("transport_error") or r.get("timed_out") or
                               r.get("read_error") or r.get("parse_error")]
             rows.append({"identity": ident, "inventory": test, "report_count": len(matches),

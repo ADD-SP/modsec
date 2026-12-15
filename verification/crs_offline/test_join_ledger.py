@@ -63,6 +63,19 @@ class JoinLedgerTests(unittest.TestCase):
         self.assertEqual(result["files"][0]["reports"], [])
         self.assertEqual(result["test_rows"][0]["report_count"], 0)
 
+    def test_malformed_nested_rows_and_containers_do_not_abort_join(self):
+        malformed_rows = report()
+        malformed_rows["invocation_ledger"] = [None, "bad", {"identity": None}]
+        malformed_rows["prepared_stages"] = [None, "bad", {"identity": None}]
+        malformed_container = report()
+        malformed_container["invocation_ledger"] = None
+        malformed_container["prepared_stages"] = {"not": "a list"}
+        result = join_inventory(fixture_inventory(), [malformed_rows, malformed_container])
+        row = result["test_rows"][0]
+        self.assertEqual(row["report_count"], 2)
+        self.assertEqual(row["stages"][0]["assertion_status"], "unevaluated")
+        self.assertEqual(row["reports"], [malformed_rows, malformed_container])
+
 
 if __name__ == "__main__":
     unittest.main()
