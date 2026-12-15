@@ -11,6 +11,10 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from run_batch import compare_redirect_url, compare_log_predicate, account_expected_keys
 from run_batch import pcre_search
+import run_batch
+import contextlib
+import io
+from unittest import mock
 
 HERE = pathlib.Path(__file__).parent
 FIXTURE = pathlib.Path("/opt/modsecurity-3.0.17/test/test-cases/regression/action-block.json")
@@ -73,6 +77,69 @@ class MessageComparisonTests(unittest.TestCase):
         self.assertFalse(result["matches"])
         self.assertEqual(compare_messages([same, same], [same, same])["missing"], [])
         self.assertEqual(compare_messages([same, same], [same])["missing"], [same])
+
+
+class BatchIntegrationKats(unittest.TestCase):
+    def invoke_batch(self, root, child_results):
+        output = io.StringIO()
+        with mock.patch.object(sys, "argv", ["run_batch.py", str(root)]), \
+             mock.patch.object(run_batch.subprocess, "run", side_effect=child_results), \
+             mock.patch.object(run_batch, "pcre_search", side_effect=lambda pattern, subject: (_ for _ in ()).throw(ValueError("synthetic invalid regex")) if pattern == b"[" else pattern.strip(b"\\\\d").lower() in subject.lower()), \
+             contextlib.redirect_stdout(output):
+            self.assertEqual(run_batch.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        return rows[:-1], rows[-1]["summary"]
+
+    def child(self, stdout="", stderr="", code=0):
+        return subprocess.CompletedProcess(["synthetic-child"], code, stdout, stderr)
+
+    def test_http_mismatch_keeps_other_predicates_and_exit_evidence(self):
+        observation = {"stages": [{"intervention": True, "url": ""}],
+                       "observed_http_code": 418, "http_assertion": "mismatch",
+                       "server_log_raw_base64": base64.b64encode(b"fruit").decode()}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([{"expected": {
+                "http_code": 200, "error_log": "fruit", "redirect_url": "",
+                "extra": "unknown"}}]), encoding="utf8")
+            rows, summary = self.invoke_batch(root, [self.child(json.dumps(observation), code=7)])
+        row = rows[0]
+        self.assertEqual(row["status"], "failure")
+        self.assertEqual(row["child_exit_code"], 7)
+        self.assertEqual(row["observation"], observation)
+        self.assertEqual(row["expected_key_dispositions"]["http_code"]["assertion"], "mismatch")
+        self.assertEqual(row["expected_key_dispositions"]["error_log"]["assertion"], "matched")
+        self.assertEqual(row["expected_key_dispositions"]["redirect_url"]["assertion"], "matched")
+        self.assertEqual(row["expected_key_dispositions"]["extra"]["assertion"], "unknown_expectation")
+        self.assertEqual(summary["failures"], 1)
+
+    def test_load_rejection_and_unavailable_are_distinguished(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([
+                {"expected": {"parser_error": "bad", "http_code": 200}},
+                {"expected": {"parser_error": "[", "future": 1}}]), encoding="utf8")
+            rows, _ = self.invoke_batch(root, [
+                self.child(stderr="reference rejected fixture rules parser_error=bad syntax", code=2),
+                self.child(stderr="native reference runner not found", code=127)])
+        self.assertEqual(rows[0]["execution_disposition"], "load_rejected")
+        self.assertEqual(rows[0]["expected_key_dispositions"]["parser_error"]["assertion"], "matched")
+        self.assertEqual(rows[0]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
+        self.assertEqual(rows[1]["execution_disposition"], "adapter_unavailable")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["parser_error"]["assertion"], "malformed_input")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["future"]["assertion"], "unknown_expectation")
+
+    def test_incomplete_transcript_timeout_and_empty_expectations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([
+                {"expected": {}}, {"expected": {"http_code": 200}}]), encoding="utf8")
+            timeout = subprocess.TimeoutExpired(["synthetic-child"], 1, output="partial")
+            rows, _ = self.invoke_batch(root, [self.child("{incomplete", code=0), timeout])
+        self.assertEqual(rows[0]["execution_disposition"], "execution_failed")
+        self.assertEqual(rows[0]["expected_key_dispositions"], {})
+        self.assertEqual(rows[1]["category"], "child_timeout")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
 
 
 @unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")

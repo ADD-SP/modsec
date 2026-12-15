@@ -102,6 +102,7 @@ def account_expected_keys(expected, observation, *, load_rejected=False):
             valid = isinstance(value, int) and not isinstance(value, bool)
             out[key] = {"expected": value, "actual": actual,
                         "assertion": "malformed_input" if not valid else
+                        "not_evaluated" if load_rejected else
                         "unavailable_evidence" if actual is None else
                         "matched" if actual == value else "mismatch"}
         elif key == "parser_error":
