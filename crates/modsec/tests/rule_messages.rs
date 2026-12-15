@@ -2190,6 +2190,85 @@ fn ordinary_phase_one_message_bytes_are_available_by_occurrence() {
 }
 
 #[test]
+fn phase_one_tag_bytes_preserve_order_duplicates_empty_and_encoding_per_occurrence() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T-1265-native/rules.conf"
+        ))
+        .unwrap();
+    for row in include_str!("../../../verification/gaps/T-1265-native/inputs.tsv").lines() {
+        let [label, method, fruit_hex, missing]: [&str; 4] = row
+            .split('\t')
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap_or_else(|_| panic!("invalid shared fixture row: {row}"));
+        let decode = |hex: &str| {
+            let (pairs, remainder) = hex.as_bytes().as_chunks::<2>();
+            assert!(remainder.is_empty(), "odd-length hex fixture");
+            pairs
+                .iter()
+                .map(|pair| {
+                    let digit = |b: u8| match b {
+                        b'0'..=b'9' => b - b'0',
+                        b'a'..=b'f' => b - b'a' + 10,
+                        _ => panic!("invalid hex fixture"),
+                    };
+                    digit(pair[0]) * 16 + digit(pair[1])
+                })
+                .collect::<Vec<_>>()
+        };
+        let fruit = (fruit_hex != "-").then(|| decode(fruit_hex));
+        let missing = (missing == "empty").then_some(b"".as_slice());
+        let mut headers = Vec::new();
+        if let Some(fruit) = &fruit {
+            headers.push(Header {
+                name: b"X-Fruit",
+                value: fruit,
+            });
+        }
+        if let Some(missing) = missing {
+            headers.push(Header {
+                name: b"X-Missing",
+                value: missing,
+            });
+        }
+        let request = if headers.is_empty() {
+            Request::new(method)
+        } else {
+            Request::new(method).with_headers(&headers)
+        };
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if method == "GET" {
+            assert!(tx.messages().is_empty(), "{label}");
+            assert_eq!(tx.message_tag_bytes(0), None);
+            continue;
+        }
+        assert_eq!(tx.messages().len(), 3, "{label}");
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit tags"));
+        assert_eq!(tx.messages()[0].logdata, None);
+        let fruit = fruit.as_deref().unwrap();
+        let expected = [b"fruit:".as_slice(), fruit].concat();
+        let display = String::from_utf8_lossy(&expected);
+        assert_eq!(tx.messages()[0].tags[0], display);
+        assert_eq!(
+            tx.message_tag_bytes(0),
+            Some(
+                &[
+                    expected.to_vec(),
+                    b"duplicate".to_vec(),
+                    b"duplicate".to_vec(),
+                    Vec::new()
+                ][..]
+            )
+        );
+        assert_eq!(tx.message_tag_bytes(1), Some(&[Vec::new()][..]));
+        assert_eq!(tx.message_tag_bytes(2), Some(&[][..]));
+        assert_eq!(tx.message_tag_bytes(3), None);
+    }
+}
+
+#[test]
 fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
     let rules = Engine
         .load(include_str!("../../../verification/gaps/T-1224/rules.conf"))

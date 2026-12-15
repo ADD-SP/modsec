@@ -1,0 +1,12 @@
+# Created the enclosed source and physical fixture files freshly in scratch.
+# No archived script or binary executed; client is newly compiled.
+cd /tmp/tag-native
+g++ -std=c++17 -Wall -Wextra -Werror client.cpp $(pkg-config --cflags --libs modsecurity) -o client >build.stdout 2>build.stderr
+# exit 0
+LD_LIBRARY_PATH=/usr/local/lib ./client rules.conf inputs.tsv >raw.stdout 2>raw.stderr
+# exit 0
+# Artifact reproduction: extract bundle in a fresh scratch working directory.
+# Run the identical build/run commands above from the extracted tag-native directory.
+# Configuration input path: ./rules.conf; transaction input path: ./inputs.tsv.
+# Runtime URI /fruit, method from TSV, version 1.1. One reused RulesSet,
+# a newly constructed Transaction for every input row, in exact file order.

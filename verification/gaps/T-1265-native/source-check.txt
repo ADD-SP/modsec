@@ -1,0 +1,2 @@
+Compared archive source/header/parser files against /opt/modsecurity-3.0.17
+checked= 1455 differences= []

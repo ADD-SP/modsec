@@ -1,0 +1,23 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=3 errors=
+case=latin1-first method=POST fruit_hex=70ea636865 X-Missing=missing uri_rc=1 fruit_rc=1 missing_rc=-1 phase_rc=1 messages=3
+ occurrence=0 id=99011 msg_hex=66727569742074616773 data_hex= tags_count=4 tag[0]=66727569743a70ea636865 tag[1]=6475706c6963617465 tag[2]=6475706c6963617465 tag[3]=
+ occurrence=1 id=99012 msg_hex=656d70747920746167 data_hex= tags_count=1 tag[0]=
+ occurrence=2 id=99013 msg_hex=6e6f2074616773 data_hex= tags_count=0
+case=utf8-first method=POST fruit_hex=70c3aa636865 X-Missing=missing uri_rc=1 fruit_rc=1 missing_rc=-1 phase_rc=1 messages=3
+ occurrence=0 id=99011 msg_hex=66727569742074616773 data_hex= tags_count=4 tag[0]=66727569743a70c3aa636865 tag[1]=6475706c6963617465 tag[2]=6475706c6963617465 tag[3]=
+ occurrence=1 id=99012 msg_hex=656d70747920746167 data_hex= tags_count=1 tag[0]=
+ occurrence=2 id=99013 msg_hex=6e6f2074616773 data_hex= tags_count=0
+case=latin1-repeat method=POST fruit_hex=70ea636865 X-Missing=missing uri_rc=1 fruit_rc=1 missing_rc=-1 phase_rc=1 messages=3
+ occurrence=0 id=99011 msg_hex=66727569742074616773 data_hex= tags_count=4 tag[0]=66727569743a70ea636865 tag[1]=6475706c6963617465 tag[2]=6475706c6963617465 tag[3]=
+ occurrence=1 id=99012 msg_hex=656d70747920746167 data_hex= tags_count=1 tag[0]=
+ occurrence=2 id=99013 msg_hex=6e6f2074616773 data_hex= tags_count=0
+case=utf8-repeat method=POST fruit_hex=70c3aa636865 X-Missing=missing uri_rc=1 fruit_rc=1 missing_rc=-1 phase_rc=1 messages=3
+ occurrence=0 id=99011 msg_hex=66727569742074616773 data_hex= tags_count=4 tag[0]=66727569743a70c3aa636865 tag[1]=6475706c6963617465 tag[2]=6475706c6963617465 tag[3]=
+ occurrence=1 id=99012 msg_hex=656d70747920746167 data_hex= tags_count=1 tag[0]=
+ occurrence=2 id=99013 msg_hex=6e6f2074616773 data_hex= tags_count=0
+case=empty-header method=POST fruit_hex=70ea636865 X-Missing=empty uri_rc=1 fruit_rc=1 missing_rc=1 phase_rc=1 messages=3
+ occurrence=0 id=99011 msg_hex=66727569742074616773 data_hex= tags_count=4 tag[0]=66727569743a70ea636865 tag[1]=6475706c6963617465 tag[2]=6475706c6963617465 tag[3]=
+ occurrence=1 id=99012 msg_hex=656d70747920746167 data_hex= tags_count=1 tag[0]=
+ occurrence=2 id=99013 msg_hex=6e6f2074616773 data_hex= tags_count=0
+case=fresh-nonmatch method=GET fruit_hex=- X-Missing=missing uri_rc=1 fruit_rc=-1 missing_rc=-1 phase_rc=1 messages=0

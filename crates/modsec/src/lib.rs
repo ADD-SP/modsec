@@ -1393,6 +1393,7 @@ impl RuleSet {
             message_contexts: Vec::new(),
             message_logdata_bytes: Vec::new(),
             message_text_bytes: Vec::new(),
+            message_tag_bytes: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -3017,6 +3018,7 @@ pub struct Transaction<'s, 'r> {
     message_logdata_bytes: Vec<Option<Vec<u8>>>,
     /// Lossless expanded bytes for supported retained ordinary messages.
     message_text_bytes: Vec<Option<Vec<u8>>>,
+    message_tag_bytes: Vec<Option<Vec<Vec<u8>>>>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -3073,7 +3075,9 @@ pub struct RuleMessage {
     pub message: Option<String>,
     /// Optional `logdata` action argument.
     pub logdata: Option<String>,
-    /// Ordered, byte-preserving `tag` action values (duplicates retained).
+    /// Ordered display projections of `tag` action values (duplicates retained).
+    /// For lossless expanded octets on ordinary phase-1 records, use
+    /// [`Transaction::message_tag_bytes`].
     pub tags: Vec<String>,
     /// Optional `ver` action value.
     pub version: Option<String>,
@@ -3351,6 +3355,29 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// The compatibility display string in [`RuleMessage::message`] is unchanged.
     pub fn message_text_bytes(&self, index: usize) -> Option<&[u8]> {
         self.message_text_bytes.get(index)?.as_deref()
+    }
+
+    /// Original expanded tag octets for an ordinary phase-1 retained message.
+    ///
+    /// Tag occurrences preserve rule order and duplicates. `Some(&[])` means
+    /// that the message was retained with no tags; a tag expanding to empty
+    /// bytes is represented by `Some(&[b""])`. `None` identifies an invalid
+    /// occurrence or a message for which phase-1 tag bytes are not supported.
+    /// The `RuleMessage::tags` strings remain display projections.
+    ///
+    /// # Examples
+    /// ```
+    /// use modsec::{Engine, Outcome, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'fruit',tag:'pear',tag:'pear'\"\n").unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    /// assert_eq!(tx.message_tag_bytes(0), Some(&[b"pear".to_vec(), b"pear".to_vec()][..]));
+    /// assert_eq!(tx.message_tag_bytes(1), None);
+    /// ```
+    /// The outer slice is in tag occurrence order (duplicates included). Returns
+    /// `None` when no supported phase-1 record exists; an empty tag list is `Some(&[])`.
+    pub fn message_tag_bytes(&self, index: usize) -> Option<&[Vec<u8>]> {
+        self.message_tag_bytes.get(index)?.as_deref()
     }
 
     /// Return the typed explanation associated with a recorded message.
@@ -4013,6 +4040,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
             &mut self.message_text_bytes,
+            &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4738,6 +4766,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
             &mut self.message_text_bytes,
+            &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
