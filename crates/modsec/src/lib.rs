@@ -4029,6 +4029,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request_body_supports_no_files_limit,
             );
         self.request_body_decision = Some(decision);
+        self.state.set_request_body_processor_error(false);
         if decision.inbound_data_error() {
             self.request_body_error = true;
             self.request_body_error_message = Some("request body exceeded configured limit".into());
@@ -4068,6 +4069,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     );
                 }
                 Err(error) => {
+                    self.state.set_request_body_processor_error(true);
+                    self.state.set_request_body_processor_error(true);
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error);
                 }
@@ -4099,6 +4102,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     self.request_body_arguments = Some(arguments);
                 }
                 Err(error) => {
+                    self.state.set_request_body_processor_error(true);
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error.to_string());
                 }
@@ -4125,12 +4129,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     arguments.truncate(remaining);
                     self.request_body_arguments = Some(arguments);
                     if exceeded {
+                        self.state.set_request_body_processor_error(true);
                         self.request_body_error = true;
                         self.request_body_error_message =
                             Some("JSON argument count exceeds SecArgumentsLimit".to_owned());
                     }
                 }
                 Err(error) => {
+                    self.state.set_request_body_processor_error(true);
+                    self.state.set_request_body_processor_error(true);
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error);
                 }

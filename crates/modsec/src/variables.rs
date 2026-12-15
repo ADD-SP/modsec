@@ -223,7 +223,7 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "", false, None)
+        Self::resolve_with_processor(request, selector, "", false, None, None)
     }
 
     /// Fallible request-variable resolution for hosts that need clock errors.
@@ -292,6 +292,7 @@ impl RequestVariables {
         selector: &[u8],
         processor: &'a str,
         request_body_error: bool,
+        request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
         web_app_id: &'a str,
     ) -> Option<Vec<Value<'a>>> {
@@ -306,6 +307,7 @@ impl RequestVariables {
             selector,
             processor,
             request_body_error,
+            request_body_processor_error,
             request_body_error_message,
         )
     }
@@ -315,6 +317,7 @@ impl RequestVariables {
         selector: &[u8],
         processor: &'a str,
         request_body_error: bool,
+        request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
@@ -436,7 +439,11 @@ impl RequestVariables {
             b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
             // Kept as an independent native variable. Transaction-level
             // processor status is threaded separately from REQBODY_ERROR.
-            b"REQBODY_PROCESSOR_ERROR" => one(b"0"),
+            b"REQBODY_PROCESSOR_ERROR" => one(if request_body_processor_error.unwrap_or(false) {
+                b"1"
+            } else {
+                b"0"
+            }),
             // Native TIME_EPOCH is sampled when the variable is evaluated, not
             // when the rule set is compiled. Keep the clock read transaction-local.
             b"TIME_EPOCH" => {

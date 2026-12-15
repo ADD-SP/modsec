@@ -13,6 +13,9 @@ fn run(body: &'static [u8]) -> RunResult {
         .load(concat!(
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecArgumentsLimit 3\n",
             "SecAction \"id:982700,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@eq 0\" \"id:982707,phase:2,pass,log,msg:'processor-ok'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@eq 1\" \"id:982708,phase:2,pass,log,msg:'processor-failed'\"\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:982709,phase:2,pass,log,msg:'body-error'\"\n",
             "SecRule ARGS_COUNT \"@eq 3\" \"id:982701,phase:2,pass\"\n",
             "SecRule ARGS:apple \"@streq query\" \"id:982705,phase:2,pass\"\n",
             "SecRule ARGS:json.apple \"@streq red\" \"id:982704,phase:2,pass,log,msg:'apple retained'\"\n",
@@ -48,6 +51,9 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
     assert!(!error);
     assert_eq!(length, 30);
     assert_eq!(outcome, Outcome::Continue);
+    assert!(messages.iter().any(|(id, _)| id == "982707"));
+    assert!(!messages.iter().any(|(id, _)| id == "982708"));
+    assert!(!messages.iter().any(|(id, _)| id == "982709"));
     for id in ["982701", "982703", "982705"] {
         assert!(
             messages.iter().any(|(actual, _)| actual == id),
@@ -78,4 +84,7 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
         "{messages:?}"
     );
     assert_eq!(outcome, Outcome::Continue);
+    assert!(messages.iter().any(|(id, _)| id == "982708"));
+    assert!(messages.iter().any(|(id, _)| id == "982709"));
+    assert!(!messages.iter().any(|(id, _)| id == "982707"));
 }
