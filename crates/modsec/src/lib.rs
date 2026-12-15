@@ -1765,8 +1765,6 @@ impl Error for ResponseAttachmentError {}
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
     pub rule_id: u32,
-    /// Typed explanation for the bounded set of match cases this engine can
-    /// currently explain. No reason is reported for unsupported conditions.
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
