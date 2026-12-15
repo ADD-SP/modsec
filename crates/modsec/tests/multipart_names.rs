@@ -41,4 +41,3 @@ fn multipart_names_match_field_names_not_values_and_survive_later_phases() {
     assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
 }
-
