@@ -992,6 +992,11 @@ pub(super) fn request_headers(
                         .transpose()
                 };
             Some(crate::RuleMessage {
+                transaction_id,
+                phase,
+                decision: crate::RuleMessageDecision::Ordinary,
+                status: None,
+                origin: None,
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
                 // Keep the starter's metadata available when a chained
@@ -1354,7 +1359,11 @@ pub(super) fn request_headers(
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         if let Some(message) = message_record.take() {
-                            messages.push(message);
+                            messages.push(crate::RuleMessage {
+                                decision: crate::RuleMessageDecision::Deny,
+                                status: Some(*status),
+                                ..message
+                            });
                         }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -1397,6 +1406,11 @@ pub(super) fn request_headers(
                     request,
                 )?;
                 crate::RuleMessage {
+                    transaction_id: 0,
+                    phase: 1,
+                    decision: crate::RuleMessageDecision::Ordinary,
+                    status: None,
+                    origin: None,
                     message: Some(String::from_utf8_lossy(&expanded).into_owned()),
                     ..message
                 }
@@ -1748,6 +1762,11 @@ mod tests {
             messages,
             vec![
                 crate::RuleMessage {
+                    transaction_id: 0,
+                    phase: 1,
+                    decision: crate::RuleMessageDecision::Ordinary,
+                    status: None,
+                    origin: None,
                     rule_id: 1,
                     message: None,
                     logdata: None,
@@ -1760,6 +1779,11 @@ mod tests {
                     audit_logging: None,
                 },
                 crate::RuleMessage {
+                    transaction_id: 0,
+                    phase: 1,
+                    decision: crate::RuleMessageDecision::Deny,
+                    status: Some(403),
+                    origin: None,
                     rule_id: 2,
                     message: None,
                     logdata: None,

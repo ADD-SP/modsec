@@ -1746,6 +1746,16 @@ impl Error for ResponseAttachmentError {}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
+    /// Process-local identity of the transaction that produced this record.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the matching rule ran (1–5).
+    pub phase: u8,
+    /// Effective result attributable to this message, not an inherited action.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Known source declaration for this rule; absent when source provenance is unavailable.
+    pub origin: Option<RuleMessageOrigin>,
     /// Identifier of the rule that emitted this record.
     pub rule_id: u32,
     /// Optional `msg` action argument.
@@ -1768,6 +1778,20 @@ pub struct RuleMessage {
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
     pub audit_logging: Option<bool>,
+}
+
+/// Effective action attribution for a retained rule message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleMessageDecision {
+    Ordinary,
+    Deny,
+}
+
+/// Source location of the declaration associated with a rule message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageOrigin {
+    pub path: std::path::PathBuf,
+    pub line: usize,
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -2137,6 +2161,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             self.process_cpu_start,
         );
+        for message in &mut self.messages {
+            if message.transaction_id == self.observer_transaction_id
+                && message.origin.is_none()
+                && let Some(origin) = self.ruleset.rule_origin(message.rule_id)
+            {
+                message.origin = Some(RuleMessageOrigin {
+                    path: origin.path().to_path_buf(),
+                    line: origin.line(),
+                });
+            }
+        }
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
