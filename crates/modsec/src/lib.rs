@@ -1184,8 +1184,8 @@ impl Engine {
     /// ```
     /// use modsec::{ConfigSource, Engine, Outcome, Request};
     /// let rules = Engine.load_method_units(
-    ///     ConfigSource::new("mode.conf", "SecRuleEngine On\\n"),
-    ///     ConfigSource::new("fruit.conf", "SecRule REQUEST_METHOD \\\"@streq PEAR\\\" \\\"id:82002,phase:1,deny,status:403,msg:'pear'\\\"\\n"),
+    ///     ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
+    ///     ConfigSource::new("fruit.conf", "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:82002,phase:1,deny,status:403,msg:'pear'\"\n"),
     /// )?;
     /// let mut tx = rules.transaction(Request::new("PEAR"));
     /// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 82002 });
