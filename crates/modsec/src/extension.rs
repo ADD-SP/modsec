@@ -700,13 +700,15 @@ mod compiler_lookup_tests {
             .load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:902,phase:1,pass\"")
             .unwrap_err();
         assert!(rules.to_string().contains("unsupported variable"));
-        let error = crate::Engine
-            .load_with_variables(
-                "SecRuleEngine On\nSecRule FRUIT|!FRUIT:small \"@streq pear\" \"id:906,phase:1,pass\"",
-                &variables,
-            )
-            .unwrap_err();
-        assert!(error.to_string().contains("custom variable exclusions"));
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq plum\" \"id:906,phase:1,deny,status:403\"",
+            &variables,
+        ).unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
     }
 
     #[test]

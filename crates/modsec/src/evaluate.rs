@@ -271,6 +271,7 @@ pub(super) fn request_headers(
                 RuleCondition::RequestVariables {
                     selectors,
                     custom_variables,
+                    custom_exclusions,
                     compiled_targets,
                     operator,
                     parameter,
@@ -536,7 +537,23 @@ pub(super) fn request_headers(
                                     .map_err(TransactionError::Variable)
                             })
                             .transpose()?
-                            .flatten();
+                            .flatten()
+                            .map(|values| {
+                                let excluded = custom_exclusions
+                                    .get(selector_index)
+                                    .map(Vec::as_slice)
+                                    .unwrap_or_default();
+                                values
+                                    .into_iter()
+                                    .filter(|value| {
+                                        value.key.as_ref().is_none_or(|key| {
+                                            !excluded
+                                                .iter()
+                                                .any(|name| name.eq_ignore_ascii_case(&key))
+                                        })
+                                    })
+                                    .collect::<Vec<_>>()
+                            });
                         let candidate_values = if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
                         {
                             Some(vec![crate::variables::Value {
@@ -1751,6 +1768,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1778,6 +1796,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1805,6 +1824,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1936,6 +1956,7 @@ mod tests {
         let make = |id, actions| Rule {
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
+                custom_exclusions: vec![Vec::new()],
                 selectors: vec!["REQUEST_METHOD".into()],
                 compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),

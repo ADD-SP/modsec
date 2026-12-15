@@ -1598,6 +1598,31 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
+                    let custom_excluded = targets
+                        .iter()
+                        .filter(|t| {
+                            t.excluded && variables.get(&t.variable.to_ascii_uppercase()).is_some()
+                        })
+                        .collect::<Vec<_>>();
+                    if !custom_excluded.is_empty() {
+                        let family = custom_excluded[0].variable.to_ascii_uppercase();
+                        let positive = targets
+                            .iter()
+                            .filter(|t| !t.excluded && t.variable.eq_ignore_ascii_case(&family))
+                            .collect::<Vec<_>>();
+                        if custom_excluded.len() != 1
+                            || positive.len() != 1
+                            || targets
+                                .iter()
+                                .any(|t| !t.variable.eq_ignore_ascii_case(&family))
+                            || custom_excluded[0].selector.is_none()
+                        {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported custom collection exclusion",
+                            ));
+                        }
+                    }
                     for target in &targets {
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
@@ -1669,12 +1694,6 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        if target.excluded && variables.get(&family).is_some() {
-                            return Err(LoadError::new(
-                                line,
-                                "custom variable exclusions are not supported",
-                            ));
-                        }
                         let supported = (family == "GLOBAL"
                             && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -1791,6 +1810,28 @@ pub(super) fn compile(
                         custom_variables: targets
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
+                            .collect(),
+                        custom_exclusions: targets
+                            .iter()
+                            .map(|target| {
+                                if target.excluded {
+                                    Vec::new()
+                                } else {
+                                    targets
+                                        .iter()
+                                        .filter(|excluded| {
+                                            excluded.excluded
+                                                && excluded
+                                                    .variable
+                                                    .eq_ignore_ascii_case(target.variable)
+                                        })
+                                        .filter_map(|excluded| excluded.selector)
+                                        .map(|name| {
+                                            name.trim_matches(['\'', '"']).as_bytes().to_vec()
+                                        })
+                                        .collect()
+                                }
+                            })
                             .collect(),
                         selectors: targets
                             .iter()
