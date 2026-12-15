@@ -676,7 +676,14 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<(), StateError> {
-        self.apply_setvar_bytes_with_rule_revision(action, matched, request_method, request, None)
+        self.apply_setvar_bytes_with_rule_revision(
+            action,
+            matched,
+            request_method,
+            request,
+            None,
+            None,
+        )
     }
 
     /// Apply an ordinary rule setvar with that rule's revision available to
@@ -688,6 +695,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
+        rule_id: Option<u32>,
     ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
@@ -722,6 +730,7 @@ impl TransactionState {
             request_method,
             request,
             rule_revision,
+            rule_id,
         )?;
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
@@ -747,6 +756,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
+        rule_id: Option<u32>,
     ) -> Result<Vec<u8>, StateError> {
         // Expand each macro from the original RHS independently. In particular,
         // bytes supplied by the revision are data, not another macro template.
@@ -762,7 +772,14 @@ impl TransactionState {
                 ));
             };
             let selector = &after[..end];
-            if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev" {
+            if selector == b"RULE:id" {
+                if let Some(id) = rule_id {
+                    output.extend_from_slice(id.to_string().as_bytes());
+                }
+            } else if selector.eq_ignore_ascii_case(b"RULE:id") {
+                // Current-rule metadata selectors are case-sensitive.
+            } else if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev"
+            {
                 output.extend_from_slice(rule_revision.unwrap_or_default());
             } else if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")

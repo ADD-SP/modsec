@@ -1206,11 +1206,8 @@ pub(super) fn request_headers(
                         continue;
                     }
                     // Ordinary unkeyed REQUEST_HEADERS is a candidate collection:
-                    // ModSecurity applies scalar TX setvar effects in candidate
-                    // order for each successful header, while the rule's truth and
-                    // singular MATCHED_VAR context remain the existing first match.
-                    // Keep this narrow; keyed selectors and other collections have
-                    // their own established action semantics.
+                    // apply scalar TX effects in candidate order, retaining the rule's
+                    // first-match truth and singular MATCHED_VAR context.
                     let header_effects: Vec<_> = if matches!(
                         condition,
                         RuleCondition::RequestVariables { selectors, .. }
@@ -1238,6 +1235,7 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                             rule.revision.as_deref().map(str::as_bytes),
+                            Some(rule.id),
                         )?;
                     } else {
                         for effect_context in header_effects {
@@ -1247,6 +1245,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                     }
@@ -1615,6 +1614,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                         continue;
@@ -1673,6 +1673,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                     }

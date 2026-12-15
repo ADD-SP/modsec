@@ -1,6 +1,6 @@
 # RULE-REV-SETVAR-001: current rule revision in ordinary setvar
 
-**Status:** fixed; self-tested, awaiting independent review and fixed-main verification.
+**Status:** original RULE:rev scope fixed; RULE:id colon alias implemented in ordinary rule-context setvar RHS; independent review and verification pending.
 **Category:** semantic difference. **Scope:** ordinary matching `SecRule` setvar RHS only.
 
 ## Native observations and Rust regression evidence
@@ -53,3 +53,12 @@ testing remain due.
 
 Reproduce Rust checks with `cargo test -p modsec --test rule_messages --locked`
 and `cargo test --workspace --locked`.
+
+
+### Current rule ID colon spelling follow-up
+
+The additional public report (#431 comment 7730636769) identifies a separate selector gap: `%{RULE:id}` in an ordinary matching rule's TX setvar RHS. The implementation now supplies that rule's ID alongside revision as call-scoped context, and resolves that exact case-sensitive selector only in this path. Case variants and contexts without a current rule still resolve empty; inserted metadata bytes are not recursively expanded. No macro interpreter, parser, or persistent state was added.
+
+Permanent regression: `crates/modsec/tests/rule_messages.rs::ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion` uses actual `GET /fruit` and `POST /other` requests. After evaluation it reads the public `Transaction::tx_get` values independently (`value=41991`, `combo=ID41991REV007`), in addition to the later reader's separately observable deny on the ID. Thus the combined setvar expansion is checked directly rather than inferred from a later rule that an earlier deny prevents from running. The miss and fresh-transaction reuse are also asserted.
+
+§5.5 source report: the original issue is comment 7730636769, where identical rules containing a current-rule `RULE:id` assignment were accepted by native v3.0.17 but Rust failed loading with `State(InvalidMacro("RULE:id"))`; comment 7730851250 corrects the HTTP method error in that earlier native harness and records the corrected identical-rules run. These are historical observations, not a new native rerun in this repair. The original case is now permanently represented by public Rust test assertions, while the preserved paired baseline/fixed artifacts remain the prior evidence. No claim is made here of a fresh paired native comparison.
