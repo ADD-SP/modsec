@@ -459,6 +459,16 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe delivery to the host-facing rule log channel. This is distinct
+    /// from retaining a record in `Transaction::messages()` and from `on_message`:
+    /// it is called for the measured effective non-disruptive logged matches that
+    /// deliver host warnings and have a retained record. A retained record alone does
+    /// not imply delivery: disruptive matches are reported by `on_message` (when
+    /// retained) and the transaction outcome, not this warning channel. The delivery
+    /// carries its retained occurrence and record. This callback is synchronous and
+    /// infallible; borrowed data is valid only during the call, and panics are
+    /// contained like other observer callbacks.
+    fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -485,6 +495,30 @@ pub struct MessageObservation<'a> {
     /// Status requested by an effective deny action, if any.
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
+    pub message: &'a RuleMessage,
+}
+
+/// A measured host-facing warning delivery for an effective non-disruptive rule
+/// `log` action. The current public mapping emits this event only when the callback
+/// delivery has a corresponding retained message; a retained message alone does not
+/// imply delivery. Disruptive rule logging is represented by the transaction
+/// intervention rather than this warning callback. Fields are borrowed only during
+/// the synchronous callback.
+#[derive(Debug, Clone, Copy)]
+pub struct LogDeliveryObservation<'a> {
+    /// Process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Matched rule identifier, when present.
+    pub rule_id: RuleId,
+    /// Position in retained `messages()` for this delivery.
+    pub occurrence: usize,
+    /// Effective outcome of this logged rule.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Retained record associated with this delivery, if any.
     pub message: &'a RuleMessage,
 }
 
