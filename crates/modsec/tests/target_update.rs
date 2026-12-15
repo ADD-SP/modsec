@@ -1,6 +1,18 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
+fn startup_remove_by_id_removes_prior_rule_only() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19101,phase:1,deny,status:403\"\nSecRuleRemoveById 19101\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19102,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 19102 });
+}
+
+#[test]
+fn startup_remove_by_id_rejects_invalid_selection() {
+    assert!(Engine.load("SecRuleEngine On\nSecRuleRemoveById 19101-nope\n").is_err());
+}
+
+#[test]
 fn target_update_adds_an_effective_target_to_an_earlier_rule() {
     let rules = Engine
         .load(
