@@ -1,7 +1,7 @@
 use modsec::{Engine, Request};
 
 #[test]
-fn message_snapshots_tx_before_same_rule_actions_and_observes_prior_rules() {
+fn message_observes_same_rule_tx_actions_and_prior_rules() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -14,7 +14,7 @@ fn message_snapshots_tx_before_same_rule_actions_and_observes_prior_rules() {
     tx.process_request_headers().unwrap();
     assert_eq!(
         tx.messages()[0].message.as_deref(),
-        Some("before=apple;missing=")
+        Some("before=pear;missing=")
     );
     assert_eq!(tx.messages()[1].message.as_deref(), Some("after=pear"));
 }

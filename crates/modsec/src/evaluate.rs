@@ -819,7 +819,8 @@ pub(super) fn request_headers(
         }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.
-        if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
+        let mut message_record = if rule.log
+            && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
         {
             let expand_message =
                 |text: &Option<String>| -> Result<Option<String>, TransactionError> {
@@ -841,7 +842,7 @@ pub(super) fn request_headers(
                         })
                         .transpose()
                 };
-            messages.push(crate::RuleMessage {
+            Some(crate::RuleMessage {
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
                 logdata: rule.logdata.as_ref().map(|text| {
@@ -855,8 +856,10 @@ pub(super) fn request_headers(
                 revision: rule.revision.clone(),
                 severity: rule.severity.clone(),
                 audit_logging: rule.audit_logging,
-            });
-        }
+            })
+        } else {
+            None
+        };
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_global_key = None;
@@ -1084,6 +1087,9 @@ pub(super) fn request_headers(
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
+                        if let Some(message) = message_record.take() {
+                            messages.push(message);
+                        }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_rule(crate::RuleEvent {
@@ -1106,6 +1112,31 @@ pub(super) fn request_headers(
                     }
                 }
             }
+        }
+        // Native v3.0.17 projects TX values after the matched rule's actions:
+        // a setvar on this rule is visible in its own message.
+        if let Some(message) = message_record {
+            let message = if let Some(template) = &rule.message {
+                let with_body_error = template.replace(
+                    "%{REQBODY_ERROR_MSG}",
+                    request_body_error_message.unwrap_or(""),
+                );
+                let expanded = state.expand_message_with_request(
+                    with_body_error.as_bytes(),
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(request.method()),
+                    request,
+                )?;
+                crate::RuleMessage {
+                    message: Some(String::from_utf8_lossy(&expanded).into_owned()),
+                    ..message
+                }
+            } else {
+                message
+            };
+            messages.push(message);
         }
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
