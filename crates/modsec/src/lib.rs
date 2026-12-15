@@ -96,6 +96,46 @@ use std::{
     sync::Arc,
 };
 static NEXT_OBSERVER_TRANSACTION_ID: AtomicU64 = AtomicU64::new(1);
+
+fn parse_unsigned_decimal(value: &str) -> Result<usize, ()> {
+    let value = value.trim();
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(());
+    }
+    value.parse().map_err(|_| ())
+}
+
+#[cfg(test)]
+mod unsigned_body_limit_tests {
+    use super::*;
+
+    #[test]
+    fn body_limit_values_use_unsigned_decimal_tokens() {
+        for directive in [
+            "SecRequestBodyLimit",
+            "SecResponseBodyLimit",
+            "SecRequestBodyNoFilesLimit",
+        ] {
+            for value in ["3", "03", "0", "18446744073709551615"] {
+                assert!(
+                    Engine.load(&format!("{directive} {value}\n")).is_ok(),
+                    "{directive} {value}"
+                );
+            }
+            for value in ["+3", "-3", "3suffix", "18446744073709551616"] {
+                let error = Engine.load(&format!("{directive} {value}\n")).unwrap_err();
+                assert_eq!(
+                    error.kind(),
+                    LoadErrorKind::Configuration,
+                    "{directive} {value}"
+                );
+            }
+            let error = Engine.load(&format!("{directive} \n")).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive} empty");
+        }
+    }
+}
+
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -1158,9 +1198,29 @@ impl Engine {
                     }
                     "SecWebAppId" => {
                         let value = directive.body.trim();
-                        if value.is_empty() || value.starts_with('"') || value.starts_with('\'') {
+                        // v3.0.17's effective WEBAPPID value retains the closing
+                        // quote, despite accepting the opening quote as syntax.
+                        // Preserve that observed behavior; the opening quote is
+                        // not included in the configured value.
+                        let value = if value.starts_with('"') {
+                            let quoted = value
+                                .strip_prefix('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            let end = quoted
+                                .find('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            // A trailing configuration comment is outside the literal;
+                            // a hash within it remains part of the configured bytes.
+                            let suffix = quoted[end + 1..].trim();
+                            if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
+                                return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                            }
+                            &quoted[..=end]
+                        } else if value.is_empty() || value.starts_with('\'') {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
-                        }
+                        } else {
+                            value
+                        };
                         web_app_id = value.to_owned();
                         continue;
                     }
@@ -1338,14 +1398,15 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyLimit" => {
-                        request_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::configuration(line, "invalid SecRequestBodyLimit value")
-                        })?;
+                        request_body_limit =
+                            parse_unsigned_decimal(directive.body).map_err(|_| {
+                                LoadError::configuration(line, "invalid SecRequestBodyLimit value")
+                            })?;
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
-                        request_body_no_files_limit =
-                            directive.body.trim().parse().map_err(|_| {
+                        request_body_no_files_limit = parse_unsigned_decimal(directive.body)
+                            .map_err(|_| {
                                 LoadError::configuration(
                                     line,
                                     "invalid SecRequestBodyNoFilesLimit value",
@@ -1391,9 +1452,10 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyLimit" => {
-                        response_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::configuration(line, "invalid SecResponseBodyLimit value")
-                        })?;
+                        response_body_limit =
+                            parse_unsigned_decimal(directive.body).map_err(|_| {
+                                LoadError::configuration(line, "invalid SecResponseBodyLimit value")
+                            })?;
                         continue;
                     }
                     "SecResponseBodyLimitAction" => {
