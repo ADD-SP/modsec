@@ -243,7 +243,13 @@ fn html_entity_decode_is_available_for_ordinary_fruit_uri_labels() {
         ("/fruit/pe&#97;r", 98212),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", input.as_bytes()));
-        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: id });
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
     }
 }
 
