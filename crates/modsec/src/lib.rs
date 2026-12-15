@@ -2058,8 +2058,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if phase != 2 && phase < 4 {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
-        let request = if phase <= 3 {
+        let request = if phase < 3 {
             request.without_response_status().without_response_body()
+        } else if phase == 3 {
+            request.without_response_body()
         } else if phase == 5 && !self.response_body_processed {
             // Host-staged bytes become rule-visible only after phase four actually
             // processed them; merely supplying bytes must not expose them to logging.
