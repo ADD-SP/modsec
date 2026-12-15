@@ -1034,7 +1034,7 @@ impl Engine {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecAuditLogType (supported: Serial)",
                                 ));
@@ -1158,7 +1158,7 @@ impl Engine {
                             "Reject" => request_body::BodyLimitAction::Reject,
                             "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecRequestBodyLimitAction value",
                                 ));
@@ -1200,7 +1200,7 @@ impl Engine {
                             "Reject" => request_body::BodyLimitAction::Reject,
                             "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecResponseBodyLimitAction value",
                                 ));
@@ -2328,6 +2328,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
 #[cfg(test)]
 mod persistent_collection_integration_tests {
+    use super::LoadErrorKind;
+
+    #[test]
+    fn unsupported_load_features_have_stable_kind() {
+        for source in [
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:910001,phase:1,unsupported_action\"\n",
+            "SecRuleEngine On\nSecRule UNKNOWN_VARIABLE \"@streq x\" \"id:910002,phase:1,pass\"\n",
+            "SecRequestBodyLimitAction Partial\n",
+        ] {
+            let error = super::Engine.load(source).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{error}");
+        }
+    }
     use super::{
         Engine, Header, Observer, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,
         collections::{Collection, CollectionStore},

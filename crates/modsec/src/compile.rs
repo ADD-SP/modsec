@@ -686,7 +686,10 @@ pub(super) fn compile(
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
-                            return Err(LoadError::new(line, "unsupported request body processor"));
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported request body processor",
+                            ));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("forceRequestBodyVariable")
                         }) {
@@ -747,13 +750,13 @@ pub(super) fn compile(
                         if let Some(custom) = action_registry.get(entry.name) {
                             compiled.push(RuleAction::Custom(custom));
                         } else {
-                            return Err(LoadError::new(
+                            return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
                     } else {
-                        return Err(LoadError::new(
+                        return Err(LoadError::unsupported(
                             line,
                             format!("unsupported action `{action}`"),
                         ));
@@ -1166,7 +1169,10 @@ pub(super) fn compile(
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
-                            return Err(LoadError::new(line, "unsupported request body processor"));
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported request body processor",
+                            ));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("forceRequestBodyVariable")
                         }) {
@@ -1223,13 +1229,13 @@ pub(super) fn compile(
                         if let Some(custom) = action_registry.get(entry.name) {
                             compiled_actions.push(RuleAction::Custom(custom));
                         } else {
-                            return Err(LoadError::new(
+                            return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
                     } else {
-                        return Err(LoadError::new(
+                        return Err(LoadError::unsupported(
                             line,
                             format!("unsupported action `{action}`"),
                         ));
@@ -1328,7 +1334,7 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if variable.starts_with('&') && tx_count.is_none() {
-                    return Err(LoadError::new(line, "unsupported count target"));
+                    return Err(LoadError::unsupported(line, "unsupported count target"));
                 } else if let Some(name) = ip_value {
                     if name.is_empty()
                         || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
@@ -1538,7 +1544,7 @@ pub(super) fn compile(
                                     .is_some_and(|s| s.eq_ignore_ascii_case("id")))
                             && variables.get(&family).is_none()
                         {
-                            return Err(LoadError::new(line, "unsupported variable"));
+                            return Err(LoadError::unsupported(line, "unsupported variable"));
                         }
                     }
                     RuleCondition::RequestVariables {
