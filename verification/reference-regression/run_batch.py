@@ -230,6 +230,10 @@ def main():
                 "schema": "native-batch-scope-v3", "producer": "run_batch.py",
                 "producer_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
                 "runner": str(SINGLE), "runner_sha256": hashlib.sha256(SINGLE.read_bytes()).hexdigest(),
+                # Hash the exact executable selected by run_fixture before the
+                # child invocation. Missing runners are explicitly unattested.
+                "runtime_identity": (lambda p: {"path": str(p.resolve()), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                    if p.is_file() else None)(pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner"))),
                 "argv": [sys.executable, str(SINGLE), str(path), str(index)],
                 "fixture_identity": {k: identity[k] for k in
                     ("source_root", "relative_path", "source_sha256", "ordinal")},

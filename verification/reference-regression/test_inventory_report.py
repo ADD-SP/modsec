@@ -17,11 +17,16 @@ class InventoryReportTests(unittest.TestCase):
         native_producer = hashlib.sha256((base / "run_batch.py").read_bytes()).hexdigest()
         rust_producer = hashlib.sha256((base / "run_rust_batch.py").read_bytes()).hexdigest()
         runner_digest = hashlib.sha256((base / "run_fixture.py").read_bytes()).hexdigest()
+        runtime_path = sys.executable
+        runtime_identity = {"path": runtime_path, "sha256": hashlib.sha256(Path(runtime_path).read_bytes()).hexdigest()}
+        rust_binary = base.parents[1] / "target" / "debug" / "modsec-reference-regression-replay"
+        rust_runtime_identity = {"binary_path": str(rust_binary),
+                                 "binary_sha256": hashlib.sha256(rust_binary.read_bytes()).hexdigest()}
         inventory = {"files": [{"tests": [{"identity": {"path": path, "sha256": digest, "ordinal": 0}}]}]}
         native = [{"source_root": root, "relative_path": path, "source_sha256": digest,
                    "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
                    "producer_scope": {"schema": "native-batch-scope-v2", "producer": "run_batch.py", "producer_sha256": native_producer,
-                       "runner_sha256": runner_digest, "load_evidence": "observed", "initial_state": "fresh",
+                       "runner_sha256": runner_digest, "runtime_identity": runtime_identity, "load_evidence": "observed", "initial_state": "fresh",
                        "configuration": {"kind": "fixture_rules_only", "explicit_engine_configuration": False},
                        "transaction_order": [0], "phase_order": ["phase1"], "fixture_identity": {"source_root": root,
                            "relative_path": path, "source_sha256": digest, "ordinal": 0}},
@@ -33,6 +38,7 @@ class InventoryReportTests(unittest.TestCase):
                  "producer_scope": {"schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py", "producer_sha256": rust_producer,
                      "crate_manifest": str(base / "rust-replay" / "Cargo.toml"),
                      "crate_manifest_sha256": hashlib.sha256((base / "rust-replay" / "Cargo.toml").read_bytes()).hexdigest(),
+                     "runtime_identity": rust_runtime_identity,
                      "load_evidence": "observed", "initial_state": "fresh", "phase_order": ["phase1"],
                      "configuration": {"engine": "On"}, "transaction_order": [0],
                      "fixture_identity": {"root": root, "path": path,
@@ -115,6 +121,18 @@ class InventoryReportTests(unittest.TestCase):
         outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(outcome["disposition"], "scope_unavailable")
         self.assertIn("crate_manifest_hash_mismatch", outcome["reason"])
+
+    def test_missing_or_mismatched_measured_runtime_withholds_comparison(self):
+        inv, native, rust, decl = self._bound_case()
+        native[0]["producer_scope"].pop("runtime_identity")
+        result = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(result["disposition"], "scope_unavailable")
+        self.assertIn("runtime_identity_unavailable", result["reason"])
+        inv, native, rust, decl = self._bound_case()
+        rust[0]["producer_scope"]["runtime_identity"]["binary_sha256"] = "0" * 64
+        result = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(result["disposition"], "scope_unavailable")
+        self.assertIn("runtime_identity_unverified", result["reason"])
 
     def test_scope_hash_must_identify_local_producer_artifact(self):
         inv, native, rust, decl = self._bound_case()
