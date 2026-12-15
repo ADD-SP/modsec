@@ -94,3 +94,7 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 `join_ledger.py` 将已保存的清单 JSON 与既有阶段报告数组关联（参数 `--inventory`、`--reports`）。它不调用引擎、不解析夹具，也不评估谓词。按路径/序号/源哈希精确关联；重复身份不会折叠，并会标记。完整报告（含原始转录编码）、清单状态、阶段调用账本、转录完整性评估、传输/读取/超时/解析故障标记和断言评估状态均保留。缺失及额外报告明确列出。传输可靠性、转录完整性和断言评估相互独立；进程退出码为零不代表完整或成功。谓词支持与评估属于后续增量。
 
 合成定向 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_join_ledger.py'`。无需引擎可执行文件或语料。
+
+### 回放身份与准备阶段元数据
+
+`replay.py` 对缺失标签及重复 `test_id` 的歧义选择报错。使用 `--ordinal N`（`tests` 中从零开始的位置）明确选择，并验证所选条目标签匹配；无效或不匹配序号会报错。报告保留解码后的根/测试/阶段元数据，以及每个有序阶段的身份、输入和原始输出预期。未知嵌套键会保留，不推断断言结果。这保留的是解析后的 YAML，不是源字节；请另行保留并哈希夹具。合成水果标签、双阶段 stub runner KAT 不检查语料内容、不执行真实回放，也不构成兼容性证据。

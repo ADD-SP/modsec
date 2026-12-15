@@ -175,6 +175,38 @@ fn logdata_observes_same_rule_tx_write_like_native_v317() {
 }
 
 #[test]
+fn highest_severity_macro_tracks_minimum_and_is_transaction_local() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1170,phase:1,pass,log,msg:'four=%{HIGHEST_SEVERITY}',severity:4\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1171,phase:1,pass,log,msg:'two=%{HIGHEST_SEVERITY}',severity:2\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1172,phase:1,pass,log,msg:'six=%{HIGHEST_SEVERITY}',severity:6\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1173,phase:1,pass,log,msg:'warning=%{HIGHEST_SEVERITY}',severity:WARNING\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1174,phase:1,pass,log,msg:'later=%{HIGHEST_SEVERITY}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1175,phase:1,pass,log,msg:'fresh=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [
+            Some("four=4"),
+            Some("two=2"),
+            Some("six=2"),
+            Some("warning=2"),
+            Some("later=2")
+        ]
+    );
+    let mut fresh = rules.transaction(Request::new("POST"));
+    fresh.process_request_headers().unwrap();
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.messages()[0].message.as_deref(), Some("fresh=255"));
+}
+
+#[test]
 fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
     for (id, actions) in [
         (
@@ -1231,4 +1263,39 @@ fn unknown_metadata_action_still_fails_loading() {
         .load("SecRuleEngine On\nSecAction \"id:895,phase:1,pass,unknownMeta:'label'\"\n")
         .expect_err("unknown action must remain rejected");
     assert!(error.to_string().contains("unsupported"));
+}
+
+#[test]
+fn literal_default_tags_inherit_in_order_and_are_phase_scoped() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:819,phase:1,pass,log,msg:'early kiwi',tag:'fruit:kiwi'\"\n",
+        "SecDefaultAction \"phase:1,pass,tag:'fruit:apple',tag:'fruit:apple'\"\n",
+        "SecDefaultAction \"phase:2,pass,tag:'fruit:pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:820,phase:1,msg:'first plum'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:821,phase:1,msg:'own peach',tag:'fruit:peach'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:822,phase:1,msg:'miss cherry'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 3);
+    assert_eq!(messages[0].message.as_deref(), Some("early kiwi"));
+    assert_eq!(
+        messages[0].tags,
+        ["fruit:apple", "fruit:apple", "fruit:kiwi"]
+    );
+    assert_eq!(messages[1].message.as_deref(), Some("first plum"));
+    assert_eq!(messages[1].tags, ["fruit:apple", "fruit:apple"]);
+    assert_eq!(messages[2].message.as_deref(), Some("own peach"));
+    assert_eq!(
+        messages[2].tags,
+        ["fruit:apple", "fruit:apple", "fruit:peach"]
+    );
+    let mut isolated = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        isolated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(isolated.messages().is_empty());
 }

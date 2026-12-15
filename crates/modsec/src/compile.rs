@@ -1765,11 +1765,11 @@ pub(super) fn compile(
                                         | "RESPONSE_HEADERS_NAMES"
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
+                                        | "ARGS_GET"
+                                        | "ARGS_POST"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
-                                        | "ARGS_GET"
-                                        | "ARGS_POST"
                                         | "MULTIPART_PART_HEADERS"
                                         | "FILES"
                                         | "FILES_SIZES"
@@ -1802,6 +1802,8 @@ pub(super) fn compile(
                                     "REQUEST_HEADERS"
                                         | "REQUEST_HEADERS_NAMES"
                                         | "ARGS"
+                                        | "ARGS_GET"
+                                        | "ARGS_POST"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
@@ -1833,6 +1835,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -1859,6 +1863,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -1907,6 +1913,9 @@ pub(super) fn compile(
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
+                // Default tags are applied after all declarations are known,
+                // so a later declaration also affects earlier rules in phase.
+                let effective_tags = tags;
                 rules.push(Rule {
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
@@ -1927,7 +1936,7 @@ pub(super) fn compile(
                         })
                     }),
                     logdata,
-                    tags,
+                    tags: effective_tags,
                     version,
                     revision,
                     severity,
@@ -2012,6 +2021,16 @@ pub(super) fn compile(
             .any(|(a, b)| (*a..=*b).contains(&rule.id))
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
+    for rule in &mut grouped {
+        if let Some((_, metadata)) = phase_defaults
+            .get(rule.phase as usize - 1)
+            .and_then(Option::as_ref)
+        {
+            let mut effective_tags = metadata.tags.clone();
+            effective_tags.append(&mut rule.tags);
+            rule.tags = effective_tags;
+        }
+    }
     Ok(CompiledRules {
         mode: mode.unwrap_or(RuleEngineMode::On),
         rules: grouped,

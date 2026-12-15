@@ -1,0 +1,5 @@
+load=6
+location=body payload=fruit=pear:color=green conn=1 setup=1 headers_raw=1 append_raw=1 body_raw=1 intervention=0 status=0 labels=[fruit_whole_pear]
+location=body payload=fruit=plum:color=blue conn=1 setup=1 headers_raw=1 append_raw=1 body_raw=1 intervention=0 status=0 labels=[fruit_whole_plum]
+location=query payload=fruit=pear:color=green conn=1 setup=1 headers_raw=1 append_raw=1 body_raw=1 intervention=0 status=0 labels=[fruit_whole_pear]
+location=query payload=fruit=plum:color=blue conn=1 setup=1 headers_raw=1 append_raw=1 body_raw=1 intervention=0 status=0 labels=[fruit_whole_plum]
