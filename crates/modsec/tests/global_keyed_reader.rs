@@ -47,8 +47,10 @@ fn explicit_global_state_is_shared_across_rulesets_and_host_operations() {
         host.get_for("fruit", "label").unwrap(),
         Some(b"pear".to_vec())
     );
-    assert_eq!(old.process_request_headers().unwrap(), Outcome::Continue);
 
+    // Rebind a replacement ruleset to a different handle before processing the
+    // transaction created under rules_a. The two values deliberately produce
+    // opposite outcomes, proving the old transaction retained handle A.
     let other_state = GlobalCollection::new();
     let replacement = Engine.load(&source(217004)).unwrap();
     let replacement = replacement.with_global_state(&other_state);
@@ -68,6 +70,7 @@ fn explicit_global_state_is_shared_across_rulesets_and_host_operations() {
             rule_id: 217005
         }
     );
+    assert_eq!(old.process_request_headers().unwrap(), Outcome::Continue);
     let mut fresh = rules_b.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
     let mut same_handle = replacement.transaction(Request::new("GET"));
