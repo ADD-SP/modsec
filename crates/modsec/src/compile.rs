@@ -1004,6 +1004,7 @@ pub(super) fn compile(
                         "RESPONSE_HEADERS_NAMES",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
+                        "MULTIPART_NAME",
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
