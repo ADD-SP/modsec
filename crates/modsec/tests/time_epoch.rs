@@ -45,3 +45,16 @@ fn time_epoch_negative_control_and_illegal_selector() {
     );
     assert!(invalid.is_err());
 }
+
+#[test]
+fn fallible_resolution_preserves_absence_and_reports_clock_errors() {
+    let request = Request::new("pear");
+    assert_eq!(
+        RequestVariables::try_resolve(&request, b"NO_SUCH_VARIABLE").unwrap(),
+        None
+    );
+    assert_eq!(
+        RequestVariables::time_epoch_at(UNIX_EPOCH - Duration::from_nanos(1)),
+        Err(modsec::VariableResolutionError::ClockBeforeUnixEpoch)
+    );
+}
