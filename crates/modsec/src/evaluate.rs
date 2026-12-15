@@ -549,7 +549,7 @@ pub(super) fn request_headers(
                                         value.key.as_ref().is_none_or(|key| {
                                             !excluded
                                                 .iter()
-                                                .any(|name| name.eq_ignore_ascii_case(&key))
+                                                .any(|name| name.eq_ignore_ascii_case(key))
                                         })
                                     })
                                     .collect::<Vec<_>>()
