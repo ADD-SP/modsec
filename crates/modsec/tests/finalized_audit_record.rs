@@ -306,3 +306,104 @@ fn selected_h_retains_late_default_and_explicit_rule_messages() {
     );
     assert_eq!(tx.messages()[0].message.as_deref(), Some("default pear"));
 }
+
+#[test]
+fn phase_three_selected_h_and_sink_keep_original_logdata_occurrences() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
+        "SecRule RESPONSE_HEADERS:X-Fruit \"@rx .*\" \"id:7341,phase:3,pass,log,logdata:'fruit=%{RESPONSE_HEADERS:X-Fruit}'\"\n",
+        "SecRule RESPONSE_HEADERS:X-Fruit \"@rx .*\" \"id:7342,phase:3,pass,log,msg:'omitted'\"\n",
+        "SecRule RESPONSE_HEADERS:X-Missing \"@rx .*\" \"id:7343,phase:3,pass,log,logdata:'%{RESPONSE_HEADERS:X-Missing}'\"\n",
+        "SecRule RESPONSE_HEADERS:X-Fruit \"@rx .*\" \"id:7344,phase:3,pass,log,logdata:'again=%{RESPONSE_HEADERS:X-Fruit}'\"\n",
+    )).unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"p\xeache",
+        },
+        Header {
+            name: b"X-Missing",
+            value: b"",
+        },
+    ];
+    let mut tx =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit").with_response_headers(&headers));
+    assert!(tx.finalized_audit_record().is_none());
+    tx.process_request_headers().unwrap();
+    tx.process_response_headers().unwrap();
+    assert!(tx.finalized_audit_record().is_none());
+    tx.process_logging().unwrap();
+    let record = tx.finalized_audit_record().unwrap();
+    let h = record
+        .sections
+        .iter()
+        .find(|s| s.part == AuditLogPart::H)
+        .unwrap();
+    let expected: [Option<&[u8]>; 4] = [
+        Some(b"fruit=p\xeache"),
+        None,
+        Some(b""),
+        Some(b"again=p\xeache"),
+    ];
+    assert_eq!(
+        h.message_logdata_bytes
+            .unwrap()
+            .iter()
+            .map(Option::as_deref)
+            .collect::<Vec<_>>(),
+        expected
+    );
+    assert_eq!(
+        h.messages
+            .unwrap()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [7341, 7342, 7343, 7344]
+    );
+
+    #[derive(Default)]
+    struct Projected(Vec<(Vec<u64>, Vec<Option<Vec<u8>>>)>);
+    impl modsec::AuditFactsSink for Projected {
+        type Error = &'static str;
+        fn write_facts(
+            &mut self,
+            destination: &modsec::AuditDestination,
+            facts: &modsec::FinalizedAuditRecord<'_>,
+        ) -> Result<(), Self::Error> {
+            assert_eq!(destination.path, "fruit.log");
+            let h = facts
+                .sections
+                .iter()
+                .find(|s| s.part == AuditLogPart::H)
+                .ok_or("no H")?;
+            self.0.push((
+                h.messages
+                    .ok_or("no messages")?
+                    .iter()
+                    .map(|m| m.rule_id)
+                    .collect(),
+                h.message_logdata_bytes
+                    .ok_or("no bytes")?
+                    .iter()
+                    .map(Clone::clone)
+                    .collect(),
+            ));
+            Ok(())
+        }
+    }
+    let mut sink = Projected::default();
+    assert_eq!(tx.dispatch_audit_facts(&mut sink), Some(Ok(())));
+    assert_eq!(
+        sink.0,
+        vec![(
+            vec![7341, 7342, 7343, 7344],
+            vec![
+                Some(b"fruit=p\xeache".to_vec()),
+                None,
+                Some(vec![]),
+                Some(b"again=p\xeache".to_vec())
+            ]
+        )]
+    );
+}
