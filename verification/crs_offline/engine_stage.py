@@ -276,6 +276,40 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             "diagnostic_records": diagnostics}
 
 
+def validate_source_receipt(stderr: bytes, expected: list[tuple[bytes, bytes]]) -> dict[str, object]:
+    """Validate Rust's ordered SOURCE receipt against explicitly known read bytes.
+
+    Entries are (resolved path bytes, exact file bytes); identity is never
+    inferred from the selected root or fixture name.
+    """
+    problems: list[str] = []
+    try:
+        lines = stderr.decode("utf-8").splitlines()
+    except UnicodeDecodeError:
+        lines = stderr.decode("utf-8", errors="replace").splitlines()
+        problems.append("receipt stderr is not UTF-8")
+    seen = [line for line in lines if line.startswith("SOURCE\t")]
+    parsed = []
+    for line in seen:
+        fields = line.split("\t")
+        try:
+            if len(fields) != 5:
+                raise ValueError()
+            parsed.append((int(fields[1]), bytes.fromhex(fields[2]), int(fields[3]), int(fields[4], 16)))
+        except ValueError:
+            problems.append("malformed SOURCE receipt")
+    if len(parsed) != len(expected):
+        problems.append("source receipt count does not match expected reads")
+    for index, (path, content) in enumerate(expected):
+        h = 0xcbf29ce484222325
+        for byte in content:
+            h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
+        if index >= len(parsed) or parsed[index] != (index, path, len(content), h):
+            problems.append(f"source receipt mismatch at ordered read {index}")
+    return {"complete": not problems, "problems": problems, "raw_stderr": stderr.decode("utf-8", errors="replace"),
+            "reads": parsed}
+
+
 def encode(rules: bytes, fixture: Path, test_id: str, ordinal: int | None = None) -> tuple[bytes, list[str]]:
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
     matches = [item for item in cases if str(item.test_id) == test_id]
