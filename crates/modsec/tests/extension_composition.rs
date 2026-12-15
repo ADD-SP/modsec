@@ -499,22 +499,33 @@ fn configured_receipt_loaders_preserve_extensions_and_errors() {
             .load_file_with_config_and_receipt(&missing, &config)
             .is_err()
     );
-    let labels = dir.join("labels.txt");
-    std::fs::write(&labels, b"pear\n").unwrap();
+    let first_dir = dir.join("first");
+    let second_dir = dir.join("second");
+    std::fs::create_dir_all(&first_dir).unwrap();
+    std::fs::create_dir_all(&second_dir).unwrap();
+    let first_labels = first_dir.join("labels.txt");
+    let second_labels = second_dir.join("labels.txt");
+    std::fs::write(&first_labels, b"pear\n").unwrap();
+    std::fs::write(&second_labels, b"plum\n").unwrap();
     let units = [
-        modsec::ConfigSource::new(dir.join("first.conf"), "SecRuleEngine On\n"),
         modsec::ConfigSource::new(
-            dir.join("second.conf"),
-            "SecRule FRUIT \"@byteeq pear\" \"id:99104,phase:1,pass,nolog\"\nSecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99105,phase:1,deny\"\n",
+            first_dir.join("first.conf"),
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99104,phase:1,pass,nolog\"\n",
+        ),
+        modsec::ConfigSource::new(
+            second_dir.join("second.conf"),
+            "SecRule FRUIT \"@byteeq pear\" \"id:99108,phase:1,pass,nolog\"\nSecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99105,phase:1,deny\"\n",
         ),
     ];
     let (source_rules, phrase_receipts) = Engine
         .load_sources_with_config_and_phrase_receipts(&units, &config)
         .unwrap();
-    assert_eq!(phrase_receipts.len(), 1);
-    assert_eq!(phrase_receipts[0].path(), labels);
+    assert_eq!(phrase_receipts.len(), 2);
+    assert_eq!(phrase_receipts[0].path(), first_labels);
     assert_eq!(phrase_receipts[0].contents(), b"pear\n");
-    let mut source_tx = source_rules.transaction(Request::new("pear"));
+    assert_eq!(phrase_receipts[1].path(), second_labels);
+    assert_eq!(phrase_receipts[1].contents(), b"plum\n");
+    let mut source_tx = source_rules.transaction(Request::new("plum"));
     assert_eq!(
         source_tx.process_request_headers().unwrap(),
         Outcome::Deny {
@@ -525,11 +536,11 @@ fn configured_receipt_loaders_preserve_extensions_and_errors() {
     assert!(Engine.load_sources_with_phrase_receipts(&units).is_err());
     let bad = [
         modsec::ConfigSource::new(
-            dir.join("good-first.conf"),
+            first_dir.join("good-first.conf"),
             "SecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99106,phase:1,deny\"\n",
         ),
         modsec::ConfigSource::new(
-            dir.join("bad.conf"),
+            second_dir.join("bad.conf"),
             "SecRule REQUEST_METHOD \"@pmFromFile absent.txt\" \"id:99107,phase:1,deny\"\n",
         ),
     ];
