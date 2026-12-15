@@ -1747,8 +1747,14 @@ pub(super) fn request_headers(
                     text.as_ref()
                         .map(|text| {
                             let with_body_error = text
-                                .replace("%{REQBODY_ERROR_MSG}", request_body_error_message.unwrap_or(""))
-                                .replace("%{REQBODY_PROCESSOR_ERROR_MSG}", request_body_processor_error_message.unwrap_or(""));
+                                .replace(
+                                    "%{REQBODY_ERROR_MSG}",
+                                    request_body_error_message.unwrap_or(""),
+                                )
+                                .replace(
+                                    "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                    request_body_processor_error_message.unwrap_or(""),
+                                );
                             let with_duration = state.project_duration_text(
                                 with_body_error.as_bytes(),
                                 process_cpu_start,
@@ -1782,8 +1788,14 @@ pub(super) fn request_headers(
                             return Ok(text.clone());
                         }
                         let with_body_error = text
-                            .replace("%{REQBODY_ERROR_MSG}", request_body_error_message.unwrap_or(""))
-                            .replace("%{REQBODY_PROCESSOR_ERROR_MSG}", request_body_processor_error_message.unwrap_or(""));
+                            .replace(
+                                "%{REQBODY_ERROR_MSG}",
+                                request_body_error_message.unwrap_or(""),
+                            )
+                            .replace(
+                                "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                request_body_processor_error_message.unwrap_or(""),
+                            );
                         let with_duration = state.project_duration_text(
                             with_body_error.as_bytes(),
                             process_cpu_start,
@@ -2591,8 +2603,14 @@ pub(super) fn request_headers(
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template
-                    .replace("%{REQBODY_ERROR_MSG}", request_body_error_message.unwrap_or(""))
-                    .replace("%{REQBODY_PROCESSOR_ERROR_MSG}", request_body_processor_error_message.unwrap_or(""));
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
                 let with_duration = state.project_duration_text(
                     with_body_error.as_bytes(),
                     process_cpu_start,
@@ -2618,8 +2636,14 @@ pub(super) fn request_headers(
             };
             if let Some(template) = &rule.logdata {
                 let with_body_error = template
-                    .replace("%{REQBODY_ERROR_MSG}", request_body_error_message.unwrap_or(""))
-                    .replace("%{REQBODY_PROCESSOR_ERROR_MSG}", request_body_processor_error_message.unwrap_or(""));
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
                 let with_duration = state.project_duration_text(
                     with_body_error.as_bytes(),
                     process_cpu_start,

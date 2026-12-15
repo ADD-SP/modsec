@@ -170,16 +170,37 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
         .unwrap();
     let request = |body: &'static [u8]| {
         Request::with_uri(b"POST", b"/fruit")
-            .with_headers(&[Header { name: b"Content-Type", value: b"application/json" }])
+            .with_headers(&[Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            }])
             .with_request_body(body)
     };
 
     let mut malformed = rules.transaction(request(br#"{"fruit":"#));
     malformed.process_request_headers().unwrap();
     malformed.process_request_body().unwrap();
-    let diagnostic = malformed.messages().iter().find(|m| m.rule_id == 982731).unwrap();
-    assert!(diagnostic.message.as_deref().unwrap().starts_with("processor=JSON parsing error:"), "{:?}", diagnostic.message);
-    assert!(diagnostic.logdata.as_deref().unwrap().starts_with("body=Parser error at line 1"));
+    let diagnostic = malformed
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 982731)
+        .unwrap();
+    assert!(
+        diagnostic
+            .message
+            .as_deref()
+            .unwrap()
+            .starts_with("processor=JSON parsing error:"),
+        "{:?}",
+        diagnostic.message
+    );
+    assert!(
+        diagnostic
+            .logdata
+            .as_deref()
+            .unwrap()
+            .starts_with("body=Parser error at line 1")
+    );
 
     let mut valid = rules.transaction(request(br#"{"fruit":"pear"}"#));
     valid.process_request_headers().unwrap();
