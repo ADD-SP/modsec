@@ -1,4 +1,21 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Observer, Outcome, PhaseEvent, Request, TxAssignment};
+use std::sync::{Arc, Mutex};
+
+#[derive(Debug, Default, Clone)]
+struct AssignmentObserver(Arc<Mutex<Vec<ObservedAssignment>>>);
+
+type ObservedAssignment = (Option<u32>, String, Vec<u8>);
+
+impl Observer for AssignmentObserver {
+    fn on_tx_assignment(&self, event: TxAssignment<'_>) {
+        self.0
+            .lock()
+            .unwrap()
+            .push((event.rule_id, event.name.to_owned(), event.value.to_vec()));
+    }
+
+    fn on_phase(&self, _event: PhaseEvent) {}
+}
 
 #[test]
 fn terminal_actions_run_only_when_all_chain_members_match() {
@@ -271,6 +288,26 @@ fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() 
         Outcome::Continue
     );
     assert_eq!(no_starter_match.tx_get("fruit").unwrap(), None);
+}
+
+#[test]
+fn observer_keeps_documented_non_chain_assignment_scope() {
+    let observer = AssignmentObserver::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7040,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"setvar:TX.child=matched\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7041,phase:1,pass,setvar:TX.independent=yes\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        *observer.0.lock().unwrap(),
+        vec![(Some(7041), "independent".to_owned(), b"yes".to_vec())]
+    );
 }
 
 #[test]
