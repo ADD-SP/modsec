@@ -1,6 +1,6 @@
 # 依赖与 PCRE2 审计
 
-本组件使用 `pcre2` 0.2.11（`pcre2-sys` 0.2.10），由工作区锁文件固定。生产代码仅依赖高级封装 crate；本工作区没有直接 FFI 或 `unsafe` 块。`pcre2-sys` 提供原生边界：可通过 `pkg-config` 查找 PCRE2，并使用 `cc` 支持捆绑构建路径。因此构建需要兼容的 PCRE2 开发环境，或该 sys crate 所支持的原生构建工具。调用为同步方式，不需要异步运行时。
+本组件使用 `pcre2` 0.2.11（`pcre2-sys` 0.2.10），由工作区锁文件固定。`pcre2` 是正则匹配所用的高级生产依赖，其 `pcre2-sys` 依赖提供 PCRE2 原生边界。项目自有的 PCRE2 Rust 封装使用安全的 `pcre2` API，不直接调用 PCRE2 FFI。另有项目自有的 FFI 边界供防御性 `@detectSQLi` 和 `@detectXSS` 操作符调用独立上游 libinjection；详见下文“防御性检测操作符”。PCRE2 构建需要兼容的开发环境，或 `pcre2-sys` 支持的原生构建工具。调用为同步方式，不需要异步运行时。
 
 `pcre2::bytes::Regex` 编译可复用的字节模式。私有 matcher 接受字节切片，传播编译/搜索错误（包括引擎限制），并返回相对于原始 subject 的可选捕获字节范围；未匹配组为 `None`。调用方使用范围时必须保证 subject 仍有效。编译代码由封装对象持有，并在 Rust 生命周期结束时释放。封装编译表达式可用于共享规则集；每次匹配状态由依赖内部管理。不要直接添加原生句柄，也不要声称超出封装 API 文档的线程保证。匹配错误必须作为错误传播，不能当作未匹配处理。
 
@@ -35,6 +35,26 @@ v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支
 ## REQUEST-920 加载前沿与 FILES_COMBINED_SIZE
 
 加入从已解析 multipart 文件内容字节长度计算数值型 `FILES_COMBINED_SIZE` 后，完整公开加载诊断 `public_loader_smoke_for_intact_setup_and_lexically_included_rules` 通过：完整 setup + `REQUEST-920-PROTOCOL-ENFORCEMENT.conf` 可加载。更广泛的完整 setup + 词法展开 `rules/*.conf` 首次在 `rules/REQUEST-941-APPLICATION-ATTACK-XSS.conf` 第 83 行因 `unsupported operator` 被拒绝。单独 REQUEST-920 文件仍有较早的 setup/action 不支持诊断；这里的结果专指 combined setup + REQUEST-920 加载。该检查仅加载规则，未运行 CRS 事务。作为有限的无害对照，未修改的公开 ModSecurity v3.0.17 运行 `cd /opt/modsecurity-3.0.17/test && ./.libs/regression_tests test-cases/regression/variable-FILES_COMBINED_SIZE.json` 并通过；该夹具预期 `FILES_COMBINED_SIZE` 为 70。公开 Rust API 测试使用相同的普通文件内容，匹配数值规则 `@eq 70`；还验证纯文本表单的值为零、畸形请求体报错及事务隔离。这仅比较该定向数值，不表示 multipart 广泛兼容。未发送外部流量或使用安全样本。
+
+## 防御性检测操作符
+
+`@detectSQLi` 和 `@detectXSS` 使用小型项目自写 Rust FFI 封装，调用独立 vendored 的上游 libinjection v4.0.3。完整来源身份、精确文件边界、校验和、许可及已知公告元数据记录在 `vendor/libinjection/ORIGIN.md`。源码独立于 ModSecurity；不链接 libmodsecurity API、源码或二进制。项目将转换后的 subject 作为指针+长度字节切片传入，仅读取 C 布尔结果；SQLi 指纹输出缓冲区为局部变量并丢弃。空切片以存活的一个字节作为 backing storage，长度为零。后端不保留 Rust 指针，状态为每次调用局部创建。原生错误会转为事务错误而非未匹配。
+
+选型矩阵（判断范围仅限本地 API、元数据及构建检查）：
+
+| 方案 | 兼容性与生命周期 | 准入/构建发现 | 决策 |
+|---|---|---|---|
+| 独立 libinjection v4.0.3 源码 | C 长度限定 API；状态按调用创建，不保留 Rust 指针。ABI 类型为 `char*`、`size_t`、`enum injection_result_t`，封装映射为指针、`usize` 和 C 整数返回表示。 | 上游 tag/commit/tree 及全部十个分发文件的哈希已核验；包含 BSD-3-Clause COPYING。GHSA-r97g-xfh2-h3jj 列出 <=4.0.2 受影响、4.0.3 已修复。本地用 C compiler 和 `cc` 构建，产品构建无下载/安装。 | 选用：已识别独立上游的修复版本和字节 API 符合准入要求；仍必须有两名独立 FFI Reviewer 和 Safety 证据。 |
+| `libinjection` 0.3.8 FFI binding | 上游 C 接口相近，但 wrapper 生命周期由生成代码管理。 | 构建脚本期间运行固定 commit 的 `git clone`、autotools/make/bindgen，违反构建期间禁止下载。 | 不采用该发行包，非 API 不兼容。 |
+| `libinjectionrs` 0.1.1 纯 Rust | 字节切片 bool API；crate 层无 unsafe/ABI。 | BSD-3-Clause 元数据，但包缺许可文本；README 描述其为 AI 翻译、审阅有限的移植。`cargo audit` 发现 serde_json 构建依赖的三项公告（RUSTSEC-2026-0650、-0649、-0659）；该候选已从产品锁文件移除。 | 不选；成熟度/等价性证据和公告风险使已修复的上游源码更优。 |
+| `barbacane-libinjection` 0.1.4 纯 Rust | 相似的字节布尔 API。 | BSD-3-Clause；发布时间 2026-12-13，评估时未满 336 小时，尚不合格。 | 不选；不代表兼容性不适配。 |
+| 附录 A 归档的 libinjection v4.0.0 子树 | 已独立核验上游 commit/tree 源及归档字节。 | BSD-3-Clause；GHSA-r97g-xfh2-h3jj 列出 <=4.0.2 受影响。 | 不选，优先使用已修复的 v4.0.3。这不是源码可行性阻塞。 |
+
+本集成不宣称完整 CRS 等价。上游 `injection_result_t` 有 false、true 和 error，封装将后端错误保留为事务错误。普通水果标签、空/二进制 subject 和规则取反控制在不使用对抗性检测样本的情况下覆盖适配器；未发送实时流量。公告检索范围仅限记录的 GHSA，不证明不存在其他公告。
+
+## 检测操作符加载前沿
+
+在配置的完整 CRS v4.31.0 树中，完整 setup 与词法规则包含通过公开引擎加载 `REQUEST-941-APPLICATION-ATTACK-XSS.conf:83` 的 `@detectXSS`，以及 `REQUEST-942-APPLICATION-ATTACK-SQLI.conf:46` 的 `@detectSQLi`。仅加载诊断继续至 `REQUEST-949-BLOCKING-EVALUATION.conf:222`，此处当前首个错误为动作列表格式错误。这并不表示完整 CRS 加载，未执行 CRS 事务。测试断言该新前沿，以便后续加载变化明确可见。
 
 ### 省略动作的链续接边界（v3.0.17）
 

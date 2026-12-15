@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: /workspace/verification/gaps/evidence/T989-native-resource/fixtures/empty-rejected.conf. Line: 4. Column: 54. syntax error, unexpected "," 

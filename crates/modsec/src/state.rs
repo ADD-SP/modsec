@@ -394,6 +394,40 @@ impl TransactionState {
         self.expand_bytes_with_context_inner(input, matched, request_method, request, false, None)
     }
 
+    /// Expand only transaction variables for a computed RESOURCE binding key.
+    pub(crate) fn expand_resource_key(
+        &self,
+        input: &[u8],
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+    ) -> Result<Vec<u8>, StateError> {
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            let after = &rest[start + 2..];
+            let end = after.iter().position(|b| *b == b'}').ok_or_else(|| {
+                StateError::InvalidMacro(String::from_utf8_lossy(&rest[start..]).into_owned())
+            })?;
+            let reference = std::str::from_utf8(&after[..end])
+                .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            let name = reference
+                .get(..3)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                .map(|_| &reference[3..]);
+            if !name.is_some_and(|name| {
+                !name.is_empty()
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                    && !name.starts_with('-')
+                    && !name.ends_with('-')
+            }) {
+                return Err(StateError::InvalidMacro(reference.to_owned()));
+            }
+            rest = &after[end + 1..];
+        }
+        self.expand_bytes_with_request(input, None, request_method, request)
+    }
+
     /// Expand a GLOBAL assignment value against the rule's selected GLOBAL
     /// namespace, without changing the stored value or transaction state.
     pub(crate) fn expand_global_setvar_value(
