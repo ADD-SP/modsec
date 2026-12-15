@@ -95,3 +95,9 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 测试使用合成标签，不读取语料。
 
 批处理子进程非零退出时，若 stdout 仍包含结构有效的 JSON 观测（对象且 `stages` 为数组），适配器会保留原始观测、退出码及有界 stdout/stderr，并将用例整体标记为 `failure` / `child_nonzero_result_valid`。有可靠结构化证据的单项谓词照常记录匹配或不匹配；进程非零仍绝不计成功。无效或缺失 JSON、超时、启动失败均不推断观测，相关断言保持未评估。`python3 -m unittest verification.reference-regression.test_batch_inventory verification.reference-regression.test_runner.BatchIntegrationKats` 使用合成夹具检验此行为，不读取或执行官方测试语料。
+
+## 清单驱动配对报告（受限合成状态切片）
+
+`inventory_report.py INVENTORY NATIVE.jsonl RUST.jsonl DECLARATIONS.json` 生成报告而不启动生产者。它保留清单和生产者记录，按精确相对路径、源摘要及序号关联测试，并保留重复声明、缺失行、重复行和孤立行。只有清单及生产者记录均唯一且存在明确逐侧声明时，才传给 `stage_projection`。声明绑定生产者模式/版本、根目录、配置/初始状态及事务/阶段对应关系。实际比较刻意限于普通状态观察。断言、可靠性、缺失状态、加载失败和实际结果彼此独立；相同拒绝不等于已执行行为。这不是语料或兼容性证据。仅凭行位置、断言相同或 basename 得出的旧证据仍未经证实，须提供明确配对后再核实。
+
+合成控制：`python3 -m unittest verification.reference-regression.test_inventory_report verification.reference-regression.test_stage_projection`。测试覆盖不同目录下同名文件，并保留失败断言和不同实际值。更多批次控制见 `verification/gaps/T891-native-request-metadata.md`。

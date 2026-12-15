@@ -321,3 +321,9 @@ assertion mismatches. Synthetic KAT: `python3 -m unittest
 verification.reference-regression.test_rust_batch` (see
 `AssertionDispositionTests`). This does not infer that the prerequisite
 failure is environmental or an engine defect.
+
+## Manifest-led paired report (bounded synthetic status slice)
+
+`inventory_report.py INVENTORY NATIVE.jsonl RUST.jsonl DECLARATIONS.json` emits a report without launching producers. It preserves the manifest and producer rows, joins inventory tests by exact relative path, source digest, and ordinal, and retains duplicate declarations, missing rows, duplicates, and orphans. Only unique inventory/producer rows with explicit per-side declarations reach `stage_projection`. Declarations bind producer schema/version, root, configuration/initial state, and transaction/phase correspondence. Actual comparison is deliberately limited to ordinary status observations. Assertions, reliability, missing status, load failures, and actual results remain distinct; equal rejection is not executed behavior. This is not corpus or compatibility evidence. Prior evidence based on row position, matching assertions, or basename alone remains unsubstantiated until an explicit pair is supplied.
+
+Synthetic controls: `python3 -m unittest verification.reference-regression.test_inventory_report verification.reference-regression.test_stage_projection`. They include distinct same-basename paths and retain failed assertions and differing actual values. Broader batch controls are listed in `verification/gaps/T891-native-request-metadata.md`.

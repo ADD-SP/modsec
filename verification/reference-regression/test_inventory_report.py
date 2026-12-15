@@ -31,6 +31,22 @@ class InventoryReportTests(unittest.TestCase):
         self.assertEqual(out["native_orphans"], [])
         self.assertEqual(len(out["rust_orphans"]), 1)
 
+    def test_repeated_manifest_identity_is_not_collapsed_or_positionally_paired(self):
+        identity = {"path": "a/same.json", "sha256": "e" * 64, "ordinal": 0}
+        inv = {"files": [{"tests": [{"identity": identity}, {"identity": identity}]}]}
+        native = [{"relative_path": identity["path"], "source_sha256": identity["sha256"],
+                   "ordinal": 0, "assertion": "failed", "actual": {"status": 401}}]
+        rust = [{"path": identity["path"], "source_file_sha256": identity["sha256"],
+                 "ordinal": 0, "assertions": [{"disposition": "failed"}],
+                 "actual": {"stages": [{"status": 402}]}}]
+        out = report(inv, native, rust, {})
+        self.assertEqual(len(out["inventory_entries"]), 1)  # original file entry retained
+        self.assertEqual(len(out["matches"]), 2)  # duplicate test declarations remain visible
+        self.assertEqual([row["manifest_count"] for row in out["matches"]], [2, 2])
+        self.assertTrue(all(row["disposition"] == "missing_or_duplicate" for row in out["matches"]))
+        self.assertEqual(out["matches"][0]["native"][0]["actual"]["status"], 401)
+        self.assertEqual(out["matches"][0]["rust"][0]["actual"]["stages"][0]["status"], 402)
+
 
 if __name__ == "__main__":
     unittest.main()

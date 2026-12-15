@@ -14,14 +14,16 @@ from stage_projection import adapt_native_batch, adapt_rust_batch, project_pair
 def report(inventory, native_rows, rust_rows, declarations):
     """Join rows by full source identity; preserve missing, duplicate and orphan rows."""
     files = inventory.get("files", [])
-    identities = set()
+    # Keep manifest rows (including repeated identities) rather than collapsing
+    # them into a set: duplicate declarations are positional ambiguity.
+    identities = []
     for file in files:
         if not isinstance(file, dict):
             continue
         for test in file.get("tests", []):
             identity = test.get("identity") if isinstance(test, dict) else None
             if isinstance(identity, dict):
-                identities.add((identity.get("path"), identity.get("sha256"), identity.get("ordinal")))
+                identities.append((identity.get("path"), identity.get("sha256"), identity.get("ordinal")))
     result = {"mode": "reporting_only", "inventory_entries": files,
               "native_orphans": [], "rust_orphans": [], "matches": [], "declarations": declarations}
     def index(rows, side):
@@ -37,11 +39,16 @@ def report(inventory, native_rows, rust_rows, declarations):
             found.setdefault(key, []).append((pos, row))
         return found
     native, rust = index(native_rows, "native"), index(rust_rows, "rust")
-    for key in sorted(identities, key=repr):
+    identity_counts = {}
+    for key in identities:
+        identity_counts[key] = identity_counts.get(key, 0) + 1
+    for key in identities:
         ns, rs = native.get(key, []), rust.get(key, [])
-        result["matches"].append({"identity": key, "native_count": len(ns), "rust_count": len(rs),
+        unique = identity_counts[key] == 1 and len(ns) == len(rs) == 1
+        result["matches"].append({"identity": key, "manifest_count": identity_counts[key],
+                                  "native_count": len(ns), "rust_count": len(rs),
                                   "native": [row for _, row in ns], "rust": [row for _, row in rs],
-                                  "disposition": "unique_pair" if len(ns) == len(rs) == 1 else "missing_or_duplicate"})
+                                  "disposition": "unique_pair" if unique else "missing_or_duplicate"})
     for side, mapping in (("native", native), ("rust", rust)):
         for key, rows in mapping.items():
             if key not in identities:
@@ -62,6 +69,12 @@ def report(inventory, native_rows, rust_rows, declarations):
             result["paired_comparisons"].append({"identity": key, "disposition": "missing_binding"})
             continue
         try:
+            # This reporting slice requires explicit scope attestations. They
+            # are retained, not inferred from either producer's verdict.
+            scope = ("producer_versions", "configuration", "initial_state",
+                     "transaction_order", "phase_order")
+            if any(binding.get(name) in (None, "", [], {}) for name in scope):
+                raise ValueError("missing_explicit_scope_binding")
             native_manifest, rust_manifest = binding["native_manifest"], binding["rust_manifest"]
             n = adapt_native_batch(match["native"][0], native_manifest)
             r = adapt_rust_batch(match["rust"][0], rust_manifest)
