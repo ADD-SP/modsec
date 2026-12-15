@@ -1095,7 +1095,7 @@ fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() 
 }
 
 #[test]
-fn request_body_length_is_not_published_in_phase_one_and_matches_body_in_phase_two() {
+fn request_body_length_is_zero_in_phase_one_and_matches_body_in_phase_two() {
     let rules = modsec::Engine
         .load(concat!(
             "SecRuleEngine On\n",
