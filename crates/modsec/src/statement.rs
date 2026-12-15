@@ -128,7 +128,7 @@ peg::parser! {
         // single-quoted form follows the legacy token path. Keep this
         // quote-specific trailing-token distinction in generated syntax.
         pub rule double_quoted_argument_separator() =
-            ws0() "SecArgumentSeparator" ws()
+            ws0() ("S" / "s") ("E" / "e") ("C" / "c") ("A" / "a") ("R" / "r") ("G" / "g") ("U" / "u") ("M" / "m") ("E" / "e") ("N" / "n") ("T" / "t") ("S" / "s") ("E" / "e") ("P" / "p") ("A" / "a") ("R" / "r") ("A" / "a") ("T" / "t") ("O" / "o") ("R" / "r") ws()
             "\"" (!"\"" [_])* "\"" ws0()
             ("#" (!['\n'] [_])*)? ws0() ![_]
 
