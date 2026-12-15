@@ -2001,7 +2001,10 @@ pub(super) fn compile(
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     for rule in &mut grouped {
-        if let Some((_, metadata)) = phase_defaults.get(rule.phase as usize - 1).and_then(Option::as_ref) {
+        if let Some((_, metadata)) = phase_defaults
+            .get(rule.phase as usize - 1)
+            .and_then(Option::as_ref)
+        {
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;

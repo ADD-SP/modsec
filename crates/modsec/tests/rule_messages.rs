@@ -1249,11 +1249,17 @@ fn literal_default_tags_inherit_in_order_and_are_phase_scoped() {
     let messages = tx.messages();
     assert_eq!(messages.len(), 3);
     assert_eq!(messages[0].message.as_deref(), Some("early kiwi"));
-    assert_eq!(messages[0].tags, ["fruit:apple", "fruit:apple", "fruit:kiwi"]);
+    assert_eq!(
+        messages[0].tags,
+        ["fruit:apple", "fruit:apple", "fruit:kiwi"]
+    );
     assert_eq!(messages[1].message.as_deref(), Some("first plum"));
     assert_eq!(messages[1].tags, ["fruit:apple", "fruit:apple"]);
     assert_eq!(messages[2].message.as_deref(), Some("own peach"));
-    assert_eq!(messages[2].tags, ["fruit:apple", "fruit:apple", "fruit:peach"]);
+    assert_eq!(
+        messages[2].tags,
+        ["fruit:apple", "fruit:apple", "fruit:peach"]
+    );
     let mut isolated = rules.transaction(Request::new("PUT"));
     assert_eq!(
         isolated.process_request_headers().unwrap(),
