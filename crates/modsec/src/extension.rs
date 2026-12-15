@@ -320,6 +320,9 @@ impl TransformationRegistry {
         {
             return Err(TransformationRegistrationError::InvalidName(name));
         }
+        if crate::transformations::resolve_builtin(&name).is_some() {
+            return Err(TransformationRegistrationError::Builtin(name));
+        }
         if self.transformations.contains_key(&name) {
             return Err(TransformationRegistrationError::Duplicate(name));
         }
@@ -333,12 +336,15 @@ impl TransformationRegistry {
 pub enum TransformationRegistrationError {
     InvalidName(String),
     Duplicate(String),
+    /// Name is always resolved as a native transformation and cannot be overridden.
+    Builtin(String),
 }
 impl fmt::Display for TransformationRegistrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidName(n) => write!(f, "invalid transformation name: {n}"),
             Self::Duplicate(n) => write!(f, "transformation already registered: {n}"),
+            Self::Builtin(n) => write!(f, "transformation name is reserved for a built-in: {n}"),
         }
     }
 }
@@ -388,6 +394,9 @@ impl OperatorRegistry {
         {
             return Err(OperatorRegistrationError::InvalidName(name));
         }
+        if crate::compile::is_builtin_operator_name(&name) {
+            return Err(OperatorRegistrationError::Builtin(name));
+        }
         if self.operators.contains_key(&name) {
             return Err(OperatorRegistrationError::Duplicate(name));
         }
@@ -401,12 +410,15 @@ impl OperatorRegistry {
 pub enum OperatorRegistrationError {
     InvalidName(String),
     Duplicate(String),
+    /// Name is always resolved as a native operator and cannot be overridden.
+    Builtin(String),
 }
 impl fmt::Display for OperatorRegistrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidName(n) => write!(f, "invalid operator name: {n}"),
             Self::Duplicate(n) => write!(f, "operator already registered: {n}"),
+            Self::Builtin(n) => write!(f, "operator name is reserved for a built-in: {n}"),
         }
     }
 }
@@ -531,7 +543,19 @@ impl ActionRegistry {
         if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
             return Err(ActionRegistrationError::InvalidName(name));
         }
-        if [
+        if is_builtin_action_name(&name) {
+            return Err(ActionRegistrationError::Builtin(name));
+        }
+        if self.actions.contains_key(&name) {
+            return Err(ActionRegistrationError::Duplicate(name));
+        }
+        self.actions.insert(name, action);
+        Ok(())
+    }
+}
+
+fn is_builtin_action_name(name: &str) -> bool {
+        [
             "id",
             "phase",
             "deny",
@@ -551,17 +575,7 @@ impl ActionRegistry {
             "initcol",
             "capture",
             "t",
-        ]
-        .contains(&name.as_str())
-        {
-            return Err(ActionRegistrationError::InvalidName(name));
-        }
-        if self.actions.contains_key(&name) {
-            return Err(ActionRegistrationError::Duplicate(name));
-        }
-        self.actions.insert(name, action);
-        Ok(())
-    }
+        ].iter().any(|builtin| builtin.eq_ignore_ascii_case(name))
 }
 
 /// Invalid or duplicate action registration.
@@ -569,12 +583,15 @@ impl ActionRegistry {
 pub enum ActionRegistrationError {
     InvalidName(String),
     Duplicate(String),
+    /// Name is always consumed by native action dispatch and cannot be overridden.
+    Builtin(String),
 }
 impl fmt::Display for ActionRegistrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidName(n) => write!(f, "invalid action name: {n}"),
             Self::Duplicate(n) => write!(f, "action already registered: {n}"),
+            Self::Builtin(n) => write!(f, "action name is reserved for a built-in: {n}"),
         }
     }
 }

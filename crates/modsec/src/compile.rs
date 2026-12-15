@@ -170,6 +170,10 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 }
 
 /// Validate parsed statements and compile their supported semantics.
+pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
+    canonical_builtin_operator_name(name).is_some()
+}
+
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
