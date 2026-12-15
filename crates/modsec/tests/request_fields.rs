@@ -2895,6 +2895,7 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
             modsec::Outcome::Continue
         );
         let body_outcome = tx.process_request_body().unwrap();
+        println!("XML-STAGES phase={phase} request_body={body_outcome:?}");
         assert_eq!(
             body_outcome,
             if phase == 2 {
@@ -2907,6 +2908,7 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
             }
         );
         let args = tx.readback(b"ARGS:xml.root.fruit").unwrap().unwrap();
+        println!("XML-STAGES phase={phase} host ARGS:xml.root.fruit={:?}; ARGS_POST count={}", args.iter().map(|arg| (arg.key, arg.bytes.as_ref())).collect::<Vec<_>>(), tx.readback(b"ARGS_POST:xml.root.fruit").unwrap().unwrap().len());
         assert_eq!(args.len(), 1);
         assert_eq!(args[0].bytes.as_ref(), b"apple");
         assert_eq!(args[0].key.unwrap(), b"xml.root.fruit");
@@ -2926,6 +2928,11 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
             );
         }
     }
+    let rules = modsec::Engine.load("SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:209980,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:209981,phase:5,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    for outcome in [tx.process_request_headers().unwrap(), tx.process_request_body().unwrap(), tx.process_response_headers().unwrap(), tx.process_response_body().unwrap(), tx.process_logging().unwrap()] { println!("XML-STAGES phase-five invocation outcome={outcome:?}"); }
+    let args = tx.readback(b"ARGS:xml.root.fruit").unwrap().unwrap();
+    println!("XML-STAGES phase-five host readback ARGS:xml.root.fruit={:?}", args.iter().map(|arg| (arg.key, arg.bytes.as_ref())).collect::<Vec<_>>());
     let rules = modsec::Engine
         .load("SecRuleEngine On\nSecParseXmlIntoArgs OnlyArgs\nSecAction \"id:209970,phase:1,pass,ctl:requestBodyProcessor=XML\"\n")
         .unwrap();
