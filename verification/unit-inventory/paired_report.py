@@ -29,8 +29,18 @@ def report(discovery, native, rust):
     """
     streams = {"native": native, "rust": rust}
     projected = {}
+    attestations = {}
     for side, stream in streams.items():
-        if not isinstance(stream, dict) or stream.get("side") != side or stream.get("producer") != PRODUCERS[side] or not isinstance(stream.get("source_sha256"), str) or not isinstance(stream.get("rows"), list):
+        reasons = []
+        if not isinstance(stream, dict):
+            reasons.append("stream_not_object")
+        else:
+            if stream.get("side") != side: reasons.append("side_mismatch")
+            if stream.get("producer") != PRODUCERS[side]: reasons.append("producer_mismatch")
+            if not isinstance(stream.get("source_sha256"), str): reasons.append("source_sha256_missing_or_invalid")
+            if not isinstance(stream.get("rows"), list): reasons.append("rows_not_list")
+        attestations[side] = {"status": "available" if not reasons else "unavailable", "reasons": reasons}
+        if reasons:
             projected[side] = []
             continue
         rows = []
@@ -45,6 +55,10 @@ def report(discovery, native, rust):
     comparisons = []
     for key in keys:
         lrows, rrows = left.get(key, []), right.get(key, [])
+        if attestations["native"]["status"] != "available" or attestations["rust"]["status"] != "available":
+            comparisons.append({"identity": key, "status": "unavailable", "native": lrows, "rust": rrows,
+                                "unavailable_sides": {side: attestations[side] for side in streams if attestations[side]["status"] != "available"}})
+            continue
         duplicate = any(row.get("status") in ("duplicate", "duplicate_source") for row in lrows + rrows)
         if len(lrows) != 1 or len(rrows) != 1 or duplicate:
             comparisons.append({"identity": key, "status": "ambiguous" if duplicate or len(lrows) > 1 or len(rrows) > 1 else "missing_sibling", "native": lrows, "rust": rrows})
@@ -58,7 +72,7 @@ def report(discovery, native, rust):
         comparisons.append({"identity": key, "status": "compared" if valid else "unavailable", "native": l, "rust": r,
                             "actuals_equal": lv == rv if valid else None,
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
-    return {"streams": {side: projected[side] for side in streams}, "comparisons": comparisons}
+    return {"streams": {side: {**attestations[side], "rows": projected[side]} for side in streams}, "comparisons": comparisons}
 
 
 def main():

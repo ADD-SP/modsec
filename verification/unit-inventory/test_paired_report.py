@@ -65,6 +65,15 @@ class PairedReportTests(unittest.TestCase):
         op = next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")
         self.assertEqual(op["status"], "ambiguous")
 
+    def test_invalid_whole_stream_is_side_specific_unavailable(self):
+        n, r = self.stream("native"), self.stream("rust")
+        r["producer"] = "wrong-producer"
+        result = paired_report.report(self.discovery, n, r)
+        self.assertEqual(result["streams"]["rust"]["status"], "unavailable")
+        self.assertIn("producer_mismatch", result["streams"]["rust"]["reasons"])
+        self.assertEqual(result["streams"]["native"]["status"], "available")
+        self.assertTrue(all(x["status"] == "unavailable" and "rust" in x["unavailable_sides"] for x in result["comparisons"]))
+
     def test_literal_operator_input_must_match_converted_fixture_bytes(self):
         n, r = self.stream("native"), self.stream("rust")
         n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
