@@ -26,11 +26,17 @@ behavioral compatibility. A public-API executor must populate actual outcomes
 and normalized §5.3 observations without modifying official inputs/assertions.
 The upstream harness inventory also includes separate unit and SecLang suites;
 this adapter is limited to regression JSON and does not claim those suites.
-File-level failures (read, JSON, or malformed case) are reported to stderr and
-make the CLI exit nonzero; they do not produce fabricated cases. Case-level
-records each retain their original expectation and raw metadata. The current
-format requires a valid complete source file, so a malformed case prevents
-records from that file being emitted. Each ID uses a path relative to the
+File-level failures (read or malformed JSON) are reported to stderr and make
+the CLI exit nonzero. `--inventory inventory.json` additionally writes a
+structured per-file summary with original, supported, failed and unresolved
+counts; unresolved denominators are JSON `null`, never silently zero. Empty
+arrays have status `empty` and a known denominator of zero. Malformed JSON and
+read errors have distinct statuses. Case-shape failures retain valid sibling
+records: supported plus failed equals original, and failures retain a
+one-based ordinal and reason. The additive `input_presence` map distinguishes
+an absent projected field from a present explicit JSON null; legacy `input`,
+`expected`, `metadata`, `actual`, and `assertion` fields remain unchanged.
+Each ID uses a path relative to the
 explicit `--root` inventory root (default: the current working directory) plus
 the one-based case ordinal. Use the same root for every invocation whose IDs
 must be correlated; adding or removing fixtures does not change an existing
@@ -63,9 +69,13 @@ python3 verification/modsecurity-regression/adapt.py \
 任一实现**，因此不能作为行为兼容证据。后续须由公共 API 执行器填入实际结果和
 §5.3 规范化观测，且不得修改官方输入或断言。上游测试清单还包括独立的单元及
 SecLang 测试；本适配器仅处理回归 JSON，不声称覆盖这些套件。用例从本地参考源码
-读取，不发送网络流量。文件读取、JSON 或用例结构错误属于文件级失败，CLI
-写入 stderr 并返回非零，不生成伪造用例。当前格式要求源文件完整有效，因此单个
-文件中的坏用例会阻止该文件输出任何记录。用例 ID 使用显式 `--root` 清单根目录
+读取，不发送网络流量。文件读取或畸形 JSON 属于文件级失败，CLI 写入 stderr 并返回非零。
+`--inventory inventory.json` 另写逐文件结构化汇总，包含 original、supported、failed
+和 unresolved 计数；未解析的分母使用 JSON `null`，不会伪装为零。空数组状态为
+`empty` 且总数确定为零。畸形 JSON 与读取错误状态不同。用例结构失败会保留同文件
+有效兄弟记录：supported 加 failed 等于 original，并保留一基序号及原因。新增
+`input_presence` 可区分投影字段缺失与显式 JSON null；原有 `input`、`expected`、
+`metadata`、`actual` 和 `assertion` 格式不变。用例 ID 使用显式 `--root` 清单根目录
 （默认为当前工作目录）下的相对路径和从 1 开始的用例序号。需要跨调用关联 ID
 时必须使用相同根目录；增删夹具不会改变已有 ID。根目录之外的输入属于文件级失败。
 运行适配器测试：
