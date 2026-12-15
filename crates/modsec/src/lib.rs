@@ -2614,7 +2614,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// A body cannot be attached after an early intervention or when the engine
     /// is disabled. The failed call leaves the absent body unchanged.
     /// ```compile_fail
-    /// use modsec::{Engine, Request};
+    /// use modsec::{Argument, Engine, Request};
     /// fn return_transaction<'s>(rules: &'s modsec::RuleSet) -> modsec::Transaction<'s, 's> {
     ///     let bytes = *b"pear";
     ///     let mut tx = rules.transaction(Request::new("POST"));
