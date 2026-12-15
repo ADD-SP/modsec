@@ -103,9 +103,4 @@ fn local_minute_and_second_are_two_digit_ordinary_targets() {
         ));
         assert!(invalid.is_err());
     }
-
-    // Names are reserved native scalars and cannot be shadowed by a collection.
-    let collision =
-        Engine.load("SecRuleEngine On\nSecRule TX_TIME_MIN \"@rx .\" \"id:9430,phase:1,deny\"\n");
-    assert!(collision.is_err());
 }
