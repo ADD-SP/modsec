@@ -4,6 +4,8 @@
 
 Implement `Operator` as a `Send + Sync + Debug` synchronous byte predicate, then register its SecLang name (without `@`) through `config.operators_mut()`. Implement `Action` as a synchronous `Send + Sync + Debug` action and register it through `config.actions_mut()`. Both registries are resolved during compilation and may be used together for `SecRule` processing from memory or `load_file_with_config`. Unknown names remain load errors; runtime failures remain transaction errors. The public `EngineConfig` Rustdoc example demonstrates a built-in expression and registered operator; see [custom actions](custom-actions.md) for an action example.
 
+Registrations reject names already dispatched unconditionally as built-ins, with typed `Builtin` registration errors. Operator built-in aliases and case-insensitive spelling follow operator dispatch; action built-ins are protected case-insensitively. Names outside the current built-in vocabulary remain available for custom implementations. Invalid syntax and duplicate names have separate registration errors.
+
 `EngineConfig` can also hold a `TransformationRegistry` through `transformations_mut()` or `with_transformations()`. This is a composable configuration slot only: the current loader does not resolve or execute custom transformation syntax. Do not infer transformation support from successful registration. Variable registry integration is not part of this configuration API yet.
 
 ## 引擎配置与自定义操作符

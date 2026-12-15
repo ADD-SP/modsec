@@ -1,6 +1,7 @@
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <iostream>
+#include <iomanip>
 #include <string>
 #include <vector>
 int main() {
@@ -16,7 +17,11 @@ int main() {
     modsecurity::RulesSet rules;
     int rc = rules.load(source.c_str(), name);
     std::cout << name << " rc=" << rc << " error=" << rules.m_parserError.str();
-    for (const auto &component : rules.m_components) std::cout << " value=[" << component << "]";
+    for (const auto &component : rules.m_components) {
+      std::cout << " value_len=" << component.size() << " value_hex=";
+      for (unsigned char byte : component) std::cout << std::hex << std::setw(2) << std::setfill('0') << static_cast<unsigned>(byte) << ' ';
+      std::cout << std::dec;
+    }
     std::cout << "\n";
   }
 }

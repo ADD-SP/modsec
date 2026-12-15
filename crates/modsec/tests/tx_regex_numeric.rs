@@ -71,6 +71,72 @@ fn benign_fruit_labels_use_numeric_zero_fallback_for_regex_targets() {
 }
 
 #[test]
+fn regex_selected_tx_text_values_are_transformed_without_changing_store() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9250,phase:1,pass,nolog,setvar:TX.fruit_apple=Apple,setvar:TX.fruit_pear=pear\"\n",
+        "SecRule TX:/^fruit_/ \"@streq apple\" \"id:9251,phase:1,pass,t:lowercase,setvar:TX.selected=%{MATCHED_VAR_NAME},setvar:TX.value=%{MATCHED_VAR}\"\n",
+        "SecRule TX:selected \"@streq TX:fruit_apple\" \"id:9252,phase:1,pass,nolog\"\n",
+        "SecRule TX:value \"@streq apple\" \"id:9253,phase:1,deny,status:425\"\n",
+    )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 425,
+                rule_id: 9253
+            }
+        );
+        assert_eq!(tx.tx_get("fruit_apple").unwrap(), Some(b"Apple".as_slice()));
+        assert_eq!(tx.tx_get("fruit_pear").unwrap(), Some(b"pear".as_slice()));
+        assert_eq!(
+            tx.tx_get("selected").unwrap(),
+            Some(b"TX:fruit_apple".as_slice())
+        );
+        assert_eq!(tx.tx_get("value").unwrap(), Some(b"apple".as_slice()));
+    }
+    let negative = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9254,phase:1,pass,nolog,setvar:TX.fruit_apple=Apple,setvar:TX.fruit_pear=pear\"\n",
+        "SecRule TX:/^fruit_/ \"@streq apple\" \"id:9255,phase:1,deny,status:426,t:none\"\n",
+    )).unwrap();
+    let mut tx = negative.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn single_regex_selected_tx_text_value_has_positive_and_negative_transform_controls() {
+    let positive = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9256,phase:1,pass,nolog,setvar:TX.fruit_apple=Apple\"\n",
+            "SecRule TX:/^fruit_apple$/ \"@streq apple\" \"id:9257,phase:1,deny,status:427,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = positive.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 427,
+            rule_id: 9257
+        }
+    );
+    assert_eq!(tx.tx_get("fruit_apple").unwrap(), Some(b"Apple".as_slice()));
+
+    let negative = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9258,phase:1,pass,nolog,setvar:TX.fruit_apple=Apple\"\n",
+            "SecRule TX:/^fruit_apple$/ \"@streq apple\" \"id:9259,phase:1,deny,status:428,t:none\"\n",
+        ))
+        .unwrap();
+    let mut tx = negative.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("fruit_apple").unwrap(), Some(b"Apple".as_slice()));
+}
+
+#[test]
 fn regex_numeric_state_is_transaction_local_and_ordinary_tx_numeric_still_works() {
     let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9211,phase:1,pass,nolog,setvar:TX.score=2\"\nSecRule TX:/^score$/ \"@gt 99\" \"id:9212,phase:1,deny,status:403\"\nSecRule TX:score \"@gt 1\" \"id:9213,phase:1,deny,status:404\"\n").unwrap();
     for expected in [
