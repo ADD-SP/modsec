@@ -18,6 +18,10 @@ def native_frame(uri: bytes) -> bytes:
     return b"MRQ4" + field(b"GET") + field(uri) + field(b"HTTP/1.1") + field(b"127.0.0.1") + field(b"80") + struct.pack(">I", 0) + field(b"")
 
 
+def native_sequence(*uris: bytes) -> bytes:
+    return b"MRS1" + struct.pack(">I", len(uris)) + b"".join(native_frame(uri) for uri in uris)
+
+
 def run(binary: Path, root: Path, uri: bytes) -> str:
     out = subprocess.run([str(binary), "--file-profile", str(root)], input=native_frame(uri), capture_output=True, check=False)
     assert out.returncode == 0, (out.returncode, out.stdout, out.stderr)
@@ -44,19 +48,29 @@ def main() -> None:
         subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"], cwd=REPO, check=True)
         rustbin = REPO / "target/debug/modsec-unit-replay"
 
-        def assert_pair(expected: str) -> None:
-            n = run(native, profile, b"/pear")
-            r = rust(rustbin, profile, "2f70656172", "pear")
-            native_ids = ",".join(line.split("\t")[1] for line in n.splitlines() if line.startswith("rule\t"))
-            assert native_ids == expected, n
-            assert f"STAGE\tpear\tHEADERS\tContinue\t{expected}" in r, r
-            # A fresh nonmatching transaction must observe neither rule.
-            assert "rule\t" not in run(native, profile, b"/plum")
-            assert "STAGE\tplum\tHEADERS\tContinue\t\n" in rust(rustbin, profile, "2f706c756d", "plum")
+        def assert_pair(expected: str, reversed_order: str) -> None:
+            # One producer invocation, one loaded ruleset, then two fresh transactions.
+            n = subprocess.run([str(native), "--file-profile", str(profile)],
+                               input=native_sequence(b"/pear", b"/plum"), capture_output=True)
+            assert n.returncode == 0, (n.returncode, n.stdout, n.stderr)
+            r = subprocess.run([str(rustbin), "--stage", "--file-profile", str(profile)],
+                               input=("STAGE\tpear\t474554\t2f70656172\t485454502f312e31\n"
+                                      "STAGE\tplum\t474554\t2f706c756d\t485454502f312e31\n").encode(),
+                               capture_output=True)
+            assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
+            nout, rout = n.stdout.decode(), r.stdout.decode()
+            native_ids = ",".join(line.split("\t")[1] for line in nout.splitlines() if line.startswith("rule\t"))
+            rust_ids = next(line.split("\t", 4)[4] for line in rout.splitlines()
+                            if line.startswith("STAGE\tpear\tHEADERS\t"))
+            assert native_ids == expected, nout
+            assert rust_ids == expected, rout
+            assert "STAGE\tplum\tHEADERS\tContinue\t\n" in rout, rout
+            assert "rule\t" not in nout.split("stage\t2", 1)[-1], nout
+            assert "request\t" in nout and nout.count("request\t") == 2, nout
 
-        assert_pair("74001,74002")
+        assert_pair("74001,74002", "74002,74001")
         profile.write_text("SecRuleEngine On\nInclude b.conf\nInclude a.conf\n")
-        assert_pair("74002,74001")
+        assert_pair("74002,74001", "74001,74002")
         profile.write_text("SecRuleEngine On\nInclude absent.conf\n")
         for argv, data in [([str(native), "--file-profile", str(profile)], native_frame(b"/pear")), ([str(rustbin), "--stage", "--file-profile", str(profile)], b"STAGE\tfailed\t474554\t2f70656172\t485454502f312e31\n")]:
             failed = subprocess.run(argv, input=data, capture_output=True)
