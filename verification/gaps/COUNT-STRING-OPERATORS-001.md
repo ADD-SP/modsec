@@ -1,7 +1,7 @@
 # COUNT-STRING-OPERATORS-001 — ordinary string operators on decimal counts
 
 - Category: missing load capability; status: implemented, independent Rust confirmation pending.
-- Scope: ordinary byte evaluation of decimal request-header collection counts and keyed TX counts; only `@contains`, `@beginsWith`, and `@endsWith` beyond existing `@streq`. No numeric-path or selector-family changes.
+- Scope: ordinary byte evaluation of decimal request-header collection counts and keyed TX counts; `@streq`, `@contains`, `@beginsWith`, `@endsWith`, `@containsWord`, `@strmatch`, and `@within`. No numeric-path or selector-family changes.
 - Found at: assigned base `99c42617341f6275dd4d71bd41360cf8a4bda9e8`.
 - Source evidence: `verification/evidence/count-string/native-v3.0.17.tar.gz`, `fruit-count-native/rust-load-gap-source.txt` preserves the pre-change `compile.rs:1740-1805` acceptance checks (Numeric or Streq for TX count; Numeric or Streq for request count). Ordinary count evaluation already used the transform, dynamic operand expansion, and string operator path. Unsupported operators were rejected during compilation.
 - Root cause/fix: compiler whitelist did not admit this measured simple-string family on the ordinary count route. Implementation admits exactly these three alongside the existing `@streq`; unrelated/numeric routes remain unchanged.
