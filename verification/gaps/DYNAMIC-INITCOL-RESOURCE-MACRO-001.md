@@ -1,9 +1,9 @@
 # DYNAMIC-INITCOL-RESOURCE-MACRO-001 — computed RESOURCE binding
 
-- **Category/status:** Native-observed behavior / Rust implementation gap; bounded native results recorded, implementation and paired regression pending.
+- **Category/status:** Native-observed behavior / partial Rust implementation. Bounded TX macro binding and public readback are implemented on PR #552; native-observed member actions/selectors and full empty/missing parity remain out of scope.
 - **Scope:** `initcol:resource` with ordinary TX value expansion, synthetic fruit labels only. Member actions/selectors are not implemented by this increment. No identity, sensitive values, external traffic, or production libmodsecurity are involved.
 - **Issue provenance:** Public issue #533 (7742474297), source report at `5dd8896928c8aafca48c960a8d8486043d9b0d81`. The original issue artifact could not be retrieved. Consequently the report token `%{TX.key}` is a reconstruction, not an asserted byte-identical original fixture.
-- **Native source/environment:** Unmodified installed ModSecurity v3.0.17, public C++ client and local configuration fixtures per designer agent-2371. The reported evidence artifact `e3e6168c-6457-4bac-b9bc-fa6b4c6fec8f` was unavailable for download in this turn; outcomes below are transcribed from that agent's message, not independently reproduced here.
+- **Native source/environment:** Unmodified installed ModSecurity v3.0.17, public C++ client and local configuration fixtures per designer agent-2371. Evidence artifact `e3e6168c-6457-4bac-b9bc-fa6b4c6fec8f` (SHA-256 `5570af91374319a5ff5b72f129cdd3a4a670d0abcb7b269a673100d6f73f6383`) contains local fixtures, public C++ client, environment record, and outcomes. The archive was restored and its supplied `reproduce.sh` rerun successfully in this turn against installed `/usr/local` v3.0.17; only synthetic local fruit fixtures were used. The original issue source remains unavailable, so the exact issue fixture remains unreconstructed.
 
 ## Native observations reported
 
@@ -15,4 +15,4 @@ All accepted non-deny cases returned phase calls `1` with no intervention. Known
 
 ## Boundaries and implementation follow-up
 
-The Rust evaluator currently represents `InitResource` as a literal `String`, rejects macro-containing keys at compile time, and queues binding after rule actions. This record does not claim Rust parity, final-EOF loader semantics, selector/action integration, or comprehensive native behavior. Implement bounded `%{TX.name}` key expansion at the existing action execution point, retain literal behavior and other collection semantics, expose readback, and add public regression cases before considering closure. Keep the reconstructed-vs-original distinction in all reports.
+At PR head `0b5a32bb76be8ed23d46d41d80f6bc4429edef0f`, Rust supports bounded `%{TX.name}` references in `initcol:resource` and exposes the computed key through `Transaction::resource_collection_key()`. Expansion occurs when the matched action executes; literal behavior and unrelated collection compilation remain unchanged. Public tests cover prefix/TX/suffix expansion, TX ordering, non-TX rejection, and empty literal rejection. Full compatibility is not claimed: missing/present-empty values, native phase/reuse details, empty computed-key storage, and member actions/selectors are not covered by Rust regressions; EOF loader behavior is likewise not a general empty-literal rule. The issue original fixture is unavailable, so all exact-fixture claims remain reconstructed. Preserve these limits in future comparisons.
