@@ -227,17 +227,20 @@ def main():
                         "ordinal": index, "source_sha256": hashlib.sha256(raw_source).hexdigest(),
                         "failure_scope": "case"}
             identity["producer_scope"] = {
-                "schema": "native-batch-scope-v2", "producer": "run_batch.py",
+                "schema": "native-batch-scope-v3", "producer": "run_batch.py",
                 "producer_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
                 "runner": str(SINGLE), "runner_sha256": hashlib.sha256(SINGLE.read_bytes()).hexdigest(),
                 "argv": [sys.executable, str(SINGLE), str(path), str(index)],
                 "fixture_identity": {k: identity[k] for k in
                     ("source_root", "relative_path", "source_sha256", "ordinal")},
-                "phase_order": ["phase1", "phase2", "phase3", "phase4"],
-                "transaction_order": [index],
+                # The ordinal is a source position, not a measured global
+                # execution sequence. Each child invocation receives one
+                # transaction; phase observations are filled from its result.
+                "phase_order": None,
+                "transaction_order": {"source_ordinal": index, "child_invocation": 0},
                 "initial_state": {"kind": "fresh_child_process_per_fixture_record"},
                 "configuration": {"kind": "fixture_rules_only", "explicit_engine_configuration": False},
-                "load_evidence": "execution_disposition_and_observation",
+                "load_evidence": None,
             }
             source = f"{path}:{index}"
             try:
@@ -292,6 +295,10 @@ def main():
                 print(json.dumps(item, sort_keys=True)); continue
             if isinstance(parsed_child, dict) and isinstance(parsed_child.get("stages"), list):
                 observation = parsed_child
+                identity["producer_scope"]["phase_order"] = [
+                    stage.get("stage") for stage in observation["stages"]
+                    if isinstance(stage, dict) and isinstance(stage.get("stage"), str)]
+                identity["producer_scope"]["load_evidence"] = "child_result_valid_after_rule_load"
                 item = {"source": source, **identity, "status": "observed" if result.returncode == 0 else "failure",
                         "category": "native_observation" if result.returncode == 0 else "child_nonzero_with_observation",
                         "execution": "child_result_valid" if result.returncode == 0 else "child_nonzero_result_valid",
@@ -335,6 +342,8 @@ def main():
                 message = result.stderr.strip()
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
                 is_load_rejection = "reference rejected fixture rules" in message
+                identity["producer_scope"]["load_evidence"] = (
+                    "load_rejection_diagnostic" if is_load_rejection else "unavailable")
                 item = {"source": source, **identity, "execution": "child_nonzero_exit",
                         "status": "unhandled" if unsupported else "failure",
                         "category": "child_nonzero_exit",
