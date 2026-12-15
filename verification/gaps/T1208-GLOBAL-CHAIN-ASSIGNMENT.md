@@ -1,10 +1,10 @@
 # T1208: persistent assignments at matched chain members
 
-- Category: semantic difference (resolved in the captured Rust revision; independent review pending)
+- Category: semantic difference (fixed in the captured Rust revision; independent review pending)
 - Scope: ordinary scalar GLOBAL/RESOURCE `setvar` timing on matched members of an ordinary chain, plus TX member-local control. No expiry, security, external storage, credentials, sessions, or live traffic.
-- Discovery/reproduction revision: `42fa43ca44186559b8c7f85796bdf7ab20df085e` (based on prior implementation commit `ad97937b795a4e9536816369a6c782773bb4b165`).
+- Discovery revision: `42fa43ca44186559b8c7f85796bdf7ab20df085e`; delete mismatch reproduced while extending the permanent matrix. Fix revision is the current follow-up checkpoint.
 - Native evidence: unchanged locally installed ModSecurity v3.0.17, public C++ API, artifact `verification/gaps/t1208-native-v3017-fruit-chain.tar.gz`, SHA-256 `e641b7d511bf0ee2a5f915f621ea379938f85d85ad21770a344a7219f64d6128`.
-- Rust permanent regressions: `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`, `global_setvar_in_chain_is_visible_to_child_only_after_starter_matches`, and `tx_chain_child_assignment_is_visible_after_a_later_link_misses`.
+- Rust permanent regressions: `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`, `global_delete_on_matched_chain_member_survives_later_link_miss`, `global_setvar_in_chain_is_visible_to_child_only_after_starter_matches`, and `tx_chain_child_assignment_is_visible_after_a_later_link_misses`.
 - Rust raw targeted outputs: `T1208-rust-global-test.txt` and `T1208-rust-chain-test.txt`.
 
 ## Reproduction and observations
@@ -29,7 +29,8 @@ cargo test -p modsec --test chained_rules --locked
 The paired semantic cases assert starter-to-child visibility, child assignment
 after a matched member despite a later link miss, a later independent retained
 pass/log marker, no assignment or marker after a starter miss, a fresh
-transaction's GLOBAL read, and the TX same-transaction analog. The tests also
+transaction's GLOBAL read, child deletion after a later link miss, and the TX
+same-transaction analog. The tests also
 retain completed-chain controls from prior permanent coverage. Assertions use
 pass/log markers and collection/TX reads, not deny/status behavior.
 
@@ -46,9 +47,11 @@ visible only after completion. This task does not change that behavior.
 
 The evaluator schedules ordinary collection assignment effects at successful
 chain-member evaluation, allowing later members to read them immediately and
-preventing delayed terminal replay or duplicate dispatch. The implementation
-was present at the task's starting checkpoint; this task adds focused
-pass/log-only paired regressions and records measured evidence. Existing
-standalone, chain, initcol, and deletion behavior remains covered by separate
-tests. The native matrix is a participating designer's measurement, not
-independent verification; reviewer assessment remains pending.
+preventing delayed terminal replay or duplicate dispatch. The additional delete
+control exposed that GLOBAL deletion had only been dispatched by the terminal
+action path, so a matched child followed by a later miss retained the old value.
+GLOBAL delete is now applied at that matched member and skipped by terminal
+replay, avoiding duplicate dispatch. Existing standalone, chain, initcol and
+TX deletion behavior remains covered. The native matrix is a participating
+designer's measurement, not independent verification; reviewer assessment
+remains pending.

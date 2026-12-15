@@ -1471,6 +1471,34 @@ pub(super) fn request_headers(
                             .map_err(StateError::from)?;
                         continue;
                     }
+                    let global_delete = expression
+                        .get(..15)
+                        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
+                        .map(|_| &expression[15..]);
+                    if let Some(name) = global_delete {
+                        let name = std::str::from_utf8(name).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name
+                                .bytes()
+                                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        global_binding
+                            .delete_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                &name.to_ascii_lowercase(),
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
                     if !is_ordinary_tx_setvar(expression) {
                         continue;
                     }
@@ -1811,6 +1839,9 @@ pub(super) fn request_headers(
                         .filter(|p| p.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
                         .map(|_| &expression[15..]);
                     if let Some(name) = global_delete {
+                        if is_chain {
+                            continue;
+                        }
                         let name = std::str::from_utf8(name).map_err(|_| {
                             StateError::InvalidSetVar(
                                 String::from_utf8_lossy(expression).into_owned(),

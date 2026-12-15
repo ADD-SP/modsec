@@ -1,5 +1,5 @@
    Compiling modsec v0.1.0 (/workspace/crates/modsec)
-    Finished `test` profile [unoptimized] target(s) in 0.33s
+    Finished `test` profile [unoptimized] target(s) in 0.18s
      Running tests/chained_rules.rs (target/debug/build/modsec/5f1093e91d39ce07/out/chained_rules-5f1093e91d39ce07)
 
 running 23 tests
@@ -8,8 +8,8 @@ test actionless_final_continuation_terminates_explicit_chain ... ok
 test chained_member_capture_is_owned_by_the_matching_member ... ok
 test chain_message_uses_effective_literal_metadata_without_changing_starter_identity ... ok
 test disruptive_actions_on_chain_children_are_rejected ... ok
-test each_chain_member_uses_its_own_transformation_policy ... ok
 test grouped_conditions_capture_only_on_complete_match ... ok
+test each_chain_member_uses_its_own_transformation_policy ... ok
 test interrupted_or_unterminated_chains_are_rejected ... ok
 test later_matching_chain_member_replaces_prior_member_capture ... ok
 test multiple_chain_members_keep_starter_identity_and_ordered_actions ... ok

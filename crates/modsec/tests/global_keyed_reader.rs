@@ -596,3 +596,40 @@ fn global_chain_assignments_follow_each_matching_member_without_duplicate_dispat
     assert_eq!(empty_host.get_for("fruit", "starter").unwrap(), None);
     assert_eq!(empty_host.get_for("fruit", "child").unwrap(), None);
 }
+
+#[test]
+fn global_delete_on_matched_chain_member_survives_later_link_miss() {
+    use modsec::collections::GlobalCollection;
+
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    host.set_for("fruit", "label", b"apple".to_vec()).unwrap();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217270,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217271,phase:1,pass,nolog,chain\"\n",
+        "SecRule GLOBAL.label \"@streq apple\" \"setvar:!GLOBAL.label,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:217272,phase:1,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217273,phase:1,pass,log,msg:'post-chain reader reached'\"\n",
+    )).unwrap().with_global_state(&state);
+
+    let mut starter_miss = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        starter_miss.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(starter_miss.messages().is_empty());
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"apple".to_vec())
+    );
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(host.get_for("fruit", "label").unwrap(), None);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("post-chain reader reached")
+    );
+}
