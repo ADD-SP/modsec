@@ -280,6 +280,7 @@ impl RequestVariables {
             b"REMOTE_PORT" => request.remote_port().and_then(one),
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
+            b"SERVER_NAME" => request.server_name().and_then(one),
             // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
             // RAW remains the caller-supplied request target byte-for-byte.
             b"REQUEST_URI" => Some(vec![Value {
