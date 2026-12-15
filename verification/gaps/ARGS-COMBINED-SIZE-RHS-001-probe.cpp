@@ -32,6 +32,9 @@ int main() {
     "SecRule TX:second \"@streq blue\" \"id:7004,phase:2,pass,nolog,setvar:'tx.label=blue'\"\n"
     "SecRule TX:second \"@streq green\" \"id:7005,phase:2,pass,nolog,setvar:'tx.label=green'\"\n"
     "SecRule TX:second \"@streq yellow\" \"id:7006,phase:2,pass,nolog,setvar:'tx.label=yellow'\"\n";
+   rules +=
+    "SecRule ARGS_COMBINED_SIZE \"@eq 9\" \"id:7007,phase:1,pass,nolog,setvar:'tx.direct_first=match'\"\n"
+    "SecRule ARGS_COMBINED_SIZE \"@eq 10\" \"id:7008,phase:2,pass,nolog,setvar:'tx.direct_second=match'\"\n";
    RulesSet rs;
    int loaded = rs.load(rules.c_str());
    std::cout << "macro=" << macro << " load=" << loaded << "\n";
@@ -52,7 +55,7 @@ int main() {
     std::cout << " first=" << value("first");
     std::cout << " append=" << tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()),body.size());
     std::cout << " body=" << tx.processRequestBody();
-    std::cout << " second=" << value("second") << " label=" << value("label") << "\n";
+    std::cout << " second=" << value("second") << " label=" << value("label") << " direct_first=" << value("direct_first") << " direct_second=" << value("direct_second") << "\n";
    }
   }
  }
