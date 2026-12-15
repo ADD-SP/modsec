@@ -241,6 +241,7 @@ mod prepared_extension_tests {
     #[test]
     fn public_fallible_paths_preserve_custom_source_and_stop_at_first_error() {
         use std::fmt;
+        use std::sync::atomic::{AtomicUsize, Ordering};
         #[derive(Debug)]
         struct FruitError;
         impl fmt::Display for FruitError {
@@ -250,7 +251,7 @@ mod prepared_extension_tests {
         }
         impl std::error::Error for FruitError {}
         #[derive(Debug)]
-        struct Fail;
+        struct Fail(Arc<AtomicUsize>);
         impl crate::extension::Transformation for Fail {
             fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
                 Ok(b"legacy-hook".to_vec())
@@ -259,10 +260,12 @@ mod prepared_extension_tests {
                 &self,
                 _: &[u8],
             ) -> Result<Vec<u8>, crate::extension::TransformationFailure> {
+                self.0.fetch_add(1, Ordering::SeqCst);
                 Err(crate::extension::TransformationFailure::new(FruitError))
             }
         }
-        let fail = PreparedTransformation::Custom(Arc::new(Fail));
+        let calls = Arc::new(AtomicUsize::new(0));
+        let fail = PreparedTransformation::Custom(Arc::new(Fail(calls.clone())));
         assert_eq!(
             try_apply_prepared(b"pear", &fail)
                 .unwrap_err()
@@ -286,6 +289,30 @@ mod prepared_extension_tests {
             result.unwrap_err().source().unwrap().to_string(),
             "fruit failed"
         );
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        calls.store(0, Ordering::SeqCst);
+        for failing_index in [0, 1, 2] {
+            let sequence = [
+                PreparedTransformation::Custom(Arc::new(Prefix)),
+                PreparedTransformation::Custom(Arc::new(Prefix)),
+                PreparedTransformation::Custom(Arc::new(Prefix)),
+            ];
+            let sequence = sequence
+                .into_iter()
+                .enumerate()
+                .map(|(index, item)| {
+                    if index == failing_index {
+                        PreparedTransformation::Custom(Arc::new(Fail(calls.clone())))
+                    } else {
+                        item
+                    }
+                })
+                .collect::<Vec<_>>();
+            let before = calls.load(Ordering::SeqCst);
+            let error = try_apply_prepared_sequence(b"pear", &sequence, None).unwrap_err();
+            assert_eq!(error.source().unwrap().to_string(), "fruit failed");
+            assert_eq!(calls.load(Ordering::SeqCst), before + 1);
+        }
         assert_eq!(
             try_apply_prepared_sequence(b"pear", &[], None).unwrap(),
             Cow::Borrowed(b"pear".as_slice())
