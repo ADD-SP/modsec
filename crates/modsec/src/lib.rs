@@ -3942,8 +3942,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // remain authoritative when present.
         let body_arguments = if phase > 2
             && request.form_arguments().is_none()
-            && matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED" | "MULTIPART")
-        {
+            && matches!(
+                self.request_body_processor.as_str(),
+                "JSON" | "URLENCODED" | "MULTIPART"
+            ) {
             self.request_body_arguments.as_deref().map(|args| {
                 args.iter()
                     .map(|arg| Argument {
@@ -3960,11 +3962,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
-        let multipart_arguments = (phase > 2
-            && self.body_processed
-            && self.request_body_processor == "MULTIPART")
-            .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
-            .flatten();
+        let multipart_arguments =
+            (phase > 2 && self.body_processed && self.request_body_processor == "MULTIPART")
+                .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
+                .flatten();
         let request = if let Some(arguments) = multipart_arguments.as_deref() {
             request.with_multipart_arguments(arguments)
         } else {
