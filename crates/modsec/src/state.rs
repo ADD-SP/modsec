@@ -624,6 +624,19 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_rule_revision(action, matched, request_method, request, None)
+    }
+
+    /// Apply an ordinary rule setvar with that rule's revision available to
+    /// the assignment RHS. The metadata is deliberately call-scoped.
+    pub(crate) fn apply_setvar_bytes_with_rule_revision(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        rule_revision: Option<&[u8]>,
+    ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -651,7 +664,13 @@ impl TransactionState {
             Some(b'-') => (Some(-1_i64), &value[1..]),
             _ => (None, value),
         };
-        let expanded = self.expand_bytes_with_request(operand, matched, request_method, request)?;
+        let expanded = self.expand_bytes_with_rule_revision(
+            operand,
+            matched,
+            request_method,
+            request,
+            rule_revision,
+        )?;
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
@@ -667,6 +686,50 @@ impl TransactionState {
         } else {
             self.set_bytes(name, expanded)
         }
+    }
+
+    fn expand_bytes_with_rule_revision(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        rule_revision: Option<&[u8]>,
+    ) -> Result<Vec<u8>, StateError> {
+        // Expand each macro from the original RHS independently. In particular,
+        // bytes supplied by the revision are data, not another macro template.
+        let mut output = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            output.extend_from_slice(&rest[..start]);
+            let macro_bytes = &rest[start..];
+            let after = &macro_bytes[2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                return Err(StateError::InvalidMacro(
+                    String::from_utf8_lossy(macro_bytes).into_owned(),
+                ));
+            };
+            let selector = &after[..end];
+            if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev" {
+                output.extend_from_slice(rule_revision.unwrap_or_default());
+            } else if selector.eq_ignore_ascii_case(b"RULE:rev")
+                || selector.eq_ignore_ascii_case(b"RULE.rev")
+            {
+                // The native macro names are case-sensitive: recognized spellings above
+                // read the current rule, while case variants expand to empty.
+            } else {
+                let macro_end = start + 2 + end + 1;
+                output.extend_from_slice(&self.expand_bytes_with_request(
+                    &rest[start..macro_end],
+                    matched,
+                    request_method,
+                    request,
+                )?);
+            }
+            rest = &after[end + 1..];
+        }
+        output.extend_from_slice(rest);
+        Ok(output)
     }
 }
 
