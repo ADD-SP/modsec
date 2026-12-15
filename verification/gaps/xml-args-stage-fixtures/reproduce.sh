@@ -3,7 +3,8 @@ set -eu
 cd "$(dirname "$0")"
 repo_root=$(git rev-parse --show-toplevel)
 rust_tmp=$(mktemp)
-trap 'rm -f "$rust_tmp"' EXIT HUP INT TERM
+rust_capture=$(mktemp)
+trap 'rm -f "$rust_tmp" "$rust_capture"' EXIT HUP INT TERM
 python3 make_fixtures.py
 python3 check_reference.py > reference-provenance.reproduced.txt
 g++ -std=c++17 -O2 -Wall -Wextra client.cc $(pkg-config --cflags --libs modsecurity) -o client
@@ -15,5 +16,5 @@ done
 # The retained Rust trace is intentionally the On-mode permanent regression only.
 # Keep build noise out of the comparison and verify it from the checked-in test.
 (cd "$repo_root" && cargo test -p modsec --locked --test request_fields xml_projected_arguments_survive_later_phases_and_host_readback -- --nocapture) > "$rust_tmp" 2>&1
-sed -n '/^running 1 test$/,$p' "$rust_tmp" > rust.reproduced.raw.txt
-diff -u rust.raw.txt rust.reproduced.raw.txt
+sed -n '/^running 1 test$/,$p' "$rust_tmp" > "$rust_capture"
+diff -u rust.raw.txt "$rust_capture"
