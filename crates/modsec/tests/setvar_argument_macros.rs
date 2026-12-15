@@ -83,3 +83,230 @@ fn combined_keyed_assignment_prefers_form_and_is_available_to_later_predicate() 
     assert_eq!(reused.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(reused.tx_get("fruit").unwrap(), Some(b"red".as_slice()));
 }
+
+#[test]
+fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91307,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecRule TX:size \"@streq 10.000000\" \"id:91308,phase:1,deny,status:422\"\n",
+        ))
+        .unwrap();
+    let args = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"x",
+            value: b"",
+        },
+    ];
+    let mut tx =
+        rules.transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&args), None));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 91308
+        }
+    );
+    assert_eq!(tx.tx_get("size").unwrap(), Some(b"10.000000".as_slice()));
+
+    let mut empty = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(empty.tx_get("size").unwrap(), Some(b"".as_slice()));
+}
+
+// Model the host's URL-encoded query/form parsing at the public Request boundary.
+// The engine accepts already-parsed argument slices; this intentionally exercises
+// parsed public inputs rather than replacing the lower-level slice regression above.
+fn parse_urlencoded(input: &[u8]) -> Vec<Argument<'_>> {
+    input
+        .split(|byte| *byte == b'&')
+        .filter(|field| !field.is_empty())
+        .map(|field| {
+            let split = field
+                .iter()
+                .position(|byte| *byte == b'=')
+                .unwrap_or(field.len());
+            Argument {
+                name: &field[..split],
+                value: field.get(split + 1..).unwrap_or_default(),
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn combined_size_rhs_is_observed_across_ordered_request_phases() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecAction \"id:91313,phase:1,pass,nolog,setvar:TX.phase1=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecAction \"id:91314,phase:2,pass,nolog,setvar:TX.phase2=%{ARGS_COMBINED_SIZE}\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    // Query arguments are present for phase 1; form arguments are parsed from
+    // the borrowed body only when request-body processing runs, as in native.
+    let request = Request::with_uri(b"POST", b"/order?fruit=pear")
+        .with_headers(&headers)
+        .with_request_body(b"x=");
+    let mut tx = rules.transaction(request);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let phase1 = tx.tx_get("phase1").unwrap().unwrap().to_vec();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let phase2 = tx.tx_get("phase2").unwrap().unwrap().to_vec();
+    assert_eq!(phase1, b"9.000000");
+    assert_eq!(phase2, b"10.000000");
+}
+
+#[test]
+fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91309,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecRule TX:size \"@streq 9.000000\" \"id:91310,phase:1,deny,status:423\"\n",
+            "SecRule TX:size \"@streq 10.000000\" \"id:91311,phase:1,deny,status:424\"\n",
+            "SecRule TX:size \"@streq 5.000000\" \"id:91312,phase:1,deny,status:425\"\n",
+        ))
+        .unwrap();
+    let query = parse_urlencoded(b"fruit=pear");
+    let form = parse_urlencoded(b"x=");
+    let mut both = rules.transaction(
+        Request::with_uri(b"POST", b"/?fruit=pear&ignored=query")
+            .with_argument_sources(Some(&query), Some(&form)),
+    );
+    assert_eq!(
+        both.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 91311
+        }
+    );
+    assert_eq!(both.tx_get("size").unwrap(), Some(b"10.000000".as_slice()));
+
+    let only_query = parse_urlencoded(b"fruit=pear");
+    let mut query_tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear").with_argument_sources(Some(&only_query), None),
+    );
+    assert_eq!(
+        query_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 91310
+        }
+    );
+    assert_eq!(
+        query_tx.tx_get("size").unwrap(),
+        Some(b"9.000000".as_slice())
+    );
+
+    let empty_value = parse_urlencoded(b"fruit=");
+    let mut empty_tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=").with_argument_sources(Some(&empty_value), None),
+    );
+    assert_eq!(
+        empty_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 425,
+            rule_id: 91312
+        }
+    );
+    assert_eq!(
+        empty_tx.tx_get("size").unwrap(),
+        Some(b"5.000000".as_slice())
+    );
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("size").unwrap(), Some(b"".as_slice()));
+}
+
+#[test]
+fn combined_size_zero_assignment_has_a_framed_public_value_and_later_control() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91315,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecRule TX:size \"@streq 0\" \"id:91316,phase:1,deny,status:426\"\n",
+            "SecRule TX:size \"@streq 0\" \"id:91320,phase:1,pass,nolog,setvar:TX.zero_label=phase1_zero\"\n",
+        ))
+        .unwrap();
+
+    // Native RHS expansion yields an empty scalar for effective size zero.
+    let mut no_args = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        no_args.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(no_args.tx_get("size").unwrap(), Some(b"".as_slice()));
+    assert_eq!(no_args.tx_get("zero_label").unwrap(), None);
+
+    // A present empty-name/empty-value argument also expands to an empty
+    // scalar. `Some(empty)` distinguishes it from a missing TX assignment.
+    let empty = [Argument {
+        name: b"",
+        value: b"",
+    }];
+    let mut zero_arg = rules
+        .transaction(Request::with_uri(b"GET", b"/").with_argument_sources(Some(&empty), None));
+    assert_eq!(
+        zero_arg.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(zero_arg.tx_get("size").unwrap(), Some(b"".as_slice()));
+    assert_eq!(zero_arg.tx_get("zero_label").unwrap(), None);
+}
+
+#[test]
+fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91317,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecRule TX:size \"@streq 9.000000\" \"id:91318,phase:1,pass,nolog,setvar:TX.size_label=phase1_nine\"\n",
+            "SecRule TX:size \"@streq 10.000000\" \"id:91319,phase:1,pass,nolog,setvar:TX.size_label=phase1_ten\"\n",
+        ))
+        .unwrap();
+    let args = [Argument {
+        name: b"fruit",
+        value: b"pear",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear").with_argument_sources(Some(&args), None),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("size").unwrap(), Some(b"9.000000".as_slice()));
+    assert_eq!(
+        tx.tx_get("size_label").unwrap(),
+        Some(b"phase1_nine".as_slice())
+    );
+
+    let form = [Argument {
+        name: b"x",
+        value: b"",
+    }];
+    let mut with_form = rules.transaction(
+        Request::with_uri(b"POST", b"/?fruit=pear").with_argument_sources(Some(&args), Some(&form)),
+    );
+    assert_eq!(
+        with_form.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        with_form.tx_get("size").unwrap(),
+        Some(b"10.000000".as_slice())
+    );
+    assert_eq!(
+        with_form.tx_get("size_label").unwrap(),
+        Some(b"phase1_ten".as_slice())
+    );
+}

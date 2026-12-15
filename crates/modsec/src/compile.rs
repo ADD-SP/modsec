@@ -170,6 +170,11 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 }
 
 /// Validate parsed statements and compile their supported semantics.
+pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
+    let name = format!("@{name}");
+    canonical_builtin_operator_name(&name).is_some()
+}
+
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
@@ -240,7 +245,9 @@ pub(super) fn compile(
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
-                component_signatures.push(value);
+                // The native RulesSet exposes the closing quote as part of
+                // each effective component entry (the opening quote is not).
+                component_signatures.push(format!("{value}\""));
             }
             Statement::DefaultAction { body, line } => {
                 continuation = None;
@@ -1002,6 +1009,7 @@ pub(super) fn compile(
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
+                        || variables.get(family).is_some()
                 });
                 let tx_value = variable
                     .strip_prefix("TX:")
@@ -1494,6 +1502,7 @@ pub(super) fn compile(
                         && !block
                         && compiled_actions.is_empty()
                         && inherited.is_none()
+                        && requested_phase.is_none()
                         && skip.is_none()
                         && skip_after.is_none())
                 {
@@ -1537,6 +1546,7 @@ pub(super) fn compile(
                     };
                     RuleCondition::RequestCount {
                         selector: family.to_owned(),
+                        custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: numeric,
                         parameter: parameter.to_owned(),
                         negated,
