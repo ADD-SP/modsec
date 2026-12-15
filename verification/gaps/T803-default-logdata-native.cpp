@@ -4,4 +4,38 @@
 #include <modsecurity/rule_message.h>
 #include <fstream>
 #include <iostream>
-int main(){modsecurity::ModSecurity e; std::ofstream f("/tmp/logdata.conf"); f<<"SecRuleEngine On\nSecDefaultAction \"phase:1,pass,logdata:'default-pear'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'own-apple'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:2,phase:1,pass,log,msg:'own-apple',logdata:'own-plum'\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:3,phase:1,pass,log,msg:'own-apple'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:4,phase:2,pass,log,msg:'own-apple'\"\n";f.close();modsecurity::RulesSet r;std::cout<<"load="<<r.loadFromUri("/tmp/logdata.conf")<<"\n";for(auto m:{"GET","PUT","GET"}){modsecurity::Transaction t(&e,&r,nullptr);t.processURI("/",m,"1.1");t.processRequestHeaders();std::cout<<m<<":";for(auto &x:t.m_rulesMessages)std::cout<<x.m_rule.m_ruleId<<"["<<x.m_message<<"]("<<x.m_data<<") ";std::cout<<"\n";}}
+#include <string>
+
+static void run(const char *name, const std::string &rules) {
+    const std::string path = std::string("/tmp/logdata-") + name + ".conf";
+    std::ofstream file(path);
+    file << "SecRuleEngine On\n" << rules;
+    file.close();
+
+    modsecurity::ModSecurity engine;
+    modsecurity::RulesSet set;
+    std::cout << name << " load=" << set.loadFromUri(path.c_str()) << "\n";
+    modsecurity::Transaction tx(&engine, &set, nullptr);
+    tx.processURI("/", "GET", "1.1");
+    tx.processRequestHeaders();
+    for (const auto &message : tx.m_rulesMessages) {
+        std::cout << "  rule " << message.m_rule.m_ruleId << " data=["
+                  << message.m_data << "]\n";
+    }
+}
+
+int main() {
+    const std::string absent =
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:10,phase:1,pass,log,msg:'no default apple'\"\n";
+    const std::string early =
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:11,phase:1,pass,log,msg:'early apple'\"\n";
+    const std::string defaults =
+        "SecDefaultAction \"phase:1,pass,logdata:'default-pear'\"\n";
+    const std::string later =
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:12,phase:1,pass,log,msg:'own-apple'\"\n"
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:13,phase:1,pass,log,msg:'own-apple',logdata:'own-plum'\"\n"
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:14,phase:1,pass,log,msg:'own-apple'\"\n";
+    run("absent", absent);
+    run("default-before", defaults + early + later);
+    run("rule-before", early + defaults + later);
+}

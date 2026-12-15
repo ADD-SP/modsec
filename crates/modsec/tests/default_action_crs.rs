@@ -418,6 +418,15 @@ fn literal_default_logdata_inherits_only_for_matching_logged_rules() {
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:7105,phase:2,pass,log,msg:'body apple'\"\n",
     )).unwrap();
 
+    let no_default = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7100,phase:1,pass,log,msg:'no default apple'\"\n",
+    )).unwrap();
+    let mut no_default_tx = no_default.transaction(Request::new("GET"));
+    no_default_tx.process_request_headers().unwrap();
+    assert_eq!(no_default_tx.messages().len(), 1);
+    assert_eq!(no_default_tx.messages()[0].logdata, None);
+
     for method in ["GET", "PUT", "GET"] {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
