@@ -681,7 +681,25 @@ mod tests {
             super::super::Engine
                 .load_file(root.join("duplicate.conf"))
                 .is_err(),
-            "duplicate explicit IDs remain rejected by the compiler; repeated-include ID semantics remain a separate gap"
+            "duplicate conditional SecRule IDs remain rejected; repeated SecRule-include semantics remain a separate gap"
+        );
+        fs::write(
+            root.join("repeated-action.conf"),
+            "Include apple*/pear/action.conf\nInclude apple*/pear/action.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/action.conf"),
+            "SecAction \"id:8805,phase:1,pass,msg:'repeated-action'\"\n",
+        )
+        .unwrap();
+        let repeated_actions = super::super::Engine
+            .load_file(root.join("repeated-action.conf"))
+            .unwrap();
+        assert_eq!(
+            repeated_actions.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            [8805, 8805],
+            "v3.0.17 accepts repeated SecAction IDs from repeated physical includes"
         );
         fs::remove_dir_all(dir).unwrap();
     }
