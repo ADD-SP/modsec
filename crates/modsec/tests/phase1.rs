@@ -5,18 +5,19 @@ const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"
 #[test]
 fn accepts_bare_streq_operand_and_retains_matching_effect_only() {
     let rules = Engine
-        .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq POST \"id:71003,phase:1,deny,status:451,log,msg:'fruit label'\"\n")
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq POST \"id:71003,phase:1,pass,log,msg:'fruit label',logdata:'apple'\"\n")
         .unwrap();
     let mut matching = rules.transaction(Request::new("POST"));
     assert_eq!(
         matching.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 451,
-            rule_id: 71003
-        }
+        Outcome::Continue
     );
+    assert_eq!(matching.messages().len(), 1);
+    assert_eq!(matching.messages()[0].message.as_deref(), Some("fruit label"));
+    assert_eq!(matching.messages()[0].logdata.as_deref(), Some("apple"));
     let mut fresh = rules.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().is_empty());
 }
 
 #[test]
