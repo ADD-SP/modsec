@@ -436,6 +436,28 @@ fn run_stage_stream() -> bool {
                 }
             }
         }
+        match tx.process_logging() {
+            Ok(outcome) => {
+                let audit = match tx.audit_decision() {
+                    Some(true) => "true",
+                    Some(false) => "false",
+                    None => "unavailable",
+                };
+                println!(
+                    "STAGE\t{id}\tLOGGING\t{:?}\taudit={audit}\t{}",
+                    outcome,
+                    tx.messages()
+                        .iter()
+                        .map(|m| m.rule_id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(",")
+                );
+            }
+            Err(error) => {
+                println!("STAGE\t{id}\tLOGGING\terror\t{error}");
+                stage_failed = true;
+            }
+        }
     }
     !stage_failed
 }
