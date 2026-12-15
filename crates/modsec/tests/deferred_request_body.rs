@@ -74,3 +74,27 @@ fn builder_body_is_already_present_and_phase_two_is_too_late() {
         ))
     ));
 }
+
+#[test]
+fn borrowed_body_transaction_moves_through_scoped_thread() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecRule REQUEST_BODY \"@contains pear\" \"id:998102,phase:2,deny,status:452\"\n",
+    ).unwrap();
+    let body = [b'p', b'e', b'a', b'r', 0, 0xfe];
+    std::thread::scope(|scope| {
+        let handle = scope.spawn(|| {
+            let mut tx = rules.transaction(Request::new("POST"));
+            tx.process_request_headers().unwrap();
+            tx.set_request_body(&body).unwrap();
+            assert_eq!(tx.request_body().unwrap().as_ptr(), body.as_ptr());
+            assert_eq!(
+                tx.process_request_body().unwrap(),
+                modsec::Outcome::Deny {
+                    status: 452,
+                    rule_id: 998102
+                }
+            );
+        });
+        handle.join().unwrap();
+    });
+}
