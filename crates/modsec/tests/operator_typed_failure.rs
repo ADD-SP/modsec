@@ -1,4 +1,6 @@
-use modsec::{Engine, Operator, OperatorError, OperatorFailure, OperatorRegistry, Request};
+use modsec::{
+    Engine, Operator, OperatorError, OperatorFailure, OperatorRegistry, Outcome, Request,
+};
 use std::error::Error;
 
 #[derive(Debug)]
@@ -91,5 +93,70 @@ fn legacy_operator_failure_keeps_legacy_variant() {
     let mut tx = rules.transaction(Request::new("GET"));
     assert!(
         matches!(tx.process_request_headers(), Err(modsec::TransactionError::Operator(ref e)) if e.0 == "legacy failure")
+    );
+}
+
+#[derive(Debug)]
+struct Control;
+impl Operator for Control {
+    fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+        Ok(value == parameter)
+    }
+}
+
+#[test]
+fn operator_controls_and_distinct_causes_use_public_transactions() {
+    // A false provider result is a normal non-match; it must not stop later rules.
+    let mut controls = OperatorRegistry::new();
+    controls.register("control", Control).unwrap();
+    let control_rules = Engine.load_with_operators(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@control GET\" \"id:99003,phase:1,deny,status:403\"\n", &controls).unwrap();
+    let mut nonmatch = control_rules.transaction(Request::new("POST"));
+    assert_eq!(
+        nonmatch.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let mut operators = OperatorRegistry::new();
+    operators
+        .register("fail", Fails { message: "cause A" })
+        .unwrap();
+    let rules = Engine.load_with_operators(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fail x\" \"id:99004,phase:1,deny,status:403\"\nSecAction \"id:99006,phase:1,setvar:TX.later=1,pass,nolog\"\n", &operators).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        let error = tx.process_request_headers().unwrap_err();
+        let cause = error
+            .source()
+            .and_then(Error::source)
+            .and_then(|e| e.downcast_ref::<Cause>())
+            .unwrap();
+        assert_eq!(cause.0, "cause A");
+        assert!(matches!(
+            tx.process_request_headers(),
+            Err(modsec::TransactionError::State(_))
+        ));
+    }
+
+    let mut second_registry = OperatorRegistry::new();
+    second_registry
+        .register("fail_b", Fails { message: "cause B" })
+        .unwrap();
+    let second = Engine.load_with_operators(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fail_b x\" \"id:99007,phase:1,deny,status:403\"\n",
+        &second_registry,
+    ).unwrap();
+    let error = second
+        .transaction(Request::new("GET"))
+        .process_request_headers()
+        .unwrap_err();
+    assert_eq!(
+        error
+            .source()
+            .and_then(Error::source)
+            .and_then(|e| e.downcast_ref::<Cause>())
+            .unwrap()
+            .0,
+        "cause B"
     );
 }
