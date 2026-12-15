@@ -104,6 +104,7 @@ pub(super) fn request_headers(
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    parse_xml_into_args: crate::request_body::XmlArgsMode,
     web_app_id: &str,
     request_body_error: bool,
     request_body_error_message: Option<&str>,
@@ -438,7 +439,9 @@ pub(super) fn request_headers(
                             .next()
                             .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
                         {
-                            if request_body_processor != "XML" {
+                            if request_body_processor != "XML"
+                                || parse_xml_into_args == crate::request_body::XmlArgsMode::OnlyArgs
+                            {
                                 None
                             } else {
                                 let query = selector
@@ -1437,6 +1440,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1469,6 +1473,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1498,6 +1503,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1582,6 +1588,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
@@ -1649,6 +1656,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
                 None,
