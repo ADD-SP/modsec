@@ -86,6 +86,21 @@ SHA-256 digests; timeout rows retain any output captured by the subprocess API.
 Earlier rows remain available if a later case fails.
 Rust-side inventory/join parity remains future work in the Rust batch adapter.
 
+### Native batch stage projection
+
+`adapt_native_batch` consumes the real `run_batch.py` row fields: `source_root`,
+`relative_path`, `source_sha256`, `ordinal`, `execution`, `child_exit_code`, and
+`observation.stages`. Each explicit manifest binding names `source_index` and
+the exact producer `source_stage` string (for example `request_headers`), plus
+the destination stage and transaction. Missing or mismatched source-stage
+evidence remains unobserved; it is never matched through an absent phase field.
+The original row is retained. A native stage's `status` is the FFI return code
+(zero means ordinary continuation), not an HTTP status: projection exposes it
+as comparable `status` only when `intervention` is true. Lifecycle reliability
+also requires the producer's phase-call ledger; incomplete/missing lifecycle
+evidence is unavailable, and a rejected/failed run is unreliable. Synthetic
+fruit-label projection tests are schema KATs, not native HTTP-status claims.
+
 ## 中文说明
 
 运行器另输出有序 `phase_calls`，依次记录请求头、请求体、响应头、响应体和

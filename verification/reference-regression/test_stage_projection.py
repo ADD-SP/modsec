@@ -219,11 +219,11 @@ class NativeProducerAdapterTests(unittest.TestCase):
         from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
         record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
                   "ordinal":0, "status":"observed", "execution":"child_result_valid", "child_exit_code":0,
-                  "http_assertion":"mismatch", "observation":{"stages":[{"phase":"request_headers","status":451}]}}
+                  "http_assertion":"mismatch", "observation":{"stages":[{"stage":"request_headers","status":451,"intervention":True}], "phase_calls":[{"stage":x} for x in ("request_headers", "request_body", "response_headers", "response_body", "logging")]}}
         manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
                     "base":"native", "raw_reference":"source:0", "source_root":"/fixtures",
                     "relative_path":"x.json", "source_sha256":"a"*64, "ordinal":0,
-                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"txn-1"}]}
+                    "stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"txn-1"}]}
         projected = adapt_native_batch(record, manifest)
         self.assertEqual(projected["observation"]["stages"][0]["status"], 451)
         self.assertEqual(projected["original"], record)
@@ -235,15 +235,34 @@ class NativeProducerAdapterTests(unittest.TestCase):
         from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
         record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
                   "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
-                  "observation":{"stages":[{"phase":"request_headers","result":"continue"}]}}
+                  "observation":{"stages":[{"stage":"request_headers","result":"continue","status":0,"intervention":False}], "phase_calls":[{"stage":x} for x in ("request_headers", "request_body", "response_headers", "response_body", "logging")]}}
         manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
                     "base":"native", "source_root":"/fixtures", "relative_path":"x.json",
                     "source_sha256":"a"*64, "ordinal":0,
-                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers",
-                                        "stage":"headers","transaction":"txn-1"}]}
+                    "stage_bindings":[{"source_index":0,"source_stage":"request_headers",
+                                        "source_stage":"request_headers","stage":"headers","transaction":"txn-1"}]}
         item = adapt_native_batch(record, manifest)["actual"]["stages"][0]
         self.assertNotIn("status", item)
-        self.assertNotIn("status", item["original"])
+        self.assertEqual(item["original"]["status"], 0)
+
+    def test_native_ffi_zero_is_not_http_status_and_stage_binding_is_explicit(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+        record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
+                  "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
+                  "observation":{"stages":[{"stage":"request_headers", "status":0,
+                                                "return_code":0, "intervention":False}],
+                                 "phase_calls":[{"stage":x} for x in ("request_headers", "request_body", "response_headers", "response_body", "logging")]}}
+        manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                    "base":"native", "source_root":"/fixtures", "relative_path":"x.json",
+                    "source_sha256":"a"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_stage":"request_headers",
+                                        "stage":"headers","transaction":"txn-1"}]}
+        projected = adapt_native_batch(record, manifest)
+        self.assertNotIn("status", projected["actual"]["stages"][0])
+        self.assertEqual(projected["reliability"], "reliable")
+        manifest["stage_bindings"][0].pop("source_stage")
+        with self.assertRaisesRegex(ValueError, "invalid_native_stage_binding"):
+            adapt_native_batch(record, manifest)
 
 
 class RustProducerAdapterTests(unittest.TestCase):
@@ -287,10 +306,10 @@ class RustProducerAdapterTests(unittest.TestCase):
         from stage_projection import adapt_rust_batch, adapt_native_batch, RUST_BATCH_SCHEMA, NATIVE_BATCH_SCHEMA
         nrec = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
                 "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
-                "http_assertion":"failed", "observation":{"stages":[{"phase":"request_headers","status":451}]}}
+                "http_assertion":"failed", "observation":{"stages":[{"stage":"request_headers","status":451,"intervention":True}],"phase_calls":[{"stage":x} for x in ("request_headers", "request_body", "response_headers", "response_body", "logging")]}}
         nman = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1", "base":"n",
                 "raw_reference":"n:0", "source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
-                "ordinal":0, "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"t"}]}
+                "ordinal":0, "stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"t"}]}
         rrec = {"root":"/fixtures", "path":"x.json", "source_file_sha256":"d"*64, "ordinal":0,
                 "disposition":"all_phases_observed_incomplete", "assertions":[{"disposition":"failed"}],
                 "actual":{"stages":[{"stage":"request_headers","status":452}]}}
@@ -313,14 +332,14 @@ class RustProducerAdapterTests(unittest.TestCase):
         # Exercise actual adapter outputs, not hand-built projected records.
         nrec = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"e"*64,
                 "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
-                "observation":{"stages":[{"phase":"request_headers", "status":451}]}}
+                "observation":{"stages":[{"stage":"request_headers", "status":451,"intervention":True}],"phase_calls":[{"stage":x} for x in ("request_headers", "request_body", "response_headers", "response_body", "logging")]}}
         rrec = {"root":"/fixtures", "path":"x.json", "source_file_sha256":"e"*64,
                 "ordinal":0, "disposition":"all_phases_observed_incomplete",
                 "actual":{"stages":[{"stage":"request_headers", "status":451}]}}
         nman = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
                 "base":"n", "raw_reference":"n:0", "source_root":"/fixtures", "relative_path":"x.json",
                 "source_sha256":"e"*64, "ordinal":0, "stage_bindings":[{"source_index":0,
-                "source_phase":"request_headers", "stage":"headers", "transaction":"t"}]}
+                "source_stage":"request_headers", "stage":"headers", "transaction":"t"}]}
         rman = {"producer_schema":RUST_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
                 "base":"n", "raw_reference":"r:0", "root":"/fixtures", "relative_path":"x.json",
                 "source_sha256":"e"*64, "ordinal":0, "stage_bindings":[{"source_index":0,
@@ -385,11 +404,11 @@ class RustProducerAdapterTests(unittest.TestCase):
         from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
         record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
                   "ordinal":0, "status":"observed", "execution":"child_result_valid", "child_exit_code":False,
-                  "observation":{"stages":[{"phase":"request_headers", "status":451}]}}
+                  "observation":{"stages":[{"stage":"request_headers", "status":451,"intervention":True}],"phase_calls":[{"stage":x} for x in ("request_headers", "request_body", "response_headers", "response_body", "logging")]}}
         manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
                     "base":"native", "raw_reference":"source:0", "source_root":"/fixtures",
                     "relative_path":"x.json", "source_sha256":"a"*64, "ordinal":0,
-                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"txn-1"}]}
+                    "stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"txn-1"}]}
         projected = adapt_native_batch(record, manifest)
         self.assertEqual(projected["reliability"], "unreliable")
         self.assertIs(projected["original"]["child_exit_code"], False)
