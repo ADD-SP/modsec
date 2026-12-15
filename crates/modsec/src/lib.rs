@@ -1631,7 +1631,11 @@ impl Engine {
                 source,
             })?
         } else {
-            lines.iter().map(|line| line.text.as_str()).collect::<Vec<_>>().join("\n")
+            lines
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>()
+                .join("\n")
         };
         let rules = self
             .load_impl(
