@@ -21,14 +21,19 @@ pub enum Phase {
     Logging = 5,
 }
 impl Phase {
-    fn parse(value: &str) -> Option<Self> {
-        match value {
-            "1" => Some(Self::RequestHeaders),
-            "2" => Some(Self::RequestBody),
-            "3" => Some(Self::ResponseHeaders),
-            "4" => Some(Self::ResponseBody),
-            "5" => Some(Self::Logging),
-            _ => None,
+    pub(crate) fn parse(value: &str) -> Option<Self> {
+        if value.eq_ignore_ascii_case("REQUEST") || value == "1" {
+            Some(Self::RequestHeaders)
+        } else if value.eq_ignore_ascii_case("REQUEST_BODY") || value == "2" {
+            Some(Self::RequestBody)
+        } else if value.eq_ignore_ascii_case("RESPONSE") || value == "3" {
+            Some(Self::ResponseHeaders)
+        } else if value.eq_ignore_ascii_case("RESPONSE_BODY") || value == "4" {
+            Some(Self::ResponseBody)
+        } else if value.eq_ignore_ascii_case("LOGGING") || value == "5" {
+            Some(Self::Logging)
+        } else {
+            None
         }
     }
 }
@@ -299,6 +304,24 @@ mod tests {
             lower(r#""phase:1,phase:2,deny""#).unwrap().phase,
             Phase::RequestBody
         );
+    }
+
+    #[test]
+    fn named_and_numeric_phase_spellings_are_exact_and_case_insensitive() {
+        for (name, number, expected) in [
+            ("REQUEST", "1", Phase::RequestHeaders),
+            ("REQUEST_BODY", "2", Phase::RequestBody),
+            ("RESPONSE", "3", Phase::ResponseHeaders),
+            ("RESPONSE_BODY", "4", Phase::ResponseBody),
+            ("LOGGING", "5", Phase::Logging),
+        ] {
+            assert_eq!(Phase::parse(name), Some(expected));
+            assert_eq!(Phase::parse(&name.to_ascii_lowercase()), Some(expected));
+            assert_eq!(Phase::parse(number), Some(expected));
+        }
+        for invalid in ["0", "6", "1tail", "unknown", "REQUESTBODY"] {
+            assert_eq!(Phase::parse(invalid), None, "{invalid}");
+        }
     }
     #[test]
     fn none_resets_inherited_transforms_at_its_position() {

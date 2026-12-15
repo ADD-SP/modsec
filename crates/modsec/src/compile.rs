@@ -641,8 +641,9 @@ pub(super) fn compile(
                     } else if action == "phase" {
                         let v = argument.unwrap_or("");
                         phase = Some(
-                            v.parse::<u8>()
-                                .map_err(|_| LoadError::new(line, "invalid phase"))?,
+                            crate::defaults::Phase::parse(v)
+                                .map(|p| p as u8)
+                                .ok_or_else(|| LoadError::new(line, "invalid phase"))?,
                         );
                     } else if action == "pass" {
                         // `log` is the default for unconditional actions, but
@@ -1133,8 +1134,9 @@ pub(super) fn compile(
                     } else if action == "phase" {
                         let v = value.unwrap_or("");
                         phase = Some(
-                            v.parse::<u8>()
-                                .map_err(|_| LoadError::new(line, "invalid phase"))?,
+                            crate::defaults::Phase::parse(v)
+                                .map(|p| p as u8)
+                                .ok_or_else(|| LoadError::new(line, "invalid phase"))?,
                         );
                     } else if action == "deny" {
                         deny = true;
