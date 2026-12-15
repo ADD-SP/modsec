@@ -86,7 +86,9 @@ pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
 };
-pub use transformations::{PreparedTransformation, TransformationResolutionError, apply_prepared};
+pub use transformations::{
+    PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
+};
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
