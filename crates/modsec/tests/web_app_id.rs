@@ -56,7 +56,7 @@ fn omitted_webappid_matches_empty_and_rejects_invalid_values() {
         "quoted"
     );
     assert!(Engine.load("SecWebAppId").is_err());
-    assert!(Engine.load("SecWebAppId \"\"").is_ok());
+    assert!(Engine.load("SecWebAppId \"\"").is_err());
     assert_eq!(
         Engine
             .load("SecWebAppId \"Apple\" # synthetic label")

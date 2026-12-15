@@ -1163,7 +1163,7 @@ impl Engine {
                             // A trailing configuration comment is outside the literal;
                             // a hash within it remains part of the configured bytes.
                             let suffix = quoted[end + 1..].trim();
-                            if !suffix.is_empty() && !suffix.starts_with('#') {
+                            if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
                                 return Err(LoadError::new(line, "invalid SecWebAppId value"));
                             }
                             &quoted[..end]
