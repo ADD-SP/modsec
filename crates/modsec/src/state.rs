@@ -238,7 +238,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true)
+        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true, None)
     }
 
     /// Expand an ordinary rule message, where an absent TX reference projects
@@ -250,7 +250,14 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, matched, request_method, Some(request), true)
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            Some(request),
+            true,
+            None,
+        )
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
@@ -261,7 +268,28 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, matched, request_method, request, false)
+        self.expand_bytes_with_context_inner(input, matched, request_method, request, false, None)
+    }
+
+    /// Expand a GLOBAL assignment value against the rule's selected GLOBAL
+    /// namespace, without changing the stored value or transaction state.
+    pub(crate) fn expand_global_setvar_value(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        global: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            request,
+            false,
+            Some((global, scope)),
+        )
     }
 
     fn expand_bytes_with_context_inner(
@@ -271,6 +299,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         missing_tx_is_empty: bool,
+        global: Option<(&crate::collections::GlobalBinding, &str)>,
     ) -> Result<Vec<u8>, StateError> {
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
@@ -318,6 +347,29 @@ impl TransactionState {
             }
             if reference.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                 output.extend_from_slice(self.highest_severity.to_string().as_bytes());
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if let Some(name) = reference
+                .get(..7)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("GLOBAL."))
+                .map(|_| &reference[7..])
+            {
+                if name.is_empty()
+                    || !name
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let (binding, scope) =
+                    global.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                if let Some(value) = binding
+                    .get_for(scope, &name.to_ascii_lowercase())
+                    .map_err(StateError::from)?
+                {
+                    output.extend_from_slice(&value);
+                }
                 remaining = &after[end + 1..];
                 continue;
             }

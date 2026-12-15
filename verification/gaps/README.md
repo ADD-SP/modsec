@@ -31,5 +31,6 @@ engine behavior from verification-adapter faults.
 - [RESPONSE-CONTENT-TYPE-WS-001](RESPONSE-CONTENT-TYPE-WS-001.md) — phase-3 `RESPONSE_CONTENT_TYPE` projection trims token padding unlike the native comparison; corrected locally, independent confirmation pending.
 - [XML-ARGS-LEAF-001](XML-ARGS-LEAF-001.md) — simple XML leaf argument path projection correction; paired native evidence and regression recorded, scope limited to ordinary XML text.
 - [ARGS-KEYED-TX-ASSIGNMENT-001](ARGS-KEYED-TX-ASSIGNMENT-001.md) — combined keyed ARGS TX assignment source selection and native probe; Rust regression added.
+- [GLOBAL-ASSIGNMENT-RHS-001](GLOBAL-ASSIGNMENT-RHS-001.md) — same-key GLOBAL RHS assignment references; native observation and Rust regression recorded, independent verification pending.
 
 - [CONTAINS-WORD-BOUNDARY-001](CONTAINS-WORD-BOUNDARY-001.md) — ordinary ASCII label boundary classification aligned to observed v3.0.17 outcomes; independent re-verification pending.
