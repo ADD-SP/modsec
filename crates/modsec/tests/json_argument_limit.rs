@@ -156,3 +156,33 @@ fn plain_unknown_format_status_is_zero_through_phase_three() {
     assert!(ids.iter().any(|id| id == "982725"), "{ids:?}");
     assert!(!ids.iter().any(|id| id == "982726"), "{ids:?}");
 }
+
+#[test]
+fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 1024\n",
+            "SecRequestBodyNoFilesLimit 16\nSecRequestBodyLimitAction ProcessPartial\n",
+            "SecAction \"id:982730,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR_MSG \"@contains JSON parsing error\" \"id:982731,phase:2,pass,log,msg:'processor=%{REQBODY_PROCESSOR_ERROR_MSG}',logdata:'body=%{REQBODY_ERROR_MSG}'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR_MSG \"@rx ^$\" \"id:982732,phase:2,pass,log,msg:'empty-processor-diagnostic'\"\n",
+        ))
+        .unwrap();
+    let request = |body: &'static [u8]| {
+        Request::with_uri(b"POST", b"/fruit")
+            .with_headers(&[Header { name: b"Content-Type", value: b"application/json" }])
+            .with_request_body(body)
+    };
+
+    let mut malformed = rules.transaction(request(br#"{"fruit":"#));
+    malformed.process_request_headers().unwrap();
+    malformed.process_request_body().unwrap();
+    let diagnostic = malformed.messages().iter().find(|m| m.rule_id == 982731).unwrap();
+    assert!(diagnostic.message.as_deref().unwrap().starts_with("processor=JSON parsing error:"), "{:?}", diagnostic.message);
+    assert!(diagnostic.logdata.as_deref().unwrap().starts_with("body=Parser error at line 1"));
+
+    let mut valid = rules.transaction(request(br#"{"fruit":"pear"}"#));
+    valid.process_request_headers().unwrap();
+    valid.process_request_body().unwrap();
+    assert!(valid.messages().iter().any(|m| m.rule_id == 982732));
+}
