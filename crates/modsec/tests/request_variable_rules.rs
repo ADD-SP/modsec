@@ -1251,6 +1251,7 @@ fn source_specific_argument_targets_with_named_exclusion_select_values() {
 
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
+        "SecRequestBodyAccess On\n",
         "SecRule ARGS_POST|!ARGS_POST:color \"@streq green\" \"id:8703,phase:2,deny,status:420\"\n",
     )).unwrap();
     let mut tx =
