@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 import os
+import sys
 from pathlib import Path
 
 from adapter import FixtureError, parse_fixture
@@ -32,7 +33,7 @@ class StageKatTests(unittest.TestCase):
             rules.write_bytes(b"")
 
             def run():
-                result = subprocess.run(["python3", str(adapter_script), str(fixture), str(rules), "fruit",
+                result = subprocess.run([sys.executable, str(adapter_script), str(fixture), str(rules), "fruit",
                                          "--runner", str(runner), "--file-profile-root", str(d)],
                                         capture_output=True, check=False)
                 self.assertTrue(result.stdout, result.stderr.decode())
@@ -61,7 +62,7 @@ class StageKatTests(unittest.TestCase):
             # or fabricate a SOURCE receipt.
             (d / "inline.conf").write_bytes(
                 b'SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n')
-            inline = subprocess.run(["python3", str(adapter_script), str(fixture), str(d / "inline.conf"),
+            inline = subprocess.run([sys.executable, str(adapter_script), str(fixture), str(d / "inline.conf"),
                                      "fruit", "--runner", str(runner)],
                                     capture_output=True, check=False)
             inline_report = json.loads(inline.stdout)
@@ -290,6 +291,10 @@ sys.exit(p.returncode)
                   b"STAGE\t1\tLOGGING\tContinue\taudit=unavailable\t72\n")
         assessed = __import__("engine_stage").assess_stage_output(case, output)
         self.assertTrue(assessed["complete"])
+        self.assertEqual([row["phase"] for row in assessed["ordered_phase_outcomes"]],
+                         ["HEADERS", "LOGGING", "HEADERS", "LOGGING"])
+        self.assertEqual(assessed["ordered_phase_outcomes"][1]["audit_decisions"][0]["result"], "false")
+        self.assertEqual(assessed["ordered_phase_outcomes"][3]["audit_decisions"][0]["result"], "unavailable")
         first = stage_predicate_dispositions(case.stages[0].predictions, True, assessed, 0)
         second = stage_predicate_dispositions(case.stages[1].predictions, True, assessed, 1)
         self.assertEqual([r["disposition"] for r in first], ["passed", "passed", "passed"])

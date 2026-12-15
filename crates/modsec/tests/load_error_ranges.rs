@@ -68,6 +68,29 @@ fn nested_repeated_includes_report_the_exact_failing_source_slice() {
 }
 
 #[test]
+fn included_continuation_error_maps_to_child_eof_after_crlf_and_utf8_prefix() {
+    let root =
+        std::env::temp_dir().join(format!("modsec-continuation-span-{}", std::process::id()));
+    fs::create_dir_all(&root).unwrap();
+    let child = root.join("child.conf");
+    let body = "# café\r\nSecRuleEngine On\r\nSecRule REQUEST_METHOD \\\r\n  \"unterminated";
+    fs::write(root.join("main.conf"), "Include child.conf\n").unwrap();
+    fs::write(&child, body).unwrap();
+    let error = Engine.load_file(root.join("main.conf")).unwrap_err();
+    let source = match error {
+        modsec::SourceError::RuleAt { path, source } => {
+            assert_eq!(path, fs::canonicalize(&child).unwrap());
+            source
+        }
+        other => panic!("unexpected error: {other}"),
+    };
+    let range = source.diagnostic_range().expect("mapped continued EOF");
+    assert_eq!((range.start.line, range.start.byte), (4, body.len()));
+    assert_eq!((range.end.line, range.end.byte), (4, body.len()));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn continued_final_action_typo_remains_a_rejection() {
     let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\
   \"@streq POST\" \"id:1,phase:1,deny,typo:1\n";
