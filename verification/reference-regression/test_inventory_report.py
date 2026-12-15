@@ -1,5 +1,6 @@
 import unittest
 import copy
+import hashlib
 import sys
 from pathlib import Path
 
@@ -12,11 +13,15 @@ class InventoryReportTests(unittest.TestCase):
                     rust_disposition="all_phases_observed_incomplete"):
         """Actual v1 batch producer envelopes; declarations pin the synthetic slice."""
         path, digest, root = "suite/a/case.json", "a" * 64, "/synthetic/root"
+        base = Path(__file__).resolve().parent
+        native_producer = hashlib.sha256((base / "run_batch.py").read_bytes()).hexdigest()
+        rust_producer = hashlib.sha256((base / "run_rust_batch.py").read_bytes()).hexdigest()
+        runner_digest = hashlib.sha256((base / "run_fixture.py").read_bytes()).hexdigest()
         inventory = {"files": [{"tests": [{"identity": {"path": path, "sha256": digest, "ordinal": 0}}]}]}
         native = [{"source_root": root, "relative_path": path, "source_sha256": digest,
                    "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
-                   "producer_scope": {"schema": "native-batch-scope-v2", "producer": "run_batch.py", "producer_sha256": "n",
-                       "runner_sha256": "r", "load_evidence": "observed", "initial_state": "fresh",
+                   "producer_scope": {"schema": "native-batch-scope-v2", "producer": "run_batch.py", "producer_sha256": native_producer,
+                       "runner_sha256": runner_digest, "load_evidence": "observed", "initial_state": "fresh",
                        "configuration": {"kind": "fixture_rules_only", "explicit_engine_configuration": False},
                        "transaction_order": [0], "phase_order": ["phase1"], "fixture_identity": {"source_root": root,
                            "relative_path": path, "source_sha256": digest, "ordinal": 0}},
@@ -25,7 +30,7 @@ class InventoryReportTests(unittest.TestCase):
                                                 "intervention": True}]}}]
         rust = [{"root": root, "path": path, "source_file_sha256": digest, "ordinal": 0,
                  "disposition": rust_disposition,
-                 "producer_scope": {"schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py", "producer_sha256": "r",
+                 "producer_scope": {"schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py", "producer_sha256": rust_producer,
                      "load_evidence": "observed", "initial_state": "fresh", "phase_order": ["phase1"],
                      "configuration": {"engine": "On"}, "transaction_order": [0],
                      "fixture_identity": {"root": root, "path": path,
@@ -101,6 +106,13 @@ class InventoryReportTests(unittest.TestCase):
         outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(outcome["disposition"], "scope_unavailable")
         self.assertIn("binding_mismatch:transaction_order", outcome["reason"])
+
+    def test_scope_hash_must_identify_local_producer_artifact(self):
+        inv, native, rust, decl = self._bound_case()
+        native[0]["producer_scope"]["producer_sha256"] = "b" * 64
+        outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(outcome["disposition"], "scope_unavailable")
+        self.assertIn("producer_artifact_hash_mismatch", outcome["reason"])
 
     def test_end_to_end_same_basename_sources_and_later_sibling(self):
         inv, n1, r1, d1 = self._bound_case()

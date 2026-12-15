@@ -6,6 +6,7 @@ paired stage comparisons to stage_projection; it never launches either engine.
 """
 import argparse
 import json
+import hashlib
 from pathlib import Path
 
 from stage_projection import adapt_native_batch, adapt_rust_batch, project_pair
@@ -105,7 +106,22 @@ def report(inventory, native_rows, rust_rows, declarations):
                 # Version and execution envelope come from the output-producing
                 # script itself, never from the user declaration. Preserve
                 # unmeasured channels as unavailable rather than guessing.
-                if not context.get("producer_sha256") or not context.get("initial_state") or not context.get("phase_order"):
+                producer_digest = context.get("producer_sha256")
+                if (not isinstance(producer_digest, str) or len(producer_digest) != 64
+                        or any(ch not in "0123456789abcdef" for ch in producer_digest)):
+                    raise ValueError(f"{side}_producer_scope_unavailable:producer_hash_unverified")
+                producer_path = Path(__file__).with_name("run_batch.py" if side == "native" else "run_rust_batch.py")
+                if producer_digest != hashlib.sha256(producer_path.read_bytes()).hexdigest():
+                    raise ValueError(f"{side}_producer_scope_unavailable:producer_artifact_hash_mismatch")
+                runner_digest = context.get("runner_sha256") if side == "native" else None
+                if side == "native" and (not isinstance(runner_digest, str) or len(runner_digest) != 64
+                        or any(ch not in "0123456789abcdef" for ch in runner_digest)):
+                    raise ValueError("native_producer_scope_unavailable:runner_hash_unverified")
+                if side == "native":
+                    runner_path = Path(__file__).with_name("run_fixture.py")
+                    if runner_digest != hashlib.sha256(runner_path.read_bytes()).hexdigest():
+                        raise ValueError("native_producer_scope_unavailable:runner_artifact_hash_mismatch")
+                if not context.get("initial_state") or not context.get("phase_order"):
                     raise ValueError(f"{side}_producer_scope_unavailable:incomplete_scope")
                 if side == "native" and not context.get("runner_sha256"):
                     raise ValueError("native_producer_scope_unavailable:runner_unidentified")
