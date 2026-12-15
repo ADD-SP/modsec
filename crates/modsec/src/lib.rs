@@ -391,6 +391,10 @@ pub struct MessageObservation<'a> {
     pub phase: u8,
     /// Stable zero-based position in the transaction's retained message list.
     pub occurrence: usize,
+    /// Effective decision attributable to this retained record.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
 }

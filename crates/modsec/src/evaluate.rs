@@ -1424,6 +1424,8 @@ pub(super) fn request_headers(
                                             transaction_id,
                                             phase,
                                             occurrence,
+                                            decision: messages[occurrence].decision,
+                                            status: messages[occurrence].status,
                                             message: &messages[occurrence],
                                         })
                                     }));
@@ -1526,6 +1528,8 @@ pub(super) fn request_headers(
                         transaction_id,
                         phase,
                         occurrence,
+                        decision: messages[occurrence].decision,
+                        status: messages[occurrence].status,
                         message: &messages[occurrence],
                     })
                 }));
