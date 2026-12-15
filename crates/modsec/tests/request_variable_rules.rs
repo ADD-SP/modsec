@@ -73,6 +73,7 @@ fn decoded_path_labels_exclude_query_and_keep_raw_uri_path_distinct() {
             .bytes
             .to_vec()
     };
+    assert_eq!(val(b"PATH_INFO"), b"/fruit basket/apple pie");
     assert_eq!(val(b"REQUEST_FILENAME"), b"/fruit basket/apple pie");
     assert_eq!(val(b"REQUEST_BASENAME"), b"apple pie");
     assert_eq!(val(b"REQUEST_URI_PATH"), b"/fruit%20basket/apple%20pie");
