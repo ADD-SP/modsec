@@ -988,6 +988,12 @@ pub(super) fn compile(
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
+                        if entry.argument_has_leading_whitespace {
+                            return Err(LoadError::new(
+                                line,
+                                "transformation name cannot have whitespace after `t:`",
+                            ));
+                        }
                         match value.unwrap_or("") {
                             t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
