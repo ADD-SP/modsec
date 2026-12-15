@@ -630,6 +630,9 @@ impl TransactionState {
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case("ARGS:"))
                 && let Some(request) = request
             {
+                if reference.len() == 5 {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
                 if let Some(values) =
                     crate::variables::RequestVariables::resolve(request, reference.as_bytes())
                 {
