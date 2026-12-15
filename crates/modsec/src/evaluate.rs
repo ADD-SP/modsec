@@ -1546,8 +1546,13 @@ pub(super) fn request_headers(
                                 "%{REQBODY_ERROR_MSG}",
                                 request_body_error_message.unwrap_or(""),
                             );
-                            let expanded = state.expand_message_with_request(
+                            let with_duration = state.project_duration_text(
                                 with_body_error.as_bytes(),
+                                process_cpu_start,
+                                true,
+                            )?;
+                            let expanded = state.expand_message_with_request(
+                                &with_duration,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
@@ -1575,9 +1580,14 @@ pub(super) fn request_headers(
                             "%{REQBODY_ERROR_MSG}",
                             request_body_error_message.unwrap_or(""),
                         );
+                        let with_duration = state.project_duration_text(
+                            with_body_error.as_bytes(),
+                            process_cpu_start,
+                            false,
+                        )?;
                         state
                             .expand_logdata_for_rule(
-                                with_body_error.as_bytes(),
+                                &with_duration,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
@@ -2264,8 +2274,13 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
-                let expanded = state.expand_message_with_request(
+                let with_duration = state.project_duration_text(
                     with_body_error.as_bytes(),
+                    process_cpu_start,
+                    true,
+                )?;
+                let expanded = state.expand_message_with_request(
+                    &with_duration,
                     matched
                         .as_ref()
                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
@@ -2284,10 +2299,15 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
+                let with_duration = state.project_duration_text(
+                    with_body_error.as_bytes(),
+                    process_cpu_start,
+                    false,
+                )?;
                 message.logdata = Some(
                     state
                         .expand_logdata_for_rule(
-                            with_body_error.as_bytes(),
+                            &with_duration,
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
