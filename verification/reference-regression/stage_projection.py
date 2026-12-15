@@ -185,8 +185,8 @@ def project_pair(native, rust, declaration, fields):
     if not all(isinstance(x, dict) for x in (native, rust, declaration)):
         raise ValueError("records_and_declaration_must_be_objects")
     if (not isinstance(fields, list) or not fields or
-            any(type(x) is not str or x not in ACTUAL_SCHEMA for x in fields) or len(set(fields)) != len(fields)):
-        raise ValueError("fields_must_be_nonempty_unique_supported_schema_list")
+            any(type(x) is not str for x in fields) or len(set(fields)) != len(fields)):
+        raise ValueError("fields_must_be_nonempty_unique_string_list")
     # The manifest is the sole authority for producer-specific ordinal and
     # stage-name translation.  In particular, never normalize a producer's
     # ordinal by guessing whether it started at zero or one.
@@ -248,9 +248,16 @@ def project_pair(native, rust, declaration, fields):
     for field in fields:
         a = ns.get(field) if ns else None
         b = rs.get(field) if rs else None
+        availability = ("unknown_mapping" if field not in ACTUAL_SCHEMA else
+                        "untrusted_binding" if not correspondence else
+                        "prerequisite_failure" if reliability != "reliable" else
+                        "unavailable" if not ns or not rs or field not in ns or field not in rs else
+                        "measured")
         if reliability != "reliable":
             result = "not_comparable"
         elif not ns or not rs or field not in ns or field not in rs:
+            result = "invalid_or_missing"
+        elif field not in ACTUAL_SCHEMA:
             result = "invalid_or_missing"
         elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
               (type(a) is str and ACTUAL_SCHEMA[field] is not None and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
@@ -259,8 +266,11 @@ def project_pair(native, rust, declaration, fields):
             result = "invalid_or_missing"
         else:
             result = "equal" if a == b else "different"
-        comparisons.append({"field": field, "native": a, "rust": b, "disposition": result})
+        comparisons.append({"field": field, "native": a, "rust": b, "disposition": result,
+                            "availability": availability})
     return {"mapping": {"identity": identity, "one_to_one": bool(correspondence), "reliability": reliability},
             "native": {"raw_reference": native.get("raw_reference"), "original": native.get("original", native), "assertion": native.get("assertion"), "record": native},
             "rust": {"raw_reference": rust.get("raw_reference"), "original": rust.get("original", rust), "assertion": rust.get("assertion"), "record": rust},
-            "actual_fields": comparisons}
+            "actual_fields": comparisons,
+            "expected_assertions": {"native": native.get("assertion"), "rust": rust.get("assertions"),
+                                    "disposition": "retained_independently"}}

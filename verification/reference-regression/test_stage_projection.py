@@ -215,9 +215,10 @@ class ProjectionTests(unittest.TestCase):
 
     def test_invalid_fields_schema_rejected(self):
         n, r, d = records()
-        for fields in ([], ["status", "status"], [True], ["host_status"], ["intervention_status"]):
+        for fields in ([], ["status", "status"], [True]):
             with self.assertRaises(ValueError):
                 project_pair(n, r, d, fields)
+        self.assertEqual(project_pair(n, r, d, ["host_status"])["actual_fields"][0]["availability"], "unknown_mapping")
 
     def test_same_type_values_outside_closed_schema_are_not_passes(self):
         n, r, d = records("unexpected", "unexpected")
@@ -444,7 +445,7 @@ class RustProducerAdapterTests(unittest.TestCase):
                           "rust":{"ordinal":0,"stage":"headers","transaction":"t"}}
         out=project_pair(n,r,decl,["status"])
         self.assertEqual(out["mapping"]["reliability"],"reliable")
-        self.assertEqual(out["actual_fields"][0],{"field":"status","native":451,"rust":452,"disposition":"different"})
+        self.assertEqual(out["actual_fields"][0],{"field":"status","native":451,"rust":452,"disposition":"different","availability":"measured"})
         self.assertEqual(out["native"]["assertion"],"failed")
         self.assertEqual(out["rust"]["assertion"],[{"disposition":"failed"}])
 
