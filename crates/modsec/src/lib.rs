@@ -162,6 +162,8 @@ pub mod phrase;
 pub mod process_clock;
 pub mod regex;
 pub mod request_body;
+pub mod request_body_buffer;
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -2447,7 +2449,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
     /// must keep it alive and immutable until the transaction is dropped. This API
-    /// accepts one complete body; streaming and chunk delivery are not supported.
+    /// accepts one complete body. For chunked host input, stage ordinary chunks in
+    /// [`RequestBodyBuffer`] and attach its slice once; this does not stream processing.
     /// A body supplied to [`Request`] at construction counts as already present.
     ///
     /// # Example
