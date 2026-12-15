@@ -635,6 +635,7 @@ impl RuleSet {
             request_body_error: false,
             request_body_error_message: None,
             request_body_part_headers: None,
+            request_body_file_sizes: None,
             query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
@@ -1372,6 +1373,7 @@ pub struct Transaction<'s, 'r> {
     /// Multipart part headers are kept separately to preserve OwnedArgument's
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
+    request_body_file_sizes: Option<Vec<usize>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
@@ -1813,7 +1815,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers) =
+            let (arguments, headers, file_sizes) =
                 multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
                     |error| {
                         TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
@@ -1821,6 +1823,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_part_headers = Some(headers);
+            self.request_body_file_sizes = Some(file_sizes);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -1861,6 +1864,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let part_headers = self.request_body_part_headers.as_deref().map(<[_]>::to_vec);
         let request = if let Some(headers) = part_headers.as_deref() {
             request.with_multipart_part_headers(headers)
+        } else {
+            request
+        };
+        let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
+        let file_sizes = owned_file_sizes.as_deref();
+        let request = if let Some(sizes) = file_sizes {
+            request.with_multipart_file_sizes(sizes)
         } else {
             request
         };
