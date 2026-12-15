@@ -103,9 +103,18 @@ fn response_header_name_whole_collection_exclusion_projects_survivors() {
         "SecRule RESPONSE_HEADERS_NAMES|!RESPONSE_HEADERS_NAMES:X-Omit \"@streq X-Fruit\" \"id:63807,phase:3,pass,log,msg:'fruit-name'\"\n",
     )).unwrap();
     let headers = [
-        Header { name: b"X-Omit", value: b"X-Fruit" },
-        Header { name: b"X-Fruit", value: b"plum" },
-        Header { name: b"X-Pear", value: b"pear" },
+        Header {
+            name: b"X-Omit",
+            value: b"X-Fruit",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Pear",
+            value: b"pear",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
@@ -113,8 +122,14 @@ fn response_header_name_whole_collection_exclusion_projects_survivors() {
 
     // The name value is projected from the key, not an unrelated header value.
     let value_only = [
-        Header { name: b"X-Omit", value: b"X-Fruit" },
-        Header { name: b"X-Pear", value: b"X-Fruit" },
+        Header {
+            name: b"X-Omit",
+            value: b"X-Fruit",
+        },
+        Header {
+            name: b"X-Pear",
+            value: b"X-Fruit",
+        },
     ];
     let mut miss = rules.transaction(Request::new("GET").with_response_headers(&value_only));
     assert_eq!(miss.process_response_headers().unwrap(), Outcome::Continue);
@@ -122,11 +137,25 @@ fn response_header_name_whole_collection_exclusion_projects_survivors() {
 
     // A fresh transaction independently matches another retained key.
     let second = [
-        Header { name: b"X-Pear", value: b"pear" },
-        Header { name: b"X-Omit", value: b"X-Fruit" },
-        Header { name: b"X-Fruit", value: b"plum" },
+        Header {
+            name: b"X-Pear",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-Omit",
+            value: b"X-Fruit",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
     ];
     let mut fresh = rules.transaction(Request::new("GET").with_response_headers(&second));
     assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
-    assert!(fresh.messages().iter().any(|message| message.rule_id == 63807));
+    assert!(
+        fresh
+            .messages()
+            .iter()
+            .any(|message| message.rule_id == 63807)
+    );
 }
