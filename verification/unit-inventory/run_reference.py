@@ -54,8 +54,15 @@ def has_indeterminate_json2bin_token(value):
 
 def expectation_state(case, category):
     if category == "operators":
-        return "missing" if "ret" not in case else "indeterminate" if case.get("ret") is None else "declared"
-    return "missing" if "output" not in case else "declared"
+        if "ret" not in case: return "missing"
+        value = case["ret"]
+        if value is None: return "null"
+        if type(value) is int and value in (0, 1): return "declared"
+        if type(value) is bool or isinstance(value, str): return "unsupported"
+        return "malformed"
+    if "output" not in case: return "missing"
+    value = case["output"]
+    return "declared" if isinstance(value, str) else "unsupported"
 
 def replay_cases(case_groups, invoke):
     """Return one report row per supplied case; invoke accepts a batch of TSV rows."""
@@ -68,7 +75,10 @@ def replay_cases(case_groups, invoke):
                    "type": typ, "status": "not-run", "expectation_state": expectation_state(case, category),
                    "expected": case.get("ret") if category == "operators" else case.get("output"),
                    "capture": bool(case.get("capture", False)),
-                   "raw_observation": None, "actual": None}
+                   "raw_observation": None, "actual": None,
+                   "unresolved_fields": (["capture semantics"] if case.get("capture", False) else []) +
+                       [f"unsupported key: {key}" for key in case if key not in
+                        {"type", "name", "ret", "output", "capture", "input", "param"}]}
             if typ not in ("op", "tfn"):
                 row["status"] = "unsupported-type"
                 report.append(row)
@@ -81,9 +91,16 @@ def replay_cases(case_groups, invoke):
             continue
         try:
             observations = invoke([line for _, line in selected])
-            if isinstance(observations, bytes):
-                observations = observations.decode("ascii")
-            observations = observations.splitlines()
+            if isinstance(observations, str): observations = observations.encode("ascii")
+            if not isinstance(observations, bytes): raise ValueError("response is not bytes")
+            # The protocol is ASCII framing plus hex byte payload. Require one
+            # complete LF-terminated frame per request; splitlines() hides truncation.
+            if observations and not observations.endswith(b"\n"):
+                raise ValueError("truncated response framing")
+            frames = observations[:-1].split(b"\n") if observations else []
+            if len(frames) != len(selected):
+                raise ValueError("response count does not match request count")
+            observations = [frame.decode("ascii") for frame in frames]
         except Exception as exc:
             for row, _ in selected:
                 row.update(status="unreliable-not-run", error=f"{type(exc).__name__}: {exc}")
@@ -94,30 +111,40 @@ def replay_cases(case_groups, invoke):
                 continue
             raw = observations[i]
             row["raw_observation"] = raw
-            row["actual"] = raw
             if "\t" not in raw:
                 row.update(status="unreliable-not-run", error="malformed response row")
                 continue
-            verdict, payload = raw.split("\t", 1)
+            fields = raw.split("\t")
+            if len(fields) != 2:
+                row.update(status="unreliable-not-run", error="malformed response fields")
+                continue
+            verdict, payload = fields
             if verdict == "ERROR":
                 row.update(status="unreliable-not-run", error=payload)
                 continue
-            if row["type"] == "op":
-                if row["expectation_state"] == "declared": row["comparison"] = ((verdict == "MATCH") == bool(row["expected"]))
-            elif row["expectation_state"] == "declared":
-                expected = upstream_json2bin(row["expected"])
-                row["comparison"] = payload == expected.encode("utf-8", "surrogateescape").hex()
-            if row.get("capture"):
-                row["status"] = "unsupported-capture"
-            elif row["expectation_state"] != "declared":
-                row["status"] = "indeterminate-expectation" if row["expectation_state"] == "indeterminate" else "missing-expectation"
-            else:
-                row["status"] = "pass" if row.get("comparison") else "fail"
-        if len(observations) > len(selected):
-            # No declared input owns surplus output; retain batch fault on affected rows.
-            for row, _ in selected:
-                row["status"] = "unreliable-not-run"
-                row["error"] = "response count exceeded request count"
+            expected_verdict = "OK" if row["type"] == "tfn" else None
+            valid = verdict == expected_verdict if expected_verdict else verdict in ("MATCH", "NO_MATCH")
+            if not valid:
+                row.update(status="unreliable-not-run", error="wrong response kind or verdict")
+                continue
+            try:
+                actual_bytes = bytes.fromhex(payload)
+                if payload.lower() != actual_bytes.hex(): raise ValueError("non-canonical hex payload")
+            except ValueError:
+                row.update(status="unreliable-not-run", error="malformed byte payload")
+                continue
+            row["actual"] = actual_bytes.hex()
+            if row["type"] == "op": row["capture_payload"] = actual_bytes.hex()
+            if row["expectation_state"] == "declared":
+                if row["type"] == "op": row["comparison"] = (verdict == "MATCH") == (row["expected"] == 1)
+                else:
+                    expected = upstream_json2bin(row["expected"])
+                    expected_bytes = expected.encode("utf-8", "surrogateescape")
+                    row["comparison"] = actual_bytes == expected_bytes
+            states = {"missing": "missing-expectation", "null": "indeterminate-expectation",
+                      "unsupported": "unsupported-expectation", "malformed": "malformed-expectation"}
+            row["judgment"] = ("pass" if row.get("comparison") else "fail") if row["expectation_state"] == "declared" else states[row["expectation_state"]]
+            row["status"] = "unsupported-capture" if row.get("capture") else row["judgment"]
     return report
 
 def run_kats():
