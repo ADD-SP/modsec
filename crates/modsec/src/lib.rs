@@ -437,6 +437,10 @@ pub struct MessageObservation<'a> {
     pub phase: u8,
     /// Stable zero-based position in the transaction's retained message list.
     pub occurrence: usize,
+    /// Effective decision attributable to this retained record.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
 }
@@ -882,6 +886,7 @@ impl RuleSet {
             ip_collection_key: None,
             state,
             messages: Vec::new(),
+            message_contexts: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -1867,6 +1872,8 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    /// Transaction-owned attribution parallel to the compatibility message records.
+    message_contexts: Vec<RuleMessageContext>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -1939,6 +1946,35 @@ pub struct RuleMessage {
     pub audit_logging: Option<bool>,
 }
 
+/// Effective action attribution for a retained rule message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleMessageDecision {
+    Ordinary,
+    Deny,
+}
+
+/// Source location of the declaration associated with a rule message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageOrigin {
+    pub path: std::path::PathBuf,
+    pub line: usize,
+}
+
+/// Transaction-owned context for a retained message, parallel to `messages()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageContext {
+    /// Opaque identity of the transaction that recorded the message.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the rule ran (1–5).
+    pub phase: u8,
+    /// Effective decision attributable to this message.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Known declaration location, when available.
+    pub origin: Option<RuleMessageOrigin>,
+}
+
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
@@ -1947,6 +1983,21 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    fn enrich_message_context_origins(&mut self, first_new: usize) {
+        for (message, context) in self.messages[first_new..]
+            .iter()
+            .zip(&mut self.message_contexts[first_new..])
+        {
+            context.origin =
+                self.ruleset
+                    .rule_origin(message.rule_id)
+                    .map(|origin| RuleMessageOrigin {
+                        path: origin.path().to_path_buf(),
+                        line: origin.line(),
+                    });
+        }
+    }
+
     /// Return this transaction's opaque process-local observer correlation token.
     /// It is stable during this transaction and must not be persisted or treated as
     /// a request identifier.
@@ -2102,6 +2153,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.message_match_reasons
             .get(index)
             .and_then(Option::as_ref)
+    }
+
+    /// Return transaction-owned attribution parallel to [`Self::messages`].
+    pub fn message_contexts(&self) -> &[RuleMessageContext] {
+        &self.message_contexts
     }
 
     /// Final host-side audit selection after `process_logging`; this engine
@@ -2337,6 +2393,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .without_response_status()
             .without_response_headers_and_protocol()
             .without_response_body();
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -2362,9 +2419,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
+        self.enrich_message_context_origins(first_new_message);
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -2822,6 +2881,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -2847,9 +2907,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
+        self.enrich_message_context_origins(first_new_message);
         match evaluated {
             Ok(outcome) => {
                 if phase != 2 && phase < 4 {

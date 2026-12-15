@@ -183,6 +183,7 @@ pub(super) fn request_headers(
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
+    message_contexts: &mut Vec<crate::RuleMessageContext>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -1611,6 +1612,13 @@ pub(super) fn request_headers(
                         if let Some(message) = message_record.take() {
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
+                            message_contexts.push(crate::RuleMessageContext {
+                                transaction_id,
+                                phase,
+                                decision: crate::RuleMessageDecision::Deny,
+                                status: Some(*status),
+                                origin: None,
+                            });
                             if let Some(observer) = observer {
                                 let occurrence = messages.len() - 1;
                                 let _ =
@@ -1619,6 +1627,8 @@ pub(super) fn request_headers(
                                             transaction_id,
                                             phase,
                                             occurrence,
+                                            decision: message_contexts[occurrence].decision,
+                                            status: message_contexts[occurrence].status,
                                             message: &messages[occurrence],
                                         })
                                     }));
@@ -1714,6 +1724,13 @@ pub(super) fn request_headers(
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
+            message_contexts.push(crate::RuleMessageContext {
+                transaction_id,
+                phase,
+                decision: crate::RuleMessageDecision::Ordinary,
+                status: None,
+                origin: None,
+            });
             if let Some(observer) = observer {
                 let occurrence = messages.len() - 1;
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -1721,6 +1738,8 @@ pub(super) fn request_headers(
                         transaction_id,
                         phase,
                         occurrence,
+                        decision: message_contexts[occurrence].decision,
+                        status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
                     })
                 }));
@@ -1857,6 +1876,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1892,6 +1912,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1922,6 +1943,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
@@ -2012,6 +2034,7 @@ mod tests {
                 0,
                 &mut messages,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2082,6 +2105,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
