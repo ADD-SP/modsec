@@ -91,6 +91,8 @@ peg::parser! {
             // longer keywords first so a shared prefix cannot steal a token.
             "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
             "SecRuleUpdateTargetById" /
+            "SecRuleRemoveById" /
+            "SecRuleRemoveById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / "SecComponentSignature" /
@@ -120,6 +122,7 @@ peg::parser! {
             digits:$(['0'..='9']+) id_end:position!() ws()
             target_start:position!() quoted() target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
+        pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
     }
 }
 

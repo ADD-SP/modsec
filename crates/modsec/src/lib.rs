@@ -107,6 +107,7 @@ peg::parser! {
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+        pub rule rule_remove_by_id_line() = is(lexer::Token::SecRuleRemoveById) number() eol()
     }
 }
 
