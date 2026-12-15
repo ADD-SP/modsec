@@ -276,12 +276,37 @@ fn argument_opt_in_and_literal_validation_are_explicit() {
     actions
         .register("mark", Label("ok", Arc::new(AtomicUsize::new(0))))
         .unwrap();
-    for argument in ["pear", "", "%{TX.foo}"] {
-        let rule =
-            format!("SecRuleEngine On\\nSecAction \\\"id:8870,phase:1,pass,mark:{argument}\\\"\\n");
-        assert!(
-            Engine.load_with_actions(&rule, &actions).is_err(),
-            "{argument:?}"
-        );
+    let expected = [
+        ("mark:pear", modsec::LoadErrorKind::Unsupported),
+        ("mark:", modsec::LoadErrorKind::Syntax),
+        ("mark:%{TX.foo}", modsec::LoadErrorKind::Unsupported),
+    ];
+    for (action, kind) in expected {
+        let rule = format!("SecRuleEngine On\nSecAction \"id:8870,phase:1,pass,{action}\"\n");
+        let error = Engine.load_with_actions(&rule, &actions).unwrap_err();
+        assert_eq!(error.kind(), kind, "{action}: {error}");
     }
+
+    let opted_in = ActionRegistry::new();
+    let mut opted_in = opted_in;
+    opted_in.register("fruit_label", FruitLabel).unwrap();
+    let valid = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecAction \"id:8871,phase:1,pass,fruit_label:pear\"\n",
+            &opted_in,
+        )
+        .unwrap();
+    let mut tx = valid.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.labels(), &["pear"]);
+
+    let bare = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecAction \"id:8872,phase:1,pass,mark\"\n",
+            &actions,
+        )
+        .unwrap();
+    let mut tx = bare.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.labels(), &["ok"]);
 }
