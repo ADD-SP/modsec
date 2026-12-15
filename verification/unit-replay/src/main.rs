@@ -79,11 +79,15 @@ fn process_line(line: &str) -> String {
         let param = decode(fields[2])?;
         Ok(match fields[0] {
             "pm" => {
-                let operand =
-                    std::str::from_utf8(&param).map_err(|_| "invalid_phrase_parameter")?;
-                PhraseMatcher::compile(operand)
-                    .map_err(|_| "invalid_phrase_parameter")?
-                    .is_match(&input)
+                // @pm operand bytes are ASCII-whitespace-separated; keep each
+                // phrase byte-oriented instead of rejecting valid non-UTF-8.
+                PhraseMatcher::from_phrases(
+                    param
+                        .split(u8::is_ascii_whitespace)
+                        .filter(|phrase| !phrase.is_empty()),
+                )
+                .map_err(|_| "invalid_phrase_parameter")?
+                .is_match(&input)
             }
             "rx" => {
                 let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
@@ -605,6 +609,13 @@ mod tests {
         assert_eq!(process_line("pmFromFile\t00\t"), "not_supported_operator");
         assert_eq!(process_line("validateUrlEncoding\t2547\t"), "observed\t1");
         assert_eq!(process_line("validateUtf8Encoding\t80\t"), "observed\t1");
+        assert_eq!(process_line("pm\t00ff\tff"), "observed\t1");
+        assert_eq!(process_line("pm\t62616e616e61\t6170706c65"), "observed\t0");
+        assert_eq!(
+            process_line("rx\t6170706c65\t5b"),
+            "invalid_regex_parameter"
+        );
+        assert_eq!(process_line("rx\t00ff\t2e"), "observed\t1");
         assert_eq!(process_line("validateByteRange\t41\t3635"), "observed\t0");
         assert_eq!(
             process_line("validateByteRange\t41\t393939"),
