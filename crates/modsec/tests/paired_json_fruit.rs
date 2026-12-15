@@ -11,11 +11,12 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
     let rules = fs::read_to_string(root.join("rules.conf")).unwrap();
     let engine = Engine.load(&rules).unwrap();
     let headers = [Header { name: b"Content-Type", value: b"application/json" }];
-    let cases: [(&str, &[u8], &str, Option<(u32, u16)>); 4] = [
-        ("object-query-same-name", b"/fruit?apple=query", "object.body", Some((901003, 419))),
-        ("object-no-label", b"/fruit?pear=gold", "object.body", None),
+    let cases: [(&str, &[u8], &str, Option<(u64, u16)>); 5] = [
+        ("object-and-query", b"/fruit?apple=query", "object.body", Some((901002, 418))),
+        ("query-positive", b"/fruit?apple=query", "query.body", Some((901003, 419))),
+        ("object-no-label", b"/fruit?pear=gold", "object-no-label.body", None),
         ("array-labels", b"/fruit", "array.body", Some((901004, 420))),
-        ("array-no-label", b"/fruit?pear=gold", "array.body", None),
+        ("array-no-label", b"/fruit?pear=gold", "array-no-label.body", None),
     ];
     for (name, uri, file, expected) in cases {
         let body = fs::read(root.join(file)).unwrap();
