@@ -174,39 +174,60 @@ fn expand(
             let base = canonical.parent().unwrap_or_else(|| Path::new("."));
             if include.contains('*') || include.contains('?') {
                 let pattern = Path::new(include);
-                let name = pattern.file_name().and_then(|v| v.to_str()).unwrap_or("");
-                let parent = pattern
-                    .parent()
-                    .filter(|p| !p.as_os_str().is_empty())
-                    .unwrap_or(Path::new("."));
-                if name.is_empty() || parent.to_string_lossy().contains(['*', '?']) {
+                let components: Vec<_> = pattern.components().collect();
+                if components.is_empty()
+                    || components.iter().any(|part| {
+                        matches!(
+                            part,
+                            std::path::Component::ParentDir
+                                | std::path::Component::RootDir
+                                | std::path::Component::Prefix(_)
+                        )
+                    })
+                {
                     stack.pop();
                     return Err(SourceError::RuleAt {
                         path: canonical.clone(),
                         source: super::LoadError::new(
                             index + 1,
-                            "wildcards are supported only in a single filename component",
+                            "Include wildcard paths support only relative normal components",
                         ),
                     });
                 }
-                let dir = base.join(parent);
-                let mut matches = Vec::new();
-                let entries = fs::read_dir(&dir).map_err(|source| SourceError::Io {
-                    path: dir.clone(),
-                    source,
-                })?;
-                for entry in entries {
-                    let entry = entry.map_err(|source| SourceError::Io {
-                        path: dir.clone(),
-                        source,
-                    })?;
-                    let file = entry.file_name();
-                    if file.to_str().is_some_and(|candidate| {
-                        wildcard_match(name.as_bytes(), candidate.as_bytes())
-                    }) {
-                        matches.push(entry.path());
+                let mut matches = vec![base.to_owned()];
+                for component in components {
+                    let std::path::Component::Normal(component) = component else {
+                        continue;
+                    };
+                    let segment = component.to_string_lossy();
+                    let mut next = Vec::new();
+                    for current in matches {
+                        if segment.contains(['*', '?']) {
+                            let entries =
+                                fs::read_dir(&current).map_err(|source| SourceError::Io {
+                                    path: current.clone(),
+                                    source,
+                                })?;
+                            for entry in entries {
+                                let entry = entry.map_err(|source| SourceError::Io {
+                                    path: current.clone(),
+                                    source,
+                                })?;
+                                if entry.file_name().to_str().is_some_and(|name| {
+                                    wildcard_match(segment.as_bytes(), name.as_bytes())
+                                }) {
+                                    next.push(entry.path());
+                                }
+                            }
+                        } else {
+                            next.push(current.join(component));
+                        }
                     }
+                    next.sort();
+                    matches = next;
                 }
+                let mut matches: Vec<_> =
+                    matches.into_iter().filter(|path| path.is_file()).collect();
                 matches.sort();
                 if matches.is_empty() {
                     stack.pop();
@@ -522,6 +543,43 @@ mod tests {
                 .map(|line| line.text.as_str())
                 .collect::<Vec<_>>(),
             ["", "SecRuleEngine Off", "SecRuleEngine On"]
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn expands_wildcard_directory_and_leaf_in_sorted_order_and_repeats_direct_include() {
+        let dir = directory();
+        let root = dir.join("ordinary-fruit");
+        fs::create_dir_all(root.join("apple*garden/pear")).unwrap();
+        fs::create_dir_all(root.join("apricot-garden/pear")).unwrap();
+        fs::write(
+            root.join("main.conf"),
+            "Include apple*/pear/rule?.conf\nInclude apple*/pear/rule-a.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/rule-a.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8801,phase:1,pass,msg:'fruit-apple'\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/rule-b.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8802,phase:1,pass,msg:'fruit-banana'\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apricot-garden/pear/rule-a.conf"),
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:8803,phase:1,pass,msg:'fruit-apricot'\"\n",
+        )
+        .unwrap();
+        let rules = super::super::Engine
+            .load_file(root.join("main.conf"))
+            .unwrap();
+        assert_eq!(
+            rules.rules.len(),
+            4,
+            "3 wildcard matches plus repeated direct include"
         );
         fs::remove_dir_all(dir).unwrap();
     }
