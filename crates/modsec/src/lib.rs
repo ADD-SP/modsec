@@ -734,7 +734,7 @@ impl Engine {
             None,
             &config.operators,
             &config.variables,
-            &ActionRegistry::new(),
+            &config.actions,
         )
     }
 
@@ -1249,8 +1249,8 @@ impl Engine {
             &source,
             Some(&lines),
             &config.operators,
-            &VariableRegistry::new(),
-            &ActionRegistry::new(),
+            &config.variables,
+            &config.actions,
         )
         .map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
@@ -1267,33 +1267,43 @@ impl Engine {
 
 /// Registries and compile-time extension settings for one Engine load.
 ///
-/// This configuration currently supports custom operators. It is the shared
-/// configuration boundary for subsequently supported extension registries;
-/// registering a transformation does not yet make it executable in rules.
+/// Custom operators and actions are resolved during compilation and retained
+/// by the immutable ruleset. Transformations are exposed through separate
+/// preparation APIs; registration alone does not enable them in Engine rules.
 ///
 /// ```
-/// use modsec::{Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
+/// use modsec::{Action, ActionContext, ActionError, Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
 /// #[derive(Debug)] struct HasPrefix;
 /// impl Operator for HasPrefix {
 ///     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
 ///         Ok(value.starts_with(parameter))
 ///     }
 /// }
+/// #[derive(Debug)] struct LabelFruit;
+/// impl Action for LabelFruit {
+///     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+///         context.add_label("fruit");
+///         Ok(())
+///     }
+/// }
 /// let mut config = EngineConfig::new();
 /// config.operators_mut().register("prefix", HasPrefix)?;
+/// config.actions_mut().register("fruit", LabelFruit)?;
 /// let rules = Engine.load_with_config(
-///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@prefix P\" \"id:2,phase:1,deny,status:401\"",
+///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@prefix P\" \"id:2,phase:1,fruit,deny,status:401\"",
 ///     &config,
 /// )?;
 /// let mut builtin = rules.transaction(Request::new("POST"));
 /// assert_eq!(builtin.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 1 });
 /// let mut custom = rules.transaction(Request::new("PATCH"));
 /// assert_eq!(custom.process_request_headers()?, Outcome::Deny { status: 401, rule_id: 2 });
+/// assert_eq!(custom.labels(), ["fruit"]);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 #[derive(Clone, Default)]
 pub struct EngineConfig {
     operators: OperatorRegistry,
+    actions: ActionRegistry,
     transformations: TransformationRegistry,
     variables: VariableRegistry,
 }
@@ -1307,6 +1317,17 @@ impl EngineConfig {
     /// Access the custom operator registry for registration.
     pub fn operators_mut(&mut self) -> &mut OperatorRegistry {
         &mut self.operators
+    }
+
+    /// Access the custom action registry for registration.
+    pub fn actions_mut(&mut self) -> &mut ActionRegistry {
+        &mut self.actions
+    }
+
+    /// Replace custom action registrations.
+    pub fn with_actions(mut self, actions: ActionRegistry) -> Self {
+        self.actions = actions;
+        self
     }
 
     /// Access custom variable registrations used by [`Engine::load_with_config`].
