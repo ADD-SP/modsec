@@ -113,18 +113,36 @@ def project(discovery, outcomes, bindings=None):
             bound_path = bindings[side.get("id")]
             if isinstance(bound_path, str) and bound_path == key[1]:
                 side_digest = source_digest
-        valid = (key[0] == "operators" and isinstance(source_digest, str) and
+        base_valid = (isinstance(source_digest, str) and
                  side_digest == source_digest and
-                 type(side.get("expected")) is bool and
-                 type(side.get("observation")) is bool and
                  "adapter_error" in side and side["adapter_error"] is None and
-                 side.get("assertion") in ("pass", "fail") and
-                 side.get("assertion") == ("pass" if side["expected"] == side["observation"] else "fail") and
                  isinstance(side.get("conversion_evidence"), str) and
                  bool(side["conversion_evidence"]) and
                  isinstance(side.get("effective_input"), str) and
                  bool(side["effective_input"]) and
                  side["conversion_evidence"] == side["effective_input"])
+        if key[0] == "transformations":
+            try:
+                input_bytes = bytes.fromhex(side["input_hex"])
+                expected_bytes = bytes.fromhex(side["expected_output_hex"])
+                actual_bytes = bytes.fromhex(side["actual_output_hex"])
+                input_valid = hashlib.sha256(input_bytes).hexdigest() == side.get("input_sha256")
+            except (KeyError, TypeError, ValueError):
+                input_valid = False
+                expected_bytes = actual_bytes = None
+            valid = (isinstance(source_digest, str) and side_digest == source_digest
+                     and side.get("adapter_error") is None and input_valid
+                     and side.get("conversion_evidence") == "upstream_json2bin_v1"
+                     and expected_bytes is not None and actual_bytes is not None
+                     and side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
+                     and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
+            target["actual_equality"] = (actual_bytes == expected_bytes) if valid else None
+            target["assertion"] = side.get("assertion")
+        else:
+            valid = (key[0] == "operators" and base_valid and
+                     type(side.get("expected")) is bool and type(side.get("observation")) is bool and
+                     side.get("assertion") in ("pass", "fail") and
+                     side.get("assertion") == ("pass" if side["expected"] == side["observation"] else "fail"))
         target["status"] = "comparable" if valid else "unreliable"
     for file_record in unresolved:
         status = file_record.get("status") if isinstance(file_record, dict) else None

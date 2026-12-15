@@ -3,6 +3,7 @@
 import json
 import re
 import base64
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -76,12 +77,13 @@ def replay_entry(row, run_adapter):
             observation, error = None, result["failure"]
     expected = case.get("output")
     expected_state, expected_bytes = decode_expected(case)
+    input_bytes = byte_string(value) if isinstance(value, str) and not has_indeterminate(value) else None
     verdict = ("not_asserted" if expected_state == "not_asserted" else
                "invalid_expectation" if expected_state == "invalid_expected_output" else
                "indeterminate_expectation" if expected_state == "indeterminate_expected_output" else
                "indeterminate_observation" if observation is None else
                "pass" if observation == expected_bytes else "fail")
-    return {"id": f"transformations:{row['source']}#{row['ordinal']}", "source": row["source"], "ordinal": row["ordinal"], "source_case": case, "expected_output_raw": expected, "expected_output_state": expected_state, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "assertion": verdict, "adapter_error": error,
+    return {"id": f"transformations:{row['source']}#{row['ordinal']}", "category": "transformations", "source": row["source"], "ordinal": row["ordinal"], "source_case": case, "input_hex": input_bytes.hex() if input_bytes is not None else None, "input_sha256": hashlib.sha256(input_bytes).hexdigest() if input_bytes is not None else None, "conversion_evidence": "upstream_json2bin_v1" if input_bytes is not None else None, "expected_output_raw": expected, "expected_output_state": expected_state, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "actual_equals_expected": observation == expected_bytes if observation is not None and expected_bytes is not None else None, "assertion": verdict, "adapter_error": error,
             "adapter_returncode": result.get("returncode") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None,
             "adapter_stderr_base64": base64.b64encode(result.get("stderr", b"")).decode("ascii") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None,
             "adapter_stdout_base64": base64.b64encode(raw).decode("ascii") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None}
