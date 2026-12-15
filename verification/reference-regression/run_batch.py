@@ -226,6 +226,18 @@ def main():
             identity = {"source_root": str(root), "relative_path": path.relative_to(root).as_posix(),
                         "ordinal": index, "source_sha256": hashlib.sha256(raw_source).hexdigest(),
                         "failure_scope": "case"}
+            identity["producer_scope"] = {
+                "schema": "native-batch-scope-v1", "producer": "run_batch.py",
+                "producer_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
+                "runner": str(SINGLE), "runner_sha256": hashlib.sha256(SINGLE.read_bytes()).hexdigest(),
+                "argv": [sys.executable, str(SINGLE), str(path), str(index)],
+                "fixture_identity": {k: identity[k] for k in
+                    ("source_root", "relative_path", "source_sha256", "ordinal")},
+                "phase_order": ["phase1", "phase2", "phase3", "phase4"],
+                "initial_state": "fresh child process per fixture record",
+                "configuration": "run_fixture supplies fixture rules only; no explicit engine configuration",
+                "load_evidence": "valid child stage transcript proves load acceptance; load rejection is retained in execution_disposition",
+            }
             source = f"{path}:{index}"
             try:
                 result = subprocess.run([sys.executable, str(SINGLE), str(path), str(index)],

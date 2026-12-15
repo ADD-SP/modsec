@@ -15,15 +15,21 @@ class InventoryReportTests(unittest.TestCase):
         inventory = {"files": [{"tests": [{"identity": {"path": path, "sha256": digest, "ordinal": 0}}]}]}
         native = [{"source_root": root, "relative_path": path, "source_sha256": digest,
                    "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
-                   "load_result": {"kind": "acceptance"},
+                   "producer_scope": {"schema": "native-batch-scope-v1", "producer_sha256": "n",
+                       "runner_sha256": "r", "load_evidence": "observed", "initial_state": "fresh",
+                       "phase_order": ["phase1"], "fixture_identity": {"source_root": root,
+                           "relative_path": path, "source_sha256": digest, "ordinal": 0}},
                    "http_assertion": {"disposition": "failed", "actual": 401},
                    "observation": {"stages": [{"phase": "request_headers", "status": native_status,
                                                 "intervention": True}]}}]
         rust = [{"root": root, "path": path, "source_file_sha256": digest, "ordinal": 0,
                  "disposition": rust_disposition,
-                 "load_result": {"kind": "acceptance"},
+                 "producer_scope": {"schema": "rust-batch-scope-v1", "producer_sha256": "r",
+                     "load_evidence": "observed", "initial_state": "fresh", "phase_order": ["phase1"],
+                     "fixture_identity": {"root": root, "path": path,
+                         "source_file_sha256": digest, "ordinal": 0}},
                  "assertions": [{"disposition": "failed", "actual": 402}],
-                 "actual": {"stages": [{"stage": "request_headers", "status": rust_status,
+                 "actual": {"kind": "acceptance", "stages": [{"stage": "request_headers", "status": rust_status,
                                          "intervention": True}]}}]
         common = {"suite": "synthetic", "revision": "fixture-v1", "root": root,
                   "relative_path": path, "source_sha256": digest, "ordinal": 0,
@@ -74,22 +80,22 @@ class InventoryReportTests(unittest.TestCase):
 
     def test_equal_rejection_is_not_execution_and_unavailable_load_is_explicit(self):
         inv, native, rust, decl = self._bound_case()
-        native[0]["load_result"] = {"kind": "rejection"}
-        rust[0]["load_result"] = {"kind": "rejection"}
+        native[0]["execution_disposition"] = "load_rejected"
+        rust[0]["actual"] = {"kind": "load_rejection"}
         rejected = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(rejected["disposition"], "load_only_no_execution_comparison")
         self.assertEqual(rejected["load_acceptance"]["disposition"], "equal_rejection_not_execution")
         self.assertTrue(all(f["disposition"] == "not_executed_or_unverified" for f in rejected["actual_fields"]))
-        del rust[0]["load_result"]
+        rust[0]["producer_scope"].pop("load_evidence")
         unavailable = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(unavailable["load_acceptance"]["disposition"], "unavailable_evidence")
 
     def test_declared_scope_must_match_both_producer_records(self):
         inv, native, rust, decl = self._bound_case()
-        native[0]["verification_context"]["configuration"] = {"engine": "Off"}
+        native[0]["producer_scope"]["fixture_identity"]["ordinal"] = 7
         outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(outcome["disposition"], "scope_unavailable")
-        self.assertIn("native_producer_scope_unavailable", outcome["reason"])
+        self.assertIn("scope_identity_mismatch", outcome["reason"])
 
     def test_end_to_end_same_basename_sources_and_later_sibling(self):
         inv, n1, r1, d1 = self._bound_case()
@@ -102,6 +108,9 @@ class InventoryReportTests(unittest.TestCase):
         def clone(row, path, digest, rust_side=False):
             row = copy.deepcopy(row); row["path" if rust_side else "relative_path"] = path
             row["source_file_sha256" if rust_side else "source_sha256"] = digest
+            fact = row["producer_scope"]["fixture_identity"]
+            fact["path" if rust_side else "relative_path"] = path
+            fact["source_file_sha256" if rust_side else "source_sha256"] = digest
             return row
         n1.append(clone(n1[0], right_path, "b" * 64)); r1.append(clone(r1[0], right_path, "b" * 64, True))
         del n1[0]["observation"]["stages"][0]["status"]

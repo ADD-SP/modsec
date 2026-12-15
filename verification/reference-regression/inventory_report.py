@@ -90,14 +90,25 @@ def report(inventory, native_rows, rust_rows, declarations):
                         raise ValueError(f"{side}_producer_identity_mismatch:{field}")
                 if manifest.get("producer_schema") != ("modsec-reference-run-batch/v1" if side == "native" else "modsec-rust-reference-run-batch/v1"):
                     raise ValueError(f"{side}_producer_schema_mismatch")
-                expected_context = {"producer_version": binding["producer_versions"].get(side),
-                                   "configuration": binding["configuration"],
-                                   "initial_state": binding["initial_state"],
-                                   "transaction_order": binding["transaction_order"],
-                                   "phase_order": binding["phase_order"]}
-                context = row.get("verification_context")
-                if not isinstance(context, dict) or context != expected_context:
-                    raise ValueError(f"{side}_producer_scope_unavailable:expected={expected_context!r},actual={context!r}")
+                context = row.get("producer_scope")
+                expected_schema = "native-batch-scope-v1" if side == "native" else "rust-batch-scope-v1"
+                if not isinstance(context, dict) or context.get("schema") != expected_schema:
+                    raise ValueError(f"{side}_producer_scope_unavailable:producer_scope_missing")
+                fact_identity = context.get("fixture_identity")
+                expected_identity = ({"source_root": path and native_manifest.get("root", native_manifest.get("source_root")),
+                                     "relative_path": path, "source_sha256": digest, "ordinal": ordinal}
+                                    if side == "native" else
+                                    {"root": rust_manifest.get("root", rust_manifest.get("source_root")),
+                                     "path": path, "source_file_sha256": digest, "ordinal": ordinal})
+                if fact_identity != expected_identity:
+                    raise ValueError(f"{side}_producer_scope_unavailable:scope_identity_mismatch")
+                # Version and execution envelope come from the output-producing
+                # script itself, never from the user declaration. Preserve
+                # unmeasured channels as unavailable rather than guessing.
+                if not context.get("producer_sha256") or not context.get("initial_state") or not context.get("phase_order"):
+                    raise ValueError(f"{side}_producer_scope_unavailable:incomplete_scope")
+                if side == "native" and not context.get("runner_sha256"):
+                    raise ValueError("native_producer_scope_unavailable:runner_unidentified")
             attest(match["native"][0], native_manifest, "native")
             attest(match["rust"][0], rust_manifest, "rust")
             n = adapt_native_batch(match["native"][0], native_manifest)
@@ -112,10 +123,22 @@ def report(inventory, native_rows, rust_rows, declarations):
             # and fixture verdicts. Only explicit producer load records count;
             # equality of rejection never implies that execution occurred.
             def load_evidence(row):
-                value = row.get("load_result")
-                if not isinstance(value, dict) or value.get("kind") not in ("acceptance", "rejection"):
+                scope_record = row.get("producer_scope")
+                if not isinstance(scope_record, dict) or not scope_record.get("load_evidence"):
                     return None
-                return value["kind"]
+                if scope_record.get("schema") == "native-batch-scope-v1":
+                    if row.get("execution_disposition") == "load_rejected":
+                        return "rejection"
+                    if row.get("execution") == "child_result_valid" and isinstance(row.get("observation"), dict):
+                        return "acceptance"
+                if scope_record.get("schema") == "rust-batch-scope-v1":
+                    actual = row.get("actual")
+                    if isinstance(actual, dict) and actual.get("kind") == "load_rejection":
+                        return "rejection"
+                    if (row.get("disposition") == "all_phases_observed_incomplete" and
+                            isinstance(actual, dict) and actual.get("kind") == "acceptance"):
+                        return "acceptance"
+                return None
             nl, rl = load_evidence(match["native"][0]), load_evidence(match["rust"][0])
             if nl is None or rl is None:
                 comparison["load_acceptance"] = {"native": nl, "rust": rl,
