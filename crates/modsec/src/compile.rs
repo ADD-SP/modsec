@@ -1898,14 +1898,19 @@ pub(super) fn compile(
                         negated,
                     }
                 };
-                // multiMatch is implemented for request-variable candidates only.
-                // Other condition families (TX/IP collections and unconditional
-                // conditions) do not pass through the transform-round evaluator;
-                // reject them rather than silently ignoring the action.
-                if multi_match && !matches!(condition, RuleCondition::RequestVariables { .. }) {
+                // multiMatch has explicit round evaluators for request-variable
+                // candidates and ordinary scalar TX values. Other condition
+                // families (including IP and TX collection/count forms) remain
+                // unsupported and are rejected rather than silently ignored.
+                if multi_match
+                    && !matches!(
+                        condition,
+                        RuleCondition::RequestVariables { .. } | RuleCondition::TxValue { .. }
+                    )
+                {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions",
                     ));
                 }
                 if effective_deny {
