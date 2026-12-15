@@ -11,6 +11,35 @@ from pathlib import Path
 from adapter import parse_fixture
 
 
+def _unknown_paths(value: object, prefix: str) -> list[str]:
+    """Return nested input keys the stage bridge does not interpret."""
+    known = {"method", "uri", "version", "headers", "data", "body", "response_status",
+             "response_headers", "response_body"}
+    found: list[str] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            path = f"{prefix}.{key}" if prefix else str(key)
+            if (prefix == "" and key not in known) or prefix:
+                found.append(path)
+            found.extend(_unknown_paths(child, path))
+    return found
+
+
+def stage_expectations(case: object) -> list[dict[str, object]]:
+    """Preserve each source expectation and identify assertion evaluation honestly."""
+    stages = case.stages
+    result = []
+    for stage in stages:
+        result.append({
+            "source": stage.source, "rule_id": stage.rule_id, "test_id": stage.test_id,
+            "stage_index": stage.index, "input": dict(stage.input),
+            "expectation_present": stage.predictions_present,
+            "expectation": stage.predictions,
+            "assertion_status": "missing" if not stage.predictions_present else "unevaluated",
+        })
+    return result
+
+
 def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]:
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
     matches = [item for item in cases if str(item.test_id) == test_id]
@@ -27,6 +56,8 @@ def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]
         if stage.index != index:
             raise ValueError("malformed stage ordering")
         values = stage.input
+        unsupported.extend(f"stage_{index}:input.{path}" for path in _unknown_paths(values, "")
+                           if path not in values)
         if "method" not in values:
             raise ValueError(f"stage {index}: missing method")
         method = values["method"]
@@ -118,7 +149,9 @@ def main() -> None:
               "rules_bytes": len(rules_bytes), "rules_sha256": hashlib.sha256(rules_bytes).hexdigest(),
               "stage_output": result.stdout.decode("utf-8", errors="replace"),
               "stderr": result.stderr.decode("utf-8", errors="replace"),
-              "returncode": result.returncode, "unsupported_or_unobserved": unsupported}
+              "returncode": result.returncode, "unsupported_or_unobserved": unsupported,
+              "prepared_stages": stage_expectations(next(case for case in parse_fixture(fixture_bytes, args.fixture.name)
+                                                          if str(case.test_id) == args.test_id))}
     print(json.dumps(report, indent=2))
     if result.returncode:
         raise SystemExit(result.returncode)
