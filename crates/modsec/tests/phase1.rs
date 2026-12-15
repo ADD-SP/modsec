@@ -217,6 +217,22 @@ fn base64_decode_is_loaded_and_evaluated_by_public_engine_api() {
 }
 
 #[test]
+fn base64_decode_ext_runs_through_public_rule_pipeline() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq TESTCASE\" \"id:25,phase:1,deny,t:base64DecodeExt,t:uppercase\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("VGVzdENhc2U="));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 25
+        }
+    );
+}
+
+#[test]
 fn byte_encoding_transformations_compile_and_run_in_ordinary_rules() {
     let rules = Engine
         .load(concat!(
