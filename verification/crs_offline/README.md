@@ -151,6 +151,24 @@ The scoped offline sequence run covered two selected multi-stage cases (8 expect
 
 The public-engine stage bridge now invokes phase-five logging after each transaction's available request/response stages. Its `LOGGING` observation reports the actual engine outcome, audit eligibility (`true`/`false`/`unavailable`), and accumulated message rule IDs; it does not dispatch or write audit records. A failed rules load remains a failed load, and fixture assertions remain explicitly unobserved unless separately evaluated.
 
+The real Rust stage producer has a fruit-only known-answer control in
+`verification/unit-replay/tests/stage_stream.rs`:
+`cargo test --locked -p modsec-unit-replay --test stage_stream fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage`.
+It supplies two ordered stages, HTTP/1.0 request protocols, repeated `X-Fruit`
+response-independent request headers (including an empty value), and checks
+apple/pear rule IDs. Negative controls alter the supplied protocol and pear
+header bytes and require their corresponding rule IDs to disappear. A phase-5
+only message is absent from earlier phase observations and appears in each
+`LOGGING` transcript after headers. This proves bridge transport and producer
+behavior against synthetic rules, not FTW fixture assertions or v3.0.17 parity.
+The existing load-failure/partial-transcript controls remain separate: failed
+load emits no phase-5 observation; missing rows are unobserved, policy-skipped
+empty body is `not_called`, and observed empty message lists are empty rather
+than unavailable. Neither stored transaction messages nor host callback
+records stand in for the other channel. Direct response-protocol mapping is
+not implemented by this bridge; the supplied protocol control here is the
+request protocol. No corpus was opened or run.
+
 ## Reporting-only inventory join
 
 `prepared_ingress.py` provides a pure ingress for already-prepared synthetic producer records. Call `ingress(inventory, records, root=..., digest_source=...)` with explicit caller attestations; records must repeat both bindings. Absolute paths are accepted only beneath that root, relative paths are root-relative, and exact inventory digest plus a strict nonnegative integer ordinal are required. Basenames are never joined. Original records, unknown assertions, failures, duplicate rows, and producer/native return codes remain visible; unbound records carry reasons and never become passes. This module does not execute runners, replay, fixture parsing, or predicates. KAT: `python3 -m unittest discover -s verification/crs_offline -p 'test_prepared_ingress.py'` (synthetic fruit labels only).
