@@ -251,7 +251,8 @@ pub mod xml;
 mod extension;
 pub use extension::{
     Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
-    Operator, OperatorError, OperatorFailure, OperatorRegistrationError, OperatorRegistry,
+    ExtensionContext, Operator, OperatorError, OperatorFailure, OperatorRegistrationError,
+    OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
@@ -297,6 +298,7 @@ pub enum LoadErrorKind {
     Syntax,
     Unsupported,
     Configuration,
+    Filesystem,
 }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
@@ -1362,9 +1364,11 @@ impl RuleSet {
             resource_collection_key: None,
             global_collection_key: None,
             state,
+            extension_context: crate::ExtensionContext::default(),
             messages: Vec::new(),
             message_contexts: Vec::new(),
             message_logdata_bytes: Vec::new(),
+            message_text_bytes: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -1793,6 +1797,11 @@ impl Engine {
     }
     /// Load supported directives; any unknown directive or option is an error.
     ///
+    /// `SecDebugLog PATH` creates or opens its destination during loading,
+    /// including when `SecDebugLogLevel 0` disables diagnostic output. A failed
+    /// destination open returns [`LoadErrorKind::Filesystem`]. Level zero does
+    /// not write diagnostic bytes during ordinary transaction processing.
+    ///
     /// When `SecRuleEngine` is omitted, rules are evaluated in
     /// [`RuleEngineMode::DetectionOnly`], matching ModSecurity 3.0.17's
     /// public rules-loading behavior. Specify `SecRuleEngine On` to enable
@@ -1984,6 +1993,7 @@ impl Engine {
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u64;
         let mut web_app_id = String::new();
+        let mut debug_log_level = 0u8;
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         // ModSecurity's implicit default differs from its recommended config.
@@ -2166,6 +2176,32 @@ impl Engine {
                         if directive.body.trim() != "0" {
                             return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
                         }
+                        debug_log_level = 0;
+                        continue;
+                    }
+                    "SecDebugLog" => {
+                        if debug_log_level != 0 {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported SecDebugLogLevel value",
+                            ));
+                        }
+                        let path = directive.body.trim().trim_matches(['\"', '\'']);
+                        if path.is_empty() {
+                            return Err(LoadError::new(line, "invalid SecDebugLog path"));
+                        }
+                        std::fs::OpenOptions::new()
+                            .create(true)
+                            .append(true)
+                            .open(path)
+                            .map_err(|error| {
+                                let mut load_error = LoadError::configuration(
+                                    line,
+                                    format!("cannot open SecDebugLog destination: {error}"),
+                                );
+                                load_error.kind = LoadErrorKind::Filesystem;
+                                load_error
+                            })?;
                         continue;
                     }
                     "SecCookieFormat" => {
@@ -2935,11 +2971,15 @@ pub struct Transaction<'s, 'r> {
     global_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
+    /// Owned extension bytes, isolated to this transaction.
+    extension_context: crate::ExtensionContext,
     messages: Vec<RuleMessage>,
     /// Transaction-owned attribution parallel to the compatibility message records.
     message_contexts: Vec<RuleMessageContext>,
     /// Lossless bytes for supported retained logdata, indexed like `messages`.
     message_logdata_bytes: Vec<Option<Vec<u8>>>,
+    /// Lossless expanded bytes for supported retained ordinary messages.
+    message_text_bytes: Vec<Option<Vec<u8>>>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -3269,6 +3309,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Some(retained)
         }
     }
+    /// Return original expanded bytes for a retained ordinary phase-1 `msg`, indexed by occurrence.
+    /// Returns `None` when the message is absent, unsupported, or the index is invalid.
+    /// The compatibility display string in [`RuleMessage::message`] is unchanged.
+    pub fn message_text_bytes(&self, index: usize) -> Option<&[u8]> {
+        self.message_text_bytes.get(index)?.as_deref()
+    }
+
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
     pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
@@ -3903,6 +3950,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &evaluation_request,
             &mut self.state,
+            &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
@@ -3925,6 +3973,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
+            &mut self.message_text_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4626,6 +4675,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &request,
             &mut self.state,
+            &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
@@ -4648,6 +4698,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
+            &mut self.message_text_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );

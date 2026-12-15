@@ -120,6 +120,53 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         self.assertEqual(native_row["observation"], True)
         self.assertNotEqual(native_row["assertion"], rust_row["assertion"])
 
+    def test_both_producers_wrong_still_preserves_actual_and_fixture_verdicts(self):
+        batch = self.batch
+        native, rust = copy.deepcopy(batch["native"]), copy.deepcopy(batch["rust"])
+        # Fruit operator ordinal 0 expects true. Both independent producers
+        # report false: agreement with one another is not fixture success.
+        for stream in (native, rust):
+            row = next(row for row in stream["rows"]
+                       if row["category"] == "operators" and row["ordinal"] == 0)
+            row["observation"] = False
+            row["assertion"] = "fail"
+        result = paired_report.report(batch["discovery"], native, rust)
+        operator = next(row for row in result["comparisons"]
+                        if row["identity"] == ("operators", "operators/fruit.json", 0))
+        self.assertEqual(operator["status"], "compared")
+        self.assertTrue(operator["actuals_equal"])
+        for side in ("native", "rust"):
+            projected = operator[side]["operator_comparison"]
+            self.assertFalse(projected["observation"])
+            self.assertFalse(projected["observation_agrees_with_fixture"])
+            # The producer's assertion correctly reports that its observation
+            # failed the fixture, even though the observation itself is wrong.
+            self.assertTrue(projected["assertion_consistent_with_observation"])
+
+    def test_missing_expected_is_separate_from_trusted_actual(self):
+        batch = self.batch
+        native, rust = copy.deepcopy(batch["native"]), copy.deepcopy(batch["rust"])
+        for stream in (native, rust):
+            row = next(row for row in stream["rows"]
+                       if row["category"] == "operators" and row["ordinal"] == 0)
+            row["expected_raw"] = None
+            row["expected"] = None
+        discovery = copy.deepcopy(batch["discovery"])
+        case = next(case for file in discovery["files"]
+                    if file.get("path") == "operators/fruit.json"
+                    for case in file.get("cases", []) if case.get("identity", {}).get("ordinal") == 0)
+        case["case"].pop("ret")
+        result = paired_report.report(discovery, native, rust)
+        operator = next(row for row in result["comparisons"]
+                        if row["identity"] == ("operators", "operators/fruit.json", 0))
+        self.assertEqual(operator["status"], "compared")
+        self.assertTrue(operator["actuals_equal"])
+        for side in ("native", "rust"):
+            projected = operator[side]["operator_comparison"]
+            self.assertTrue(projected["measurement_valid"])
+            self.assertEqual(projected["expectation_status"], "missing")
+            self.assertIsNone(projected["observation_agrees_with_fixture"])
+
     def test_changed_or_missing_source_cannot_be_measured(self):
         batch = self.batch
         path = Path(batch["discovery"]["source_root"]) / "operators/fruit.json"
