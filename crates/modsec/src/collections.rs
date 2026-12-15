@@ -37,6 +37,8 @@ pub enum CollectionError {
     LockPoisoned,
     /// Expiry deadline overflowed the system clock range.
     ExpiryOutOfRange,
+    /// A scoped GLOBAL scope or member contains NUL, the scope-key separator.
+    InvalidGlobalKey,
 }
 
 impl std::fmt::Display for CollectionError {
@@ -44,6 +46,7 @@ impl std::fmt::Display for CollectionError {
         match self {
             Self::LockPoisoned => f.write_str("collection store lock poisoned"),
             Self::ExpiryOutOfRange => f.write_str("collection expiry is out of range"),
+            Self::InvalidGlobalKey => f.write_str("GLOBAL scope and member must not contain NUL"),
         }
     }
 }
@@ -67,6 +70,22 @@ pub struct CollectionStore {
 /// succeeds. The binding itself is transaction-local and contains no lock.
 /// GLOBAL values are in-memory only; this component does not implement
 /// expiry or file persistence.
+///
+/// Scoped host operations use `*_for(scope, member, ...)`; an empty scope maps
+/// to the legacy unscoped member. Non-empty scope keys are encoded as
+/// `scope + NUL + member`. Since that separator is reserved, scope and member
+/// strings containing NUL return [`CollectionError::InvalidGlobalKey`].
+///
+/// ```
+/// use modsec::collections::GlobalCollection;
+/// let globals = GlobalCollection::new();
+/// let tx = globals.bind();
+/// tx.create_for("fruit", "color", b"red".as_slice())?;
+/// assert_eq!(tx.get_for("fruit", "color")?, Some(b"red".to_vec()));
+/// assert!(!tx.update_for("fruit", "missing", b"x".as_slice())?);
+/// assert_eq!(tx.delete_for("fruit", "color")?, Some(b"red".to_vec()));
+/// # Ok::<(), modsec::collections::CollectionError>(())
+/// ```
 #[derive(Debug, Clone, Default)]
 pub struct GlobalCollection {
     store: CollectionStore,
@@ -92,11 +111,14 @@ pub struct GlobalBinding {
     store: CollectionStore,
 }
 
-fn global_storage_key(scope: &str, name: &str) -> String {
+fn global_storage_key(scope: &str, name: &str) -> Result<String, CollectionError> {
+    if scope.contains('\0') || name.contains('\0') {
+        return Err(CollectionError::InvalidGlobalKey);
+    }
     if scope.is_empty() {
-        name.to_owned()
+        Ok(name.to_owned())
     } else {
-        format!("{scope}\0{name}")
+        Ok(format!("{scope}\0{name}"))
     }
 }
 
@@ -109,7 +131,7 @@ impl GlobalBinding {
     /// Read a variable in the literal initcol key namespace.
     pub fn get_for(&self, scope: &str, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
         self.store
-            .get(Collection::Global, &global_storage_key(scope, name))
+            .get(Collection::Global, &global_storage_key(scope, name)?)
     }
 
     /// Create a variable only if it is absent.
@@ -118,12 +140,36 @@ impl GlobalBinding {
         name: impl Into<String>,
         value: impl Into<Vec<u8>>,
     ) -> Result<(), CollectionError> {
-        self.store.store(Collection::Global, name, value)
+        self.create_for("", &name.into(), value)
+    }
+
+    /// Create a scoped variable only when absent. Empty scope is the legacy
+    /// unscoped namespace. Scope and member must not contain NUL (the internal
+    /// separator); an empty member is permitted.
+    pub fn create_for(
+        &self,
+        scope: &str,
+        name: &str,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.store
+            .store(Collection::Global, global_storage_key(scope, name)?, value)
     }
 
     /// Replace a present variable; return false if it does not exist.
     pub fn update(&self, name: &str, value: impl Into<Vec<u8>>) -> Result<bool, CollectionError> {
-        self.store.update_first(Collection::Global, name, value)
+        self.update_for("", name, value)
+    }
+
+    /// Replace a present scoped variable; return false if absent.
+    pub fn update_for(
+        &self,
+        scope: &str,
+        name: &str,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<bool, CollectionError> {
+        self.store
+            .update_first(Collection::Global, &global_storage_key(scope, name)?, value)
     }
 
     /// Insert or replace a variable.
@@ -144,14 +190,20 @@ impl GlobalBinding {
     ) -> Result<(), CollectionError> {
         self.store.store_or_update(
             Collection::Global,
-            global_storage_key(scope, &name.into()),
+            global_storage_key(scope, &name.into())?,
             value,
         )
     }
 
     /// Delete a variable and return its previous value, if any.
     pub fn delete(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
-        self.store.delete(Collection::Global, name)
+        self.delete_for("", name)
+    }
+
+    /// Delete a scoped variable and return its previous bytes exactly once.
+    pub fn delete_for(&self, scope: &str, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store
+            .delete(Collection::Global, &global_storage_key(scope, name)?)
     }
 }
 
@@ -183,6 +235,45 @@ mod global_binding_tests {
                 .get_for("fruit", "color")
                 .unwrap(),
             None
+        );
+    }
+
+    #[test]
+    fn scoped_crud_preserves_empty_values_and_legacy_namespace() {
+        use super::CollectionError;
+        let global = GlobalCollection::new();
+        let a = global.bind();
+        let b = global.bind();
+        assert_eq!(a.update_for("fruit", "color", b"x".as_slice()), Ok(false));
+        a.create_for("fruit", "color", b"".as_slice()).unwrap();
+        a.create_for("fruit", "color", b"ignored".as_slice())
+            .unwrap();
+        assert_eq!(b.get_for("fruit", "color").unwrap(), Some(vec![]));
+        assert_eq!(a.get("color").unwrap(), None);
+        assert!(b.update_for("fruit", "color", b"red".as_slice()).unwrap());
+        assert_eq!(a.get_for("fruit", "color").unwrap(), Some(b"red".to_vec()));
+        assert_eq!(
+            a.delete_for("fruit", "color").unwrap(),
+            Some(b"red".to_vec())
+        );
+        assert_eq!(b.delete_for("fruit", "color").unwrap(), None);
+        a.create_for("fruit", "color", b"new".as_slice()).unwrap();
+        assert_eq!(b.get_for("fruit", "color").unwrap(), Some(b"new".to_vec()));
+        assert_eq!(
+            a.create_for("bad\0scope", "name", b"x".as_slice()),
+            Err(CollectionError::InvalidGlobalKey)
+        );
+        assert_eq!(
+            a.update_for("scope", "bad\0name", b"x".as_slice()),
+            Err(CollectionError::InvalidGlobalKey)
+        );
+        assert_eq!(
+            a.delete_for("scope\0tail", "name"),
+            Err(CollectionError::InvalidGlobalKey)
+        );
+        assert_eq!(
+            a.get_for("", "bad\0legacy"),
+            Err(CollectionError::InvalidGlobalKey)
         );
     }
 }
