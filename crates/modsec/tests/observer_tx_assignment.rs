@@ -129,11 +129,11 @@ fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
 struct Deliveries(Arc<Mutex<Vec<(u64, usize, u64)>>>);
 impl Observer for Deliveries {
     fn on_phase(&self, _: PhaseEvent) {}
-    fn on_log_delivery(&self, event: MessageObservation<'_>) {
+    fn on_log_delivery(&self, event: modsec::LogDeliveryObservation<'_>) {
         self.0.lock().unwrap().push((
             event.transaction_id,
-            event.occurrence,
-            event.message.rule_id,
+            event.occurrence.unwrap_or(usize::MAX),
+            event.rule_id.unwrap_or_default(),
         ));
     }
 }
@@ -178,6 +178,25 @@ fn host_log_delivery_is_correlated_and_nolog_is_not_delivered() {
     let mut miss_tx = no_log.transaction(Request::new("POST"));
     miss_tx.process_request_headers().unwrap();
     assert_eq!(deliveries.0.lock().unwrap().len(), delivered_before);
+}
+
+#[test]
+fn host_log_delivery_does_not_require_retained_message() {
+    let deliveries = Deliveries::default();
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:623,phase:1,log\"\n")
+        .unwrap()
+        .with_phase_observer(deliveries.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(tx.messages().is_empty());
+    assert_eq!(
+        deliveries.0.lock().unwrap().as_slice(),
+        &[(tx.observer_transaction_id(), usize::MAX, 623)]
+    );
 }
 
 #[derive(Clone, Default, Debug)]

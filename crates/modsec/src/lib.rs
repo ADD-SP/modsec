@@ -494,25 +494,22 @@ pub struct MessageObservation<'a> {
     pub message: &'a RuleMessage,
 }
 
-/// A host-facing log delivery for an effective rule `log` action.
-/// Unlike [`MessageObservation`], a delivery need not have a retained message
-/// (for example, `SecAction` without `msg`). All borrowed fields last only for
-/// the synchronous callback. `occurrence` is `None` when no record was retained.
+/// A host-facing log delivery for an effective rule `log` action. Unlike `MessageObservation`, a delivery need not have a retained message (for example, `SecAction` without `msg`). Borrowed fields last only for the synchronous callback. `occurrence` is `None` when no record was retained.
 #[derive(Debug, Clone, Copy)]
 pub struct LogDeliveryObservation<'a> {
-    /// Existing process-local transaction token.
+    /// Process-local transaction token.
     pub transaction_id: u64,
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Matched rule identifier, when present.
     pub rule_id: Option<RuleId>,
-    /// Position in retained `messages()`, absent if this delivery has no record.
+    /// Position in retained `messages()`, absent if no record exists.
     pub occurrence: Option<usize>,
     /// Effective outcome of this logged rule.
     pub decision: RuleMessageDecision,
     /// Status requested by an effective deny action, if any.
     pub status: Option<u16>,
-    /// Retained record associated with this delivery, if one exists.
+    /// Retained record associated with this delivery, if any.
     pub message: Option<&'a RuleMessage>,
 }
 

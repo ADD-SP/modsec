@@ -1851,6 +1851,7 @@ pub(super) fn request_headers(
                                 })
                             }));
                         }
+                        let had_retained_message = message_record.is_some();
                         if let Some(message) = message_record.take() {
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
@@ -1874,19 +1875,36 @@ pub(super) fn request_headers(
                                             message: &messages[occurrence],
                                         })
                                     }));
-                                let event = crate::MessageObservation {
+                                let event = crate::LogDeliveryObservation {
                                     transaction_id,
                                     phase,
-                                    occurrence,
+                                    rule_id: Some(rule.id),
+                                    occurrence: Some(occurrence),
                                     decision: message_contexts[occurrence].decision,
                                     status: message_contexts[occurrence].status,
-                                    message: &messages[occurrence],
+                                    message: Some(&messages[occurrence]),
                                 };
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                         observer.on_log_delivery(event)
                                     }));
                             }
+                        }
+                        if !had_retained_message
+                            && rule.log
+                            && let Some(observer) = observer
+                        {
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_log_delivery(crate::LogDeliveryObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(rule.id),
+                                    occurrence: None,
+                                    decision: crate::RuleMessageDecision::Deny,
+                                    status: Some(*status),
+                                    message: None,
+                                })
+                            }));
                         }
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
@@ -1977,6 +1995,7 @@ pub(super) fn request_headers(
                 })
             }));
         }
+        let had_retained_message = retained_message.is_some();
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
@@ -1999,18 +2018,35 @@ pub(super) fn request_headers(
                         message: &messages[occurrence],
                     })
                 }));
-                let event = crate::MessageObservation {
+                let event = crate::LogDeliveryObservation {
                     transaction_id,
                     phase,
-                    occurrence,
+                    rule_id: Some(rule.id),
+                    occurrence: Some(occurrence),
                     decision: message_contexts[occurrence].decision,
                     status: message_contexts[occurrence].status,
-                    message: &messages[occurrence],
+                    message: Some(&messages[occurrence]),
                 };
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     observer.on_log_delivery(event)
                 }));
             }
+        }
+        if !had_retained_message
+            && rule.log
+            && let Some(observer) = observer
+        {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                observer.on_log_delivery(crate::LogDeliveryObservation {
+                    transaction_id,
+                    phase,
+                    rule_id: Some(rule.id),
+                    occurrence: None,
+                    decision: crate::RuleMessageDecision::Ordinary,
+                    status: None,
+                    message: None,
+                })
+            }));
         }
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
