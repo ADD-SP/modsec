@@ -151,6 +151,23 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("accepted=false;stages=request_headers=deny(status=418;rule_id=17)", replies[0])
         self.assertIn("accepted=true;stages=request_headers=continue", replies[1])
 
+    def test_synthetic_response_known_answer_reaches_real_binary_phases(self):
+        import subprocess
+        case = {
+            "rules": [
+                "SecRuleEngine On",
+                "SecResponseBodyAccess On",
+                'SecRule RESPONSE_STATUS "@streq 201" "id:71,phase:3,pass"',
+                'SecRule RESPONSE_BODY "@streq ab" "id:72,phase:4,deny,status:419"',
+            ],
+            "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
+            "response": {"status": 201, "headers": {"X-Control": "known"}, "body": ["a", "", "b"]},
+        }
+        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                               capture_output=True, check=True).stdout.strip()
+        self.assertIn("response_headers=continue", reply)
+        self.assertIn("response_body=deny(status=419;rule_id=72)", reply)
+
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
                 "expected": {"http_code": 200}, "response": {"body": ["opaque"]}}
