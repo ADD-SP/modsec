@@ -80,5 +80,8 @@ fn secaction_and_response_phase_observations_keep_context() {
     assert_eq!(observations[1].phase, 3);
     assert_eq!(observations[1].rule.rule_id, 814);
     assert!(observations[1].rule.matched);
-    assert_eq!(observations[0].transaction_id, observations[1].transaction_id);
+    assert_eq!(
+        observations[0].transaction_id,
+        observations[1].transaction_id
+    );
 }
