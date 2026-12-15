@@ -885,4 +885,44 @@ SecRule REQUEST_HEADERS:X "@fruit ripe" "id:21,phase:1,deny,status:419""#;
             crate::Outcome::Continue
         );
     }
+
+    #[test]
+    fn keyed_custom_match_exposes_exact_member_identity() {
+        #[derive(Debug)]
+        struct Fruit;
+        impl Variable for Fruit {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+                None
+            }
+            fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+                (selector == b"FRUIT").then(|| {
+                    vec![
+                        CustomVariableValue {
+                            key: Some(b"first\xff".to_vec()),
+                            value: b"pear".to_vec(),
+                        },
+                        CustomVariableValue {
+                            key: Some(b"second".to_vec()),
+                            value: b"pear".to_vec(),
+                        },
+                    ]
+                })
+            }
+        }
+        let mut registry = VariableRegistry::new();
+        registry.register("fruit", Fruit).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:907,phase:1,pass,nolog,setvar:TX.member=%{MATCHED_VAR_NAME}\"\n",
+            &registry,
+        ).unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
+        assert_eq!(
+            tx.tx_get("TX.member").unwrap(),
+            Some(&b"FRUIT:first\xff"[..])
+        );
+    }
 }

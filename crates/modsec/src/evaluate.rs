@@ -532,17 +532,26 @@ pub(super) fn request_headers(
                                         } else {
                                             crate::operators::negate(matched, *negated)
                                         };
+                                    // Custom collection keys are member identity, not
+                                    // merely a hint to the provider. Expose them in
+                                    // MATCHED_VAR_NAME while preserving the selector
+                                    // unchanged for scalar/unkeyed providers.
+                                    let matched_name = match value.key {
+                                        Some(key) if custom_resolved.is_some() => {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        _ => selector.as_bytes().to_vec(),
+                                    };
                                     if effective_match && matched_context.is_none() {
-                                        matched_context = Some((
-                                            candidate.to_vec(),
-                                            selector.as_bytes().to_vec(),
-                                        ));
+                                        matched_context =
+                                            Some((candidate.to_vec(), matched_name.clone()));
                                     }
                                     if effective_match {
-                                        leaf_matched_contexts.push((
-                                            candidate.to_vec(),
-                                            selector.as_bytes().to_vec(),
-                                        ));
+                                        leaf_matched_contexts
+                                            .push((candidate.to_vec(), matched_name));
                                     }
                                     // ModSecurity applies regex negation to each candidate
                                     // before reducing a collection with OR.
