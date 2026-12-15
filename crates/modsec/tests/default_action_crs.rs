@@ -438,6 +438,59 @@ fn explicit_response_phase_defaults_and_implicit_phase_schedule_separately() {
 }
 
 #[test]
+fn named_defaults_schedule_implicit_rules_at_headers_and_match_explicit_phases() {
+    use modsec::{Engine, Header, Request};
+
+    // Contrasting declarations prove metadata selection, while the implicit
+    // rule's first message proves defaults do not change its schedule.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType text/plain\n",
+            "SecDefaultAction \"phase:REQUEST,pass,log,msg:'fruit request default'\"\n",
+            "SecDefaultAction \"phase:RESPONSE,pass,log,msg:'fruit response default'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7110\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7111,phase:RESPONSE\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7112,phase:4\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_body(b"ordinary fruit body"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7110]
+    );
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("fruit response default")
+    );
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7110, 7111, 7112]
+    );
+    assert_eq!(
+        tx.messages()[1].message.as_deref(),
+        Some("fruit response default")
+    );
+    assert_eq!(
+        tx.messages()[2].message.as_deref(),
+        Some("fruit response default")
+    );
+}
+
+#[test]
 fn default_action_retains_its_original_public_struct_literal_shape() {
     let action = defaults::DefaultAction {
         phase: defaults::Phase::RequestHeaders,

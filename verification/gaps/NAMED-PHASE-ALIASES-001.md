@@ -1,7 +1,7 @@
 # NAMED-PHASE-ALIASES-001
 
 - Category: compatibility difference / bounded behavior
-- Status: named aliases implemented; implicit rule scheduling corrected to measured native behavior
+- Status: named aliases implemented; bounded implicit and explicit default-phase scheduling regression-tested
 - Scope: named `REQUEST`, `RESPONSE`, and `LOGGING` phase spellings in the tested rule/action parsing paths.
 - Found at: `273f3d4918206754e091ef70acaabd571b4470c9`
 - Evidence: `verification/probes/named_phase_native.cpp` and `verification/probes/named_phase_native.raw`; Rust regression coverage in `crates/modsec/tests/default_action_crs.rs`.
@@ -28,17 +28,24 @@ that implicit-rule scenario; it does not imply that a rule explicitly assigned
 to another phase should be scheduled at headers. Preserve the raw output as
 evidence; do not infer default-action semantics from SecAction.
 
+An additional public-API probe contrasts actual explicit rule phases with
+same-phase defaults for REQUEST/1, RESPONSE/4, and LOGGING/5. In each case the
+defaulted rule message first appears at the matching stage (request body,
+response body, or logging). The implicit-rule matrix above independently
+shows the message at request headers even with a RESPONSE default. These
+observations distinguish explicit scheduling from default-action selection;
+they do not establish behavior for untested rule shapes.
+
 The Rust implementation maps the three supported names through the same typed
 `Phase::parse` path used for phase resolution and default-action interpretation.
-Rust integration tests assert REQUEST at request body and explicit named and
-numeric RESPONSE rules at eligible response-body processing, with each
-inheriting the phase-4 default. An implicit rule inherits its named RESPONSE
-default's message/logging actions but is first observed at request headers,
-matching the separate native default-action probe. A regression also keeps
-phase-default selection distinct from scheduling: explicit rules in phase 2
-use that phase's defaults, while omitted rule phases do not get scheduled in
-the latest declared phase. Unsupported underscore aliases and unknown names
-are rejected by parser tests. Numeric phase 0 was not broadened.
+Rust integration tests cover an implicit rule using the latest declared
+RESPONSE default at request headers and explicit named/numeric RESPONSE rules
+at eligible response-body processing. Contrasting defaults make inherited
+metadata observable and assert both explicit rules get the matching phase-4
+default. Another regression retains phase-2 explicit-default behavior and
+shows that an omitted rule phase is not scheduled at the latest declared
+phase. Unsupported underscore aliases and unknown names are rejected by
+parser tests. Numeric phase 0 was not broadened.
 
 Remaining limitation: native selection behavior for other rule shapes and
 default-action side effects beyond the tested logged message is not established
