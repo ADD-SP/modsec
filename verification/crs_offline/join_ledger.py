@@ -30,12 +30,12 @@ def stage_identity(value: object) -> tuple[object, ...] | None:
     return (*base, stage)
 
 
-def join_inventory(inventory: dict[str, Any], reports: list[dict[str, Any]]) -> dict[str, Any]:
+def join_inventory(inventory: dict[str, Any], reports: list[Any]) -> dict[str, Any]:
     """Preserve every inventory/report row and annotate exact identity matches."""
     by_id: dict[tuple[object, ...], list[dict[str, Any]]] = defaultdict(list)
     malformed_reports = []
     for index, report in enumerate(reports):
-        key = identity(report.get("identity"))
+        key = identity(report.get("identity")) if isinstance(report, dict) else None
         if key is None:
             malformed_reports.append({"index": index, "report": report})
         else:
@@ -86,7 +86,9 @@ def join_inventory(inventory: dict[str, Any], reports: list[dict[str, Any]]) -> 
     for file in inventory.get("files", []):
         file_key = (file.get("path"), file.get("sha256"))
         file_matches = [report for report in reports
-                        if (report.get("identity", {}).get("path"), report.get("identity", {}).get("sha256")) == file_key]
+                        if isinstance(report, dict)
+                        and isinstance(report.get("identity"), dict)
+                        and (report["identity"].get("path"), report["identity"].get("sha256")) == file_key]
         file_rows.append({"path": file.get("path"), "sha256": file.get("sha256"),
                           "inventory_status": file.get("status"), "inventory": file,
                           "report_count": len(file_matches), "reports": file_matches})

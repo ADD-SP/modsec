@@ -55,6 +55,14 @@ class JoinLedgerTests(unittest.TestCase):
         self.assertEqual(result["malformed_report_indexes"][0]["index"], 1)
         self.assertEqual(result["malformed_report_indexes"][0]["report"], {})
 
+    def test_non_object_reports_and_non_object_identities_are_preserved(self):
+        malformed = [None, {"identity": None}, {"identity": "not-an-object"}]
+        result = join_inventory(fixture_inventory(), malformed)
+        self.assertEqual([row["index"] for row in result["malformed_report_indexes"]], [0, 1, 2])
+        self.assertEqual([row["report"] for row in result["malformed_report_indexes"]], malformed)
+        self.assertEqual(result["files"][0]["reports"], [])
+        self.assertEqual(result["test_rows"][0]["report_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
