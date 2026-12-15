@@ -114,6 +114,14 @@ mod tests {
     }
 
     #[test]
+    fn lexes_ascii_mixed_case_include_without_changing_source_text() {
+        let got = lex("iNcLuDe fruit.conf\n").unwrap();
+        assert_eq!(got[0].token, Token::Include);
+        assert_eq!(got[0].text, "iNcLuDe");
+        assert_eq!(got[1].text, "fruit.conf");
+    }
+
+    #[test]
     fn malformed_quote_and_unknown_byte_are_errors() {
         assert!(lex("SecRule X \"unterminated").is_err());
         assert_eq!(
