@@ -1444,8 +1444,11 @@ pub(super) fn request_headers(
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
                             Some(request),
-                            rule.revision.as_deref().map(str::as_bytes),
-                            Some(rule.id),
+                            crate::state::AssignmentMacroContext {
+                                rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                rule_id: Some(rule.id),
+                                duration_start: Some(process_cpu_start),
+                            },
                         )?;
                     } else {
                         for effect_context in header_effects {
@@ -1454,8 +1457,11 @@ pub(super) fn request_headers(
                                 Some(effect_context),
                                 Some(request.method()),
                                 Some(request),
-                                rule.revision.as_deref().map(str::as_bytes),
-                                Some(rule.id),
+                                crate::state::AssignmentMacroContext {
+                                    rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                    rule_id: Some(rule.id),
+                                    duration_start: Some(process_cpu_start),
+                                },
                             )?;
                         }
                     }
@@ -1908,8 +1914,11 @@ pub(super) fn request_headers(
                                 Some((matched_value.as_slice(), matched_name.as_slice())),
                                 Some(request.method()),
                                 Some(request),
-                                rule.revision.as_deref().map(str::as_bytes),
-                                Some(rule.id),
+                                crate::state::AssignmentMacroContext {
+                                    rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                    rule_id: Some(rule.id),
+                                    duration_start: Some(process_cpu_start),
+                                },
                             )?;
                         }
                         continue;
@@ -2003,8 +2012,11 @@ pub(super) fn request_headers(
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
                                     Some(request),
-                                    rule.revision.as_deref().map(str::as_bytes),
-                                    Some(rule.id),
+                                    crate::state::AssignmentMacroContext {
+                                        rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                        rule_id: Some(rule.id),
+                                        duration_start: Some(process_cpu_start),
+                                    },
                                 )?;
                             } else {
                                 for context in header_effects {
@@ -2013,8 +2025,14 @@ pub(super) fn request_headers(
                                         Some(context),
                                         Some(request.method()),
                                         Some(request),
-                                        rule.revision.as_deref().map(str::as_bytes),
-                                        Some(rule.id),
+                                        crate::state::AssignmentMacroContext {
+                                            rule_revision: rule
+                                                .revision
+                                                .as_deref()
+                                                .map(str::as_bytes),
+                                            rule_id: Some(rule.id),
+                                            duration_start: Some(process_cpu_start),
+                                        },
                                     )?;
                                 }
                             }

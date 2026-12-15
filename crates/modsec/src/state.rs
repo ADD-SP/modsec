@@ -128,6 +128,15 @@ pub enum StateError {
     /// An expanded persistent collection key is not valid UTF-8.
     InvalidCollectionKey,
     Collection(String),
+    /// The transaction process CPU clock failed during DURATION expansion.
+    ProcessClock(nix::errno::Errno),
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct AssignmentMacroContext<'a> {
+    pub(crate) rule_revision: Option<&'a [u8]>,
+    pub(crate) rule_id: Option<crate::RuleId>,
+    pub(crate) duration_start: Option<Result<f64, nix::errno::Errno>>,
 }
 
 impl std::fmt::Display for StateError {
@@ -144,10 +153,18 @@ impl std::fmt::Display for StateError {
                 f.write_str("expanded IP collection key is not valid UTF-8")
             }
             Self::Collection(error) => write!(f, "IP collection error: {error}"),
+            Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
 }
-impl std::error::Error for StateError {}
+impl std::error::Error for StateError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::ProcessClock(error) => Some(error),
+            _ => None,
+        }
+    }
+}
 
 impl From<crate::collections::CollectionError> for StateError {
     fn from(error: crate::collections::CollectionError) -> Self {
@@ -876,6 +893,7 @@ impl TransactionState {
             request_method,
             request,
             (None, None, false),
+            None,
         )
     }
 
@@ -887,15 +905,15 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        rule_revision: Option<&[u8]>,
-        rule_id: Option<crate::RuleId>,
+        macro_context: AssignmentMacroContext<'_>,
     ) -> Result<(), StateError> {
         self.apply_setvar_bytes_impl(
             action,
             matched,
             request_method,
             request,
-            (rule_revision, rule_id, true),
+            (macro_context.rule_revision, macro_context.rule_id, true),
+            macro_context.duration_start,
         )
     }
 
@@ -906,6 +924,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_context: (Option<&[u8]>, Option<crate::RuleId>, bool),
+        duration_start: Option<Result<f64, nix::errno::Errno>>,
     ) -> Result<(), StateError> {
         let (rule_revision, rule_id, allow_rule_hyphen) = rule_context;
         let display_action = || String::from_utf8_lossy(action).into_owned();
@@ -946,8 +965,11 @@ impl TransactionState {
                     matched,
                     request_method,
                     request,
-                    rule_revision,
-                    rule_id,
+                    AssignmentMacroContext {
+                        rule_revision,
+                        rule_id,
+                        duration_start: None,
+                    },
                 )?;
                 expanded_name.as_slice()
             } else {
@@ -966,8 +988,11 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            rule_revision,
-            rule_id,
+            AssignmentMacroContext {
+                rule_revision,
+                rule_id,
+                duration_start,
+            },
         )?;
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
@@ -1007,8 +1032,7 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        rule_revision: Option<&[u8]>,
-        rule_id: Option<crate::RuleId>,
+        macro_context: AssignmentMacroContext<'_>,
     ) -> Result<Vec<u8>, StateError> {
         // Expand each macro from the original RHS independently. In particular,
         // bytes supplied by the revision are data, not another macro template.
@@ -1025,19 +1049,29 @@ impl TransactionState {
             };
             let selector = &after[..end];
             if selector == b"RULE:id" {
-                if let Some(id) = rule_id {
+                if let Some(id) = macro_context.rule_id {
                     output.extend_from_slice(id.to_string().as_bytes());
                 }
             } else if selector.eq_ignore_ascii_case(b"RULE:id") {
                 // Current-rule metadata selectors are case-sensitive.
             } else if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev"
             {
-                output.extend_from_slice(rule_revision.unwrap_or_default());
+                output.extend_from_slice(macro_context.rule_revision.unwrap_or_default());
             } else if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
+            } else if selector == b"DURATION" {
+                let macro_text =
+                    String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
+                let start_time = macro_context
+                    .duration_start
+                    .ok_or(StateError::InvalidMacro(macro_text))?
+                    .map_err(StateError::ProcessClock)?;
+                let now = crate::process_clock::process_cpu_seconds()
+                    .map_err(StateError::ProcessClock)?;
+                output.extend_from_slice(format!("{:.6}", now - start_time).as_bytes());
             } else {
                 let macro_end = start + 2 + end + 1;
                 output.extend_from_slice(&self.expand_bytes_with_request(
@@ -1135,6 +1169,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn duration_assignment_preserves_typed_clock_error_without_mutation() {
+        let mut state = TransactionState::default();
+        let error = state
+            .apply_setvar_bytes_with_rule_revision(
+                b"setvar:TX.fruit=%{DURATION}",
+                None,
+                None,
+                None,
+                AssignmentMacroContext {
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: Some(Err(nix::errno::Errno::EINVAL)),
+                },
+            )
+            .unwrap_err();
+        assert_eq!(error, StateError::ProcessClock(nix::errno::Errno::EINVAL));
+        assert!(std::error::Error::source(&error).is_some());
+        assert!(state.get("fruit").unwrap().is_none());
+    }
+
+    #[test]
     fn typed_lookup_distinguishes_missing_empty_and_present_and_retains_name() {
         let mut state = TransactionState::default();
         let missing = TxReference::parse("&TX:Missing").unwrap();
@@ -1181,8 +1236,11 @@ mod tests {
                 None,
                 None,
                 None,
-                None,
-                None,
+                AssignmentMacroContext {
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: None,
+                },
             )
             .unwrap();
         assert_eq!(
@@ -1198,8 +1256,11 @@ mod tests {
                 None,
                 None,
                 None,
-                None,
-                None,
+                AssignmentMacroContext {
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: Some(Err(nix::errno::Errno::EINVAL)),
+                },
             )
             .unwrap();
         assert_eq!(

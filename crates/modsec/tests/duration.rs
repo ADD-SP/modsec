@@ -38,6 +38,31 @@ fn duration_is_not_keyed_and_builtin_registration_is_reserved() {
 }
 
 #[test]
+fn duration_macro_assignment_is_visible_to_later_rules_per_transaction() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9414,phase:1,pass,setvar:TX.fruit=%{DURATION}\"\n",
+            "SecRule TX:fruit \"@rx ^[0-9]+\\.[0-9]{6}$\" \"id:9415,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut first = rules.transaction(Request::new("pear"));
+    let mut second = rules.transaction(Request::new("plum"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(first.tx_get("fruit").unwrap().is_some());
+    assert!(second.tx_get("fruit").unwrap().is_some());
+    assert!(matches!(
+        first.process_request_body().unwrap(),
+        Outcome::Deny { rule_id: 9415, .. }
+    ));
+    assert!(matches!(
+        second.process_request_body().unwrap(),
+        Outcome::Deny { rule_id: 9415, .. }
+    ));
+}
+
+#[test]
 fn duration_clock_failure_is_only_relevant_when_selected() {
     // A normal transaction is not made dependent on the DURATION clock read.
     let rules = Engine

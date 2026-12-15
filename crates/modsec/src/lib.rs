@@ -462,7 +462,10 @@ impl Error for TransactionError {
 }
 impl From<state::StateError> for TransactionError {
     fn from(error: state::StateError) -> Self {
-        Self::State(error)
+        match error {
+            state::StateError::ProcessClock(error) => Self::ProcessClock(error),
+            other => Self::State(other),
+        }
     }
 }
 impl From<regex::RegexError> for TransactionError {
