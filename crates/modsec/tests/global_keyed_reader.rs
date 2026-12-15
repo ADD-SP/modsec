@@ -42,6 +42,30 @@ fn global_key_selection_survives_phase_boundary_and_is_transaction_local() {
 }
 
 #[test]
+fn phase_two_reinitialization_keeps_same_key_and_replaces_with_different_key() {
+    use modsec::collections::GlobalCollection;
+
+    for (phase_two_key, expected_status) in [("fruit", 432), ("berry", 433)] {
+        let state = GlobalCollection::new();
+        let host = state.bind();
+        host.set_for("fruit", "label", b"apple".to_vec()).unwrap();
+        host.set_for("berry", "label", b"apple".to_vec()).unwrap();
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:217110,phase:1,initcol:global=fruit,pass,nolog\"\nSecAction \"id:217111,phase:2,initcol:global={phase_two_key},pass,nolog\"\nSecRule GLOBAL.label \"@streq apple\" \"id:217112,phase:2,deny,status:{expected_status},nolog\"\n"
+            ))
+            .unwrap()
+            .with_global_state(&state);
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny { status: expected_status, rule_id: 217112 }
+        );
+    }
+}
+
+#[test]
 fn explicit_global_state_is_shared_across_rulesets_and_host_operations() {
     use modsec::collections::GlobalCollection;
 
