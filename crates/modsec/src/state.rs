@@ -907,13 +907,13 @@ impl TransactionState {
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
             // prefix conversion: a numeric prefix is sufficient (unlike the
-            // current value, which retains strict handling for integer syntax).
+            // stored value, which uses the same decimal-prefix conversion).
             let amount = parse_integer_prefix(&expanded).unwrap_or(0);
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
             let current_bytes = self.values.get(&key).map(Vec::as_slice);
             let current = match current_bytes {
                 None => 0,
-                Some(bytes) => match parse_integer(bytes) {
+                Some(bytes) => match parse_integer_prefix(bytes) {
                     Some(value) => value,
                     None if is_integer_syntax(bytes) => {
                         return Err(StateError::InvalidSetVar(display_action()));
@@ -987,10 +987,6 @@ impl TransactionState {
         output.extend_from_slice(rest);
         Ok(output)
     }
-}
-
-fn parse_integer(bytes: &[u8]) -> Option<i64> {
-    std::str::from_utf8(bytes).ok()?.parse().ok()
 }
 
 fn parse_integer_prefix(bytes: &[u8]) -> Option<i64> {
@@ -1261,6 +1257,20 @@ mod tests {
             state.apply_setvar("setvar:TX.too_large=+1"),
             Err(StateError::InvalidSetVar(_))
         ));
+    }
+
+    #[test]
+    fn relative_setvar_converts_existing_value_by_decimal_prefix() {
+        let mut state = TransactionState::default();
+        state.set("TX.value", "12pear").unwrap();
+        state.apply_setvar("setvar:TX.value=+2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"14".as_slice()));
+        state.set("TX.value", " -3fruit").unwrap();
+        state.apply_setvar("setvar:TX.value=+2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"-1".as_slice()));
+        state.set("TX.value", "fruit").unwrap();
+        state.apply_setvar("setvar:TX.value=-2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"-2".as_slice()));
     }
 
     #[test]

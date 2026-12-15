@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecAction "id:94821,phase:1,setvar:TX.fruit=12pear,pass,nolog"
+SecRule REQUEST_METHOD "@streq PUT" "id:94822,phase:1,pass,nolog,setvar:TX.fruit=+2"
+SecRule TX:fruit "@streq 14" "id:94823,phase:2,deny,status:453,msg:'decimal-prefix'"
