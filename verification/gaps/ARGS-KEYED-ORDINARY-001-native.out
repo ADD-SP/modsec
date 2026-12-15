@@ -1,0 +1,89 @@
+native=ModSecurity v3.0.17 (Linux)
+macro=ARGS_GET:apple load=6
+single uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+duplicate uri=1 headers=1 first=[blue] append=1 body=1 second=[blue] label=[blue]
+reversed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+mixed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+macro=ARGS_GET.apple load=6
+single uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+duplicate uri=1 headers=1 first=[blue] append=1 body=1 second=[blue] label=[blue]
+reversed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+mixed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+macro=ARGS_POST:apple load=6
+single uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+duplicate uri=1 headers=1 first=[] append=1 body=1 second=[yellow] label=[yellow]
+reversed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+mixed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+macro=ARGS_POST.apple load=6
+single uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+duplicate uri=1 headers=1 first=[] append=1 body=1 second=[yellow] label=[yellow]
+reversed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+mixed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+macro=args_get:apple load=6
+single uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+duplicate uri=1 headers=1 first=[blue] append=1 body=1 second=[blue] label=[blue]
+reversed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+mixed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+macro=args_get.apple load=6
+single uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+duplicate uri=1 headers=1 first=[blue] append=1 body=1 second=[blue] label=[blue]
+reversed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+mixed uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[red] append=1 body=1 second=[red] label=[red]
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+macro=args_post:apple load=6
+single uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+duplicate uri=1 headers=1 first=[] append=1 body=1 second=[yellow] label=[yellow]
+reversed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+mixed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+macro=args_post.apple load=6
+single uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+duplicate uri=1 headers=1 first=[] append=1 body=1 second=[yellow] label=[yellow]
+reversed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+absent uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+upper uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+mixed uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+empty uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+query_only uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[green] label=[green]
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent>
