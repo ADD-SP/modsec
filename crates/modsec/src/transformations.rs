@@ -318,6 +318,12 @@ pub enum Transformation {
     UrlEncode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
+    /// Set the high bit so each byte has even parity over its low seven bits.
+    ParityEven7bit,
+    /// Set the high bit so each byte has odd parity over its low seven bits.
+    ParityOdd7bit,
+    /// Clear the high bit of every byte.
+    ParityZero7bit,
     /// Replace each `/* ... */` comment with one space; unterminated comments
     /// consume the rest of the input and are also replaced with one space.
     ReplaceComments,
@@ -353,6 +359,9 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "hexDecode" => Transformation::HexDecode,
         "urlEncode" => Transformation::UrlEncode,
         "length" => Transformation::Length,
+        "parityEven7bit" => Transformation::ParityEven7bit,
+        "parityOdd7bit" => Transformation::ParityOdd7bit,
+        "parityZero7bit" => Transformation::ParityZero7bit,
         "compressWhitespace" => Transformation::CompressWhitespace,
         "cmdLine" => Transformation::CmdLine,
         "replaceComments" => Transformation::ReplaceComments,
@@ -431,11 +440,22 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::HexDecode => hex_decode(value),
             Transformation::UrlEncode => url_encode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
+            Transformation::ParityEven7bit => parity_7bit(value, true),
+            Transformation::ParityOdd7bit => parity_7bit(value, false),
+            Transformation::ParityZero7bit => map_if_changed(value, |byte| byte & 0x7f),
             Transformation::ReplaceComments => replace_comments(value),
             Transformation::RemoveCommentsChar => remove_comments_char(value),
         };
     }
     value
+}
+
+fn parity_7bit(value: Cow<'_, [u8]>, even: bool) -> Cow<'_, [u8]> {
+    map_if_changed(value, |byte| {
+        let low = byte & 0x7f;
+        let odd_ones = low.count_ones() % 2 != 0;
+        if odd_ones == even { low | 0x80 } else { low }
+    })
 }
 
 pub(crate) fn transformation_rounds_with_map(
@@ -1153,6 +1173,42 @@ fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn seven_bit_parity_transforms_cover_every_byte_and_borrow_unchanged_inputs() {
+        let input: Vec<u8> = (0..=255).collect();
+        for (transformation, even) in [
+            (Transformation::ParityEven7bit, true),
+            (Transformation::ParityOdd7bit, false),
+        ] {
+            let output = apply_transformations(&input, &[transformation]);
+            let expected: Vec<u8> = input
+                .iter()
+                .map(|byte| {
+                    let low = byte & 0x7f;
+                    let odd_ones = low.count_ones() % 2 != 0;
+                    if odd_ones == even { low | 0x80 } else { low }
+                })
+                .collect();
+            assert_eq!(output.as_ref(), expected);
+        }
+        assert_eq!(
+            apply_transformations(b"label", &[Transformation::ParityZero7bit]).as_ref(),
+            b"label"
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::ParityEven7bit]).as_ref(),
+            b""
+        );
+        assert!(matches!(
+            apply_transformations(b"label", &[Transformation::ParityZero7bit]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(&[0xff, 0x80, 0x41], &[Transformation::ParityZero7bit]).as_ref(),
+            &[0x7f, 0, 0x41]
+        );
+    }
 
     #[test]
     fn byte_conversion_transformations_cover_known_answers_and_invalid_hex() {

@@ -9,6 +9,34 @@ fn run(rule: &str, value: &[u8]) -> Outcome {
 
 #[test]
 fn ordinary_rules_execute_new_transformations_and_preserve_order_and_reset() {
+    for (id, transformation) in [
+        (93320, "parityEven7bit,t:parityZero7bit"),
+        (93321, "parityOdd7bit,t:parityZero7bit"),
+        (93322, "parityZero7bit"),
+    ] {
+        assert_eq!(
+            run(
+                &format!(
+                    "SecRule REQUEST_METHOD \"@streq FUJI\" \"id:{id},phase:1,deny,status:403,t:{transformation}\""
+                ),
+                b"FUJI"
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+    }
+    assert_eq!(
+        run(
+            "SecRule REQUEST_METHOD \"@streq FUJI\" \"id:93323,phase:1,deny,status:403,t:uppercase,t:none\"",
+            b"FUJI"
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93323
+        }
+    );
     assert_eq!(
         run(
             "SecRule REQUEST_METHOD \"@streq FUJI\" \"id:93302,phase:1,deny,status:403,t:uppercase\"",
