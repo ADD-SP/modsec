@@ -922,7 +922,10 @@ fn repeated_audit_log_type_directives_use_last_value_in_both_orders() {
     use modsec::{AuditLogType, Engine};
 
     for (directives, expected) in [
-        ("Serial\nSecAuditLogType Concurrent", AuditLogType::Concurrent),
+        (
+            "Serial\nSecAuditLogType Concurrent",
+            AuditLogType::Concurrent,
+        ),
         ("Concurrent\nSecAuditLogType Serial", AuditLogType::Serial),
     ] {
         let source = format!(
