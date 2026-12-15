@@ -1,0 +1,97 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 80 
+TX /other-seed elapsed_ms=2 connection=1 uri=1 headers=1
+MESSAGES other-seed elapsed_ms=2
+120953 | probe p1 GLOBAL.positive | count=1 value=pear
+120954 | probe p1 GLOBAL.zero | count=1 value=pear
+120955 | probe p1 GLOBAL.omitted | count=1 value=pear
+120956 | probe p1 GLOBAL.baseline | count=1 value=pear
+120957 | probe p1 GLOBAL.earlier | count=1 value=pear
+120958 | probe p1 GLOBAL.later | count=1 value=pear
+120959 | probe p1 GLOBAL.before | count=1 value=pear
+120960 | probe p1 RESOURCE.positive | count=1 value=pear
+120961 | probe p1 RESOURCE.zero | count=1 value=pear
+120962 | probe p1 RESOURCE.omitted | count=1 value=pear
+120963 | probe p1 RESOURCE.baseline | count=1 value=pear
+120964 | probe p1 RESOURCE.earlier | count=1 value=pear
+120965 | probe p1 RESOURCE.later | count=1 value=pear
+120966 | probe p1 RESOURCE.before | count=1 value=pear
+TX /seed elapsed_ms=3 connection=1 uri=1 headers=1
+MESSAGES seed-immediate elapsed_ms=3
+120953 | probe p1 GLOBAL.positive | count=1 value=apple
+120954 | probe p1 GLOBAL.zero | count=0 value=
+120955 | probe p1 GLOBAL.omitted | count=0 value=
+120956 | probe p1 GLOBAL.baseline | count=1 value=apple
+120957 | probe p1 GLOBAL.earlier | count=1 value=plum
+120958 | probe p1 GLOBAL.later | count=1 value=plum
+120959 | probe p1 GLOBAL.before | count=1 value=peach
+120960 | probe p1 RESOURCE.positive | count=1 value=apple
+120961 | probe p1 RESOURCE.zero | count=0 value=
+120962 | probe p1 RESOURCE.omitted | count=0 value=
+120963 | probe p1 RESOURCE.baseline | count=1 value=apple
+120964 | probe p1 RESOURCE.earlier | count=1 value=plum
+120965 | probe p1 RESOURCE.later | count=1 value=plum
+120966 | probe p1 RESOURCE.before | count=1 value=peach
+WAIT requested_ms=4200
+BODY ret=1 elapsed_ms=4203
+MESSAGES seed-after-wait-cumulative elapsed_ms=4203
+120953 | probe p1 GLOBAL.positive | count=1 value=apple
+120954 | probe p1 GLOBAL.zero | count=0 value=
+120955 | probe p1 GLOBAL.omitted | count=0 value=
+120956 | probe p1 GLOBAL.baseline | count=1 value=apple
+120957 | probe p1 GLOBAL.earlier | count=1 value=plum
+120958 | probe p1 GLOBAL.later | count=1 value=plum
+120959 | probe p1 GLOBAL.before | count=1 value=peach
+120960 | probe p1 RESOURCE.positive | count=1 value=apple
+120961 | probe p1 RESOURCE.zero | count=0 value=
+120962 | probe p1 RESOURCE.omitted | count=0 value=
+120963 | probe p1 RESOURCE.baseline | count=1 value=apple
+120964 | probe p1 RESOURCE.earlier | count=1 value=plum
+120965 | probe p1 RESOURCE.later | count=1 value=plum
+120966 | probe p1 RESOURCE.before | count=1 value=peach
+120967 | probe p2 GLOBAL.positive | count=0 value=
+120968 | probe p2 GLOBAL.zero | count=0 value=
+120969 | probe p2 GLOBAL.omitted | count=0 value=
+120970 | probe p2 GLOBAL.baseline | count=1 value=apple
+120971 | probe p2 GLOBAL.earlier | count=0 value=
+120972 | probe p2 GLOBAL.later | count=0 value=
+120973 | probe p2 GLOBAL.before | count=0 value=
+120974 | probe p2 RESOURCE.positive | count=0 value=
+120975 | probe p2 RESOURCE.zero | count=0 value=
+120976 | probe p2 RESOURCE.omitted | count=0 value=
+120977 | probe p2 RESOURCE.baseline | count=1 value=apple
+120978 | probe p2 RESOURCE.earlier | count=0 value=
+120979 | probe p2 RESOURCE.later | count=0 value=
+120980 | probe p2 RESOURCE.before | count=0 value=
+TX /fresh elapsed_ms=4203 connection=1 uri=1 headers=1
+MESSAGES fresh-same-key elapsed_ms=4203
+120953 | probe p1 GLOBAL.positive | count=0 value=
+120954 | probe p1 GLOBAL.zero | count=0 value=
+120955 | probe p1 GLOBAL.omitted | count=0 value=
+120956 | probe p1 GLOBAL.baseline | count=1 value=apple
+120957 | probe p1 GLOBAL.earlier | count=0 value=
+120958 | probe p1 GLOBAL.later | count=0 value=
+120959 | probe p1 GLOBAL.before | count=0 value=
+120960 | probe p1 RESOURCE.positive | count=0 value=
+120961 | probe p1 RESOURCE.zero | count=0 value=
+120962 | probe p1 RESOURCE.omitted | count=0 value=
+120963 | probe p1 RESOURCE.baseline | count=1 value=apple
+120964 | probe p1 RESOURCE.earlier | count=0 value=
+120965 | probe p1 RESOURCE.later | count=0 value=
+120966 | probe p1 RESOURCE.before | count=0 value=
+TX /other elapsed_ms=4204 connection=1 uri=1 headers=1
+MESSAGES fresh-distinct-key elapsed_ms=4204
+120953 | probe p1 GLOBAL.positive | count=1 value=pear
+120954 | probe p1 GLOBAL.zero | count=1 value=pear
+120955 | probe p1 GLOBAL.omitted | count=1 value=pear
+120956 | probe p1 GLOBAL.baseline | count=1 value=pear
+120957 | probe p1 GLOBAL.earlier | count=1 value=pear
+120958 | probe p1 GLOBAL.later | count=1 value=pear
+120959 | probe p1 GLOBAL.before | count=1 value=pear
+120960 | probe p1 RESOURCE.positive | count=1 value=pear
+120961 | probe p1 RESOURCE.zero | count=1 value=pear
+120962 | probe p1 RESOURCE.omitted | count=1 value=pear
+120963 | probe p1 RESOURCE.baseline | count=1 value=pear
+120964 | probe p1 RESOURCE.earlier | count=1 value=pear
+120965 | probe p1 RESOURCE.later | count=1 value=pear
+120966 | probe p1 RESOURCE.before | count=1 value=pear

@@ -42,13 +42,14 @@ def main():
             if file.get("status") == "discovered" and file.get("category") == "operators":
                 source = file["path"]
                 raw = (root / source).read_bytes()
-                groups.append((source, json.loads(raw), "operators", hashlib.sha256(raw).hexdigest()))
+                groups.append((source, json.loads(raw), "operators", hashlib.sha256(raw).hexdigest(),
+                               list(range(len(json.loads(raw)))), raw))
         reference.build_runner()
         def invoke(lines):
             return subprocess.run([str(reference.BINARY)], input="".join(lines).encode("ascii"),
                                   capture_output=True, check=True, cwd=reference.SOURCE / "test").stdout
-        for source, records, category, digest in groups:
-            rows = reference.replay_cases([(source, records, category, digest)], invoke)
+        for source, records, category, digest, positions, raw in groups:
+            rows = reference.replay_cases([(source, records, category, digest, positions, raw)], invoke)
             outputs.extend(rows)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8", newline="\n") as stream:

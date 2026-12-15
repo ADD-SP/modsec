@@ -85,3 +85,5 @@ python3 verification/unit-inventory/paired_report.py /tmp/unit-discovery/discove
 ### 关联原生观测
 
 原生运行器协议为每个请求绑定显式十六进制请求 ID 和精确输入字节。响应在观测判定与原始载荷之前回显二者。Python 重放仅在 ID 和输入回显与所选请求一致时接受观测；响应数量缺失、回显重排或改变均视为不可靠，不按位置对齐。`run_kats()` 是显式的五例合成冒烟检查（contains 正例、反例及空参数；lowercase 普通及空输入），不是夹具发现命令。
+
+使用快照的 replay 调用点必须传入精确捕获字节、其 SHA-256 及每个原始零基源位置。Replay 将该位置保留为 `source_position`/`ordinal`，并另行给出一基 legacy UNIT 值 `legacy_ordinal`，标记 `identity_version: legacy-unit-v1`；不会压缩位置。缺少快照字节的稀疏位置会被拒绝。既有紧凑 legacy 输入仍保留原 `ordinal`，并额外提供明确的 legacy 映射。
