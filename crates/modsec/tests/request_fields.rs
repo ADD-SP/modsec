@@ -3288,3 +3288,37 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
         }
     );
 }
+
+#[test]
+fn request_body_marker_collection_counts_compile_and_match() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n\
+             SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98130,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n\
+             SecRule &REQBODY_ERROR \"@eq 1\" \"id:98131,phase:1,pass,log,msg:'error count'\"\n\
+             SecRule &REQBODY_PROCESSOR_ERROR \"@eq 1\" \"id:98132,phase:1,pass,log,msg:'processor error count'\"\n\
+             SecRule &REQBODY_PROCESSOR \"@eq 1\" \"id:98133,phase:1,pass,log,msg:'processor count'\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"peach"}"#),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert!(ids.contains(&98131), "REQBODY_ERROR count: {ids:?}");
+    assert!(
+        ids.contains(&98132),
+        "REQBODY_PROCESSOR_ERROR count: {ids:?}"
+    );
+    assert!(ids.contains(&98133), "REQBODY_PROCESSOR count: {ids:?}");
+}
