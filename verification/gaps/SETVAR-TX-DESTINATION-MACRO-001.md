@@ -1,9 +1,9 @@
 # SETVAR-TX-DESTINATION-MACRO-001: computed ordinary TX destination
 
 - **Category:** semantic difference / compatibility feature
-- **Status:** partial; measured native parity has confirmed computed assignment behavior, with known load/error mismatches documented below.
+- **Status:** partial; the delivered behavior is limited to ordinary computed TX assignments whose referenced TX selector exists. Other destination forms below are explicitly excluded from the compatibility claim and remain open gaps.
 - **Discovered on:** `4a1ce15d138e4a6105be847f7b62d4b618718a69`.
-- **Scope:** ordinary transaction-local `setvar:TX.<destination>=<value>` where destination contains a TX macro. No chains, other namespaces, recursive expansion, persistence, or custom behavior is claimed.
+- **Scope:** ordinary transaction-local `setvar:TX.<destination>=<value>` where destination contains a TX macro that resolves at execution. Unknown namespaces, missing selectors, computed unset, chains, other namespaces, recursive expansion, persistence, or custom behavior are not covered by the delivered compatibility claim.
 
 ## Probe and current evidence
 
