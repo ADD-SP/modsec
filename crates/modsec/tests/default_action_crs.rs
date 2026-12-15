@@ -2,6 +2,63 @@
 
 use modsec::defaults;
 
+#[test]
+fn split_phase_default_loads_and_applies_transforms_with_reset_control() {
+    use modsec::{Engine, Header, Request};
+
+    // Exact original four-line fixture from the independent #621 comparison.
+    let original = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:71101,phase:1,pass,log,msg:'late-default-match'\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq APPLE\" \"id:71102,phase:1,pass,log,t:none,msg:'explicit-reset'\"\n",
+        "SecDefaultAction phase:1 \"pass,log,t:lowercase\"\n",
+    );
+    let rules = Engine.load(original).unwrap();
+    for (fruit, expected) in [
+        (b"aPpLe".as_slice(), &[71101][..]),
+        (b"pear", &[][..]),
+        (b"APPLE", &[71101, 71102][..]),
+    ] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap();
+        let ids: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect();
+        assert_eq!(ids, expected, "fruit={}", String::from_utf8_lossy(fruit));
+    }
+
+    // Minimized positive case; the quoted whole-list spelling remains supported.
+    let minimized = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:71103,phase:1,pass,log\"\n",
+            "SecDefaultAction phase:1 \"pass,log,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"aPpLe",
+    }];
+    let mut tx = minimized.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+
+    for invalid in [
+        "SecDefaultAction phase:1 pass,log\n",
+        "SecDefaultAction phase:bogus \"pass,log\"\n",
+        "SecDefaultAction phase:1 \"pass,not-an-action\"\n",
+    ] {
+        let source = format!("SecRuleEngine On\n{invalid}");
+        assert!(Engine.load(&source).is_err(), "accepted {invalid:?}");
+    }
+}
+
 /// Verify each original SecDefaultAction directive in the pinned setup file.
 ///
 /// Run with `cargo test -p modsec --test default_action_crs -- --ignored`.
