@@ -44,13 +44,25 @@ def adapt_rust_batch(record, manifest):
             item["original"] = found
             if "status" in found:
                 item["status"] = found["status"]
+            else:
+                # #582's typed replay result carries HTTP codes inside action
+                # variants. Continue/no-match is deliberately not a status.
+                import re
+                result = found.get("result")
+                match = re.fullmatch(r"(?:deny|redirect|request_body_rejected|response_body_rejected)\(status=([0-9]{3})(?:;[^()]*)?\)", result) if type(result) is str else None
+                if match:
+                    item["status"] = int(match.group(1))
             if "intervention" in found:
                 item["intervention"] = found["intervention"]
         projected.append(item)
+    disposition = record.get("disposition")
+    # Only complete, successful transaction runs are usable observations.
+    # A parser rejection, partial run, or child/adapter failure is unavailable.
+    reliable = disposition == "all_phases_observed_incomplete"
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
             "root": record.get("root"), "relative_path": record.get("path"),
             "source_sha256": record.get("source_file_sha256"), "ordinal": record.get("ordinal"),
-            "base": manifest.get("base"), "reliability": "reliable" if record.get("disposition") == "all_phases_observed_incomplete" else "unreliable",
+            "base": manifest.get("base"), "reliability": "reliable" if reliable else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
             "assertion": record.get("assertions"), "observation": {"stages": projected},
             # project_pair consumes measured producer results from `actual`.
