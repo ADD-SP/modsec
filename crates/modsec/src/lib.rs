@@ -2987,6 +2987,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
+        let evaluation_request = if evaluation_request.request_body().is_some() {
+            evaluation_request.with_request_body(&[])
+        } else {
+            evaluation_request
+        };
         let evaluation_request = evaluation_request
             .without_response_status()
             .without_response_headers_and_protocol()
