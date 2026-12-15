@@ -14,3 +14,35 @@ assert_eq!(tx.get("color")?, Some(b"red".to_vec()));
 # RESOURCE 集合组件
 
 `collections::ResourceCollection` 提供显式、安全的 Rust API：将事务绑定到非空字面资源键，并读取、替换或取消设置命名字节成员。克隆实例共享现有 `CollectionStore`；独立实例相互隔离。本 API 尚未连接 SecLang `initcol`、选择器、宏、编译器或求值器。RESOURCE 的这些行为尚未验证，须由后续独立集成任务处理。原生 v3.0.17 测量及其局限见 `verification/gaps/T907-resource-native-evidence/README.md`；配对兼容性差距见 `verification/gaps/T907-RESOURCE-BINDING-001.md`。组件 API 拒绝显式空键，但这不等于省略 `initcol` 时的原生行为：测得的 v3.0.17 配置接受省略绑定，并使用持久的空键作用域。不得混淆两者或声称端到端兼容。
+
+## Host transaction binding
+
+A host can bind an ordinary key from a transaction, with the transaction's ruleset store as backing:
+
+```rust
+use modsec::{Engine, Request};
+let rules = Engine.load("SecRuleEngine On\n")?;
+let tx = rules.transaction(Request::new("GET"));
+let resource = tx.bind_resource("fruit")?;
+resource.set("color", b"red".as_slice())?;
+assert_eq!(resource.get("color")?, Some(b"red".to_vec()));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Bindings from transactions created by clones of one ruleset share state. Separately loaded rulesets and distinct resource keys are isolated. This exposes host lifecycle access only; SecLang `initcol`, rule actions, selectors, macros, and evaluator behavior remain out of scope and are not claimed compatible.
+
+## 宿主事务绑定
+
+宿主可从事务绑定普通键，并使用该事务所属规则集的共享存储：
+
+```rust
+use modsec::{Engine, Request};
+let rules = Engine.load("SecRuleEngine On\n")?;
+let tx = rules.transaction(Request::new("GET"));
+let resource = tx.bind_resource("fruit")?;
+resource.set("color", b"red".as_slice())?;
+assert_eq!(resource.get("color")?, Some(b"red".to_vec()));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+同一规则集克隆产生的事务绑定共享状态。独立加载的规则集及不同资源键彼此隔离。本接口仅提供宿主生命周期访问；SecLang `initcol`、规则动作、选择器、宏和求值行为不在范围内，也不宣称兼容。

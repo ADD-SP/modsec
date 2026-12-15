@@ -2442,6 +2442,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn collections(&self) -> &collections::CollectionStore {
         &self.collections
     }
+    /// Bind this transaction to a literal RESOURCE key in its ruleset's shared store.
+    /// The handle is safe to retain for this transaction; other transactions from
+    /// cloned rulesets share its values, while independently loaded rulesets do not.
+    pub fn bind_resource(
+        &self,
+        key: impl Into<String>,
+    ) -> Result<collections::ResourceBinding, collections::ResourceBindingError> {
+        collections::ResourceBinding::new(self.collections.clone(), key)
+    }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {
         self.ip_collection_key.as_deref()

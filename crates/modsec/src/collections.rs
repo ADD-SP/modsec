@@ -154,6 +154,16 @@ pub struct ResourceBinding {
     key: String,
 }
 impl ResourceBinding {
+    pub(crate) fn new(
+        store: CollectionStore,
+        key: impl Into<String>,
+    ) -> Result<Self, ResourceBindingError> {
+        let key = key.into();
+        if key.is_empty() {
+            return Err(ResourceBindingError::EmptyKey);
+        }
+        Ok(Self { store, key })
+    }
     /// Return the literal key selected for this binding.
     pub fn key(&self) -> &str {
         &self.key
