@@ -1623,11 +1623,16 @@ impl Engine {
         let source_is_unexpanded = lines
             .first()
             .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
-        let source = lines
-            .iter()
-            .map(|line| line.text.as_str())
-            .collect::<Vec<_>>()
-            .join("\n");
+        // For a direct file, parse the exact bytes read from disk rather than
+        // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
+        let source = if source_is_unexpanded {
+            std::fs::read_to_string(&lines[0].path).map_err(|source| SourceError::Io {
+                path: lines[0].path.clone(),
+                source,
+            })?
+        } else {
+            lines.iter().map(|line| line.text.as_str()).collect::<Vec<_>>().join("\n")
+        };
         let rules = self
             .load_impl(
                 &source,

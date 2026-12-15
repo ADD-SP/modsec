@@ -686,6 +686,44 @@ mod tests {
     }
 
     #[test]
+    fn file_diagnostics_slice_original_lf_and_crlf_bytes_after_multibyte_prefix() {
+        for newline in ["\n", "\r\n"] {
+            let dir = directory();
+            fs::create_dir_all(&dir).unwrap();
+            let path = dir.join("rules.conf");
+            let text = format!("# 🍐 label{newline}SecRule REQUEST_METHOD \"@streq POST{newline}");
+            fs::write(&path, text.as_bytes()).unwrap();
+            let error = super::super::Engine.load_file(&path).unwrap_err();
+            let SourceError::RuleAt { path: found, source } = error else { panic!("expected RuleAt") };
+            assert_eq!(found, fs::canonicalize(&path).unwrap());
+            assert_eq!(source.line(), 2);
+            assert_eq!(source.kind(), super::super::LoadErrorKind::Syntax);
+            let range = source.diagnostic_range().expect("parser span");
+            let slice = &text.as_bytes()[range.start.byte..range.end.byte];
+            assert!(slice.is_empty(), "unterminated token should be a zero-width EOF span");
+            let physical_line_end = text.trim_end_matches(['\r', '\n']).len();
+            assert_eq!(range.start.byte, physical_line_end);
+            assert_eq!(range.start.line, 2);
+            fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn final_line_and_empty_file_load_without_fabricating_ranges() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rules.conf");
+        fs::write(&path, b"SecRule REQUEST_METHOD \"unterminated").unwrap();
+        let error = super::super::Engine.load_file(&path).unwrap_err();
+        let source = error.source().unwrap().downcast_ref::<super::super::LoadError>().unwrap();
+        let range = source.diagnostic_range().unwrap();
+        assert_eq!(range.end.byte, fs::read(&path).unwrap().len());
+        fs::write(&path, b"").unwrap();
+        assert!(super::super::Engine.load_file(&path).is_ok());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn continuation_error_maps_to_original_physical_line() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
