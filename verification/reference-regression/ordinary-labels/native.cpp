@@ -1,6 +1,7 @@
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
+#include <modsecurity/intervention.h>
 #include <modsecurity/rule_message.h>
 #include <modsecurity/rule_with_actions.h>
 #include <iostream>
@@ -35,13 +36,19 @@ int main(int argc, char **argv) {
         const int phase = h < 0 ? h : tx.processRequestHeaders();
         if (c < 0 || u < 0 || h < 0 || phase != 1) { std::cerr << "INVOCATION_ERROR\n"; return 3; }
         const auto *m = tx.m_rulesMessages.empty() ? nullptr : &tx.m_rulesMessages.front();
-        std::cout << "KAT method=POST expected_outcome=Continue phase_return=" << phase << " host_effect=" << (tx.m_it.disruptive == 0 ? "continue" : "intervention") << " status=" << tx.m_it.status << " messages=" << tx.m_rulesMessages.size() << " id=" << (m ? m->m_rule.m_ruleId : 0) << " msg=" << (m ? m->m_message : "") << " data=" << (m ? m->m_data : "") << " tags=" << (m && !m->m_tags.empty() ? m->m_tags.front() : "") << ',' << (m && m->m_tags.size() > 1 ? m->m_tags.back() : "") << '\n';
+        modsecurity::ModSecurityIntervention observed{};
+        const bool intervened = tx.intervention(&observed);
+        std::cout << "KAT method=POST expected_outcome=Continue phase_return=" << phase << " host_effect=" << (intervened ? "intervention" : "continue") << (intervened ? " status=" + std::to_string(observed.status) : "") << " messages=" << tx.m_rulesMessages.size() << " id=" << (m ? m->m_rule.m_ruleId : 0) << " msg=" << (m ? m->m_message : "") << " data=" << (m ? m->m_data : "") << " tags=" << (m && !m->m_tags.empty() ? m->m_tags.front() : "") << ',' << (m && m->m_tags.size() > 1 ? m->m_tags.back() : "") << '\n';
+        modsecurity::intervention::free(&observed);
         modsecurity::Transaction miss(&engine, &rules, nullptr);
         const int mc = miss.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
         const int mu = mc < 0 ? mc : miss.processURI("/fruit/item", "GET", "1.1");
         const int mp = mu < 0 ? mu : miss.processRequestHeaders();
         if (mc < 0 || mu < 0) { std::cerr << "NONMATCH_ERROR\n"; return 6; }
-        std::cout << "NONMATCH method=GET expected_outcome=Continue phase_return=" << mp << " host_effect=" << (miss.m_it.disruptive == 0 ? "continue" : "intervention") << " status=" << miss.m_it.status << " messages=" << miss.m_rulesMessages.size() << '\n';
+        modsecurity::ModSecurityIntervention miss_observed{};
+        const bool miss_intervened = miss.intervention(&miss_observed);
+        std::cout << "NONMATCH method=GET expected_outcome=Continue phase_return=" << mp << " host_effect=" << (miss_intervened ? "intervention" : "continue") << (miss_intervened ? " status=" + std::to_string(miss_observed.status) : "") << " messages=" << miss.m_rulesMessages.size() << '\n';
+        modsecurity::intervention::free(&miss_observed);
         return 0;
     }
     for (const auto &[method, fruit] : {std::pair{"GET", "pear"}, {"POST", "pear"}, {"GET", "pear"}, {"GET", "apple"}}) {
