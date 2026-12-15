@@ -1053,6 +1053,18 @@ pub(super) fn request_headers(
                     parameter,
                     negated,
                 } => {
+                    // Only textual equality operands on this target expand TX
+                    // macros; other operator operands retain their prior bytes.
+                    let rhs = if matches!(operator, MethodOperator::String(op) if *op == crate::operators::StringOperator::Streq)
+                    {
+                        state.expand_operator_operand_with_request(
+                            parameter.as_bytes(),
+                            Some(request.method()),
+                            request,
+                        )?
+                    } else {
+                        parameter.as_bytes().to_vec()
+                    };
                     // An unbound IP collection uses the native empty-key namespace.
                     let key = ip_collection_key.as_deref().unwrap_or("");
                     let value = collections
@@ -1065,11 +1077,11 @@ pub(super) fn request_headers(
                         None => false,
                         Some(value) => match operator {
                             MethodOperator::Custom(op) => op
-                                .evaluate(value, parameter.as_bytes())
+                                .evaluate(value, &rhs)
                                 .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
-                            MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
                             MethodOperator::ValidateUrlEncoding => {
