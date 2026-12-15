@@ -210,6 +210,8 @@ impl Compiled {
                 let position = positions.map_or(index, |positions| positions[index]);
                 let family = target.variable.to_ascii_uppercase();
                 if family != "REQUEST_HEADERS"
+                    && family != "REQUEST_HEADERS_NAMES"
+                    && family != "RESPONSE_HEADERS_NAMES"
                     && family != "ARGS"
                     && family != "ARGS_NAMES"
                     && family != "ARGS_GET_NAMES"
@@ -234,6 +236,8 @@ impl Compiled {
                 collection: matches!(
                     target.variable.to_ascii_uppercase().as_str(),
                     "REQUEST_HEADERS"
+                        | "REQUEST_HEADERS_NAMES"
+                        | "RESPONSE_HEADERS_NAMES"
                         | "ARGS"
                         | "ARGS_NAMES"
                         | "ARGS_GET_NAMES"
@@ -269,6 +273,18 @@ impl Compiled {
                         position: 0,
                     })
                     .collect::<Vec<_>>(),
+            ),
+            (
+                "REQUEST_HEADERS_NAMES",
+                request.headers().iter().map(|h| Candidate { name: h.name, value: h.name, position: 0 }).collect(),
+            ),
+            (
+                "RESPONSE_HEADERS",
+                request.response_headers().unwrap_or(&[]).iter().map(|h| Candidate { name: h.name, value: h.value, position: 0 }).collect(),
+            ),
+            (
+                "RESPONSE_HEADERS_NAMES",
+                request.response_headers().unwrap_or(&[]).iter().map(|h| Candidate { name: h.name, value: h.name, position: 0 }).collect(),
             ),
             ("ARGS", argument_candidates(request.argument_view())),
             (
