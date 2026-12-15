@@ -36,6 +36,30 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
 }
 
 #[test]
+fn reason_belongs_to_saved_record_even_without_msg_text() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:14,phase:1,pass,log\"\n",
+        )
+        .unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.messages().len(), 1);
+    assert_eq!(post.messages()[0].message, None);
+    assert_eq!(
+        post.messages()[0].match_reason,
+        Some(MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(get.messages().is_empty());
+}
+
+#[test]
 fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
