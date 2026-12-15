@@ -315,7 +315,10 @@ impl TransactionState {
                 let values = crate::RequestVariables::try_resolve(request, b"TIME_EPOCH")
                     .map_err(|error| StateError::InvalidMacro(format!("TIME_EPOCH: {error}")))?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                output.extend_from_slice(&values[0].bytes);
+                let value = values
+                    .first()
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(&value.bytes);
                 remaining = &after[end + 1..];
                 continue;
             }
