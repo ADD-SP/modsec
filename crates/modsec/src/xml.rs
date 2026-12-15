@@ -30,13 +30,13 @@ pub(crate) fn leaf_arguments(source: &str) -> Result<Vec<XmlValue>, XmlError> {
         .descendants()
         .filter(Node::is_element)
         .filter(|node| node.children().all(|child| !child.is_element()))
-        .filter_map(|node| {
+        .map(|node| {
             let value = element_string_value(node);
-            Some(XmlValue {
+            XmlValue {
                 value,
                 attribute: None,
                 element_path: Some(element_path(node)),
-            })
+            }
         })
         .collect())
 }
