@@ -88,11 +88,15 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
 }
 
 int main(int argc, char **argv) {
-    if (argc != 2) { std::cerr << "usage: native_runner RULES_FILE (binary request/sequence on stdin)\n"; return 2; }
+    const char *profile_root = nullptr;
+    if (argc == 2) profile_root = argv[1]; // Backward-compatible explicit file root.
+    else if (argc == 3 && std::string(argv[1]) == "--file-profile") profile_root = argv[2];
+    else { std::cerr << "usage: native_runner --file-profile LOCAL_ROOT (binary request/sequence on stdin)\n"; return 2; }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("crs-offline-verification/0.2");
     engine.setServerLogCb(logCallback, modsecurity::RuleMessageLogProperty);
     std::cout << "log_callback\tregistered\n";
-    modsecurity::RulesSet rules; int loaded=rules.loadFromUri(argv[1]); std::cout << "load\t" << loaded << "\n";
+    std::cerr << "file_profile\t" << profile_root << "\n";
+    modsecurity::RulesSet rules; int loaded=rules.loadFromUri(profile_root); std::cout << "load\t" << loaded << "\n";
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char first[4];
     if (!std::cin.read(first,4)) { std::cerr << "invalid_frame\n"; return 2; }
