@@ -15,8 +15,8 @@ fn apply_rule_transformations<'a>(
     transformations: &[crate::transformations::PreparedTransformation],
     unicode_map: Option<&crate::UnicodeMap>,
 ) -> Result<std::borrow::Cow<'a, [u8]>, TransactionError> {
-    crate::transformations::apply_prepared_sequence(input, transformations, unicode_map)
-        .map_err(TransactionError::Transformation)
+    crate::transformations::apply_prepared_sequence_failure(input, transformations, unicode_map)
+        .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
 pub(super) struct EvaluationStage {
@@ -764,7 +764,7 @@ pub(super) fn request_headers(
                                         transformations,
                                         unicode_map,
                                     )
-                                    .map_err(crate::TransactionError::Transformation)?
+                                    .map_err(crate::extension::TransformationFailure::into_transaction_error)?
                                 } else {
                                     vec![
                                         apply_rule_transformations(
@@ -914,7 +914,9 @@ pub(super) fn request_headers(
                                     transformations,
                                     unicode_map,
                                 )
-                                .map_err(TransactionError::Transformation)?
+                                .map_err(
+                                    crate::extension::TransformationFailure::into_transaction_error,
+                                )?
                             } else {
                                 vec![
                                     apply_rule_transformations(

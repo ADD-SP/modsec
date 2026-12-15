@@ -20,3 +20,25 @@ let rules = Engine.load_with_config(
 ```
 
 名称仅可使用 ASCII 字母、数字和下划线，且不带 `t:`；无效名称和重复注册会报错。内置名称始终解析为内置转换，不可覆盖。未知名称在加载规则时失败。转换按源顺序执行；`t:none` 会重置此前转换。运行时错误会作为 `TransactionError::Transformation` 返回并停止求值。普通规则支持自定义转换，包括规则链的转换策略。`multiMatch` 会将已准备的序列用于候选轮次。默认动作中的转换仍不支持，会明确拒绝而非忽略。
+
+## 保留类型化错误
+
+既有实现可继续从 `transform` 返回 `TransformationError`。若要保留提供方的具体错误类型，可覆盖 `try_transform` 并使用 `TransformationFailure::new` 包装错误。失败时，`TransactionError::source()` 返回包装器，其 `source()` 是原始具体错误，可通过 downcast 获取。既有实现仍获得原来的 `TransactionError::Transformation(TransformationError)` 变体及 Display 文本。
+
+```rust
+use modsec::{CustomTransformation, TransformationError, TransformationFailure};
+#[derive(Debug)] struct BackendFault;
+impl std::fmt::Display for BackendFault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("backend unavailable") }
+}
+impl std::error::Error for BackendFault {}
+#[derive(Debug)] struct Provider;
+impl CustomTransformation for Provider {
+    fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        Err(TransformationError("legacy failure".into()))
+    }
+    fn try_transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationFailure> {
+        Err(TransformationFailure::new(BackendFault))
+    }
+}
+```
