@@ -368,6 +368,7 @@ def main():
                                   "path": str(path.relative_to(root)),
                                   "source_file_sha256": hashlib.sha256(raw).hexdigest() if raw is not None else None,
                                   "ordinal": None, "disposition": "file_error",
+                                  "hash_unavailable_reason": "file_read_failed" if raw is None else None,
                                   "stage_error": str(error), "prior_evidence": None}))
                 continue
             if not isinstance(records, list):
