@@ -1232,3 +1232,32 @@ fn unknown_metadata_action_still_fails_loading() {
         .expect_err("unknown action must remain rejected");
     assert!(error.to_string().contains("unsupported"));
 }
+
+#[test]
+fn literal_default_tags_inherit_in_order_and_are_phase_scoped() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,tag:'fruit:apple',tag:'fruit:apple'\"\n",
+        "SecDefaultAction \"phase:2,pass,tag:'fruit:pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:820,phase:1,msg:'first plum'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:821,phase:1,msg:'own peach',tag:'fruit:peach'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:822,phase:1,msg:'miss cherry'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 2);
+    assert_eq!(messages[0].message.as_deref(), Some("first plum"));
+    assert_eq!(messages[0].tags, ["fruit:apple", "fruit:apple"]);
+    assert_eq!(messages[1].message.as_deref(), Some("own peach"));
+    assert_eq!(
+        messages[1].tags,
+        ["fruit:apple", "fruit:apple", "fruit:peach"]
+    );
+    let mut isolated = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        isolated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(isolated.messages().is_empty());
+}

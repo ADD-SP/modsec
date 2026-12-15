@@ -1892,6 +1892,11 @@ pub(super) fn compile(
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
+                let mut effective_tags = inherited_default
+                    .filter(|_| inherited.is_some())
+                    .map(|default| default.1.tags.clone())
+                    .unwrap_or_default();
+                effective_tags.extend(tags);
                 rules.push(Rule {
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
@@ -1912,7 +1917,7 @@ pub(super) fn compile(
                         })
                     }),
                     logdata,
-                    tags,
+                    tags: effective_tags,
                     version,
                     revision,
                     severity,

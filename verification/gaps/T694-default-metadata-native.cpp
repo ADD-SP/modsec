@@ -1,7 +1,33 @@
-#include <modsecurity/rule_message.h>
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
-#include <iostream>
+#include <modsecurity/rule_message.h>
 #include <fstream>
-int main(){modsecurity::ModSecurity ms; for(auto conf: {std::string("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,msg:'default-apple',logdata:'default-pear',tag:'fruit:plum',tag:'fruit:plum'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:777,log\"\n"), std::string("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,msg:'default-apple',logdata:'default-pear',tag:'fruit:plum'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:778,msg:'own-apple',logdata:'own-pear',tag:'own-plum'\"\n")}) {std::ofstream f("/tmp/test.conf");f<<conf;f.close();modsecurity::RulesSet rs;std::cout<<"load="<<rs.loadFromUri("/tmp/test.conf")<<"\n";modsecurity::Transaction tx(&ms,&rs,nullptr);tx.processURI("/","GET","1.1");tx.processRequestHeaders();for(auto&m:tx.m_rulesMessages){std::cout<<m.m_rule.m_ruleId<<" msg="<<m.m_message<<" data="<<m.m_data<<" tags=";for(auto&t:m.m_tags)std::cout<<"["<<t<<"]";std::cout<<"\n";}}}
+#include <iostream>
+#include <string>
+
+int main() {
+    modsecurity::ModSecurity engine;
+    const std::string config =
+        "SecRuleEngine On\n"
+        "SecDefaultAction \"phase:1,pass,tag:'fruit:apple',tag:'fruit:apple'\"\n"
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:777,phase:1,msg:'first plum'\"\n"
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:778,phase:1,msg:'own pear',tag:'fruit:pear'\"\n"
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:779,phase:1,msg:'miss cherry'\"\n";
+    std::ofstream file("/tmp/t694-default-tag.conf");
+    file << config;
+    file.close();
+    modsecurity::RulesSet rules;
+    std::cout << "load=" << rules.loadFromUri("/tmp/t694-default-tag.conf") << "\n";
+    for (const auto method : {"GET", "PUT", "GET"}) {
+        modsecurity::Transaction tx(&engine, &rules, nullptr);
+        tx.processURI("/", method, "1.1");
+        tx.processRequestHeaders();
+        std::cout << "method=" << method << " records=" << tx.m_rulesMessages.size() << "\n";
+        for (const auto &message : tx.m_rulesMessages) {
+            std::cout << message.m_rule.m_ruleId << " msg=" << message.m_message << " tags=";
+            for (const auto &tag : message.m_tags) std::cout << "[" << tag << "]";
+            std::cout << "\n";
+        }
+    }
+}
