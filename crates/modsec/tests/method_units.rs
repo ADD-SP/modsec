@@ -76,3 +76,21 @@ fn literal_chain_in_message_is_not_chain_action() {
         }
     );
 }
+
+#[test]
+fn escaped_quotes_cannot_confuse_split_chain_detection() {
+    // Escaped delimiters are deliberately outside this bounded API's subset.
+    // Reject the whole source rather than risk identifying a quoted value as
+    // the action list and dropping an unsupported chain directive.
+    let source = concat!(
+        "SecRule REQUEST_METHOD \"@streq PEAR\" ",
+        "\"id:995906,phase:1,deny,status:410,msg:'quote: \\\" chain',chain\"\n",
+    );
+    let error = Engine
+        .load_method_units(
+            ConfigSource::new("empty.conf", ""),
+            ConfigSource::new("escaped-method.conf", source),
+        )
+        .unwrap_err();
+    assert!(matches!(error, SourceError::RuleAt { path, source } if path.ends_with("escaped-method.conf") && source.kind() == modsec::LoadErrorKind::Unsupported));
+}
