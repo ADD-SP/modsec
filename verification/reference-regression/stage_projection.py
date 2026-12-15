@@ -1,5 +1,7 @@
 """Conservative projection for explicitly paired native/Rust stage records."""
 
+import re
+
 IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordinal", "base", "stage", "transaction")
 
 
@@ -10,7 +12,9 @@ def _stage(record, section, identity):
     stages = parent.get("stages")
     if not isinstance(stages, list):
         return None
-    matches = [item for item in stages if isinstance(item, dict) and item.get("stage") == identity.get("stage") and item.get("transaction") == identity.get("transaction")]
+    matches = [item for item in stages if isinstance(item, dict) and
+               type(item.get("stage")) is str and item.get("stage") == identity.get("stage") and
+               type(item.get("transaction")) is str and item.get("transaction") == identity.get("transaction")]
     return matches[0] if len(matches) == 1 else None
 
 
@@ -18,24 +22,34 @@ def project_pair(native, rust, declaration, fields):
     """Report one declared correspondence; never infer pairing from assertions."""
     if not all(isinstance(x, dict) for x in (native, rust, declaration)):
         raise ValueError("records_and_declaration_must_be_objects")
-    if not isinstance(fields, list) or any(not isinstance(x, str) for x in fields):
-        raise ValueError("fields_must_be_string_list")
+    if (not isinstance(fields, list) or not fields or
+            any(type(x) is not str or not x for x in fields) or len(set(fields)) != len(fields)):
+        raise ValueError("fields_must_be_nonempty_unique_string_list")
     identity = {key: declaration.get(key) for key in IDENTITY}
-    valid = all(identity[k] is not None for k in IDENTITY)
+    valid = (all(type(identity[k]) is str and identity[k] for k in
+                 ("suite", "revision", "root", "relative_path", "source_sha256", "base", "stage", "transaction"))
+              and type(identity["ordinal"]) is int and identity["ordinal"] >= 0
+              and bool(re.fullmatch(r"[0-9a-f]{64}", identity["source_sha256"]))
+              and not identity["relative_path"].startswith("/")
+              and all(part not in ("", ".", "..") for part in identity["relative_path"].split("/")))
     # Each record must independently claim precisely the declared source identity.
     def source(record):
         return {key: record.get(key) for key in IDENTITY if key not in ("stage", "transaction")}
     src_keys = tuple(k for k in IDENTITY if k not in ("stage", "transaction"))
-    correspondence = valid and source(native) == {k: identity[k] for k in src_keys} and source(rust) == {k: identity[k] for k in src_keys}
+    correspondence = (valid and source(native) == {k: identity[k] for k in src_keys}
+                      and source(rust) == {k: identity[k] for k in src_keys})
     ns, rs = _stage(native, "observation", identity), _stage(rust, "actual", identity)
     correspondence = correspondence and ns is not None and rs is not None
-    reliability = "reliable" if correspondence and native.get("reliability") == "reliable" and rust.get("reliability") == "reliable" else "unavailable_or_unreliable"
+    reliability = ("reliable" if correspondence and native.get("reliability") == "reliable"
+                   and rust.get("reliability") == "reliable" else "unavailable_or_unreliable")
     comparisons = []
     for field in fields:
         a = ns.get(field) if ns else None
         b = rs.get(field) if rs else None
         if reliability != "reliable":
             result = "not_comparable"
+        elif not ns or not rs or field not in ns or field not in rs:
+            result = "invalid_or_missing"
         elif type(a) is not type(b) or a is None or b is None:
             result = "invalid_or_missing"
         else:

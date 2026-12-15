@@ -7,7 +7,7 @@ from stage_projection import IDENTITY, project_pair
 
 
 def records(a=200, b=200, assertions=("pass", "pass")):
-    declaration = dict(zip(IDENTITY, ("synthetic-fruit", "r1", "/synthetic", "pear.json", "abc", 0, "base-x", "headers", "txn-1")))
+    declaration = dict(zip(IDENTITY, ("synthetic-fruit", "r1", "/synthetic", "pear.json", "a" * 64, 0, "base-x", "headers", "txn-1")))
     common = {key: declaration[key] for key in IDENTITY if key not in ("stage", "transaction")}
     native = {**common, "reliability": "reliable", "raw_reference": "native-ref", "original": {"label": "apple"}, "assertion": assertions[0],
               "observation": {"stages": [{"stage": "headers", "transaction": "txn-1", "status": a}]}}
@@ -54,6 +54,27 @@ class ProjectionTests(unittest.TestCase):
     def test_bool_is_not_integer(self):
         n, r, d = records(True, 1)
         self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
+
+    def test_invalid_identity_types_and_paths_fail_closed(self):
+        for key, value in (("ordinal", True), ("source_sha256", "abc"), ("relative_path", "../pear.json"),
+                           ("suite", ""), ("stage", 1), ("transaction", None)):
+            n, r, d = records(); d[key] = value
+            out = project_pair(n, r, d, ["status"])
+            self.assertFalse(out["mapping"]["one_to_one"], key)
+            self.assertEqual(out["mapping"]["reliability"], "unavailable_or_unreliable", key)
+
+    def test_equal_assertions_and_missing_field_do_not_certify_actuals(self):
+        n, r, d = records()
+        del n["observation"]["stages"][0]["status"]
+        self.assertEqual(n["assertion"], r["assertion"])
+        out = project_pair(n, r, d, ["status"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "invalid_or_missing")
+
+    def test_invalid_fields_schema_rejected(self):
+        n, r, d = records()
+        for fields in ([], ["status", "status"], [True]):
+            with self.assertRaises(ValueError):
+                project_pair(n, r, d, fields)
 
 
 if __name__ == "__main__":
