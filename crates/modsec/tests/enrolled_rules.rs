@@ -40,7 +40,11 @@ fn relative_include_inventory_distinguishes_marker_read_from_empty_read() {
     assert_eq!(reads.len(), 4);
     assert!(reads[1].requested_path.ends_with("nested/empty-fruit.conf"));
     assert!(reads[1].bytes.is_empty());
-    assert!(reads[2].requested_path.ends_with("nested/marker-fruit.conf"));
+    assert!(
+        reads[2]
+            .requested_path
+            .ends_with("nested/marker-fruit.conf")
+    );
     assert_eq!(reads[2].bytes, b"SecMarker FRUIT_MARKER\n");
     assert_eq!(rules.rule_origin(99101).unwrap().line(), 1);
 
