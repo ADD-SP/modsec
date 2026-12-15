@@ -90,10 +90,10 @@ fn push_json_arg<'a>(
 ) -> Result<(), String> {
     let key = key.ok_or_else(|| "JSON object value has no key".to_owned())?;
     let name = if parents.len() <= 1 {
-        key
+        Cow::Owned(format!("json.{key}"))
     } else {
         Cow::Owned(format!(
-            "{}.{}",
+            "json.{}.{}",
             parents[1..]
                 .iter()
                 .map(Cow::as_ref)
@@ -248,7 +248,7 @@ mod tests {
             parse_json_arguments(br#"{"fruit":"pear","count":3,"ripe":true,"empty":null}"#, 4)
                 .unwrap();
         assert_eq!(args.len(), 4);
-        assert_eq!(args[0].name.as_bytes(), b"fruit");
+        assert_eq!(args[0].name.as_bytes(), b"json.fruit");
         assert_eq!(args[0].value.as_bytes(), b"pear");
         assert_eq!(args[1].value.as_bytes(), b"3");
         assert_eq!(args[2].value.as_bytes(), b"true");
@@ -257,7 +257,7 @@ mod tests {
             parse_json_arguments(br#"{"nested":{"color":"blue"}}"#, 4).unwrap()[0]
                 .name
                 .as_bytes(),
-            b"nested.color"
+            b"json.nested.color"
         );
         assert!(parse_json_arguments(br#"{"broken":}"#, 4).is_err());
         let malformed_nested = parse_json_arguments(br#"{"orchard":{"plum":}}"#, 4)

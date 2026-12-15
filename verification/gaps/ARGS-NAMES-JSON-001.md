@@ -6,6 +6,13 @@
 
 ## Reproducer
 
+**Reproducer correction:** the initial checked-in C++ probe passed the HTTP
+version as the `method` parameter and the method as the version parameter to
+`Transaction::processURI(uri, method, version)`. Those earlier observations
+are invalid as a same-condition comparison (although the program did execute
+and the reported outcomes are retained as historical output below). The
+project-owned probe has been corrected; upstream v3.0.17 was not modified.
+
 ```sh
 g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/ARGS-NAMES-JSON-001-probe.cpp -o /tmp/args_names_json $(pkg-config --libs modsecurity)
 /tmp/args_names_json
@@ -13,7 +20,8 @@ g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/ARGS-NAMES-J
 
 Every ruleset loads all declared rules (`load=1` for query, `load=2` for JSON); JSON body processing returns `1`. Each case uses a fresh transaction. The rule predicates use ordinary `@contains` checks to avoid relying on exact-value formatting.
 
-Native v3.0.17 output:
+Native v3.0.17 output after correction, with normal `GET`/`POST` and
+`HTTP/1.1` arguments:
 
 ```text
 query-name load=1 body=0 hit=1 status=403
