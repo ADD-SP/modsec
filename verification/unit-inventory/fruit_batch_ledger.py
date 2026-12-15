@@ -1,7 +1,4 @@
-"""Bind five fixed synthetic byte inputs to the unit extractor discovery ledger.
-
-This module performs discovery only; it does not execute either producer.
-"""
+"""Bind fixed synthetic source files to the existing extractor discovery ledger."""
 import hashlib
 import json
 import sys
@@ -12,35 +9,41 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import extract
 
-# Category, source filename, JSON case. Ordinals are assigned by extract.py.
 CASES = (
-    ("operators", "fruit.json", {"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1}),
-    ("operators", "fruit.json", {"type": "op", "name": "contains", "input": "pear", "param": "zzz", "ret": 0}),
-    ("transformations", "fruit.json", {"type": "tfn", "name": "lowercase", "input": "ApPlE", "output": "apple"}),
-    ("transformations", "fruit.json", {"type": "tfn", "name": "none", "input": "PeAr", "output": "PeAr"}),
-    ("transformations", "fruit.json", {"type": "tfn", "name": "lowercase", "input": "", "output": ""}),
+    ("operators", {"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1}),
+    ("operators", {"type": "op", "name": "contains", "input": "pear", "param": "zzz", "ret": 0}),
+    ("transformations", {"type": "tfn", "name": "lowercase", "input": "ApPlE", "output": "apple"}),
+    ("transformations", {"type": "tfn", "name": "none", "input": "PeAr", "output": "PeAr"}),
+    ("transformations", {"type": "tfn", "name": "lowercase", "input": "", "output": ""}),
 )
 
 
 def discover():
-    """Return exact source bytes, their digests and the extractor's real ledger."""
+    """Return immutable source bytes and rows from the real extractor."""
     with tempfile.TemporaryDirectory(prefix="synthetic-fruit-discovery-") as tmp:
         root = Path(tmp)
-        path = root / "operators" / "fruit-mixed.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        cases = [case for _, _, case in CASES]
-        raw = (json.dumps(cases, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
-        path.write_bytes(raw)
-        sources = {"operators/fruit-mixed.json": {"bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}}
+        sources = {}
+        for category in ("operators", "transformations"):
+            path = root / category / "fruit.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            cases = [case for kind, case in CASES if kind == category]
+            raw = (json.dumps(cases, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+            path.write_bytes(raw)
+            relpath = path.relative_to(root).as_posix()
+            sources[relpath] = {"bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}
         rows, _, ledger = extract.extract(root, "synthetic-fruit-five-case-v1")
         bindings = []
-        for row in rows:
+        for global_ordinal, row in enumerate(rows):
             source = sources[row["source"]]
-            bindings.append({"identity": {"category": row["category"], "path": row["source"], "ordinal": row["ordinal"]},
-                             "source_sha256": source["sha256"], "input_bytes": row["case"]["input"].encode("ascii")})
+            bindings.append({
+                "global_ordinal": global_ordinal,
+                "identity": {"category": row["category"], "path": row["source"], "ordinal": row["ordinal"]},
+                "source_sha256": source["sha256"],
+                "input_bytes": row["case"]["input"].encode("ascii"),
+            })
         return {"sources": sources, "discovery": ledger, "bindings": bindings}
 
 
 def accepts_changed_source(original: bytes, changed: bytes, expected_sha256: str) -> bool:
-    """Whether bytes still match an admitted digest; no re-discovery or execution."""
+    """Whether changed bytes match an admitted digest."""
     return original != changed and hashlib.sha256(changed).hexdigest() == expected_sha256
