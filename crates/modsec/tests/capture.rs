@@ -68,7 +68,7 @@ fn capture_is_visible_to_same_rule_setvar_before_or_after_capture_action() {
         (21, "capture,setvar:TX.saved=%{TX.1}"),
     ] {
         let source = format!(
-            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx (GET)\" \"id:{id},phase:1,pass,{actions}\"\n"
+            "SecRuleEngine On\nSecAction \"id:19,phase:1,pass,nolog,setvar:TX.1=earlier\"\nSecRule REQUEST_METHOD \"@rx (GET)\" \"id:{id},phase:1,pass,{actions}\"\n"
         );
         let rules = Engine.load(&source).unwrap();
         let mut tx = rules.transaction(Request::new("GET"));
