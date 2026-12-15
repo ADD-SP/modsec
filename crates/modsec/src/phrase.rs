@@ -71,6 +71,21 @@ impl PhraseMatcher {
     /// first non-whitespace byte is `#` are ignored.
     pub fn from_file(path: impl AsRef<Path>) -> Result<Self, PhraseError> {
         let contents = fs::read(path).map_err(PhraseError::Io)?;
+        Self::from_file_contents(&contents)
+    }
+
+    /// Compile a phrase matcher and retain the exact bytes read from its file.
+    /// The receipt is returned from the same read used for compilation; the
+    /// file is never reopened to construct it.
+    pub fn from_file_with_receipt(
+        path: impl AsRef<Path>,
+    ) -> Result<(Self, PhraseResourceReceipt), PhraseError> {
+        let contents = fs::read(path).map_err(PhraseError::Io)?;
+        let matcher = Self::from_file_contents(&contents)?;
+        Ok((matcher, PhraseResourceReceipt { contents }))
+    }
+
+    fn from_file_contents(contents: &[u8]) -> Result<Self, PhraseError> {
         let phrases = contents
             .split(|byte| *byte == b'\n')
             .map(|line| line.strip_suffix(b"\r").unwrap_or(line))
@@ -108,6 +123,25 @@ impl PhraseMatcher {
         Self::from_file(resolved)
     }
 
+    /// Load a phrase file relative to the rule source and retain its actual
+    /// input bytes. See [`PhraseMatcher::from_file_with_receipt`].
+    pub fn from_file_relative_to_with_receipt(
+        path: impl AsRef<Path>,
+        rule_source: impl AsRef<Path>,
+    ) -> Result<(Self, PhraseResourceReceipt), PhraseError> {
+        let path = path.as_ref();
+        let resolved = if path.is_absolute() {
+            path.to_owned()
+        } else {
+            rule_source
+                .as_ref()
+                .parent()
+                .unwrap_or_else(|| Path::new("."))
+                .join(path)
+        };
+        Self::from_file_with_receipt(resolved)
+    }
+
     /// Return whether any compiled phrase occurs in the input bytes.
     pub fn is_match(&self, input: &[u8]) -> bool {
         self.phrases.iter().any(|phrase| {
@@ -128,6 +162,19 @@ impl PhraseMatcher {
     /// Whether the matcher contains no phrases (normally false after compile).
     pub fn is_empty(&self) -> bool {
         self.phrases.is_empty()
+    }
+}
+
+/// Exact byte input successfully read for a compiled phrase-file matcher.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhraseResourceReceipt {
+    contents: Vec<u8>,
+}
+
+impl PhraseResourceReceipt {
+    /// Bytes from the successful read that supplied the compiled matcher.
+    pub fn contents(&self) -> &[u8] {
+        &self.contents
     }
 }
 
@@ -176,6 +223,25 @@ mod tests {
         assert!(matcher.is_match(b"DOG"));
         assert!(matches!(
             PhraseMatcher::from_file(path),
+            Err(PhraseError::Io(_))
+        ));
+    }
+
+    #[test]
+    fn receipt_is_the_successful_read_not_a_later_file_state() {
+        let dir =
+            std::env::temp_dir().join(format!("modsec-phrase-receipt-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("labels.txt");
+        fs::write(&path, b"first-label\n").unwrap();
+        let (matcher, receipt) = PhraseMatcher::from_file_with_receipt(&path).unwrap();
+        fs::write(&path, b"changed-label\n").unwrap();
+        assert_eq!(receipt.contents(), b"first-label\n");
+        assert!(matcher.is_match(b"FIRST-LABEL"));
+        assert!(!matcher.is_match(b"changed-label"));
+        fs::remove_dir_all(dir).unwrap();
+        assert!(matches!(
+            PhraseMatcher::from_file_with_receipt(&path),
             Err(PhraseError::Io(_))
         ));
     }
