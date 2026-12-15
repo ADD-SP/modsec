@@ -1172,7 +1172,7 @@ impl RuleSet {
     ///
     /// ```
     /// use modsec::{Engine, BodyAccess, BodyLimitAction, XmlArgsMode};
-    /// let rules = Engine.load("SecRequestBodyLimit 8192\\nSecResponseBodyAccess On\\nSecParseXmlIntoArgs On\\n")?;
+    /// let rules = Engine.load("SecRequestBodyLimit 8192\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecParseXmlIntoArgs On\n")?;
     /// assert_eq!(rules.request_body_policy().limit, 8192);
     /// assert_eq!(rules.request_body_policy().access, BodyAccess::On);
     /// assert_eq!(rules.response_body_limit(), 524288);

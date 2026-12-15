@@ -52,7 +52,7 @@ fn effective_body_access_setting_drives_downstream_fruit_label_rule() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRequestBodyAccess On\n",
-            "SecRule ARGS_POST:fruit \"@streq pear\" \"id:972001,phase:2,pass,label:fruit-seen\"\n",
+            "SecRule ARGS_POST:fruit \"@streq pear\" \"id:972001,phase:2,pass,tag:fruit-seen\"\n",
         ))
         .unwrap();
     assert_eq!(rules.request_body_policy().access, BodyAccess::On);
@@ -64,7 +64,14 @@ fn effective_body_access_setting_drives_downstream_fruit_label_rule() {
         }])
         .with_request_body(b"fruit=pear");
     let mut tx = rules.transaction(request);
-    assert_eq!(tx.process_request_headers().unwrap(), modsec::Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Continue);
-    assert_eq!(tx.labels(), &["fruit-seen"]);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].tags, ["fruit-seen"]);
 }
