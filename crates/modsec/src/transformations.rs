@@ -388,9 +388,28 @@ pub enum Transformation {
 }
 
 /// Resolve a SecLang transformation name to its built-in implementation.
-/// Names are matched case-sensitively, as in rule action parsing.
+/// Built-in spellings use the ASCII case-insensitive matching of the v3 SecLang scanner.
 pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
-    Some(match name {
+    let canonical = [
+        ("lowercase", "lowercase"), ("uppercase", "uppercase"),
+        ("trimLeft", "trimLeft"), ("trimRight", "trimRight"),
+        ("replaceNulls", "replaceNulls"), ("utf8toUnicode", "utf8toUnicode"),
+        ("trim", "trim"), ("removeWhitespace", "removeWhitespace"),
+        ("removeNulls", "removeNulls"), ("urlDecode", "urlDecode"),
+        ("urlDecodeUni", "urlDecodeUni"), ("hexEncode", "hexEncode"),
+        ("sha1", "sha1"), ("htmlEntityDecode", "htmlEntityDecode"),
+        ("jsDecode", "jsDecode"), ("escapeSeqDecode", "escapeSeqDecode"),
+        ("cssDecode", "cssDecode"), ("normalizePath", "normalizePath"),
+        ("normalisePath", "normalisePath"), ("normalizePathWin", "normalizePathWin"),
+        ("normalisePathWin", "normalisePathWin"), ("base64Decode", "base64Decode"),
+        ("base64DecodeExt", "base64DecodeExt"), ("base64Encode", "base64Encode"),
+        ("hexDecode", "hexDecode"), ("urlEncode", "urlEncode"), ("length", "length"),
+        ("parityEven7bit", "parityEven7bit"), ("parityOdd7bit", "parityOdd7bit"),
+        ("parityZero7bit", "parityZero7bit"), ("compressWhitespace", "compressWhitespace"),
+        ("cmdLine", "cmdLine"), ("replaceComments", "replaceComments"),
+        ("removeCommentsChar", "removeCommentsChar"), ("removeComments", "removeComments"),
+    ].iter().find(|(spelling, _)| spelling.eq_ignore_ascii_case(name))?.1;
+    Some(match canonical {
         "lowercase" => Transformation::Lowercase,
         "uppercase" => Transformation::Uppercase,
         "trimLeft" => Transformation::TrimLeft,
