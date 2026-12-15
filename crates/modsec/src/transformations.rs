@@ -695,10 +695,14 @@ fn base64_decode_ext(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut accumulator = 0_u32;
     let mut bits = 0_u8;
     let mut symbols = 0_usize;
-    let mut last_was_padding = false;
-    for &byte in input {
+    for (index, &byte) in input.iter().enumerate() {
         if byte == b'=' {
-            last_was_padding = true;
+            // v3.0.17 only treats padding as an early failure when the
+            // following byte is not another '=' and the decoded-symbol
+            // count leaves a single incomplete sextet.
+            if symbols % 4 == 1 && input.get(index + 1) != Some(&b'=') {
+                return value;
+            }
             continue;
         }
         let digit = match byte {
@@ -709,10 +713,6 @@ fn base64_decode_ext(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
             b'/' | b'_' => 63,
             _ => continue,
         };
-        // Padding ends the encoded payload, but ignored bytes do not.
-        if last_was_padding {
-            return value;
-        }
         symbols += 1;
         accumulator = (accumulator << 6) | u32::from(digit);
         bits += 6;
@@ -1321,6 +1321,9 @@ mod tests {
             (&b"VGVzdENhc2Ux"[..], &b"TestCase1"[..]),
             (&b"V.GVzdENhc2U="[..], &b"TestCase"[..]),
             (&b"VGVz dENh\tc2U="[..], &b"TestCase"[..]),
+            (&b"TQ=A"[..], &b"M\0"[..]),
+            (&b"TQ==A"[..], &b"M\0"[..]),
+            (&b"T=A"[..], &b"T=A"[..]),
         ] {
             assert_eq!(
                 apply_transformations(input, &[Transformation::Base64DecodeExt]).as_ref(),
