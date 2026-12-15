@@ -1201,7 +1201,22 @@ impl Engine {
                         continue;
                     }
                     "SecArgumentSeparator" => {
-                        let bytes = directive.body.trim().as_bytes();
+                        // v3.0.17 accepts an optional matching quote pair and
+                        // consumes the first whitespace-delimited value.
+                        let value = directive
+                            .body
+                            .trim()
+                            .split_ascii_whitespace()
+                            .next()
+                            .unwrap_or("");
+                        let value = if (value.starts_with('\'') && value.ends_with('\''))
+                            || (value.starts_with('"') && value.ends_with('"'))
+                        {
+                            &value[1..value.len() - 1]
+                        } else {
+                            value
+                        };
+                        let bytes = value.as_bytes();
                         if bytes.len() != 1 || !bytes[0].is_ascii() {
                             return Err(LoadError::new(line, "invalid SecArgumentSeparator value"));
                         }

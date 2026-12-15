@@ -2152,6 +2152,26 @@ fn sec_argument_separator_changes_query_splitting_only() {
 }
 
 #[test]
+fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
+    use modsec::Engine;
+    for (config, delimiter) in [
+        ("SecArgumentSeparator :\\n", b':'),
+        ("SecArgumentSeparator ':'\\n", b':'),
+        ("SecArgumentSeparator \":\"\\n", b':'),
+        ("SecArgumentSeparator ':' trailing\\n", b':'),
+    ] {
+        let config = config.replace("\\n", "\n");
+        assert_eq!(
+            Engine.load(&config).unwrap().argument_separator(),
+            delimiter
+        );
+    }
+    for config in ["SecArgumentSeparator ''\n", "SecArgumentSeparator '::'\n"] {
+        assert!(Engine.load(config).is_err());
+    }
+}
+
+#[test]
 fn configured_separator_changes_phase_one_argument_visibility() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
