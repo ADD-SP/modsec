@@ -701,7 +701,7 @@ fn base64_decode_ext(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
             // following byte is not another '=' and the decoded-symbol
             // count leaves a single incomplete sextet.
             if symbols % 4 == 1 && input.get(index + 1) != Some(&b'=') {
-                return value;
+                return Cow::Owned(Vec::new());
             }
             continue;
         }
@@ -723,7 +723,7 @@ fn base64_decode_ext(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         }
     }
     if symbols % 4 == 1 {
-        return value;
+        return Cow::Owned(Vec::new());
     }
     if output == input {
         value
@@ -1323,7 +1323,7 @@ mod tests {
             (&b"VGVz dENh\tc2U="[..], &b"TestCase"[..]),
             (&b"TQ=A"[..], &b"M\0"[..]),
             (&b"TQ==A"[..], &b"M\0"[..]),
-            (&b"T=A"[..], &b"T=A"[..]),
+            (&b"T=A"[..], &b""[..]),
         ] {
             assert_eq!(
                 apply_transformations(input, &[Transformation::Base64DecodeExt]).as_ref(),
@@ -1348,7 +1348,7 @@ mod tests {
         );
         assert_eq!(
             apply_transformations(b"A", &[Transformation::Base64DecodeExt]).as_ref(),
-            b"A"
+            b""
         );
     }
 
