@@ -3,6 +3,31 @@ import unittest
 from pathlib import Path
 from batch import batch
 class BatchKat(unittest.TestCase):
+    def test_opt_in_distinguishes_producers_and_duplicate_same_side(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); src=root/'inventory'; cfg=root/'config'; cfg.write_text('fruit')
+            digest='e'*64
+            test={'ordinal':0,'identity':{'path':'fruit.yaml','ordinal':0,'sha256':digest},'stages':[{'ordinal':0}]}
+            inv={'files':[{'path':'fruit.yaml','sha256':digest,'tests':[test]}]}
+            import json
+            src.write_text(json.dumps(inv))
+            def rec(side,status='observed'):
+                return {'root_binding':d,'digest_binding':'v1','path':'fruit.yaml','ordinal':0,'stage_ordinal':0,
+                        'sha256':digest,'status':status,'producer_id':side}
+            kw=dict(root=d,digest_source='v1',source_path=str(src),config_path=str(cfg),output_dir='raw')
+            one=batch(inv,[rec('left'),rec('right','failed')],producer_ids=('left','right'),**kw)
+            stage=one['tests'][0]['stages'][0]
+            self.assertEqual([p['status'] for p in stage['producers']],['observed','failed'])
+            duplicate=batch(inv,[rec('left'),rec('left'),rec('right')],producer_ids=('left','right'),**kw)
+            self.assertEqual([p['status'] for p in duplicate['tests'][0]['stages'][0]['producers']],['duplicate','observed'])
+            partial=batch(inv,[rec('left')],producer_ids=('left','right'),**kw)
+            self.assertEqual([p['status'] for p in partial['tests'][0]['stages'][0]['producers']],['observed','missing'])
+            unexpected=batch(inv,[rec('left'),rec('right'),rec('intruder')],producer_ids=('left','right'),**kw)
+            stage=unexpected['tests'][0]['stages'][0]
+            self.assertEqual(stage['status'],'failed')
+            self.assertEqual(stage['producers'][-1]['status'],'unexpected')
+            self.assertEqual(stage['producers'][-1]['producer_id'],'intruder')
+            self.assertEqual(stage['producers'][-1]['records'][0]['original']['producer_id'],'intruder')
     def test_same_basename_stages_failure_timeout_and_missing_sibling(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); src=root/'inventory'; cfg=root/'config'; src.write_text('{}'); cfg.write_text('fruit only')

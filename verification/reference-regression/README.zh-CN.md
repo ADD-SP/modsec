@@ -108,3 +108,5 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 `inventory_report.py INVENTORY NATIVE.jsonl RUST.jsonl DECLARATIONS.json` 生成报告而不启动生产者。两个本地批处理生产者现在为每行输出带版本的 `producer_scope`。报告按精确源根相对路径、源摘要及序号关联；保留重复声明、缺失行、重复行和孤立行；校验生产者源码摘要与检出脚本一致，Rust 清单与检出 crate manifest 一致，并核对声明的配置、初始状态、事务顺序、阶段顺序及身份与行内信封一致。旧的未证明输出仍可见但不可用于比较。加载接受性独立于执行；相同拒绝不代表执行。仅唯一且绑定充分、加载被接受的行可进入 `stage_projection`，普通状态/干预观察独立于夹具断言比较；缺失观察仍不可用。测试使用无害合成果实标签，并包含真实生产者调用；不构成语料或兼容性证据。上述证据绑定本地生产者文件及 manifest，不证明可复现 Rust 二进制/构建或 native 运行库版本，这些运行时版本仍不可用，不得从生产者名称推断。
 
 合成控制：`python3 -m unittest verification.reference-regression.test_inventory_report verification.reference-regression.test_stage_projection`。测试端到端覆盖不同目录下同名文件、实际值不同的失败断言、加载接受/拒绝/证据缺失、干预/状态及后续兄弟用例。旧的仅状态报告不支持加载或干预结论；既有断言仍是夹具判定，不代表实际执行等价。更多批次控制见 `verification/gaps/T891-native-request-metadata.md`。
+
+阶段投影 KAT 还会对固定合成 POST/GET 水果夹具调用本地锁定版 Rust 批处理生产器。测试将每个实际 phase-1 结果显式绑定到来源身份和阶段：类型化 `deny(status=418)` 投影为 418，而 `continue` 不会被伪造为状态码。加载拒绝及不可用/启动错误行仍标记不可靠。该测试仅覆盖生产器与投影，不是原生生产器对照或一般兼容性结论。

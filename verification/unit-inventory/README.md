@@ -39,6 +39,15 @@ source digest when spanning files. Both sides reuse the strict validators in
 Original fixture expectations and producer assertions remain separate; two
 failed assertions do not imply equal actuals. Missing siblings, duplicate
 identities, orphans and invalid attestations are not successful comparisons.
+The report always starts from declared discovered cases, including when either
+whole stream is absent or rejected. Additive `accounting` fields report the
+case denominator, a one-for-one `declared_case_ledger` (full category/path/ordinal/
+digest identity, discovery and pair dispositions, and observations matched by side;
+empty observations remain empty when unavailable), unique identities, duplicate declared case rows,
+source-case dispositions, paired/unavailable/ambiguous/missing-sibling counts and
+unmatched records. Failed discovery sources remain visible as unresolved sources;
+unexpected producer rows remain unmatched. A complete ledger is not necessarily
+complete pairing.
 Capture cases remain unsupported; native noncapture output is tracked in #517.
 
 ```sh
@@ -51,6 +60,6 @@ behavior. No corpus replay is claimed.
 
 ## Synthetic native producer smoke (bounded increment)
 
-Run `python3 verification/unit-inventory/run_paired_smoke.py` for the bounded paired KAT. It creates two ordinary synthetic fruit files (both `fruit.json`, distinct paths), discovers them via `extract.py`, runs the native smoke and the actual public Rust `StringOperator::Contains` producer on those same bytes, and sends both measured streams through `project_outcomes` and `paired_report`. It asserts four bound rows per side, ordinals 0/1 under both paths, and actual-value equality. No official corpus is read. Existing report and unit test entry points are reused.
+Run `python3 verification/unit-inventory/run_paired_smoke.py --output-dir /tmp/fruit-run` for the bounded paired KAT. The output directory retains the exact fixture files, discovery ledger, raw native and Rust process observations, normalized producer streams, and paired report. Raw stdout/stderr are base64-encoded from the original process bytes, so invalid UTF-8 round-trips exactly; decoded text used for framing is not substituted for raw evidence. It creates two ordinary synthetic fruit files (both `fruit.json`, distinct paths), discovers them via `extract.py`, runs the native smoke and the actual public Rust `StringOperator::Contains` producer on those same bytes, and sends both measured streams through `project_outcomes` and `paired_report`. It asserts four bound rows per side, ordinals 0/1 under both paths, and actual-value equality. No official corpus is read. Existing report and unit test entry points are reused.
 
 KAT limits: it covers only `contains` on two synthetic UTF-8 strings, both expected assertion outcomes, path/ordinal/digest association and producer row availability. It does not validate other operators, transformations, capture, the full Rust engine, upstream corpus behavior, or broad compatibility. Assertions are metadata distinct from actual equality; the report compares observed booleans even when assertions fail.

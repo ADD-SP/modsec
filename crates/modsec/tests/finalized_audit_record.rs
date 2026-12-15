@@ -9,9 +9,11 @@ fn finalized_view_is_gated_selected_ordered_and_transaction_local() {
         name: b"x-fruit",
         value: b"one",
     }];
-    let request = Request::with_uri(b"GET", b"/fruit")
+    let request = Request::with_uri(b"PATCH", b"/fruit")
+        .with_protocol(b"HTTP/1.1")
         .with_headers(&headers)
         .with_response_status(200)
+        .with_response_protocol(b"HTTP/2")
         .with_response_headers(&[Header {
             name: b"x-reply",
             value: b"two",
@@ -41,6 +43,19 @@ fn finalized_view_is_gated_selected_ordered_and_transaction_local() {
         .find(|s| s.part == AuditLogPart::B)
         .unwrap();
     assert_eq!(b.request_headers.unwrap()[0].value, b"one");
+    assert_eq!(b.request_method, Some(&b"PATCH"[..]));
+    assert_eq!(b.request_uri, Some(&b"/fruit"[..]));
+    assert_eq!(b.request_protocol, Some(&b"HTTP/1.1"[..]));
+    assert_eq!(b.response_protocol, None);
+    assert_eq!(b.response_status, None);
+    let f = record
+        .sections
+        .iter()
+        .find(|s| s.part == AuditLogPart::F)
+        .unwrap();
+    assert_eq!(f.response_protocol, Some(&b"HTTP/2"[..]));
+    assert_eq!(f.response_status, Some(200));
+    assert_eq!(f.request_method, None);
     assert!(
         record
             .sections
@@ -71,4 +86,23 @@ fn finalized_view_is_gated_selected_ordered_and_transaction_local() {
             .iter()
             .all(|s| s.request_headers != Some(&headers))
     );
+    let separate_b = separate
+        .finalized_audit_record()
+        .unwrap()
+        .sections
+        .into_iter()
+        .find(|s| s.part == AuditLogPart::B)
+        .unwrap();
+    assert_eq!(separate_b.request_method, Some(&b"POST"[..]));
+    assert_eq!(separate_b.request_uri, Some(&b""[..]));
+    assert_eq!(separate_b.request_protocol, None);
+    let separate_f = separate
+        .finalized_audit_record()
+        .unwrap()
+        .sections
+        .into_iter()
+        .find(|s| s.part == AuditLogPart::F)
+        .unwrap();
+    assert_eq!(separate_f.response_protocol, None);
+    assert_eq!(separate_f.response_status, None);
 }

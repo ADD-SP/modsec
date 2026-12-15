@@ -22,7 +22,7 @@ fn apply_rule_transformations<'a>(
 pub(super) struct EvaluationStage<'a> {
     pub phase: u8,
     /// Borrow the transaction-owned mode instead of copying a phase snapshot.
-    pub mode: &'a RuleEngineMode,
+    pub mode: &'a mut RuleEngineMode,
 }
 
 /// Iterate grouped predicates in source order. All leaves share the ordinary
@@ -635,12 +635,24 @@ pub(super) fn request_headers(
                                 }]
                             })
                         } else if selector.eq_ignore_ascii_case("RULE:logdata") {
-                            rule.logdata.as_deref().map(|value| {
-                                vec![crate::variables::Value {
-                                    key: Some(b"RULE:logdata"),
-                                    bytes: std::borrow::Cow::Borrowed(value.as_bytes()),
-                                }]
-                            })
+                            rule.logdata
+                                .as_deref()
+                                .map(|value| {
+                                    state
+                                        .expand_message_with_request(
+                                            value.as_bytes(),
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                        )
+                                        .map(|expanded| crate::variables::Value {
+                                            key: Some(b"RULE:logdata"),
+                                            bytes: std::borrow::Cow::Owned(expanded),
+                                        })
+                                        .map_err(TransactionError::State)
+                                })
+                                .transpose()?
+                                .map(|value| vec![value])
                         } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
@@ -1182,7 +1194,13 @@ pub(super) fn request_headers(
                             .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
                             .then_some(key)
                     });
-                    let count = if let Some(provider) = custom_provider {
+                    let count = if selector.eq_ignore_ascii_case("RULE:msg") {
+                        usize::from(rule.message.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:rev") {
+                        usize::from(rule.revision.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:severity") {
+                        usize::from(rule.severity.is_some())
+                    } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_values_with_request(selector.as_bytes(), request)
                             .map_err(TransactionError::Variable)?
@@ -1294,6 +1312,60 @@ pub(super) fn request_headers(
                             (
                                 value.unwrap_or_default().to_vec(),
                                 format!("IP:{name}").into_bytes(),
+                            )
+                        }),
+                    )
+                }
+                RuleCondition::ResourceValue {
+                    name,
+                    operator,
+                    parameter,
+                    negated,
+                } => {
+                    let rhs = parameter.as_bytes().to_vec();
+                    let value = resource_collection_key
+                        .as_deref()
+                        .map(|key| collections.get_resource(key, name))
+                        .transpose()
+                        .map_err(StateError::from)?
+                        .flatten();
+                    let matched = match value.as_deref() {
+                        None => false,
+                        Some(value) => match operator {
+                            MethodOperator::Custom(op) => op
+                                .evaluate(value, &rhs)
+                                .map_err(crate::TransactionError::Operator)?,
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                            MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
+                            MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
+                            MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                operator,
+                                regex,
+                                parameter.as_bytes(),
+                                &rhs,
+                                value,
+                            )?
+                            .is_some(),
+                        },
+                    };
+                    let yes = crate::operators::negate(matched, *negated);
+                    (
+                        yes,
+                        yes.then(|| {
+                            (
+                                value.unwrap_or_default(),
+                                format!("RESOURCE:{name}").into_bytes(),
                             )
                         }),
                     )
@@ -1595,6 +1667,7 @@ pub(super) fn request_headers(
                     removed_targets_by_tag.push((tag.clone(), target.clone()))
                 }
                 RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
+                RuleAction::SetRuleEngine(new_mode) => *mode = *new_mode,
                 RuleAction::ModifyAuditPart { part, add } => {
                     let parts = audit_parts.get_or_insert_with(Vec::new);
                     if *add {
@@ -1753,6 +1826,12 @@ pub(super) fn request_headers(
                                 String::from_utf8_lossy(expression).into_owned(),
                             )
                             .into());
+                        }
+                        // The initcol binding is committed after its action list.
+                        // An assignment in that same list is a native-compatible no-op;
+                        // an actually unbound assignment remains an error.
+                        if resource_collection_key.is_none() && pending_resource_key.is_some() {
+                            continue;
                         }
                         let key = resource_collection_key.as_deref().ok_or_else(|| {
                             StateError::InvalidSetVar(
@@ -2374,7 +2453,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2413,7 +2492,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("GET"),
@@ -2449,7 +2528,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::Off
+                    mode: &mut RuleEngineMode::Off
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2542,7 +2621,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2618,7 +2697,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &bad,
                 &Request::new("POST"),

@@ -10,6 +10,32 @@ fn run(rule: &str, request: Request<'_>) -> Outcome {
 }
 
 #[test]
+fn ordinary_current_rule_metadata_counts_presence_not_value_length() {
+    for (selector, metadata, expected) in [
+        ("&RULE:msg", ",msg:'pear'", "1"),
+        ("&RULE:msg", "", "0"),
+        ("&RULE:rev", ",rev:'r1'", "1"),
+        ("&RULE:rev", "", "0"),
+        ("&RULE:severity", ",severity:2", "1"),
+        ("&RULE:severity", "", "0"),
+    ] {
+        let rule = format!(
+            "SecRule {selector} \"@eq {expected}\" \"id:88901,phase:1,pass,nolog{metadata},setvar:TX.seen=ok\"\nSecRule TX:seen \"@streq ok\" \"id:88902,phase:1,deny,status:451\""
+        );
+        assert!(
+            matches!(
+                run(&rule, Request::new("GET")),
+                Outcome::Deny {
+                    status: 451,
+                    rule_id: 88902
+                }
+            ),
+            "{selector} {metadata}"
+        );
+    }
+}
+
+#[test]
 fn whole_request_collection_count_is_numeric_and_preserves_multiplicity() {
     let args = [
         Argument {
@@ -413,6 +439,102 @@ fn tx_count_streq_distinguishes_absent_and_present_empty() {
         Outcome::Deny {
             status: 403,
             rule_id: 125
+        }
+    );
+}
+
+#[test]
+fn ordinary_string_operators_match_decimal_request_and_tx_counts() {
+    let one = [Header {
+        name: b"X-fruit",
+        value: b"apple",
+    }];
+    let two = [
+        Header {
+            name: b"X-fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-other",
+            value: b"pear",
+        },
+    ];
+    for (rule, req, expected) in [
+        (
+            r#"SecRule &REQUEST_HEADERS "@contains 0" "id:130,phase:1,deny""#,
+            Request::new("GET"),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 130,
+            },
+        ),
+        (
+            r#"SecRule &REQUEST_HEADERS:X-fruit "@beginsWith 1" "id:131,phase:1,deny""#,
+            Request::new("GET").with_headers(&one),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 131,
+            },
+        ),
+        (
+            r#"SecRule &REQUEST_HEADERS "@endsWith 2" "id:132,phase:1,deny""#,
+            Request::new("GET").with_headers(&two),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 132,
+            },
+        ),
+        (
+            r#"SecRule &REQUEST_HEADERS "@streq 02" "id:133,phase:1,deny""#,
+            Request::new("GET").with_headers(&two),
+            Outcome::Continue,
+        ),
+        (
+            r#"SecRule &REQUEST_HEADERS "@contains 9" "id:134,phase:1,deny""#,
+            Request::new("GET"),
+            Outcome::Continue,
+        ),
+        (
+            r#"SecRule &REQUEST_HEADERS:X-missing "@beginsWith 1" "id:135,phase:1,deny""#,
+            Request::new("GET"),
+            Outcome::Continue,
+        ),
+    ] {
+        assert_eq!(run(rule, req), expected, "{rule}");
+    }
+
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &TX:fruit "@contains 1" "id:136,phase:1,deny,status:456""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = engine.transaction(Request::new("GET"));
+    tx.tx_set("fruit", b"apple").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 456,
+            rule_id: 136
+        }
+    );
+
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &TX:missing "@endsWith 0" "id:137,phase:1,deny,status:457""#,
+            "\n",
+        ))
+        .unwrap();
+    assert_eq!(
+        engine
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 457,
+            rule_id: 137
         }
     );
 }

@@ -18,3 +18,6 @@
 该值按借用、按字节保留，且不改变 `Request::unique_id()`（原始宿主值）。事务的
 `unique_id()` 及规则/宏读取有效值。Rust 不合成回退值，包括宿主报错后。结论仅适用于测量的
 已初始化本地请求路径。
+`EffectiveUniqueId::prepare()` 可选择生成进程内拥有的关联标签；请保持其生命周期，
+并将 `as_bytes()` 借用传给 `with_effective_unique_id`。它仅用于事务关联，不是秘密，
+也不保证全局唯一。
