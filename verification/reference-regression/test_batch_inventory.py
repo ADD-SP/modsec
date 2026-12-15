@@ -106,6 +106,21 @@ class BatchInventoryTests(unittest.TestCase):
             self.assertEqual([case["child_output"]["stdout"]["text"] for case in cases],
                              ["[]", '{"stages":null}'])
 
+    def test_nonzero_child_json_diagnostic_remains_process_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "cases.json").write_text('[{"title":"case"}]', encoding="utf-8")
+            rows = self.invoke(root, [subprocess.CompletedProcess(
+                [], 23, '{"diagnostic":"load failed"}', "child load failure")])
+            case = rows[0]
+            self.assertEqual(case["status"], "failure")
+            self.assertEqual(case["execution"], "child_nonzero_exit")
+            self.assertEqual(case["execution_disposition"], "execution_failed")
+            self.assertEqual(case["failure_scope"], "case")
+            self.assertEqual(case["child_output"]["stdout"]["text"],
+                             '{"diagnostic":"load failed"}')
+            self.assertEqual(case["reason"], "child load failure")
+
 
 if __name__ == "__main__":
     unittest.main()

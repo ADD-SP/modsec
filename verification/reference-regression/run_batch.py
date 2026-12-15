@@ -247,17 +247,6 @@ def main():
                                          "stderr": child_output_evidence(result.stderr)}}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
-            if isinstance(parsed_child, dict) and "stages" not in parsed_child:
-                item = {"source": source, **identity, "status": "failure",
-                        "category": "malformed_child_result",
-                        "execution": "child_exit_zero_result_invalid", "raw_case": record,
-                        "expected_key_dispositions": unavailable_expected_keys(
-                            record.get("expected", {}) if isinstance(record, dict) else {}),
-                        "reason": "child JSON object lacks required stages observation",
-                        "child_output": {"stdout": child_output_evidence(result.stdout),
-                                         "stderr": child_output_evidence(result.stderr)}}
-                count(item)
-                print(json.dumps(item, sort_keys=True)); continue
             if result.returncode == 0 and (
                     not isinstance(parsed_child, dict) or "stages" not in parsed_child
                     or not isinstance(parsed_child.get("stages"), list)):
@@ -270,7 +259,7 @@ def main():
                                          "stderr": child_output_evidence(result.stderr)}}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
-            if isinstance(parsed_child, dict):
+            if result.returncode == 0 and isinstance(parsed_child, dict):
                 observation = parsed_child
                 item = {"source": source, **identity, "status": "observed", "execution": "child_result_valid",
                         "raw_case": record,
@@ -311,6 +300,7 @@ def main():
                 is_load_rejection = "reference rejected fixture rules" in message
                 item = {"source": source, **identity, "execution": "child_nonzero_exit",
                         "status": "unhandled" if unsupported else "failure",
+                        "category": "child_nonzero_exit",
                         "execution_disposition": "load_rejected" if is_load_rejection else
                         "adapter_unavailable" if unsupported else "execution_failed",
                         "expected_key_dispositions": (account_expected_keys(
