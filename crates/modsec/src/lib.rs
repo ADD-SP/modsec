@@ -40,6 +40,35 @@
 //! assert_eq!(events.0.lock().unwrap().len(), 2);
 //! ```
 //!
+//! # Typed response-header call completions
+//!
+//! ```
+//! use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug, Default)]
+//! struct Calls(Arc<Mutex<Vec<PhaseCallObservation>>>);
+//! impl Observer for Calls {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_phase_call(&self, call: PhaseCallObservation) { self.0.lock().unwrap().push(call); }
+//! }
+//! let calls = Calls::default();
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", r#"SecRule RESPONSE_CONTENT_TYPE "@streq apple" "id:7201,phase:3,deny,status:403""#)).unwrap()
+//!     .with_phase_observer(calls.clone());
+//! let apple = [Header { name: b"Content-Type", value: b"apple" }];
+//! let pear = [Header { name: b"Content-Type", value: b"pear" }];
+//! let mut first = rules.transaction(Request::new("GET").with_response_headers(&apple));
+//! let mut second = rules.transaction(Request::new("GET").with_response_headers(&pear));
+//! assert!(matches!(first.process_response_headers().unwrap(), modsec::Outcome::Deny { .. }));
+//! second.process_response_headers().unwrap();
+//! first.process_response_headers().unwrap();
+//! let observations = calls.0.lock().unwrap();
+//! assert_eq!(observations.iter().map(|e| e.result).collect::<Vec<_>>(),
+//!     [PhaseCallResult::Deny, PhaseCallResult::Continue, PhaseCallResult::Continue]);
+//! assert_eq!(observations[0].transaction_id, first.observer_transaction_id());
+//! assert_ne!(observations[0].transaction_id, observations[1].transaction_id);
+//! assert_eq!(observations[2].invocation, 2);
+//! ```
+//!
 //! # Per-rule outcomes
 //!
 //! ```
