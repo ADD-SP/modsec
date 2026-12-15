@@ -1,6 +1,14 @@
 use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, Request};
 use std::sync::{Arc, Mutex};
 
+#[derive(Debug)]
+struct Fail;
+impl modsec::Action for Fail {
+    fn execute(&self, _: &mut modsec::ActionContext<'_>) -> Result<(), modsec::ActionError> {
+        Err(modsec::ActionError("synthetic phase failure".into()))
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 struct Events(Arc<Mutex<Vec<PhaseCallObservation>>>);
 impl Observer for Events {
@@ -124,4 +132,29 @@ fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events()
             (a.observer_transaction_id(), 2, PhaseCallResult::Continue),
         ]
     );
+}
+
+
+#[test]
+fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
+    for (phase, response_body) in [(4, true), (5, false)] {
+        let events = Events::default();
+        let mut actions = modsec::ActionRegistry::new();
+        actions.register("fail", Fail).unwrap();
+        let rules = Engine.load_with_actions(
+            &format!("SecRuleEngine On\nSecResponseBodyAccess On\nSecAction \"id:806,phase:{phase},pass,fail\"\n"),
+            &actions,
+        ).unwrap().with_phase_observer(events.clone());
+        let mut tx = rules.transaction(Request::new("GET").with_response_body(b"fruit"));
+        let first = if response_body { tx.process_response_body() } else { tx.process_logging() };
+        assert!(matches!(first, Err(modsec::TransactionError::Action(ref e)) if e.0 == "synthetic phase failure"));
+        let second = if response_body { tx.process_response_body() } else { tx.process_logging() };
+        assert!(matches!(second, Err(modsec::TransactionError::State(modsec::state::StateError::PreviousExecutionFailed))));
+        let got = events.0.lock().unwrap();
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0].invocation, 1); assert!(matches!(got[0].result, PhaseCallResult::Error(_)));
+        assert_eq!(got[1].invocation, 2); assert!(matches!(got[1].result, PhaseCallResult::Error(_)));
+        assert_eq!(got[0].transaction_id, tx.observer_transaction_id());
+        assert_eq!(got[1].transaction_id, tx.observer_transaction_id());
+    }
 }
