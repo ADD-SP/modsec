@@ -459,6 +459,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe delivery to the host-facing rule log channel. This is distinct
+    /// from retaining a record in `Transaction::messages()` and from `on_message`:
+    /// it is called only for an effective `log` rule with a retained message.
+    /// The borrowed record and correlation fields are valid only for this call.
+    /// Delivery is synchronous; panics are contained like other observer callbacks.
+    fn on_log_delivery(&self, _event: MessageObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.

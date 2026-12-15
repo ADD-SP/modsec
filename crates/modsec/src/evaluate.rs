@@ -1874,6 +1874,18 @@ pub(super) fn request_headers(
                                             message: &messages[occurrence],
                                         })
                                     }));
+                                let event = crate::MessageObservation {
+                                    transaction_id,
+                                    phase,
+                                    occurrence,
+                                    decision: message_contexts[occurrence].decision,
+                                    status: message_contexts[occurrence].status,
+                                    message: &messages[occurrence],
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_log_delivery(event)
+                                    }));
                             }
                         }
                         if let Some(key) = pending_ip_key.take() {
@@ -1986,6 +1998,17 @@ pub(super) fn request_headers(
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
                     })
+                }));
+                let event = crate::MessageObservation {
+                    transaction_id,
+                    phase,
+                    occurrence,
+                    decision: message_contexts[occurrence].decision,
+                    status: message_contexts[occurrence].status,
+                    message: &messages[occurrence],
+                };
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_log_delivery(event)
                 }));
             }
         }
