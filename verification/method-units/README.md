@@ -17,19 +17,19 @@ Reference environment: installed unmodified libmodsecurity 3.0.17 (`pkg-config` 
 
 ## Results
 
-Native output (the library emits one expected warning log for the first `pass,log` rule):
+Native output. The first matching rule denies with status 410 and the later rule would deny with 411; observing 410 is a discriminating public outcome proving the first unit's rule executes first. `messages=` is not used as evidence (this probe does not retrieve native match messages):
 
 ```
-ordered accepted first_rules=1 second_rules=1 phase1=1 intervention=1 status=411
+ordered accepted first_rules=1 second_rules=1 phase1=1 intervention=1 status=410
  duplicate first=1 second=-1 error=Rule id: 995912 is duplicated
 unsupported_chain first=1 second=-1 error=Rules must have an ID. File: chain-second.conf at line: 1
 ```
 
-Rust public API: `cargo test -p modsec --locked --test method_units` passes 7 tests. `first_and_second_unit_rules_retain_source_order_and_origin` proves both rules match PEAR and the first message precedes the second; the second rule denies with status 411. `duplicate_ids_across_units_are_rejected` rejects ID 995912 and attributes the diagnostic to `second-fruit.conf`. `rejects_out_of_scope_directives_and_preserves_origin_diagnostic` rejects chain composition with source attribution. The earlier `first_explicit_mode_controls_distinct_method_unit` verifies first explicit engine mode remains authoritative, not altered by this comparison.
+Rust public API: `cargo test -p modsec --locked --test method_units` passes 8 tests. `first_matching_unit_rule_wins_before_later_deny` mirrors the native discriminating statuses and observes 410, not 411, plus the first rule's message. `first_and_second_unit_rules_retain_source_order_and_origin` separately proves both rules match PEAR and the first message precedes the second; the second rule denies with status 411. `duplicate_ids_across_units_are_rejected` rejects ID 995912 and attributes the diagnostic to `second-fruit.conf`. `rejects_out_of_scope_directives_and_preserves_origin_diagnostic` rejects chain composition with source attribution. The earlier `first_explicit_mode_controls_distinct_method_unit` verifies first explicit engine mode remains authoritative, not altered by this comparison.
 
 | Case | Native independent loads | Rust public API | Assessment |
 |---|---|---|---|
-| Ordinary rule in each unit; PEAR | Both calls accept (1 rule each); both match, intervention 411 | Both sources load; both messages observed in order; deny 411 | Compatible for tested acceptance/order/effect |
+| Ordinary rule in each unit; PEAR | Both calls accept (1 rule each); status 410 from first rule rather than later status 411 | First-rule status 410 observed, later status 411 not reached; separate test confirms both messages in source order | Compatible for tested acceptance/order/effect; native ordering is inferred from discriminating public intervention, not message enumeration |
 | Duplicate ID 995912 | First accepts, second rejects | Rejects; source is second unit | Compatible rejection; diagnostic text differs |
 | Unsupported chain composition | First chain-bearing unit loads; a continuation lacking an ID in the second independent load is rejected (no cross-load continuation) | Chain action is rejected as unsupported at its source | Both fail to compose a chain across units; native's reported missing-ID diagnostic is its loader behavior |
 

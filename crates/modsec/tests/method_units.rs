@@ -124,6 +124,32 @@ fn first_and_second_unit_rules_retain_source_order_and_origin() {
 }
 
 #[test]
+fn first_matching_unit_rule_wins_before_later_deny() {
+    let rules = Engine.load_method_units(
+        ConfigSource::new("first-fruit.conf", "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:995910,phase:1,deny,status:410,msg:'first-fruit'\"\n"),
+        ConfigSource::new("second-fruit.conf", "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:995911,phase:1,deny,status:411,msg:'second-fruit'\"\n"),
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("PEAR"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 410,
+            rule_id: 995910
+        }
+    );
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("first-fruit"))
+    );
+    assert!(
+        !tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("second-fruit"))
+    );
+}
+
+#[test]
 fn duplicate_ids_across_units_are_rejected() {
     let error = Engine.load_method_units(
         ConfigSource::new("first-fruit.conf", "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:995912,phase:1,pass\"\n"),

@@ -7,7 +7,7 @@
 static const std::string first =
     "SecRuleEngine On\n"
     "SecRule REQUEST_METHOD \"@streq PEAR\" "
-    "\"id:995910,phase:1,pass,log,msg:'first-fruit'\"\n";
+    "\"id:995910,phase:1,deny,status:410,msg:'first-fruit'\"\n";
 static const std::string second =
     "SecRule REQUEST_METHOD \"@streq PEAR\" "
     "\"id:995911,phase:1,deny,status:411,msg:'second-fruit'\"\n";
