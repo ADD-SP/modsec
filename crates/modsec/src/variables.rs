@@ -587,7 +587,13 @@ impl RequestVariables {
                     })
                     .map(|value| vec![value])
             }),
-            b"QUERY_STRING" => request.uri_query().and_then(one),
+            // The native scalar is initialized to an empty byte string even
+            // when the request target has no query delimiter. Keep this
+            // distinct from a missing keyed dictionary member below.
+            b"QUERY_STRING" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(request.uri_query().unwrap_or_default()),
+            }]),
             b"REQUEST_HEADERS" => Some(headers(request.headers())),
             b"REQUEST_HEADERS_NAMES" => Some(
                 request
@@ -992,7 +998,12 @@ mod tests {
         let req = Request::with_uri(&[0xff], &[b'/', 0xfe]);
         let value = RequestVariables::resolve(&req, b"request_method").unwrap();
         assert_eq!(value[0].bytes.as_ref(), &[0xff]);
-        assert_eq!(RequestVariables::resolve(&req, b"QUERY_STRING"), None);
+        assert_eq!(
+            RequestVariables::resolve(&req, b"QUERY_STRING").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b""
+        );
     }
 
     #[test]

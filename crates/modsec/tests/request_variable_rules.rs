@@ -872,6 +872,50 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
 }
 
 #[test]
+fn query_string_scalar_is_initialized_without_delimiter_and_keeps_boundaries() {
+    for (id, uri) in [(7101, b"/fruit".as_slice()), (7102, b"/fruit?")] {
+        assert_eq!(
+            run(
+                &format!(r#"SecRule QUERY_STRING "@rx ^$" "id:{id},phase:1,deny"#),
+                Request::with_uri(b"GET", uri)
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+        assert_eq!(
+            run(
+                &format!(r#"SecRule QUERY_STRING "@eq 0" "id:{id},phase:1,deny,t:length"#),
+                Request::with_uri(b"GET", uri)
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+    }
+    assert_eq!(
+        run(
+            r#"SecRule QUERY_STRING "@streq label=pear" "id:7103,phase:1,deny""#,
+            Request::with_uri(b"GET", b"/fruit?label=pear")
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7103
+        }
+    );
+    // A missing dictionary member remains absent, not an empty scalar.
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_GET:missing "@rx ^$" "id:7104,phase:1,deny""#,
+            Request::with_uri(b"GET", b"/fruit?label=pear")
+        ),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
     type UriCase<'a> = (&'a [u8], &'a [u8], &'a [u8], &'a [u8]);
     let cases: &[UriCase<'_>] = &[
