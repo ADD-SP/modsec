@@ -37,6 +37,24 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
 }
 
 #[test]
+fn ordinary_msg_projection_preserves_transaction_phase_and_effective_decision() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:12,phase:1,pass,msg:'ordinary'\"",
+        )
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("POST"));
+    assert_eq!(transaction.process_request_headers().unwrap(), Outcome::Continue);
+    let record = &transaction.messages()[0];
+    assert_eq!(record.rule_id, 12);
+    assert_ne!(record.transaction_id, 0);
+    assert_eq!(record.phase, 1);
+    assert_eq!(record.decision, modsec::RuleMessageDecision::Ordinary);
+    assert_eq!(record.status, None);
+    assert_eq!(record.message.as_deref(), Some("ordinary"));
+}
+
+#[test]
 fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

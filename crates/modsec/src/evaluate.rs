@@ -1406,11 +1406,6 @@ pub(super) fn request_headers(
                     request,
                 )?;
                 crate::RuleMessage {
-                    transaction_id: 0,
-                    phase: 1,
-                    decision: crate::RuleMessageDecision::Ordinary,
-                    status: None,
-                    origin: None,
                     message: Some(String::from_utf8_lossy(&expanded).into_owned()),
                     ..message
                 }
