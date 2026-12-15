@@ -1527,6 +1527,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        let result = self.process_request_body_inner();
+        self.observe_result(2, &result);
+        result
+    }
+
+    fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         let decision = self
             .ruleset
             .request_body_policy
@@ -1799,7 +1806,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
-        if phase < 4 {
+        if phase != 2 && phase < 4 {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
         let evaluated = evaluate::request_headers(
@@ -1825,7 +1832,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         match evaluated {
             Ok((outcome, messages)) => {
                 self.messages.extend(messages);
-                if phase < 4 {
+                if phase != 2 && phase < 4 {
                     self.observe_phase_number(
                         phase,
                         PhaseBoundary::Finished,
@@ -1840,7 +1847,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             }
             Err(error) => {
                 self.processing_failed = true;
-                if phase < 4 {
+                if phase != 2 && phase < 4 {
                     self.observe_phase_number(
                         phase,
                         PhaseBoundary::Finished,
@@ -2531,6 +2538,32 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             ]
         );
         assert_eq!(events.iter().filter(|e| e.phase == 5).count(), 2);
+    }
+
+    #[test]
+    fn request_body_observer_brackets_disabled_inspection_early_return() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecRequestBodyAccess Off\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            observer.0.lock().unwrap().as_slice(),
+            &[
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Continue)
+                },
+            ]
+        );
     }
 
     #[derive(Debug)]
