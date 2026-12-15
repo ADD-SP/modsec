@@ -14,6 +14,7 @@ engine behavior from verification-adapter faults.
 - [JSON-NATIVE-NAMES-001](JSON-NATIVE-NAMES-001.md) — nested JSON native effective argument names remain unverified; aggregate native value comparison and probe limitation recorded.
 - [ARGS-NAMES-JSON-001](ARGS-NAMES-JSON-001.md) — Rust named `ARGS_NAMES` selectors match JSON keys where native v3.0.17 selectors miss (open; prefix-specific native behavior unresolved).
 - [ACT-MESSAGE-VISIBILITY-001](ACT-MESSAGE-VISIBILITY-001.md) — SecAction tags without `msg` create no host-visible transaction message.
+- [TX-MESSAGE-SNAPSHOT-001](TX-MESSAGE-SNAPSHOT-001.md) — ordinary SecRule messages observe same-rule TX writes; fix in PR #295, independent replay pending.
 - [VERIF-UNIT-REPLAY-FRAMING](VERIF-UNIT-REPLAY-FRAMING.md): replay wire framing
   fault identified on merged #113; corrected follow-up is awaiting independent confirmation.
 - [SETVAR-HEADER-DUPLICATE-001](SETVAR-HEADER-DUPLICATE-001.md): native macro lookup selects the last matching duplicate header; fix and independent re-verification pending.
