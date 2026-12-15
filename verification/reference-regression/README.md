@@ -88,6 +88,30 @@ Rust-side inventory/join parity remains future work in the Rust batch adapter.
 
 ### Native batch stage projection
 
+#### Paired local stage-producer KAT boundary (T-1158)
+
+This adapter currently cannot make a paired same-rule-byte measurement. The
+native `run_batch.py` public entrypoint accepts a directory of regression JSON
+records; its `rules` field is interpreted as fixture data by `run_fixture.py`.
+The Rust `run_rust_batch.py` entrypoint accepts a different JSON record
+protocol, and converts its `rules` array into Engine input by appending LF to
+each decoded string. Their source identity, input bytes, and invocation
+contracts are therefore distinct. `stage_projection.py` projects already
+produced records; it does not invoke either producer or attest a common source.
+
+Consequently no result from these interfaces alone may claim that one physical
+SecLang byte buffer was fed through both producers, that both measured
+observations belong to the same actual execution stage, or that a paired report
+contains both producers. Synthetic projection records are not a substitute.
+Missing or invalid source-stage binding must remain unavailable/unreliable.
+The missing interface is a named-input-only coordinator (or producer API)
+which takes one byte buffer, derives both producer inputs without changing the
+SecLang bytes consumed by Engine/reference, records that exact digest, invokes
+both public producers on the same named benign request, and returns the two
+unaltered raw observations plus explicit stage/lifecycle bindings in one
+report. Until that exists, no paired stage result is asserted here. No corpus,
+default inventory, host effect, or traffic is involved in this limitation.
+
 `adapt_native_batch` consumes the real `run_batch.py` row fields: `source_root`,
 `relative_path`, `source_sha256`, `ordinal`, `execution`, `child_exit_code`, and
 `observation.stages`. Each explicit manifest binding names `source_index` and
@@ -102,6 +126,22 @@ evidence is unavailable, and a rejected/failed run is unreliable. Synthetic
 fruit-label projection tests are schema KATs, not native HTTP-status claims.
 
 ## 中文说明
+
+### 配对本地阶段生产器 KAT 边界（T-1158）
+
+当前适配器无法完成同一规则字节的配对测量。原生 `run_batch.py` 公共入口接收
+回归 JSON 记录目录，由 `run_fixture.py` 按夹具协议解释 `rules` 字段；Rust
+`run_rust_batch.py` 接收不同的 JSON 协议，并将规则数组中的解码字符串逐条追加 LF
+转换为 Engine 输入。两者的输入字节、来源标识和调用约定不同。`stage_projection.py`
+只投影已生成记录，不调用生产器，也不证明二者具有共同来源。
+
+因此，现有接口不能支持“同一物理 SecLang 字节缓冲区输入两个生产器”、“两个实测观察
+属于同一真实执行阶段”或“配对报告包含两个生产器”等结论。合成投影记录不能替代实际
+观察。缺失或无效的来源阶段绑定必须保持不可用/不可靠。缺少的接口是仅接受命名输入的
+协调器（或生产器 API）：接收单一字节缓冲区，派生两端输入且不改变 Engine/原生端所消费的
+SecLang 字节，记录该字节的精确摘要，对同一个命名的良性请求调用两个公共生产器，并在单一
+报告返回两端未经修改的原始观察以及显式阶段/生命周期绑定。在该接口实现前，不声称存在
+配对阶段结果。此限制不涉及语料、默认清单、宿主副作用或流量。
 
 运行器另输出有序 `phase_calls`，依次记录请求头、请求体、响应头、响应体和
 日志阶段。`called` 表示确实调用了原生 API；未调用的请求体阶段显式记为
