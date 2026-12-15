@@ -2087,3 +2087,20 @@ fn late_phase_default_duration_projects_in_message_and_explicit_message_override
     assert!(fractional.bytes().all(|byte| byte.is_ascii_digit()));
     assert_eq!(messages[1].message.as_deref(), Some("literal override"));
 }
+
+#[test]
+fn ordinary_phase_one_message_bytes_are_available_by_occurrence() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99001,phase:1,pass,log,msg:'fruit café'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99002,phase:1,pass,log,msg:'not retained'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit café"));
+    assert_eq!(tx.message_text_bytes(0), Some("fruit café".as_bytes()));
+    assert_eq!(tx.message_text_bytes(1), None);
+}
