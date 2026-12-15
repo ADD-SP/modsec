@@ -1,0 +1,7 @@
+SecRuleEngine On
+SecRule &ARGS_NAMES "@eq 1" "id:98103,phase:2,pass,log,msg:'p2',setvar:tx.one2=matched"
+SecRule &ARGS_NAMES "@eq 1" "id:98104,phase:5,pass,log,msg:'p5',setvar:tx.one5=matched"
+SecRule &ARGS_NAMES "@eq 2" "id:98105,phase:2,pass,log,msg:'p2two',setvar:tx.two2=matched"
+SecRule &ARGS_NAMES "@eq 2" "id:98106,phase:5,pass,log,msg:'p5two',setvar:tx.two5=matched"
+SecRule &ARGS "@eq 2" "id:98107,phase:5,pass,log,msg:'args',setvar:tx.args5=matched"
+SecRule ARGS_COMBINED_SIZE "@eq 19" "id:98108,phase:5,pass,log,msg:'combined-size',setvar:tx.size5=matched"

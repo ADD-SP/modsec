@@ -63,6 +63,47 @@ fn logging_projection_counts_repeated_query_names_without_changing_args_count() 
 }
 
 #[test]
+fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
+    let rules = Engine
+        .load(include_str!("../../../verification/gaps/ARGS-NAMES-LOG-001.rules"))
+        .unwrap();
+
+    let mut single = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple"));
+    single.process_request_headers().unwrap();
+    single.process_request_body().unwrap();
+    assert_eq!(single.tx_get("one2").unwrap(), Some(b"matched".as_slice()));
+    single.process_response_headers().unwrap();
+    single.process_response_body().unwrap();
+    single.process_logging().unwrap();
+    assert_eq!(single.tx_get("one5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(single.tx_get("two5").unwrap(), None);
+
+    let mut repeated =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple&fruit=pear"));
+    repeated.process_request_headers().unwrap();
+    repeated.process_request_body().unwrap();
+    assert_eq!(repeated.tx_get("two2").unwrap(), Some(b"matched".as_slice()));
+    repeated.process_response_headers().unwrap();
+    repeated.process_response_body().unwrap();
+    repeated.process_logging().unwrap();
+    assert_eq!(repeated.tx_get("two5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(repeated.tx_get("args5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(repeated.tx_get("size5").unwrap(), Some(b"matched".as_slice()));
+
+    let mut absent = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert_eq!(absent.tx_get("one2").unwrap(), None);
+    absent.process_response_headers().unwrap();
+    absent.process_response_body().unwrap();
+    absent.process_logging().unwrap();
+    assert_eq!(absent.tx_get("one5").unwrap(), None);
+    assert_eq!(absent.tx_get("two5").unwrap(), None);
+    assert_eq!(absent.tx_get("args5").unwrap(), None);
+    assert_eq!(absent.tx_get("size5").unwrap(), None);
+}
+
+#[test]
 fn logging_projection_preserves_explicit_host_argument_source_precedence() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98110,phase:2,pass,nolog,setvar:tx.p2=matched\"\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98111,phase:5,pass,nolog,setvar:tx.p5=matched\"\n")
