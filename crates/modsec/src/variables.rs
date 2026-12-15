@@ -361,7 +361,7 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"ARGS_NAMES") {
                 return Some(
-                    argument_slices(request.argument_view())
+                    combined_argument_slices(request)
                         .into_iter()
                         .flat_map(|args| args.iter())
                         .filter(|argument| argument.name.eq_ignore_ascii_case(key))
@@ -412,6 +412,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"MULTIPART_PART_HEADERS") {
                 return Some(multipart_header_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"MULTIPART_NAME") {
+                return Some(multipart_name_values(request, Some(key)));
+            }
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
             }
@@ -447,6 +450,7 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
+            b"MULTIPART_NAME" => Some(multipart_name_values(request, None)),
             b"MULTIPART_BOUNDARY_QUOTED" => request
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
@@ -610,11 +614,11 @@ impl RequestVariables {
                     .collect(),
             ),
             b"FILES_SIZES" => Some(file_size_values(request, None)),
-            b"ARGS" => Some(arguments_view(request.argument_view())),
+            b"ARGS" => Some(combined_arguments_view(request)),
             b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
             b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
             b"ARGS_NAMES" => Some(
-                argument_slices(request.argument_view())
+                combined_argument_slices(request)
                     .into_iter()
                     .flat_map(|args| args.iter())
                     .map(|a| Value {
@@ -624,7 +628,7 @@ impl RequestVariables {
                     .collect(),
             ),
             b"ARGS_COUNT" => Some(vec![count_value(
-                argument_slices(request.argument_view())
+                combined_argument_slices(request)
                     .iter()
                     .map(|args| args.len())
                     .sum(),
@@ -640,7 +644,7 @@ impl RequestVariables {
             // ModSecurity exposes this as one numeric, byte-oriented scalar:
             // sum the decoded name and value lengths for every request arg.
             b"ARGS_COMBINED_SIZE" => Some(vec![count_value(
-                argument_slices(request.argument_view())
+                combined_argument_slices(request)
                     .iter()
                     .flat_map(|args| args.iter())
                     .map(|argument| argument.name.len() + argument.value.len())
@@ -713,7 +717,7 @@ impl RequestVariables {
 
     /// Resolve every occurrence of an argument, preserving order and duplicates.
     pub fn argument<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
-        argument_slices(request.argument_view())
+        combined_argument_slices(request)
             .into_iter()
             .flat_map(|args| args.iter())
             .filter(|a| a.name.eq_ignore_ascii_case(wanted))
@@ -791,6 +795,20 @@ fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) 
     values
 }
 
+fn multipart_name_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    let Some(arguments) = request.multipart_arguments() else {
+        return Vec::new();
+    };
+    arguments
+        .iter()
+        .filter(|arg| wanted.is_none_or(|key| arg.name.as_bytes().eq_ignore_ascii_case(key)))
+        .map(|arg| Value {
+            key: Some(arg.name.as_bytes()),
+            bytes: Cow::Borrowed(arg.name.as_bytes()),
+        })
+        .collect()
+}
+
 fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
     request
         .upload_metadata()
@@ -825,8 +843,16 @@ fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
     }
 }
 
-fn arguments_view<'a>(view: ArgumentView<'a>) -> Vec<Value<'a>> {
-    argument_slices(view)
+fn combined_argument_slices<'a>(request: &'a Request<'_>) -> Vec<&'a [Argument<'a>]> {
+    let mut slices = argument_slices(request.argument_view());
+    if let Some(json) = request.json_arguments() {
+        slices.push(json);
+    }
+    slices
+}
+
+fn combined_arguments_view<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
+    combined_argument_slices(request)
         .into_iter()
         .flat_map(arguments)
         .collect()

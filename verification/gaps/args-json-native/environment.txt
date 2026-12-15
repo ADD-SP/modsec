@@ -1,0 +1,99 @@
+Tue Dec 15 09:47:42 UTC 2026
+Linux b5b74316cb94 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 GNU/Linux
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /opt/modsecurity-3.0.17/src/.libs/libmodsecurity.so.3.0.17
+	linux-vdso.so.1 (0x00007fff199fc000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007402befcc000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007402bef8e000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007402bedd6000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007402bed92000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007402bece1000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007402becda000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007402becd3000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007402becc7000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007402bea61000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007402bea34000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007402be83e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007402bf337000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007402be814000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007402be7e2000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007402be7af000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007402be791000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007402be748000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007402be732000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007402be622000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007402bdfe4000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007402bdf8e000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007402bdf2a000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007402bdf19000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007402bde4d000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007402bde3f000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007402bde1f000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007402bddee000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007402bdcfe000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007402bdb14000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007402bd8eb000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007402bd8a0000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007402bd84a000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007402bd7c0000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007402bd6e6000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007402bd6b8000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007402bd6b2000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007402bd6a4000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007402bd688000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007402bd663000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007402bd4c2000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007402bd4ac000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007402bd4a5000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007402bd494000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007402bd485000)
+CURL_CFLAGS='-DWITH_CURL -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1  -DWITH_CURL_SSLVERSION_TLSv1_2'
+CURL_DISPLAY='-lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 '
+CURL_FOUND='1'
+CURL_LDADD='-lcurl '
+CURL_LDFLAGS=''
+CURL_VERSION='8.14.1'
+GEOIP_CFLAGS='-DWITH_GEOIP -I/usr/include/ '
+GEOIP_DISPLAY='-lGeoIP , -I/usr/include/ '
+GEOIP_FOUND='1'
+GEOIP_LDADD='-lGeoIP '
+GEOIP_LDFLAGS=''
+GEOIP_VERSION='1.6.12'
+LIBINJECTION_VERSION=''
+LIBXML2_CFLAGS='-DWITH_LIBXML2 -I/usr/include/libxml2 '
+LIBXML2_DISPLAY='-lxml2 , -I/usr/include/libxml2 '
+LIBXML2_FOUND='1'
+LIBXML2_LDADD='-lxml2 '
+LIBXML2_LDFLAGS=''
+LIBXML2_VERSION='2.9.14'
+LMDB_CFLAGS=''
+LMDB_DISPLAY=''
+LMDB_FOUND='2'
+LMDB_LDADD=''
+LMDB_LDFLAGS=''
+LMDB_VERSION='0.9.31'
+PCRE2_CFLAGS=' '
+PCRE2_DISPLAY='-lpcre2-8 , '
+PCRE2_FOUND='1'
+PCRE2_LDADD='-lpcre2-8 '
+PCRE2_LDFLAGS=''
+PCRE2_VERSION='10.46'
+SSDEEP_CFLAGS='-DWITH_SSDEEP -I/usr/include'
+SSDEEP_DISPLAY='/usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include'
+SSDEEP_FOUND='1'
+SSDEEP_LDADD='-lfuzzy'
+SSDEEP_LDFLAGS='-L/usr/lib/x86_64-linux-gnu'
+SSDEEP_VERSION='unknown'
+YAJL_CFLAGS=' -DWITH_YAJL -I/usr/include'
+YAJL_DISPLAY='-lyajl ,  -DWITH_YAJL -I/usr/include'
+YAJL_FOUND='1'
+YAJL_LDADD='-lyajl '
+YAJL_LDFLAGS=''
+YAJL_VERSION='2.1.0'
+YAJL_VERSION_FALSE='#'
+YAJL_VERSION_TRUE=''
+204a130f4b5edaadbb309d6a615815b54944c473
