@@ -51,7 +51,7 @@ int main() {
     const std::string text =
       "SecRuleEngine On\n"
       "SecRule REQUEST_METHOD \"@streq GET\" \"id:9020,phase:1,pass,setvar:tx.label=%{WEBAPPID}\"\n"
-      "SecRule TX:label \"@streq expected-nonempty\" \"id:9021,phase:1,deny,status:422\"\n";
+      "SecRule TX:label \"@rx ^$\" \"id:9021,phase:1,deny,status:422\"\n";
     const int loaded = rules.load(text.c_str());
     Transaction tx(&ms, &rules, nullptr);
     tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
@@ -59,6 +59,26 @@ int main() {
     const int rc = tx.processRequestHeaders(); ModSecurityIntervention intervention{};
     const bool has = tx.intervention(&intervention);
     std::cout << "OMITTED_ASSIGNMENT LOAD=" << loaded << " HEADER=" << rc
+              << " INTERVENTION=" << has;
+    if (has) std::cout << " STATUS=" << intervention.status;
+    std::cout << "\n";
+  }
+
+  // Negative control: without the assignment, TX:label is absent; the same
+  // empty regex must not match it.
+  {
+    RulesSet rules;
+    const std::string text =
+      "SecRuleEngine On\n"
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:9030,phase:1,pass\"\n"
+      "SecRule TX:label \"@rx ^$\" \"id:9031,phase:1,deny,status:423\"\n";
+    const int loaded = rules.load(text.c_str());
+    Transaction tx(&ms, &rules, nullptr);
+    tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+    tx.processURI("/", "GET", "1.1"); tx.addRequestHeader("Host", "localhost");
+    const int rc = tx.processRequestHeaders(); ModSecurityIntervention intervention{};
+    const bool has = tx.intervention(&intervention);
+    std::cout << "ABSENT_CONTROL LOAD=" << loaded << " HEADER=" << rc
               << " INTERVENTION=" << has;
     if (has) std::cout << " STATUS=" << intervention.status;
     std::cout << "\n";
