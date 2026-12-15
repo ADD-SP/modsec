@@ -65,3 +65,10 @@ let rules = Engine.load_with_variables(
 重复成员。现有计数目标转换仍在计数后对十进制计数应用。未注册名称、不支持的
 自定义排除形式和非数值计数运算符仍会明确报加载错误。本说明描述 Rust 提供者
 合约，不宣称与原生自定义提供者行为一致。
+
+可选的 `try_resolve_values_with_context(selector, request, context)` 钩子还会
+提供当前事务只读的 `ExtensionContext`。注册变量可读取同阶段或更早阶段中先前
+注册动作写入的字节值。默认实现委托给 `try_resolve_values_with_request`，因此
+现有实现（包括 fallible 覆盖）保持原行为。缺失标签仍可区分（`None`）；这些值
+不会持久化、跨事务共享，也不会暴露给原生变量。选择器和计数目标沿用其他注册变量
+目标的同一 provider 路径。

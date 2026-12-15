@@ -106,3 +106,12 @@ transformations apply to the decimal count after counting. Unregistered names,
 unsupported custom exclusions and non-numeric count operators remain explicit
 load errors. This documents the Rust provider contract, not a claim of native
 custom-provider parity.
+
+An opt-in `try_resolve_values_with_context(selector, request, context)` hook
+also exposes the current transaction's read-only `ExtensionContext`. This lets
+a registered variable consume byte values written by an earlier registered
+action in the same phase or an earlier phase. Its default delegates to
+`try_resolve_values_with_request`, preserving existing implementations and
+fallible overrides. Missing labels remain distinguishable (`None`); values are
+not persisted, shared between transactions, or exposed to native variables.
+Selectors/counts use the same provider path as other custom variable targets.
