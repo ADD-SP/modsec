@@ -1542,12 +1542,15 @@ pub(super) fn request_headers(
                             )
                             .into());
                         }
-                        let value = state.expand_bytes_with_context(
+                        let value = state.expand_global_setvar_value(
                             &rest[separator + 1..],
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
+                            Some(request),
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
                         )?;
                         global_binding
                             .set_for(
