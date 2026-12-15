@@ -58,6 +58,9 @@ class ProducerConversionTests(unittest.TestCase):
             convert_rust(rust([[41]]).rstrip("\n"), SOURCE)
         with self.assertRaises(ValueError):
             convert_rust("LOAD\tok\t1\nSTAGE\t0\tLOGGING\tContinue\t41\n", SOURCE)
+        # Unknown records must not be silently discarded beside valid records.
+        with self.assertRaises(ValueError):
+            convert_rust(rust([[41]]).replace("LOAD\tok\t1\n", "LOAD\tok\t1\nMYSTERY\tok\n"), SOURCE)
 
 
 if __name__ == "__main__":

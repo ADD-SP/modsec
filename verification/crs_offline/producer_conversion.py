@@ -121,6 +121,8 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
                     raise ValueError("malformed Rust stored rule ID channel") from exc
         elif f[0] == "FRAME" and len(f) > 1 and f[1] == "error":
             raise ValueError("Rust bridge framing error")
+        else:
+            raise ValueError("unexpected Rust transcript record")
     if load_count != 1 or not calls:
         raise ValueError("missing load or stage records")
     allowed_phases = {"HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"}
