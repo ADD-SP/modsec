@@ -980,7 +980,10 @@ pub(super) fn compile(
                     }
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
-                let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                // Native SecAction rules default to request headers (phase 1), independent
+                // of SecDefaultAction declarations; those defaults affect actions,
+                // not scheduling.
+                let phase = phase.unwrap_or(1);
                 // v3.0.17 does not apply the SecRule ID uniqueness check to
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
