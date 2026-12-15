@@ -1,0 +1,3 @@
+# Request path labels
+
+`REQUEST_FILENAME` and `REQUEST_BASENAME` use the percent-decoded request-target path before `?`, matching the ordinary v3.0.17 `processURI` behavior. `REQUEST_BASENAME` is absent if the decoded path has no separator or its final component is empty (including a trailing slash). `REQUEST_URI_PATH` remains the raw path bytes; `REQUEST_URI_RAW` remains the complete raw target. Filename labels may therefore allocate owned bytes, while the raw URI fields remain borrowed. This implementation does not access the filesystem or map the label to a filesystem path. Malformed escapes and unusual URI forms are outside the confirmed compatibility scope.

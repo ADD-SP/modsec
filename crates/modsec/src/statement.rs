@@ -110,7 +110,7 @@ peg::parser! {
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
-            "SecStatusEngine" / "SecUnicodeMapFile" / "SecAuditLog" /
+            "SecStatusEngine" / "SecWebAppId" / "SecUnicodeMapFile" / "SecAuditLog" /
             "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
         pub rule declaration() -> (usize, usize, usize) =
 
