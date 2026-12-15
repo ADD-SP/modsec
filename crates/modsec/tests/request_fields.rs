@@ -2146,6 +2146,26 @@ fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
 }
 
 #[test]
+fn xml_empty_leaf_is_projected_but_self_closing_leaf_is_not() {
+    let body = b"<root><fruit></fruit><fruit/><fruit>pear</fruit></root>";
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:209950,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:xml.root.fruit \"@streq\" \"id:209951,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny { status: 403, rule_id: 209951 }
+    );
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(args.len(), 2);
+    assert_eq!(args[0].name.as_bytes(), b"xml.root.fruit");
+    assert!(args[0].value.is_empty());
+    assert_eq!(args[1].name.as_bytes(), b"xml.root.fruit");
+    assert_eq!(args[1].value.as_bytes(), b"pear");
+}
+
+#[test]
 fn xml_parse_into_args_defaults_and_rejects_invalid_mode() {
     let default = modsec::Engine
         .load(

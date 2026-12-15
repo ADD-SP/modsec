@@ -32,7 +32,7 @@ pub(crate) fn leaf_arguments(source: &str) -> Result<Vec<XmlValue>, XmlError> {
         .filter(|node| node.children().all(|child| !child.is_element()))
         .filter_map(|node| {
             let value = element_string_value(node);
-            (!value.is_empty()).then(|| XmlValue {
+            Some(XmlValue {
                 value,
                 attribute: None,
                 element_path: Some(element_path(node)),
