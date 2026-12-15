@@ -46,6 +46,18 @@ class EngineStageTests(unittest.TestCase):
         self.assertEqual(ledger[0]["reason"], "no bridge observation")
         self.assertEqual(ledger[-1]["status"], "unobserved")
 
+    def test_bridge_caller_error_and_unknown_status_are_not_successful_outcomes(self):
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "case.yaml"
+            fixture.write_text('''tests:\n- test_id: x\n  stages:\n  - input: {method: GET}\n''')
+            case = parse_fixture(fixture.read_bytes(), fixture.name)[0]
+        ledger = invocation_ledger(case, "STAGE\\t0\\tHEADERS\\terror\\tcaller_error\\nSTAGE\\t0\\tLOGGING\\tunexpected\\n")
+        self.assertEqual(ledger[0]["status"], "error")
+        self.assertEqual(ledger[0]["result"], "caller_error")
+        self.assertEqual(ledger[-1]["status"], "error")
+        self.assertIn("unrecognized bridge status", ledger[-1]["result"])
+
     def test_unsupported_fields_and_assertions_are_not_hidden(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"

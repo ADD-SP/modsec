@@ -55,9 +55,16 @@ def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
             except ValueError:
                 continue
             phase = fields[2]
-            status = "error" if fields[3] == "error" else "outcome"
-            observed[(stage_index, phase)] = (status,
-                "\t".join(fields[4:]) if status == "error" else fields[3])
+            if fields[3] == "error":
+                observed[(stage_index, phase)] = ("error", "\t".join(fields[4:]))
+            elif (fields[3] == "Continue" or fields[3].startswith("Deny {") or
+                  fields[3].startswith("RequestBodyRejected {") or
+                  fields[3].startswith("ResponseBodyRejected {")):
+                observed[(stage_index, phase)] = ("outcome", fields[3])
+            else:
+                # Unknown bridge status is malformed observation, not evidence
+                # that the phase completed successfully.
+                observed[(stage_index, phase)] = ("error", "unrecognized bridge status: " + fields[3])
     ledger: list[dict[str, object]] = []
     for stage in case.stages:
         values = stage.input
