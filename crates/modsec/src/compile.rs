@@ -895,44 +895,14 @@ pub(super) fn compile(
                     } else if action == "t" {
                         match value.unwrap_or("") {
                             "none" => transformations.clear(),
-                            t => transformations.push(match t {
-                                "lowercase" => crate::Transformation::Lowercase,
-                                "uppercase" => crate::Transformation::Uppercase,
-                                "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
-                                "trim" => crate::Transformation::Trim,
-                                "trimLeft" => crate::Transformation::TrimLeft,
-                                "trimRight" => crate::Transformation::TrimRight,
-                                "removeWhitespace" => crate::Transformation::RemoveWhitespace,
-                                "removeNulls" => crate::Transformation::RemoveNulls,
-                                "replaceNulls" => crate::Transformation::ReplaceNulls,
-                                "urlDecode" => crate::Transformation::UrlDecode,
-                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
-                                "hexEncode" => crate::Transformation::HexEncode,
-                                "sha1" => crate::Transformation::Sha1,
-                                "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
-                                "jsDecode" => crate::Transformation::JsDecode,
-                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
-                                "cssDecode" => crate::Transformation::CssDecode,
-                                "normalizePath" => crate::Transformation::NormalizePath,
-                                "normalisePath" => crate::Transformation::NormalizePath,
-                                "normalizePathWin" => crate::Transformation::NormalizePathWin,
-                                "normalisePathWin" => crate::Transformation::NormalizePathWin,
-                                "base64Decode" => crate::Transformation::Base64Decode,
-                                "base64Encode" => crate::Transformation::Base64Encode,
-                                "hexDecode" => crate::Transformation::HexDecode,
-                                "urlEncode" => crate::Transformation::UrlEncode,
-                                "length" => crate::Transformation::Length,
-                                "compressWhitespace" => crate::Transformation::CompressWhitespace,
-                                "cmdLine" => crate::Transformation::CmdLine,
-                                "replaceComments" => crate::Transformation::ReplaceComments,
-                                "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
-                                _ => {
-                                    return Err(LoadError::new(
+                            t => transformations.push(
+                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
+                                    LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
-                                    ));
-                                }
-                            }),
+                                    )
+                                })?,
+                            ),
                         }
                     } else if action == "multiMatch" {
                         if value.is_some() {
