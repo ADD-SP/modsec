@@ -253,6 +253,8 @@ def main():
                         item.update({"status": "failure", "category": f"{key}_assertion_mismatch"})
                     elif assertion == "malformed_input":
                         item.update({"status": "unhandled", "category": "malformed_expectation"})
+                    elif assertion == "unknown_expectation" and item["status"] == "observed":
+                        item.update({"status": "unhandled", "category": "unknown_expectation"})
                 item["unknown_expectation_keys"] = sorted(k for k, v in item["expected_key_dispositions"].items()
                                                            if v["assertion"] == "unknown_expectation")
                 item["malformed_expectation_keys"] = sorted(k for k, v in item["expected_key_dispositions"].items()
@@ -303,7 +305,13 @@ def main():
                                                  "expected_parser_error_mismatch" if matched is False else
                                                  "expected_parser_error_unvalidated")
                             if matched is True:
-                                item["status"] = "observed"
+                                unknown = any(value.get("assertion") == "unknown_expectation"
+                                              for value in item["expected_key_dispositions"].values())
+                                if unknown:
+                                    item["status"] = "unhandled"
+                                    item["category"] = "unknown_expectation"
+                                else:
+                                    item["status"] = "observed"
                         else:
                             item["assertion"] = "missing"
                             item["category"] = "unexpected_reference_load_rejection"

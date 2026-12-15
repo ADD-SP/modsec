@@ -141,6 +141,23 @@ class BatchIntegrationKats(unittest.TestCase):
         self.assertEqual(rows[1]["category"], "child_timeout")
         self.assertEqual(rows[1]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
 
+    def test_unknown_expectations_never_pass_completed_or_load_rejection(self):
+        observation = {"stages": [], "observed_http_code": 200, "http_assertion": "matched"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([
+                {"expected": {"future": "value"}},
+                {"expected": {"parser_error": "bad", "future": "value"}}]), encoding="utf8")
+            rows, summary = self.invoke_batch(root, [
+                self.child(json.dumps(observation)),
+                self.child(stderr="reference rejected fixture rules parser_error=bad syntax", code=2)])
+        self.assertEqual(rows[0]["expected_key_dispositions"]["future"]["assertion"], "unknown_expectation")
+        self.assertNotEqual(rows[0]["status"], "observed")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["parser_error"]["assertion"], "matched")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["future"]["assertion"], "unknown_expectation")
+        self.assertNotEqual(rows[1]["status"], "observed")
+        self.assertEqual(summary["observed"], 0)
+
 
 @unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
 class NativeMessageTests(unittest.TestCase):
