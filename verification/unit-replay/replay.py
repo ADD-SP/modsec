@@ -31,7 +31,8 @@ def upstream_input(value):
         # do not fabricate bytes in that case.
         if digits is None:
             return match.group(0)
-        return chr(int(digits.group(0)[:width], 16) & 0xff)
+        byte = int(digits.group(0)[:width], 16) & 0xff
+        return chr(byte if byte < 128 else 0xdc00 + byte)
     value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: replace(m, 2), value)
     value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: replace(m, 4), value)
     return value.encode("utf-8", "surrogateescape").hex()
@@ -196,6 +197,7 @@ def main():
                 "source_sha256": meta.get("source_sha256"), "case": case,
                 "input": case.get("input"), "param": case.get("param"),
                 "effective_input_hex": upstream_input(case.get("input", "")),
+                "effective_input_sha256": hashlib.sha256(bytes.fromhex(upstream_input(case.get("input", "")))).hexdigest(),
                 "effective_param_hex": encode(case.get("param")),
                 "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
                 "expected_raw": expected_raw,
