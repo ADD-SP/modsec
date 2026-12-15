@@ -24,3 +24,18 @@ effective ID can opt in with `Request::with_effective_unique_id`; it is borrowed
 and byte-preserving, and does not change `Request::unique_id()` (the supplied
 value). Transaction `unique_id()` and rule/macro reads use the effective value.
 For callers that want a generated ordinary correlation label, `EffectiveUniqueId::prepare()` returns an owned label. Keep it alive and pass `as_bytes()` to `with_effective_unique_id`; it remains opt-in and does not change the raw `Request::unique_id()` value. Labels are process-local monotonic correlation values, not secrets, and do not promise global uniqueness. The Rust side does not synthesize a fallback, including after host errors. These results cover only the measured initialized local request path.
+
+## Transaction-owned host correlation
+
+`RuleSet::transaction_with_correlation(request)` is an additive convenience path:
+when no effective request label is supplied, it allocates a process-local
+monotonic label owned by that transaction. The returned transaction exposes it
+through `correlation_id()`, while the legacy raw `unique_id()` remains `None`.
+Explicit labels, including empty labels, and effective override precedence are
+unchanged. The generated label is stable across interleaved transactions and
+borrows no caller buffer. Allocation exhaustion is returned as
+`EffectiveUniqueIdError`. This first host-only API does **not** project the
+owned fallback into `UNIQUE_ID` variable/macro reads or retained rule text;
+that remains a separately scoped compatibility gap. The label is ordinary
+local correlation only, not a secret or authentication/session/tracking value.
+See regression `transaction_correlation` (Gap follow-up under §5.5).

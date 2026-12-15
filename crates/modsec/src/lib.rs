@@ -1197,6 +1197,7 @@ impl RuleSet {
             ruleset: self,
             mode: self.mode,
             request,
+            generated_unique_id: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
             request_headers_intervened: false,
@@ -1279,6 +1280,22 @@ impl RuleSet {
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
         }
+    }
+
+    /// Create a transaction with an automatically prepared, transaction-owned
+    /// correlation label when the request has no effective label. Explicit
+    /// request labels (including empty labels) retain precedence. The legacy
+    /// raw request getter remains absent for omitted labels.
+    pub fn transaction_with_correlation<'r>(
+        &self,
+        request: Request<'r>,
+    ) -> Result<Transaction<'_, 'r>, EffectiveUniqueIdError> {
+        let needs_label = request.effective_unique_id().is_none();
+        let mut transaction = self.transaction(request);
+        if needs_label {
+            transaction.generated_unique_id = Some(EffectiveUniqueId::prepare()?);
+        }
+        Ok(transaction)
     }
 
     /// Access persistent collection state owned by this ruleset instance.
@@ -2669,6 +2686,7 @@ pub struct Transaction<'s, 'r> {
     /// Effective engine mode owned by this transaction; the shared ruleset remains immutable.
     mode: RuleEngineMode,
     request: Request<'r>,
+    generated_unique_id: Option<EffectiveUniqueId>,
     observer_transaction_id: u64,
     processed: bool,
     request_headers_intervened: bool,
@@ -3317,6 +3335,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
         self.request.effective_unique_id()
+    }
+
+    /// Return the effective correlation label, including an automatically
+    /// generated label owned by this transaction. This host-only readback does
+    /// not alter the request's raw `unique_id()` value or variable projection.
+    pub fn correlation_id(&self) -> Option<&[u8]> {
+        self.request
+            .effective_unique_id()
+            .or_else(|| self.generated_unique_id.as_ref().map(EffectiveUniqueId::as_bytes))
     }
 
     /// Read a transaction-local TX value as bytes.

@@ -21,3 +21,14 @@
 `EffectiveUniqueId::prepare()` 可选择生成进程内拥有的关联标签；请保持其生命周期，
 并将 `as_bytes()` 借用传给 `with_effective_unique_id`。它仅用于事务关联，不是秘密，
 也不保证全局唯一。
+
+## 事务拥有的宿主关联值
+
+`RuleSet::transaction_with_correlation(request)` 是新增的便捷接口：请求未
+提供有效标签时，为事务分配进程内单调递增且由事务拥有的标签。可通过
+`correlation_id()` 读取；旧的原始 `unique_id()` 仍返回 `None`。显式标签
+（包括空标签）及有效覆盖优先级保持不变。标签在交错事务中保持隔离，且
+不借用调用方缓冲区；分配空间耗尽会返回 `EffectiveUniqueIdError`。此首版
+仅提供宿主读取，尚未将自有回退值投影到 `UNIQUE_ID` 变量/宏读取或保留的
+规则文本；该项仍是后续兼容性差距。标签仅用于普通本地关联，不是秘密、
+认证、会话或跟踪值。回归测试为 `transaction_correlation`（按 §5.5 后续跟踪）。
