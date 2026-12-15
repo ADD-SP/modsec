@@ -54,17 +54,45 @@ pub(super) struct SourceLine {
     pub(super) line: usize,
 }
 
-pub(super) fn load(path: &Path) -> Result<Vec<SourceLine>, SourceError> {
+pub(super) struct LoadedSources {
+    pub(super) lines: Vec<SourceLine>,
+    /// Exact root-file text when no Include directive expanded the input.
+    pub(super) direct_source: Option<String>,
+}
+
+impl std::ops::Deref for LoadedSources {
+    type Target = [SourceLine];
+
+    fn deref(&self) -> &Self::Target {
+        &self.lines
+    }
+}
+
+pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> {
     let mut stack = Vec::new();
     let mut output = Vec::new();
-    expand(path, &mut stack, &mut output)?;
-    Ok(output)
+    let mut expanded = false;
+    let mut root_source = None;
+    expand(
+        path,
+        &mut stack,
+        &mut output,
+        &mut expanded,
+        &mut root_source,
+    )?;
+    let direct_source = if expanded { None } else { root_source };
+    Ok(LoadedSources {
+        lines: output,
+        direct_source,
+    })
 }
 
 fn expand(
     path: &Path,
     stack: &mut Vec<PathBuf>,
     output: &mut Vec<SourceLine>,
+    expanded: &mut bool,
+    root_source: &mut Option<String>,
 ) -> Result<(), SourceError> {
     let canonical = fs::canonicalize(path).map_err(|source| SourceError::Io {
         path: path.to_owned(),
@@ -77,6 +105,9 @@ fn expand(
         path: canonical.clone(),
         source,
     })?;
+    if stack.is_empty() {
+        *root_source = Some(text.clone());
+    }
     stack.push(canonical.clone());
     for (index, line) in text.lines().enumerate() {
         let trimmed = line.trim();
@@ -89,6 +120,7 @@ fn expand(
                     .get(7)
                     .is_some_and(u8::is_ascii_whitespace))
         {
+            *expanded = true;
             // Keep one expanded-source line for the directive so parser line
             // numbers continue to index the source-origin table.
             output.push(SourceLine {
@@ -171,10 +203,10 @@ fn expand(
                     });
                 }
                 for target in matches {
-                    expand(&target, stack, output)?;
+                    expand(&target, stack, output, expanded, root_source)?;
                 }
             } else {
-                expand(&base.join(include), stack, output)?;
+                expand(&base.join(include), stack, output, expanded, root_source)?;
             }
         } else {
             output.push(SourceLine {
@@ -687,6 +719,57 @@ mod tests {
             source.diagnostic_range().is_some(),
             "an unexpanded source has valid physical byte offsets"
         );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn file_diagnostics_slice_original_lf_and_crlf_bytes_after_multibyte_prefix() {
+        for newline in ["\n", "\r\n"] {
+            let dir = directory();
+            fs::create_dir_all(&dir).unwrap();
+            let path = dir.join("rules.conf");
+            let text = format!("# 🍐 label{newline}SecRule REQUEST_METHOD \"@streq POST{newline}");
+            fs::write(&path, text.as_bytes()).unwrap();
+            let error = super::super::Engine.load_file(&path).unwrap_err();
+            let SourceError::RuleAt {
+                path: found,
+                source,
+            } = error
+            else {
+                panic!("expected RuleAt")
+            };
+            assert_eq!(found, fs::canonicalize(&path).unwrap());
+            assert_eq!(source.line(), 2);
+            assert_eq!(source.kind(), super::super::LoadErrorKind::Syntax);
+            let range = source.diagnostic_range().expect("parser span");
+            let slice = &text.as_bytes()[range.start.byte..range.end.byte];
+            assert!(
+                slice.is_empty(),
+                "unterminated token should be a zero-width EOF span"
+            );
+            let physical_line_end = text.trim_end_matches(['\r', '\n']).len();
+            assert_eq!(range.start.byte, physical_line_end);
+            assert_eq!(range.start.line, 2);
+            fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn final_line_and_empty_file_load_without_fabricating_ranges() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rules.conf");
+        fs::write(&path, b"SecRule REQUEST_METHOD \"unterminated").unwrap();
+        let error = super::super::Engine.load_file(&path).unwrap_err();
+        let source = error
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
+        let range = source.diagnostic_range().unwrap();
+        assert_eq!(range.end.byte, fs::read(&path).unwrap().len());
+        fs::write(&path, b"").unwrap();
+        assert!(super::super::Engine.load_file(&path).is_ok());
         fs::remove_dir_all(dir).unwrap();
     }
 

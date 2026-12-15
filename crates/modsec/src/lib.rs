@@ -555,6 +555,7 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
@@ -1630,7 +1631,8 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let lines = sources::load(path.as_ref())?;
+        let loaded = sources::load(path.as_ref())?;
+        let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
@@ -1638,11 +1640,17 @@ impl Engine {
         let source_is_unexpanded = lines
             .first()
             .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
-        let source = lines
-            .iter()
-            .map(|line| line.text.as_str())
-            .collect::<Vec<_>>()
-            .join("\n");
+        // For a direct file, parse the exact bytes read from disk rather than
+        // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
+        let source = if let Some(source) = loaded.direct_source {
+            source
+        } else {
+            lines
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
         let rules = self
             .load_impl(
                 &source,
@@ -2406,7 +2414,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     max_fields: 10_000,
                 },
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(mut arguments) => {
+                    // ModSecurity applies SecArgumentsLimit to the combined
+                    // argument collection: query arguments consume the same
+                    // allowance before URLENCODED body fields are added.
+                    // Do not alter host-supplied argument sources.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    arguments.truncate(remaining);
+                    self.request_body_arguments = Some(arguments);
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error.to_string());
