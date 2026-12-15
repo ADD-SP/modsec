@@ -4,7 +4,7 @@
 
 Reference: unchanged local ModSecurity v3.0.17; no reference source edits or instrumentation.
 The single XML leaf was copied from the existing Rust full-path fixture in `crates/modsec/tests/request_fields.rs`: `<root><fruit>apple</fruit></root>`.
-Every transaction uses public `processURI("/fruit?query=pear", "POST", "1.1")`.
+Every transaction uses public `processURI("/fruit", "POST", "1.1")`; there is no query component. Earlier `?query=pear` observations are retained in the original `*.raw.txt` files as historical, non-comparable evidence (the current reproduction rewrites `*.reproduced.txt`).
 The request body has no trailing newline.
 Request Content-Type and Content-Length are set explicitly.
 Rules enable SecRuleEngine and SecRequestBodyAccess, disable response-body access and audit logging, and use only pass/log or pass/nolog actions.
@@ -21,16 +21,16 @@ The JSON keyed/full-name predicates use its observed native `json.root.fruit` na
 
 Each following observation holds separately in phase2, phase3, and phase5, for both XML settings, unless stated otherwise.
 
-XML combined ARGS contains `query=pear` and `xml.root.fruit=apple`.
-XML ARGS_NAMES contains `query` and the full name `xml.root.fruit`.
+XML combined ARGS contains only `xml.root.fruit=apple` (count 1).
+XML ARGS_NAMES contains only the full name `xml.root.fruit` (count 1).
 XML combined ARGS matches `@streq apple`.
 XML keyed `ARGS:xml.root.fruit` matches `@streq apple`.
 XML short keyed `ARGS:xml.fruit` does not match `@streq apple`.
 XML ARGS_POST has count zero.
 XML ARGS_POST does not match `@streq apple`.
-XML ARGS_COMBINED_SIZE is `28.000000`.
+XML ARGS_COMBINED_SIZE is `19.000000` (the key plus value byte count).
 XML public host collection readback agrees with these rule observations.
-XML host ARGS_COMBINED_SIZE readback is `28.000000`.
+XML host ARGS_COMBINED_SIZE readback is `19.000000`.
 XML host REQBODY_ERROR is `0`.
 XML On and OnlyArgs give identical measured argument outcomes.
 
@@ -40,10 +40,10 @@ Form ARGS_POST contains `xml.root.fruit=apple` and has count one.
 Form ARGS_COMBINED_SIZE is `28.000000`.
 Form rule matching and public host readback agree.
 
-JSON combined ARGS contains `query=pear` and `json.root.fruit=apple`.
-JSON ARGS_NAMES contains `query` and `json.root.fruit`.
+JSON combined ARGS contains only `json.root.fruit=apple`.
+JSON ARGS_NAMES contains only `json.root.fruit`.
 JSON ARGS_POST has count zero.
-JSON ARGS_COMBINED_SIZE is `29.000000`.
+JSON ARGS_COMBINED_SIZE is `20.000000`.
 JSON rule matching and public host readback agree.
 
 All six final rule sets load successfully with return value 28.
@@ -75,5 +75,5 @@ Rule-message readback uses `modsecurity/rule_message.h`, `m_rule.m_ruleId`, `m_m
 There are no production changes, dependency introductions, repository edits, parser changes, network transactions, or security cases.
 The native source's Apache-2.0 license and SECURITY.md are preserved for provenance; no dependency admission or advisory-clean claim is made by this measurement-only artifact.
 This is not Rust verification, a complete XML compatibility claim, or an independent comparison.
-The author must pair the exact fixtures/configuration with Rust outputs and preserve the paired evidence/permanent regression.
+Paired Rust evidence is in `rust.raw.txt`; it uses the permanent regression `xml_projected_arguments_survive_later_phases_and_host_readback` with the same body, method, literal `/fruit` URI (no query), body processor, settings, ruleset stages, and invocation sequence. Native phase 2, 3, and 5 rules log the projected XML args; the Rust test observes phase-2 denial, phase-3 denial at response headers, and phase-5 denial at logging, and reads the same XML value from host after ordinary stages. Thus the formerly documented phase-5 rule-dispatch discrepancy is NOT established by the paired evidence and its prior claim is withdrawn. This test establishes only the listed synthetic observation, not broad XML compatibility. Native and Rust raw outputs and their executable source are retained. Earlier query-bearing outputs and the mixed-source attempt are explicitly not comparable and must not be used to infer this XML-only behavior.
 Empty leaves, XML selectors, malformed inputs, explicit host-provided arguments, concurrency, and other content types are not measured.

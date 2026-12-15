@@ -41,7 +41,7 @@ int main(int argc,char**argv) {
  if(loaded<0) {std::cout<<rules.getParserError()<<"\n";return 1;}
  modsecurity::Transaction tx(&ms,&rules,nullptr);
  std::cout<<"RETURN connection="<<tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<<"\n";
- std::cout<<"RETURN uri="<<tx.processURI("/fruit?query=pear","POST","1.1")<<"\n";
+ std::cout<<"RETURN uri="<<tx.processURI("/fruit","POST","1.1")<<"\n";
  tx.addRequestHeader("Content-Type",type); tx.addRequestHeader("Content-Length",std::to_string(body.size()));
  std::cout<<"RETURN headers="<<tx.processRequestHeaders()<<"\n";
  std::cout<<"RETURN append="<<tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()),body.size())<<"\n";
