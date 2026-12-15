@@ -48,7 +48,7 @@ def main() -> None:
         subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"], cwd=REPO, check=True)
         rustbin = REPO / "target/debug/modsec-unit-replay"
 
-        def assert_pair(expected: str, reversed_order: str) -> None:
+        def assert_pair(expected: str) -> None:
             # One producer invocation, one loaded ruleset, then two fresh transactions.
             n = subprocess.run([str(native), "--file-profile", str(profile)],
                                input=native_sequence(b"/pear", b"/plum"), capture_output=True)
@@ -68,9 +68,9 @@ def main() -> None:
             assert "rule\t" not in nout.split("stage\t2", 1)[-1], nout
             assert "request\t" in nout and nout.count("request\t") == 2, nout
 
-        assert_pair("74001,74002", "74002,74001")
+        assert_pair("74001,74002")
         profile.write_text("SecRuleEngine On\nInclude b.conf\nInclude a.conf\n")
-        assert_pair("74002,74001", "74001,74002")
+        assert_pair("74002,74001")
         profile.write_text("SecRuleEngine On\nInclude absent.conf\n")
         for argv, data in [([str(native), "--file-profile", str(profile)], native_frame(b"/pear")), ([str(rustbin), "--stage", "--file-profile", str(profile)], b"STAGE\tfailed\t474554\t2f70656172\t485454502f312e31\n")]:
             failed = subprocess.run(argv, input=data, capture_output=True)
