@@ -18,7 +18,10 @@ impl Action for Store {
         c: &mut ActionContext<'_>,
         arg: &str,
     ) -> Result<(), ActionError> {
-        c.set_extension_values(b"payload", vec![arg.as_bytes().to_vec()]);
+        c.set_extension_values(
+            b"payload",
+            vec![if arg == "empty" { Vec::new() } else { arg.as_bytes().to_vec() }],
+        );
         Ok(())
     }
 }
@@ -126,4 +129,17 @@ fn later_rules() -> modsec::RuleSet {
     c.actions_mut().register("store", Store).unwrap();
     c.variables_mut().register("read", Read).unwrap();
     Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GO\" \"id:7121,phase:1,pass,store:'pear'\"\nSecRule &READ \"@eq 1\" \"id:7122,phase:2,deny,status:403\"", &c).unwrap()
+}
+
+#[test]
+fn present_empty_action_value_is_distinct_from_missing_label() {
+    let mut c = EngineConfig::new();
+    c.actions_mut().register("store", Store).unwrap();
+    c.variables_mut().register("read", Read).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GO\" \"id:7131,phase:1,pass,store:'empty'\"\nSecRule &READ \"@eq 1\" \"id:7132,phase:1,deny,status:403\"",
+        &c,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GO"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 7132 });
 }
