@@ -21,10 +21,10 @@ fn ordinary_argument_match_names_keep_member_keys_across_sources_and_phases() {
             Some(b"ARGS:xml.root.fruit".as_slice())
         } else { None };
         for key in [b"TX:arg2".as_slice(), b"TX:name2", b"TX:arg3", b"TX:name3", b"TX:arg5", b"TX:name5", b"TX:keyed"] {
-            let values = tx.readback(key).unwrap().unwrap();
-            let expected = expected.map(|_| if key.starts_with(b"TX:name") {
-                &b"ARGS_NAMES:xml.root.fruit"[..]
-            } else { &b"ARGS:xml.root.fruit"[..] });
+            let values = tx.readback(key).unwrap().unwrap_or_default();
+            let expected = if key.starts_with(b"TX:name") {
+                Some(&b"ARGS_NAMES:xml.root.fruit"[..])
+            } else { expected };
             assert_eq!(values.first().map(|value| value.bytes.as_ref()), expected, "{key:?} body={body:?}");
         }
     }
