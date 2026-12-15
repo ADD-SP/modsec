@@ -171,6 +171,24 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("response_headers=continue", reply)
         self.assertIn("response_body=deny(status=419;rule_id=72)", reply)
 
+    def test_absent_status_does_not_prevent_configured_body_inspection(self):
+        import subprocess
+        case = {
+            "rules": [
+                "SecRuleEngine On",
+                "SecResponseBodyAccess On",
+                'SecRule RESPONSE_BODY "@streq body-without-status" "id:73,phase:4,deny,status:420"',
+            ],
+            "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
+            "response": {"headers": {"X-Body-Control": "present"},
+                         "body": ["body-without-", "status"]},
+        }
+        self.assertNotIn("status", case["response"])
+        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                               capture_output=True, check=True).stdout.strip()
+        self.assertIn("response_body=deny(status=420;rule_id=73)", reply)
+        self.assertNotIn("response_headers=deny", reply)
+
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
                 "expected": {"http_code": 200}, "response": {"body": ["opaque"]}}
