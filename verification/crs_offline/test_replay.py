@@ -25,6 +25,14 @@ class NativeReplayTests(unittest.TestCase):
             self.assertEqual((a["fixture"], b["fixture"]), ("left/fruit.yaml", "right/fruit.yaml"))
             self.assertNotEqual(a["fixture"], b["fixture"])
             self.assertEqual(a["prepared_stages"][0]["identity"]["path"], "left/fruit.yaml")
+            # The compatibility entry point without root uses a shared,
+            # stable filesystem-root anchor, not each file's own parent.
+            with patch("replay.subprocess.run", return_value=output):
+                a_default = replay(left, Path("rules"), Path("runner"), "fruit")
+                b_default = replay(right, Path("rules"), Path("runner"), "fruit")
+            self.assertEqual(a_default["fixture"], str(left.resolve()).lstrip("/"))
+            self.assertEqual(b_default["fixture"], str(right.resolve()).lstrip("/"))
+            self.assertNotEqual(a_default["fixture"], b_default["fixture"])
             with self.assertRaises(FileNotFoundError):
                 replay(root / "missing" / "fruit.yaml", Path("rules"), Path("runner"), "fruit", root=root)
             outside = root.parent / (root.name + "-outside.yaml")

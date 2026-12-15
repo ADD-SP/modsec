@@ -29,7 +29,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
     source_bytes = fixture.read_bytes()
     try:
         source_path = fixture.resolve(strict=True)
-        source_root = (root if root is not None else fixture.parent).resolve(strict=True)
+        # Without a caller-provided evidence root, anchor identities at the
+        # filesystem root rather than the fixture's parent (which erases the
+        # directory component and collides for duplicate basenames).
+        source_root = (root if root is not None else Path("/")).resolve(strict=True)
         source_identity = source_path.relative_to(source_root).as_posix()
     except (OSError, ValueError) as exc:
         raise ValueError(f"fixture must be an existing file beneath the current working directory: {fixture}") from exc
