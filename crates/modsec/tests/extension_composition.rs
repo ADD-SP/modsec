@@ -1,7 +1,7 @@
 use modsec::{
-    Action, ActionContext, ActionError, CustomTransformation, Engine, EngineConfig, Observer,
-    Operator, OperatorError, Outcome, PhaseEvent, Request, RuleEvent, TransformationError,
-    Variable,
+    Action, ActionContext, ActionError, CustomTransformation, CustomVariableValue, Engine,
+    EngineConfig, Observer, Operator, OperatorError, Outcome, PhaseEvent, Request, RuleEvent,
+    TransformationError, Variable,
 };
 use std::sync::{Arc, Mutex};
 
@@ -167,10 +167,50 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
 #[test]
 fn loaded_custom_collection_rule_accepts_named_exclusion() {
     let mut config = EngineConfig::new();
-    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    config
+        .variables_mut()
+        .register("FRUIT", FruitCollection)
+        .unwrap();
     let loaded = Engine.load_with_config(
         "SecRuleEngine On\nSecRule FRUIT|!FRUIT:second \"@streq pear\" \"id:9983,phase:1,pass,nolog\"\n",
         &config,
     );
     assert!(loaded.is_ok(), "{loaded:?}");
+}
+
+#[derive(Debug)]
+struct NamedFruit;
+impl Variable for NamedFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        (selector == b"FRUIT").then(|| {
+            vec![
+                CustomVariableValue {
+                    key: Some(b"first".to_vec()),
+                    value: b"pear".to_vec(),
+                },
+                CustomVariableValue {
+                    key: Some(b"second".to_vec()),
+                    value: b"plum".to_vec(),
+                },
+            ]
+        })
+    }
+}
+
+#[test]
+fn named_custom_exclusion_filters_loaded_provider_values() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", NamedFruit)
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:second \"@streq plum\" \"id:9984,phase:1,deny,status:403,nolog\"\n",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }

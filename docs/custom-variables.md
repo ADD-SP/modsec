@@ -85,3 +85,7 @@ let modsec::TransactionError::Variable(error) = error else { return Err("unexpec
 assert!(error.source().is_some_and(|source| source.downcast_ref::<Unavailable>().is_some()));
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
+
+## Named exclusions in request target lists
+
+A registered custom collection can be used as an ordinary positive target with an exact named exclusion, for example `SecRule FRUIT|!FRUIT:second "@streq pear" ...`. The provider must return `CustomVariableValue` entries with keys for the excluded member names; unkeyed scalar values cannot be selected by name. Ordinary targets may be combined with `|` (not commas). This supported subset does not imply full native collection-target syntax parity. Provider lookup/evaluation errors remain errors, not missing values.

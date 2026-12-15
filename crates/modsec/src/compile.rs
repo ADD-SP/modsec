@@ -1854,7 +1854,8 @@ pub(super) fn compile(
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
-                                }) {
+                                }) && variables.get(&t.variable.to_ascii_uppercase()).is_none()
+                                {
                                     String::new()
                                 } else {
                                     t.selector.map_or_else(
@@ -1916,14 +1917,19 @@ pub(super) fn compile(
                                     })
                                     .map(|(position, _)| position)
                                     .collect::<Vec<_>>();
+                                if collection_targets.is_empty() {
+                                    return Ok(None);
+                                }
                                 let collection_targets = collection_targets.join("|");
                                 crate::target_list::Compiled::new_positioned(
                                     &collection_targets,
                                     &collection_positions,
                                 )
+                                .map(Some)
                                 .map_err(|e| LoadError::new(line, e.to_string()))
                             })
-                            .transpose()?,
+                            .transpose()?
+                            .flatten(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,

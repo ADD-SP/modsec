@@ -51,3 +51,7 @@ let rules = Engine.load_with_variables(
 `TransactionError::Variable` 返回，其错误源保留提供者错误。现有的
 `resolve_values_with_request` 覆盖仍可通过默认的可失败方法正常工作。新增公开
 `TransactionError` 变体可能要求调用方更新穷尽式 `match`。
+
+## 请求目标列表中的具名排除
+
+已注册的自定义集合可作为普通正向目标，并使用精确的具名排除，例如 `SecRule FRUIT|!FRUIT:second "@streq pear" ...`。提供方必须返回带有键名的 `CustomVariableValue`，键名用于指定要排除的成员；无键的标量值无法按名称选择。普通目标之间使用 `|`（不支持逗号分隔）。此受支持子集不代表与原生集合目标语法完全一致。提供方查找或求值错误会作为错误返回，不会当作值缺失。
