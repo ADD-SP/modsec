@@ -26,18 +26,43 @@ def _unknown_paths(value: object, prefix: str) -> list[str]:
 
 
 def stage_expectations(case: object) -> list[dict[str, object]]:
-    """Preserve each source expectation and identify assertion evaluation honestly."""
+    """Keep decoded predicates, identity and support assessment separate from verdicts."""
     stages = case.stages
     result = []
     for stage in stages:
+        predicates = stage.predictions
+        predicate_states = _predicate_states(predicates)
         result.append({
             "source": stage.source, "rule_id": stage.rule_id, "test_id": stage.test_id,
             "stage_index": stage.index, "input": dict(stage.input),
             "expectation_present": stage.predictions_present,
-            "expectation": stage.predictions,
-            "assertion_status": "missing" if not stage.predictions_present else "unevaluated",
+            "expectation": predicates,
+            "predicate_states": predicate_states,
+            "assertion_status": "missing" if not stage.predictions_present else "not_evaluated",
         })
     return result
+
+
+def _predicate_states(value: object, path: str = "output") -> list[dict[str, str]]:
+    """Classify predicates the bridge understands without claiming any verdict."""
+    if not isinstance(value, dict):
+        return [{"path": path, "state": "invalid"}]
+    states: list[dict[str, str]] = []
+    for key, child in value.items():
+        child_path = f"{path}.{key}"
+        if key in ("status", "log"):
+            if key == "status":
+                state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
+                states.append({"path": child_path, "state": state})
+            elif not isinstance(child, dict):
+                states.append({"path": child_path, "state": "invalid"})
+            else:
+                for pred in child:
+                    states.append({"path": f"{child_path}.{pred}",
+                                   "state": "supported" if pred in {"expect_id", "expect_ids", "no_expect_id", "no_expect_ids"} else "unknown"})
+        else:
+            states.append({"path": child_path, "state": "unknown"})
+    return states
 
 
 def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]:
