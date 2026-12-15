@@ -4,6 +4,11 @@ A synchronous, safe-Rust rule-engine prototype targeting ModSecurity v3.0.17.
 This slice supports `SecRuleEngine On`, `@streq VALUE`, and static `@rx PATTERN` / `!@rx PATTERN` rules on `REQUEST_METHOD`, with `id:N,phase:1,deny[,status:N]`. Dynamic regex macros are not supported.
 Unsupported directives, variables, operators, and actions return `LoadError`;
 they are not silently accepted.
+`LoadError::kind()` provides a stable, typed distinction between syntax,
+unsupported-feature, and configuration failures; this is an incremental
+classification API, not a promise of exhaustive diagnostics or full
+ModSecurity compatibility. Existing line numbers and human-readable displays
+remain available.
 
 ### Registered operators
 

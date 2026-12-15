@@ -65,6 +65,7 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+pub mod clock;
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
@@ -144,6 +145,14 @@ pub struct LoadError {
     line: usize,
     message: String,
     byte_range: Option<validation::ByteRangeError>,
+    kind: LoadErrorKind,
+}
+/// Stable category for a rule-loading failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoadErrorKind {
+    Syntax,
+    Unsupported,
+    Configuration,
 }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
@@ -151,18 +160,34 @@ impl LoadError {
             line,
             message: message.into(),
             byte_range: None,
+            kind: LoadErrorKind::Syntax,
         }
+    }
+    fn unsupported(line: usize, message: impl Into<String>) -> Self {
+        let mut error = Self::new(line, message);
+        error.kind = LoadErrorKind::Unsupported;
+        error
+    }
+    fn configuration(line: usize, message: impl Into<String>) -> Self {
+        let mut error = Self::new(line, message);
+        error.kind = LoadErrorKind::Configuration;
+        error
     }
     fn with_byte_range(line: usize, error: validation::ByteRangeError) -> Self {
         Self {
             line,
             message: format!("invalid byte range: {error}"),
             byte_range: Some(error),
+            kind: LoadErrorKind::Syntax,
         }
     }
     /// One-based source line associated with the error.
     pub fn line(&self) -> usize {
         self.line
+    }
+    /// Stable public classification; independent of the human-readable message.
+    pub fn kind(&self) -> LoadErrorKind {
+        self.kind
     }
 }
 impl fmt::Display for LoadError {
@@ -276,6 +301,11 @@ pub struct PhaseEvent {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe a successful literal assignment to a transaction-local `TX` name.
+    /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
+    /// and non-TX mutations. The callback is synchronous and its byte slice is
+    /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
+    fn on_tx_assignment(&self, _event: TxAssignment) {}
     /// Observe an ordinary rule that was actually evaluated. This excludes rules
     /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
     /// The event contains rule identity and the final predicate result; `intervention`
@@ -291,6 +321,21 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
+}
+
+/// Successful ordinary transaction-local TX assignment, reported at its action point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxAssignment<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Numeric rule ID, when present.
+    pub rule_id: Option<u32>,
+    /// Normalized, lowercase TX name without its `TX.` prefix.
+    pub name: &'a str,
+    /// Newly assigned value, borrowed only during callback.
+    pub value: &'a [u8],
 }
 
 /// Rule result annotated with a process-local transaction token and evaluation phase.
@@ -874,7 +919,7 @@ impl Engine {
         let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
-                LoadError::new(1, format!("invalid default audit status regex: {error}"))
+                LoadError::configuration(1, format!("invalid default audit status regex: {error}"))
             })
             .map(Ok)?;
         for logical in source_map.logical_lines() {
@@ -1015,7 +1060,7 @@ impl Engine {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecAuditLogType (supported: Serial)",
                                 ));
@@ -1120,14 +1165,17 @@ impl Engine {
                     }
                     "SecRequestBodyLimit" => {
                         request_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecRequestBodyLimit value")
+                            LoadError::configuration(line, "invalid SecRequestBodyLimit value")
                         })?;
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
                         request_body_no_files_limit =
                             directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecRequestBodyNoFilesLimit value")
+                                LoadError::configuration(
+                                    line,
+                                    "invalid SecRequestBodyNoFilesLimit value",
+                                )
                             })?;
                         continue;
                     }
@@ -1136,7 +1184,7 @@ impl Engine {
                             "Reject" => request_body::BodyLimitAction::Reject,
                             "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecRequestBodyLimitAction value",
                                 ));
@@ -1147,7 +1195,10 @@ impl Engine {
                     "SecRequestBodyJsonDepthLimit" => {
                         request_body_json_depth_limit =
                             directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecRequestBodyJsonDepthLimit value")
+                                LoadError::configuration(
+                                    line,
+                                    "invalid SecRequestBodyJsonDepthLimit value",
+                                )
                             })?;
                         continue;
                     }
@@ -1166,7 +1217,7 @@ impl Engine {
                     }
                     "SecResponseBodyLimit" => {
                         response_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecResponseBodyLimit value")
+                            LoadError::configuration(line, "invalid SecResponseBodyLimit value")
                         })?;
                         continue;
                     }
@@ -1175,7 +1226,7 @@ impl Engine {
                             "Reject" => request_body::BodyLimitAction::Reject,
                             "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
                             _ => {
-                                return Err(LoadError::new(
+                                return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecResponseBodyLimitAction value",
                                 ));
@@ -1392,7 +1443,10 @@ impl Engine {
             match source_line {
                 Some(line) => SourceError::RuleAt {
                     path: line.path.clone(),
-                    source: LoadError::new(line.line, error.message),
+                    source: LoadError {
+                        line: line.line,
+                        ..error
+                    },
                 },
                 None => SourceError::Rule(error),
             }
@@ -2315,6 +2369,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
 #[cfg(test)]
 mod persistent_collection_integration_tests {
+    use super::LoadErrorKind;
+
+    #[test]
+    fn unsupported_load_features_have_stable_kind() {
+        for source in [
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:910001,phase:1,unsupported_action\"\n",
+            "SecRuleEngine On\nSecRule UNKNOWN_VARIABLE \"@streq x\" \"id:910002,phase:1,pass\"\n",
+            "SecRequestBodyLimitAction Partial\n",
+        ] {
+            let error = super::Engine.load(source).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{error}");
+        }
+        let error = super::Engine
+            .load("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,notImplemented\"\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{error}");
+    }
     use super::{
         Engine, Header, Observer, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,
         collections::{Collection, CollectionStore},

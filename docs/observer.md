@@ -6,6 +6,10 @@ The observer receives the existing `RuleEvent` callback for ordinary rules actua
 
 `Observer: Send + Sync` and one registration is shared among transactions using that immutable ruleset. Synchronize observer-owned mutable state yourself. Callbacks execute synchronously on the processing thread. Callback panics are contained under Rust unwinding and do not affect engine results (panic-abort remains process-fatal).
 
+`on_tx_assignment` reports a successful ordinary literal `setvar:TX.name=value` at the action point. The typed `TxAssignment` includes the process-local transaction token, phase, optional rule ID, normalized lowercase TX name, and assigned bytes. The name and byte slice are borrowed only for the callback; copy them only if retaining them. Callback order follows action execution order. As with other observer callbacks, a panic is swallowed under unwinding and evaluation continues.
+
+This first bounded callback deliberately omits macro-valued assignments, arithmetic setvar, deletion, regex-selected assignments, chain rules, non-TX collections, and mutations through other APIs. It reports neither old values nor unsuccessful attempts. It is transaction-local and is not an audit log.
+
 Example outcomes:
 
 ```text
