@@ -51,6 +51,13 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
     }
     uint32_t count; if (!readU32(count) || count>100000) { std::cerr << "invalid_header_count\n"; return 2; }
     modsecurity::Transaction tx(&engine,&rules,nullptr); int rc=tx.processConnection("127.0.0.1",12345,dest_addr.c_str(),dest_port);
+    // Capture the public native getter before any request phase can apply a
+    // transaction-local ctl action. Keep its numeric value and named meaning.
+    const int initial_engine_state = tx.getRuleEngineState();
+    const char *initial_engine_name = initial_engine_state == 0 ? "Disabled" :
+        initial_engine_state == 1 ? "Enabled" : initial_engine_state == 2 ? "DetectionOnly" : "unavailable";
+    std::cout << "ENGINE_STATE\t" << stage << "\tinitial\tnative.getRuleEngineState\t"
+              << initial_engine_state << "\t" << initial_engine_name << "\n";
     std::string api_version;
     try { api_version=apiVersion(version); } catch (...) { std::cerr << "invalid_http_version\n"; return 2; }
     if (rc>=0) rc=tx.processURI(uri.c_str(),method.c_str(),api_version.c_str());
