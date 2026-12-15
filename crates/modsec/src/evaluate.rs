@@ -773,15 +773,14 @@ pub(super) fn request_headers(
                                             && !key.starts_with('/')
                                             && !key.ends_with('/')
                                     });
-                                let candidates = selected.iter();
-                                let candidates = if keyed_query {
-                                    candidates.rev()
-                                } else {
-                                    candidates
-                                };
-                                for candidate in candidates
+                                let mut candidates = selected
+                                    .iter()
                                     .filter(|candidate| candidate.position == selector_index)
-                                {
+                                    .collect::<Vec<_>>();
+                                if keyed_query {
+                                    candidates.reverse();
+                                }
+                                for candidate in candidates {
                                     values.push(crate::variables::Value {
                                         key: Some(candidate.name),
                                         bytes: std::borrow::Cow::Borrowed(candidate.value),
