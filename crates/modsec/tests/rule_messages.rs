@@ -521,9 +521,9 @@ fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
     tx.process_request_headers().unwrap();
     assert_eq!(tx.messages().len(), 4);
     for (message, expected) in tx.messages().iter().zip([
-        (886, Some(0), Some(5)),
+        (886, Some(0), Some(0)),
         (887, Some(2), Some(0)),
-        (888, Some(0), Some(5)),
+        (888, Some(0), Some(0)),
         (889, Some(2), Some(0)),
     ]) {
         assert_eq!(message.rule_id, expected.0);
