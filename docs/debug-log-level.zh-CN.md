@@ -8,3 +8,7 @@
 可复现的离线 v3.0.17 原生测量保存在证据包 `0bd799de-ef67-49f7-a3c6-35255ea08539`（SHA-256：`41c42c3692e6850da3e41149b4606bcffeb0d177a8d3532ff9b07ab1f4ee5924`）。其中 `REPORT.zh.md` 记录精确 C++ 公共 API 夹具、全新私有临时目标、环境、原始输出及第二次运行的字节比较。在指定参考镜像中解包到私有临时目录，使用 `c++ -std=c++17 -Wall -Wextra -Werror client.cpp -o client $(pkg-config --cflags --libs modsecurity)` 编译并运行 `./client`；程序自行创建全新私有夹具，不接受路径参数。原生观测使用两条 phase 1 `pass,log` 规则（ID 731101/731102），依次运行匹配 `/apple` 和 `/pear` 的事务，无干预效果，且每个匹配事务保留一条消息。原生调试文件不含 `msg`/`logdata` 文本；这些属于独立的宿主/服务器日志通道。
 
 对应的 Rust 公共 API 回归为 `crates/modsec/tests/debug_log_level.rs` 中的 `level_four_pairs_fruit_message_markers_with_the_matching_transaction`；运行 `cargo test -p modsec --test debug_log_level --locked` 可复现。测试使用全新临时目录和显式调试目标、共享不可变规则集及相互隔离的 GET/POST 事务，规则 ID 和 pass/log 水果标签相同。断言每个事务只保留相应消息，目标文件中每条规则恰有一条关联标记，且不泄露消息文本。此处有意不声称 URI/操作符求值诊断完全相同：该有限 Rust 子集发出请求头阶段边界和保留消息关联，而非所有原生调试事件。范围仅限这些良性同步 phase 1 用例。
+
+## 后续范围：求值诊断
+
+见 `verification/gaps/T1314-level-four.md`。原生匹配操作符诊断未出现在 Rust 调试文件中。这是诊断观察范围差异，不是规则行为不同的证据；原生诊断措辞也有引擎特定性。原生回调警告因未安装宿主服务器日志回调而出现在 stderr，并非调试文件事件，属于不同宿主通道。两项均不证明语义不一致，也不宣称实现了对应 parity。无法从保留消息推断正确的非匹配记录（保留消息既不包含不匹配项，也可能不包含无消息的匹配规则）。求值器存在多个短路及链式路径，准确身份和顺序需要跨求值器的事件契约。本次不猜测事件，保持既有行为；回调警告仍单独列为未解决范围。
