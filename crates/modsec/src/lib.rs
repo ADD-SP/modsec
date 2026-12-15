@@ -1173,6 +1173,16 @@ impl Engine {
                 });
                 continue;
             }
+            if text.trim_start().starts_with("SecRuleUpdateActionById") {
+                let update = statement::parse_action_update(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateActionById syntax"))?;
+                statements.push(compile::Statement::ActionUpdate {
+                    rule_id: update.rule_id,
+                    actions: update.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name.eq_ignore_ascii_case("SecRuleEngine")
             {
