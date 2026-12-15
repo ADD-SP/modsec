@@ -50,23 +50,45 @@ fn unique_id_assignment_preserves_empty_and_errors_when_omitted() {
 
 #[test]
 fn effective_unique_id_is_opt_in_and_overrides_only_rule_identity() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecAction \"id:8821,phase:1,pass,nolog,setvar:TX.label=%{UNIQUE_ID}\"\n",
-        "SecRule TX:label \"@streq fruit-a\" \"id:8822,phase:1,deny,status:431\"\n",
-        "SecRule TX:label \"@streq fruit-b\" \"id:8823,phase:1,deny,status:432\"\n",
-    )).unwrap();
-    let mut a = rules.transaction(Request::with_uri(b"GET", b"/apple")
-        .with_unique_id(b"host-a").with_effective_unique_id(b"fruit-a"));
-    let mut b = rules.transaction(Request::with_uri(b"GET", b"/pear")
-        .with_effective_unique_id(b"fruit-b"));
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8821,phase:1,pass,nolog,setvar:TX.label=%{UNIQUE_ID}\"\n",
+            "SecRule TX:label \"@streq fruit-a\" \"id:8822,phase:1,deny,status:431\"\n",
+            "SecRule TX:label \"@streq fruit-b\" \"id:8823,phase:1,deny,status:432\"\n",
+        ))
+        .unwrap();
+    let mut a = rules.transaction(
+        Request::with_uri(b"GET", b"/apple")
+            .with_unique_id(b"host-a")
+            .with_effective_unique_id(b"fruit-a"),
+    );
+    let mut b =
+        rules.transaction(Request::with_uri(b"GET", b"/pear").with_effective_unique_id(b"fruit-b"));
     assert_eq!(a.unique_id(), Some(&b"fruit-a"[..]));
     assert_eq!(b.unique_id(), Some(&b"fruit-b"[..]));
-    assert_eq!(a.process_request_headers().unwrap(), Outcome::Deny { status: 431, rule_id: 8822 });
-    assert_eq!(b.process_request_headers().unwrap(), Outcome::Deny { status: 432, rule_id: 8823 });
+    assert_eq!(
+        a.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 431,
+            rule_id: 8822
+        }
+    );
+    assert_eq!(
+        b.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 432,
+            rule_id: 8823
+        }
+    );
 
-    let empty = Engine.load("SecRuleEngine On\nSecAction \"id:8824,phase:1,pass,nolog,setvar:TX.e=%{UNIQUE_ID}\"\n").unwrap();
-    let mut omitted = empty.transaction(Request::with_uri(b"GET", b"/").with_effective_unique_id(b""));
+    let empty = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:8824,phase:1,pass,nolog,setvar:TX.e=%{UNIQUE_ID}\"\n",
+        )
+        .unwrap();
+    let mut omitted =
+        empty.transaction(Request::with_uri(b"GET", b"/").with_effective_unique_id(b""));
     assert!(omitted.process_request_headers().is_ok());
     let mut no_opt_in = empty.transaction(Request::with_uri(b"GET", b"/"));
     assert!(no_opt_in.process_request_headers().is_err());
