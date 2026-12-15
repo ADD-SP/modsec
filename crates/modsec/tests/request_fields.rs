@@ -3122,7 +3122,10 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
         }
     }
     let rules = modsec::Engine.load("SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:209980,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:209981,phase:5,deny,status:403\"\n").unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+    // Match the historical native fixture's query-bearing URI; the XML value
+    // must remain available to actual phase-five rule dispatch, not only readback.
+    let mut tx =
+        rules.transaction(Request::with_uri(b"POST", b"/fruit?query=pear").with_request_body(body));
     assert_eq!(
         tx.process_request_headers().unwrap(),
         modsec::Outcome::Continue
@@ -3171,4 +3174,52 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
             .unwrap()
             .is_empty()
     );
+
+    // `OnlyArgs` suppresses the XML collection rather than the ARG projection.
+    // Exercise phase-five dispatch as well as readback, then use a separate
+    // transaction whose leaf cannot match to guard against stale collection
+    // state leaking between transactions.
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecAuditEngine Off\nSecParseXmlIntoArgs OnlyArgs\nSecAction \"id:209990,phase:1,pass,nolog,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:209991,phase:5,deny,status:403\"\n")
+        .unwrap();
+    for (body, expected) in [
+        (&b"<root><fruit>apple</fruit></root>"[..], Some(209991)),
+        (&b"<root><fruit>pear</fruit></root>"[..], None),
+    ] {
+        let mut tx =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_response_body().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_logging().unwrap(),
+            expected.map_or(modsec::Outcome::Continue, |rule_id| modsec::Outcome::Deny {
+                status: 403,
+                rule_id,
+            })
+        );
+        let values = tx.readback(b"ARGS:xml.root.fruit").unwrap().unwrap();
+        assert_eq!(values.len(), 1);
+        assert_eq!(
+            values[0].bytes.as_ref(),
+            if expected.is_some() {
+                &b"apple"[..]
+            } else {
+                &b"pear"[..]
+            }
+        );
+    }
 }
