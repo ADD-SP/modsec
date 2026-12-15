@@ -92,6 +92,29 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
+fn method_streq_reason(condition: &RuleCondition, method: &[u8]) -> Option<crate::MatchReason> {
+    let mut leaves = conditions(condition);
+    let (leaf, _, _) = leaves.next()?;
+    if leaves.next().is_some() {
+        return None;
+    }
+    match leaf {
+        RuleCondition::RequestVariables {
+            selectors,
+            operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+            parameter,
+            negated: false,
+            ..
+        } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD") => {
+            Some(crate::MatchReason::RequestMethodEquals {
+                method: method.to_vec(),
+                expected: parameter.as_bytes().to_vec(),
+            })
+        }
+        _ => None,
+    }
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -993,6 +1016,7 @@ pub(super) fn request_headers(
                 };
             Some(crate::RuleMessage {
                 rule_id: rule.id,
+                match_reason: method_streq_reason(&rule.condition, request.method()),
                 message: expand_message(&rule.message)?,
                 // Keep the starter's metadata available when a chained
                 // terminal rule carries no replacement; ordinary rules
@@ -1748,6 +1772,10 @@ mod tests {
                 vec![
                     crate::RuleMessage {
                         rule_id: 1,
+                        match_reason: Some(crate::MatchReason::RequestMethodEquals {
+                            method: b"POST".to_vec(),
+                            expected: b"POST".to_vec()
+                        }),
                         message: None,
                         logdata: None,
                         tags: Vec::new(),
@@ -1760,6 +1788,10 @@ mod tests {
                     },
                     crate::RuleMessage {
                         rule_id: 2,
+                        match_reason: Some(crate::MatchReason::RequestMethodEquals {
+                            method: b"POST".to_vec(),
+                            expected: b"POST".to_vec()
+                        }),
                         message: None,
                         logdata: None,
                         tags: Vec::new(),

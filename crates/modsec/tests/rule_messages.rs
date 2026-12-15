@@ -1,5 +1,5 @@
 //! Transaction-local rule message and log action behavior.
-use modsec::{Engine, Outcome, Request, Severity};
+use modsec::{Engine, MatchReason, Outcome, Request, Severity};
 
 /// Keeps the exact public GAP-0001 input as a positive engine regression.
 #[test]
@@ -22,6 +22,13 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
         Some("paired diagnostic")
     );
     assert_eq!(post.messages()[0].logdata, None);
+    assert_eq!(
+        post.messages()[0].match_reason,
+        Some(MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
 
     let mut get = rules.transaction(Request::new("GET"));
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);

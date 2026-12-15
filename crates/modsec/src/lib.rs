@@ -1703,6 +1703,9 @@ impl Error for ResponseAttachmentError {}
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
     pub rule_id: u32,
+    /// Typed explanation for the bounded set of match cases this engine can
+    /// currently explain. No reason is reported for unsupported conditions.
+    pub match_reason: Option<MatchReason>,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -1723,6 +1726,13 @@ pub struct RuleMessage {
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
     pub audit_logging: Option<bool>,
+}
+
+/// A supported, byte-preserving explanation of a successful rule match.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MatchReason {
+    /// `REQUEST_METHOD @streq` compared these method and operand bytes.
+    RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
