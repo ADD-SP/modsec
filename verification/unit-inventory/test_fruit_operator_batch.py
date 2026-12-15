@@ -139,7 +139,9 @@ class MeasuredFruitBatchKat(unittest.TestCase):
             projected = operator[side]["operator_comparison"]
             self.assertFalse(projected["observation"])
             self.assertFalse(projected["observation_agrees_with_fixture"])
-            self.assertFalse(projected["producer_agrees_with_fixture"])
+            # The producer's assertion correctly reports that its observation
+            # failed the fixture, even though the observation itself is wrong.
+            self.assertTrue(projected["producer_agrees_with_fixture"])
 
     def test_missing_expected_is_separate_from_trusted_actual(self):
         batch = self.batch
