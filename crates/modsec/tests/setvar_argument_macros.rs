@@ -12,7 +12,10 @@ fn ordinary_get_setvars_interleave_actions_for_each_successful_candidate() {
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&fruit=plum"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("first").unwrap(), Some(b"pearplum".as_slice()));
-    assert_eq!(tx.tx_get("second").unwrap(), Some(b"pearpearplum".as_slice()));
+    assert_eq!(
+        tx.tx_get("second").unwrap(),
+        Some(b"pearpearplum".as_slice())
+    );
 }
 
 #[test]
