@@ -39,4 +39,3 @@ RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example _response_probe -
 **记录后续阶段限制，不隐藏：** 相同物理配置的 P5 `SecAction` 会展开 `logdata:%{RESPONSE_BODY}`。对于未选中媒体且引擎保留体为空，原生成功记录无条件 P5 标记；Rust 旧附加/阶段路径和新增提交后显式 P4 路径在 P5 均返回 `Err(State(InvalidMacro("RESPONSE_BODY")))`（未修改基线在 ProcessPartial 的未选中输入也出现此错误）。这是已观测到的既存“无可用响应体时展开宏”阶段差异，不能据此认为存在 body 字节或 P4 Reject。原始输出保留该现象，并以类型化错误进行测试；本次不改变此独立行为。
 
 原生结果由参与设计成员测得，两种 Rust 路径由实现者运行，均非独立验证。正确配置的标记规则可能在延迟轮询前消耗原生干预；无规则最小用例则在 P4/P5 后仍观察到干预。因此不能从阶段返回、追加整数或稍后的 inactive poll 推断状态；本次仅以提交后立即轮询观察确认干预。证据整理期间，修正配置的检查器曾与早期 `initial-clear` 原始输出错误配对，检查器发现不匹配。随后从原生归档恢复正确根目录输出，重新运行 `python3 verification/probes/paired-media/T-1342-native/check-observations.py`，41 项均通过。此为证据整理错误，不是引擎结果。范围限于合成 ASCII、单个完整响应体、上限 5、两个字面 MIME、已配置 MIME 策略、On/AccessOn 和当前标记规则；不声明流式处理、通用 MIME 规范化、AccessOff 或普遍轮询行为。
-

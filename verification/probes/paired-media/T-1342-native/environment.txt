@@ -2,7 +2,7 @@ Tue Dec 15 23:17:53 UTC 2026
 Linux 22c29ab1022b 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
 g++ (Debian 14.2.0-19) 14.2.0
 3.0.17
--I/usr/local/include -lmodsecurity 
+-I/usr/local/include -lmodsecurity
 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
 	linux-vdso.so.1 (0x00007ffd587ea000)
 	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x0000740dff9b3000)
