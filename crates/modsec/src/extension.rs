@@ -413,9 +413,59 @@ impl fmt::Display for OperatorRegistrationError {
 impl Error for OperatorRegistrationError {}
 
 /// Synchronous caller-defined rule action. Implementations are shared by rulesets.
+///
+/// An action can opt into literal arguments on individual rule occurrences
+/// without changing the legacy no-argument execution path:
+///
+/// ```
+/// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+/// #[derive(Debug)] struct Label;
+/// impl Action for Label {
+///     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+///         context.add_label("legacy");
+///         Ok(())
+///     }
+///     fn supports_arguments(&self) -> bool { true }
+///     fn execute_with_argument(&self, context: &mut ActionContext<'_>, value: &str)
+///         -> Result<(), ActionError> {
+///         context.add_label(value);
+///         Ok(())
+///     }
+/// }
+/// let mut actions = ActionRegistry::new();
+/// actions.register("label", Label)?;
+/// let rules = Engine.load_with_actions(
+///     r#"SecRuleEngine On
+/// SecAction "id:9001,phase:1,pass,label:pear"
+/// "#,
+///     &actions,
+/// )?;
+/// let mut tx = rules.transaction(Request::new("GET"));
+/// tx.process_request_headers()?;
+/// assert_eq!(tx.labels(), &["pear"]);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 pub trait Action: Send + Sync + fmt::Debug {
     /// Apply this action to the matched rule's transaction context.
     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError>;
+
+    /// Whether this provider accepts literal arguments on an individual use.
+    fn supports_arguments(&self) -> bool {
+        false
+    }
+
+    /// Apply this occurrence with its literal SecLang argument.
+    ///
+    /// Implementations must opt in by overriding this method; parameterized
+    /// uses of other actions are rejected while loading rules.
+    fn execute_with_argument(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+    ) -> Result<(), ActionError> {
+        let _ = (context, argument);
+        Err(ActionError("action does not support arguments".to_owned()))
+    }
 }
 
 /// Restricted context exposed to a custom action.

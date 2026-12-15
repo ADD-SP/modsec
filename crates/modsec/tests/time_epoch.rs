@@ -1,6 +1,39 @@
 use modsec::{Engine, Outcome, Request, RequestVariables};
 use std::time::{Duration, UNIX_EPOCH};
 
+#[cfg(unix)]
+#[test]
+fn named_timezone_is_used_by_public_engine_consumer_in_isolated_child() {
+    const CHILD: &str = "MODSEC_PUBLIC_TIME_TZ_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        let date = modsec::clock::local_date().unwrap();
+        let expected = format!("{:02}", date.2);
+        let other = if date.2 == 31 { "01" } else { "31" };
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule TIME_DAY \"@streq {expected}\" \"id:9490,phase:1,deny,status:403\"\nSecRule TIME_DAY \"@streq {other}\" \"id:9491,phase:1,deny\"\n")).unwrap();
+        let mut tx = rules.transaction(Request::new("test"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { rule_id: 9490, .. }
+        ));
+        return;
+    }
+    for zone in [":UTC", "America/Los_Angeles"] {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "named_timezone_is_used_by_public_engine_consumer_in_isolated_child",
+            ])
+            .env(CHILD, "1")
+            .env("TZ", zone)
+            .status()
+            .unwrap();
+        assert!(
+            status.success(),
+            "public TIME_DAY consumer failed for {zone}"
+        );
+    }
+}
+
 #[test]
 fn time_epoch_clock_conversion_is_deterministic_and_typed() {
     let at = UNIX_EPOCH + Duration::from_secs(1_234_567_890);
@@ -90,6 +123,29 @@ fn time_epoch_expands_in_tx_assignment_and_is_visible_to_later_rules() {
         matches!(outcome, Outcome::Deny { rule_id: 9421, .. }),
         "{outcome:?}"
     );
+}
+
+#[test]
+fn civil_time_macros_expand_in_assignments_without_changing_epoch() {
+    let rules = Engine.load("SecRule TIME_MON \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9440,phase:1,setvar:TX.fruit=%{TIME_MON}\"\nSecRule TX:fruit \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9441,phase:1,deny,status:403\"\nSecRule TIME_EPOCH \"@rx ^[0-9]+$\" \"id:9442,phase:1,setvar:TX.epoch=%{TIME_EPOCH}\"\nSecRule TX:epoch \"@rx ^[0-9]+$\" \"id:9443,phase:1,pass\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("pear"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny { rule_id: 9441, .. }
+    ));
+}
+
+#[test]
+fn hour_numeric_thresholds_use_direct_scalar_target() {
+    // Both thresholds are strictly outside the legal hour endpoints; neither
+    // assumes two clock reads observe the same hour.
+    for (id, op, threshold) in [(9450, "@gt", "0"), (9451, "@lt", "24")] {
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule TIME_HOUR \"{op} {threshold}\" \"id:{id},phase:1,deny\"\n")).unwrap();
+        let mut tx = rules.transaction(Request::new("plum"));
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id, .. } if rule_id == id)
+        );
+    }
 }
 
 #[test]
