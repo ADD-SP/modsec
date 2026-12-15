@@ -1033,9 +1033,106 @@ impl RuleOrigin {
 /// # let _ = rules;
 /// # Ok::<(), modsec::LoadError>(())
 /// ```
+/// One in-memory configuration unit and its diagnostic source path.
+#[derive(Debug, Clone)]
+pub struct ConfigSource<'a> {
+    path: std::path::PathBuf,
+    text: &'a str,
+}
+
+impl<'a> ConfigSource<'a> {
+    /// Create a labeled in-memory configuration unit. The path is not read.
+    pub fn new(path: impl AsRef<std::path::Path>, text: &'a str) -> Self {
+        Self {
+            path: path.as_ref().to_owned(),
+            text,
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
+    /// Load several in-memory rule units in order as one compilation.
+    ///
+    /// Each unit retains its own diagnostic origin, but directives are parsed
+    /// in a single combined stream: this is *not* equivalent to repeatedly
+    /// loading a mutable ModSecurity `RulesSet`. In particular, setting and
+    /// duplicate-ID behavior follows this engine's combined-stream semantics.
+    /// This bounded API does not expand `Include`; use [`Engine::load_file`]
+    /// for a file tree. The returned ruleset is immutable and shareable.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine};
+    /// let units = [
+    ///     ConfigSource::new("fruit-a.conf", "SecRuleEngine On\n"),
+    ///     ConfigSource::new("fruit-b.conf", "SecRule REQUEST_METHOD \"@streq POST\" \"id:82001,phase:1,deny,status:403\"\n"),
+    /// ];
+    /// let rules = Engine.load_sources(&units)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
+        self.load_sources_with_config(units, &EngineConfig::default())
+    }
+
+    /// Like [`Engine::load_sources`], with the usual synchronous extensions.
+    pub fn load_sources_with_config(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut text = String::new();
+        let mut lines = Vec::new();
+        for unit in units {
+            let path = unit.path.clone();
+            let backing: Arc<str> = Arc::from(unit.text);
+            let mut offset = 0;
+            for (index, physical) in unit.text.split_inclusive('\n').enumerate() {
+                let line = physical
+                    .strip_suffix('\n')
+                    .unwrap_or(physical)
+                    .strip_suffix('\r')
+                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                let start = offset;
+                offset += physical.len();
+                lines.push(sources::SourceLine {
+                    text: line.to_owned(),
+                    path: path.clone(),
+                    line: index + 1,
+                    bytes: start..start + line.len(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                });
+                text.push_str(physical);
+            }
+            if !unit.text.is_empty() && !unit.text.ends_with('\n') {
+                text.push('\n');
+            }
+        }
+        self.load_impl(
+            &text,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+        )
+        .map_err(|source| {
+            // `load_impl` reports the combined-stream line. Resolve it through
+            // the same origin table supplied to the parser; the final unit is
+            // not necessarily where a semantic or syntax error originated.
+            let path = source
+                .line()
+                .checked_sub(1)
+                .and_then(|line| lines.get(line))
+                .map(|line| line.path.clone());
+            match path {
+                Some(path) => SourceError::RuleAt { path, source },
+                None => SourceError::Rule(source),
+            }
+        })
+    }
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
         self.load_impl(
