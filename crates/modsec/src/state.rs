@@ -414,7 +414,12 @@ impl TransactionState {
                 .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
                 .map(|_| &reference[3..]);
             if !name.is_some_and(|name| {
-                !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') && !name.starts_with('-') && !name.ends_with('-')
+                !name.is_empty()
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                    && !name.starts_with('-')
+                    && !name.ends_with('-')
             }) {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             }
