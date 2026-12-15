@@ -6,7 +6,7 @@
 #include <iostream>
 #include <string>
 
-static void run(const char *name, const std::string &rules) {
+static void run(const char *name, const std::string &rules, bool body_phase = false) {
     const std::string path = std::string("/tmp/logdata-") + name + ".conf";
     std::ofstream file(path);
     file << "SecRuleEngine On\n" << rules;
@@ -18,6 +18,10 @@ static void run(const char *name, const std::string &rules) {
     modsecurity::Transaction tx(&engine, &set, nullptr);
     tx.processURI("/", "GET", "1.1");
     tx.processRequestHeaders();
+    if (body_phase) {
+        tx.appendRequestBody(reinterpret_cast<const unsigned char *>("fruit"), 5);
+        tx.processRequestBody();
+    }
     for (const auto &message : tx.m_rulesMessages) {
         std::cout << "  rule " << message.m_rule.m_ruleId << " data=["
                   << message.m_data << "]\n";
@@ -36,6 +40,10 @@ int main() {
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:13,phase:1,pass,log,msg:'own-apple',logdata:'own-plum'\"\n"
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:14,phase:1,pass,log,msg:'own-apple'\"\n";
     run("absent", absent);
-    run("default-before", defaults + early + later);
-    run("rule-before", early + defaults + later);
+    run("default-before", defaults + early + later +
+        "SecDefaultAction \"phase:2,pass,logdata:'body-pear'\"\n"
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:15,phase:2,pass,log,msg:'body apple'\"\n", true);
+    run("rule-before", early + defaults + later +
+        "SecDefaultAction \"phase:2,pass,logdata:'body-pear'\"\n"
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:15,phase:2,pass,log,msg:'body apple'\"\n", true);
 }

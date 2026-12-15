@@ -545,6 +545,7 @@ fn literal_default_logdata_inherits_only_for_matching_logged_rules() {
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,log,msg:'own apple'\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:7103,phase:1,pass,log,msg:'own apple',logdata:'own plum'\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7104,phase:1,pass,log,msg:'own apple'\"\n",
+        "SecDefaultAction \"phase:2,pass,logdata:'body pear'\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:7105,phase:2,pass,log,msg:'body apple'\"\n",
     )).unwrap();
 
@@ -558,7 +559,7 @@ fn literal_default_logdata_inherits_only_for_matching_logged_rules() {
     assert_eq!(no_default_tx.messages()[0].logdata, None);
 
     for method in ["GET", "PUT", "GET"] {
-        let mut tx = rules.transaction(Request::new(method));
+        let mut tx = rules.transaction(Request::new(method).with_request_body(b"fruit"));
         tx.process_request_headers().unwrap();
         let messages = tx.messages();
         if method == "PUT" {
@@ -573,5 +574,10 @@ fn literal_default_logdata_inherits_only_for_matching_logged_rules() {
         assert_eq!(messages[0].logdata.as_deref(), Some("default pear"));
         assert_eq!(messages[1].logdata.as_deref(), Some("default pear"));
         assert_eq!(messages[2].logdata.as_deref(), Some("own plum"));
+        assert!(messages.iter().all(|m| m.rule_id != 7105));
+        tx.process_request_body().unwrap();
+        let body_rule = tx.messages().last().unwrap();
+        assert_eq!(body_rule.rule_id, 7105);
+        assert_eq!(body_rule.logdata.as_deref(), Some("body pear"));
     }
 }
