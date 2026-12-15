@@ -272,3 +272,13 @@ All labels are synthetic fruit names; this is not corpus replay.
 无效/缺失值以及不可靠或未匹配阶段不能成为通过；不会依据断言推断配对，也不会混合宿主/干预结果。
 使用 `python3 -m unittest verification/reference-regression/test_stage_projection.py` 运行 KAT。
 标签仅为合成水果名称，不是语料回放。
+
+### Native `run_batch.py` ingress (v1)
+
+`adapt_native_batch` accepts the real per-case `run_batch.py` envelope only when
+an explicit `modsec-reference-run-batch/v1` manifest repeats and matches its
+root, relative path, source digest and zero-based ordinal. The producer itself
+has no schema tag; this adapter does not pretend otherwise. Its stage bindings
+name the original stage-list index, source phase, projected stage and transaction.
+Absent stages stay absent; child failures remain unreliable; the original
+record and assertion are retained separately. No corpus or runner is invoked.
