@@ -6,6 +6,8 @@ This directory records reproducible behavior differences by stable identifier.
 Evidence artifacts retain full raw inputs and results; this index distinguishes
 engine behavior from verification-adapter faults.
 
+- [MULTIPART-TYPED-ERROR-001](MULTIPART-TYPED-ERROR-001.md) — one benign malformed multipart fixture has differing public Rust/native v3.0.17 outcomes; open.
+
 - [IP-001](IP-001.md) — SecAction IP write visible to later IP reader (open).
 - [PCRE-LIMIT-001](PCRE-LIMIT-001.md) — PCRE match-limit directives: backend enforcement boundary (open).
 - [ARGS-URLENCODED-PHASE2-001](ARGS-URLENCODED-PHASE2-001.md) — parsed form body arguments invisible to phase-2 `ARGS` rules (fixed; evidence and remaining scope recorded).

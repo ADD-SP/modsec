@@ -53,7 +53,9 @@ fn process_line(line: &str) -> String {
             "parityOdd7bit" => Some(Transformation::ParityOdd7bit),
             "parityZero7bit" => Some(Transformation::ParityZero7bit),
             "replaceComments" => Some(Transformation::ReplaceComments),
+            "removeComments" => Some(Transformation::RemoveComments),
             "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
+            "base64DecodeExt" => Some(Transformation::Base64DecodeExt),
             _ => None,
         };
         return match (transform, decode(fields[1])) {
@@ -114,6 +116,8 @@ fn process_line(line: &str) -> String {
             "validateUtf8Encoding" => invalid_utf8_encoding(&input),
             "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
             "contains" => StringOperator::Contains.evaluate(&input, &param),
+            "containsWord" => StringOperator::ContainsWord.evaluate(&input, &param),
+            "strmatch" => StringOperator::Strmatch.evaluate(&input, &param),
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
             "within" => StringOperator::Within.evaluate(&input, &param),
             "streq" => StringOperator::Streq.evaluate(&input, &param),

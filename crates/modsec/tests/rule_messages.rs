@@ -29,6 +29,48 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
 }
 
 #[test]
+fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1101,phase:1,pass,msg:'red apple',rev:'r one',rev:r2\"\n",
+        "SecAction \"id:1102,phase:1,pass,msg:'green pear',rev:0007\"\n",
+        "SecAction \"id:1103,phase:1,pass,msg:'plain plum'\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert_eq!(
+        post.messages()
+            .iter()
+            .map(|m| m.revision.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("r2"), Some("0007"), None]
+    );
+    assert_eq!(post.messages()[0].rule_id, 1101);
+    assert_eq!(post.messages()[0].message.as_deref(), Some("red apple"));
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(
+        get.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [1102, 1103]
+    );
+    assert_eq!(get.messages()[0].revision.as_deref(), Some("0007"));
+}
+
+#[test]
+fn revision_requires_a_nonempty_value() {
+    for directive in [
+        "SecAction \"id:1,phase:1,rev\"",
+        "SecAction \"id:1,phase:1,rev:''\"",
+    ] {
+        assert!(
+            Engine
+                .load(&format!("SecRuleEngine On\n{directive}\n"))
+                .is_err()
+        );
+    }
+}
+
+#[test]
 fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
     let source = concat!(
         "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
