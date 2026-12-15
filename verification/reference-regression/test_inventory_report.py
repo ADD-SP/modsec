@@ -10,6 +10,17 @@ from stage_projection import project_pair
 
 
 class InventoryReportTests(unittest.TestCase):
+    def test_declaration_totals_exist_without_observations(self):
+        inv = {"files": [{"tests": [{"identity": {"path": "fruit.json", "sha256": "a"*64,
+                    "ordinal": 0}, "raw_case": {"expected": {"apple": 1, "pear": 2}}}]}]}
+        out = report(inv, [], [], {"pairs": {}})
+        totals = out["declaration_summary"]
+        self.assertEqual(totals["case_position_count"], 1)
+        self.assertEqual(totals["expectation_count"], 2)
+        self.assertEqual(totals["actual_comparison_count"], 0)
+        self.assertEqual(totals["paired_declaration_count"], 1)
+        self.assertEqual(totals["native_assertion_count"], 0)
+
     def test_declaration_channels_are_independent_and_fail_closed(self):
         ident = {"suite":"synthetic", "revision":"r1", "root":"/fruit", "relative_path":"fruit.json",
                  "source_sha256":"a"*64, "ordinal":0, "base":"kat", "stage":"phase1", "transaction":"first"}

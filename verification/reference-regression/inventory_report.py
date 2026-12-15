@@ -27,6 +27,51 @@ def report(inventory, native_rows, rust_rows, declarations):
                 identities.append((identity.get("path"), identity.get("sha256"), identity.get("ordinal")))
     result = {"mode": "reporting_only", "inventory_entries": files,
               "native_orphans": [], "rust_orphans": [], "matches": [], "declarations": declarations}
+    # Denominators come from the retained source declarations, never from rows
+    # which happened to be emitted by either runner. Keep every position (even
+    # repeated identities) so ambiguity cannot silently shrink the total.
+    case_positions = []
+    stage_positions = []
+    expectation_positions = []
+    for file_pos, file in enumerate(files):
+        if not isinstance(file, dict):
+            continue
+        for case_pos, test in enumerate(file.get("tests", [])):
+            if not isinstance(test, dict):
+                continue
+            identity = test.get("identity")
+            case_positions.append({"file_position": file_pos, "case_position": case_pos,
+                                   "identity": identity})
+            # A declared expected-key object has one position per key, rather
+            # than one per case. Missing schema is reported, not inferred.
+            raw = test.get("raw_case")
+            expected = raw.get("expected") if isinstance(raw, dict) else test.get("expected")
+            if isinstance(expected, dict):
+                for key in expected:
+                    expectation_positions.append({"file_position": file_pos,
+                        "case_position": case_pos, "key": key, "known": True})
+            else:
+                expectation_positions.append({"file_position": file_pos,
+                    "case_position": case_pos, "known": False,
+                    "status": "not_declared_or_unresolved"})
+    pair_declarations = declarations.get("pairs", {}) if isinstance(declarations, dict) else {}
+    if isinstance(pair_declarations, dict):
+        for identity, binding in pair_declarations.items():
+            if isinstance(binding, dict):
+                for side in ("native_manifest", "rust_manifest"):
+                    manifest = binding.get(side)
+                    for pos, stage in enumerate(manifest.get("stage_bindings", []) if isinstance(manifest, dict) else []):
+                        stage_positions.append({"identity": identity, "side": side,
+                                                "position": pos, "declaration": stage})
+    result["declaration_summary"] = {
+        "case_positions": case_positions, "case_position_count": len(case_positions),
+        "stage_positions": stage_positions, "stage_position_count": len(stage_positions),
+        "expectation_positions": expectation_positions,
+        "expectation_count": len(expectation_positions),
+        "expectation_known_count": sum(p.get("known", False) for p in expectation_positions),
+        "expectation_unresolved_count": sum(not p.get("known", False) for p in expectation_positions),
+        "observations_are_not_declarations": True,
+    }
     def index(rows, side):
         found = {}
         for pos, row in enumerate(rows):
@@ -258,6 +303,22 @@ def report(inventory, native_rows, rust_rows, declarations):
                 })
             else:
                 result["paired_comparisons"].append({"identity": key, "disposition": "invalid_binding_or_evidence", "reason": reason})
+    # Comparison totals mean a real projection was performed; assertions remain
+    # separate producer-side evidence and do not promote missing observations.
+    result["declaration_summary"].update({
+        "actual_comparison_count": sum(row.get("execution_disposition") == "compared"
+                                        for row in result["paired_comparisons"]),
+        "paired_declaration_count": len(result["paired_comparisons"]),
+        "native_assertion_count": sum(len(row.get("http_assertion", {}))
+                                       for rows in native.values() for _, row in rows),
+        "rust_assertion_count": sum(len(row.get("assertions", []))
+                                     for rows in rust.values() for _, row in rows),
+        "native_orphan_count": len(result["native_orphans"]),
+        "rust_orphan_count": len(result["rust_orphans"]),
+        "manifest_missing_or_duplicate_count": sum(m["disposition"] != "unique_pair"
+                                                     for m in result["matches"]),
+        "assertion_counts_are_not_comparison_counts": True,
+    })
     return result
 
 
