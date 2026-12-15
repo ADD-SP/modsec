@@ -121,6 +121,20 @@ def report(inventory, native_rows, rust_rows, declarations):
                     runner_path = Path(__file__).with_name("run_fixture.py")
                     if runner_digest != hashlib.sha256(runner_path.read_bytes()).hexdigest():
                         raise ValueError("native_producer_scope_unavailable:runner_artifact_hash_mismatch")
+                if side == "rust":
+                    # The batch producer records the exact replay crate manifest
+                    # it built. Verify that artifact too: hashing only the Python
+                    # producer does not bind the Rust runtime being reported.
+                    crate_manifest = context.get("crate_manifest")
+                    crate_digest = context.get("crate_manifest_sha256")
+                    expected_manifest = Path(__file__).with_name("rust-replay") / "Cargo.toml"
+                    if crate_manifest != str(expected_manifest):
+                        raise ValueError("rust_producer_scope_unavailable:crate_manifest_unverified")
+                    if (not isinstance(crate_digest, str) or len(crate_digest) != 64
+                            or any(ch not in "0123456789abcdef" for ch in crate_digest)):
+                        raise ValueError("rust_producer_scope_unavailable:crate_manifest_hash_unverified")
+                    if crate_digest != hashlib.sha256(expected_manifest.read_bytes()).hexdigest():
+                        raise ValueError("rust_producer_scope_unavailable:crate_manifest_hash_mismatch")
                 if not context.get("initial_state") or not context.get("phase_order"):
                     raise ValueError(f"{side}_producer_scope_unavailable:incomplete_scope")
                 if side == "native" and not context.get("runner_sha256"):

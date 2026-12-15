@@ -31,6 +31,8 @@ class InventoryReportTests(unittest.TestCase):
         rust = [{"root": root, "path": path, "source_file_sha256": digest, "ordinal": 0,
                  "disposition": rust_disposition,
                  "producer_scope": {"schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py", "producer_sha256": rust_producer,
+                     "crate_manifest": str(base / "rust-replay" / "Cargo.toml"),
+                     "crate_manifest_sha256": hashlib.sha256((base / "rust-replay" / "Cargo.toml").read_bytes()).hexdigest(),
                      "load_evidence": "observed", "initial_state": "fresh", "phase_order": ["phase1"],
                      "configuration": {"engine": "On"}, "transaction_order": [0],
                      "fixture_identity": {"root": root, "path": path,
@@ -106,6 +108,13 @@ class InventoryReportTests(unittest.TestCase):
         outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(outcome["disposition"], "scope_unavailable")
         self.assertIn("binding_mismatch:transaction_order", outcome["reason"])
+
+    def test_rust_crate_manifest_hash_must_identify_runtime_manifest(self):
+        inv, native, rust, decl = self._bound_case()
+        rust[0]["producer_scope"]["crate_manifest_sha256"] = "c" * 64
+        outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(outcome["disposition"], "scope_unavailable")
+        self.assertIn("crate_manifest_hash_mismatch", outcome["reason"])
 
     def test_scope_hash_must_identify_local_producer_artifact(self):
         inv, native, rust, decl = self._bound_case()
