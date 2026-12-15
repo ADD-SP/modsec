@@ -171,7 +171,7 @@ def main():
         return
     try:
         run_kats()
-    except Exception as exc:
+    except (Exception, SystemExit) as exc:
         failure = f"{type(exc).__name__}: KAT preflight/launch failed: {exc}"
         def unavailable(_lines):
             raise RuntimeError(failure)

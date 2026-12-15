@@ -71,6 +71,22 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(all(r["raw_observation"] is None and "comparison" not in r for r in rows))
         self.assertIn("KAT preflight/launch failed", rows[0]["error"])
 
+    def test_kat_assertion_failure_is_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
+            fixtures.mkdir(parents=True)
+            (fixtures / "labels.json").write_text(json.dumps([{"type": "op", "name": "A", "ret": True}]), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(runner, "SOURCE", pathlib.Path(directory)), \
+                 patch.object(runner, "build_runner"), \
+                 patch.object(runner, "run_kats", side_effect=SystemExit("known-answer mismatch")), \
+                 contextlib.redirect_stdout(output):
+                runner.main()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["status"] for r in rows], ["unreliable-not-run"])
+        self.assertIn("known-answer mismatch", rows[0]["error"])
+
+
     def test_expectations_independent_and_errors_not_run(self):
         cases = [{"type": "op", "name": "missing"}, {"type": "op", "name": "unknown", "ret": None}]
         rows = runner.replay_cases([("mock", cases, "operators")], lambda _: "MATCH\tx\nERROR\tunknown operator")
