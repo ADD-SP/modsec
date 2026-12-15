@@ -597,6 +597,31 @@ pub(super) fn request_headers(
                                     bytes: std::borrow::Cow::Borrowed(revision.as_bytes()),
                                 }]
                             })
+                        } else if selector.eq_ignore_ascii_case("RULE:severity") {
+                            rule.severity.as_ref().map(|severity| {
+                                let value = match severity {
+                                    crate::Severity::Emergency => 0,
+                                    crate::Severity::Alert => 1,
+                                    crate::Severity::Critical => 2,
+                                    crate::Severity::Error => 3,
+                                    crate::Severity::Warning => 4,
+                                    crate::Severity::Notice => 5,
+                                    crate::Severity::Info => 6,
+                                    crate::Severity::Debug => 7,
+                                    crate::Severity::Numeric(value) => *value,
+                                };
+                                vec![crate::variables::Value {
+                                    key: Some(b"RULE:severity"),
+                                    bytes: std::borrow::Cow::Owned(value.to_string().into_bytes()),
+                                }]
+                            })
+                        } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                            rule.logdata.as_deref().map(|value| {
+                                vec![crate::variables::Value {
+                                    key: Some(b"RULE:logdata"),
+                                    bytes: std::borrow::Cow::Borrowed(value.as_bytes()),
+                                }]
+                            })
                         } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
@@ -606,11 +631,11 @@ pub(super) fn request_headers(
                             }])
                         } else if selector.eq_ignore_ascii_case("REQUEST_BODY_LENGTH") && phase == 1
                         {
-                            // Native v3.0.17 publishes the pre-body length (zero) to
-                            // phase 1, even when the host has already attached bytes.
+                            // Native v3.0.17 publishes an empty phase-1 scalar, not
+                            // the decimal representation of the pre-body zero length.
                             Some(vec![crate::variables::Value {
                                 key: None,
-                                bytes: std::borrow::Cow::Borrowed(b"0"),
+                                bytes: std::borrow::Cow::Borrowed(b""),
                             }])
                         } else if selector.eq_ignore_ascii_case("DURATION") {
                             let start =
@@ -1147,8 +1172,12 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         request,
                     )?;
-                    let yes =
-                        crate::operators::negate(operator.evaluate(&transformed, &rhs), *negated);
+                    let matched = match operator {
+                        MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
+                        MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
+                        _ => false,
+                    };
+                    let yes = crate::operators::negate(matched, *negated);
                     (
                         yes,
                         Some((transformed.into_owned(), selector.as_bytes().to_vec())),
@@ -1915,7 +1944,14 @@ pub(super) fn request_headers(
                     );
                 }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
-                RuleAction::InitResource { key } => pending_resource_key = Some(key.clone()),
+                RuleAction::InitResource { key } => {
+                    let expanded =
+                        state.expand_resource_key(key, Some(request.method()), Some(request))?;
+                    pending_resource_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         if let Some(observer) = observer {

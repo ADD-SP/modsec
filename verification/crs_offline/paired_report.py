@@ -136,6 +136,10 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                                  all(_nat(v) for v in record["actual_ordered_ids"]))
                         if not marker_valid:
                             status = "logging_marker_" + str(marker_status)
+                        elif record.get("status") in {"missing", "not_found"}:
+                            status = "missing"
+                        elif record.get("status") in {"unsupported", "not_supported"}:
+                            status = "unsupported"
                         elif ready:
                             status = "complete"
                         elif record.get("logging_completed") is not True:
@@ -150,9 +154,14 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                                              "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
                                              "callback_observation": record.get("callback_observation"),
                                              "host_status": record.get("host_status"),
-                                             "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if ready else []})
+                                             "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []})
                     paired[producer] = observations
-                rows.append({"identity": stage_id, "native": paired["native"], "rust": paired["rust"]})
+                comparable = (len(paired["native"]) == 1 and len(paired["rust"]) == 1 and
+                              paired["native"][0]["observation_status"] == "complete" and
+                              paired["rust"][0]["observation_status"] == "complete")
+                comparison = ("equal" if paired["native"][0]["actual_ordered_ids"] == paired["rust"][0]["actual_ordered_ids"] else "different") if comparable else "unavailable"
+                rows.append({"identity": stage_id, "native": paired["native"], "rust": paired["rust"],
+                             "actual_ids_comparison": comparison})
     unmatched = {}
     for producer in ("native", "rust"):
         unmatched[producer] = [

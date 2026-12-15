@@ -120,7 +120,9 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 
 `paired_report.py` 按精确源路径、SHA-256、测试序号、阶段序号及生产者身份，分别绑定 native 与 Rust 观测，并保留原始生产者记录。身份键有效但不匹配清单的记录会以键、原始记录和索引保存在 `unmatched`；键无效的记录保存在 `malformed`，重复记录仍分别保留。身份匹配本身不能证明生产者真实性或来源归属。只有明确确认日志阶段已完成、存储通道可观测且 native 阶段边界已到达，才评估 ID 谓词。已完成的空有序 ID 列表是有效观测；缺行、仅有回调记录或日志/边界不完整均为不可用，不能当作空值。保留重复 ID 和顺序。预期谓词、状态码、回调及传输状态不能替代实际 ID。
 
-运行普通合成水果测试（不访问语料或 runner）：`python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`。五项 KAT 覆盖两阶段不同 ID、第二阶段 ID 对调（两个断言均失败）、已完成空列表与缺失/不完整日志、相同谓词下不同实际顺序，以及保留错误摘要/序号的有效记录。这不是观测生产或兼容性证据。此前将谓词/回调/状态码/传输状态替代实际有序 ID、将缺失日志/阶段边界当作空列表，或丢弃未匹配生产者记录的结论均已失效；保留原始引用，但须标记断言尚无依据，等待新的配对记录。
+`producer_conversion.py` 提供有限的转录到报告路径。`discover_source(inventory, path, ordinal)` 从清单唯一解析来源身份及摘要；`convert_native` 和 `convert_rust` 校验 LF 分帧、加载完成、生命周期/阶段记录，再仅提取各生产者的存储规则 ID 通道。将两组行分别传给 `paired_report`。这不是 runner 编排、真实性证明、通用 FTW 支持，也不声称任意来源归属已获证明。合成水果 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_producer_conversion.py' -v`。
+
+运行普通合成水果测试（不访问语料或 runner）：`python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`。报告将 `missing`、`unsupported`、不完整/未证明来源与完整观测分开；仅当每个生产者恰有一条完整记录时才比较实际 ID。断言结论与比较相互独立：相同的失败断言可能对应相同或不同实际值。KAT 覆盖不同源文件中重叠序号、生产者行重排、相同/不同实际值下双断言失败、重复行歧义、不可用状态，以及既有阶段、空值和未匹配控制。`paired_report` 接受标准化行；有限的 `producer_conversion` API 转换生产者转录，但不证明真实性、不运行 fixture，也不构成兼容性证据。此前将谓词/回调/状态码/传输状态替代实际有序 ID、将缺失日志/阶段边界当作空列表，或丢弃未匹配生产者记录的结论均已失效；保留原始引用，并将断言标为尚无依据，直到获得新的配对记录。
 
 ### 回放身份与准备阶段元数据
 
@@ -138,3 +140,7 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manife
 清单记录 setup、按序包含的规则源文件以及上游回归 README/conftest/config.ini 的哈希。它复用 `profile.py`，记录其 27 个文件的加载顺序，并与 FTW 文档中的 DetectionOnly 及 SecAction 900005 设置区分。上游 `conftest.py` 默认 modsec2-apache；本记录明确选择 `modsec3-nginx` 元数据节及其日志路径。README 说明应将调优规则加入 setup，但不能证明该规则已注入或应用于本地生成配置。此环境无法取得已安装运行时的有效 setup，故明确标记不可用，不按文件名推断应用状态。CRS 版本及提交号是任务指定元数据，无法从本地 git 元数据独立验证。
 
 生成器从 README 提取并校验 900005 文档设置，并校验 conftest 默认值及所选配置节；事实变更或缺失时失败关闭。它还会校验观察到的生成包含顺序。KAT 仅使用临时合成水果数据，覆盖正确顺序、重排/缺失漂移拒绝、元数据缺失、错误版本、设置变更及错误 harness 选择；不运行场景或规则，也不构成引擎行为证据。
+
+#### 显式本地文件配置启动（仅合成 KAT）
+
+Rust 阶段可执行程序另提供显式文件模式。根路径是本地 CLI 参数，绝不从夹具或阶段帧读取；该模式拒绝 `RULES` 帧。内存模式（`--stage` 加一条 `RULES` 帧）保持不变。对隔离的良性文件树运行 `target/debug/modsec-unit-replay --stage --file-profile /absolute/local/root.conf`，并从标准输入提供普通 `STAGE` 帧。程序调用公开 `Engine::load_file`，因此本地 `Include` 顺序、配置和缺失 include 错误均来自真实引擎。独立的 stderr `file_profile` 标记标识所选根文件，不改变已有 stdout 转录。配对原生 runner 接受相同的 `--file-profile LOCAL_ROOT` 选择器（`native_runner --file-profile /absolute/local/root.conf`）。不得传入语料路径或由阶段数据控制的路径。范围内 KAT 为 `explicit_file_profile_loads_in_include_order_and_reports_missing_include`：合成水果规则断言两种 include 顺序结果及真实缺失 include 错误。它不是语料或兼容性运行。

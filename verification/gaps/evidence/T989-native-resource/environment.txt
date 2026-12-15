@@ -1,0 +1,159 @@
+Tue Dec 15 16:52:41 UTC 2026
+Linux 5625a583fca0 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+c++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+3.0.17
+-I/usr/local/include -lmodsecurity 
+/usr/local
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+	linux-vdso.so.1 (0x00007fff5edd2000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007fd07d73c000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fd07d4d2000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fd07d4a5000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd07d2b1000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007fd07d1bf000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007fd07d181000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007fd07cfc9000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007fd07cf85000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007fd07ced6000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007fd07cecf000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007fd07cec6000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007fd07ceba000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fd07d9bd000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fd07cdca000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007fd07cda0000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007fd07cd6e000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007fd07cd39000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007fd07cd1b000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007fd07ccd2000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007fd07ccbe000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007fd07cbae000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007fd07c570000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007fd07c518000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007fd07c4b4000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007fd07c4a3000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007fd07c3d9000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007fd07c3cb000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007fd07c3ab000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007fd07c378000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007fd07c190000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007fd07bf67000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007fd07bf1c000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007fd07bec6000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007fd07be3a000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007fd07bd62000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007fd07bd34000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007fd07bd2e000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007fd07bd20000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007fd07bd02000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007fd07bcdf000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007fd07bb3e000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007fd07bb28000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007fd07bb21000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007fd07bb0e000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007fd07bb01000)
+	linux-vdso.so.1 (0x00007ffc3076e000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000072c1290db000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000072c12909d000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000072c128ee5000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000072c128ea1000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000072c128df0000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000072c128de9000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000072c128de2000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000072c128dd6000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000072c128b70000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000072c128b43000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000072c12894d000)
+	/lib64/ld-linux-x86-64.so.2 (0x000072c129446000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000072c128923000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000072c1288f1000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000072c1288be000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000072c1288a0000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000072c128857000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000072c128841000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000072c128731000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000072c1280f3000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000072c12809d000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000072c128039000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000072c128028000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000072c127f5c000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000072c127f4e000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000072c127f2e000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000072c127efd000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000072c127e0d000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000072c127c23000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000072c1279fa000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000072c1279af000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000072c127959000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000072c1278cf000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000072c1277f5000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000072c1277c7000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000072c1277c1000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000072c1277b3000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000072c127797000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000072c127772000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000072c1275d1000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000072c1275bb000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000072c1275b4000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000072c1275a3000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000072c127594000)
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+LD_LIBRARY_PATH=/usr/local/lib
+grep: /opt/modsecurity-3.0.17/config.h: No such file or directory
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+/opt/owasp-crs-4.31.0/SECURITY.md
+/opt/modsecurity-3.0.17
+/opt/modsecurity-3.0.17/SECURITY.md
+/opt/modsecurity-3.0.17/modsecurity.pc.in
+/opt/modsecurity-3.0.17/modsecurity.pc
+/opt/modsecurity-3.0.17/modsecurity.conf-recommended
+/opt/modsecurity-v3.0.17.tar.gz
+fatal: not a git repository (or any of the parent directories): .git

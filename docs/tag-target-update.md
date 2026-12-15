@@ -5,3 +5,6 @@
 The implemented subset accepts one non-empty literal tag and one ordinary positive selector in `ARGS`, `ARGS_GET`, or `ARGS_POST`. Exclusions, regex selectors, target lists, other variable families, and matched rules with unsupported target representations fail explicitly. `SecRuleUpdateTargetById` is unchanged. No target removal/exclusion behavior is added by this feature.
 
 The regression uses only synthetic fruit labels and local `Request` arguments. Run `cargo test -p modsec --test target_update --locked`. The v3.0.17 source reference is `src/rule_with_operator.cc` (`getVariablesExceptions` and `getFinalVars`) and `src/rules_exceptions.cc` (`loadUpdateTargetByTag`); the directive stores additions and applies them to rules whose tags match. The test covers prior/later declarations, exact case/prefix controls, repeated additions, matched/unrelated rules, and unsupported targets. It does not claim complete directive compatibility.
+
+Parser behavior: the generated parser recognizes one statement with a non-empty static tag literal and one ordinary additional target, accepting single- or double-quoted operands and normal whitespace. Parsing does not imply execution; unsupported forms fail explicitly.
+

@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecAction "id:101301,phase:1,pass,nolog,setvar:'tx.key=camelCase',setvar:'tx.%{tx.key}=apple'"
+SecRule TX:absent "@streq apple" "id:101302,phase:1,pass,log,msg:'selected',logdata:'fruit=[%{tx.camelCase}]'"
+SecRule REQUEST_METHOD "@streq GET" "id:101303,phase:1,pass,log,msg:'later',logdata:'fruit=[%{tx.camelCase}]'"

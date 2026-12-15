@@ -75,8 +75,12 @@ def report(discovery, native, rust):
         valid = l.get("status") == "comparable" and r.get("status") == "comparable"
         # Comparison value is the operator observation or transformation bytes;
         # assertion verdicts are deliberately not substituted for actuals.
-        lv = l.get("operator_comparison", {}).get("observation") if key[0] == "operators" else (l.get("outcomes", [{}])[0].get("actual_output_hex"))
-        rv = r.get("operator_comparison", {}).get("observation") if key[0] == "operators" else (r.get("outcomes", [{}])[0].get("actual_output_hex"))
+        def actual(row):
+            if key[0] == "operators":
+                return row.get("operator_comparison", {}).get("observation")
+            outcomes = row.get("outcomes")
+            return outcomes[0].get("actual_output_hex") if isinstance(outcomes, list) and outcomes and isinstance(outcomes[0], dict) else None
+        lv, rv = actual(l), actual(r)
         comparisons.append({"identity": key, "status": "compared" if valid else "unavailable", "native": l, "rust": r,
                             "actuals_equal": lv == rv if valid else None,
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})

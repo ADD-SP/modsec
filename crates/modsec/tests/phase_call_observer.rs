@@ -1,0 +1,91 @@
+use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, Request};
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug, Default)]
+struct Events(Arc<Mutex<Vec<PhaseCallObservation>>>);
+impl Observer for Events {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_phase_call(&self, event: PhaseCallObservation) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+#[test]
+fn reports_each_phase_three_invocation_without_changing_results() {
+    let events = Events::default();
+    let rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq apple\" \"id:801,phase:3,deny,status:403\"\n")
+        .unwrap().with_phase_observer(events.clone());
+    let mut a = rules.transaction(Request::new("GET").with_response_headers(&[Header {
+        name: b"Content-Type",
+        value: b"apple",
+    }]));
+    let mut b = rules.transaction(Request::new("GET").with_response_headers(&[Header {
+        name: b"Content-Type",
+        value: b"pear",
+    }]));
+    assert!(matches!(
+        a.process_response_headers().unwrap(),
+        modsec::Outcome::Deny { .. }
+    ));
+    assert_eq!(
+        a.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        b.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let got = events.0.lock().unwrap().clone();
+    assert_eq!(got.len(), 3);
+    assert_eq!(
+        (got[0].transaction_id, got[0].invocation, got[0].result),
+        (a.observer_transaction_id(), 1, PhaseCallResult::Deny)
+    );
+    assert_eq!(
+        (got[1].transaction_id, got[1].invocation, got[1].result),
+        (a.observer_transaction_id(), 2, PhaseCallResult::Continue)
+    );
+    assert_eq!(
+        (got[2].transaction_id, got[2].invocation, got[2].result),
+        (b.observer_transaction_id(), 1, PhaseCallResult::Continue)
+    );
+}
+
+#[test]
+fn repeated_successful_calls_are_each_reported() {
+    let events = Events::default();
+    let rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_HEADERS:X \"@streq apple\" \"id:802,phase:3,deny\"\n")
+        .unwrap().with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let got = events.0.lock().unwrap();
+    assert_eq!(got.len(), 2);
+    assert_eq!(got[0].result, PhaseCallResult::Continue);
+    assert_eq!(got[1].result, PhaseCallResult::Continue);
+}
+
+#[test]
+fn reports_redirect_decision_variant() {
+    let events = Events::default();
+    let rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq apple\" \"id:803,phase:3,redirect:/fruit/pear,status:307\"\n")
+        .unwrap().with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&[Header {
+        name: b"Content-Type",
+        value: b"apple",
+    }]));
+    assert!(matches!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Redirect { .. }
+    ));
+    assert_eq!(
+        events.0.lock().unwrap()[0].result,
+        PhaseCallResult::Redirect
+    );
+}

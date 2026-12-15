@@ -955,14 +955,14 @@ pub(super) fn compile(
                                 key: key.to_owned(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol RESOURCE key must be a nonempty literal",
                                 ));
                             }
                             compiled.push(RuleAction::InitResource {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else {
                             return Err(LoadError::new(
@@ -1138,9 +1138,15 @@ pub(super) fn compile(
                     .any(|supported| family.eq_ignore_ascii_case(supported))
                         || variables.get(family).is_some()
                 });
+                // SecRule's simple TX target accepts both public spellings.
+                // Normalize only this selector boundary; setvar expressions
+                // retain their distinct literal/dynamic parsing semantics.
                 let tx_value = variable
-                    .strip_prefix("TX:")
-                    .or_else(|| variable.strip_prefix("tx:"));
+                    .get(..3)
+                    .filter(|prefix| {
+                        prefix.eq_ignore_ascii_case("TX:") || prefix.eq_ignore_ascii_case("TX.")
+                    })
+                    .map(|_| &variable[3..]);
                 let ip_value = variable
                     .strip_prefix("IP:")
                     .or_else(|| variable.strip_prefix("ip:"));
@@ -1568,14 +1574,14 @@ pub(super) fn compile(
                                 key: key.to_owned(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol RESOURCE key must be a nonempty literal",
                                 ));
                             }
                             compiled_actions.push(RuleAction::InitResource {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else {
                             return Err(LoadError::new(
@@ -1716,16 +1722,24 @@ pub(super) fn compile(
                     if family.is_empty() {
                         return Err(LoadError::new(line, "empty request collection selector"));
                     }
-                    let MethodOperator::Numeric(numeric) = operator else {
-                        return Err(LoadError::new(
-                            line,
-                            "request collection count requires numeric operator",
-                        ));
+                    let count_operator = match operator {
+                        MethodOperator::Numeric(_) => operator,
+                        MethodOperator::String(crate::StringOperator::Streq)
+                            if family.starts_with("REQUEST_HEADERS") =>
+                        {
+                            operator
+                        }
+                        _ => {
+                            return Err(LoadError::new(
+                                line,
+                                "request collection count supports numeric operators and @streq",
+                            ));
+                        }
                     };
                     RuleCondition::RequestCount {
                         selector: family.to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
-                        operator: numeric,
+                        operator: count_operator,
                         parameter: parameter.to_owned(),
                         negated,
                         transformations: transformations.clone(),
@@ -1993,6 +2007,8 @@ pub(super) fn compile(
                                     s.eq_ignore_ascii_case("id")
                                         || s.eq_ignore_ascii_case("msg")
                                         || s.eq_ignore_ascii_case("rev")
+                                        || s.eq_ignore_ascii_case("severity")
+                                        || s.eq_ignore_ascii_case("logdata")
                                 }))
                             && variables.get(&family).is_none()
                         {
@@ -2288,22 +2304,15 @@ pub(super) fn compile(
                 // while each scalar message field comes from the highest
                 // ancestor that specifies it. Tags are accumulated from the
                 // leaf toward the starter, preserving duplicates.
-                if !chain_message_seen && let Some(value) = &member.message {
+                if !chain_message_seen && member.message.is_some() {
                     chain_message_seen = true;
-                    if !value.contains('%') {
-                        starter.message.clone_from(&member.message);
-                    }
+                    starter.message.clone_from(&member.message);
                 }
-                if !chain_logdata_seen && let Some(value) = &member.logdata {
+                if !chain_logdata_seen && member.logdata.is_some() {
                     chain_logdata_seen = true;
-                    if !value.contains('%') {
-                        starter.logdata.clone_from(&member.logdata);
-                    }
+                    starter.logdata.clone_from(&member.logdata);
                 }
-                starter.tags.splice(
-                    0..0,
-                    member.tags.iter().filter(|tag| !tag.contains('%')).cloned(),
-                );
+                starter.tags.splice(0..0, member.tags.iter().cloned());
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
