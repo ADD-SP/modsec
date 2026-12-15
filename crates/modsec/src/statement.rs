@@ -93,11 +93,12 @@ peg::parser! {
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
         rule quoted_or_single() = quoted() / "\'" (!"\'" [_])* "\'"
         rule legacy_operand() = quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
+        rule bare_streq() = "@streq" ws() (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
         pub rule legacy_operands() =
             ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
-            (!ws() [_])+ t1:position!() ws() o0:position!() quoted() o1:position!()
+            (!ws() [_])+ t1:position!() ws() o0:position!() (quoted() / bare_streq()) o1:position!()
             // The native v3.0.17 SecRule grammar accepts an unterminated
             // final action string at EOF (unlike operator strings). Keep this
             // recovery local to this final field; it must not consume a later

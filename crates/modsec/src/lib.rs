@@ -2517,10 +2517,12 @@ impl Engine {
                 error
             })?;
             let operator = parsed.operator;
-            let operator = operator
-                .strip_prefix('"')
-                .and_then(|s| s.strip_suffix('"'))
-                .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let operator = if operator.starts_with('"') {
+                operator.strip_prefix('"').and_then(|s| s.strip_suffix('"'))
+                    .ok_or_else(|| LoadError::new(line, "invalid operator"))?
+            } else {
+                operator
+            };
             let mut rule_source_path = source_path.clone();
             if source_line.is_some_and(|origin| origin.memory_reference)
                 && let Some((name, operand)) = operator.split_once(char::is_whitespace)
