@@ -986,7 +986,8 @@ impl TransactionState {
         let name_bytes =
             if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
                 // Native destination expansion treats missing TX members as empty.
-                expanded_name = self.expand_tx_destination(raw_name, matched, request_method, request)?;
+                expanded_name =
+                    self.expand_tx_destination(raw_name, matched, request_method, request)?;
                 expanded_name.as_slice()
             } else {
                 raw_name
@@ -1042,7 +1043,13 @@ impl TransactionState {
         }
     }
 
-    fn expand_tx_destination(&self, input: &[u8], matched: Option<(&[u8], &[u8])>, request_method: Option<&[u8]>, request: Option<&crate::Request<'_>>) -> Result<Vec<u8>, StateError> {
+    fn expand_tx_destination(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+    ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(input, matched, request_method, request, true, None)
     }
 

@@ -51,7 +51,13 @@ fn literal_destination_and_unknown_macro_controls() {
     let mut fresh = deletion.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(fresh.tx_get("apple").unwrap(), None);
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
-    let missing = Engine.load(concat!("SecRuleEngine On\n", "SecAction \"id:99813,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=value\"\n", "SecAction \"id:99819,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=again\"\n")).unwrap();
+    let missing = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:99813,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=value\"\n",
+            "SecAction \"id:99819,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=again\"\n"
+        ))
+        .unwrap();
     let mut tx = missing.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     // A missing TX component is empty, while the fixed nonempty suffix remains.
