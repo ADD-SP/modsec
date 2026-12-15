@@ -15,7 +15,7 @@ fn host_supplied_scalars_drive_rules_and_missing_values_stay_missing() {
         .unwrap();
     // Give each selector its own rule set and transaction: a deny action is
     // terminal, so placing these rules together would hide later selectors.
-    let values: [(&str, &[u8], u32); 6] = [
+    let values: [(&str, &[u8], u64); 6] = [
         ("UNIQUE_ID", b"req-901", 901),
         ("REMOTE_ADDR", b"192.0.2.9", 902),
         ("REMOTE_HOST", b"192.0.2.9", 907),

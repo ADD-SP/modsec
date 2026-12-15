@@ -91,7 +91,7 @@ fn single_and_continued_final_action_delimiter_variants_load_and_take_effect() {
             .into_iter()
             .enumerate()
     {
-        let id = 76130 + index as u32;
+        let id = 76130 + index as u64;
         let continuation = if continued { " \\\n  " } else { " " };
         let newline = if newline { "\n" } else { "" };
         let source = format!(

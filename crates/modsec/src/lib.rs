@@ -70,7 +70,7 @@
 //! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
-//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u32)>>>);
+//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u64)>>>);
 //! impl Observer for Messages {
 //!     fn on_phase(&self, _: PhaseEvent) {}
 //!     fn on_message(&self, e: MessageObservation<'_>) {
@@ -138,6 +138,11 @@ mod unsigned_body_limit_tests {
 
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
+/// Decimal identifier attached to a compiled SecRule/SecAction.
+///
+/// This is `u64` so valid identifiers above the 32-bit range remain distinct
+/// throughout loading, evaluation, extensions, and retained observations.
+pub type RuleId = u64;
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
@@ -162,6 +167,8 @@ pub mod phrase;
 pub mod process_clock;
 pub mod regex;
 pub mod request_body;
+pub mod request_body_buffer;
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -393,12 +400,12 @@ pub enum Outcome {
     /// No supported rule denied this request at the request-header phase.
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
-    Deny { status: u16, rule_id: u32 },
+    Deny { status: u16, rule_id: RuleId },
     /// A matched `redirect` rule requests that the host use this literal relative path.
     /// The engine does not construct a response or contact/follow the destination.
     Redirect {
         status: u16,
-        rule_id: u32,
+        rule_id: RuleId,
         path: String,
     },
     /// The configured request-body limit rejected the request before phase-two rules.
@@ -496,7 +503,7 @@ pub struct TxAssignment<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: Option<u32>,
+    pub rule_id: Option<RuleId>,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
@@ -511,7 +518,7 @@ pub struct TxDeletion<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: Option<u32>,
+    pub rule_id: Option<RuleId>,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
 }
@@ -536,7 +543,7 @@ pub struct RuleObservation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RuleEvent {
     /// SecRule identifier.
-    pub rule_id: u32,
+    pub rule_id: RuleId,
     /// Whether all conditions of this rule matched.
     pub matched: bool,
     /// Status code when this matching rule denied the transaction.
@@ -613,7 +620,7 @@ enum RuleCondition {
         transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
         actions: Vec<RuleAction>,
-        rule_id: u32,
+        rule_id: RuleId,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
@@ -761,7 +768,7 @@ struct Rule {
     chain: bool,
     /// This source rule was parsed immediately after an explicit chain starter/member.
     continuation_member: bool,
-    id: u32,
+    id: RuleId,
     phase: u8,
     transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
@@ -826,7 +833,7 @@ pub struct AuditLogSection<'a> {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
-    rule_origins: std::collections::HashMap<u32, RuleOrigin>,
+    rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
@@ -873,7 +880,7 @@ impl RuleSet {
     /// assert_eq!(rules.rule_origin(7), None);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
-    pub fn rule_origin(&self, id: u32) -> Option<&RuleOrigin> {
+    pub fn rule_origin(&self, id: RuleId) -> Option<&RuleOrigin> {
         self.rule_origins.get(&id)
     }
 
@@ -2109,7 +2116,7 @@ impl Error for ResponseAttachmentError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
-    pub rule_id: u32,
+    pub rule_id: RuleId,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -2459,7 +2466,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
     /// must keep it alive and immutable until the transaction is dropped. This API
-    /// accepts one complete body; streaming and chunk delivery are not supported.
+    /// accepts one complete body. For chunked host input, stage ordinary chunks in
+    /// [`RequestBodyBuffer`] and attach its slice once; this does not stream processing.
     /// A body supplied to [`Request`] at construction counts as already present.
     ///
     /// # Example
