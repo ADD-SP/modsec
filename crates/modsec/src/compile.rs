@@ -1113,18 +1113,12 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
                     .map(|phase| phase as u8);
-                // Phase-scoped defaults are selected independently from rule
-                // scheduling: an implicit rule may inherit the latest declared
-                // phase default, but remains scheduled in request headers.
+                // Native rules without an explicit phase (or a chained
+                // parent's phase) default to phase 1. A later declaration of
+                // another phase's defaults does not change that rule's phase.
                 let effective_phase = requested_phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| {
-                        phase_defaults
-                            .iter()
-                            .rev()
-                            .position(Option::is_some)
-                            .map(|offset| (5 - offset) as u8)
-                    });
+                    .or(Some(1));
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());
