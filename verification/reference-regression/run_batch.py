@@ -86,6 +86,15 @@ def compare_log_predicate(expected, raw_base64):
     return {"expected": expected, "assertion": "matched" if matched else "mismatch"}
 
 
+def validate_log_pattern(expected):
+    """Validate the predicate independently from whether its source ran."""
+    try:
+        pcre_search(expected.encode("utf-8"), b"")
+    except (ValueError, UnicodeError, subprocess.SubprocessError, OSError) as error:
+        return {"expected": expected, "assertion": "malformed_input", "reason": str(error)}
+    return None
+
+
 KNOWN_EXPECTATIONS = {"http_code", "parser_error", "debug_log", "error_log", "audit_log", "redirect_url"}
 
 
@@ -121,13 +130,17 @@ def account_expected_keys(expected, observation, *, load_rejected=False):
             src = {"debug_log": "debug_log_raw_base64", "error_log": "server_log_raw_base64"}.get(key)
             if not isinstance(value, str):
                 out[key] = {"expected": value, "assertion": "malformed_input"}
+            elif load_rejected:
+                invalid = validate_log_pattern(value)
+                out[key] = invalid or {"expected": value, "assertion": "not_evaluated"}
             elif src is None:
                 out[key] = {"expected": value, "assertion": "unavailable_evidence"}
             else:
                 out[key] = compare_log_predicate(value, observation.get(src))
         else:
-            out[key] = compare_redirect_url(value, observation.get("stages")) if isinstance(value, str) else {
-                "expected": value, "assertion": "malformed_input"}
+            out[key] = ({"expected": value, "assertion": "not_evaluated"} if load_rejected else
+                        compare_redirect_url(value, observation.get("stages"))) if isinstance(value, str) else {
+                            "expected": value, "assertion": "malformed_input"}
     return out
 
 

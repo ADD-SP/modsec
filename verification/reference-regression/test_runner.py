@@ -118,16 +118,22 @@ class BatchIntegrationKats(unittest.TestCase):
             root = pathlib.Path(tmp)
             (root / "case.json").write_text(json.dumps([
                 {"expected": {"parser_error": "bad", "http_code": 200}},
-                {"expected": {"parser_error": "[", "future": 1}}]), encoding="utf8")
+                {"expected": {"parser_error": "[", "future": 1}},
+                {"expected": {"error_log": "fruit", "redirect_url": "", "debug_log": "["}}]), encoding="utf8")
             rows, _ = self.invoke_batch(root, [
                 self.child(stderr="reference rejected fixture rules parser_error=bad syntax", code=2),
-                self.child(stderr="native reference runner not found", code=127)])
+                self.child(stderr="native reference runner not found", code=127),
+                self.child(stderr="reference rejected fixture rules parser_error=bad syntax", code=2)])
         self.assertEqual(rows[0]["execution_disposition"], "load_rejected")
         self.assertEqual(rows[0]["expected_key_dispositions"]["parser_error"]["assertion"], "matched")
         self.assertEqual(rows[0]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
         self.assertEqual(rows[1]["execution_disposition"], "adapter_unavailable")
         self.assertEqual(rows[1]["expected_key_dispositions"]["parser_error"]["assertion"], "malformed_input")
         self.assertEqual(rows[1]["expected_key_dispositions"]["future"]["assertion"], "unknown_expectation")
+        dispositions = rows[2]["expected_key_dispositions"]
+        self.assertEqual(dispositions["error_log"]["assertion"], "not_evaluated")
+        self.assertEqual(dispositions["redirect_url"]["assertion"], "not_evaluated")
+        self.assertEqual(dispositions["debug_log"]["assertion"], "malformed_input")
 
     def test_incomplete_transcript_timeout_and_empty_expectations(self):
         with tempfile.TemporaryDirectory() as tmp:
