@@ -114,9 +114,11 @@ fn process(line: &str) -> String {
             .map(|(name, value)| Header { name, value })
             .collect();
         let response_body: Vec<u8> = response_chunks.into_iter().flatten().collect();
-        let ruleset = Engine
-            .load(&rules)
-            .map_err(|e| ReplayError::Load(e.to_string()))?;
+        let ruleset = Engine.load(&rules).map_err(|e| {
+            ReplayError::Load(format!(
+                "attempted=load;completed=;skipped=request_headers,request_body,response_headers,response_body,logging;reason={e}"
+            ))
+        })?;
         let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
         if let Some(value) = remote_addr.as_deref() {
             request = request.with_remote_addr(value);
@@ -169,17 +171,50 @@ fn process(line: &str) -> String {
             }
         }
         let mut stages = Vec::new();
-        for (name, result) in [
-            ("request_headers", tx.process_request_headers()),
-            ("request_body", tx.process_request_body()),
-            ("response_headers", tx.process_response_headers()),
-            ("response_body", tx.process_response_body()),
-            ("logging", tx.process_logging()),
-        ] {
-            match result {
-                Ok(outcome) => stages.push(format!("{name}={}", describe(outcome))),
-                Err(error) => return Err(ReplayError::Execution(format!("{name}:{error}"))),
+        // Invoke stages in order. Do not eagerly build an array of Results:
+        // that evaluates every phase even after an earlier phase errored.
+        let mut failed_stage = None;
+        let mut run_stage = |name: &str, result: Result<Outcome, _>| match result {
+            Ok(outcome) => {
+                stages.push(format!("{name}={}", describe(outcome)));
+                Ok(())
             }
+            Err(error) => {
+                failed_stage = Some(format!("{name}:{error}"));
+                Err(())
+            }
+        };
+        let failed = run_stage("request_headers", tx.process_request_headers()).is_err()
+            || run_stage("request_body", tx.process_request_body()).is_err()
+            || run_stage("response_headers", tx.process_response_headers()).is_err()
+            || run_stage("response_body", tx.process_response_body()).is_err()
+            || run_stage("logging", tx.process_logging()).is_err();
+        if failed {
+            let failed = failed_stage.unwrap_or_else(|| "unknown_stage_error".to_owned());
+            let completed = stages.join("|");
+            let completed_hex = completed
+                .as_bytes()
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>();
+            let attempted = failed.split(':').next().unwrap_or("unknown");
+            let remaining = [
+                "request_headers",
+                "request_body",
+                "response_headers",
+                "response_body",
+                "logging",
+            ];
+            let skipped = remaining
+                .iter()
+                .skip_while(|name| **name != attempted)
+                .skip(1)
+                .copied()
+                .collect::<Vec<_>>()
+                .join(",");
+            return Err(ReplayError::Execution(format!(
+                "attempted={attempted};completed_hex={completed_hex};failed={failed};skipped={skipped}"
+            )));
         }
         let accepted = !stages.iter().any(|stage| stage.contains("=deny("));
         Ok(format!("accepted={accepted};stages={}", stages.join("|")))
