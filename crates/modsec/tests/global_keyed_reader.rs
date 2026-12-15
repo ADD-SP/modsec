@@ -60,7 +60,10 @@ fn phase_two_reinitialization_keeps_same_key_and_replaces_with_different_key() {
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(
             tx.process_request_body().unwrap(),
-            Outcome::Deny { status: expected_status, rule_id: 217112 }
+            Outcome::Deny {
+                status: expected_status,
+                rule_id: 217112
+            }
         );
     }
 }
