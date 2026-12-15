@@ -124,7 +124,14 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
     // Misses are observed during the concurrent phase; assert before clearing
     // its log. Per-transaction event order is tested below in isolation, without
     // assuming callbacks from separate workers are adjacent.
-    assert!(events.0.lock().unwrap().iter().any(|e| e == "rule:9982:false"));
+    assert!(
+        events
+            .0
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|e| e == "rule:9982:false")
+    );
     // Replacement does not mutate the immutable ruleset already in use.
     events.0.lock().unwrap().clear();
     let mut old_tx = old.transaction(Request::with_uri(b"GET", b"/"));
