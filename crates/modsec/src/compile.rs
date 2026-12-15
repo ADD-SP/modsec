@@ -649,8 +649,9 @@ pub(super) fn compile(
                     } else if action == "phase" {
                         let v = argument.unwrap_or("");
                         phase = Some(
-                            v.parse::<u8>()
-                                .map_err(|_| LoadError::new(line, "invalid phase"))?,
+                            crate::defaults::Phase::parse(v)
+                                .map(|p| p as u8)
+                                .ok_or_else(|| LoadError::new(line, "invalid phase"))?,
                         );
                     } else if action == "pass" {
                         // `log` is the default for unconditional actions, but
@@ -963,13 +964,12 @@ pub(super) fn compile(
                     .iter()
                     .find(|a| a.name == "phase")
                     .and_then(|a| a.argument)
-                    .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
-                    .filter(|p| (1..=5).contains(p));
-                // Resolve the same effective phase used below before selecting
-                // phase-scoped defaults. An omitted rule phase follows the most
-                // recently declared default phase (not always phase 1).
+                    .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
+                    .map(|phase| phase as u8);
+                // Phase-scoped defaults are selected independently from rule
+                // scheduling: an implicit rule may inherit the latest declared
+                // phase default, but remains scheduled in request headers.
                 let effective_phase = requested_phase
-                    .map(|phase| phase as u8)
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
                     .or_else(|| {
                         phase_defaults
@@ -1185,8 +1185,9 @@ pub(super) fn compile(
                     } else if action == "phase" {
                         let v = value.unwrap_or("");
                         phase = Some(
-                            v.parse::<u8>()
-                                .map_err(|_| LoadError::new(line, "invalid phase"))?,
+                            crate::defaults::Phase::parse(v)
+                                .map(|p| p as u8)
+                                .ok_or_else(|| LoadError::new(line, "invalid phase"))?,
                         );
                     } else if action == "deny" {
                         deny = true;
@@ -1463,15 +1464,8 @@ pub(super) fn compile(
                 };
                 let phase = phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| {
-                        phase_defaults
-                            .iter()
-                            .rev()
-                            .flatten()
-                            .next()
-                            .map(|d| d.0.phase as u8)
-                    })
                     .or_else(|| actionless.then_some(1))
+                    .or(Some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
                 // explicit rule-level block; it is not an implicit action
@@ -1991,6 +1985,8 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
+            let mut chain_message_seen = starter.message.is_some();
+            let mut chain_logdata_seen = starter.logdata.is_some();
             let mut conditions = vec![RuleCondition::ChainMember {
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
@@ -2005,6 +2001,26 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
+                // Native v3.0.17 retains the starter as the message owner,
+                // while each scalar message field comes from the highest
+                // ancestor that specifies it. Tags are accumulated from the
+                // leaf toward the starter, preserving duplicates.
+                if !chain_message_seen && let Some(value) = &member.message {
+                    chain_message_seen = true;
+                    if !value.contains('%') {
+                        starter.message.clone_from(&member.message);
+                    }
+                }
+                if !chain_logdata_seen && let Some(value) = &member.logdata {
+                    chain_logdata_seen = true;
+                    if !value.contains('%') {
+                        starter.logdata.clone_from(&member.logdata);
+                    }
+                }
+                starter.tags.splice(
+                    0..0,
+                    member.tags.iter().filter(|tag| !tag.contains('%')).cloned(),
+                );
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
@@ -2043,6 +2059,9 @@ pub(super) fn compile(
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)
         {
+            if rule.logdata.is_none() {
+                rule.logdata.clone_from(&metadata.logdata);
+            }
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;
