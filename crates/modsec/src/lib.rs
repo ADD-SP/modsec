@@ -4005,14 +4005,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 Ok(values) => {
                     // XML-derived leaves share SecArgumentsLimit with the
                     // query arguments already accepted for this transaction.
-                    // The XML processor keeps the accepted prefix and stops
-                    // adding arguments without turning the limit into a body
-                    // processing error.
+                    // The XML processor keeps the accepted prefix, but marks
+                    // processing failed when further leaves exceed the
+                    // combined query/body argument limit.
                     let query_count = self.query_arguments.as_ref().map_or_else(
                         || self.request.query_arguments().map_or(0, <[_]>::len),
                         Vec::len,
                     );
                     let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    let exceeded = values.len() > remaining;
                     self.request_body_arguments = Some(
                         values
                             .into_iter()
@@ -4028,6 +4029,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                             })
                             .collect(),
                     );
+                    if exceeded {
+                        self.request_body_error = true;
+                        self.request_body_error_message =
+                            Some("XML argument count exceeds SecArgumentsLimit".to_owned());
+                    }
                 }
                 Err(error) => {
                     self.request_body_error = true;

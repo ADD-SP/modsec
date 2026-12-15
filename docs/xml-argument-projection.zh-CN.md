@@ -20,4 +20,6 @@ cargo test --locked -p modsec --test request_fields xml_
 
 ## 限制
 
+若计入查询参数后，XML 文本叶节点数量超过 `SecArgumentsLimit`，处理器会保留已接受的叶节点前缀并报告请求体处理错误。第二阶段规则仍可读取该前缀。成对超限观察及证据局限记录于 `verification/gaps/XML-ARGS-LEAF-001.md`。
+
 证据和行为范围仅限简单、格式良好的本地 XML 元素文本及普通内存公开 API 探测。不包括高级 XML、命名空间、格式错误的 XML、DTD/实体、外部资源或插桩，也不对更广泛的 XML 处理器行为作出结论。
