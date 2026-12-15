@@ -14,7 +14,7 @@ spec.loader.exec_module(coordinator)
 
 class CoordinatorValidation(unittest.TestCase):
     def test_expected_bytes_are_independent_and_exact(self):
-        self.assertEqual(len(coordinator.EXPECTED), 164)
+        self.assertEqual(len(coordinator.EXPECTED), 286)
         self.assertEqual(hashlib.sha256(coordinator.EXPECTED).hexdigest(),
                          coordinator.EXPECTED_SHA256)
         self.assertNotEqual(coordinator.EXPECTED, PATH.with_name("fixtures.rules").read_bytes() + b"x")
@@ -25,44 +25,44 @@ class CoordinatorValidation(unittest.TestCase):
 
     def test_missing_or_ambiguous_binding_rejected(self):
         with self.assertRaises(SystemExit):
-            coordinator.parse_client("rust", b"KAT\nNONMATCH\n", b"", 0, coordinator.EXPECTED_SHA256, 164)
-        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+            coordinator.parse_client("rust", b"KAT\nNONMATCH\n", b"", 0, coordinator.EXPECTED_SHA256, 286)
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}")
         with self.assertRaises(SystemExit):
-            coordinator.parse_client("rust", (valid + "\n" + valid).encode(), b"", 0, coordinator.EXPECTED_SHA256, 164)
+            coordinator.parse_client("rust", (valid + "\n" + valid).encode(), b"", 0, coordinator.EXPECTED_SHA256, 286)
 
     def test_substituted_output_rejected(self):
-        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}")
         with self.assertRaises(SystemExit):
             coordinator.parse_client("rust", (valid + "\nKAT method=GET\nNONMATCH method=GET outcome=Continue messages=0").encode(),
-                                     b"", 0, coordinator.EXPECTED_SHA256, 164)
+                                     b"", 0, coordinator.EXPECTED_SHA256, 286)
 
     def test_valid_output_preserves_raw_stream_and_typed_binding(self):
-        lines = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+        lines = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}\n"
                  "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=1 id=6501 msg=fruit method "
                  "data=method-data tags=fruit:synthetic,fruit:ordered\n"
                  "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n").encode()
         stderr = b"client diagnostic\n"
-        result = coordinator.parse_client("rust", lines, stderr, 0, coordinator.EXPECTED_SHA256, 164)
+        result = coordinator.parse_client("rust", lines, stderr, 0, coordinator.EXPECTED_SHA256, 286)
         self.assertEqual(result.stdout, lines)
         self.assertEqual(result.stderr, stderr)
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.binding, coordinator.Binding(
-            "ordinary-labels/explicit-named-kat", 164, coordinator.EXPECTED_SHA256))
+            "ordinary-labels/explicit-named-kat", 286, coordinator.EXPECTED_SHA256))
         self.assertEqual(result.kat, coordinator.KatObservation(
             "POST", "Continue", None, 1, 6501, "fruit method", "method-data",
             ("fruit:synthetic", "fruit:ordered"), None, "Ok(Continue)", "continue", None))
         self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", None, 0, None, "Ok(Continue)", "continue"))
 
     def test_native_status_is_measured_not_an_expected_assertion(self):
-        line = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+        line = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                 f"bytes_hex={coordinator.EXPECTED.hex()}\n"
                 "KAT method=POST expected_outcome=Continue phase_return=1 host_effect=continue status=200 messages=1 id=6501 msg=fruit method "
                 "data=method-data tags=fruit:synthetic,fruit:ordered\n"
                 "NONMATCH method=GET expected_outcome=Continue phase_return=1 host_effect=continue status=200 messages=0\n").encode()
-        result = coordinator.parse_client("native", line, b"", 0, coordinator.EXPECTED_SHA256, 164)
+        result = coordinator.parse_client("native", line, b"", 0, coordinator.EXPECTED_SHA256, 286)
         self.assertIsNone(result.kat.outcome)
         self.assertEqual(result.kat.expected_state_assertion, "Continue")
         self.assertEqual(result.kat.status, 200)
@@ -70,13 +70,13 @@ class CoordinatorValidation(unittest.TestCase):
 
     def test_measured_records_reach_stage_projection(self):
         from stage_projection import project_pair
-        line = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+        line = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                 f"bytes_hex={coordinator.EXPECTED.hex()}\n"
                 "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=1 id=6501 msg=fruit method "
                 "data=method-data tags=fruit:synthetic,fruit:ordered\n"
                 "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n").encode()
-        n = coordinator.parse_client("native", line, b"native diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
-        r = coordinator.parse_client("rust", line, b"rust diagnostic", 0, coordinator.EXPECTED_SHA256, 164)
+        n = coordinator.parse_client("native", line, b"native diagnostic", 0, coordinator.EXPECTED_SHA256, 286)
+        r = coordinator.parse_client("rust", line, b"rust diagnostic", 0, coordinator.EXPECTED_SHA256, 286)
         result = coordinator.project_pair(n, r, coordinator.EXPECTED)
         reports = result["stages"]
         self.assertEqual([x["report"]["actual_fields"][0]["disposition"] for x in reports], ["equal", "equal"])
@@ -110,7 +110,7 @@ class CoordinatorValidation(unittest.TestCase):
         # Syntactically valid measured disagreements survive parsing and projection.
         altered = line.replace(b"messages=1", b"messages=0", 1)
         changed = coordinator.parse_client("rust", altered, b"diagnostic", 0,
-                                           coordinator.EXPECTED_SHA256, 164)
+                                           coordinator.EXPECTED_SHA256, 286)
         changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
         fields = {item["field"]: item for item in changed_report["actual_fields"]}
         self.assertEqual(fields["message_count"]["disposition"], "different")
@@ -119,7 +119,7 @@ class CoordinatorValidation(unittest.TestCase):
         changed_outcome = line.replace(b"outcome=Continue", b"outcome=Stop", 1)
         changed_outcome = changed_outcome.replace(b"rust_result=Ok(Continue)", b"rust_result=Ok(Stop)", 1)
         changed = coordinator.parse_client("rust", changed_outcome, b"", 0,
-                                           coordinator.EXPECTED_SHA256, 164)
+                                           coordinator.EXPECTED_SHA256, 286)
         changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
         fields = {item["field"]: item for item in changed_report["actual_fields"]}
         self.assertEqual(fields["outcome"]["disposition"], "invalid_or_missing")

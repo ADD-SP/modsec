@@ -47,14 +47,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         };
         let messages = tx.messages();
-        let m = messages.first();
+        let m = messages.iter().find(|message| message.rule_id == 6501);
+        let (observed_outcome, host_effect, status) = match outcome {
+            Outcome::Deny { status, .. } => ("Deny", "intervention", Some(status)),
+            Outcome::Continue => ("Continue", "continue", None),
+            _ => ("Other", "other", None),
+        };
         println!(
-            "KAT method=POST outcome={outcome:?} rust_result={result:?} host_effect={} messages={} id={} msg={} data={} tags={}",
-            if outcome == Outcome::Continue {
-                "continue"
-            } else {
-                "non_continue"
-            },
+            "KAT method=POST outcome={} rust_result={result:?} host_effect={}{} messages={} id={} msg={} data={} tags={}",
+            observed_outcome,
+            host_effect,
+            status.map_or_else(String::new, |value| format!(" status={value}")),
             messages.len(),
             m.map_or(0, |m| m.rule_id),
             m.and_then(|m| m.message.as_deref()).unwrap_or(""),
@@ -73,13 +76,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         };
         let miss_messages = miss.messages();
+        let (host_effect, status) = match miss_outcome {
+            Outcome::Deny { status, .. } => ("intervention", Some(status)),
+            Outcome::Continue => ("continue", None),
+            _ => ("other", None),
+        };
         println!(
-            "NONMATCH method=GET outcome={miss_outcome:?} rust_result={miss_result:?} host_effect={} messages={}",
-            if miss_outcome == Outcome::Continue {
-                "continue"
-            } else {
-                "non_continue"
-            },
+            "NONMATCH method=GET outcome={miss_outcome:?} rust_result={miss_result:?} host_effect={}{} messages={}",
+            host_effect,
+            status.map_or_else(String::new, |value| format!(" status={value}")),
             miss_messages.len()
         );
         return Ok(());
