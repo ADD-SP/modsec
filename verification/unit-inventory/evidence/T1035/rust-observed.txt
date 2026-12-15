@@ -1,0 +1,9 @@
+# T-1035 actual Rust public UNIT producer observation
+# Command at source revision cfec650d5a537b53976e67e5ba21840fa4ef3604:
+# cargo run --manifest-path verification/unit-replay/Cargo.toml --locked --quiet
+# Process stdin (actual executable, public StringOperator::Contains):
+contains\t726970652070656172\t70656172
+contains\t72697065206170706c65\t70656172
+# stdout:
+observed\t1
+observed\t0

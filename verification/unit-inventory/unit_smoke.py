@@ -19,6 +19,7 @@ spec.loader.exec_module(reference)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=pathlib.Path, required=True)
+    parser.add_argument("--fixture-root", type=pathlib.Path)
     args = parser.parse_args()
     # Two different paths deliberately share a basename and ordinal. This is
     # a synthetic discovery fixture, not an upstream test corpus.
@@ -26,10 +27,10 @@ def main():
              {"type": "op", "name": "contains", "param": "pear", "input": "ripe apple", "ret": 0}]
     outputs = []
     with tempfile.TemporaryDirectory(prefix="unit-producer-smoke-") as tmp:
-        root = pathlib.Path(tmp)
+        root = args.fixture_root.resolve() if args.fixture_root else pathlib.Path(tmp)
         for sub in ("operators/left", "operators/right"):
             path = root / sub / "fruit.json"
-            path.parent.mkdir(parents=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((json.dumps(cases, separators=(",", ":")) + "\n").encode())
         # Use the established discovery implementation and serialized ledger.
         extract_spec = importlib.util.spec_from_file_location("extract", HERE / "extract.py")
