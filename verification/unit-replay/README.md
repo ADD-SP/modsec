@@ -108,13 +108,31 @@ scope.
 
 `--stage --file-evidence LOCAL_ROOT` uses `Engine::load_file_with_receipt` and
 emits ordered `SOURCE` records (index, hex-encoded resolved path, consumed byte
-length) before `LOAD`. Evidence comes from successful loader reads, not disk
-rereads; failed loads emit no source records and no successful load. Existing
-`--file-profile` and memory `RULES` framing are unchanged. This does not attest
-external resources, native consumption, or rule behavior. English KAT:
-`cargo test -p modsec-unit-replay --locked`. 中文：该模式仅输出实际成功读取的本地来源
-身份与字节长度；不重新读取磁盘，失败加载不输出伪造的成功或部分来源记录。普通内存及
-文件模式帧格式不变；不证明外部资源、原生消费或规则行为。
+length, FNV-1a 64-bit identity) before `LOAD`. The digest is calculated over
+the exact successful-read bytes retained by the loader; it is a compact change
+detector, not a cryptographic integrity guarantee. Occurrences (including
+duplicate includes) are preserved. Failed loads emit no source records and no
+successful load, even when a root was read before a missing include. The
+evidence is intentionally limited to local source files actually consumed by
+this loader. It says nothing about external resources such as map files,
+whether another/native implementation consumed bytes, or rule behavior.
+Existing memory `RULES` framing and `--file-profile` framing are unchanged.
+
+Reproduce the synthetic-only positive and negative KATs with
+`cargo test -p modsec-unit-replay --locked`; no corpus or network inputs are
+used. The KAT checks nested and repeated includes, an empty file, same-basename
+files at distinct paths, a missing include with no partial receipt, repeated
+invocation, and backing-file edits that preserve path and byte length but alter
+the byte identity.
+
+中文：`--stage --file-evidence LOCAL_ROOT` 使用加载器成功读取时保留的字节，输出有序
+`SOURCE` 记录（序号、十六进制路径、字节长度、FNV-1a 64 位标识）。该标识用于检测变化，
+不是密码学完整性证明；重复包含会分别记录。加载失败时不输出来源记录或成功状态，即使
+此前已读取根文件。证据仅涵盖加载器实际消费的本地规则文件；不涉及外部资源、其他/原生
+实现是否消费这些字节或规则行为。原有内存 `RULES` 与 `--file-profile` 帧格式保持不变。
+使用 `cargo test -p modsec-unit-replay --locked` 可重现仅使用合成输入的正反 KAT；不读取
+语料或访问网络。测试覆盖嵌套及重复包含、空文件、不同路径的同名文件、缺失文件无部分
+记录、重复调用，以及路径和长度不变但内容变化时身份标识改变。
 
 ## Phrase and regex operator bridge
 

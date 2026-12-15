@@ -202,7 +202,19 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                         .iter()
                         .map(|b| format!("{b:02x}"))
                         .collect();
-                    println!("SOURCE\t{index}\t{path}\t{}", read.bytes.len());
+                    // FNV-1a is a compact, deterministic byte identity, not a
+                    // cryptographic integrity claim. It is computed from the
+                    // exact successful read retained by the loader.
+                    let digest = read
+                        .bytes
+                        .iter()
+                        .fold(0xcbf29ce484222325_u64, |hash, byte| {
+                            (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
+                        });
+                    println!(
+                        "SOURCE\t{index}\t{path}\t{}\t{digest:016x}",
+                        read.bytes.len()
+                    );
                 }
                 set
             })
