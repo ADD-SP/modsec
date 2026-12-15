@@ -760,8 +760,26 @@ pub(super) fn request_headers(
                                 || family == "REQUEST_COOKIES"
                             {
                                 let mut values = Vec::new();
-                                for candidate in selected
-                                    .iter()
+                                // Native v3.0.17's ordinary exact keyed ARGS_GET
+                                // traversal visits duplicate values in reverse
+                                // arrival order. Host readback has its own
+                                // compatibility projection; do not alter the
+                                // stored candidates or unkeyed traversal here.
+                                let keyed_query = selector
+                                    .split_once(':')
+                                    .is_some_and(|(family, key)| {
+                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                            && !key.is_empty()
+                                            && !key.starts_with('/')
+                                            && !key.ends_with('/')
+                                    });
+                                let candidates = selected.iter();
+                                let candidates = if keyed_query {
+                                    candidates.rev()
+                                } else {
+                                    candidates
+                                };
+                                for candidate in candidates
                                     .filter(|candidate| candidate.position == selector_index)
                                 {
                                     values.push(crate::variables::Value {
