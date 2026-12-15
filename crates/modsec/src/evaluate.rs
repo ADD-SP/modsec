@@ -63,6 +63,11 @@ fn match_regex_operand(
     expanded: &[u8],
     subject: &[u8],
 ) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    // Dynamic RHS expansion is scoped to ordinary @rx. Keep @rxGlobal on
+    // its pre-existing compiled-operand behavior; it is a separate operator.
+    if matches!(operator, MethodOperator::Regex { global: true, .. }) {
+        return match_regex_operator(operator, compiled, subject);
+    }
     if original == expanded {
         return match_regex_operator(operator, compiled, subject);
     }
