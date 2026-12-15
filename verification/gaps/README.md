@@ -23,3 +23,4 @@ engine behavior from verification-adapter faults.
   fixture/adapter/reference cause, not an established engine difference.
 - [TRANSFORM-CMDLINE-CASE-001](TRANSFORM-CMDLINE-CASE-001.md) — case-insensitive built-in spelling dispatch; paired same-target synthetic comparison passed, broader transform compatibility remains unverified.
 - [CHAIN-MEMBER-TRANSFORMS-001](CHAIN-MEMBER-TRANSFORMS-001.md) — heterogeneous chain-member transformation settings differ from native v3.0.17; local fix and synthetic evidence recorded, independent re-verification pending.
+- [VERIF-RESPONSE-LABELS-001](VERIF-RESPONSE-LABELS-001.md) — withdrawn phase-comparison setups excluded; corrected narrow five-case synthetic response header/body evidence and limits recorded.
