@@ -3158,9 +3158,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Returns `None` for an invalid index, absent logdata, or unsupported message path.
     /// This is distinct from the display-oriented `RuleMessage::logdata` string.
     pub fn message_logdata_bytes(&self, index: usize) -> Option<&[u8]> {
-        self.message_logdata_bytes
-            .get(index)
-            .and_then(Option::as_deref)
+        let retained = self.message_logdata_bytes.get(index)?.as_deref()?;
+        if retained.is_empty() {
+            self.messages
+                .get(index)?
+                .logdata
+                .as_deref()
+                .map(str::as_bytes)
+        } else {
+            Some(retained)
+        }
     }
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].

@@ -2305,7 +2305,14 @@ pub(super) fn request_headers(
                 )?;
                 message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
                 if phase == 1 {
-                    retained_logdata_bytes = Some(expanded);
+                    // Valid UTF-8 is already represented losslessly by the
+                    // public string; retain a marker only, avoiding a second
+                    // allocation. Keep the original buffer for lossy display.
+                    retained_logdata_bytes = Some(if std::str::from_utf8(&expanded).is_ok() {
+                        Vec::new()
+                    } else {
+                        expanded
+                    });
                 }
             }
             if !rule.tags.is_empty() {
