@@ -2276,21 +2276,17 @@ pub(super) fn compile(
                 // while each scalar message field comes from the highest
                 // ancestor that specifies it. Tags are accumulated from the
                 // leaf toward the starter, preserving duplicates.
-                if !chain_message_seen && let Some(value) = &member.message {
+                if !chain_message_seen && member.message.is_some() {
                     chain_message_seen = true;
-                    if !value.contains('%') {
-                        starter.message.clone_from(&member.message);
-                    }
+                    starter.message.clone_from(&member.message);
                 }
-                if !chain_logdata_seen && let Some(value) = &member.logdata {
+                if !chain_logdata_seen && member.logdata.is_some() {
                     chain_logdata_seen = true;
-                    if !value.contains('%') {
-                        starter.logdata.clone_from(&member.logdata);
-                    }
+                    starter.logdata.clone_from(&member.logdata);
                 }
                 starter.tags.splice(
                     0..0,
-                    member.tags.iter().filter(|tag| !tag.contains('%')).cloned(),
+                    member.tags.iter().cloned(),
                 );
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
