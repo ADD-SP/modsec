@@ -192,6 +192,31 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
 }
 
 #[test]
+fn uri_query_is_retained_by_phase_two_without_body_arguments() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@streq pear\" \"id:209920,phase:1,pass,nolog\"\n",
+            "SecRule ARGS:fruit \"@streq pear\" \"id:209921,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/labels?fruit=pear"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 209921,
+            }
+        );
+    }
+    let mut empty = rules.transaction(Request::new("GET"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(empty.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn uri_query_remains_visible_in_response_phases_after_form_processing() {
     let rules = Engine
         .load(concat!(
