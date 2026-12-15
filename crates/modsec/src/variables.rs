@@ -853,6 +853,9 @@ fn combined_argument_slices<'a>(request: &'a Request<'_>) -> Vec<&'a [Argument<'
     if let Some(json) = request.json_arguments() {
         slices.push(json);
     }
+    if let Some(xml) = request.xml_arguments() {
+        slices.push(xml);
+    }
     slices
 }
 
