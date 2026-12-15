@@ -459,6 +459,8 @@ pub(super) fn compile(
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -494,6 +496,8 @@ pub(super) fn compile(
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -1678,6 +1682,7 @@ pub(super) fn compile(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -1702,6 +1707,8 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
