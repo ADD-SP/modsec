@@ -74,7 +74,7 @@ fn repeated_successful_calls_are_each_reported() {
 #[test]
 fn reports_redirect_decision_variant() {
     let events = Events::default();
-    let rules = Engine.load("SecRuleEngine On\\nSecRule RESPONSE_CONTENT_TYPE \\\"@streq apple\\\" \\\"id:803,phase:3,redirect:/fruit/pear,status:307\\\"\\n")
+    let rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq apple\" \"id:803,phase:3,redirect:/fruit/pear,status:307\"\n")
         .unwrap().with_phase_observer(events.clone());
     let mut tx = rules.transaction(Request::new("GET").with_response_headers(&[Header {
         name: b"Content-Type",
