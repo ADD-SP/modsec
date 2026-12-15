@@ -252,11 +252,10 @@ pub(super) fn compile(
                             LoadError::new(line, e.to_string())
                         }
                     })?;
-                if !default.transformations.is_empty() {
-                    return Err(LoadError::new(
-                        line,
-                        "default-action transformations are not supported",
-                    ));
+                // Resolve inherited transforms at load time; never retain inert names.
+                for name in &default.transformations {
+                    crate::transformations::prepare(name, transformation_registry)
+                        .map_err(|message| LoadError::new(line, message))?;
                 }
                 let phase_index = default.phase as usize - 1;
                 if phase_defaults[phase_index].is_some() {
@@ -1139,7 +1138,20 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
-                let mut transformations = Vec::new();
+                let mut transformations = inherited
+                    .as_ref()
+                    .map(|default| {
+                        default
+                            .transformations
+                            .iter()
+                            .map(|name| {
+                                crate::transformations::prepare(name, transformation_registry)
+                                    .map_err(|message| LoadError::new(line, message))
+                            })
+                            .collect::<Result<Vec<_>, _>>()
+                    })
+                    .transpose()?
+                    .unwrap_or_default();
                 let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
