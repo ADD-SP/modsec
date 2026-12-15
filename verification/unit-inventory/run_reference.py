@@ -70,23 +70,44 @@ def replay_cases(case_groups, invoke):
     for source, cases, category in case_groups:
         selected = []
         for ordinal, case in enumerate(cases):
+            if not isinstance(case, dict):
+                report.append({"source": source, "ordinal": ordinal, "identity": {"source": source, "ordinal": ordinal},
+                               "case": case, "status": "invalid-input", "error": "case is not an object"})
+                continue
             typ = case.get("type")
-            row = {"source": source, "ordinal": ordinal, "name": case.get("name"),
+            row = {"source": source, "ordinal": ordinal, "identity": {"source": source, "ordinal": ordinal, "name": case.get("name")}, "case": case, "name": case.get("name"),
                    "type": typ, "status": "not-run", "expectation_state": expectation_state(case, category),
                    "expected": case.get("ret") if category == "operators" else case.get("output"),
-                   "capture": bool(case.get("capture", False)),
+                   "capture": case.get("capture", False),
+                   "capture_state": "missing" if "capture" not in case else ("valid" if type(case["capture"]) is bool else "malformed"),
+                   "input_state": "missing" if "input" not in case else ("valid" if isinstance(case["input"], str) else "malformed"),
+                   "effective_input_hex": None, "conversion_id": "upstream-json2bin-v1",
                    "raw_observation": None, "actual": None,
                    "unresolved_fields": (["capture semantics"] if case.get("capture", False) else []) +
                        [f"unsupported key: {key}" for key in case if key not in
                         {"type", "name", "ret", "output", "capture", "input", "param"}]}
+            expected_type = {"operators": "op", "transformations": "tfn"}.get(category)
             if typ not in ("op", "tfn"):
                 row["status"] = "unsupported-type"
                 report.append(row)
                 continue
-            value = upstream_json2bin(case.get("input", ""))
-            kind = "tfn" if category == "transformations" else "op"
-            selected.append((row, encode_row((kind, case.get("name", ""), case.get("param", ""), value, "1" if case.get("capture", False) else "0"))))
             report.append(row)
+            if expected_type is None:
+                row["status"] = "unsupported-category"
+                continue
+            if typ != expected_type:
+                row["status"] = "type-category-conflict"
+                continue
+            if (row["capture_state"] == "malformed" or row["input_state"] == "malformed"
+                    or not isinstance(case.get("name", ""), str)
+                    or not isinstance(case.get("param", ""), str)):
+                row["status"] = "invalid-input"
+                row["error"] = "capture must be boolean; input, name, and param must be text"
+                continue
+            value = upstream_json2bin(case.get("input", ""))
+            value_bytes = value.encode("utf-8", "surrogateescape")
+            row["effective_input_hex"] = value_bytes.hex()
+            selected.append((row, encode_row((typ, case.get("name", ""), case.get("param", ""), value, "1" if case.get("capture", False) else "0"))))
         if not selected:
             continue
         try:

@@ -124,4 +124,39 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(row["status"], "unreliable-not-run")
             self.assertNotIn("comparison", row)
 
+    def test_case_accounting_capture_and_category_kats(self):
+        cases = [
+            {"type": "op", "name": "fruit", "input": "", "ret": 1, "capture": False},
+            {"type": "op", "name": "fruit", "input": "pear", "ret": 1, "capture": True},
+            {"type": "op", "name": "fruit", "input": "pear", "ret": 1, "capture": "yes"},
+            {"type": "tfn", "name": "lowercase", "input": "Pear", "output": "pear"},
+            {"type": "op", "name": "contains", "input": "pear", "ret": 1},
+            {"type": "op", "name": "contains", "input": "\u00e9", "ret": 1},
+            {"type": "op", "name": "contains", "input": r"A\x42", "ret": 1},
+        ]
+        sent = []
+        def invoke(lines):
+            sent.extend(lines)
+            return b"MATCH\t\nMATCH\t66656172\nMATCH\t\nMATCH\t\nMATCH\t\n"
+        rows = runner.replay_cases([("synthetic-fruit", cases, "operators")], invoke)
+        # The tfn in an operators category and malformed capture are retained, not dispatched.
+        self.assertEqual([r["status"] for r in rows], ["pass", "unsupported-capture", "invalid-input", "type-category-conflict", "pass", "pass", "pass"])
+        self.assertEqual(rows[0]["capture_state"], "valid")
+        self.assertEqual(rows[1]["actual"], "66656172")
+        self.assertEqual(rows[1]["capture_payload"], "66656172")
+        self.assertEqual(rows[2]["capture_state"], "malformed")
+        self.assertEqual(rows[0]["effective_input_hex"], "")
+        self.assertEqual(rows[5]["effective_input_hex"], "c3a9")
+        self.assertEqual(rows[6]["effective_input_hex"], "4142")
+        self.assertEqual(len(sent), 5)
+
+    def test_bad_case_does_not_drop_following_case_and_missing_differs_empty(self):
+        cases = [None, {"type": "op", "name": "pear", "ret": 1},
+                 {"type": "op", "name": "pear", "input": "", "ret": 1}]
+        rows = runner.replay_cases([("fruit", cases, "operators")], lambda lines: b"MATCH\t\nMATCH\t\n" if len(lines) == 2 else b"")
+        self.assertEqual([row["status"] for row in rows], ["invalid-input", "pass", "pass"])
+        self.assertEqual(rows[1]["input_state"], "missing")
+        self.assertEqual(rows[2]["input_state"], "valid")
+        self.assertEqual(rows[1]["effective_input_hex"], "")
+
 if __name__ == "__main__": unittest.main()

@@ -57,3 +57,5 @@ PY
 回放报告对每个声明的 fixture 输入保留一行，以来源和从零开始的序号标识，也包括不支持的输入类型。`expectation_state` 独立区分 `missing`、`indeterminate`（操作符 `ret: null`）和 `declared`；`expected` 绝不作为观测值。`raw_observation` 保留原生响应行，`actual` 与其相同，是原始协议观测，不是推断或归一化结果。支持的请求若无法启动、解码或可靠分帧，状态为 `unreliable-not-run`，不得计为差异或通过。响应缺失/多余会使受影响批次行失效，原生 `ERROR` 也保持不可靠。Capture 仍明确不支持。导入 `run_reference.py` 不会构建或执行原生运行器；调用其 CLI 才会。
 
 上文已发布的全量回放及上游 harness 计数描述的是先前运行，属于历史证据，并非修订后的行完整性处理验证。保留原始产物；若无法确认响应与行的关联/数量，则相关行应视为不可靠；依赖该证据时须用当前适配器重跑。当前验证仅使用模拟的合成 A/B 标签及 smoke 已知答案输入，不读取或回放语料。模拟测试覆盖身份、未知类型、响应缺失/多余/格式错误/错误、启动失败及独立期望状态；不据此声称有更广泛的语料结果。
+
+每条回放记录还保留完整原始 case 对象、source/ordinal/name 身份、`input_state`、精确有效输入字节的小写十六进制表示，以及转换标识 `upstream-json2bin-v1`。缺失文本输入与显式空文本的状态不同，但沿用适配器此前将两者按空输入派发的行为。只有 category/type 一致（`operators`/`op`、`transformations`/`tfn`）才派发；矛盾或格式错误的 case 保留为未派发行，不影响后续 case。Capture 必须是 JSON 布尔值：缺失、false、true 分别记录；字符串等值视为无效，绝不按真值转换。未知 case 键继续列为未解决字段，不推断其语义。Verdict 比较与 capture payload 是不同观测；请求 capture 仍标记 `unsupported-capture`，不算通过。
