@@ -23,6 +23,8 @@ fn multipart_names_match_field_names_not_values_and_survive_later_phases() {
         "SecRule TX:apple_count \"@streq 2\" \"id:218005,phase:3,setvar:tx.keyed_readback=ok\"\n",
         "SecRule TX:absent_count \"@streq 0\" \"id:218006,phase:3,setvar:tx.absent_readback=ok\"\n",
         "SecRule TX:pre_body_count \"@streq 0\" \"id:218008,phase:3,setvar:tx.pre_body_readback=ok\"\n",
+        "SecRule MULTIPART_NAME:apple \"@streq apple\" \"id:218009,phase:3,deny,status:406\"\n",
+        "SecRule MULTIPART_NAME:missing \"@rx .*\" \"id:218010,phase:3,deny,status:407\"\n",
         "SecRule TX:name_count \"@streq 4\" \"id:218007,phase:3,deny,status:403\"\n",
     )).unwrap();
     let mut tx = rules.transaction(request(BODY));
@@ -31,8 +33,8 @@ fn multipart_names_match_field_names_not_values_and_survive_later_phases() {
     assert_eq!(
         tx.process_response_headers().unwrap(),
         Outcome::Deny {
-            status: 403,
-            rule_id: 218007
+            status: 406,
+            rule_id: 218009
         }
     );
 
