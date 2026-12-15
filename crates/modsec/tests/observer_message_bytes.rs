@@ -98,7 +98,15 @@ fn callbacks_deliver_retained_bytes_for_phase_one_and_response_rules() {
         && e.4.as_deref() == Some(expected_response.as_slice())
         && e.5.as_deref() == Some(&[][..])
         && e.6.as_deref() == Some(&[b"fruit".to_vec()][..])));
-    assert!(got.windows(2).any(|w| w[0].0 == aid && w[1].0 == aid));
+    assert_eq!(
+        got.iter().map(|e| (e.0, e.1, e.2, e.3)).collect::<Vec<_>>(),
+        vec![
+            (aid, 1, 0, Kind::Message),
+            (aid, 1, 0, Kind::Log),
+            (aid, 3, 1, Kind::Message),
+            (aid, 3, 1, Kind::Log),
+        ]
+    );
     drop(got);
     let mut b = rules.transaction(Request::new("GET"));
     let bid = b.observer_transaction_id();
@@ -115,4 +123,38 @@ fn callbacks_deliver_retained_bytes_for_phase_one_and_response_rules() {
     no_message.process_request_headers().unwrap();
     assert!(no_message.messages().is_empty());
     assert!(empty_observer.0.lock().unwrap().is_empty());
+}
+
+// Downstream-style literals compile with the pre-metadata public field set.
+#[test]
+fn legacy_observation_struct_literals_remain_constructible() {
+    let message = modsec::RuleMessage {
+        rule_id: 1,
+        message: None,
+        logdata: None,
+        tags: vec![],
+        version: None,
+        revision: None,
+        severity: None,
+        accuracy: None,
+        maturity: None,
+        audit_logging: None,
+    };
+    let _message_observation = MessageObservation {
+        transaction_id: 1,
+        phase: 1,
+        occurrence: 0,
+        decision: modsec::RuleMessageDecision::Ordinary,
+        status: None,
+        message: &message,
+    };
+    let _log_observation = LogDeliveryObservation {
+        transaction_id: 1,
+        phase: 1,
+        rule_id: message.rule_id,
+        occurrence: 0,
+        decision: modsec::RuleMessageDecision::Ordinary,
+        status: None,
+        message: &message,
+    };
 }
