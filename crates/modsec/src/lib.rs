@@ -423,6 +423,7 @@ pub enum AuditEngineMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogType {
     Serial,
+    Concurrent,
 }
 
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
@@ -1079,10 +1080,11 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecAuditLogType") => {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
+                            "concurrent" => AuditLogType::Concurrent,
                             _ => {
                                 return Err(LoadError::unsupported(
                                     line,
-                                    "unsupported SecAuditLogType (supported: Serial)",
+                                    "unsupported SecAuditLogType (supported: Serial, Concurrent)",
                                 ));
                             }
                         };
