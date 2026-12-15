@@ -95,3 +95,20 @@ fn response_header_name_selector_runs_in_phase_three_and_is_transaction_local() 
         Outcome::Continue
     );
 }
+
+#[test]
+fn response_header_name_whole_collection_exclusion_projects_survivors() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_HEADERS_NAMES|!RESPONSE_HEADERS_NAMES:X-Omit \"@streq X-Fruit\" \"id:63807,phase:3,pass,log,msg:'fruit-name'\"\n",
+    )).unwrap();
+    let headers = [
+        Header { name: b"X-Omit", value: b"X-Fruit" },
+        Header { name: b"X-Fruit", value: b"plum" },
+        Header { name: b"X-Pear", value: b"X-Fruit" },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    let outcome = tx.process_response_headers().unwrap();
+    assert_eq!(outcome, Outcome::Continue);
+    assert!(tx.messages().iter().any(|message| message.rule_id == 63807));
+}

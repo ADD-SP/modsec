@@ -2158,6 +2158,8 @@ pub(super) fn compile(
                                     t.variable.to_ascii_uppercase().as_str(),
                                     "REQUEST_HEADERS"
                                         | "REQUEST_HEADERS_NAMES"
+                                        | "RESPONSE_HEADERS"
+                                        | "RESPONSE_HEADERS_NAMES"
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
