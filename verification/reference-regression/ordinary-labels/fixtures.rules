@@ -1,2 +1,2 @@
 SecRuleEngine On
-SecRule REQUEST_URI "@streq /fruit/pear" "id:6501,phase:1,deny,status:403,msg:'fruit label pear'"
+SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:6501,phase:1,pass,log,msg:'fruit label',logdata:'fruit-data',tag:'fruit:synthetic',tag:'fruit:ordered'"

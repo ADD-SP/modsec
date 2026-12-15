@@ -1,44 +1,53 @@
-use modsec::{Engine, Outcome, Request};
-
-#[derive(Debug, PartialEq, Eq)]
-#[cfg(test)]
-struct Observation {
-    uri: &'static str,
-    outcome: Outcome,
-}
-
-#[cfg(test)]
-fn observations_match(expected: &[Observation], actual: &[Observation]) -> bool {
-    expected == actual
-}
+use modsec::{Engine, Header, Outcome, Request};
 
 const RULES: &str = include_str!("../fixtures.rules");
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let engine = Engine;
     let rules = engine.load(RULES)?;
-    for (method, uri) in [
-        (b"GET".as_slice(), b"/fruit/apple".as_slice()),
-        (b"GET", b"/fruit/pear"),
-        (b"GET", b"/fruit/apple"),
+    for (method, fruit) in [
+        (b"GET".as_slice(), b"pear".as_slice()),
+        (b"POST", b"pear"),
+        (b"GET", b"pear"),
+        (b"GET", b"apple"),
     ] {
-        let mut tx = rules.transaction(Request::with_uri(method, uri));
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx =
+            rules.transaction(Request::with_uri(method, b"/fruit/item").with_headers(&headers));
         let outcome = tx.process_request_headers()?;
+        let messages = tx.messages();
         println!(
-            "uri={}: outcome={outcome:?}; messages={}",
-            String::from_utf8_lossy(uri),
-            tx.messages().len()
+            "method={}: uri=/fruit/item fruit={:?} outcome={outcome:?} messages={}",
+            String::from_utf8_lossy(method),
+            String::from_utf8_lossy(fruit),
+            messages.len()
         );
-    }
-    assert_eq!(
-        rules
-            .transaction(Request::with_uri(b"GET", b"/fruit/pear"))
-            .process_request_headers()?,
-        Outcome::Deny {
-            status: 403,
-            rule_id: 6501
+        for m in messages {
+            println!(
+                "  id={} msg={:?} data={:?} tags={:?}",
+                m.rule_id, m.message, m.logdata, m.tags
+            );
         }
-    );
+        let matched = fruit == b"pear";
+        assert_eq!(
+            messages.len(),
+            usize::from(matched),
+            "message presence must distinguish pear from apple"
+        );
+        if matched {
+            let m = &messages[0];
+            assert_eq!(m.rule_id, 6501);
+            assert_eq!(m.message.as_deref(), Some("fruit label"));
+            assert_eq!(m.logdata.as_deref(), Some("fruit-data"));
+            assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
+            assert_eq!(outcome, Outcome::Continue, "pass action must not disrupt");
+        } else {
+            assert_eq!(outcome, Outcome::Continue);
+        }
+    }
     assert!(engine.load("SecRuleEngine InvalidMode").is_err());
     println!("reject-control=load-error; transaction=not-created");
     Ok(())
@@ -49,77 +58,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn fixed_cases_keep_decision_associated_with_uri_and_rule() {
+    fn synthetic_header_control_really_discriminates() {
         let rules = Engine.load(RULES).unwrap();
-        let cases = [
-            (b"/fruit/apple".as_slice(), Outcome::Continue),
-            (
-                b"/fruit/pear",
-                Outcome::Deny {
-                    status: 403,
-                    rule_id: 6501,
-                },
-            ),
-            (b"/fruit/apple", Outcome::Continue),
-        ];
-        for (uri, expected) in cases {
-            let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
-            assert_eq!(
-                tx.process_request_headers().unwrap(),
-                expected,
-                "uri={uri:?}"
-            );
-            let msgs = tx.messages();
-            match expected {
-                Outcome::Continue => assert!(msgs.is_empty(), "control unexpectedly has messages"),
-                Outcome::Deny { rule_id, .. } => assert!(
-                    msgs.iter().any(|m| m.rule_id == rule_id),
-                    "decision lost rule association"
-                ),
-                _ => unreachable!(),
+        for (fruit, expected_count) in [(b"pear".as_slice(), 1), (b"apple", 0)] {
+            let headers = [Header {
+                name: b"X-Fruit",
+                value: fruit,
+            }];
+            let mut tx =
+                rules.transaction(Request::with_uri(b"GET", b"/fruit/item").with_headers(&headers));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), expected_count);
+            if expected_count == 1 {
+                let m = &tx.messages()[0];
+                assert_eq!(
+                    (m.rule_id, m.message.as_deref(), m.logdata.as_deref()),
+                    (6501, Some("fruit label"), Some("fruit-data"))
+                );
+                assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
             }
         }
-    }
-
-    #[test]
-    fn unavailable_is_not_an_empty_observation_and_metadata_swap_is_detected() {
-        // Optional observations are represented as Option, never defaulted to empty.
-        let unavailable: Option<Vec<u32>> = None;
-        let available_empty = Some(Vec::new());
-        assert_ne!(unavailable, available_empty);
-
-        let expected = [
-            Observation {
-                uri: "/fruit/apple",
-                outcome: Outcome::Continue,
-            },
-            Observation {
-                uri: "/fruit/pear",
-                outcome: Outcome::Deny {
-                    status: 403,
-                    rule_id: 6501,
-                },
-            },
-        ];
-        let swapped = [
-            Observation {
-                uri: "/fruit/pear",
-                outcome: Outcome::Continue,
-            },
-            Observation {
-                uri: "/fruit/apple",
-                outcome: Outcome::Deny {
-                    status: 403,
-                    rule_id: 6501,
-                },
-            },
-        ];
-        // Feed both fixed observations through the same association check used
-        // to validate captured URI/outcome pairs, rather than compare arrays.
-        assert!(observations_match(&expected, &expected));
-        assert!(
-            !observations_match(&expected, &swapped),
-            "swapped URI/outcome association accepted"
-        );
     }
 }
