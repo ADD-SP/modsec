@@ -362,9 +362,14 @@ fn logdata_reads_current_keyed_global_value_after_same_rule_assignment() {
             "SecAction \"id:215110,phase:1,initcol:global=fruit,pass,nolog\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:215111,phase:1,pass,log,msg:'label',setvar:GLOBAL.label=apple,logdata:'label=%{GLOBAL.label}'\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:215112,phase:1,pass,log,msg:'label',logdata:'label=%{GLOBAL.label}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:215115,phase:1,pass,log,msg:'label',logdata:'label=%{GLOBAL.label}'\"\n",
         ))
         .unwrap()
         .with_global_state(&global);
+
+    let mut absent = rules.transaction(Request::new("PUT"));
+    absent.process_request_headers().unwrap();
+    assert_eq!(absent.messages()[0].logdata.as_deref(), Some("label="));
 
     let mut first = rules.transaction(Request::new("GET"));
     assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
@@ -401,6 +406,15 @@ fn logdata_reads_current_keyed_global_value_after_same_rule_assignment() {
         Some(b"pear".to_vec())
     );
     assert_eq!(host.get_for("berry", "label").unwrap(), None);
+
+    // A different selected key does not borrow the value.
+    let berry_rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:215116,phase:1,initcol:global=berry,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:215117,phase:1,pass,log,msg:'label',logdata:'label=%{GLOBAL.label}'\"\n")
+        .unwrap()
+        .with_global_state(&global);
+    let mut other_key = berry_rules.transaction(Request::new("GET"));
+    other_key.process_request_headers().unwrap();
+    assert_eq!(other_key.messages()[0].logdata.as_deref(), Some("label="));
 }
 
 #[test]

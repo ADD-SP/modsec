@@ -26,6 +26,7 @@ Public API tests are in `crates/modsec/tests/rule_messages.rs`:
 
 - `logdata_global_readback_after_ordinary_assignment_and_static_control` preserves the exact four-rule counterexample/control above.
 - `logdata_reads_current_keyed_global_value_after_same_rule_assignment` covers same-rule set then logged read, a subsequent transaction on the same ruleset, same-key overwrite, and no accidental value under a different key.
+- The same public-API test asserts missing-value expansion is empty before assignment and that reading the selected `berry` key does not leak the value stored under `fruit`.
 - Existing TX logdata regressions remain in the same integration suite.
 
 Commands run:
