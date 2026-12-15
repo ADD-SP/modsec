@@ -57,6 +57,21 @@ SecRule REQUEST_HEADERS:X-Fruit-Label "{expected}" "id:{id},phase:1,deny,t:urlEn
             }
         );
     }
+    let composed = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq a%2db%2ec%5fd\" \"id:234016,phase:1,deny,t:urlEncode,t:lowercase\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Fruit-Label",
+        value: b"A-B.C_D",
+    }];
+    let mut tx = composed.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 234016
+        }
+    );
     assert!(Engine.load("SecRule REQUEST_METHOD \"@streq GET\" \"id:234002,phase:1,deny,t:notARealTransform\"\n").is_err());
 }
 
