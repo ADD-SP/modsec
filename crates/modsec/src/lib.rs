@@ -84,6 +84,29 @@
 //! tx.process_request_headers().unwrap();
 //! assert_eq!(events.0.lock().unwrap().as_slice(), &[(tx.observer_transaction_id(), 1, 0, 7101)]);
 //! ```
+//!
+//! # Retained message attribution
+//!
+//! Read `message_contexts()` alongside `messages()` after evaluation. Both
+//! slices are transaction-owned and index-aligned; each context's occurrence
+//! and transaction token therefore stay bound to its message, even if phases
+//! are interleaved with other transactions. Contexts also remain available
+//! when a later phase returns an error.
+//!
+//! ```
+//! use modsec::{Engine, Request};
+//! let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,msg:'fruit'\"").unwrap();
+//! let mut apple = rules.transaction(Request::new("GET"));
+//! let mut pear = rules.transaction(Request::new("GET"));
+//! apple.process_request_headers().unwrap();
+//! pear.process_request_headers().unwrap();
+//! let message = &apple.messages()[0];
+//! let context = &apple.message_contexts()[0];
+//! assert_eq!(message.rule_id, 7102);
+//! assert_eq!(context.transaction_id, apple.observer_transaction_id());
+//! assert_ne!(context.transaction_id, pear.observer_transaction_id());
+//! assert_eq!((context.phase, context.status), (1, None));
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 pub mod clock;

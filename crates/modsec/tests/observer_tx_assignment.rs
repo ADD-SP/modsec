@@ -102,6 +102,13 @@ fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
     tx.process_request_headers().unwrap();
     let messages = tx.messages();
     assert_eq!(messages.len(), 2);
+    let contexts = tx.message_contexts();
+    assert_eq!(contexts.len(), messages.len());
+    assert_eq!(contexts[0].transaction_id, tx.observer_transaction_id());
+    assert_eq!(contexts[1].transaction_id, tx.observer_transaction_id());
+    assert_eq!((contexts[0].phase, contexts[0].status), (1, None));
+    assert_eq!(contexts[0].origin, None);
+    assert_eq!(contexts[0].decision, modsec::RuleMessageDecision::Ordinary);
     let events = observer.0.lock().unwrap();
     assert_eq!(events.len(), 2);
     assert_eq!(
@@ -123,6 +130,34 @@ fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
         (1, 1, 602, Some("same"))
     );
     assert_eq!(events[0].0, events[1].0);
+}
+
+#[test]
+fn retained_attribution_is_transaction_local_when_phases_interleave() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:604,phase:1,pass,msg:'fruit'\"\n",
+        ))
+        .unwrap();
+    let mut apple = rules.transaction(Request::new("GET"));
+    let mut pear = rules.transaction(Request::new("GET"));
+    apple.process_request_headers().unwrap();
+    pear.process_request_headers().unwrap();
+    for tx in [&apple, &pear] {
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.message_contexts().len(), 1);
+        assert_eq!(tx.messages()[0].rule_id, 604);
+        assert_eq!(
+            tx.message_contexts()[0].transaction_id,
+            tx.observer_transaction_id()
+        );
+        assert_eq!(tx.message_contexts()[0].origin, None);
+    }
+    assert_ne!(
+        apple.message_contexts()[0].transaction_id,
+        pear.message_contexts()[0].transaction_id
+    );
 }
 
 #[derive(Clone, Default, Debug)]
