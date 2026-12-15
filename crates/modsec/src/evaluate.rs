@@ -955,6 +955,13 @@ pub(super) fn request_headers(
                             }
                         }
                     }
+                    // Native keyed ARGS_GET traversal applies per-candidate TX effects in reverse query order, while singular match metadata remains first-occurrence.
+                    if selectors.len() == 1
+                        && selectors[0].get(..8).is_some_and(|family| family.eq_ignore_ascii_case("ARGS_GET"))
+                        && selectors[0].as_bytes().get(8) == Some(&b':')
+                    {
+                        leaf_matched_contexts.reverse();
+                    }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                         crate::operators::negate(any, *negated)
                     } else if matches!(operator, MethodOperator::UnconditionalMatch)
