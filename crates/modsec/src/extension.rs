@@ -453,14 +453,25 @@ pub trait Action: Send + Sync + fmt::Debug {
     /// processing phase. The default delegates to [`Action::execute`], so
     /// existing actions remain compatible. The request is available only during
     /// this synchronous call; it is `None` for contexts without a request.
-    fn execute_with_view(&self, context: &mut ActionContext<'_>, request: Option<&crate::Request<'_>>, phase: crate::defaults::Phase) -> Result<(), ActionError> {
+    fn execute_with_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionError> {
         let _ = (request, phase);
         self.execute(context)
     }
 
     /// Argument-bearing counterpart to [`Action::execute_with_view`]. Its
     /// default preserves the existing argument hook and validation behavior.
-    fn execute_with_argument_and_view(&self, context: &mut ActionContext<'_>, argument: &str, request: Option<&crate::Request<'_>>, phase: crate::defaults::Phase) -> Result<(), ActionError> {
+    fn execute_with_argument_and_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionError> {
         let _ = (request, phase);
         self.execute_with_argument(context, argument)
     }
