@@ -156,6 +156,46 @@ fn retained_metadata_interpolates_attached_response_header_member() {
 }
 
 #[test]
+fn retained_phase_three_logdata_exposes_original_response_bytes() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/T1176-native/logdata.conf"
+    );
+    let rules = Engine.load_file(path).unwrap();
+    for (fruit, expected, display) in [
+        (
+            b"p\xeache".as_slice(),
+            b"fruit=p\xeache".as_slice(),
+            "fruit=p�che",
+        ),
+        (
+            b"p\xc3\xaache".as_slice(),
+            b"fruit=p\xc3\xaache".as_slice(),
+            "fruit=pêche",
+        ),
+        (b"".as_slice(), b"fruit=".as_slice(), "fruit="),
+    ] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx =
+            rules.transaction(Request::with_uri(b"GET", b"/other").with_response_headers(&headers));
+        tx.process_response_headers().unwrap();
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(display));
+        assert_eq!(tx.message_logdata_bytes(0), Some(expected));
+    }
+    let mut absent = rules.transaction(Request::with_uri(b"PUT", b"/other"));
+    absent.process_response_headers().unwrap();
+    assert_eq!(absent.messages()[0].logdata.as_deref(), Some("fruit="));
+    assert_eq!(absent.message_logdata_bytes(0), Some(b"fruit=".as_slice()));
+    let mut nonmatch = rules.transaction(Request::with_uri(b"PATCH", b"/other"));
+    nonmatch.process_response_headers().unwrap();
+    assert!(nonmatch.messages().is_empty());
+    assert_eq!(nonmatch.message_logdata_bytes(0), None);
+}
+
+#[test]
 fn ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -2086,4 +2126,103 @@ fn late_phase_default_duration_projects_in_message_and_explicit_message_override
     assert_eq!(fractional.len(), 6);
     assert!(fractional.bytes().all(|byte| byte.is_ascii_digit()));
     assert_eq!(messages[1].message.as_deref(), Some("literal override"));
+}
+
+#[test]
+fn ordinary_phase_one_message_bytes_are_available_by_occurrence() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99001,phase:1,pass,log,msg:'fruit café'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99002,phase:1,pass,log,msg:'not retained'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit café"));
+    assert_eq!(tx.message_text_bytes(0), Some("fruit café".as_bytes()));
+    assert_eq!(tx.message_text_bytes(1), None);
+}
+
+#[test]
+fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
+    let rules = Engine
+        .load(include_str!("../../../verification/gaps/T-1224/rules.conf"))
+        .unwrap();
+    let fixtures = [
+        (
+            "latin1",
+            include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+        ),
+        (
+            "utf8",
+            include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+        ),
+        (
+            "ascii",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+        ),
+        (
+            "empty",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+        ),
+        (
+            "absent",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            None,
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+        ),
+        (
+            "nonmatch_latin1",
+            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            None,
+        ),
+        (
+            "nonmatch_absent",
+            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            None,
+            None,
+        ),
+    ];
+    for (name, selector, label, expected) in fixtures {
+        let mut headers = vec![Header {
+            name: b"X-Fruit",
+            value: selector,
+        }];
+        if let Some(label) = label {
+            headers.push(Header {
+                name: b"X-Label",
+                value: label,
+            });
+        }
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{name}"
+        );
+        if let Some(expected) = expected {
+            assert_eq!(tx.messages().len(), 2, "{name}");
+            assert_eq!(tx.messages()[0].rule_id, 122401, "{name}");
+            assert_eq!(tx.message_text_bytes(0), Some(expected), "{name}");
+            assert_eq!(
+                tx.message_text_bytes(1),
+                Some(b"literal peach".as_slice()),
+                "{name}"
+            );
+        } else {
+            assert!(tx.messages().is_empty(), "{name}");
+            assert_eq!(tx.message_text_bytes(0), None, "{name}");
+        }
+    }
 }

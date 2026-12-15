@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 from file_profile_pair_kat import native_sequence, validate_startup_pair
+from paired_report import paired_report
 
 
 def require(condition, description):
@@ -13,7 +14,7 @@ def require(condition, description):
         raise ValueError(description)
 
 
-def consume(native, rust, uris):
+def consume(native, rust, uris, expected_stages=None):
     validate_startup_pair(native, rust, {str(i+1): ('1', 'Enabled') for i in range(2)},
                           {s: ('Explicit(On)', 'On') for s in ('pear', 'plum')})
     report = {}
@@ -113,6 +114,32 @@ def consume(native, rust, uris):
             require(all(f[6] == '1' and bytes.fromhex(f[7]).decode() in {'apple-label', 'banana-label'} for f in rec['retained']), 'wrong retained message facts')
         report[producer] = records
     report['comparison'] = {rs: {'retained_messages': 'equal' if [f[5:] for f in report['native'][ns]['retained']] == [f[5:] for f in report['rust'][rs]['retained']] else 'different'} for ns, rs in zip(['1', '2'], ['pear', 'plum'])}
+    # Feed the validated producer receipts into the ordinary report consumer.
+    # Client transaction IDs remain producer-specific; stage association is the
+    # shared key, never equality of those IDs.
+    identity = {'path': 'named-fruit.yaml', 'sha256': hashlib.sha256(b'named-fruit').hexdigest(), 'ordinal': 0}
+    expected_stages = expected_stages or [[74001, 74002], []]
+    stages = [{'ordinal': i, 'identity': {**identity, 'stage_ordinal': i},
+               'expectation': {'log': ({'expect_ids': ids} if ids else
+                                       {'no_expect_ids': [74001, 74002]})}}
+              for i, ids in enumerate(expected_stages)]
+    inventory = {'files': [{'tests': [{'identity': identity, 'stages': stages}]}]}
+    def observations(producer, names):
+        rows = []
+        for index, name in enumerate(names):
+            rec = report[producer][name]
+            retained = rec['retained']
+            rows.append({'path': identity['path'], 'sha256': identity['sha256'], 'ordinal': 0,
+                         'stage_ordinal': index, 'producer': producer,
+                         'logging_completed': True,
+                         'native_stage_boundary': True, 'stored_channel_observed': True,
+                         'actual_ordered_ids': [int(item[5]) for item in retained],
+                         'transaction_association': {'client_source': rec['source'],
+                             'client_transaction_id': rec['transaction'], 'stage': name,
+                             'phase_records': rec['phases'], 'retained_records': retained}})
+        return rows
+    report['paired_report'] = paired_report(inventory,
+        observations('native', ['1', '2']), observations('rust', ['pear', 'plum']))
     return report
 
 
@@ -141,7 +168,8 @@ def main():
             (args.out / f'{name}.{source}.stdout').write_bytes(run.stdout)
             (args.out / f'{name}.{source}.stderr').write_bytes(run.stderr)
         (args.out / f'{name}.input.json').write_text(json.dumps(dict(uris=[u.hex() for u in uris], rust_frame=frame, profile=profile.read_text(), a=(args.out/'a.conf').read_text(), b=(args.out/'b.conf').read_text()), indent=2))
-        report = consume(native, rust, uris)
+        report = consume(native, rust, uris,
+                         [[74001, 74002], [] if operand == 'pear' else [74001, 74002]])
         for producer, stages in [('native', ['1', '2']), ('rust', ['pear', 'plum'])]:
             expected = [['74001', '74002'], [] if operand == 'pear' else ['74001', '74002']]
             require([[f[5] for f in report[producer][stage]['retained']] for stage in stages] == expected, 'known fruit outcome mismatch')

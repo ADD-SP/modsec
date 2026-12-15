@@ -36,28 +36,52 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }];
         let mut tx =
             rules.transaction(Request::with_uri(b"POST", b"/fruit/item").with_headers(&headers));
-        let outcome = tx.process_request_headers()?;
+        let result = tx.process_request_headers();
+        let outcome = match &result {
+            Ok(outcome) => outcome.clone(),
+            Err(error) => {
+                println!(
+                    "KAT method=POST rust_result={result:?} host_effect=unavailable messages=0 id=0 msg= data= tags=,"
+                );
+                return Err(format!("{error:?}").into());
+            }
+        };
         let messages = tx.messages();
-        assert_eq!(messages.len(), 1);
-        let m = &messages[0];
-        assert_eq!(
-            (m.rule_id, m.message.as_deref(), m.logdata.as_deref()),
-            (6501, Some("fruit method"), Some("method-data"))
-        );
-        assert_eq!(m.tags, ["fruit:synthetic", "fruit:ordered"]);
-        assert_eq!(outcome, Outcome::Continue);
+        let m = messages.first();
         println!(
-            "KAT method=POST outcome={outcome:?} messages={} id={} msg={} data={} tags={}",
+            "KAT method=POST outcome={outcome:?} rust_result={result:?} host_effect={} messages={} id={} msg={} data={} tags={}",
+            if outcome == Outcome::Continue {
+                "continue"
+            } else {
+                "non_continue"
+            },
             messages.len(),
-            m.rule_id,
-            m.message.as_deref().unwrap_or(""),
-            m.logdata.as_deref().unwrap_or(""),
-            m.tags.join(",")
+            m.map_or(0, |m| m.rule_id),
+            m.and_then(|m| m.message.as_deref()).unwrap_or(""),
+            m.and_then(|m| m.logdata.as_deref()).unwrap_or(""),
+            m.map_or_else(String::new, |m| m.tags.join(","))
         );
         let mut miss = rules.transaction(Request::with_uri(b"GET", b"/fruit/item"));
-        assert_eq!(miss.process_request_headers()?, Outcome::Continue);
-        assert!(miss.messages().is_empty());
-        println!("NONMATCH method=GET outcome=Continue messages=0");
+        let miss_result = miss.process_request_headers();
+        let miss_outcome = match &miss_result {
+            Ok(outcome) => outcome.clone(),
+            Err(error) => {
+                println!(
+                    "NONMATCH method=GET rust_result={miss_result:?} host_effect=unavailable messages=0"
+                );
+                return Err(format!("{error:?}").into());
+            }
+        };
+        let miss_messages = miss.messages();
+        println!(
+            "NONMATCH method=GET outcome={miss_outcome:?} rust_result={miss_result:?} host_effect={} messages={}",
+            if miss_outcome == Outcome::Continue {
+                "continue"
+            } else {
+                "non_continue"
+            },
+            miss_messages.len()
+        );
         return Ok(());
     }
     let engine = Engine;

@@ -251,7 +251,8 @@ pub mod xml;
 mod extension;
 pub use extension::{
     Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
-    Operator, OperatorError, OperatorFailure, OperatorRegistrationError, OperatorRegistry,
+    ExtensionContext, Operator, OperatorError, OperatorFailure, OperatorRegistrationError,
+    OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
@@ -297,6 +298,7 @@ pub enum LoadErrorKind {
     Syntax,
     Unsupported,
     Configuration,
+    Filesystem,
 }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
@@ -1166,7 +1168,10 @@ pub enum RuleLabelLookup<'a> {
 
 impl RuleSet {
     /// Read the effective body-processing configuration retained at load time.
-    /// Values reflect the final directive in source order, including defaults;
+    /// Effective values reflect the final directive in source order, including defaults;
+    /// `declared_limit` and `declared_no_files_limit` separately indicate whether
+    /// their directives appeared. Those provenance fields do not establish that
+    /// omitted native defaults have identical effective behavior.
     /// this accessor neither reparses source nor reports transaction-local
     /// processor selections. Runtime choices remain available on `Transaction`.
     ///
@@ -1359,9 +1364,11 @@ impl RuleSet {
             resource_collection_key: None,
             global_collection_key: None,
             state,
+            extension_context: crate::ExtensionContext::default(),
             messages: Vec::new(),
             message_contexts: Vec::new(),
             message_logdata_bytes: Vec::new(),
+            message_text_bytes: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -1789,6 +1796,11 @@ impl Engine {
     }
     /// Load supported directives; any unknown directive or option is an error.
     ///
+    /// `SecDebugLog PATH` creates or opens its destination during loading,
+    /// including when `SecDebugLogLevel 0` disables diagnostic output. A failed
+    /// destination open returns [`LoadErrorKind::Filesystem`]. Level zero does
+    /// not write diagnostic bytes during ordinary transaction processing.
+    ///
     /// When `SecRuleEngine` is omitted, rules are evaluated in
     /// [`RuleEngineMode::DetectionOnly`], matching ModSecurity 3.0.17's
     /// public rules-loading behavior. Specify `SecRuleEngine On` to enable
@@ -1969,6 +1981,8 @@ impl Engine {
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_no_files_limit = 131_072usize;
+        let mut declared_request_body_limit = None;
+        let mut declared_request_body_no_files_limit = None;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
@@ -1978,6 +1992,7 @@ impl Engine {
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u64;
         let mut web_app_id = String::new();
+        let mut debug_log_level = 0u8;
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         // ModSecurity's implicit default differs from its recommended config.
@@ -2160,6 +2175,32 @@ impl Engine {
                         if directive.body.trim() != "0" {
                             return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
                         }
+                        debug_log_level = 0;
+                        continue;
+                    }
+                    "SecDebugLog" => {
+                        if debug_log_level != 0 {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported SecDebugLogLevel value",
+                            ));
+                        }
+                        let path = directive.body.trim().trim_matches(['\"', '\'']);
+                        if path.is_empty() {
+                            return Err(LoadError::new(line, "invalid SecDebugLog path"));
+                        }
+                        std::fs::OpenOptions::new()
+                            .create(true)
+                            .append(true)
+                            .open(path)
+                            .map_err(|error| {
+                                let mut load_error = LoadError::configuration(
+                                    line,
+                                    format!("cannot open SecDebugLog destination: {error}"),
+                                );
+                                load_error.kind = LoadErrorKind::Filesystem;
+                                load_error
+                            })?;
                         continue;
                     }
                     "SecCookieFormat" => {
@@ -2335,6 +2376,7 @@ impl Engine {
                             parse_unsigned_decimal(directive.body).map_err(|_| {
                                 LoadError::configuration(line, "invalid SecRequestBodyLimit value")
                             })?;
+                        declared_request_body_limit = Some(request_body_limit);
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
@@ -2345,6 +2387,7 @@ impl Engine {
                                     "invalid SecRequestBodyNoFilesLimit value",
                                 )
                             })?;
+                        declared_request_body_no_files_limit = Some(request_body_no_files_limit);
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
@@ -2679,7 +2722,9 @@ impl Engine {
             request_body_policy: request_body::BodyPolicy {
                 access: request_body_access,
                 limit: request_body_limit,
+                declared_limit: declared_request_body_limit,
                 no_files_limit: request_body_no_files_limit,
+                declared_no_files_limit: declared_request_body_no_files_limit,
                 action: request_body_action,
                 engine: body_mode,
             },
@@ -2925,11 +2970,15 @@ pub struct Transaction<'s, 'r> {
     global_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
+    /// Owned extension bytes, isolated to this transaction.
+    extension_context: crate::ExtensionContext,
     messages: Vec<RuleMessage>,
     /// Transaction-owned attribution parallel to the compatibility message records.
     message_contexts: Vec<RuleMessageContext>,
     /// Lossless bytes for supported retained logdata, indexed like `messages`.
     message_logdata_bytes: Vec<Option<Vec<u8>>>,
+    /// Lossless expanded bytes for supported retained ordinary messages.
+    message_text_bytes: Vec<Option<Vec<u8>>>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -3242,8 +3291,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self.messages
     }
 
-    /// Return original expanded bytes for a retained ordinary phase-1 logdata value.
-    /// Returns `None` for an invalid index, absent logdata, or unsupported message path.
+    /// Return original expanded bytes for a retained ordinary logdata value.
+    /// Supports retained logdata from ordinary rules in any phase. Returns `None`
+    /// for an invalid index, absent logdata, or unsupported message path.
     /// This is distinct from the display-oriented `RuleMessage::logdata` string.
     pub fn message_logdata_bytes(&self, index: usize) -> Option<&[u8]> {
         let retained = self.message_logdata_bytes.get(index)?.as_deref()?;
@@ -3257,6 +3307,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Some(retained)
         }
     }
+    /// Return original expanded bytes for a retained ordinary phase-1 `msg`, indexed by occurrence.
+    /// Returns `None` when the message is absent, unsupported, or the index is invalid.
+    /// The compatibility display string in [`RuleMessage::message`] is unchanged.
+    pub fn message_text_bytes(&self, index: usize) -> Option<&[u8]> {
+        self.message_text_bytes.get(index)?.as_deref()
+    }
+
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
     pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
@@ -3882,6 +3939,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &evaluation_request,
             &mut self.state,
+            &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
@@ -3904,6 +3962,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
+            &mut self.message_text_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4053,7 +4112,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 decision.inspected_body(),
                 self.ruleset.request_body_json_depth_limit,
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(mut arguments) => {
+                    // The configured limit applies to the combined query+JSON
+                    // argument collection. Retain the permitted prefix while
+                    // reporting the same processor failure as the reference.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    let exceeded = arguments.len() > remaining;
+                    arguments.truncate(remaining);
+                    self.request_body_arguments = Some(arguments);
+                    if exceeded {
+                        self.request_body_error = true;
+                        self.request_body_error_message =
+                            Some("JSON argument count exceeds SecArgumentsLimit".to_owned());
+                    }
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error);
@@ -4279,10 +4355,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .trim_ascii()
                 });
             let allowed = content_type.is_some_and(|value| {
+                let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
                 self.ruleset
                     .response_body_mime_types
                     .iter()
-                    .any(|mime| mime.as_bytes().eq_ignore_ascii_case(value))
+                    .any(|mime| mime.as_bytes() == normalized)
             });
             if !allowed {
                 return Ok(Outcome::Continue);
@@ -4570,6 +4647,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &request,
             &mut self.state,
+            &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
@@ -4592,6 +4670,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             &mut self.message_contexts,
             &mut self.message_logdata_bytes,
+            &mut self.message_text_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );

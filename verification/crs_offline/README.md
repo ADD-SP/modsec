@@ -319,8 +319,14 @@ python3 verification/crs_offline/association_trial.py --named-fruit-kat \
   --out /tmp/fruit-association
 ```
 
-These synthetic labels are ordinary local data, not persistent identities. This
-KAT does not prove the general `paired_report.py` schema enforces the association;
-that consumer integration and public response/body phase binding remain outside
-this narrow KAT. Native per-call observations are currently validated only by
-the dedicated runner KAT, not joined into this association report.
+The producer consumer feeds the validated phase/value receipts into
+`paired_report.py`; the emitted `paired_report` keeps each client's transaction
+ID, raw phase results and retained-message records, while pairing only on
+fixture/stage identity. Raw outcomes remain distinct from expected-predicate
+verdicts. A complete/equal report is possible only after both client-bound
+logging observations pass association validation. Synthetic fruit labels are
+ordinary local data, not persistent identities. Public response/body phase
+binding remains outside this narrow KAT; it makes no claim about any official
+suite run.
+
+The named `synthetic-local-loader-kat-v1` uses `fruit-loader-manifest.json` as an external source-only declaration of the common profile root, engine setting, exact local fixture sources and include order. Rust's measured `SOURCE` receipt carries requested and resolved path bytes, canonical ancestry, ordered index, byte length and FNV byte observation from the actual loader reads. The validator checks all of these against the manifest-backed expected profile; FNV is not a cryptographic claim. Raw output remains retained. Native execution currently has no measured per-source read/ancestry receipt: native fixture/configuration identity is not proof of its actual file reads. This KAT is only benign synthetic local conformance. Full-profile integration still requires binding the applicable external profile manifest, settings and include order and obtaining appropriately measured Rust/native source evidence; it does not satisfy full CRS integration or compatibility obligations.

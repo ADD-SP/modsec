@@ -203,13 +203,21 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             Engine.load_file_with_receipt(root).map(|(set, reads)| {
                 use std::os::unix::ffi::OsStrExt;
                 for (index, read) in reads.iter().enumerate() {
-                    let path: String = read
-                        .resolved_path
-                        .as_os_str()
-                        .as_bytes()
+                    let hex_path = |path: &std::path::Path| -> String {
+                        path.as_os_str()
+                            .as_bytes()
+                            .iter()
+                            .map(|b| format!("{b:02x}"))
+                            .collect()
+                    };
+                    let requested = hex_path(&read.requested_path);
+                    let path = hex_path(&read.resolved_path);
+                    let ancestry = read
+                        .ancestry
                         .iter()
-                        .map(|b| format!("{b:02x}"))
-                        .collect();
+                        .map(|p| hex_path(p))
+                        .collect::<Vec<_>>()
+                        .join(",");
                     // FNV-1a is a compact, deterministic byte identity, not a
                     // cryptographic integrity claim. It is computed from the
                     // exact successful read retained by the loader.
@@ -220,7 +228,7 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                             (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
                         });
                     println!(
-                        "SOURCE\t{index}\t{path}\t{}\t{digest:016x}",
+                        "SOURCE\t{index}\t{requested}\t{path}\t{ancestry}\t{}\t{digest:016x}",
                         read.bytes.len()
                     );
                 }

@@ -1,0 +1,49 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=2
+case=latin1 method=GET selector=input/latin1.bin selector_hex=636166e9 input=input/latin1.bin value_len=4 value_hex=636166e9 connection=1 uri=1 host=1 fruit_header=1 label_header=1 phase1=1 retained=2
+message[0] rule=122401 phase=1 msg_len=4 msg_hex=636166e9 data_len=0 data_hex= tags=4
+tag[0] len=5 hex=706c61696e
+tag[1] len=4 hex=636166e9
+tag[2] len=4 hex=636166e9
+tag[3] len=5 hex=706c61696e
+message[1] rule=122402 phase=1 msg_len=13 msg_hex=6c69746572616c207065616368 data_len=0 data_hex= tags=2
+tag[0] len=7 hex=6c69746572616c
+tag[1] len=7 hex=6c69746572616c
+case=utf8 method=GET selector=input/utf8.bin selector_hex=636166c3a9 input=input/utf8.bin value_len=5 value_hex=636166c3a9 connection=1 uri=1 host=1 fruit_header=1 label_header=1 phase1=1 retained=2
+message[0] rule=122401 phase=1 msg_len=5 msg_hex=636166c3a9 data_len=0 data_hex= tags=4
+tag[0] len=5 hex=706c61696e
+tag[1] len=5 hex=636166c3a9
+tag[2] len=5 hex=636166c3a9
+tag[3] len=5 hex=706c61696e
+message[1] rule=122402 phase=1 msg_len=13 msg_hex=6c69746572616c207065616368 data_len=0 data_hex= tags=2
+tag[0] len=7 hex=6c69746572616c
+tag[1] len=7 hex=6c69746572616c
+case=ascii method=GET selector=input/ascii.bin selector_hex=63616665 input=input/ascii.bin value_len=4 value_hex=63616665 connection=1 uri=1 host=1 fruit_header=1 label_header=1 phase1=1 retained=2
+message[0] rule=122401 phase=1 msg_len=4 msg_hex=63616665 data_len=0 data_hex= tags=4
+tag[0] len=5 hex=706c61696e
+tag[1] len=4 hex=63616665
+tag[2] len=4 hex=63616665
+tag[3] len=5 hex=706c61696e
+message[1] rule=122402 phase=1 msg_len=13 msg_hex=6c69746572616c207065616368 data_len=0 data_hex= tags=2
+tag[0] len=7 hex=6c69746572616c
+tag[1] len=7 hex=6c69746572616c
+case=empty method=GET selector=input/ascii.bin selector_hex=63616665 input=input/empty.bin value_len=0 value_hex= connection=1 uri=1 host=1 fruit_header=1 label_header=1 phase1=1 retained=2
+message[0] rule=122401 phase=1 msg_len=0 msg_hex= data_len=0 data_hex= tags=4
+tag[0] len=5 hex=706c61696e
+tag[1] len=0 hex=
+tag[2] len=0 hex=
+tag[3] len=5 hex=706c61696e
+message[1] rule=122402 phase=1 msg_len=13 msg_hex=6c69746572616c207065616368 data_len=0 data_hex= tags=2
+tag[0] len=7 hex=6c69746572616c
+tag[1] len=7 hex=6c69746572616c
+case=absent method=GET selector=input/ascii.bin selector_hex=63616665 input=- value_len=0 value_hex= connection=1 uri=1 host=1 fruit_header=1 label_header=-999 phase1=1 retained=2
+message[0] rule=122401 phase=1 msg_len=0 msg_hex= data_len=0 data_hex= tags=4
+tag[0] len=5 hex=706c61696e
+tag[1] len=0 hex=
+tag[2] len=0 hex=
+tag[3] len=5 hex=706c61696e
+message[1] rule=122402 phase=1 msg_len=13 msg_hex=6c69746572616c207065616368 data_len=0 data_hex= tags=2
+tag[0] len=7 hex=6c69746572616c
+tag[1] len=7 hex=6c69746572616c
+case=nonmatch_latin1 method=GET selector=input/nonmatch.bin selector_hex=7065616368 input=input/latin1.bin value_len=4 value_hex=636166e9 connection=1 uri=1 host=1 fruit_header=1 label_header=1 phase1=1 retained=0
+case=nonmatch_absent method=GET selector=input/nonmatch.bin selector_hex=7065616368 input=- value_len=0 value_hex= connection=1 uri=1 host=1 fruit_header=1 label_header=-999 phase1=1 retained=0
