@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -108,9 +109,13 @@ def main() -> None:
     parser.add_argument("test_id")
     parser.add_argument("--runner", required=True, type=Path, help="built modsec-unit-replay executable")
     args = parser.parse_args()
-    wire, unsupported = encode(args.rules.read_bytes(), args.fixture, args.test_id)
+    fixture_bytes = args.fixture.read_bytes()
+    rules_bytes = args.rules.read_bytes()
+    wire, unsupported = encode(rules_bytes, args.fixture, args.test_id)
     result = subprocess.run([str(args.runner), "--stage"], input=wire, capture_output=True, check=False)
-    report = {"test_id": args.test_id, "rules_bytes": args.rules.stat().st_size,
+    report = {"test_id": args.test_id, "fixture": args.fixture.name,
+              "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
+              "rules_bytes": len(rules_bytes), "rules_sha256": hashlib.sha256(rules_bytes).hexdigest(),
               "stage_output": result.stdout.decode("utf-8", errors="replace"),
               "stderr": result.stderr.decode("utf-8", errors="replace"),
               "returncode": result.returncode, "unsupported_or_unobserved": unsupported}
