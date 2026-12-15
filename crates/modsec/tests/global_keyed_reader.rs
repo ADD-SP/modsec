@@ -17,7 +17,13 @@ fn global_key_selection_survives_phase_boundary_and_is_transaction_local() {
 
     let mut first = rules.transaction(Request::new("GET"));
     assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(first.process_request_body().unwrap(), Outcome::Deny { status: 430, rule_id: 217102 });
+    assert_eq!(
+        first.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 430,
+            rule_id: 217102
+        }
+    );
 
     // A new transaction has no selected key, even though the collection data
     // exists in the shared store. Its phase-2 miss must not mutate that data.
