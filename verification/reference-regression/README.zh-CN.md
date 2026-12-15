@@ -129,4 +129,4 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 
 ### 声明级通道台账
 
-`inventory_report.py` 将每个已声明阶段/事务的实际值比较与原生端及 Rust 端的夹具断言分别保留。每个实际字段在测量后标记 `equal`/`different`；已知映射通道缺失时标记 `unavailable`；请求字段没有映射时标记 `unknown_mapping`；声明与位置关联不可信时标记 `untrusted_binding`；来源或执行前提失败时标记 `prerequisite_failure`。断言作为独立证据原样保留，不能替代测量。阶段返回值不是执行结果，`Continue` 不会被当作 HTTP 200。本报告仅整理现有记录，不代表运行了完整测试套件或兼容性结论。
+`inventory_report.py` 将每个已声明阶段/事务的实际值比较与原生端及 Rust 端的夹具断言分别保留。每个实际字段在测量后标记 `equal`/`different`；仅当两个已绑定观测都明确标记该字段不属于其观测范围时标记 `not_applicable`；已知映射通道缺失时标记 `unavailable`；请求字段没有映射时标记 `unknown_mapping`；声明与位置关联不可信时标记 `untrusted_binding`；来源或执行前提失败时标记 `prerequisite_failure`。仅凭值缺失不能推断不适用。断言作为独立证据原样保留，不能替代测量。阶段返回值不是执行结果，`Continue` 不会被当作 HTTP 200。本报告仅整理现有记录，不代表运行了完整测试套件或兼容性结论。
