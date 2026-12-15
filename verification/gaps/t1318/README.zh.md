@@ -1,5 +1,22 @@
 # T-1318 原版普通 JSON 测量 — 2026-12-15
 
+## 有界配对缩减夹具（作者自测）
+
+上文完整 `common.conf` 在 Rust 加载时仍因 `INBOUND_DATA_ERROR` 失败；原始原版证据与 Rust 加载失败均原样保留。为避免把解析缺口与请求体策略混淆，另有 `minimal-rust.conf`，双方客户端逐字节使用同一物理文件（SHA-256：`77cd9c7a6f0c2fe537542c4c082eacccc78e7da9fb8b862d3cbf9d04a4edb831`）。它保留显式总上限1024、非文件上限16、阶段1 JSON 选择、阶段2快照/计数探针及原有六个普通请求。仅移除两个 Rust 不支持的快照插值：`INBOUND_DATA_ERROR` 与 `ARGS_NAMES`；没有删除请求或预期结果。此文件是额外缩减夹具，不替代完整原始夹具。
+
+从仓库根目录运行：
+
+```sh
+cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/minimal-rust.conf > /tmp/rust.out 2>/tmp/rust.err
+sha256sum verification/gaps/t1318/minimal-rust.conf
+# 将随附原版证据包恢复至 /tmp/t1318-native/t1318 后：
+/tmp/t1318-native/t1318/native "$PWD/verification/gaps/t1318/minimal-rust.conf" "$PWD/verification/gaps/t1318" > /tmp/native.out 2>/tmp/native.err
+```
+
+作者捕获输出为 `minimal-rust-rust.{stdout,stderr}` 和 `minimal-rust-native.{stdout,stderr}`。两端读取同一仓库物理文件；原版使用证据包中的公开 C++ 客户端，构建与库来源见原版包。Rust 对六例阶段1至5均报告 Continue，宿主结果 `rejected=false`。其后阶段字段在 below/equal/fresh 中分别为 fig/pear/pear/fig，over 与 plain 中缺失；over 设置 `inbound_error=true`、`inspected=0)、body_args=None；plain-over 为 `inbound_error=false`、`inspected=17`。原版阶段2日志显示相同字段可见性，保留 query plum；组合大小18/19/19/5/18；below/equal/fresh 错误为0，over 为1且 processor-error 存在但为空，plain-over 无请求体错误。原版所有宿主调用返回1、无干预、状态200。Rust 客户端显示继续且不拒绝，但不提供原版式逐次宿主调用返回/干预信息。
+
+因此，在此有界矩阵内，普通 JSON 字段抑制及不拒绝行为一致。此结果不关闭完整共享夹具加载缺口：原始配置中的 `INBOUND_DATA_ERROR` 尚不支持，配对运行也未测上述两项被删快照插值。不得据此外推默认值、其他处理器、总上限触发或参数准入。
+
 ## 范围与来源
 参与设计者 agent-3190；仅测原版，不是独立复验，也不是 Rust 对照。没有修改仓库、引擎或原版库，没有插桩、网络流量或安全测试。所有输入都是有效的离线合成果实 JSON，使用公开 C++ API，不建议生产链接原版库。
 

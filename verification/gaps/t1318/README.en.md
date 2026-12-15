@@ -75,6 +75,23 @@ Only these six valid tiny ordinary transactions, one no-files32 control, a reduc
 
 ## Rust paired-client attempt and limitation
 
+### Bounded paired reduced fixture (author-side)
+
+The shared full `common.conf` above still fails Rust load on `INBOUND_DATA_ERROR`; its original native evidence and failed Rust load are preserved unchanged. To measure transactions without conflating that parser gap with body-policy behavior, `minimal-rust.conf` is an additional reduced fixture, supplied byte-for-byte to both clients (SHA-256 `77cd9c7a6f0c2fe537542c4c082eacccc78e7da9fb8b862d3cbf9d04a4edb831`). It retains the explicit 1024 total / 16 no-files limits, phase-1 JSON selector, phase-2 snapshots/count probes, and all six original ordinary requests. Only two unsupported snapshot interpolations were removed: `INBOUND_DATA_ERROR` and `ARGS_NAMES`; no request or expected outcome was removed. It is distinct from and does not replace the full original fixture.
+
+Run from repository root:
+
+```sh
+cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/minimal-rust.conf > /tmp/rust.out 2>/tmp/rust.err
+sha256sum verification/gaps/t1318/minimal-rust.conf
+# With supplied native v3.0.17 evidence bundle restored at /tmp/t1318-native/t1318:
+/tmp/t1318-native/t1318/native "$PWD/verification/gaps/t1318/minimal-rust.conf" "$PWD/verification/gaps/t1318" > /tmp/native.out 2>/tmp/native.err
+```
+
+Captured author outputs are `minimal-rust-rust.{stdout,stderr}` and `minimal-rust-native.{stdout,stderr}`. Both clients load the same physical repository file; the native run uses the retained public C++ client and supplied native library/build provenance in the artifact. Rust reports phases 1–5 Continue for all six; host decision is `rejected=false`. Its phase-two-and-later body field is fig/pear/pear/fig below/equal/fresh, absent over and plain; over sets `inbound_error=true`, `inspected=0`, body_args=None, while plain-over has `inbound_error=false`, `inspected=17`. Native phase-2 logs show the same field visibility, query plum retained, combined sizes 18/19/19/5/18, errors 0 below/equal/fresh and 1 over, processor-error present-empty over, and no plain-over body error. Native host calls all return 1 with no intervention/status 200. Rust explicitly reports continuing with no rejection, but this client does not expose native-style per-host-call return/intervention data.
+
+Thus the reduced ordinary JSON field suppression and non-rejection behavior agree within this bounded matrix. This does not close the full shared-fixture load gap: `INBOUND_DATA_ERROR` is not supported in the original config, and the two omitted snapshot interpolations are not measured in this paired run. No claim about defaults, other processors, total-limit binding, or argument admission follows.
+
 The Rust client is `../../../../crates/modsec/examples/t1318_json_cap.rs`; it accepts a path and reads that rule file directly. The local common fixture is byte-identical to the native artifact (`common.conf` SHA-256 above). Invocation from repository root:
 
 ```sh
