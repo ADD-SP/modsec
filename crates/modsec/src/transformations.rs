@@ -925,15 +925,17 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if input.is_empty() {
         return value;
     }
-    // Ordinary MIME-style line formatting permits ASCII whitespace between
-    // Base64 symbols. Keep the original bytes for the failure fallback.
+    // Match ordinary line-folded values while keeping spaces and tabs in
+    // non-terminal positions as syntax errors. The original input remains the
+    // fallback for every rejected form.
     let mut compact = Vec::with_capacity(input.len());
     let mut index = 0;
     while index < input.len() {
         match input[index] {
-            b' ' | b'\n' => index += 1,
             b'\r' if input.get(index + 1) == Some(&b'\n') => index += 2,
-            b'\r' | b'\t' | 0x0b | 0x0c => return value,
+            b'\n' => index += 1,
+            b' ' if input[index..].iter().all(|byte| *byte == b' ') => break,
+            b' ' | b'\r' | b'\t' | 0x0b | 0x0c => return value,
             byte => {
                 compact.push(byte);
                 index += 1;
@@ -1638,21 +1640,17 @@ mod tests {
     }
 
     #[test]
-    fn base64_decode_accepts_line_whitespace_and_preserves_invalid_input() {
-        for input in [
-            b"YXBwbGU=".as_slice(),
-            b"YXBw
-bGU=",
-            b"YXBw
-bGU=",
-            b"YXBw	 bGU=",
-        ] {
+    fn base64_decode_accepts_line_folds_and_trailing_spaces_only() {
+        for input in [b"YXBwbGU=".as_slice(), b"YXBw\nbGU=", b"YXBw\r\nbGU=", b"YXBwbGU=  "] {
             assert_eq!(
                 apply_transformations(input, &[Transformation::Base64Decode]).as_ref(),
                 b"apple"
             );
         }
-        for invalid in [b"YXBwbGU=Z".as_slice(), b"YXBwbG!=", b"YXBwbGU"] {
+        for invalid in [
+            b" YXBwbGU=".as_slice(), b"YXBw bGU=", b"YXBwbGU= \n", b"YXBw\tbGU=",
+            b"YXBwbGU=Z", b"YXBwbG!=", b"YXBwbGU",
+        ] {
             assert_eq!(
                 apply_transformations(invalid, &[Transformation::Base64Decode]).as_ref(),
                 invalid
@@ -1663,12 +1661,7 @@ bGU=",
             &[0, 255]
         );
         assert_eq!(
-            apply_transformations(
-                b"YXBw
-bGU=",
-                &[Transformation::Base64DecodeExt]
-            )
-            .as_ref(),
+            apply_transformations(b"YXBw\nbGU=", &[Transformation::Base64DecodeExt]).as_ref(),
             b"apple"
         );
     }
