@@ -141,8 +141,8 @@ impl GlobalBinding {
     }
 
     /// Create a scoped variable only when absent. Empty scope is the legacy
-    /// unscoped namespace. Scope and member must not contain NUL (the internal
-    /// separator); an empty member is permitted.
+    /// unscoped namespace. Scope and member may contain any Rust string,
+    /// including NUL; an empty member is permitted.
     pub fn create_for(
         &self,
         scope: &str,
