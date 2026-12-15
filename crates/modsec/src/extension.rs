@@ -320,6 +320,9 @@ impl TransformationRegistry {
         {
             return Err(TransformationRegistrationError::InvalidName(name));
         }
+        if crate::transformations::resolve_builtin(&name).is_some() {
+            return Err(TransformationRegistrationError::Builtin(name));
+        }
         if self.transformations.contains_key(&name) {
             return Err(TransformationRegistrationError::Duplicate(name));
         }
@@ -333,12 +336,15 @@ impl TransformationRegistry {
 pub enum TransformationRegistrationError {
     InvalidName(String),
     Duplicate(String),
+    /// Name is always resolved as a native transformation and cannot be overridden.
+    Builtin(String),
 }
 impl fmt::Display for TransformationRegistrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidName(n) => write!(f, "invalid transformation name: {n}"),
             Self::Duplicate(n) => write!(f, "transformation already registered: {n}"),
+            Self::Builtin(n) => write!(f, "transformation name is reserved for a built-in: {n}"),
         }
     }
 }
@@ -388,6 +394,9 @@ impl OperatorRegistry {
         {
             return Err(OperatorRegistrationError::InvalidName(name));
         }
+        if crate::compile::is_builtin_operator_name(&name) {
+            return Err(OperatorRegistrationError::Builtin(name));
+        }
         if self.operators.contains_key(&name) {
             return Err(OperatorRegistrationError::Duplicate(name));
         }
@@ -401,12 +410,15 @@ impl OperatorRegistry {
 pub enum OperatorRegistrationError {
     InvalidName(String),
     Duplicate(String),
+    /// Name is always resolved as a native operator and cannot be overridden.
+    Builtin(String),
 }
 impl fmt::Display for OperatorRegistrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidName(n) => write!(f, "invalid operator name: {n}"),
             Self::Duplicate(n) => write!(f, "operator already registered: {n}"),
+            Self::Builtin(n) => write!(f, "operator name is reserved for a built-in: {n}"),
         }
     }
 }
@@ -448,6 +460,60 @@ impl Error for OperatorRegistrationError {}
 pub trait Action: Send + Sync + fmt::Debug {
     /// Apply this action to the matched rule's transaction context.
     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError>;
+
+    /// Apply this occurrence with a read-only borrowed view of its request and
+    /// processing phase. The default delegates to [`Action::execute`], so
+    /// existing actions remain compatible. The request is available only during
+    /// this synchronous call; it is `None` for contexts without a request,
+    /// including unconditional `SecAction` rules. This view does not expose the
+    /// selected variable's match value or chain member identity.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+    /// #[derive(Debug)] struct Inspect;
+    /// impl Action for Inspect {
+    ///     fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> { Ok(()) }
+    ///     fn execute_with_view(&self, c: &mut ActionContext<'_>, request: Option<&Request<'_>>,
+    ///         phase: modsec::defaults::Phase) -> Result<(), ActionError> {
+    ///         if let Some(request) = request {
+    ///             c.add_label(format!("{}:{phase:?}", request.method() == b"GET"));
+    ///         }
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let mut actions = ActionRegistry::new();
+    /// actions.register("inspect", Inspect)?;
+    /// let rules = Engine.load_with_actions(
+    ///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9002,phase:1,pass,inspect\"",
+    ///     &actions,
+    /// )?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(tx.labels(), &["true:RequestHeaders"]);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn execute_with_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionError> {
+        let _ = (request, phase);
+        self.execute(context)
+    }
+
+    /// Argument-bearing counterpart to [`Action::execute_with_view`]. Its
+    /// default preserves the existing argument hook and validation behavior.
+    fn execute_with_argument_and_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionError> {
+        let _ = (request, phase);
+        self.execute_with_argument(context, argument)
+    }
 
     /// Whether this provider accepts literal arguments on an individual use.
     fn supports_arguments(&self) -> bool {
@@ -531,30 +597,8 @@ impl ActionRegistry {
         if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
             return Err(ActionRegistrationError::InvalidName(name));
         }
-        if [
-            "id",
-            "phase",
-            "deny",
-            "block",
-            "pass",
-            "log",
-            "nolog",
-            "status",
-            "chain",
-            "setvar",
-            "msg",
-            "tag",
-            "severity",
-            "skip",
-            "skipAfter",
-            "ctl",
-            "initcol",
-            "capture",
-            "t",
-        ]
-        .contains(&name.as_str())
-        {
-            return Err(ActionRegistrationError::InvalidName(name));
+        if is_builtin_action_name(&name) {
+            return Err(ActionRegistrationError::Builtin(name));
         }
         if self.actions.contains_key(&name) {
             return Err(ActionRegistrationError::Duplicate(name));
@@ -564,17 +608,53 @@ impl ActionRegistry {
     }
 }
 
+fn is_builtin_action_name(name: &str) -> bool {
+    // Keep the comparison mode aligned with the action dispatch branches in
+    // compile.rs: most actions are matched ASCII-insensitively, while these
+    // spellings are deliberately exact matches there.
+    if [
+        "id",
+        "phase",
+        "status",
+        "deny",
+        "block",
+        "pass",
+        "skip",
+        "skipAfter",
+        "log",
+        "nolog",
+        "auditlog",
+        "noauditlog",
+        "multiMatch",
+        "initcol",
+        "capture",
+    ]
+    .contains(&name)
+    {
+        return true;
+    }
+    [
+        "chain", "setvar", "msg", "tag", "severity", "ctl", "t", "logdata", "ver", "rev",
+        "accuracy", "maturity",
+    ]
+    .iter()
+    .any(|builtin| builtin.eq_ignore_ascii_case(name))
+}
+
 /// Invalid or duplicate action registration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ActionRegistrationError {
     InvalidName(String),
     Duplicate(String),
+    /// Name is always consumed by native action dispatch and cannot be overridden.
+    Builtin(String),
 }
 impl fmt::Display for ActionRegistrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidName(n) => write!(f, "invalid action name: {n}"),
             Self::Duplicate(n) => write!(f, "action already registered: {n}"),
+            Self::Builtin(n) => write!(f, "action name is reserved for a built-in: {n}"),
         }
     }
 }
@@ -631,6 +711,123 @@ mod tests {
             a.register("@bad", Always),
             Err(OperatorRegistrationError::InvalidName(_))
         ));
+    }
+
+    #[test]
+    fn built_in_names_are_rejected_without_reserving_unknown_names() {
+        #[derive(Debug)]
+        struct Label;
+        impl Action for Label {
+            fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
+                Ok(())
+            }
+        }
+        let mut operators = OperatorRegistry::new();
+        assert!(matches!(
+            operators.register("streq", Always),
+            Err(OperatorRegistrationError::Builtin(_))
+        ));
+        assert!(matches!(
+            operators.register_arc("PMF", Arc::new(Always)),
+            Err(OperatorRegistrationError::Builtin(_))
+        ));
+        operators.register("streq_custom", Always).unwrap();
+
+        let mut transformations = TransformationRegistry::new();
+        transformations
+            .register("normalizePath", Prefix)
+            .unwrap_err();
+        transformations
+            .register_arc("lowercase", Arc::new(Prefix))
+            .unwrap_err();
+        transformations.register("fruit", Prefix).unwrap();
+
+        let mut actions = ActionRegistry::new();
+        assert!(matches!(
+            actions.register("status", Label),
+            Err(ActionRegistrationError::Builtin(_))
+        ));
+        actions
+            .register_arc("fruitAction", Arc::new(Label))
+            .unwrap();
+        for builtin in [
+            "auditlog",
+            "noauditlog",
+            "logdata",
+            "multiMatch",
+            "ver",
+            "rev",
+            "accuracy",
+            "maturity",
+        ] {
+            assert!(
+                matches!(
+                    actions.register(builtin, Label),
+                    Err(ActionRegistrationError::Builtin(name)) if name == builtin
+                ),
+                "expected built-in collision for {builtin}"
+            );
+        }
+        // These compiler branches compare exact spellings. Non-dispatching
+        // case variants remain available to custom registrations.
+        actions.register("AUDITLOG", Label).unwrap();
+        actions.register("STATUS", Label).unwrap();
+        actions.register("MULTIMATCH", Label).unwrap();
+        actions.register("SKIPAFTER", Label).unwrap();
+        assert!(matches!(
+            actions.register_arc("VER", Arc::new(Label)),
+            Err(ActionRegistrationError::Builtin(name)) if name == "VER"
+        ));
+    }
+
+    #[test]
+    fn public_engine_custom_operator_matches_fruit_label_and_misses_other_values() {
+        #[derive(Debug)]
+        struct Fruit;
+        impl Operator for Fruit {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == b"apple" && parameter == b"ripe")
+            }
+        }
+
+        let mut config = crate::EngineConfig::new();
+        config.operators_mut().register("fruit", Fruit).unwrap();
+        #[derive(Debug)]
+        struct LabelFruit;
+        impl Action for LabelFruit {
+            fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+                context.add_label("fruit");
+                Ok(())
+            }
+        }
+        config
+            .actions_mut()
+            .register("fruit_label", LabelFruit)
+            .unwrap();
+        let rules = crate::Engine
+            .load_with_config(
+                "SecRuleEngine On\nSecRule REQUEST_HEADERS:X \"@fruit ripe\" \"id:731,phase:1,fruit_label,deny,status:403\"",
+                &config,
+            )
+            .unwrap();
+        for (value, expected) in [(b"apple".as_slice(), true), (b"pear".as_slice(), false)] {
+            let headers = [crate::Header { name: b"X", value }];
+            let mut tx = rules.transaction(crate::Request::new("GET").with_headers(&headers));
+            let outcome = tx.process_request_headers().unwrap();
+            if expected {
+                assert_eq!(
+                    outcome,
+                    crate::Outcome::Deny {
+                        status: 403,
+                        rule_id: 731
+                    }
+                );
+                assert_eq!(tx.labels(), ["fruit"]);
+            } else {
+                assert_eq!(outcome, crate::Outcome::Continue);
+                assert!(tx.labels().is_empty());
+            }
+        }
     }
 
     #[derive(Debug)]
