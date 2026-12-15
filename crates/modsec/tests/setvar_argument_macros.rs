@@ -118,3 +118,80 @@ fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local(
     assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(empty.tx_get("size").unwrap(), Some(b"0".as_slice()));
 }
+
+// Model the host's URL-encoded query/form parsing at the public Request boundary.
+// The engine accepts already-parsed argument slices; this intentionally exercises
+// parsed public inputs rather than replacing the lower-level slice regression above.
+fn parse_urlencoded(input: &[u8]) -> Vec<Argument<'_>> {
+    input
+        .split(|byte| *byte == b'&')
+        .filter(|field| !field.is_empty())
+        .map(|field| {
+            let split = field
+                .iter()
+                .position(|byte| *byte == b'=')
+                .unwrap_or(field.len());
+            Argument {
+                name: &field[..split],
+                value: field.get(split + 1..).unwrap_or_default(),
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91309,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecRule TX:size \"@streq 9\" \"id:91310,phase:1,deny,status:423\"\n",
+            "SecRule TX:size \"@streq 10\" \"id:91311,phase:1,deny,status:424\"\n",
+            "SecRule TX:size \"@streq 5\" \"id:91312,phase:1,deny,status:425\"\n",
+        ))
+        .unwrap();
+    let query = parse_urlencoded(b"fruit=pear");
+    let form = parse_urlencoded(b"x=");
+    let mut both = rules.transaction(
+        Request::with_uri(b"POST", b"/?fruit=pear&ignored=query")
+            .with_argument_sources(Some(&query), Some(&form)),
+    );
+    assert_eq!(
+        both.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 91311
+        }
+    );
+    assert_eq!(both.tx_get("size").unwrap(), Some(b"10".as_slice()));
+
+    let only_query = parse_urlencoded(b"fruit=pear");
+    let mut query_tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear").with_argument_sources(Some(&only_query), None),
+    );
+    assert_eq!(
+        query_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 91310
+        }
+    );
+    assert_eq!(query_tx.tx_get("size").unwrap(), Some(b"9".as_slice()));
+
+    let empty_value = parse_urlencoded(b"fruit=");
+    let mut empty_tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=").with_argument_sources(Some(&empty_value), None),
+    );
+    assert_eq!(
+        empty_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 425,
+            rule_id: 91312
+        }
+    );
+    assert_eq!(empty_tx.tx_get("size").unwrap(), Some(b"5".as_slice()));
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("size").unwrap(), Some(b"0".as_slice()));
+}
