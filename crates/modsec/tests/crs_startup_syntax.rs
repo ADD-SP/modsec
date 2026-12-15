@@ -69,10 +69,31 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
             "rejected"
         }
     );
-    println!("intact REQUEST-920-PROTOCOL-ENFORCEMENT.conf: {request_920:?}");
+    println!(
+        "intact REQUEST-920-PROTOCOL-ENFORCEMENT.conf: {}",
+        if request_920.is_ok() {
+            "loaded"
+        } else {
+            "rejected"
+        }
+    );
     println!("intact REQUEST-922-MULTIPART-ATTACK.conf: {request_922:?}");
-    println!("intact setup + REQUEST-920 load: {setup_920_result:?}");
-    println!("intact setup + REQUEST-922 load: {setup_922_result:?}");
+    println!(
+        "intact setup + REQUEST-920 load: {}",
+        if setup_920_result.is_ok() {
+            "loaded"
+        } else {
+            "rejected"
+        }
+    );
+    println!(
+        "intact setup + REQUEST-922 load: {}",
+        if setup_922_result.is_ok() {
+            "loaded"
+        } else {
+            "rejected"
+        }
+    );
     match &result {
         Ok(_) => println!("result: loaded"),
         Err(error) => println!("first actual load error: {error}"),
@@ -94,11 +115,15 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         matches!(
             result,
             Err(modsec::SourceError::RuleAt { ref path, ref source })
-                if path.ends_with("REQUEST-920-PROTOCOL-ENFORCEMENT.conf")
-                    && source.line() == 939
-                    && source.to_string().contains("unsupported variable")
+                if path.ends_with("REQUEST-941-APPLICATION-ATTACK-XSS.conf")
+                    && source.line() == 83
+                    && source.to_string().contains("unsupported operator")
         ),
         "unexpected first public-loader result: {result:?}"
+    );
+    assert!(
+        setup_920_result.is_ok(),
+        "intact setup + REQUEST-920 did not load"
     );
     assert!(response_980.is_ok(), "intact RESPONSE-980 did not load");
     std::fs::remove_dir_all(dir).unwrap();

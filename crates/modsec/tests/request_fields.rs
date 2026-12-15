@@ -205,6 +205,57 @@ fn multipart_status_is_retained_for_later_phase_rules() {
 }
 
 #[test]
+fn files_combined_size_counts_only_uploaded_file_payload_bytes_per_transaction() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule FILES_COMBINED_SIZE \"@eq 70\" \"id:209940,phase:2,deny,status:403\"\n"
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    // The uploaded payloads match the benign v3.0.17
+    // variable-FILES_COMBINED_SIZE regression case (33 + 37 bytes).
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"ordinary.txt\"\r\nContent-Type: text/plain\r\n\r\nThis is a very small test file..\r\n--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"ordinary.txt\"\r\nContent-Type: text/plain\r\n\r\nThis is another very small test file..\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209940
+        }
+    );
+
+    let text_body =
+        b"--b\r\nContent-Disposition: form-data; name=\"field\"\r\n\r\nabc\r\n--b--\r\n";
+    let mut next = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(text_body),
+    );
+    next.process_request_headers().unwrap();
+    assert_eq!(
+        next.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"not multipart"),
+    );
+    malformed.process_request_headers().unwrap();
+    assert!(malformed.process_request_body().is_err());
+}
+
+#[test]
 fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     let rules = modsec::Engine
         .load(concat!(
