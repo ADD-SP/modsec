@@ -449,6 +449,60 @@ pub trait Action: Send + Sync + fmt::Debug {
     /// Apply this action to the matched rule's transaction context.
     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError>;
 
+    /// Apply this occurrence with a read-only borrowed view of its request and
+    /// processing phase. The default delegates to [`Action::execute`], so
+    /// existing actions remain compatible. The request is available only during
+    /// this synchronous call; it is `None` for contexts without a request,
+    /// including unconditional `SecAction` rules. This view does not expose the
+    /// selected variable's match value or chain member identity.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+    /// #[derive(Debug)] struct Inspect;
+    /// impl Action for Inspect {
+    ///     fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> { Ok(()) }
+    ///     fn execute_with_view(&self, c: &mut ActionContext<'_>, request: Option<&Request<'_>>,
+    ///         phase: modsec::defaults::Phase) -> Result<(), ActionError> {
+    ///         if let Some(request) = request {
+    ///             c.add_label(format!("{}:{phase:?}", request.method() == b"GET"));
+    ///         }
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let mut actions = ActionRegistry::new();
+    /// actions.register("inspect", Inspect)?;
+    /// let rules = Engine.load_with_actions(
+    ///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9002,phase:1,pass,inspect\"",
+    ///     &actions,
+    /// )?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(tx.labels(), &["true:RequestHeaders"]);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn execute_with_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionError> {
+        let _ = (request, phase);
+        self.execute(context)
+    }
+
+    /// Argument-bearing counterpart to [`Action::execute_with_view`]. Its
+    /// default preserves the existing argument hook and validation behavior.
+    fn execute_with_argument_and_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionError> {
+        let _ = (request, phase);
+        self.execute_with_argument(context, argument)
+    }
+
     /// Whether this provider accepts literal arguments on an individual use.
     fn supports_arguments(&self) -> bool {
         false
