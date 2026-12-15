@@ -197,6 +197,8 @@ pub enum TransactionError {
     Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// The operating system could not read process CPU time.
+    ProcessClock(nix::errno::Errno),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -213,6 +215,7 @@ impl fmt::Display for TransactionError {
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
 }
@@ -227,6 +230,7 @@ impl Error for TransactionError {
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::ProcessClock(error) => Some(error),
         }
     }
 }
@@ -724,6 +728,7 @@ impl RuleSet {
             audit_override: None,
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
+            process_cpu_start: crate::process_clock::process_cpu_seconds(),
         }
     }
 
@@ -1533,6 +1538,7 @@ pub struct Transaction<'s, 'r> {
     audit_override: Option<AuditEngineMode>,
     global_binding: collections::GlobalBinding,
     labels: Vec<String>,
+    process_cpu_start: Result<f64, nix::errno::Errno>,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1562,6 +1568,20 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Elapsed process CPU seconds since this transaction was created.
+    ///
+    /// This is process-wide CPU time (not wall time); precision is limited by
+    /// the platform clock and `f64`. Clock read errors are returned as typed
+    /// transaction errors.
+    pub fn elapsed_cpu_seconds(&self) -> Result<f64, TransactionError> {
+        let start = self
+            .process_cpu_start
+            .map_err(TransactionError::ProcessClock)?;
+        let now =
+            crate::process_clock::process_cpu_seconds().map_err(TransactionError::ProcessClock)?;
+        Ok((now - start).max(0.0))
+    }
+
     /// Read-only labels added by matched custom actions.
     pub fn labels(&self) -> &[String] {
         &self.labels
