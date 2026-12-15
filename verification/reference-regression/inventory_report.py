@@ -95,8 +95,12 @@ def report(inventory, native_rows, rust_rows, declarations):
                            "initial_state": binding["initial_state"],
                            "transaction_order": binding["transaction_order"],
                            "phase_order": binding["phase_order"]}
-                if row.get("verification_context") != context or manifest.get("verification_context") != context:
-                    raise ValueError(f"{side}_scope_not_attested_by_producer")
+                # Current run_batch.py / run_rust_batch.py rows do not emit
+                # these context claims. A caller-supplied declaration or
+                # synthetic row field cannot retroactively attest producer
+                # invocation conditions. Never mistake such metadata for
+                # producer evidence.
+                raise ValueError(f"{side}_producer_scope_unavailable:{context!r}")
             attest(match["native"][0], native_manifest, "native")
             attest(match["rust"][0], rust_manifest, "rust")
             n = adapt_native_batch(match["native"][0], native_manifest)
