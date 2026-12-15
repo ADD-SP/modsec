@@ -8,12 +8,11 @@ Only synthetic in-memory transactions and ordinary phase-3 pass/log fruit metada
 ## Reproduce
 
 Unpack this archive into `/tmp` to restore `/tmp/T1176-native`.
-Run `bash /tmp/T1176-native/reproduce.sh > /tmp/T1176-native/native.stdout 2> /tmp/T1176-native/native.stderr`.
 Run `bash /tmp/T1176-native/reproduce-separate.sh`.
-Both scripts compile with `g++ -std=c++17 -Wall -Wextra -Werror` and
+The script compiles with `g++ -std=c++17 -Wall -Wextra -Werror` and
 `$(pkg-config --cflags --libs modsecurity)`. Both compilation and executions returned 0.
 The preserved executables are `client` and `separate-client`; source is included.
-Use the actual included `rules.conf`, `msg.conf`, `logdata.conf`, `tag.conf` paths for Rust comparison;
+Use the actual included `msg.conf`, `logdata.conf`, and `tag.conf` paths for Rust comparison;
 do not reconstruct or silently substitute another config. No includes or external configuration.
 SHA256 manifests record exact inputs; no normalization applied to stdout. Stderr contains
 native default warning logs with nondeterministic unique IDs; retained stdout fields are plain data,
@@ -30,12 +29,11 @@ Public ordered `tx.m_rulesMessages`: report `m_rule.m_ruleId`, `m_message`, `m_d
 independently, byte count and hex included. No callback installed; original default logging preserved.
 No later phases called. Connection API invocation does not perform network communication.
 
-Initial `rules.conf` exactly matches the original published e5692bdfc90abaa89f209add623a668441722eb1
-Rust regression rule text: plum -> msg `plum`, data `fruit=plum`, tag `fruit:plum`;
-fresh peach -> `peach`, `fruit=peach`, `fruit:peach` (id 52720).
-Literal POST -> three `literal` (52721); absent PUT -> `absent=`, `absent=`, `absent:` (52722).
-Nonmatching PATCH /other -> zero records. URI /other is explicit here whereas original Rust
-matching cases used their default URI; all selected matching rules target REQUEST_METHOD.
+The separate configs match the original published e5692bdfc90abaa89f209add623a668441722eb1
+Rust regression rule text for the selected metadata action: apple -> `fruit=apple` and pear ->
+`fruit=pear` (tag config uses `fruit-apple` / `fruit-pear`); literal POST remains literal;
+absent PUT has an empty suffix; nonmatching PATCH /other retains no record. URI /other is
+explicit in this native runner; all selected matching rules target REQUEST_METHOD.
 
 After author coordination, also ran each metadata action in isolation using author's revised
 apple/pear and `fruit=` / `fruit-` labels. Separate configs share rule IDs 52720–52723,
