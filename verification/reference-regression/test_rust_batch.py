@@ -13,6 +13,22 @@ frame = MODULE.frame
 engine_rule_source = MODULE.engine_rule_source
 
 
+class RustOutcomeKatTests(unittest.TestCase):
+    def test_redirect_path_and_status_are_distinct_typed_observations(self):
+        def observation(path):
+            return MODULE.parse_observation("accepted=true;stages=request_headers=redirect(status=307;rule_id=41;path_hex=" + path.encode().hex() + ")|request_body=continue|response_headers=continue|response_body=continue|logging=continue")
+        a, b = observation("/fruit/pear"), observation("/fruit/plum")
+        self.assertEqual(a["stages"][0], {"stage": "request_headers", "result": "redirect", "status": 307, "rule_id": 41, "path_utf8_hex": "2f66727569742f70656172"})
+        self.assertEqual(a["stages"][0]["status"], b["stages"][0]["status"])
+        self.assertNotEqual(a["stages"][0]["path_utf8_hex"], b["stages"][0]["path_utf8_hex"])
+
+    def test_missing_stage_is_not_continue_and_continue_has_no_status(self):
+        partial = MODULE.parse_observation("accepted=true;stages=request_headers=continue")
+        full = MODULE.parse_observation("accepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue")
+        self.assertEqual(partial["kind"], "diagnostic")
+        self.assertEqual(full["stages"][0], {"stage": "request_headers", "result": "continue"})
+
+
 class RustBatchFrameTests(unittest.TestCase):
     def test_prepared_comparison_preserves_failed_assertions_and_compares_http_status(self):
         def record(case, status):

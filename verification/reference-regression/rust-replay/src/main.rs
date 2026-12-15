@@ -167,7 +167,13 @@ fn process(line: &str) -> String {
                     rule_id,
                     path,
                 } => {
-                    format!("redirect(status={status};rule_id={rule_id};path={path})")
+                    format!(
+                        "redirect(status={status};rule_id={rule_id};path_hex={})",
+                        path.as_bytes()
+                            .iter()
+                            .map(|byte| format!("{byte:02x}"))
+                            .collect::<String>()
+                    )
                 }
                 Outcome::RequestBodyRejected { status } => {
                     format!("request_body_rejected(status={status})")

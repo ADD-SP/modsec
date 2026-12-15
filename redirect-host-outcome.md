@@ -15,3 +15,7 @@ assert_eq!(tx.process_request_headers()?, Outcome::Redirect {
 The host remains responsible for deciding whether and how to apply the observation.
 
 When an observer is installed, `Observer::on_redirect` receives a `RedirectObservation` containing transaction token, phase, source `rule_id`, selected status, and a path borrowed only for the synchronous callback. This event is emitted only for a matched redirect that is effective in `SecRuleEngine On`; detection-only and off modes do not request an intervention. Existing `on_rule` callbacks are preserved and still report the rule/status correlation.
+
+## Rust reference-regression replay
+
+The Rust adapter's ordered stage records now preserve redirect observations as typed `result=redirect`, numeric `status` and `rule_id`, and `path_utf8_hex`. The path is exact UTF-8 bytes, kept separate from status and identity; the adapter never follows it. This applies only to ordinary literal `/fruit/...` paths in the isolated synthetic regression producer. A missing stage is not a `continue`, and a supplied response status is input, not an inferred intervention. These observations improve evidence detail but do not make fixture assertions pass: the batch report continues to mark assertions not evaluated absent a verified mapping. Existing result consumers remain valid for prior result variants; this extension does not claim full regression compatibility.
