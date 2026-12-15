@@ -761,25 +761,10 @@ pub(super) fn request_headers(
                                 || family == "REQUEST_COOKIES"
                             {
                                 let mut values = Vec::new();
-                                // Native v3.0.17's ordinary exact keyed ARGS_GET
-                                // traversal visits duplicate values in reverse
-                                // arrival order. Host readback has its own
-                                // compatibility projection; do not alter the
-                                // stored candidates or unkeyed traversal here.
-                                let keyed_query =
-                                    selector.split_once(':').is_some_and(|(family, key)| {
-                                        family.eq_ignore_ascii_case("ARGS_GET")
-                                            && !key.is_empty()
-                                            && !key.starts_with('/')
-                                            && !key.ends_with('/')
-                                    });
-                                let mut candidates = selected
+                                let candidates = selected
                                     .iter()
                                     .filter(|candidate| candidate.position == selector_index)
                                     .collect::<Vec<_>>();
-                                if keyed_query {
-                                    candidates.reverse();
-                                }
                                 for candidate in candidates {
                                     values.push(crate::variables::Value {
                                         key: Some(candidate.name),
@@ -955,13 +940,29 @@ pub(super) fn request_headers(
                             }
                         }
                     }
-                    // Native keyed ARGS_GET traversal applies per-candidate TX effects in reverse query order, while singular match metadata remains first-occurrence.
-                    if selectors.len() == 1
-                        && selectors[0]
-                            .get(..8)
-                            .is_some_and(|family| family.eq_ignore_ascii_case("ARGS_GET"))
-                        && selectors[0].as_bytes().get(8) == Some(&b':')
-                    {
+                    // The measured native order is a TX-candidate effect, not
+                    // operator traversal, retained singular match metadata, or
+                    // host readback. Reverse effective contexts at this common
+                    // aggregation point so compiled and fallback resolution
+                    // share one projection without double-reversing readback.
+                    let ordinary_keyed_query =
+                        leaf_matched_contexts
+                            .first()
+                            .is_some_and(|(_, matched_name)| {
+                                let Ok(matched_name) = std::str::from_utf8(matched_name) else {
+                                    return false;
+                                };
+                                matched_name.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET")
+                                        && !key.is_empty()
+                                        && !key.starts_with('/')
+                                        && !key.ends_with('/')
+                                        && leaf_matched_contexts.iter().all(|(_, name)| {
+                                            name.eq_ignore_ascii_case(matched_name.as_bytes())
+                                        })
+                                })
+                            });
+                    if ordinary_keyed_query && !chain_member && !multi_match {
                         leaf_matched_contexts.reverse();
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {

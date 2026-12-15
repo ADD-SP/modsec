@@ -71,3 +71,34 @@ fn keyed_repeated_query_traversal_trace_metadata_and_controls() {
     let fresh = run(b"/fruit?fruit=lime");
     assert_eq!(fresh.tx_get("TX.trace").unwrap(), Some(b"|lime".as_slice()));
 }
+
+#[test]
+fn keyed_candidate_tx_order_is_shared_by_compiled_and_fallback_targets() {
+    for target in ["ARGS_GET:fruit", "ARGS_GET:fruit|!ARGS_GET:skip"] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {target} \"@rx ^(pear|plum)$\" \"id:117903,phase:1,pass,log,msg:'keyed %{{MATCHED_VAR}}',setvar:TX.trace=%{{TX.trace}}|%{{MATCHED_VAR}}\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(
+            b"GET",
+            b"/?fruit=pear&fruit=plum&skip=apple",
+        ));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.tx_get("trace").unwrap(),
+            Some(b"|plum|pear".as_slice()),
+            "{target}"
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .find(|message| message.rule_id == 117903)
+                .unwrap()
+                .message
+                .as_deref(),
+            Some("keyed pear"),
+            "{target}"
+        );
+    }
+}
