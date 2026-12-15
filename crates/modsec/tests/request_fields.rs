@@ -132,8 +132,9 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule ARGS_GET:fruit \"@streq query\" \"id:209903,phase:1,pass,nolog\"\n",
-            "SecRule ARGS_POST:fruit \"@streq form\" \"id:209904,phase:2,pass,nolog\"\n",
-            "SecRule ARGS:fruit \"@streq form\" \"id:209905,phase:2,deny,status:403\"\n",
+            "SecRule ARGS_POST:color \"@streq green\" \"id:209904,phase:2,pass,nolog\"\n",
+            "SecRule ARGS \"@contains query\" \"id:209905,phase:2,deny,status:403\"\n",
+            "SecRule ARGS:color \"@streq green\" \"id:209906,phase:2,deny,status:403\"\n",
         ))
         .unwrap();
     let headers = [Header {
@@ -142,9 +143,9 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
     }];
     for _ in 0..2 {
         let mut tx = rules.transaction(
-            Request::with_uri(b"POST", b"/?fruit=query&keep=host")
+            Request::with_uri(b"POST", b"/?fruit=query&keep=query")
                 .with_headers(&headers)
-                .with_request_body(b"fruit=form&color=green"),
+                .with_request_body(b"color=green"),
         );
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(
@@ -158,7 +159,7 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
     let mut omitted = rules.transaction(
         Request::new("POST")
             .with_headers(&headers)
-            .with_request_body(b"fruit=form"),
+            .with_request_body(b"color=form"),
     );
     omitted.process_request_headers().unwrap();
     assert_eq!(
@@ -167,6 +168,22 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
             status: 403,
             rule_id: 209905
         }
+    );
+
+    let host_query = [Argument { name: b"fruit", value: b"host" }];
+    let override_rules = Engine
+        .load("SecRuleEngine On\nSecRule ARGS \"@contains host\" \"id:209907,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let mut overridden = override_rules.transaction(
+        Request::with_uri(b"POST", b"/?fruit=query")
+            .with_headers(&headers)
+            .with_argument_sources(Some(&host_query), None)
+            .with_request_body(b"fruit=form"),
+    );
+    overridden.process_request_headers().unwrap();
+    assert_eq!(
+        overridden.process_request_body().unwrap(),
+        Outcome::Deny { status: 403, rule_id: 209907 }
     );
 }
 
