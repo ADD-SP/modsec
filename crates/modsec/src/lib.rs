@@ -148,7 +148,11 @@ pub struct LoadError {
 }
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LoadErrorKind { Syntax, Unsupported, Configuration }
+pub enum LoadErrorKind {
+    Syntax,
+    Unsupported,
+    Configuration,
+}
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
         Self {
@@ -181,7 +185,9 @@ impl LoadError {
         self.line
     }
     /// Stable public classification; independent of the human-readable message.
-    pub fn kind(&self) -> LoadErrorKind { self.kind }
+    pub fn kind(&self) -> LoadErrorKind {
+        self.kind
+    }
 }
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -1405,7 +1411,10 @@ impl Engine {
             match source_line {
                 Some(line) => SourceError::RuleAt {
                     path: line.path.clone(),
-                    source: LoadError { line: line.line, ..error },
+                    source: LoadError {
+                        line: line.line,
+                        ..error
+                    },
                 },
                 None => SourceError::Rule(error),
             }
