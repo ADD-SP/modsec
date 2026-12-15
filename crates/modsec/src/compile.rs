@@ -1965,6 +1965,17 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
+                // Native v3.0.17 runs SecDefaultAction setvar after explicit
+                // setvar actions, and only for a rule that matched.
+                if let Some((_, metadata)) = inherited_default {
+                    compiled_actions.extend(
+                        metadata
+                            .setvars
+                            .iter()
+                            .cloned()
+                            .map(|expression| RuleAction::SetVar { expression }),
+                    );
+                }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
                 }
