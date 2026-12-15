@@ -2,6 +2,7 @@
 import unittest
 
 from lifecycle_coverage import adapt_rust_batch_records, view
+from run_rust_batch import parse_observation
 
 
 class LifecycleCoverageTests(unittest.TestCase):
@@ -56,14 +57,17 @@ class LifecycleCoverageTests(unittest.TestCase):
         self.assertEqual(result["rows"][0]["call"]["status"], "ambiguous")
 
     def test_retained_rust_producer_ledger_adapter(self):
+        # Exercise the retained producer's parser on bounded synthetic output;
+        # the wire string and parsed actual are deliberately separate fields.
+        raw = ("accepted=true;stages=request_headers=continue|request_body=continue|"
+               "response_headers=continue|response_body=continue|logging=continue")
+        parsed = parse_observation(raw)
+        self.assertEqual(parsed["kind"], "acceptance")
+        self.assertEqual([entry["stage"] for entry in parsed["stages"]], [
+            "request_headers", "request_body", "response_headers", "response_body", "logging"])
         record = {"path": "fruit.json", "source_file_sha256": "b" * 64, "ordinal": 7,
                   "producer_scope": {"schema": "rust-batch-scope-v3"},
-                  "observation": {"stages": [
-                      {"stage": "request_headers", "result": "continue"},
-                      {"stage": "request_body", "result": "continue"},
-                  ]}, "actual": {"kind": "acceptance",
-                                    "stages": [{"stage": "request_headers"},
-                                               {"stage": "request_body"}]}}
+                  "observation": raw, "actual": parsed}
         result = adapt_rust_batch_records([record])
         self.assertTrue(all(row["identity"]["ordinal"] == 7 for row in result["rows"]))
         body = next(r for r in result["rows"] if r["stage_name"] == "request_body")
@@ -71,7 +75,8 @@ class LifecycleCoverageTests(unittest.TestCase):
         header = next(r for r in result["rows"] if r["stage_name"] == "request_headers")
         self.assertEqual(header["measurement"]["status"], "missing")
         response = next(r for r in result["rows"] if r["stage_name"] == "response_body")
-        self.assertEqual(response["call"]["status"], "missing")
+        self.assertEqual(response["identity"]["stage_ordinal"], 3)
+        self.assertEqual(response["call"]["rows"][0]["source_result"]["stage"], "response_body")
         self.assertEqual(result["load"][0]["status"], "success")
 
     def test_malformed_or_unsupported_producer_rows_are_visible(self):
@@ -81,7 +86,7 @@ class LifecycleCoverageTests(unittest.TestCase):
              "path": "fruit.json", "source_file_sha256": "c" * 64, "ordinal": 0,
              "actual": {"kind": "stage_execution_error", "attempted": "request_body",
                         "completed": [{"stage": "request_headers"}]},
-             "observation": None},
+             "observation": "execution_error\tfruit partial"},
         ])
         self.assertTrue(result["malformed"]["call"])
         by_stage = {row["stage_name"]: row for row in result["rows"]}

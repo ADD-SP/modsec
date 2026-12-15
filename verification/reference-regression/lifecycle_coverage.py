@@ -51,10 +51,10 @@ def adapt_rust_batch_records(records: list[dict[str, Any]]) -> dict[str, Any]:
                       else "success" if isinstance(actual, dict) and actual.get("kind") in
                       {"acceptance", "rejection", "stage_execution_error"}
                       else "unavailable", "source": base})
-        observation = record.get("observation")
-        # rust-batch-scope-v3 retains public result stages, not a phase-call
-        # ledger. Bind each result by its original array index and explicit name.
-        ledger = observation.get("stages") if isinstance(observation, dict) else None
+        # The producer's `observation` is the raw bridge string. Its parsed
+        # public result array lives in `actual.stages`; do not parse or mistake
+        # the raw string for structured evidence here.
+        ledger = actual.get("stages") if isinstance(actual, dict) else None
         if isinstance(ledger, list):
             for index, entry in enumerate(ledger):
                 if not isinstance(entry, dict) or not isinstance(entry.get("stage"), str):
@@ -64,7 +64,7 @@ def adapt_rust_batch_records(records: list[dict[str, Any]]) -> dict[str, Any]:
                 ident = {**base, "stage_ordinal": index}
                 calls.append({"identity": ident, "stage_name": entry["stage"],
                               "status": "called", "source_result": entry})
-        error = record.get("actual")
+        error = actual
         if isinstance(error, dict) and error.get("kind") == "stage_execution_error":
             completed = error.get("completed")
             if isinstance(completed, list):
