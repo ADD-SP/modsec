@@ -1,6 +1,7 @@
 """Offline discovery-only KAT for the fixed synthetic five-case batch."""
 import hashlib
 import unittest
+from pathlib import Path
 
 import fruit_batch_ledger as batch
 import project_outcomes
@@ -9,6 +10,7 @@ import project_outcomes
 class FruitDiscoveryTests(unittest.TestCase):
     def test_five_rows_bind_exact_bytes_digest_and_identity(self):
         result = batch.discover()
+        self.addCleanup(result["_temporary_directory"].cleanup)
         discovery = result["discovery"]
         rows = [row for row in project_outcomes.project(discovery, []) if row.get("identity") is not None]
         self.assertEqual(len(rows), 5)
@@ -29,9 +31,14 @@ class FruitDiscoveryTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(source["bytes"]).hexdigest(), source["sha256"])
             record = next(f for f in discovery["files"] if f.get("path") == name)
             self.assertEqual(record["sha256"], source["sha256"])
+            source_path = Path(discovery["source_root"]) / name
+            self.assertTrue(source_path.is_file())
+            self.assertEqual(source_path.read_bytes(), source["bytes"])
+            self.assertEqual(hashlib.sha256(source_path.read_bytes()).hexdigest(), record["identity"]["sha256"])
 
     def test_missing_observations_never_compare_or_equal(self):
         result = batch.discover()
+        self.addCleanup(result["_temporary_directory"].cleanup)
         report = __import__("paired_report").report(result["discovery"], None, None)
         ledger = report["accounting"]["declared_case_ledger"]
         self.assertEqual(report["accounting"]["declared_cases"], 5)
@@ -42,7 +49,9 @@ class FruitDiscoveryTests(unittest.TestCase):
         self.assertEqual(report["accounting"]["unavailable_cases"], 5)
 
     def test_changed_bytes_do_not_match_admitted_digest(self):
-        source = next(iter(batch.discover()["sources"].values()))
+        result = batch.discover()
+        self.addCleanup(result["_temporary_directory"].cleanup)
+        source = next(iter(result["sources"].values()))
         changed = source["bytes"] + b" "
         self.assertFalse(batch.accepts_changed_source(source["bytes"], changed, source["sha256"]))
 
