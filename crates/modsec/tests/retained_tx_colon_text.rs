@@ -24,7 +24,11 @@ fn missing_and_nonmatching_macros_are_empty_and_a_fresh_transaction_isolated() {
     )).unwrap();
     let mut fresh = engine.transaction(Request::new("GET"));
     fresh.process_request_headers().unwrap();
-    let record = fresh.messages().iter().find(|m| m.rule_id == 118011).unwrap();
+    let record = fresh
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 118011)
+        .unwrap();
     assert_eq!(record.message.as_deref(), Some("[ab]"));
     assert_eq!(record.logdata.as_deref(), Some("[ab]"));
 
@@ -33,6 +37,10 @@ fn missing_and_nonmatching_macros_are_empty_and_a_fresh_transaction_isolated() {
     assert!(!nonmatching.messages().iter().any(|m| m.rule_id == 118011));
     let mut again = engine.transaction(Request::new("GET"));
     again.process_request_headers().unwrap();
-    let record = again.messages().iter().find(|m| m.rule_id == 118011).unwrap();
+    let record = again
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 118011)
+        .unwrap();
     assert_eq!(record.logdata.as_deref(), Some("[ab]"));
 }

@@ -855,7 +855,9 @@ impl TransactionState {
             }
             let Some(name) = reference
                 .get(..3)
-                .filter(|prefix| prefix.eq_ignore_ascii_case("TX.") || prefix.eq_ignore_ascii_case("TX:"))
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case("TX.") || prefix.eq_ignore_ascii_case("TX:")
+                })
                 .map(|_| &reference[3..])
             else {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
