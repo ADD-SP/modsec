@@ -713,4 +713,18 @@ mod tests {
         assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
         assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
     }
+
+    #[test]
+    fn empty_keyed_argument_macros_are_invalid() {
+        let request = crate::Request::with_uri(b"GET", b"/");
+        for reference in [b"%{ARGS:}".as_slice(), b"%{ARGS.}".as_slice()] {
+            let mut state = TransactionState::default();
+            let mut action = b"setvar:TX.value=".to_vec();
+            action.extend_from_slice(reference);
+            assert!(matches!(
+                state.apply_setvar_bytes_with_request(&action, None, None, Some(&request)),
+                Err(StateError::InvalidMacro(_))
+            ));
+        }
+    }
 }
