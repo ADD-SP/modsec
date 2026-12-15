@@ -81,6 +81,38 @@ fn selected_audit_h_exposes_ordered_components_without_inventing_values() {
 }
 
 #[test]
+fn selected_h_with_zero_declarations_is_present_empty_but_unselected_is_absent() {
+    use modsec::{AuditLogPart, Request};
+
+    let selected = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n")
+        .unwrap();
+    let mut tx = selected.transaction(Request::with_uri(b"GET", b"/empty"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx.finalized_audit_record().unwrap();
+    let h = record
+        .sections
+        .iter()
+        .find(|section| section.part == AuditLogPart::H)
+        .unwrap();
+    assert_eq!(h.producer_components, Some(&[][..]));
+
+    let unselected = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\n")
+        .unwrap();
+    let mut tx = unselected.transaction(Request::with_uri(b"GET", b"/unselected"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert!(tx
+        .finalized_audit_record()
+        .unwrap()
+        .sections
+        .iter()
+        .all(|section| section.producer_components.is_none()));
+}
+
+#[test]
 fn component_signature_keyword_is_ascii_case_insensitive() {
     let rules = Engine
         .load("sEcCoMpOnEnTsIgNaTuRe \"ordinary#literal/1\"   # trailing note\n")
