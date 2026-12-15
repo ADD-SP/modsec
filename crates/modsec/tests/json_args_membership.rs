@@ -2,6 +2,10 @@
 use modsec::{Engine, Header, Outcome, Request};
 
 fn run(target: &str, body: &[u8], content_type: &[u8]) -> Outcome {
+    run_uri(target, b"POST", b"/", body, content_type)
+}
+
+fn run_uri(target: &str, method: &[u8], uri: &[u8], body: &[u8], content_type: &[u8]) -> Outcome {
     let rules = Engine.load(&format!(
         "SecRuleEngine On\nSecRequestBodyAccess On\nSecRule REQUEST_HEADERS:Content-Type \"@contains application/json\" \"id:810001,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\nSecRule {target} \"@streq ripe\" \"id:810002,phase:2,deny,status:403\"\n"
     )).unwrap();
@@ -10,7 +14,7 @@ fn run(target: &str, body: &[u8], content_type: &[u8]) -> Outcome {
         value: content_type,
     }];
     let mut tx = rules.transaction(
-        Request::new("POST")
+        Request::with_uri(method, uri)
             .with_headers(&headers)
             .with_request_body(body),
     );
@@ -64,5 +68,18 @@ fn explicit_json_arguments_are_combined_but_not_post_form_arguments() {
             status: 403,
             rule_id: 810002
         }
+    );
+
+    // Query arguments remain combined ARGS, not POST-specific arguments.
+    assert_eq!(
+        run_uri("ARGS:pear", b"GET", b"/?pear=ripe", b"", b"application/json"),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 810002
+        }
+    );
+    assert_eq!(
+        run_uri("ARGS_POST:pear", b"GET", b"/?pear=ripe", b"", b"application/json"),
+        Outcome::Continue
     );
 }
