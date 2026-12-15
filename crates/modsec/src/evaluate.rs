@@ -539,7 +539,14 @@ pub(super) fn request_headers(
                             })
                             .transpose()?
                             .flatten();
-                        let candidate_values = if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
+                        let candidate_values = if selector == "RULE:rev" {
+                            rule.revision.as_ref().map(|revision| {
+                                vec![crate::variables::Value {
+                                    key: None,
+                                    bytes: std::borrow::Cow::Borrowed(revision.as_bytes()),
+                                }]
+                            })
+                        } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
                         {
                             Some(vec![crate::variables::Value {
                                 key: None,

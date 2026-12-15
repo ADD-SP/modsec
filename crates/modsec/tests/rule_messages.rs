@@ -279,6 +279,28 @@ fn ordinary_setvar_reads_only_its_own_rule_revision() {
 }
 
 #[test]
+fn current_rule_revision_is_a_scalar_rule_target() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RULE:rev \"@streq fruit-r1\" \"id:1167,phase:1,pass,rev:fruit-r1,msg:'revision matched'\"\n",
+            "SecRule RULE:rev \"@streq 007\" \"id:1168,phase:1,pass,rev:7,msg:'padded revision did not match'\"\n",
+            "SecRule RULE:rev \"@streq absent\" \"id:1169,phase:1,pass,msg:'missing revision matched'\"\n",
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(
+        transaction
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [1167]
+    );
+}
+
+#[test]
 fn ordinary_setvar_keeps_macro_looking_revision_bytes_literal() {
     let rules = Engine
         .load(concat!(
