@@ -4,6 +4,44 @@
 
 use std::{error::Error, fmt};
 
+/// Engine-prepared, caller-held effective correlation bytes for one request.
+///
+/// This is an opt-in ordinary transaction label, not a secret or a security
+/// token. Keep it alive while a [`Request`] borrows [`as_bytes`](Self::as_bytes).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EffectiveUniqueId(Vec<u8>);
+
+impl EffectiveUniqueId {
+    /// Prepare a process-local correlation label. Values are monotonically
+    /// allocated; this makes no claim of global uniqueness or unpredictability.
+    pub fn prepare() -> Result<Self, EffectiveUniqueIdError> {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        let value = NEXT
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+                current.checked_add(1)
+            })
+            .map_err(|_| EffectiveUniqueIdError)?;
+        Ok(Self(format!("modsec-tx-{value}").into_bytes()))
+    }
+
+    /// Borrow the byte representation for `Request::with_effective_unique_id`.
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+/// Exhaustion of the process-local effective correlation counter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EffectiveUniqueIdError;
+
+impl fmt::Display for EffectiveUniqueIdError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("effective transaction correlation space exhausted")
+    }
+}
+impl Error for EffectiveUniqueIdError {}
+
 /// Owned response bytes assembled from caller-supplied pieces before attachment.
 ///
 /// This deliberately does not perform transaction processing or I/O. Call
