@@ -187,10 +187,8 @@ def run_kats():
             + encode_row(("op", "contains", "zzz", "Hello", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
-            # Distinguish a genuine subgroup from both the full input and
-            # the match return value. The probe is producer-backed, but this
-            # direct Operator::evaluate seam does not project TX:0; preserve
-            # that as unsupported rather than asserting invented captures.
+            # Distinguish the actual subgroup from both the full input and
+            # match return value, and compare against omitted capture.
             + encode_row(("op", "rx", "(pear)", "ripe pear", "1"))
             + encode_row(("op", "rx", "(pear)", "ripe pear", "0"))
             + encode_row(("op", "rx", "(pear)", "ripe apple", "1"))
@@ -204,7 +202,7 @@ def run_kats():
     actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                             capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
     expected = ("OK\t68656c6c6f\nMATCH\t\nMATCH\t\nNO_MATCH\t\n"
-                "MATCH\t666f6f626172\nNO_MATCH\t\nMATCH\t\nMATCH\t\nNO_MATCH\t\n"
+                "MATCH\t666f6f626172\nNO_MATCH\t\nMATCH\t70656172\nMATCH\t\nNO_MATCH\t\n"
                 "ERROR\tunknown operator\n"
                 "NO_MATCH\t\nMATCH\t\nNO_MATCH\t\nMATCH\t\n")
     if actual != expected:

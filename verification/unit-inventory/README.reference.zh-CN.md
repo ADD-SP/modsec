@@ -6,7 +6,7 @@
 
 回放器记录实际计算值，并分别比较操作符 `ret` 与实际 verdict、转换函数 `output` 与实际转换字节。原生调用器建立与上游相同类型的 context 和 transaction；操作符用 fixture 的 capture action 构造 `RuleWithActions`、`RuleMessage`，求值并读取 TX:0。但正向 capture 已知答案尚未确立：当前 `rx/(foo)(bar)/foobar` 探测返回 `MATCH`，读取结果却是未修改输入，而非已确认的 capture。因此 capture fixture 标记为 `unsupported-capture`，绝不算通过；本切片的 capture 保持不支持/未验证。官方 `make check` 与本适配器的实际值及比较结果是不同的 verdict。
 
-合成 producer KAT 另以 `(pear)` 匹配 `ripe pear` 和 `ripe apple`，并分别请求和省略 capture。实测 verdict 为 MATCH/MATCH/NO_MATCH，而三种 TX:0 观测均为空。这将 subgroup（`pear`）与完整输入（`ripe pear`）区分开，并表明直接 `Operator::evaluate` 接缝无法观察 capture projection；这并不确定完整规则引擎执行会暴露什么。不会从正则表达式推断预期 capture。
+合成 producer KAT 另以 `(pear)` 匹配 `ripe pear` 和 `ripe apple`，并分别请求和省略 capture。实测 verdict 为 MATCH/MATCH/NO_MATCH；仅匹配且请求 capture 的 TX:0 为 `pear`，另外两项为空。这将实际观测到的 subgroup 与完整输入（`ripe pear`）、match 返回值及省略 capture 区分开。该证据仅确立直接 operator producer 的结果，不代表所有 capture 或完整规则引擎行为。断言依据 producer 实际输出，并非从正则表达式推断预期值。
 
 官方回归测试可在 `/opt/modsecurity-3.0.17` 运行 `make check`。fixture 清单用 `python3 verification/unit-inventory/extract.py` 查看。仅使用本地合成输入，不向网络发送流量；适配器不修改或插桩官方安装。
 

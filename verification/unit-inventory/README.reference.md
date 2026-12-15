@@ -43,11 +43,12 @@ Capture remains unsupported/unverified in this slice. The original `make check`
 verdict is distinct from this adapter's computed actual values and comparisons.
 The synthetic producer KAT now also uses `(pear)` against `ripe pear` and
 `ripe apple`, with capture both requested and omitted. Its observed verdicts
-are MATCH/MATCH/NO_MATCH, while the TX:0 observation is empty in each case.
-This distinguishes the subgroup (`pear`) from the full input (`ripe pear`)
-and proves that capture projection is not observable through this direct
-`Operator::evaluate` seam; it does not establish what a complete rule-engine
-execution would expose. No expected capture is inferred from the regex.
+are MATCH/MATCH/NO_MATCH; TX:0 is `pear` only for the matching capture-requested
+case, and empty for the other two. This distinguishes the observed subgroup
+from the full input (`ripe pear`) and match return value, and from omitted
+capture. It establishes this direct operator producer result only, not every
+capture or complete rule-engine behavior. No expected capture is inferred:
+the assertion is grounded in the producer's actual output.
 Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 
