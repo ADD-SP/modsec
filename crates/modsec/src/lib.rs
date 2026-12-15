@@ -85,6 +85,7 @@ pub use extension::{
     Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
     OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
+pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
@@ -317,6 +318,7 @@ enum RuleCondition {
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
@@ -635,6 +637,22 @@ impl Engine {
             source,
             None,
             &OperatorRegistry::new(),
+            &VariableRegistry::new(),
+            &ActionRegistry::new(),
+        )
+    }
+
+    /// Load rules with configured custom variables, resolved synchronously at evaluation time.
+    pub fn load_with_variables(
+        &self,
+        source: &str,
+        variables: &VariableRegistry,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(
+            source,
+            None,
+            &OperatorRegistry::new(),
+            variables,
             &ActionRegistry::new(),
         )
     }
@@ -646,7 +664,13 @@ impl Engine {
         source: &str,
         operators: &OperatorRegistry,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, operators, &ActionRegistry::new())
+        self.load_impl(
+            source,
+            None,
+            operators,
+            &VariableRegistry::new(),
+            &ActionRegistry::new(),
+        )
     }
 
     /// Load rules with explicitly registered synchronous custom actions.
@@ -655,7 +679,13 @@ impl Engine {
         source: &str,
         actions: &ActionRegistry,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &OperatorRegistry::new(), actions)
+        self.load_impl(
+            source,
+            None,
+            &OperatorRegistry::new(),
+            &VariableRegistry::new(),
+            actions,
+        )
     }
 
     /// Load with a reusable configuration. Registries are copied into the
@@ -666,7 +696,13 @@ impl Engine {
         source: &str,
         config: &EngineConfig,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &config.operators, &ActionRegistry::new())
+        self.load_impl(
+            source,
+            None,
+            &config.operators,
+            &config.variables,
+            &ActionRegistry::new(),
+        )
     }
 
     fn load_impl(
@@ -674,6 +710,7 @@ impl Engine {
         source: &str,
         origins: Option<&[sources::SourceLine]>,
         operators: &OperatorRegistry,
+        variables: &VariableRegistry,
         actions: &ActionRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
@@ -864,7 +901,7 @@ impl Engine {
                             }
                             operand.to_owned()
                         };
-                        if path.is_empty() || path.contains(' ') {
+                        if path.is_empty() || path.contains('\0') {
                             return Err(LoadError::new(line, "invalid SecAuditLog destination"));
                         }
                         audit_log_path = Some(path);
@@ -1072,7 +1109,7 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, actions, pcre_match_limit)?;
+            compile::compile(statements, operators, variables, actions, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1136,6 +1173,7 @@ impl Engine {
             &source,
             Some(&lines),
             &config.operators,
+            &VariableRegistry::new(),
             &ActionRegistry::new(),
         )
         .map_err(|error| {
@@ -1181,6 +1219,7 @@ impl Engine {
 pub struct EngineConfig {
     operators: OperatorRegistry,
     transformations: TransformationRegistry,
+    variables: VariableRegistry,
 }
 
 impl EngineConfig {
@@ -1192,6 +1231,17 @@ impl EngineConfig {
     /// Access the custom operator registry for registration.
     pub fn operators_mut(&mut self) -> &mut OperatorRegistry {
         &mut self.operators
+    }
+
+    /// Access custom variable registrations used by [`Engine::load_with_config`].
+    pub fn variables_mut(&mut self) -> &mut VariableRegistry {
+        &mut self.variables
+    }
+
+    /// Replace custom variable registrations.
+    pub fn with_variables(mut self, variables: VariableRegistry) -> Self {
+        self.variables = variables;
+        self
     }
 
     /// Access transformation registrations for APIs that support compiling and

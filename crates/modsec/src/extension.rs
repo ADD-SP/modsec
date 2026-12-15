@@ -1,6 +1,176 @@
 //! Per-loader registrations for user-defined rule extensions.
 use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
 
+/// Synchronous custom variable provider. Providers are stored in the compiled
+/// ruleset and must be safe to share across transactions. Returned bytes are
+/// owned for the complete synchronous evaluation. A scalar provider implements
+/// `resolve`; collection providers may additionally override `resolve_values`.
+///
+/// ```
+/// use modsec::{Engine, Request, Variable, VariableRegistry, Outcome};
+/// #[derive(Debug)] struct Fruit;
+/// impl Variable for Fruit {
+///     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+///         (selector == b"FRUIT").then(|| vec![b"pear".to_vec()])
+///     }
+/// }
+/// let mut variables = VariableRegistry::new();
+/// variables.register("fruit", Fruit)?;
+/// let rules = Engine.load_with_variables(
+///     r#"SecRuleEngine On
+/// SecRule FRUIT "@streq pear" "id:42,phase:1,deny,status:403""#,
+///     &variables,
+/// )?;
+/// let mut tx = rules.transaction(Request::new("GET"));
+/// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 42 });
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+pub trait Variable: Send + Sync + fmt::Debug {
+    /// Resolve a selector. `None` means unknown; an empty vector means known-empty.
+    fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>>;
+
+    /// Resolve values with optional observable collection keys. Existing scalar
+    /// providers need only implement `resolve`; collection providers may override.
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        self.resolve(selector).map(|values| {
+            values
+                .into_iter()
+                .map(|value| CustomVariableValue { key: None, value })
+                .collect()
+        })
+    }
+}
+
+/// One custom-variable result; a key identifies a named collection member.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CustomVariableValue {
+    /// Optional byte-preserving member name.
+    pub key: Option<Vec<u8>>,
+    /// Byte-preserving member value.
+    pub value: Vec<u8>,
+}
+
+/// Per-loader registry of custom variables.
+#[derive(Clone, Default)]
+pub struct VariableRegistry {
+    variables: BTreeMap<String, Arc<dyn Variable>>,
+}
+impl VariableRegistry {
+    /// Create an empty registry.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Register a provider.
+    pub fn register<V: Variable + 'static>(
+        &mut self,
+        name: impl Into<String>,
+        variable: V,
+    ) -> Result<(), VariableRegistrationError> {
+        self.register_arc(name, Arc::new(variable))
+    }
+    /// Register a shared provider.
+    pub fn register_arc(
+        &mut self,
+        name: impl Into<String>,
+        variable: Arc<dyn Variable>,
+    ) -> Result<(), VariableRegistrationError> {
+        let name = name.into().to_ascii_uppercase();
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return Err(VariableRegistrationError::InvalidName(name));
+        }
+        if is_builtin_variable(&name) {
+            return Err(VariableRegistrationError::Builtin(name));
+        }
+        if self.variables.contains_key(&name) {
+            return Err(VariableRegistrationError::Duplicate(name));
+        }
+        self.variables.insert(name, variable);
+        Ok(())
+    }
+    /// Retrieve a provider by its registered name.
+    pub fn get(&self, name: &str) -> Option<Arc<dyn Variable>> {
+        self.variables.get(&name.to_ascii_uppercase()).cloned()
+    }
+}
+
+fn is_builtin_variable(name: &str) -> bool {
+    crate::variables::supports_name(name)
+}
+
+/// Invalid or duplicate variable registration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VariableRegistrationError {
+    InvalidName(String),
+    Duplicate(String),
+    /// Name is reserved for a native variable and cannot be shadowed.
+    Builtin(String),
+}
+impl fmt::Display for VariableRegistrationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidName(n) => write!(f, "invalid variable name: {n}"),
+            Self::Duplicate(n) => write!(f, "variable already registered: {n}"),
+            Self::Builtin(n) => write!(f, "variable name is reserved for a built-in: {n}"),
+        }
+    }
+}
+impl Error for VariableRegistrationError {}
+
+#[cfg(test)]
+mod variable_registration_tests {
+    use super::*;
+    #[derive(Debug)]
+    struct Fruit;
+    impl Variable for Fruit {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            Some(vec![b"pear".to_vec()])
+        }
+    }
+    #[test]
+    fn typed_registration_rejects_duplicate_and_invalid_names() {
+        let mut registry = VariableRegistry::new();
+        registry.register("fruit", Fruit).unwrap();
+        assert_eq!(
+            registry.get("fruit").unwrap().resolve(b"fruit"),
+            Some(vec![b"pear".to_vec()])
+        );
+        assert!(matches!(
+            registry.register("FRUIT", Fruit),
+            Err(VariableRegistrationError::Duplicate(_))
+        ));
+        assert!(matches!(
+            registry.register("bad-name", Fruit),
+            Err(VariableRegistrationError::InvalidName(_))
+        ));
+        assert!(matches!(
+            registry.register("request_method", Fruit),
+            Err(VariableRegistrationError::Builtin(name)) if name == "REQUEST_METHOD"
+        ));
+    }
+
+    #[test]
+    fn native_resolver_names_cannot_be_shadowed() {
+        let mut registry = VariableRegistry::new();
+        for name in [
+            "REQBODY_ERROR",
+            "REQBODY_ERROR_MSG",
+            "REQBODY_PROCESSOR",
+            "REQUEST_URI_PATH",
+            "REQUEST_BASENAME",
+            "MULTIPART_PART_HEADERS",
+            "multipart_part_headers",
+        ] {
+            assert!(
+                matches!(
+                    registry.register(name, Fruit),
+                    Err(VariableRegistrationError::Builtin(_))
+                ),
+                "{name}"
+            );
+        }
+    }
+}
+
 /// Synchronous byte-oriented custom operator. Implementations must be thread-safe
 /// because prepared rulesets may be shared between request threads.
 ///
@@ -408,6 +578,100 @@ mod tests {
 #[cfg(test)]
 mod compiler_lookup_tests {
     use super::*;
+    #[test]
+    fn configured_variable_is_resolved_during_rule_execution() {
+        #[derive(Debug)]
+        struct Fruit;
+        impl Variable for Fruit {
+            fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+                (selector == b"FRUIT").then(|| vec![b"pear".to_vec()])
+            }
+        }
+        let mut variables = VariableRegistry::new();
+        variables.register("fruit", Fruit).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:901,phase:1,deny,status:403\"",
+            &variables,
+        ).unwrap();
+        let mut yes = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            yes.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 901
+            }
+        );
+        let rules = crate::Engine
+            .load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:902,phase:1,pass\"")
+            .unwrap_err();
+        assert!(rules.to_string().contains("unsupported variable"));
+        let error = crate::Engine
+            .load_with_variables(
+                "SecRuleEngine On\nSecRule FRUIT|!FRUIT:small \"@streq pear\" \"id:906,phase:1,pass\"",
+                &variables,
+            )
+            .unwrap_err();
+        assert!(error.to_string().contains("custom variable exclusions"));
+    }
+
+    #[test]
+    fn configured_collection_preserves_order_keys_empty_and_absent() {
+        #[derive(Debug)]
+        struct Fruit;
+        impl Variable for Fruit {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+                None
+            }
+            fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+                match selector {
+                    b"FRUIT" => Some(vec![
+                        CustomVariableValue {
+                            key: Some(b"first".to_vec()),
+                            value: b"pear".to_vec(),
+                        },
+                        CustomVariableValue {
+                            key: Some(b"second".to_vec()),
+                            value: b"plum".to_vec(),
+                        },
+                    ]),
+                    b"FRUIT:empty" => Some(Vec::new()),
+                    _ => None,
+                }
+            }
+        }
+        let mut registry = VariableRegistry::new();
+        registry.register("fruit", Fruit).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq plum\" \"id:903,phase:1,deny,status:403\"",
+            &registry,
+        ).unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 903
+            }
+        );
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT:empty \"@streq pear\" \"id:904,phase:1,deny,status:403\"",
+            &registry,
+        ).unwrap();
+        let mut empty = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            empty.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT:missing \"@streq pear\" \"id:905,phase:1,deny,status:403\"",
+            &registry,
+        ).unwrap();
+        let mut absent = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            absent.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
+    }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {
         #[derive(Debug)]
