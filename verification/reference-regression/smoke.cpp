@@ -62,10 +62,13 @@ static std::string hex_decode(const std::string& s) {
 }
 static std::string field() { std::string s; if(!std::getline(std::cin,s)) throw std::runtime_error("truncated frame"); return hex_decode(s); }
 int main() try {
-    // Frame: rule count, rules, method, URI, HTTP version (for example 1.1), header count, header name/value pairs.
+    // Frame: rules, method, URI, version, client IP/port, server IP/port, then headers.
     std::string count; if(!std::getline(std::cin,count)) throw std::runtime_error("missing rule count"); size_t nr=std::stoul(count); std::string rules_text;
     for(size_t i=0;i<nr;i++) rules_text += field()+"\n";
-    std::string method=field(), uri=field(), protocol=field(); if(!std::getline(std::cin,count)) throw std::runtime_error("missing header count"); size_t nh=std::stoul(count);
+    std::string method=field(), uri=field(), protocol=field(), client_ip=field();
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing client port"); int client_port=std::stoi(count);
+    std::string server_ip=field(); if(!std::getline(std::cin,count)) throw std::runtime_error("missing server port"); int server_port=std::stoi(count);
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing header count"); size_t nh=std::stoul(count);
     std::vector<std::pair<std::string,std::string>> headers;
     for(size_t i=0;i<nh;i++) { auto name=field(); auto value=field(); headers.emplace_back(std::move(name),std::move(value)); }
     if(!std::getline(std::cin,count)) throw std::runtime_error("missing body chunk count"); size_t nb=std::stoul(count);
@@ -102,7 +105,7 @@ int main() try {
         throw std::runtime_error("reference rejected fixture rules; parser_error=" + rules.getParserError());
     }
     modsecurity::Transaction tx(&engine,&rules,nullptr, &transaction_log);
-    if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),method.c_str(),protocol.c_str())<0) throw std::runtime_error("request setup failed");
+    if(tx.processConnection(client_ip.c_str(),client_port,server_ip.c_str(),server_port)<0 || tx.processURI(uri.c_str(),method.c_str(),protocol.c_str())<0) throw std::runtime_error("request setup failed");
     for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");
     auto observe=[&](const char *stage, int rc) {
         modsecurity::ModSecurityIntervention in{}; bool has=tx.intervention(&in);
