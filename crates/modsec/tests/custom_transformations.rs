@@ -64,3 +64,63 @@ fn custom_transformation_errors_propagate_at_evaluation() {
         Err(modsec::TransactionError::Transformation(_))
     ));
 }
+
+#[derive(Debug)]
+struct TypedTransform;
+#[derive(Debug)]
+struct ProviderCause(&'static str);
+impl std::fmt::Display for ProviderCause {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.0)
+    }
+}
+impl std::error::Error for ProviderCause {}
+impl modsec::CustomTransformation for TypedTransform {
+    fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        unreachable!("typed hook is used")
+    }
+    fn try_transform(&self, input: &[u8]) -> Result<Vec<u8>, modsec::TransformationFailure> {
+        if input == b"FAIL" {
+            Err(modsec::TransformationFailure::new(ProviderCause(
+                "typed transform fault",
+            )))
+        } else {
+            Ok(input.to_ascii_lowercase())
+        }
+    }
+}
+
+#[test]
+fn typed_transformation_failure_is_downcastable_and_success_and_miss_work() {
+    use std::error::Error;
+    let mut config = EngineConfig::new();
+    config
+        .transformations_mut()
+        .register("typed", TypedTransform)
+        .unwrap();
+    let rules = Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq deny\" \"id:87004,phase:1,deny,status:403,t:typed\"", &config).unwrap();
+    for (method, expected_deny) in [("DENY", true), ("GET", false)] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { .. }),
+            expected_deny
+        );
+    }
+    let mut tx = rules.transaction(Request::new("FAIL"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "custom transformation failed: typed transform fault"
+    );
+    assert!(
+        error
+            .source()
+            .unwrap()
+            .downcast_ref::<modsec::TransformationFailure>()
+            .unwrap()
+            .source()
+            .unwrap()
+            .downcast_ref::<ProviderCause>()
+            .is_some()
+    );
+}
