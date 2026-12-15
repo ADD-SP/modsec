@@ -776,6 +776,7 @@ impl RuleSet {
             ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            message_contexts: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
             removed_targets_by_tag: Vec::new(),
@@ -1717,6 +1718,8 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    /// Transaction-owned attribution parallel to the compatibility message records.
+    message_contexts: Vec<RuleMessageContext>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
@@ -1807,6 +1810,21 @@ pub enum RuleMessageDecision {
 pub struct RuleMessageOrigin {
     pub path: std::path::PathBuf,
     pub line: usize,
+}
+
+/// Transaction-owned context for a retained message, parallel to `messages()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageContext {
+    /// Opaque identity of the transaction that recorded the message.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the rule ran (1–5).
+    pub phase: u8,
+    /// Effective decision attributable to this message.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Known declaration location, when available.
+    pub origin: Option<RuleMessageOrigin>,
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -1936,6 +1954,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+
+    /// Return transaction-owned attribution parallel to [`Self::messages`].
+    pub fn message_contexts(&self) -> &[RuleMessageContext] {
+        &self.message_contexts
     }
 
     /// Final host-side audit selection after `process_logging`; this engine
