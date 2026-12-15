@@ -844,20 +844,50 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
-                    } else if entry.argument.is_none() {
+                    } else {
                         if let Some(custom) = action_registry.get(entry.name) {
-                            compiled.push(RuleAction::Custom(custom));
+                            if let Some(value) = argument {
+                                if !custom.supports_arguments() {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        format!(
+                                            "action `{}` does not accept arguments",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                let literal = value.trim_matches(['\'', '"']);
+                                if literal.is_empty() {
+                                    return Err(LoadError::new(
+                                        line,
+                                        format!(
+                                            "action `{}` argument must not be empty",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                if literal.contains('%') {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        "action arguments must be literal",
+                                    ));
+                                }
+                                compiled.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: Some(literal.to_owned()),
+                                });
+                            } else {
+                                compiled.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: None,
+                                });
+                            }
                         } else {
                             return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
-                    } else {
-                        return Err(LoadError::unsupported(
-                            line,
-                            format!("unsupported action `{action}`"),
-                        ));
                     }
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
@@ -1369,20 +1399,50 @@ pub(super) fn compile(
                                 "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
-                    } else if raw_value.is_none() {
+                    } else {
                         if let Some(custom) = action_registry.get(entry.name) {
-                            compiled_actions.push(RuleAction::Custom(custom));
+                            if let Some(value) = raw_value {
+                                if !custom.supports_arguments() {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        format!(
+                                            "action `{}` does not accept arguments",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                let literal = value.trim_matches(['\'', '"']);
+                                if literal.is_empty() {
+                                    return Err(LoadError::new(
+                                        line,
+                                        format!(
+                                            "action `{}` argument must not be empty",
+                                            entry.name
+                                        ),
+                                    ));
+                                }
+                                if literal.contains('%') {
+                                    return Err(LoadError::unsupported(
+                                        line,
+                                        "action arguments must be literal",
+                                    ));
+                                }
+                                compiled_actions.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: Some(literal.to_owned()),
+                                });
+                            } else {
+                                compiled_actions.push(RuleAction::Custom {
+                                    action: custom,
+                                    argument: None,
+                                });
+                            }
                         } else {
                             return Err(LoadError::unsupported(
                                 line,
                                 format!("unsupported action `{action}`"),
                             ));
                         }
-                    } else {
-                        return Err(LoadError::unsupported(
-                            line,
-                            format!("unsupported action `{action}`"),
-                        ));
                     }
                 }
                 let explicit_id = id.is_some();

@@ -708,6 +708,16 @@ pub(super) fn request_headers(
                                             name.extend_from_slice(key);
                                             name
                                         }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector
+                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
                                         _ => selector.as_bytes().to_vec(),
                                     };
                                     if effective_match && matched_context.is_none() {
@@ -1137,9 +1147,15 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
-                RuleAction::Custom(action) => action
-                    .execute(&mut crate::ActionContext::new(rule.id, labels))
-                    .map_err(crate::TransactionError::Action)?,
+                RuleAction::Custom { action, argument } => {
+                    let context = &mut crate::ActionContext::new(rule.id, labels);
+                    if let Some(argument) = argument {
+                        action.execute_with_argument(context, argument)
+                    } else {
+                        action.execute(context)
+                    }
+                    .map_err(crate::TransactionError::Action)?;
+                }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
                 RuleAction::ForceRequestBodyVariable => {}
