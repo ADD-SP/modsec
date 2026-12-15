@@ -146,6 +146,54 @@ class NativeReplayTests(unittest.TestCase):
         self.assertEqual([s["log_assertion_failures"] for s in result["stage_observations"]], [["no_expect_id 8: present"], []])
         self.assertEqual([x["call_group"] for x in result["stage_observations"][0]["ordered_native_call_outcomes"]], ["request", "LOGGING"])
 
+    def test_shared_fruit_pair_malformed_native_observations_retain_raw_and_invalidate_stage(self):
+        """Replay real benign pair output and mutations without treating corruption as evidence."""
+        import tempfile
+        from unittest.mock import patch
+        fixture_text = b"""tests:
+- test_id: fruit-pair
+  stages:
+  - input: {method: GET, uri: /apple, version: '1.1'}
+    output: {log: {no_expect_id: 74001}}
+  - input: {method: GET, uri: /pear, version: '1.1'}
+    output: {log: {expect_id: 74001}}
+"""
+        # These are the producer's ordinary observations for the shared local
+        # fruit profile: the fruit rule matches only stage two.
+        positive = (b"log_callback\tregistered\nload\t1\n"
+                   b"request\t0\tintervention=0\tstatus=0\nresponse\t0\n"
+                   b"logging\t1\t0\tstored_channel=observed\nstage\t1\tresult=0\n"
+                   b"rule\t74001\tphase=1\nrequest\t0\tintervention=0\tstatus=0\n"
+                   b"response\t0\nlogging\t2\t0\tstored_channel=observed\nstage\t2\tresult=0\n")
+        mutations = {
+            "request": (positive.replace(b"request\t0\tintervention=0", b"request\tbad\tintervention=0", 1), "request"),
+            "response": (positive.replace(b"response\t0", b"response\tbad", 1), "response"),
+            "logging": (positive.replace(b"logging\t1\t0", b"logging\t1\tbad", 1), "LOGGING"),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fruit.yaml"
+            fixture.write_bytes(fixture_text)
+            for name, output in [("positive", positive), *((key, value[0]) for key, value in mutations.items())]:
+                with self.subTest(name=name), patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=output, stderr=b"", returncode=0)):
+                    result = replay(fixture, Path("local-profile"), Path("local-runner"), "fruit-pair", root=Path(directory))
+                self.assertEqual(result["stage_observations"][1]["observed_log_ids"], [74001])
+                self.assertEqual(result["stage_observations"][0]["observed_log_ids"], [])
+                if name == "positive":
+                    self.assertEqual(result["stage_observations"][0]["native_call_observation_status"], "observed")
+                    self.assertFalse(result["native_call_problems"])
+                else:
+                    broken_group = mutations[name][1]
+                    rows = result["stage_observations"][0]["ordered_native_call_outcomes"]
+                    broken = next(row for row in rows if row["call_group"] == broken_group)
+                    if broken_group == "LOGGING":
+                        self.assertEqual(result["stage_observations"][0]["logging_marker_status"], "invalid")
+                    else:
+                        self.assertEqual(broken["status"], "invalid")
+                    self.assertIn(b"bad".decode(), broken["raw_record"])
+                    self.assertEqual(result["stage_observations"][0]["native_call_observation_status"], "invalid")
+                    self.assertTrue(result["native_call_problems"])
+                    self.assertEqual(result["stage_observations"][1]["native_call_observation_status"], "observed")
+
     def test_sequence_failure_is_reported_not_discarded(self):
         import tempfile
         fixture_text = b"tests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /, version: '1.1'}\n  - input: {method: GET, uri: /, version: '1.1'}\n"
