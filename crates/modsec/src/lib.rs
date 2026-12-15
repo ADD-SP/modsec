@@ -955,7 +955,7 @@ pub struct RuleSet {
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
-    cookie_format: u8,
+    cookie_format: u64,
     web_app_id: String,
     unicode_map: Option<UnicodeMap>,
 }
@@ -1001,7 +1001,7 @@ impl RuleSet {
         &self.web_app_id
     }
     /// Return the effective SecCookieFormat value (0 by default).
-    pub fn cookie_format(&self) -> u8 {
+    pub fn cookie_format(&self) -> u64 {
         self.cookie_format
     }
     /// Return effective `SecComponentSignature` values in source order.
@@ -1427,7 +1427,7 @@ impl Engine {
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
-        let mut cookie_format = 0u8;
+        let mut cookie_format = 0u64;
         let mut web_app_id = String::new();
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
@@ -1617,9 +1617,9 @@ impl Engine {
                         cookie_format = directive
                             .body
                             .trim()
-                            .parse::<u8>()
+                            .parse::<u64>()
                             .ok()
-                            .filter(|value| *value == 0 || *value == 2 || *value == 3)
+                            .filter(|value| *value != 1)
                             .ok_or_else(|| LoadError::new(line, "invalid SecCookieFormat value"))?;
                         continue;
                     }
