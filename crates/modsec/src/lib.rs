@@ -2712,7 +2712,7 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
 SecRule MATCHED_VAR "@streq pear"
 "#,
             )
@@ -2768,7 +2768,8 @@ SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
             first.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
-        let mut reused = independent.transaction(Request::with_uri(b"GET", b"/?color=green"));
+        // This fresh transaction must not inherit the preceding green match context.
+        let mut reused = independent.transaction(Request::with_uri(b"GET", b"/?color=blue"));
         assert_eq!(
             reused.process_request_headers().unwrap(),
             super::Outcome::Continue
@@ -2810,8 +2811,8 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
-SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@streq orange" "id:900089,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
 "#,
             )
@@ -2837,7 +2838,7 @@ SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
         let empty_rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
 SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
 "#,
             )
@@ -2858,7 +2859,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
+SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
 SecRule MATCHED_VARS "@streq pear"
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,
