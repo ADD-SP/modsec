@@ -22,6 +22,13 @@ def replay(groups, invoke):
     return runner.replay_cases(normalized, invoke)
 
 class ReportTests(unittest.TestCase):
+    def test_upstream_json2bin_known_answers_and_indeterminate_control(self):
+        self.assertEqual(runner.upstream_json2bin(r"p\x65ar"), "pear")
+        self.assertEqual(runner.upstream_json2bin(r"p\u0065ar"), "pear")
+        self.assertEqual(runner.upstream_json2bin(r"\xG1"), r"\xG1")
+        self.assertTrue(runner.has_indeterminate_json2bin_token(r"\xG1"))
+        self.assertFalse(runner.has_indeterminate_json2bin_token(r"\x41"))
+
     def test_identity_reordering_unsupported_and_raw(self):
         # Input order is the protocol's association rule: deliberately submit
         # B before A and verify responses remain attached to those identities.

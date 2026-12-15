@@ -187,11 +187,18 @@ def run_kats():
             + encode_row(("op", "contains", "zzz", "Hello", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
-            + encode_row(("op", "@rx", "foo", "foo", "0")))
+            + encode_row(("op", "@rx", "foo", "foo", "0"))
+            # Upstream json2bin converts the input only. The literal parameter
+            # backslash sequence must not match the converted fruit input.
+            + encode_row(("op", "contains", r"p\x65ar", "pear", "0"))
+            + encode_row(("op", "contains", "pear", upstream_json2bin(r"p\x65ar"), "0"))
+            + encode_row(("op", "contains", "pear", "peach", "0"))
+            + encode_row(("op", "contains", "", "", "0")))
     actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                             capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
     expected = ("OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
-                "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n")
+                "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n"
+                "NO_MATCH\t70656172\nMATCH\t70656172\nNO_MATCH\t7065616368\nMATCH\t\n")
     if actual != expected:
         raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
     # Resource paths in upstream operator fixtures are resolved from test/ (the
