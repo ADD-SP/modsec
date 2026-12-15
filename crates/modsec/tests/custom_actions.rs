@@ -185,3 +185,48 @@ fn shared_ruleset_runs_custom_actions_concurrently_without_transaction_leaks() {
 
     assert_eq!(calls.load(Ordering::SeqCst), 8);
 }
+
+#[derive(Debug)]
+struct FruitLabel;
+impl Action for FruitLabel {
+    fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        c.add_label("legacy");
+        Ok(())
+    }
+    fn supports_arguments(&self) -> bool { true }
+    fn execute_with_argument(&self, c: &mut ActionContext<'_>, argument: &str) -> Result<(), ActionError> {
+        c.add_label(argument);
+        Ok(())
+    }
+}
+
+#[test]
+fn literal_arguments_are_per_occurrence_for_secaction_and_matched_secrule() {
+    let mut actions = ActionRegistry::new();
+    actions.register("fruit_label", FruitLabel).unwrap();
+    let rules = Engine.load_with_actions(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:8860,phase:1,pass,fruit_label:pear,fruit_label:'plum'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:8861,phase:1,pass,fruit_label:pear,fruit_label:plum\"\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:8862,phase:1,pass,fruit_label\"\n",
+    ), &actions).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(get.labels(), &["pear", "plum"]);
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert_eq!(post.labels(), &["pear", "plum", "pear", "plum"]);
+    let mut patch = rules.transaction(Request::new("PATCH"));
+    patch.process_request_headers().unwrap();
+    assert_eq!(patch.labels(), &["pear", "plum", "legacy"]);
+}
+
+#[test]
+fn argument_opt_in_and_literal_validation_are_explicit() {
+    let mut actions = ActionRegistry::new();
+    actions.register("mark", Label("ok", Arc::new(AtomicUsize::new(0)))).unwrap();
+    for argument in ["pear", "", "%{TX.foo}"] {
+        let rule = format!("SecRuleEngine On\\nSecAction \\\"id:8870,phase:1,pass,mark:{argument}\\\"\\n");
+        assert!(Engine.load_with_actions(&rule, &actions).is_err(), "{argument:?}");
+    }
+}
