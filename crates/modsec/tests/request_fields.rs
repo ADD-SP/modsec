@@ -192,6 +192,36 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
 }
 
 #[test]
+fn uri_query_remains_visible_in_response_phases_after_form_processing() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:color \"@streq amberf\" \"id:209908,phase:3,deny,status:416\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/?color=amberf")
+                .with_headers(&headers)
+                .with_request_body(b"color=neutral"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            Outcome::Deny {
+                status: 416,
+                rule_id: 209908
+            }
+        );
+    }
+}
+
+#[test]
 fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     let rules = modsec::Engine.load(
         "SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209902,phase:2,deny,status:403\"\n",
