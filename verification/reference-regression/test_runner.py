@@ -9,7 +9,7 @@ import unittest
 import shutil
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from run_batch import compare_redirect_url, compare_log_predicate
+from run_batch import compare_redirect_url, compare_log_predicate, account_expected_keys
 from run_batch import pcre_search
 
 HERE = pathlib.Path(__file__).parent
@@ -32,6 +32,26 @@ def compare_messages(expected, actual):
 
 
 class MessageComparisonTests(unittest.TestCase):
+    def test_expected_key_dispositions_are_independent_and_explicit(self):
+        raw = base64.b64encode(b"fruit marker").decode()
+        obs = {"observed_http_code": 403, "http_assertion": "mismatch",
+               "debug_log_raw_base64": raw, "server_log_raw_base64": raw,
+               "stages": [{"intervention": True, "url": ""}]}
+        d = account_expected_keys({"http_code": 200, "error_log": "fruit", "redirect_url": "",
+                                   "future_key": 7}, obs)
+        self.assertEqual(d["http_code"]["assertion"], "mismatch")
+        self.assertEqual(d["error_log"]["assertion"], "matched")
+        self.assertEqual(d["redirect_url"]["assertion"], "matched")
+        self.assertEqual(d["future_key"]["assertion"], "unknown_expectation")
+        self.assertEqual(account_expected_keys({}, obs), {})
+        self.assertEqual(account_expected_keys({"http_code": "200"}, obs)["http_code"]["assertion"],
+                         "malformed_input")
+        absent = account_expected_keys({"redirect_url": "x", "audit_log": "x"}, {"stages": []})
+        self.assertEqual(absent["redirect_url"]["assertion"], "unavailable_evidence")
+        self.assertEqual(absent["audit_log"]["assertion"], "unavailable_evidence")
+        self.assertEqual(account_expected_keys({"http_code": 200}, {})["http_code"]["assertion"],
+                         "unavailable_evidence")
+
     def test_log_predicates_match_mismatch_malformed_and_bytes(self):
         encoded = base64.b64encode(b"prefix \xff marker\n").decode("ascii")
         self.assertEqual(compare_log_predicate("marker", encoded)["assertion"], "matched")
