@@ -122,17 +122,22 @@ assertions. The original regression inventory remains separately handled by
 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`
 replays the unchanged local JSON regression records through the separate Rust
 adapter. Every output line retains its source path/index and original record.
-The adapter reports Rust load rejection distinctly from observed phase-1 output;
-neither is treated as a native-compatible assertion. Request-body JSON chunk strings are concatenated without separators as exact UTF-8 bytes (matching upstream `yajl_array_to_str`) and supplied to `Request`; absent and present-empty bodies have distinct frame markers, but the current public-engine observations do not distinguish these two inputs. Response inputs and fixture expectations remain unconsumed. Run the command without piping/truncating output when
+The adapter reports Rust load rejection distinctly from observed all-phase output;
+neither is treated as a native-compatible assertion. Request-body and response
+data are transported independently through the adapter and consumed in their
+corresponding phases; fixture expectations remain preserved
+in `original`. Run the command without piping/truncating output when
 retaining the inventory. This report does not claim full fixture semantic
 coverage.
 
 
 ### Replay fidelity and scope (Rust adapter)
 
-The upstream v3.0.17 JSON regression runner is `test/regression/regression.cc` and `regression_test.cc`. It parses the `rules` JSON string array, concatenates its entries into one SecLang source (`update_rules_from_yajl_node`), loads a per-test rules object after loading `SecDebugLogLevel 9`, and skips disabled/resource-incompatible cases. It then provides client/server connection metadata, URI/method/version, request headers/body and response inputs through transaction phases. The Rust adapter currently does **not** reproduce that configuration or setup/skip logic: its `Engine.load` receives only the fixture's decoded `rules` entries joined with newline separators, then creates a narrow method/URI/headers/body request. Body chunks are concatenated without separators and attached as bytes; each decoded chunk is truncated at its first NUL to mirror upstream `stringstream << YAJL_GET_STRING`. Original JSON chunks remain retained separately; public `Request` does not retain chunk boundaries. Absent body remains absent, while a supplied empty array is a present empty byte slice. Unsupported body shapes remain `unsupported_input`. This conversion is necessary because fixture JSON contains an array, not a literal source file; source record bytes and SHA are retained, but these are not claimed to be identical to the SecLang bytes loaded. No absent setting is invented.
+The upstream v3.0.17 JSON regression runner is `test/regression/regression.cc` and `regression_test.cc`. It parses the `rules` JSON string array, concatenates its entries into one SecLang source (`update_rules_from_yajl_node`), loads a per-test rules object after loading `SecDebugLogLevel 9`, and skips disabled/resource-incompatible cases. It then provides client/server connection metadata, URI/method/version, request headers/body and response inputs through transaction phases. The Rust adapter currently does **not** reproduce that configuration or setup/skip logic: its `Engine.load` receives only the fixture's decoded `rules` entries joined with newline separators, then constructs a request from the available method/URI/headers and request-body
+inputs alongside response and connection metadata. This conversion is necessary because fixture JSON contains an array, not a literal source file; source record bytes and SHA are retained, but these are not claimed to be identical to the SecLang bytes loaded. No absent setting is invented.
 
-Rust observations include ordered public-API results for request headers, request body, response headers, response body, and logging. Each fixture expectation is retained with an individual disposition. Only `expected.http_code` compared with the status of an observed deny is evaluated; all other assertions remain unevaluated because the adapter has no verified mapping for them. Frame errors, load rejections, and stage execution errors have distinct typed protocol tags; they are not all reported as Rust rule rejection. Rust observations include ordered public-API results for request headers, request body, response headers, response body, and logging. Each fixture expectation is retained with an individual disposition. Only `expected.http_code` compared with the status of an observed deny is evaluated; all other assertions remain unevaluated because the adapter has no verified mapping for them. Frame errors, load rejections, and stage execution errors have distinct typed protocol tags; they are not all reported as Rust rule rejection. Unsupported request/rules shapes are `unsupported_input`. Response inputs, enabled/version/resource gates, and the upstream `SecDebugLogLevel 9` application remain unavailable; request bodies are consumed as combined bytes and connection metadata is supported only as described below. A previously retained 780-record report summarizes 639 load rejections, 139 phase-1 observations, and 2 stage errors (`replayed: 778`, `errors: 2`). The 139 phase-1 observations reconcile with the earlier aggregate of 134 acceptance plus 5 rejection observations. The two stage-error rows are ordinals 0 and 2 in `action-skip.json`, identified by record SHA-256 `72d986338d56e80908d4c50d39e6860fd75d52227b47dcdd890a9c22675be895` and `0d1bfa13b34e985406c575ffe30c4f86ab5c7eed1415bb6c215df5fff332743b`, respectively. Each has an expected skip-diagnostic assertion (rule IDs 2 and 3, respectively) and `http_code`; each assertion disposition is `not_evaluated`. Both observations have category `stage_execution_error`. No diagnostic payload, raw source fields, or report handles are included in this public summary. Neither row was rerun or reclassified. Actual outcome and per-assertion disposition are distinct. This is replay coverage, not semantic assertion coverage.
+Rust observations include ordered public-API results for request headers/body, response headers/body, and logging. Successful observations cover these executed phases; phase errors and load rejections remain separately classified. Each fixture expectation is retained with an individual disposition. Only `expected.http_code` compared with the status of an observed deny is evaluated; all other assertions remain `not_evaluated` because the adapter has no verified mapping for them. Frame errors, load rejections, and stage execution errors have distinct typed protocol tags. Unsupported shapes are `unsupported_input`. The adapter does not reproduce enabled/version/resource gates or apply upstream `SecDebugLogLevel 9`. Response-field dispositions distinguish absent, unsupported, and supplied-to-engine data; supplied data is only described as consumed when replay reaches its phase, and this makes no claim that fixture assertions were evaluated. A previously retained 780-record report is historical evidence from the earlier phase-1-only adapter: it summarizes 639 load rejections, 139 phase-1 observations, and 2 stage errors (`replayed: 778`, `errors: 2`). These counts are not results of the current all-phase adapter and have not been recomputed. The two historical stage-error rows are ordinals 0 and 2 in `action-skip.json`, identified by record SHA-256 `72d986338d56e80908d4c50d39e6860fd75d52227b47dcdd890a9c22675be895` and `0d1bfa13b34e985406c575ffe30c4f86ab5c7eed1415bb6c215df5fff332743b`, respectively. Each has expected skip-diagnostic assertions and `http_code`, but those assertions remain `not_evaluated`; neither row was rerun or reclassified. This is replay coverage, not semantic assertion coverage.
+
 ### Rust replay fidelity boundary
 
 The v3.0.17 JSON runner is in `test/regression/regression.cc` and
@@ -147,7 +152,21 @@ UTF-8 source bytes passed to `Engine::load` (each rule followed by LF); original
 JSON bytes are not represented as SecLang. It also records the upstream
 per-case config source `SecDebugLogLevel 9\n`, but does **not** apply it to the
 Rust engine. It does not reproduce fixture skip gates or other configuration.
-It executes only the supported method/URI/request-header phase-1 subset.
+It executes request headers, request body, response headers, response body,
+then logging in order. The request frame carries five optional connection/version
+byte fields (client address/port, server address/port, HTTP version), followed
+by an explicit request-body presence bit and bytes. Absent and supplied-empty
+remain distinct. Its append-only response tail carries status, protocol,
+ordered headers and body chunks. Each component's presence is independent;
+`-1` preserves an absent status/collection and zero preserves an explicitly
+empty collection. Omitted protocol remains absent. Request connection fields
+and body reach the matching public `Request` builder methods. Response header/body variables are consumed by their corresponding
+phases. The engine exposes a contiguous borrowed body, so chunk boundaries are
+preserved on the wire but necessarily concatenated for engine consumption.
+Observed effective status is taken from the last phase `Outcome` carrying an
+intervention status, matching `regression.cc`'s per-stage `actions()` updates;
+it is never taken from fixture expectations. These controls are local synthetic
+tests, not corpus replays.
 Per-case expected assertions are retained individually. Only `expected.http_code`
 with a Rust `Outcome::Deny { status, .. }` is evaluated; that mapping records
 expected and actual status and a matched/mismatched disposition. All other
@@ -159,21 +178,6 @@ mapping, and provenance for the original JSON expectation and available public
 Rust observation. No assertion key is silently treated as mapped to a similarly
 named phase result. A non-object expectation is marked `not_comparable`. This is
 not full assertion coverage or native-runner parity.
-
-### Connection metadata extension
-
-The Rust batch frame now carries optional client `ip`/`port`, server
-`ip`/`port`, and `request.http_version` to `Request` via the public
-`Engine` transaction API. Optional values are encoded as `-` (absent) or `+`
-followed by hexadecimal UTF-8 bytes (present, including empty); numeric-looking
-values remain strings, so ports such as `00443` and versions such as `1.10`
-are not normalized. The adapter does not fill defaults. Tests exercise actual
-Engine predicates with documentation-only addresses and absent version. JSON integer and fractional numeric tokens are parsed as their original token text (for example `11` and `1.10`), not via Python numeric normalization; the field disposition reports them as consumed protocol bytes. JSON booleans are not numbers for this adapter and are rejected as unsupported rather than reported consumed. Source inspection of the unmodified v3.0.17 `test/regression/regression_test.cc` confirms client/server fields are `ip` and `port`, and `request.http_version` is assigned from `YAJL_GET_NUMBER`; `regression.cc` passes all four connection values and the version to transaction setup. This documents the upstream accessor call, not unverified YAJL defaulting or malformed-value behavior.
-Upstream connection objects with other shapes/field names are preserved in the
-record but marked unsupported by the frame; response/configuration behavior,
-skip gates and non-mapped assertions remain out of scope. This is harness
-conformance, not a claim that all 780 original records were replayed or that
-their assertions passed.
 # Assertion comparison boundary
 
 For the narrow observable mapping currently supported, a fixture `expected.http_code` is compared only when the Rust public API reports `Outcome::Deny { status, .. }`; the row records expected and actual status and `matched`/`mismatched`. `Continue` does not imply HTTP 200: the public API has not supplied a response status, so that assertion remains `not_evaluated`. Debug/audit-log assertions and all other unmapped fields remain not evaluated. This is not native-runner parity or full fixture execution.

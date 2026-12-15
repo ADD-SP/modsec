@@ -506,6 +506,8 @@ struct Rule {
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
+    accuracy: Option<i32>,
+    maturity: Option<i32>,
     audit_logging: Option<bool>,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
@@ -576,6 +578,7 @@ pub struct RuleSet {
     arguments_limit: usize,
     argument_separator: u8,
     cookie_format: u8,
+    web_app_id: String,
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
@@ -590,6 +593,10 @@ impl RuleSet {
     /// Selected audit destination; metadata only, never opened by the engine.
     pub fn audit_destination(&self) -> Option<&AuditDestination> {
         self.audit_destination.as_ref()
+    }
+    /// Return the configured `SecWebAppId` label (empty when omitted).
+    pub fn web_app_id(&self) -> &str {
+        &self.web_app_id
     }
     /// Return the effective SecCookieFormat value (0 by default).
     pub fn cookie_format(&self) -> u8 {
@@ -820,6 +827,7 @@ impl Engine {
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
+        let mut web_app_id = String::new();
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         // ModSecurity's implicit default differs from its recommended config.
@@ -908,6 +916,14 @@ impl Engine {
                             directive.body.trim().parse().map_err(|_| {
                                 LoadError::new(line, "invalid SecArgumentsLimit value")
                             })?;
+                        continue;
+                    }
+                    "SecWebAppId" => {
+                        let value = directive.body.trim();
+                        if value.is_empty() || value.starts_with('"') || value.starts_with('\'') {
+                            return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                        }
+                        web_app_id = value.to_owned();
                         continue;
                     }
                     "SecCookieFormat" => {
@@ -1308,6 +1324,7 @@ impl Engine {
             arguments_limit,
             argument_separator,
             cookie_format,
+            web_app_id,
             unicode_map,
         })
     }
@@ -1507,6 +1524,10 @@ pub struct RuleMessage {
     pub revision: Option<String>,
     /// Optional rule severity (textual name or numeric level).
     pub severity: Option<Severity>,
+    /// Optional numeric rule accuracy metadata.
+    pub accuracy: Option<i32>,
+    /// Optional numeric rule maturity metadata.
+    pub maturity: Option<i32>,
     /// Rule-level audit-log override (`true` for `auditlog`, `false` for
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
@@ -1810,6 +1831,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
@@ -2201,6 +2223,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,

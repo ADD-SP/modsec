@@ -88,9 +88,26 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertTrue(fields["rules"].startswith("supplied_and_preserved_in_original_record"))
         self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["request.method"], "not_supplied")
-        self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["response.body"], "supplied_to_engine; consumed only if replay reaches response phase")
+        self.assertEqual(fields["response.status"], "not_supplied")
         self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
         self.assertEqual(fields["expected"], "retained; assertions not evaluated")
+
+    def test_response_field_dispositions_distinguish_empty_absent_and_unsupported(self):
+        absent = MODULE.fixture_field_dispositions({"response": None})
+        self.assertEqual(absent["response.body"], "not_supplied")
+        explicit_null = MODULE.fixture_field_dispositions({"response": {"status": None, "protocol": None, "headers": None, "body": None}})
+        for key in ("response.status", "response.protocol", "response.headers", "response.body"):
+            self.assertEqual(explicit_null[key], "explicit_null_encoded_as_absence; not_consumed")
+        empty = MODULE.fixture_field_dispositions({"response": {"status": 201, "protocol": "HTTP/1.1", "headers": {}, "body": []}})
+        for key in ("response.status", "response.headers", "response.body"):
+            self.assertEqual(empty[key], "supplied_to_engine; consumed only if replay reaches response phase")
+        self.assertEqual(empty["response.protocol"], "supplied_to_engine; consumed only if replay reaches response phase")
+        unsupported = MODULE.fixture_field_dispositions({"response": {"body": "not-chunks"}})
+        self.assertEqual(unsupported["response.body"], "unsupported_input; not_consumed")
+        self.assertEqual(unsupported["response"], "supplied_to_engine; consumed only if replay reaches response phase")
+        malformed = MODULE.fixture_field_dispositions({"response": "not-object"})
+        self.assertEqual(malformed["response"], "unsupported_input; not_consumed")
 
     def test_multiline_rules_are_individually_exact_utf8_fields(self):
         case = {"rules": ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"'],
@@ -99,7 +116,7 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
         self.assertEqual(fields[3:6], [b"GET".hex(), b"/".hex(), "0"])
         self.assertEqual(fields[6:11], ["-", "-", "-", "-", "-"])
-        self.assertEqual(fields[11:], ["0", ""])
+        self.assertEqual(fields[11:13], ["0", ""])
 
     def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
         rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
@@ -251,13 +268,21 @@ class RustStreamingBridgeTests(unittest.TestCase):
         for item, wire in zip(cases, wires):
             request = item["request"]
             expected = b"" if "body" not in request else MODULE.upstream_body_bytes(request["body"])
-            encoded = wire.split("\t")[-1]
+            parts = wire.split("\t")
+            body_index = int(parts[0]) + 10 + 2 * int(parts[int(parts[0]) + 3])
+            encoded = parts[body_index]
             self.assertEqual(bytes.fromhex(encoded), expected)
-        self.assertEqual(wires[0].split("\t")[-2:], ["0", ""])
-        self.assertEqual(wires[1].split("\t")[-2:], ["1", ""])
-        self.assertEqual(wires[2].split("\t")[-2:], ["1", ""])
-        self.assertEqual(bytes.fromhex(wires[5].split("\t")[-1]), b"caf\xc3\xa9")
-        malformed = wires[0].rsplit("\t", 1)[0] + "\tzz"
+        def body_fields(wire):
+            parts = wire.split("\t")
+            body = int(parts[0]) + 10 + 2 * int(parts[int(parts[0]) + 3])
+            return parts[body - 1:body + 1]
+        self.assertEqual(body_fields(wires[0]), ["0", ""])
+        self.assertEqual(body_fields(wires[1]), ["1", ""])
+        self.assertEqual(body_fields(wires[2]), ["1", ""])
+        self.assertEqual(bytes.fromhex(body_fields(wires[5])[1]), b"caf\xc3\xa9")
+        malformed_parts = wires[0].split("\t")
+        malformed_parts[int(malformed_parts[0]) + 10] = "zz"
+        malformed = "\t".join(malformed_parts)
         child = subprocess.run([str(self.binary)], input="\n".join(wires + [malformed]) + "\n",
                                text=True, capture_output=True, check=True)
         replies = child.stdout.splitlines()
@@ -270,11 +295,41 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("request_body=deny(status=419;rule_id=72)", replies[6])
         self.assertTrue(replies[7].startswith("frame_error\tinvalid_hex"))
 
+    def test_synthetic_response_known_answer_reaches_real_binary_phases(self):
+        import subprocess
+        case = {"rules": ["SecRuleEngine On", "SecResponseBodyAccess On",
+                          'SecRule RESPONSE_STATUS "@streq 201" "id:71,phase:3,pass"',
+                          'SecRule RESPONSE_BODY "@streq ab" "id:72,phase:4,deny,status:419"'],
+                "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
+                "response": {"status": 201, "headers": {"X-Control": "known"}, "body": ["a", "", "b"]}}
+        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                               capture_output=True, check=True).stdout.strip()
+        self.assertIn("response_body=deny(status=419;rule_id=72)", reply)
+
+    def test_joint_request_and_response_frame_discriminator(self):
+        import subprocess
+        case = {"rules": ["SecRuleEngine On", "SecRequestBodyAccess On", "SecResponseBodyAccess On",
+                          'SecRule REQUEST_BODY "@streq request-control" "id:81,phase:2,deny,status:412"',
+                          'SecRule RESPONSE_STATUS "@streq 202" "chain,id:82,phase:3,deny,status:418"',
+                          'SecRule RESPONSE_HEADERS "@contains joint" "t:none"',
+                          'SecRule RESPONSE_BODY "@streq response-control" "id:83,phase:4,deny,status:419"'],
+                "request": {"method": "POST", "uri": "/synthetic", "headers": {}, "http_version": "2.0",
+                            "body": ["request-", "control"]},
+                "client": {"ip": "192.0.2.10", "port": 12001},
+                "server": {"ip": "192.0.2.20", "port": 8081},
+                "response": {"status": 202, "protocol": "HTTP/2", "headers": {"X-Frame": "joint"},
+                             "body": ["response-", "control"]}}
+        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                               capture_output=True, check=True).stdout.strip()
+        self.assertIn("request_body=deny(status=412;rule_id=81)", reply)
+        self.assertIn("response_headers=deny(status=418;rule_id=82)", reply)
+        self.assertIn("response_body=deny(status=419;rule_id=83)", reply)
+
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
                 "expected": {"http_code": 200}, "response": {"body": ["opaque"]}}
         self.assertEqual(frame(case).split("\t")[0], "1")
-        # The driver deliberately labels such a reply phase1_only_incomplete;
+        # The driver labels a complete ordered phase reply as all-phases observed;
         # a phase observation is not an assertion match.
         self.assertIn("body", case["response"])
 
@@ -288,7 +343,7 @@ class RustStreamingBridgeTests(unittest.TestCase):
         denied = {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 418}]}
         result = MODULE.assertion_dispositions({"http_code": 418, "debug_log": "opaque"}, denied)
         self.assertEqual((result["http_code"]["disposition"], result["http_code"]["actual"]), ("matched", 418))
-        self.assertEqual(result["http_code"]["mapping"], "public phase outcome Deny.status")
+        self.assertEqual(result["http_code"]["mapping"], "last public phase Outcome carrying an intervention status")
         self.assertEqual(result["debug_log"]["disposition"], "not_evaluated")
         continued = MODULE.assertion_dispositions({"http_code": 200}, {"kind": "acceptance", "stages": []})
         self.assertEqual(continued["http_code"]["disposition"], "not_evaluated")
@@ -372,11 +427,11 @@ class RustStreamingBridgeTests(unittest.TestCase):
         rows = [json.loads(line) for line in output.getvalue().splitlines()]
         records = [row for row in rows if "source" in row]
         self.assertEqual([row["disposition"] for row in records],
-                         ["stage_execution_error", "phase1_only_incomplete"])
+                         ["stage_execution_error", "all_phases_observed_incomplete"])
         self.assertEqual(records[0]["actual"]["kind"], "stage_execution_error")
         self.assertEqual(rows[-1]["summary"],
                          {"cases": 2, "replayed": 1, "unsupported": 0, "errors": 1,
-                          "dispositions": {"stage_execution_error": 1, "phase1_only_incomplete": 1}})
+                          "dispositions": {"stage_execution_error": 1, "all_phases_observed_incomplete": 1}})
 
 class RustObservationTests(unittest.TestCase):
     def test_error_categories_are_not_conflated_with_rejection(self):
@@ -433,10 +488,10 @@ class AssertionDispositionTests(unittest.TestCase):
                  contextlib.redirect_stdout(output):
                 self.assertEqual(MODULE.main(), 0)
         row = next(json.loads(line) for line in output.getvalue().splitlines() if '"source"' in line)
-        self.assertEqual(row["disposition"], "phase1_only_incomplete")
+        self.assertEqual(row["disposition"], "all_phases_observed_incomplete")
         fields = row["field_disposition"]
         self.assertEqual(fields["request.body"], "supplied_to_engine")
-        self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["response.body"], "supplied_to_engine; consumed only if replay reaches response phase")
         self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
 
     def test_each_assertion_has_explicit_missing_mapping_and_provenance(self):
