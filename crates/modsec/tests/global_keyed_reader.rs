@@ -687,13 +687,8 @@ fn global_expiry_original_two_second_sequence_keeps_uppercase_value() {
             .iter()
             .filter_map(|m| m.message.as_deref())
             .collect();
-        if uri == "/seed" {
-            assert!(labels.contains(&"positive-apple"));
-            assert!(labels.contains(&"baseline-apple"));
-        } else {
-            assert!(labels.contains(&"positive-apple"));
-            assert!(labels.contains(&"baseline-apple"));
-        }
+        assert!(labels.contains(&"positive-apple"));
+        assert!(labels.contains(&"baseline-apple"));
     }
     std::thread::sleep(Duration::from_millis(2500));
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/read-after-natural-wait"));
