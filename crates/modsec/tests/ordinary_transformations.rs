@@ -216,7 +216,7 @@ fn phase_default_transformations_execute_and_rule_none_resets_them() {
         let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
         tx.process_request_headers().unwrap()
     };
-    let source = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\" \"t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93340,phase:1,deny,status:403\"\n";
+    let source = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93340,phase:1,deny,status:403\"\n";
     assert_eq!(
         run_source(source),
         Outcome::Deny {
@@ -225,7 +225,7 @@ fn phase_default_transformations_execute_and_rule_none_resets_them() {
         }
     );
 
-    let explicit = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\" \"t:none\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93341,phase:1,deny,status:403,t:lowercase\"\n";
+    let explicit = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93341,phase:1,deny,status:403,t:lowercase\"\n";
     assert_eq!(
         run_source(explicit),
         Outcome::Deny {
@@ -234,7 +234,7 @@ fn phase_default_transformations_execute_and_rule_none_resets_them() {
         }
     );
 
-    let reset = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\" \"t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq APPLE\" \"id:93342,phase:1,deny,status:403,t:none\"\n";
+    let reset = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq APPLE\" \"id:93342,phase:1,deny,status:403,t:none\"\n";
     assert_eq!(
         run_source(reset),
         Outcome::Deny {
@@ -243,7 +243,7 @@ fn phase_default_transformations_execute_and_rule_none_resets_them() {
         }
     );
 
-    let reset_then_own = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\" \"t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93343,phase:1,deny,status:403,t:none,t:lowercase\"\n";
+    let reset_then_own = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:lowercase\"\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq apple\" \"id:93343,phase:1,deny,status:403,t:none,t:lowercase\"\n";
     assert_eq!(
         run_source(reset_then_own),
         Outcome::Deny {
