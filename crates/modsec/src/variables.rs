@@ -416,15 +416,14 @@ impl RequestVariables {
                     bytes: Cow::Borrowed(protocol),
                 }]
             }),
-            // v3.0.17 exposes only the media type token (not parameters or
-            // the complete Content-Type field). Preserve the field's bytes.
+            // v3.0.17 exposes the pre-parameter media type token without
+            // trimming its bytes. Whitespace around the token is observable.
             b"RESPONSE_CONTENT_TYPE" => request.response_headers().map(|headers| {
                 let value = headers
                     .iter()
                     .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                     .map_or(&[][..], |header| header.value);
                 let token = value.split(|byte| *byte == b';').next().unwrap_or_default();
-                let token = trim_ascii(token);
                 vec![Value {
                     key: None,
                     bytes: Cow::Borrowed(token),
@@ -628,16 +627,6 @@ impl RequestVariables {
             })
             .collect()
     }
-}
-
-fn trim_ascii(mut bytes: &[u8]) -> &[u8] {
-    while bytes.first().is_some_and(u8::is_ascii_whitespace) {
-        bytes = &bytes[1..];
-    }
-    while bytes.last().is_some_and(u8::is_ascii_whitespace) {
-        bytes = &bytes[..bytes.len() - 1];
-    }
-    bytes
 }
 
 fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {

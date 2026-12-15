@@ -11,7 +11,7 @@ fn exposes_media_type_token_at_response_header_phase_only() {
     let rules = rules();
     let headers = [Header {
         name: b"cOnTeNt-TyPe",
-        value: b"  text/html ; charset=utf-8",
+        value: b"text/html; charset=utf-8",
     }];
     let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
@@ -22,6 +22,13 @@ fn exposes_media_type_token_at_response_header_phase_only() {
             rule_id: 53701
         }
     );
+
+    let padded = [Header {
+        name: b"Content-Type",
+        value: b"  text/html ; charset=utf-8",
+    }];
+    let mut padded_tx = rules.transaction(Request::new("GET").with_response_headers(&padded));
+    assert_eq!(padded_tx.process_response_headers().unwrap(), Outcome::Continue);
 
     let mut missing = rules.transaction(Request::new("GET"));
     assert_eq!(
@@ -37,4 +44,25 @@ fn exposes_media_type_token_at_response_header_phase_only() {
         reused.process_response_headers().unwrap(),
         Outcome::Continue
     );
+}
+
+#[test]
+fn response_content_type_preserves_token_whitespace() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq application/x-pear\" \"id:53702,phase:3,deny,status:452\"\n")
+        .unwrap();
+
+    // The media-type projection ends at `;`, but does not trim the bytes
+    // before it. These controls distinguish leading and trailing padding.
+    for (value, expected) in [
+        (&b"application/x-pear; charset=utf-8"[..], true),
+        (&b" application/x-pear; charset=utf-8"[..], false),
+        (&b"application/x-pear ; charset=utf-8"[..], false),
+        (&b"application/x-pear"[..], true),
+    ] {
+        let headers = [Header { name: b"Content-Type", value }];
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+        let outcome = tx.process_response_headers().unwrap();
+        assert_eq!(matches!(outcome, Outcome::Deny { rule_id: 53702, .. }), expected, "value={value:?}, outcome={outcome:?}");
+    }
 }
