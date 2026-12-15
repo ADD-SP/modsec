@@ -176,6 +176,35 @@ fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() 
 }
 
 #[test]
+fn multipart_status_is_retained_for_later_phase_rules() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:209953,phase:3,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"b\"",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209953,
+        }
+    );
+}
+
+#[test]
 fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     let rules = modsec::Engine
         .load(concat!(
