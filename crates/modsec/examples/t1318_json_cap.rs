@@ -44,7 +44,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             tx.request_body_arguments(),
             tx.messages()
                 .iter()
-                .map(|m| (m.rule_id, m.message.as_deref()))
+                .map(|m| (m.rule_id, m.message.as_deref(), m.logdata.as_deref()))
                 .collect::<Vec<_>>(),
         );
         if matches!(phase2, Ok(Outcome::RequestBodyRejected { .. })) {
