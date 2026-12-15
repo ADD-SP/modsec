@@ -663,7 +663,11 @@ impl TransactionState {
         let expanded_name;
         let name_bytes = if raw_name.windows(2).any(|window| window == b"%{") {
             expanded_name = self.expand_bytes_with_rule_revision(
-                raw_name, matched, request_method, request, rule_revision,
+                raw_name,
+                matched,
+                request_method,
+                request,
+                rule_revision,
             )?;
             expanded_name.as_slice()
         } else {
