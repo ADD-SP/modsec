@@ -361,3 +361,134 @@ fn malformed_global_assignment_macro_remains_a_typed_transaction_error() {
         ))
     ));
 }
+
+
+#[test]
+fn ordinary_setvar_unset_deletes_only_the_bound_global_member() {
+    use modsec::collections::GlobalCollection;
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    host.set_for("fruit", "label", b"seed".to_vec()).unwrap();
+    host.set_for("fruit", "other", b"keep".to_vec()).unwrap();
+    host.set_for("vehicle", "label", b"isolated".to_vec())
+        .unwrap();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217100,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217101,phase:1,pass,nolog,setvar:!GLOBAL.label\"\n",
+        "SecRule GLOBAL.label \"@streq seed\" \"id:217102,phase:1,deny,status:403\"\n",
+    )).unwrap().with_global_state(&state);
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(host.get_for("fruit", "label").unwrap(), None);
+    assert_eq!(
+        host.get_for("fruit", "other").unwrap(),
+        Some(b"keep".to_vec())
+    );
+    assert_eq!(
+        host.get_for("vehicle", "label").unwrap(),
+        Some(b"isolated".to_vec())
+    );
+    let mut nonmatch = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        nonmatch.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
+fn global_unset_transitions_preserve_other_state_and_are_repeatable() {
+    use modsec::collections::GlobalCollection;
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    host.set_for("fruit", "label", b"pear".to_vec()).unwrap();
+    host.set_for("fruit", "other", b"untouched".to_vec())
+        .unwrap();
+    host.set_for("other-fruit", "label", b"plum".to_vec())
+        .unwrap();
+    let unset = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217200,phase:1,initcol:global=fruit,pass,nolog,setvar:TX.local=preserved\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:217201,phase:1,pass,nolog,setvar:!GLOBAL.label\"\n",
+    )).unwrap().with_global_state(&state);
+    let assign = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217210,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq ASSIGN\" \"id:217211,phase:1,pass,nolog,setvar:GLOBAL.label=apple\"\n",
+    )).unwrap().with_global_state(&state);
+    for method in ["DELETE", "DELETE"] {
+        let mut tx = unset.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(host.get_for("fruit", "label").unwrap(), None);
+        assert_eq!(
+            host.get_for("fruit", "other").unwrap(),
+            Some(b"untouched".to_vec())
+        );
+        assert_eq!(
+            host.get_for("other-fruit", "label").unwrap(),
+            Some(b"plum".to_vec())
+        );
+    }
+    // An absent member stays absent; a new transaction initialized to the same
+    // key sees that absence while a distinct key retains its own value.
+    let mut same = unset.transaction(Request::new("GET"));
+    assert_eq!(same.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(host.get_for("fruit", "label").unwrap(), None);
+    let distinct = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:217220,phase:1,initcol:global=other-fruit,pass,nolog\"\n",
+            "SecRule GLOBAL.label \"@streq plum\" \"id:217221,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&state);
+    let mut other = distinct.transaction(Request::new("GET"));
+    assert_eq!(
+        other.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 217221
+        }
+    );
+    let mut writer = assign.transaction(Request::new("ASSIGN"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"apple".to_vec())
+    );
+    let readback = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:217240,phase:1,initcol:global=fruit,pass,nolog\"\n",
+            "SecRule GLOBAL.label \"@streq apple\" \"id:217241,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&state);
+    let mut check_tx = readback.transaction(Request::new("GET"));
+    assert_eq!(
+        check_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 217241
+        }
+    );
+}
+
+#[test]
+fn global_unset_invalid_member_is_load_error_without_mutation() {
+    use modsec::collections::GlobalCollection;
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    host.set_for("fruit", "label", b"keep".to_vec()).unwrap();
+    let invalid = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217230,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:217231,phase:1,pass,nolog,setvar:!GLOBAL.\"\n",
+    )).unwrap().with_global_state(&state);
+    let mut tx = invalid.transaction(Request::new("DELETE"));
+    assert!(tx.process_request_headers().is_err());
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"keep".to_vec())
+    );
+}
