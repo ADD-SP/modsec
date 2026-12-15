@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
@@ -46,7 +47,9 @@ def rows():
         if item["category"] != "operators":
             continue
         case = item["case"]
-        yield item, case
+        # Bind each position to the exact fixture bytes, not just its display path.
+        digest = hashlib.sha256((INVENTORY.parent / item["source"]).read_bytes()).hexdigest()
+        yield {**item, "source_sha256": digest}, case
 
 
 def decode_expectation(raw):
@@ -190,7 +193,12 @@ def main():
             counts["assertion_fail"] += verdict == "fail"
             out.write(json.dumps({"id": f"{meta['category']}:{meta['source']}#{meta['ordinal']}",
                 "category": meta["category"], "source": meta["source"], "ordinal": meta["ordinal"],
-                "case": case, "input": case.get("input"), "param": case.get("param"), "expected_raw": expected_raw,
+                "source_sha256": meta.get("source_sha256"), "case": case,
+                "input": case.get("input"), "param": case.get("param"),
+                "effective_input_hex": upstream_input(case.get("input", "")),
+                "effective_param_hex": encode(case.get("param")),
+                "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
+                "expected_raw": expected_raw,
                 "expected": expected, "observation": observation, "assertion": verdict,
                 "adapter_error": error,
                 "adapter_returncode": result.get("adapter_returncode"),

@@ -21,6 +21,7 @@ struct Entry {
 enum StorageKey {
     Legacy(Collection, String),
     ScopedGlobal(String, String),
+    ScopedResource(String, String),
 }
 type CollectionValues = HashMap<StorageKey, Entry>;
 
@@ -103,6 +104,114 @@ impl GlobalCollection {
         GlobalBinding {
             store: self.store.clone(),
         }
+    }
+}
+
+/// Shared, application-owned backing state for explicitly keyed RESOURCE data.
+///
+/// This safe-Rust component does not add SecLang parsing or transaction
+/// integration. Clone to share state; construct separately to isolate apps.
+#[derive(Debug, Clone, Default)]
+pub struct ResourceCollection {
+    store: CollectionStore,
+}
+
+impl ResourceCollection {
+    /// Create an isolated RESOURCE namespace.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Bind a transaction to an exact, non-empty literal resource key.
+    pub fn bind(&self, key: impl Into<String>) -> Result<ResourceBinding, ResourceBindingError> {
+        let key = key.into();
+        if key.is_empty() {
+            return Err(ResourceBindingError::EmptyKey);
+        }
+        Ok(ResourceBinding {
+            store: self.store.clone(),
+            key,
+        })
+    }
+}
+
+/// Invalid RESOURCE binding request.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResourceBindingError {
+    EmptyKey,
+}
+impl std::fmt::Display for ResourceBindingError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("RESOURCE key must not be empty")
+    }
+}
+impl std::error::Error for ResourceBindingError {}
+
+/// Transaction-local view into one literal RESOURCE key.
+#[derive(Debug, Clone)]
+pub struct ResourceBinding {
+    store: CollectionStore,
+    key: String,
+}
+impl ResourceBinding {
+    /// Return the literal key selected for this binding.
+    pub fn key(&self) -> &str {
+        &self.key
+    }
+    /// Read a named member.
+    pub fn get(&self, member: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.get_global_key(StorageKey::ScopedResource(
+            self.key.clone(),
+            member.to_owned(),
+        ))
+    }
+    /// Insert or overwrite a named member.
+    pub fn set(
+        &self,
+        member: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.store.store_or_update_global_key(
+            StorageKey::ScopedResource(self.key.clone(), member.into()),
+            value,
+        )
+    }
+    /// Remove a member, returning its prior value when present.
+    pub fn unset(&self, member: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.delete_global_key(StorageKey::ScopedResource(
+            self.key.clone(),
+            member.to_owned(),
+        ))
+    }
+}
+
+#[cfg(test)]
+mod resource_binding_tests {
+    use super::ResourceCollection;
+
+    #[test]
+    fn literal_binding_shares_members_but_isolates_keys_and_applications() {
+        let app = ResourceCollection::new();
+        assert!(app.bind("").is_err());
+        let fruit = app.bind("fruit").unwrap();
+        let reader = app.clone().bind("fruit").unwrap();
+        let other = app.bind("vegetable").unwrap();
+        fruit.set("label", b"apple".as_slice()).unwrap();
+        assert_eq!(reader.get("label").unwrap(), Some(b"apple".to_vec()));
+        assert_eq!(other.get("label").unwrap(), None);
+        fruit.set("label", b"pear".to_vec()).unwrap();
+        assert_eq!(reader.get("label").unwrap(), Some(b"pear".to_vec()));
+        assert_eq!(fruit.unset("label").unwrap(), Some(b"pear".to_vec()));
+        assert_eq!(reader.get("label").unwrap(), None);
+        assert_eq!(app.bind("fruit").unwrap().key(), "fruit");
+        assert_eq!(
+            ResourceCollection::new()
+                .bind("fruit")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            None
+        );
     }
 }
 

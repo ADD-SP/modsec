@@ -111,6 +111,15 @@ def assertion_dispositions(expected, actual=None):
                        "mapping": None, "provenance": provenance,
                        "reason": "no verified assertion-to-public-observation mapping"}
             for key, value in expected.items()}
+    # A failed/gated prerequisite means later phases were not run. Preserve
+    # their original expectations, but do not score any assertion from partial
+    # observations (including an earlier phase's intervention status).
+    if isinstance(actual, dict) and actual.get("kind") in (
+            "stage_execution_error", "frame_error", "not_available"):
+        for key, value in expected.items():
+            result[str(key)].update(expected=value, disposition="not_evaluated",
+                                    reason="prerequisite or stage execution did not complete")
+        return result
     # The runner's actions() updates status from each actual intervention;
     # therefore the last phase outcome carrying a status is authoritative.
     # Continue does not imply an HTTP status.
