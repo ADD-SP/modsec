@@ -207,6 +207,33 @@ fn highest_severity_macro_tracks_minimum_and_is_transaction_local() {
 }
 
 #[test]
+fn highest_severity_is_an_ordinary_target_and_tracks_only_matched_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1180,phase:1,pass,log,msg:'high',severity:WARNING\"\n",
+        "SecRule HIGHEST_SEVERITY \"@eq 4\" \"id:1181,phase:1,pass,log,msg:'numeric marker',severity:2\"\n",
+        "SecRule HIGHEST_SEVERITY \"@streq 2\" \"id:1182,phase:1,pass,log,msg:'string marker'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1183,phase:1,pass,log,msg:'fresh=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(
+        get.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("high"), Some("numeric marker"), Some("string marker")]
+    );
+    assert_eq!(get.messages()[0].severity, Some(Severity::Warning));
+    assert_eq!(get.messages()[1].severity, Some(Severity::Numeric(2)));
+
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert_eq!(post.messages()[0].message.as_deref(), Some("fresh=255"));
+    assert_eq!(post.messages().len(), 1);
+}
+
+#[test]
 fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
     for (id, actions) in [
         (

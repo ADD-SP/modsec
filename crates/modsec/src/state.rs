@@ -28,6 +28,10 @@ impl Default for TransactionState {
 }
 
 impl TransactionState {
+    pub(crate) fn highest_severity(&self) -> i32 {
+        self.highest_severity
+    }
+
     pub(crate) fn update_highest_severity(&mut self, severity: &crate::Severity) {
         let value = match severity {
             crate::Severity::Emergency => 0,
