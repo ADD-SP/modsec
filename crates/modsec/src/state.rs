@@ -374,20 +374,16 @@ impl TransactionState {
             // Scalar request variables (including aggregate argument sizes)
             // use the same resolver as ordinary rule targets. Preserve the
             // resolver's byte representation and surface resolver failures.
-            if !reference_bytes.contains(&b':') && !reference_bytes.contains(&b'.') {
-                if let Some(request) = request {
-                    if let Some(values) =
-                        crate::RequestVariables::try_resolve(request, reference_bytes).map_err(
-                            |error| StateError::InvalidMacro(format!("{reference}: {error}")),
-                        )?
-                    {
-                        if values.len() == 1 {
-                            output.extend_from_slice(&values[0].bytes);
-                            remaining = &after[end + 1..];
-                            continue;
-                        }
-                    }
-                }
+            if !reference_bytes.contains(&b':')
+                && !reference_bytes.contains(&b'.')
+                && let Some(request) = request
+                && let Some(values) = crate::RequestVariables::try_resolve(request, reference_bytes)
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                && values.len() == 1
+            {
+                output.extend_from_slice(&values[0].bytes);
+                remaining = &after[end + 1..];
+                continue;
             }
             let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
                 prefix.eq_ignore_ascii_case(b"ARGS")
