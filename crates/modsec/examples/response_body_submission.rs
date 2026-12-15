@@ -39,11 +39,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 value: content_length.as_bytes(),
             },
         ];
-        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/fruit")
+                .with_protocol(b"1.1")
+                .with_response_status(200)
+                .with_response_protocol(b"HTTP/1.1")
+                .with_response_headers(&headers),
+        );
         let phase3 = tx.process_response_headers()?;
         let submission = tx.submit_response_body(body)?;
         println!(
-            "case={label} phase3={phase3:?} submission={submission:?} host={:?} retained={:?}",
+            "case={label} phase3={phase3:?} status={:?} protocol={:?} submission={submission:?} host={:?} retained={:?}",
+            tx.response_status(),
+            tx.response_protocol(),
             tx.response_body(),
             tx.retained_response_body()
         );
