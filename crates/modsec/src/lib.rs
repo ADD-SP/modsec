@@ -735,6 +735,11 @@ enum RuleAction {
     },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
+    /// Add or remove an ordinary audit part in this transaction.
+    ModifyAuditPart {
+        part: AuditLogPart,
+        add: bool,
+    },
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Select XML request-body parsing for later request-body phases.
@@ -998,6 +1003,7 @@ impl RuleSet {
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
+            audit_parts: Some(self.audit_log_parts.clone()),
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
@@ -2193,6 +2199,7 @@ pub struct Transaction<'s, 'r> {
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
+    audit_parts: Option<Vec<AuditLogPart>>,
     global_binding: collections::GlobalBinding,
     labels: Vec<String>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
@@ -2483,7 +2490,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.audit_decision != Some(true) {
             return None;
         }
-        let requested = self.ruleset.audit_log_parts.to_vec();
+        let requested = self
+            .audit_parts
+            .as_ref()
+            .unwrap_or(&self.ruleset.audit_log_parts);
         // v3.0.17 serial output is canonical regardless of directive order;
         // preserve that observable ordering in this host-side projection.
         let parts = [
@@ -2796,6 +2806,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
+            &mut self.audit_parts,
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
@@ -3322,6 +3333,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
+            &mut self.audit_parts,
             &self.collections,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
