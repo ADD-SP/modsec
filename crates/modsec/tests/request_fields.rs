@@ -1720,7 +1720,7 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
     };
 
     for mode in ["On", "OnlyArgs"] {
-        let rules = load(mode, "ARGS:xml.color");
+        let rules = load(mode, "ARGS:xml.root.color");
         let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
         tx.process_request_headers().unwrap();
         assert_eq!(
@@ -1737,15 +1737,15 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
                 .map(|arg| (arg.name.as_bytes(), arg.value.as_bytes()))
                 .collect::<Vec<_>>(),
             [
-                (&b"xml.color"[..], &b"blue"[..]),
-                (&b"xml.fruit"[..], &b"apple"[..]),
-                (&b"xml.fruit"[..], &b"pear"[..])
+                (&b"xml.root.color"[..], &b"blue"[..]),
+                (&b"xml.root.fruit"[..], &b"apple"[..]),
+                (&b"xml.root.fruit"[..], &b"pear"[..])
             ]
         );
     }
 
     // Off is the default and does not create XML-derived ARGS.
-    let off_rules = load("Off", "ARGS:xml.color");
+    let off_rules = load("Off", "ARGS:xml.root.color");
     let mut off = off_rules.transaction(Request::new("POST").with_request_body(body));
     off.process_request_headers().unwrap();
     assert_eq!(
@@ -1762,6 +1762,30 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
         tx.process_request_body().unwrap(),
         modsec::Outcome::Continue
     );
+}
+
+#[test]
+fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
+    for (body, key, old_key) in [
+        (&b"<root><fruit>apple</fruit></root>"[..], "xml.root.fruit", "xml.fruit"),
+        (&b"<fruit>apple</fruit>"[..], "xml.fruit", "xml.root.fruit"),
+    ] {
+        let rule = |name: &str, id: u32| {
+            modsec::Engine.load(&format!(
+                "SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:{},phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:{} \"@streq apple\" \"id:{},phase:2,deny,status:403\"\n", id, name, id + 1
+            )).unwrap()
+        };
+        let rules = rule(key, 209940);
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Deny { status: 403, rule_id: 209941 });
+        assert_eq!(tx.request_body_arguments().unwrap()[0].name.as_bytes(), key.as_bytes());
+
+        let rules = rule(old_key, 209942);
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Continue);
+    }
 }
 
 #[test]

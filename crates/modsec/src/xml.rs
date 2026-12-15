@@ -14,6 +14,8 @@ pub struct XmlValue {
     pub value: String,
     /// Attribute name, or `None` for an element.
     pub attribute: Option<String>,
+    /// Absolute element path used for XML-derived argument names.
+    pub(crate) element_path: Option<String>,
 }
 
 /// Extract ordinary leaf element text as name/value pairs in document order.
@@ -32,10 +34,18 @@ pub(crate) fn leaf_arguments(source: &str) -> Result<Vec<XmlValue>, XmlError> {
             let value = element_string_value(node);
             (!value.is_empty()).then(|| XmlValue {
                 value,
-                attribute: Some(node.tag_name().name().to_owned()),
+                attribute: None,
+                element_path: Some(element_path(node)),
             })
         })
         .collect())
+}
+
+fn element_path(node: Node<'_, '_>) -> String {
+    let mut names: Vec<_> = node.ancestors().filter(Node::is_element)
+        .map(|element| element.tag_name().name().to_owned()).collect();
+    names.reverse();
+    names.join(".")
 }
 
 /// XML parsing or unsupported selector failure.
@@ -68,6 +78,7 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
         "/*" => Ok(vec![XmlValue {
             value: element_string_value(root),
             attribute: None,
+            element_path: None,
         }]),
         "//@*" => Ok(document
             .descendants()
@@ -77,6 +88,7 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
                     .map(|attribute| XmlValue {
                         value: attribute.value().to_owned(),
                         attribute: Some(attribute.name().to_owned()),
+                        element_path: None,
                     })
                     .collect::<Vec<_>>()
             })
@@ -95,6 +107,7 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
                     node.attribute(name).map(|attribute| XmlValue {
                         value: attribute.to_owned(),
                         attribute: Some(name.to_owned()),
+                        element_path: None,
                     })
                 })
                 .collect())
