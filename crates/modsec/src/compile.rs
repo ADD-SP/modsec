@@ -281,11 +281,11 @@ pub(super) fn compile(
     // responsible for validating declarations and duplicate defaults.
     let mut future_phase_transforms: [Option<Vec<String>>; 5] = std::array::from_fn(|_| None);
     for statement in &statements {
-        if let Statement::DefaultAction { body, .. } = statement {
-            if let Ok((default, _)) = crate::defaults::lower_with_metadata(body) {
-                future_phase_transforms[default.phase as usize - 1] =
-                    Some(default.transformations);
-            }
+        if let Statement::DefaultAction { body, .. } = statement
+            && let Ok((default, _)) = crate::defaults::lower_with_metadata(body)
+        {
+            future_phase_transforms[default.phase as usize - 1] =
+                Some(default.transformations);
         }
     }
     let mut mode = None;
