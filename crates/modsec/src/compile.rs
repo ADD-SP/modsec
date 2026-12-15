@@ -419,6 +419,9 @@ pub(super) fn compile(
                     accuracy: None,
                     maturity: None,
                     audit_logging: None,
+                    inventory_kind: None,
+                    inventory_declared_id: None,
+                    inventory_chained: false,
                 });
             }
             Statement::TargetUpdate {
@@ -1134,6 +1137,9 @@ pub(super) fn compile(
                     accuracy,
                     maturity,
                     audit_logging,
+                    inventory_kind: Some(crate::EnrolledRuleKind::SecAction),
+                    inventory_declared_id: Some(id),
+                    inventory_chained: false,
                 });
             }
             Statement::Engine { value, line } => {
@@ -2395,6 +2401,9 @@ pub(super) fn compile(
                             .filter(|d| d.audit_log_explicit)
                             .map(|d| d.audit_log)
                     }),
+                    inventory_kind: Some(crate::EnrolledRuleKind::SecRule),
+                    inventory_declared_id: explicit_id.then_some(id),
+                    inventory_chained: chain,
                 });
             }
         }

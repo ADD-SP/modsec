@@ -2724,6 +2724,9 @@ mod tests {
                 accuracy: None,
                 maturity: None,
                 audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -2752,6 +2755,9 @@ mod tests {
                 accuracy: None,
                 maturity: None,
                 audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -2780,6 +2786,9 @@ mod tests {
                 accuracy: None,
                 maturity: None,
                 audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
             },
         ];
         assert_eq!(
@@ -2936,6 +2945,9 @@ mod tests {
             accuracy: None,
             maturity: None,
             audit_logging: None,
+            inventory_kind: None,
+            inventory_declared_id: None,
+            inventory_chained: false,
         };
         let rules = [
             make(
