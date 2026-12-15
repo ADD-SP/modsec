@@ -154,7 +154,7 @@ mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    UploadMetadata, parse_form, parse_query, parse_query_with_separator,
+    ResponseBodyBuilder, UploadMetadata, parse_form, parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;

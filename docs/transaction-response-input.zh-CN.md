@@ -16,3 +16,4 @@ tx.attach_response_body(&body)?;
 tx.process_response_body()?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
+对于分段到达的宿主响应体，可使用 `ResponseBodyBuilder` 在调用方累积字节片段（空片段也可），然后在第 4 阶段前一次性附加其切片。这是调用方持有的完整响应体累积，不是增量规则求值或有界流式处理：完整字节由调用方保留并由事务借用。照常配置响应体 MIME、访问和大小限制；限制在附加后执行第 4 阶段时生效。`attach_response_body` 原有的单次附加及阶段保护仍适用。

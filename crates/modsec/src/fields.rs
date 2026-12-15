@@ -4,6 +4,42 @@
 
 use std::{error::Error, fmt};
 
+/// Owned response bytes assembled from caller-supplied pieces before attachment.
+///
+/// This deliberately does not perform transaction processing or I/O. Call
+/// [`Transaction::attach_response_body`](crate::Transaction::attach_response_body)
+/// with [`as_slice`](Self::as_slice) once assembly is complete; the transaction
+/// then borrows this buffer for its lifetime.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct ResponseBodyBuilder(Vec<u8>);
+
+impl ResponseBodyBuilder {
+    /// Create an empty response-body buffer. An empty assembled body is present-empty.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Append one byte piece without interpreting or decoding it.
+    pub fn push(&mut self, piece: &[u8]) {
+        self.0.extend_from_slice(piece);
+    }
+
+    /// Borrow the assembled bytes for attachment to a transaction.
+    pub fn as_slice(&self) -> &[u8] {
+        &self.0
+    }
+
+    /// Return the assembled byte count.
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    /// Whether no bytes have been accumulated.
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
 /// A request's method, borrowed for its transaction's lifetime.
 #[derive(Debug, Clone, Copy)]
 pub struct Request<'a> {
