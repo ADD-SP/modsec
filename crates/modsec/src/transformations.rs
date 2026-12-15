@@ -781,8 +781,7 @@ fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     for &byte in value.as_ref() {
         if byte == b' ' {
             output.push(b'+');
-        } else if byte == b'*' || byte.is_ascii_alphanumeric()
-        {
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
             output.push(byte);
         } else {
             output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
