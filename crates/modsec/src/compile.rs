@@ -1410,7 +1410,7 @@ pub(super) fn compile(
                             && !(target.variable.eq_ignore_ascii_case("RULE")
                                 && target
                                     .selector
-                                    .as_deref()
+                                    .as_ref()
                                     .is_some_and(|s| s.eq_ignore_ascii_case("id")))
                             && variables.get(&family).is_none()
                         {
