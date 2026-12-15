@@ -131,6 +131,7 @@ peg::parser! {
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+        pub rule rule_remove_by_id_line() = is(lexer::Token::SecRuleRemoveById) number() eol()
     }
 }
 
@@ -1200,6 +1201,21 @@ impl Engine {
                     .trim()
                     .to_owned();
                 statements.push(compile::Statement::Engine { value, line });
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name.eq_ignore_ascii_case("SecRuleRemoveById")
+            {
+                statements.push(compile::Statement::RemoveById {
+                    operands: directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned(),
+                    line,
+                });
                 continue;
             }
             if let Ok(action) = statement::parse_action(text) {
