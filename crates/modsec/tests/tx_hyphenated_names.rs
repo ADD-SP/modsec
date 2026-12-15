@@ -39,3 +39,24 @@ fn literal_hyphenated_tx_declaration_is_readable_by_later_rule() {
         }
     );
 }
+
+#[test]
+fn repeated_internal_hyphens_work_in_literal_assignment_update_and_selector() {
+    let engine = Engine
+        .load(
+            "SecRuleEngine On\n\
+             SecAction \"id:935020,phase:1,pass,nolog,setvar:TX.bad--label=apple\"\n\
+             SecRule TX:BAD--LABEL \"@streq apple\" \"id:935021,phase:1,pass,nolog,setvar:TX.bad--label=pear\"\n\
+             SecRule TX:bad--label \"@streq pear\" \"id:935022,phase:1,deny,status:433\"\n",
+        )
+        .expect("repeated internal hyphens are accepted in rule-language TX names");
+    let mut tx = engine.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 433,
+            rule_id: 935022
+        }
+    );
+    assert!(tx.tx_get("bad--label").is_err());
+}

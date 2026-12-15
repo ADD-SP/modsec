@@ -1,0 +1,11 @@
+# READBACK-QUERY-001 — parsed URI arguments in public transaction readback
+
+- **Category:** semantic difference
+- **Status:** repaired in current branch; independent fixed-main/native-scope confirmation pending
+- **Scope:** `Transaction::readback` for parsed query source (`ARGS_GET`, combined `ARGS`, and keyed labels); JSON origin and body evaluation are explicitly out of scope.
+- **Finding:** public fixture from PR #529 comment 7740756905 used `GET /p?q=red&q=green`, duplicate `X-Flag` values, and rules that deny on `ARGS_GET:q` matching `red`. Rust phase-1 evaluation denied as expected, but public `readback(ARGS_GET:q)` returned `Some([])`; absent label also returned `Some([])`. Native v3.0.17 public-API probe on the same inputs observed loaded=3, phase1=1, intervention=1/status 431 for positive and no intervention for negative. Native raw argument values and messages were not observed, so this is evidence of the host-decision/readback mismatch in Rust, not native raw-readback semantics.
+- **Fix:** after normal phase-1 processing populated the transaction's existing parsed URI argument source, readback consults that source for `ARGS_GET` and `ARGS`. It preserves byte values, duplicate ordering, empty values and existing explicit host source precedence. It does not trigger query parsing. Request-body processing logic is unchanged.
+- **Regression:** `crates/modsec/tests/transaction_readback.rs` verifies pre-phase no-implicit-parse, duplicate and empty query fields, keyed `ARGS`/`ARGS_GET`, missing labels, explicit source precedence, and existing form/header/TX behavior.
+- **Host-only distinctions:** absent URI source is `None`; a present empty query is `Some(vec![])` after phase 1. A selected missing key on a present source is `Some(vec![])`. These are this API's source/collection conventions, not assertions about native internal storage.
+- **Native observability limitation:** the public native probe reports phase status/intervention, not later rule messages or direct raw values. No evidence currently establishes native distinctions among empty, missing and duplicate values through a native later rule; retain this limitation rather than claiming exact parity. No JSON-origin or request-body evaluation change is included.
+- **Reproduce Rust:** `cargo test --workspace --locked -p modsec --test transaction_readback`.

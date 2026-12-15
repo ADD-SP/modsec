@@ -1168,6 +1168,48 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
 }
 
 #[test]
+fn root_json_array_labels_are_available_to_later_phase_rules() {
+    let rules = modsec::Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:998101,phase:1,pass,ctl:requestBodyProcessor=JSON"
+SecRule ARGS:json.array_0.label "@streq apple" "id:998102,phase:2,deny,status:403"
+"#,
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"[{"label":"apple"},["pear"],"plum",{"label":"lime"}]"#),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 998102
+        }
+    );
+    assert_eq!(
+        tx.request_body_arguments()
+            .unwrap()
+            .iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>(),
+        vec![
+            (b"json.array_0.label".as_slice(), b"apple".as_slice()),
+            (b"json.array_1.array_0", b"pear"),
+            (b"json.array_2", b"plum"),
+            (b"json.array_3.label", b"lime"),
+        ]
+    );
+}
+
+#[test]
 fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [Header {
@@ -1341,7 +1383,7 @@ fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() 
 }
 
 #[test]
-fn request_body_length_is_zero_in_phase_one_and_matches_body_in_phase_two() {
+fn request_body_length_is_empty_in_phase_one_and_matches_body_in_phase_two() {
     let rules = modsec::Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -1349,9 +1391,9 @@ fn request_body_length_is_zero_in_phase_one_and_matches_body_in_phase_two() {
             "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7116,phase:2,deny,status:431\"\n",
         ))
         .unwrap();
-    // Native v3.0.17 measures zero at phase 1 even if the host has
-    // preattached body bytes. Keep the phase-1 zero and phase-2 nonzero
-    // observations independent: a phase-1 denial preempts phase 2.
+    // Native v3.0.17 publishes an empty phase-1 scalar even if the host has
+    // preattached body bytes. The numeric operator still treats it as zero.
+    // Keep phase-one and phase-two observations independent: phase one preempts phase two.
     let mut phase_one = rules.transaction(Request::new("POST").with_request_body(b"pear"));
     assert_eq!(
         phase_one.process_request_headers().unwrap(),

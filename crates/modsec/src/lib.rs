@@ -955,7 +955,7 @@ pub struct RuleSet {
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
-    cookie_format: u8,
+    cookie_format: u64,
     web_app_id: String,
     unicode_map: Option<UnicodeMap>,
 }
@@ -1001,7 +1001,7 @@ impl RuleSet {
         &self.web_app_id
     }
     /// Return the effective SecCookieFormat value (0 by default).
-    pub fn cookie_format(&self) -> u8 {
+    pub fn cookie_format(&self) -> u64 {
         self.cookie_format
     }
     /// Return effective `SecComponentSignature` values in source order.
@@ -1427,7 +1427,7 @@ impl Engine {
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
-        let mut cookie_format = 0u8;
+        let mut cookie_format = 0u64;
         let mut web_app_id = String::new();
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
@@ -1604,13 +1604,22 @@ impl Engine {
                         web_app_id = value.to_owned();
                         continue;
                     }
+                    "SecDebugLogLevel" => {
+                        // Only level 0 is implemented: debugging is disabled, so
+                        // there is no debug sink or observable output to configure.
+                        // Do not silently accept levels that would require logging.
+                        if directive.body.trim() != "0" {
+                            return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
+                        }
+                        continue;
+                    }
                     "SecCookieFormat" => {
                         cookie_format = directive
                             .body
                             .trim()
-                            .parse::<u8>()
+                            .parse::<u64>()
                             .ok()
-                            .filter(|value| *value == 0 || *value == 2 || *value == 3)
+                            .filter(|value| *value != 1)
                             .ok_or_else(|| LoadError::new(line, "invalid SecCookieFormat value"))?;
                         continue;
                     }
@@ -1898,6 +1907,17 @@ impl Engine {
                     line,
                 });
                 continue;
+            }
+            if text.trim_start().starts_with("SecRuleUpdateTargetByTag") {
+                // Parsing is exposed as a component independently, but accepting
+                // this directive before tag-target compilation exists would make
+                // it silently inert.
+                let _ = statement::parse_tag_target_update(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByTag syntax"))?;
+                return Err(LoadError::unsupported(
+                    line,
+                    "SecRuleUpdateTargetByTag target updates are not implemented",
+                ));
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
                 let update = statement::parse_action_update(text)
@@ -2911,7 +2931,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .collect(),
             ));
         }
-        let mut values = RequestVariables::resolve(&self.request, selector);
+        // Phase 1 parses the URI query into transaction-owned arguments for
+        // evaluation. Readback must expose that same parsed source (including
+        // decoded bytes and duplicates), rather than only host-injected values.
+        // Before phase 1, do not parse implicitly: explicit host sources remain
+        // readable and absent query input remains distinguishable from `?`.
+        let parsed_query: Option<Vec<VariableValue<'_>>> =
+            self.query_arguments.as_deref().map(|arguments| {
+                arguments
+                    .iter()
+                    .filter(|argument| {
+                        name.is_none_or(|name| argument.name.as_bytes().eq_ignore_ascii_case(name))
+                    })
+                    .map(|argument| VariableValue {
+                        key: Some(argument.name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
+                    })
+                    .collect()
+            });
+        let mut values = if upper == b"ARGS_GET" || upper.starts_with(b"ARGS_GET:") {
+            if self.request.query_arguments().is_some() || self.request.has_legacy_arguments() {
+                RequestVariables::resolve(&self.request, selector)
+            } else {
+                parsed_query
+            }
+        } else if is_args {
+            let mut query = if self.request.query_arguments().is_some()
+                || self.request.has_legacy_arguments()
+            {
+                RequestVariables::resolve(&self.request, selector)
+            } else {
+                parsed_query
+            };
+            if query.is_none() && self.request.form_arguments().is_some() {
+                query = Some(Vec::new());
+            }
+            query
+        } else {
+            RequestVariables::resolve(&self.request, selector)
+        };
         if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
             let selected = arguments
                 .iter()
@@ -3004,6 +3062,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
         } else {
             self.request
+        };
+        let evaluation_request = if evaluation_request.request_body().is_some() {
+            evaluation_request.with_request_body(&[])
+        } else {
+            evaluation_request
         };
         let evaluation_request = evaluation_request
             .without_response_status()
@@ -3540,6 +3603,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        // Phase 2 computes a bounded inspected view retained by the transaction.
+        // Rebind only this rule-facing snapshot in subsequent stages; the public
+        // request and caller-owned bytes continue to borrow the original input.
+        let request = if phase > 2 && self.body_processed {
+            self.request_body_decision
+                .filter(|decision| decision.inspection_enabled())
+                .map(|decision| request.with_request_body(decision.inspected_body()))
+                .unwrap_or(request)
+        } else {
+            request
+        };
         let processed = match phase {
             2 => &mut self.body_processed,
             3 => &mut self.response_headers_processed,

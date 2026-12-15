@@ -1,2 +1,2 @@
 SecRuleEngine On
-SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:6501,phase:1,pass,log,msg:'fruit label',logdata:'fruit-data',tag:'fruit:synthetic',tag:'fruit:ordered'"
+SecRule REQUEST_METHOD "@streq POST" "id:6501,phase:1,pass,log,msg:'fruit method',logdata:'method-data',tag:'fruit:synthetic',tag:'fruit:ordered'"

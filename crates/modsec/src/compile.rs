@@ -266,6 +266,7 @@ pub(super) fn compile(
     // Startup selectors apply to the completed configuration, regardless of
     // where their directives occur relative to rule declarations.
     let mut startup_removals = Vec::new();
+    let mut action_updates = Vec::new();
     let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
@@ -637,6 +638,8 @@ pub(super) fn compile(
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 let mut message = None;
                 let mut severity = None;
+                let mut updated_transformations = Vec::new();
+                let mut reset_updated_transformations = false;
                 for entry in parsed {
                     if entry.name.eq_ignore_ascii_case("msg") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
@@ -661,6 +664,17 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if entry.name.eq_ignore_ascii_case("t") {
+                        let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if value.eq_ignore_ascii_case("none") {
+                            updated_transformations.clear();
+                            reset_updated_transformations = true;
+                        } else {
+                            updated_transformations.push(
+                                crate::transformations::prepare(value, transformation_registry)
+                                    .map_err(|message| LoadError::new(line, message))?,
+                            );
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -668,18 +682,13 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
-                    if let Some(message) = message
-                        && !explicit_message_ids.contains(&rule_id)
-                    {
-                        rule.message = Some(message);
-                    }
-                    if let Some(severity) = severity
-                        && !explicit_severity_ids.contains(&rule_id)
-                    {
-                        rule.severity = Some(severity);
-                    }
-                }
+                action_updates.push((
+                    rule_id,
+                    updated_transformations,
+                    reset_updated_transformations,
+                    message,
+                    severity,
+                ));
             }
             Statement::Action { actions, line } => {
                 continuation = None;
@@ -2190,6 +2199,31 @@ pub(super) fn compile(
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
+    let mut transforms_by_id = std::collections::HashMap::new();
+    for (rule_id, transformations, reset_transformations, message, severity) in action_updates {
+        let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
+        if reset_transformations {
+            updated.clear();
+        }
+        updated.extend(transformations);
+        if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            if let Some(message) = message
+                && !explicit_message_ids.contains(&rule_id)
+            {
+                rule.message = Some(message);
+            }
+            if let Some(severity) = severity
+                && !explicit_severity_ids.contains(&rule_id)
+            {
+                rule.severity = Some(severity);
+            }
+        }
+    }
+    for rule in &mut rules {
+        if let Some(transformations) = transforms_by_id.remove(&rule.id) {
+            rule.transformations.extend(transformations);
+        }
+    }
     let marker_names: std::collections::HashSet<_> = rules
         .iter()
         .filter_map(|r| match &r.condition {
@@ -2242,22 +2276,15 @@ pub(super) fn compile(
                 // while each scalar message field comes from the highest
                 // ancestor that specifies it. Tags are accumulated from the
                 // leaf toward the starter, preserving duplicates.
-                if !chain_message_seen && let Some(value) = &member.message {
+                if !chain_message_seen && member.message.is_some() {
                     chain_message_seen = true;
-                    if !value.contains('%') {
-                        starter.message.clone_from(&member.message);
-                    }
+                    starter.message.clone_from(&member.message);
                 }
-                if !chain_logdata_seen && let Some(value) = &member.logdata {
+                if !chain_logdata_seen && member.logdata.is_some() {
                     chain_logdata_seen = true;
-                    if !value.contains('%') {
-                        starter.logdata.clone_from(&member.logdata);
-                    }
+                    starter.logdata.clone_from(&member.logdata);
                 }
-                starter.tags.splice(
-                    0..0,
-                    member.tags.iter().filter(|tag| !tag.contains('%')).cloned(),
-                );
+                starter.tags.splice(0..0, member.tags.iter().cloned());
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),

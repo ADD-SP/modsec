@@ -50,6 +50,14 @@ pub struct RuleTargetUpdate<'a> {
 
 /// A syntactically valid update to a rule's metadata actions.
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleTagTargetUpdate<'a> {
+    /// Static tag literal selecting rules.
+    pub tag: &'a str,
+    /// One ordinary target expression, including quotes.
+    pub target: &'a str,
+}
+
+/// A syntactically valid update to a rule's metadata actions.
 pub struct RuleActionUpdate<'a> {
     /// Rule identifier selected by the directive.
     pub rule_id: crate::RuleId,
@@ -83,6 +91,7 @@ peg::parser! {
     grammar statement() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
+        rule quoted_or_single() = quoted() / "\'" (!"\'" [_])* "\'"
         rule legacy_operand() = quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
         pub rule legacy_operands() =
             ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
@@ -102,8 +111,8 @@ peg::parser! {
         rule recommended_directive() =
             // PEG ordered choice commits to the first successful literal. Put
             // longer keywords first so a shared prefix cannot steal a token.
-            "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
-            "SecRuleUpdateTargetById" /
+            "SecAuditLogRelevantStatus" / "SecDebugLogLevel" / "SecRequestBodyJsonDepthLimit" /
+            "SecRuleUpdateTargetByTag" / "SecRuleUpdateTargetById" /
             "SecRuleRemoveByTag" / "SecRuleRemoveByMsg" /
             "SecRuleRemoveById" /
             "SecRuleUpdateActionById" /
@@ -151,6 +160,11 @@ peg::parser! {
             digits:$(['0'..='9']+) id_end:position!() ws()
             target_start:position!() quoted() target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
+        pub rule tag_target_update() -> (usize, usize, usize, usize) =
+            ws0() "SecRuleUpdateTargetByTag" ws()
+            tag_start:position!() quoted_or_single() tag_end:position!() ws()
+            target_start:position!() quoted_or_single() target_end:position!() ws0() ![_]
+            { (tag_start, tag_end, target_start, target_end) }
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule remove_by_msg_selector() -> (usize, usize) =
             ws0() "SecRuleRemoveByMsg" ws()
@@ -280,6 +294,7 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
 pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
     const NAMES: &[&str] = &[
         "SecRuleEngine",
+        "SecDebugLogLevel",
         "SecWebAppId",
         "SecRequestBodyAccess",
         "SecRequestBodyLimit",
@@ -316,6 +331,22 @@ pub fn parse_target_update(source: &str) -> Result<RuleTargetUpdate<'_>, ParseEr
         .map_err(|_| ParseError { offset: id_start })?;
     let targets = &source[target_start..target_end];
     Ok(RuleTargetUpdate { rule_id, targets })
+}
+
+/// Parse generated syntax for one static-tag target update.
+pub fn parse_tag_target_update(source: &str) -> Result<RuleTagTargetUpdate<'_>, ParseError> {
+    let (tag_start, tag_end, target_start, target_end) = statement::tag_target_update(source)
+        .map_err(|e| ParseError {
+            offset: e.location.column.saturating_sub(1),
+        })?;
+    let tag = &source[tag_start + 1..tag_end - 1];
+    if tag.is_empty() {
+        return Err(ParseError { offset: tag_start });
+    }
+    Ok(RuleTagTargetUpdate {
+        tag,
+        target: &source[target_start..target_end],
+    })
 }
 
 /// Parse a generated-grammar `SecRuleUpdateActionById` statement.
@@ -551,6 +582,28 @@ mod tests {
         ] {
             let error = parse(input).unwrap_err();
             assert!(error.offset <= input.len());
+        }
+    }
+
+    #[test]
+    fn parses_static_tag_target_update_and_rejects_invalid_forms() {
+        for input in [
+            r#" SecRuleUpdateTargetByTag   "fruit-tag"   "ARGS:fruit" "#,
+            "\tSecRuleUpdateTargetByTag\t'fruit-tag'\t'ARGS:fruit'",
+        ] {
+            let parsed = parse_tag_target_update(input).unwrap();
+            assert_eq!(parsed.tag, "fruit-tag");
+            assert!(parsed.target.contains("ARGS:fruit"));
+        }
+        for input in [
+            r#"SecRuleUpdateTargetByTag "fruit-tag""#,
+            r#"SecRuleUpdateTargetByTag "fruit-tag" "ARGS:fruit" trailing"#,
+            r#"SecRuleUpdateTargetByTag "" "ARGS:fruit""#,
+        ] {
+            assert!(
+                parse_tag_target_update(input).is_err(),
+                "accepted {input:?}"
+            );
         }
     }
 

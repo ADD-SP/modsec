@@ -1,0 +1,19 @@
+fixture_sha256=6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8
+modsecurity=3.0.17
+
+Rust KAT output:
+method=GET: uri=/fruit/item fruit="pear" outcome=Continue messages=0
+method=POST: uri=/fruit/item fruit="pear" outcome=Continue messages=1
+  id=6501 msg=Some("fruit method") data=Some("method-data") tags=["fruit:synthetic", "fruit:ordered"]
+method=GET: uri=/fruit/item fruit="pear" outcome=Continue messages=0
+method=GET: uri=/fruit/item fruit="apple" outcome=Continue messages=0
+reject-control=load-error; transaction=not-created
+
+Native KAT output:
+method=GET uri=/fruit/item fruit=pear phase_raw=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "2"] [id "6501"] [rev ""] [msg "fruit method"] [data "method-data"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit:synthetic"] [tag "fruit:ordered"] [hostname "127.0.0.1"] [uri "/fruit/item"] [unique_id "179735380649.247783"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit/item"] [unique_id "179735380649.247783"]
+method=POST uri=/fruit/item fruit=pear phase_raw=1 messages=1
+  id=6501 msg=fruit method data=method-data tags=[fruit:synthetic][fruit:ordered]
+method=GET uri=/fruit/item fruit=pear phase_raw=1 messages=0
+method=GET uri=/fruit/item fruit=apple phase_raw=1 messages=0
+reject-control=load-error parser_error=Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 26. Invalid input:  InvalidMode transaction=not-created
