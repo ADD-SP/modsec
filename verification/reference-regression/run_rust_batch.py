@@ -7,6 +7,7 @@ embedded verbatim in each indexed result; unsupported input is never a pass.
 import json
 import hashlib
 import pathlib
+import os
 import selectors
 import subprocess
 import sys
