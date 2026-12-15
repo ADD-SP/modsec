@@ -105,7 +105,7 @@ fn included_configuration_resolves_its_own_mapping_path() {
 }
 
 #[test]
-fn intact_recommended_config_stops_at_its_existing_unsupported_directive() {
+fn intact_recommended_config_accepts_supported_multipart_selector() {
     let root = std::env::temp_dir().join(format!("modsec-recommended-map-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     std::fs::write(
@@ -114,14 +114,8 @@ fn intact_recommended_config_stops_at_its_existing_unsupported_directive() {
     )
     .unwrap();
     std::fs::write(root.join("unicode.mapping"), "20127\n00e9:65\n").unwrap();
-    let error = Engine
+    let _rules = Engine
         .load_file(root.join("modsecurity.conf-recommended"))
-        .expect_err("intact config currently contains unsupported directives");
-    let message = error.to_string();
-    assert!(
-        message.contains("invalid or unsupported directive syntax")
-            || message.contains("unsupported variable"),
-        "{error}"
-    );
+        .unwrap();
     std::fs::remove_dir_all(root).unwrap();
 }

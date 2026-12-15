@@ -6,6 +6,27 @@ use crate::{
 };
 
 /// Syntax values emitted by the generated PEG frontend.
+/// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
+fn parse_stoi_prefix(value: &str) -> Option<i32> {
+    let value = value.trim_start_matches(char::is_whitespace);
+    let bytes = value.as_bytes();
+    let sign = match bytes.first() {
+        Some(b'-') => -1_i64,
+        Some(b'+') => 1_i64,
+        _ => 1_i64,
+    };
+    let start = usize::from(matches!(bytes.first(), Some(b'-' | b'+')));
+    let end = bytes[start..]
+        .iter()
+        .position(|b| !b.is_ascii_digit())
+        .map_or(bytes.len(), |n| n + start);
+    if end == start {
+        return None;
+    }
+    let magnitude = value[start..end].parse::<i64>().ok()?;
+    i32::try_from(sign * magnitude).ok()
+}
+
 pub(super) enum Statement {
     Engine {
         value: String,
@@ -36,6 +57,10 @@ pub(super) enum Statement {
     TargetUpdate {
         rule_id: u32,
         targets: String,
+        line: usize,
+    },
+    RemoveById {
+        operands: String,
         line: usize,
     },
     ActionUpdate {
@@ -151,6 +176,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
+        "@rxglobal" => "@rxGlobal",
         "@streq" => "@streq",
         "@validatebyterange" => "@validateByteRange",
         "@validateurlencoding" => "@validateUrlEncoding",
@@ -175,6 +201,7 @@ pub(super) fn compile(
     operators: &crate::OperatorRegistry,
     variables: &crate::VariableRegistry,
     action_registry: &crate::ActionRegistry,
+    transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -195,6 +222,9 @@ pub(super) fn compile(
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
+    // Startup selectors apply to the completed configuration, regardless of
+    // where their directives occur relative to rule declarations.
+    let mut startup_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
     for statement in statements.into_iter().chain(updates) {
@@ -246,6 +276,8 @@ pub(super) fn compile(
                     version: None,
                     revision: None,
                     severity: None,
+                    accuracy: None,
+                    maturity: None,
                     audit_logging: None,
                 });
             }
@@ -269,6 +301,7 @@ pub(super) fn compile(
                         "MATCHED_VAR"
                             | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
+                            | "RESPONSE_PROTOCOL"
                             | "RESPONSE_BODY"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
@@ -278,6 +311,7 @@ pub(super) fn compile(
                             | "REMOTE_PORT"
                             | "SERVER_ADDR"
                             | "SERVER_PORT"
+                            | "SERVER_NAME"
                             | "REQUEST_URI"
                             | "REQUEST_URI_RAW"
                             | "REQUEST_URI_PATH"
@@ -302,6 +336,7 @@ pub(super) fn compile(
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
                             | "MULTIPART_BOUNDARY_QUOTED"
+                            | "MULTIPART_UNMATCHED_BOUNDARY"
                             | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
@@ -458,6 +493,32 @@ pub(super) fn compile(
                     }
                 }
             }
+            Statement::RemoveById { operands, line } => {
+                continuation = None;
+                let mut selected = Vec::new();
+                for part in operands.split(',') {
+                    let part = part.trim();
+                    let (a, b) = part
+                        .split_once('-')
+                        .map_or((part, None), |(a, b)| (a, Some(b)));
+                    let start = a
+                        .parse::<u32>()
+                        .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
+                    let end = b
+                        .map(|v| {
+                            v.parse::<u32>().map_err(|_| {
+                                LoadError::new(line, "invalid SecRuleRemoveById range")
+                            })
+                        })
+                        .transpose()?
+                        .unwrap_or(start);
+                    if start > end {
+                        return Err(LoadError::new(line, "invalid SecRuleRemoveById range"));
+                    }
+                    selected.push((start, end));
+                }
+                startup_removals.extend(selected);
+            }
             Statement::ActionUpdate {
                 rule_id,
                 actions,
@@ -495,6 +556,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
+                let (mut accuracy, mut maturity) = (None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -513,10 +575,12 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass" || action == "log" {
+                    } else if action == "pass" {
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
+                    } else if action == "log" {
+                        log = true;
                     } else if action == "nolog" {
                         log = false;
                     } else if action == "auditlog" {
@@ -531,19 +595,19 @@ pub(super) fn compile(
                         }
                         log = false;
                         audit_logging = Some(false);
-                    } else if action == "msg" {
+                    } else if action.eq_ignore_ascii_case("msg") {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         message = argument.map(str::to_owned);
-                    } else if action == "logdata" {
+                    } else if action.eq_ignore_ascii_case("logdata") {
                         logdata = argument.map(str::to_owned);
-                    } else if action == "tag" {
+                    } else if action.eq_ignore_ascii_case("tag") {
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
                         tags.push(tag.to_owned());
-                    } else if action == "ver" {
+                    } else if action.eq_ignore_ascii_case("ver") {
                         let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
@@ -553,7 +617,7 @@ pub(super) fn compile(
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
                         revision = Some(rev.to_owned());
-                    } else if action == "severity" {
+                    } else if action.eq_ignore_ascii_case("severity") {
                         let v = argument
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
@@ -571,6 +635,21 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if action == "accuracy" || action == "maturity" {
+                        let v = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, format!("{action} requires a value"))
+                        })?;
+                        let parsed = parse_stoi_prefix(v)
+                            .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
+                        // v3.0.17 exposes only the first accuracy/maturity action
+                        // on a rule message; later metadata actions do not replace it.
+                        if accuracy.is_none() && maturity.is_none() {
+                            if action == "accuracy" {
+                                accuracy = Some(parsed);
+                            } else {
+                                maturity = Some(parsed);
+                            }
+                        }
                     } else if (action.eq_ignore_ascii_case("t")
                         && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
                         || action
@@ -697,6 +776,8 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    accuracy,
+                    maturity,
                     audit_logging,
                 });
             }
@@ -841,12 +922,13 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
-                    "@rx" => MethodOperator::Regex {
+                    "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
                             pcre_match_limit,
                         )
                         .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        global: name == "@rxGlobal",
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
@@ -914,6 +996,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
+                let (mut accuracy, mut maturity) = (None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -983,20 +1066,22 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         audit_logging = Some(false);
-                    } else if action == "msg" {
+                    } else if action.eq_ignore_ascii_case("msg") {
                         message = value.map(str::to_owned);
-                    } else if action == "logdata" {
+                    } else if action.eq_ignore_ascii_case("logdata") {
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
+                        if entry.argument_has_leading_whitespace {
+                            return Err(LoadError::new(
+                                line,
+                                "transformation name cannot have whitespace after `t:`",
+                            ));
+                        }
                         match value.unwrap_or("") {
                             t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
-                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
-                                    LoadError::new(
-                                        line,
-                                        format!("unsupported transformation `{t}`"),
-                                    )
-                                })?,
+                                crate::transformations::prepare(t, transformation_registry)
+                                    .map_err(|message| LoadError::new(line, message))?,
                             ),
                         }
                     } else if action == "multiMatch" {
@@ -1004,12 +1089,12 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
                         multi_match = true;
-                    } else if action == "tag" {
+                    } else if action.eq_ignore_ascii_case("tag") {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
                         tags.push(tag.to_owned());
-                    } else if action == "ver" {
+                    } else if action.eq_ignore_ascii_case("ver") {
                         let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
@@ -1019,7 +1104,7 @@ pub(super) fn compile(
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
                         revision = Some(rev.to_owned());
-                    } else if action == "severity" {
+                    } else if action.eq_ignore_ascii_case("severity") {
                         let v = value
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
@@ -1037,6 +1122,20 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if action == "accuracy" || action == "maturity" {
+                        let v = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, format!("{action} requires a value"))
+                        })?;
+                        let parsed = parse_stoi_prefix(v)
+                            .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
+                        // Match the first-metadata-action projection of v3.0.17.
+                        if accuracy.is_none() && maturity.is_none() {
+                            if action == "accuracy" {
+                                accuracy = Some(parsed);
+                            } else {
+                                maturity = Some(parsed);
+                            }
+                        }
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
@@ -1362,6 +1461,7 @@ pub(super) fn compile(
                                     | "REQBODY_ERROR"
                                     | "REQBODY_ERROR_MSG"
                                     | "RESPONSE_STATUS"
+                                    | "RESPONSE_PROTOCOL"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
                                     | "RESPONSE_HEADERS_NAMES"
@@ -1371,6 +1471,7 @@ pub(super) fn compile(
                                     | "REMOTE_PORT"
                                     | "SERVER_ADDR"
                                     | "SERVER_PORT"
+                                    | "SERVER_NAME"
                                     | "REQUEST_URI"
                                     | "REQUEST_URI_RAW"
                                     | "REQUEST_URI_PATH"
@@ -1401,7 +1502,10 @@ pub(super) fn compile(
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
+                                    | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
+                                    | "WEBAPPID"
+                                    | "TIME_EPOCH"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
@@ -1418,7 +1522,14 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported && variables.get(&family).is_none() {
+                        if !supported
+                            && !(target.variable.eq_ignore_ascii_case("RULE")
+                                && target
+                                    .selector
+                                    .as_ref()
+                                    .is_some_and(|s| s.eq_ignore_ascii_case("id")))
+                            && variables.get(&family).is_none()
+                        {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
@@ -1547,6 +1658,8 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    accuracy,
+                    maturity,
                     audit_logging: audit_logging.or_else(|| {
                         inherited
                             .as_ref()
@@ -1611,6 +1724,11 @@ pub(super) fn compile(
         }
         grouped.push(starter);
     }
+    grouped.retain(|rule| {
+        !startup_removals
+            .iter()
+            .any(|(a, b)| (*a..=*b).contains(&rule.id))
+    });
     Ok((
         mode.unwrap_or(RuleEngineMode::On),
         grouped,

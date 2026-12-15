@@ -176,6 +176,36 @@ fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() 
 }
 
 #[test]
+fn unmatched_boundary_defaults_to_zero_for_ordinary_requests_and_isolation_holds() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule MULTIPART_UNMATCHED_BOUNDARY \"@eq 0\" \"id:209954,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("POST"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 209954,
+            }
+        );
+    }
+    let mut control = rules.transaction(Request::new("POST"));
+    control.process_request_headers().unwrap();
+    assert_eq!(
+        control.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209954
+        }
+    );
+}
+
+#[test]
 fn multipart_status_is_retained_for_later_phase_rules() {
     let rules = Engine
         .load(concat!(

@@ -19,6 +19,7 @@ pub struct Request<'a> {
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
+    multipart_unmatched_boundary: Option<u8>,
     multipart_file_sizes: Option<&'a [usize]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
@@ -48,6 +49,7 @@ impl<'a> Request<'a> {
             multipart_arguments: None,
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
+            multipart_unmatched_boundary: None,
             multipart_file_sizes: None,
             request_body: None,
             response_headers: None,
@@ -181,6 +183,13 @@ impl<'a> Request<'a> {
         self.multipart_boundary_quoted = Some(quoted);
         self
     }
+    pub(crate) fn multipart_unmatched_boundary(&self) -> Option<u8> {
+        self.multipart_unmatched_boundary
+    }
+    pub(crate) fn with_multipart_unmatched_boundary(mut self, status: u8) -> Self {
+        self.multipart_unmatched_boundary = Some(status);
+        self
+    }
 
     pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [usize]) -> Self {
         self.multipart_file_sizes = Some(sizes);
@@ -259,6 +268,19 @@ impl<'a> Request<'a> {
     /// Server port supplied by the host, or `None` when omitted.
     pub fn server_port(&self) -> Option<&'a [u8]> {
         self.server_port
+    }
+    /// SERVER_NAME as derived by v3 from the Host request header.
+    pub fn server_name(&self) -> Option<&'a [u8]> {
+        self.headers
+            .iter()
+            .find(|header| header.name.eq_ignore_ascii_case(b"Host"))
+            .map(|header| {
+                header
+                    .value
+                    .split(|byte| *byte == b':')
+                    .next()
+                    .unwrap_or(header.value)
+            })
     }
     /// Per-transaction identity supplied by the host, or `None` when omitted.
     pub fn unique_id(&self) -> Option<&'a [u8]> {

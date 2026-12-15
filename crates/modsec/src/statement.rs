@@ -99,7 +99,9 @@ peg::parser! {
             // PEG ordered choice commits to the first successful literal. Put
             // longer keywords first so a shared prefix cannot steal a token.
             "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
-            "SecRuleUpdateActionById" / "SecRuleUpdateTargetById" /
+            "SecRuleUpdateTargetById" /
+            "SecRuleRemoveById" /
+            "SecRuleUpdateActionById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / "SecComponentSignature" /
@@ -108,7 +110,7 @@ peg::parser! {
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
-            "SecStatusEngine" / "SecUnicodeMapFile" / "SecAuditLog" /
+            "SecStatusEngine" / "SecWebAppId" / "SecUnicodeMapFile" / "SecAuditLog" /
             "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
         pub rule declaration() -> (usize, usize, usize) =
 
@@ -129,6 +131,7 @@ peg::parser! {
             digits:$(['0'..='9']+) id_end:position!() ws()
             target_start:position!() quoted() target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
+        pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule action_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateActionById" ws() id_start:position!()
             digits:$(['0'..='9']+) id_end:position!() ws()

@@ -132,6 +132,7 @@ peg::parser! {
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+        pub rule rule_remove_by_id_line() = is(lexer::Token::SecRuleRemoveById) number() eol()
     }
 }
 
@@ -357,7 +358,7 @@ enum RuleCondition {
     /// One chain member predicate with its independent transform policy.
     ChainMember {
         condition: Box<RuleCondition>,
-        transformations: Vec<Transformation>,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
     },
     /// Apply an operator to every value resolved from request selectors.
@@ -425,6 +426,7 @@ enum MethodOperator {
     Regex {
         regex: regex::Regex,
         negated: bool,
+        global: bool,
     },
 }
 
@@ -496,7 +498,7 @@ struct Rule {
     continuation_member: bool,
     id: u32,
     phase: u8,
-    transformations: Vec<Transformation>,
+    transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
     log: bool,
     message: Option<String>,
@@ -505,6 +507,8 @@ struct Rule {
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
+    accuracy: Option<i32>,
+    maturity: Option<i32>,
     audit_logging: Option<bool>,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
@@ -575,6 +579,7 @@ pub struct RuleSet {
     arguments_limit: usize,
     argument_separator: u8,
     cookie_format: u8,
+    web_app_id: String,
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
@@ -589,6 +594,10 @@ impl RuleSet {
     /// Selected audit destination; metadata only, never opened by the engine.
     pub fn audit_destination(&self) -> Option<&AuditDestination> {
         self.audit_destination.as_ref()
+    }
+    /// Return the configured `SecWebAppId` label (empty when omitted).
+    pub fn web_app_id(&self) -> &str {
+        &self.web_app_id
     }
     /// Return the effective SecCookieFormat value (0 by default).
     pub fn cookie_format(&self) -> u8 {
@@ -682,6 +691,7 @@ impl RuleSet {
             request_body_error_message: None,
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
+            request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
             query_arguments: None,
             collections: self.collections.clone(),
@@ -719,6 +729,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -734,6 +745,7 @@ impl Engine {
             &OperatorRegistry::new(),
             variables,
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -750,6 +762,7 @@ impl Engine {
             operators,
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -765,6 +778,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             actions,
+            &TransformationRegistry::new(),
         )
     }
 
@@ -782,6 +796,7 @@ impl Engine {
             &config.operators,
             &config.variables,
             &config.actions,
+            &config.transformations,
         )
     }
 
@@ -792,6 +807,7 @@ impl Engine {
         operators: &OperatorRegistry,
         variables: &VariableRegistry,
         actions: &ActionRegistry,
+        transformations: &TransformationRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -812,6 +828,7 @@ impl Engine {
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
+        let mut web_app_id = String::new();
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         // ModSecurity's implicit default differs from its recommended config.
@@ -900,6 +917,14 @@ impl Engine {
                             directive.body.trim().parse().map_err(|_| {
                                 LoadError::new(line, "invalid SecArgumentsLimit value")
                             })?;
+                        continue;
+                    }
+                    "SecWebAppId" => {
+                        let value = directive.body.trim();
+                        if value.is_empty() || value.starts_with('"') || value.starts_with('\'') {
+                            return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                        }
+                        web_app_id = value.to_owned();
                         continue;
                     }
                     "SecCookieFormat" => {
@@ -1203,6 +1228,21 @@ impl Engine {
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name.eq_ignore_ascii_case("SecRuleRemoveById")
+            {
+                statements.push(compile::Statement::RemoveById {
+                    operands: directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned(),
+                    line,
+                });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -1240,8 +1280,14 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, variables, actions, pcre_match_limit)?;
+        let (mode, rules, component_signatures) = compile::compile(
+            statements,
+            operators,
+            variables,
+            actions,
+            transformations,
+            pcre_match_limit,
+        )?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1279,6 +1325,7 @@ impl Engine {
             arguments_limit,
             argument_separator,
             cookie_format,
+            web_app_id,
             unicode_map,
         })
     }
@@ -1308,6 +1355,7 @@ impl Engine {
             &config.operators,
             &config.variables,
             &config.actions,
+            &config.transformations,
         )
         .map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
@@ -1325,8 +1373,8 @@ impl Engine {
 /// Registries and compile-time extension settings for one Engine load.
 ///
 /// Custom operators and actions are resolved during compilation and retained
-/// by the immutable ruleset. Transformations are exposed through separate
-/// preparation APIs; registration alone does not enable them in Engine rules.
+/// by the immutable ruleset. Registered transformations are compiled into
+/// ordinary SecRule transformation sequences and run synchronously.
 ///
 /// ```
 /// use modsec::{Action, ActionContext, ActionError, Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
@@ -1398,9 +1446,7 @@ impl EngineConfig {
         self
     }
 
-    /// Access transformation registrations for APIs that support compiling and
-    /// executing custom transformations. Registration alone does not enable
-    /// transformation syntax in the current Engine loader.
+    /// Access transformation registrations used by `Engine::load_with_config`.
     pub fn transformations_mut(&mut self) -> &mut TransformationRegistry {
         &mut self.transformations
     }
@@ -1413,8 +1459,8 @@ impl EngineConfig {
 
     /// Replace the custom transformation registry.
     ///
-    /// This stores registrations but does not make unsupported transformation
-    /// syntax executable by the current Engine loader.
+    /// These registrations are available while compiling rules with
+    /// `Engine::load_with_config`.
     pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
         self.transformations = transformations;
         self
@@ -1452,6 +1498,7 @@ pub struct Transaction<'s, 'r> {
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
+    request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<usize>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
@@ -1478,6 +1525,10 @@ pub struct RuleMessage {
     pub revision: Option<String>,
     /// Optional rule severity (textual name or numeric level).
     pub severity: Option<Severity>,
+    /// Optional numeric rule accuracy metadata.
+    pub accuracy: Option<i32>,
+    /// Optional numeric rule maturity metadata.
+    pub maturity: Option<i32>,
     /// Rule-level audit-log override (`true` for `auditlog`, `false` for
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
@@ -1680,6 +1731,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn server_port(&self) -> Option<&'r [u8]> {
         self.request.server_port()
     }
+    /// Borrow the host-supplied server name, if available.
+    pub fn server_name(&self) -> Option<&'r [u8]> {
+        self.request.server_name()
+    }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
         self.request.unique_id()
@@ -1777,6 +1832,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
@@ -1901,7 +1957,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, quoted_boundary, file_sizes) =
+            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
                 multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
                     |error| {
                         TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
@@ -1910,6 +1966,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_arguments = Some(arguments);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
+            self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
         }
         let request = if self.request.request_body().is_some() {
@@ -1957,6 +2014,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
@@ -2119,6 +2180,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
             .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
+            .unwrap_or(request);
         let processed = match phase {
             2 => &mut self.body_processed,
             3 => &mut self.response_headers_processed,
@@ -2159,6 +2224,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
             &mut self.audit_override,
