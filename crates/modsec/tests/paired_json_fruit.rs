@@ -67,6 +67,11 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         let actual = tx.process_request_body().unwrap();
         let native_case = native.split(&format!("CASE {name} ")).nth(1).unwrap();
         let native_case = native_case.split("\nCASE ").next().unwrap();
+        // Native `BODY`/`INTERVENTION` are C API observations, not Rust's
+        // `Outcome`; compare each at its own boundary, then assert their
+        // expected correspondence independently below.
+        assert!(native_case.contains("HEADERS 1\n"), "{name}: native header phase");
+        assert!(native_case.contains("\nBODY 1\n"), "{name}: native body phase");
         match expected {
             Some((rule_id, status, _)) => {
                 assert!(
@@ -74,13 +79,14 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
                     "{name}: native stage"
                 );
                 assert!(
-                    native_case.contains(&format!("MESSAGE id={rule_id} phase=2")),
-                    "{name}: native retained message"
+                    native_case.contains(&format!("MESSAGE id={rule_id} phase=2 msg={}", expected.2)),
+                    "{name}: native retained message text and phase"
                 );
-                assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}")
+                assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}: Rust stage outcome");
+                assert!(native_case.contains(&format!("INTERVENTION 1 status={status} disruptive=1")), "{name}: native intervention correspondence");
             }
             None => {
-                assert_eq!(actual, Outcome::Continue, "{name}");
+                assert_eq!(actual, Outcome::Continue, "{name}: Rust stage outcome");
                 assert!(
                     native_case.contains("INTERVENTION 0 status=200 disruptive=0"),
                     "{name}: native stage"
