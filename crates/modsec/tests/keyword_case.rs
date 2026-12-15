@@ -43,6 +43,33 @@ fn unknown_action_names_remain_rejected() {
 }
 
 #[test]
+fn lowercase_controls_have_the_same_retained_effect() {
+    let mixed = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"iD:93105,pHaSe:1,pass,log,msg:'Apple-ID-PHASE'\"\nSecAction \"ID:93106,PHASE:1,pass,log,msg:'Plum-ID-PHASE'\"\n")
+        .unwrap();
+    let lower = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:93105,phase:1,pass,log,msg:'Apple-ID-PHASE'\"\nSecAction \"id:93106,phase:1,pass,log,msg:'Plum-ID-PHASE'\"\n")
+        .unwrap();
+    for method in ["POST", "GET"] {
+        let mut mixed_tx = mixed.transaction(Request::new(method));
+        mixed_tx.process_request_headers().unwrap();
+        let mixed_messages = mixed_tx
+            .messages()
+            .iter()
+            .map(|message| (message.rule_id, message.message.clone()))
+            .collect::<Vec<_>>();
+        let mut lower_tx = lower.transaction(Request::new(method));
+        lower_tx.process_request_headers().unwrap();
+        let lower_messages = lower_tx
+            .messages()
+            .iter()
+            .map(|message| (message.rule_id, message.message.clone()))
+            .collect::<Vec<_>>();
+        assert_eq!(mixed_messages, lower_messages);
+    }
+}
+
+#[test]
 fn mixed_case_keywords_work_in_ordered_labeled_sources() {
     use modsec::ConfigSource;
     let rules = Engine.load_sources(&[
