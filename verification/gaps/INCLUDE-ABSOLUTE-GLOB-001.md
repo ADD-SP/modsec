@@ -26,7 +26,26 @@ The tests are in `crates/modsec/src/sources.rs`:
 Both tests load only synthetic benign rules and perform only synthetic local
 transactions. The opt-in `crs_startup_syntax` integration probes the supplied
 CRS tree for loading only; it is not a complete CRS compatibility test.
-Comparison with the unmodified v3.0.17 public file loader is pending.
+The participating designer's independent native-only measurement used the
+unmodified installed v3.0.17 `RulesSet::loadFromUri` public API and an isolated
+synthetic fixture (report artifact `16675800-7b41-4543-980d-b9adb771aeb5`,
+SHA-256 `c0c7fc040ce0d33207deee1b90d8ecded995d0a45172315be06d5405dde95da1`).
+Absolute leaf and nested patterns each yielded `LOAD 2` and actual retained
+message IDs in apple-then-pear order, consistently across three runs despite
+creating pear first; explicit reverse Include controls retained reverse order.
+Relative controls agreed. Both unmatched absolute patterns returned `LOAD -1`
+with a diagnostic at top-level config line 3. This supports native acceptance
+and ordering for the tested synthetic ASCII fixtures, not arbitrary filesystem
+ordering. The reproducible client and fixture generator are in that artifact;
+native executable artifact: `9dcac910-f8c4-4ac9-baaa-f6b2eaf24ba9`. This is a
+designer's native result, not independent Rust verification.
+
+At original affected checkout
+`69bafc370cb8c26bbc035803afc4185c97f3cfb8`, the reported configured absolute
+CRS wildcard failed with “Include wildcard paths support only relative normal
+components”; the earlier setup plus 27 absolute wildcards reached subsequent
+parsing. Current Rust behavior has permanent synthetic tests; independent
+current-head Rust review remains requested.
 
 ## Resolution
 
@@ -49,7 +68,22 @@ remain errors associated with the Include source span.
 本地临时目录及公开 `Engine::load_file` API，位于
 `crates/modsec/src/sources.rs`。仅对合成规则执行本地合成事务。可选
 `crs_startup_syntax` 集成测试仅加载随附 CRS 树，不代表完整 CRS 兼容性。
-与未修改 v3.0.17 公开文件加载器的对照仍待完成。
+参与设计的成员使用未修改的 v3.0.17 `RulesSet::loadFromUri` 公开 API，独立
+测量了隔离合成夹具（报告 artifact：
+`16675800-7b41-4543-980d-b9adb771aeb5`，SHA-256
+`c0c7fc040ce0d33207deee1b90d8ecded995d0a45172315be06d5405dde95da1`）。绝对叶子
+和嵌套模式均观察到 `LOAD 2`，实际保留消息 ID 顺序为 apple 后 pear；尽管先创建
+pear，三次运行结果一致。显式反向 Include 对照保留反向顺序，相对路径对照一致。
+两个未匹配绝对模式均返回 `LOAD -1`，并指向顶层配置第 3 行。结果仅支持所测
+合成 ASCII 夹具的接受行为和顺序，不推广到任意文件系统排序。该 artifact 含可
+复现客户端和夹具生成器；原生可执行文件 artifact：
+`9dcac910-f8c4-4ac9-baaa-f6b2eaf24ba9`。这是设计成员的原生结果，不是 Rust
+实现的独立验证。
+
+原始受影响检出 `69bafc370cb8c26bbc035803afc4185c97f3cfb8` 对配置绝对 CRS
+通配符报告“Include wildcard paths support only relative normal components”；此前
+setup 加 27 个绝对通配符曾进入后续解析。当前 Rust 行为由永久合成测试覆盖，当前
+head 的独立 Rust 复审仍在请求中。
 
 修复按文件系统根目录逐组件展开绝对模式，同时保留排序及既有相对路径行为。
 不会执行 shell 或环境变量展开；未匹配模式和不支持的路径组件仍作为错误返回，
