@@ -4,7 +4,6 @@ import pathlib
 import subprocess
 import json
 import re
-import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = pathlib.Path("/opt/modsecurity-3.0.17")
@@ -155,9 +154,6 @@ def main():
         raise SystemExit(f"control-byte round trip failed: {control_out!r}")
     print(actual, end="")
 
-    actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-    if actual != expected: raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
-    print(actual, end="")
     fixtures = SOURCE / "test/test-cases/secrules-language-tests"
     def invoke(lines):
         return subprocess.run([str(BINARY)], input="".join(lines).encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
