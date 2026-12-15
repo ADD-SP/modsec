@@ -1889,10 +1889,7 @@ impl Engine {
                 });
                 continue;
             }
-            if text
-                .trim_start()
-                .starts_with("SecRuleUpdateTargetByTag")
-            {
+            if text.trim_start().starts_with("SecRuleUpdateTargetByTag") {
                 // Parsing is exposed as a component independently, but accepting
                 // this directive before tag-target compilation exists would make
                 // it silently inert.
