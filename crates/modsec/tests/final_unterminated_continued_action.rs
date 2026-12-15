@@ -67,6 +67,24 @@ fn historical_continued_unterminated_action_loads_and_takes_effect_from_include(
 }
 
 #[test]
+fn continued_unterminated_action_preserves_message_and_tag_effects() {
+    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:76126,phase:1,deny,status:403,msg:'ripe pear',tag:'fruit:pear'\n";
+    let rules = Engine.load(source).expect("labeled continued rule loads");
+    let mut transaction = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 76126
+        }
+    );
+    let messages = transaction.messages();
+    assert_eq!(messages.len(), 1);
+    assert_eq!(messages[0].message.as_deref(), Some("ripe pear"));
+    assert_eq!(messages[0].tags, ["fruit:pear"]);
+}
+
+#[test]
 fn single_and_continued_final_action_delimiter_variants_load_and_take_effect() {
     for (index, (continued, newline)) in [(false, false), (false, true), (true, false), (true, true)]
         .into_iter()
