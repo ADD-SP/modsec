@@ -53,6 +53,27 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(out["native"]["assertion"], "fail")
         self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
 
+    def test_two_failed_assertions_do_not_hide_different_actuals(self):
+        # Both harnesses can fail their own expectation while observing distinct
+        # ordinary host results.  Never turn matching assertion labels into a
+        # behavioral match.
+        n, r, d = records(451, 452, ("failed", "failed"))
+        out = project_pair(n, r, d, ["status"])
+        self.assertEqual(out["native"]["assertion"], "failed")
+        self.assertEqual(out["rust"]["assertion"], "failed")
+        self.assertEqual(out["actual_fields"][0]["disposition"], "different")
+
+    def test_duplicate_basenames_are_distinct_by_root_path_and_digest(self):
+        n, r, d = records()
+        sibling = dict(r)
+        sibling["relative_path"] = "nested/pear.json"
+        sibling["source_sha256"] = "f" * 64
+        # The declared source remains the exact original; a same-basename row
+        # from another path/digest must not substitute for its observation.
+        out = project_pair(n, sibling, d, ["status"])
+        self.assertFalse(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable")
+
     def test_bool_is_not_integer(self):
         n, r, d = records(True, "apple")
         self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
