@@ -70,8 +70,14 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         // Native `BODY`/`INTERVENTION` are C API observations, not Rust's
         // `Outcome`; compare each at its own boundary, then assert their
         // expected correspondence independently below.
-        assert!(native_case.contains("HEADERS 1\n"), "{name}: native header phase");
-        assert!(native_case.contains("\nBODY 1\n"), "{name}: native body phase");
+        assert!(
+            native_case.contains("HEADERS 1\n"),
+            "{name}: native header phase"
+        );
+        assert!(
+            native_case.contains("\nBODY 1\n"),
+            "{name}: native body phase"
+        );
         match expected {
             Some((rule_id, status, message)) => {
                 assert!(
@@ -82,8 +88,15 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
                     native_case.contains(&format!("MESSAGE id={rule_id} phase=2 msg={}", message)),
                     "{name}: native retained message text and phase"
                 );
-                assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}: Rust stage outcome");
-                assert!(native_case.contains(&format!("INTERVENTION 1 status={status} disruptive=1")), "{name}: native intervention correspondence");
+                assert_eq!(
+                    actual,
+                    Outcome::Deny { status, rule_id },
+                    "{name}: Rust stage outcome"
+                );
+                assert!(
+                    native_case.contains(&format!("INTERVENTION 1 status={status} disruptive=1")),
+                    "{name}: native intervention correspondence"
+                );
             }
             None => {
                 assert_eq!(actual, Outcome::Continue, "{name}: Rust stage outcome");
