@@ -62,6 +62,23 @@ SecRule TX:source "@rx (abcdef)" "id:4,phase:1,pass,setvar:TX.source=x,capture"
 }
 
 #[test]
+fn capture_is_visible_to_same_rule_setvar_before_or_after_capture_action() {
+    for (id, actions) in [
+        (20, "setvar:TX.saved=%{TX.1},capture"),
+        (21, "capture,setvar:TX.saved=%{TX.1}"),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx (GET)\" \"id:{id},phase:1,pass,{actions}\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("saved").unwrap(), Some(&b"GET"[..]));
+        assert_eq!(tx.tx_get("1").unwrap(), Some(&b"GET"[..]));
+    }
+}
+
+#[test]
 fn mixed_collection_targets_preserve_capture_source_order() {
     let headers = [Header {
         name: b"X-Header",

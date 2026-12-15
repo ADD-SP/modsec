@@ -843,6 +843,19 @@ pub(super) fn request_headers(
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_global_key = None;
+        // Native v3.0.17 makes regex capture variables available while the
+        // matched rule's setvar actions run, independent of source ordering.
+        // Publish them at the action-scheduling boundary, before any action
+        // can expand a TX macro.
+        if rule.actions.iter().any(|action| matches!(action, RuleAction::Capture)) {
+            if let Some(captures) = &captures {
+                for (index, range) in captures.iter().enumerate() {
+                    if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
+                        state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                    }
+                }
+            }
+        }
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
@@ -1029,20 +1042,7 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                RuleAction::Capture => {
-                    if let Some(captures) = &captures {
-                        for (index, range) in captures.iter().enumerate() {
-                            if let (Some(range), Some(subject)) =
-                                (range, capture_subject.as_deref())
-                            {
-                                state.set_bytes(
-                                    &index.to_string(),
-                                    subject[range.clone()].to_vec(),
-                                )?;
-                            }
-                        }
-                    }
-                }
+                RuleAction::Capture => {}
                 RuleAction::InitIp { key } => {
                     let expanded = match state.expand_bytes_with_request(
                         key,
