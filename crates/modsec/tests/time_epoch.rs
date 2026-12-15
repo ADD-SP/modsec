@@ -11,14 +11,26 @@ fn named_timezone_is_used_by_public_engine_consumer_in_isolated_child() {
         let other = if date.2 == 31 { "01" } else { "31" };
         let rules = Engine.load(&format!("SecRuleEngine On\nSecRule TIME_DAY \"@streq {expected}\" \"id:9490,phase:1,deny,status:403\"\nSecRule TIME_DAY \"@streq {other}\" \"id:9491,phase:1,deny\"\n")).unwrap();
         let mut tx = rules.transaction(Request::new("test"));
-        assert!(matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id: 9490, .. }));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { rule_id: 9490, .. }
+        ));
         return;
     }
     for zone in [":UTC", "America/Los_Angeles"] {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "named_timezone_is_used_by_public_engine_consumer_in_isolated_child"])
-            .env(CHILD, "1").env("TZ", zone).status().unwrap();
-        assert!(status.success(), "public TIME_DAY consumer failed for {zone}");
+            .args([
+                "--exact",
+                "named_timezone_is_used_by_public_engine_consumer_in_isolated_child",
+            ])
+            .env(CHILD, "1")
+            .env("TZ", zone)
+            .status()
+            .unwrap();
+        assert!(
+            status.success(),
+            "public TIME_DAY consumer failed for {zone}"
+        );
     }
 }
 
