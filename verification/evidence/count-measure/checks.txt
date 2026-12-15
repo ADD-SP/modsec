@@ -1,0 +1,1 @@
+PASS: 60 native transaction observations in 10 fixture/ruleset runs; exact ordered retained rule IDs and nonintervention.
