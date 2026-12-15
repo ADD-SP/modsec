@@ -53,8 +53,9 @@ pub(super) struct SourceLine {
     pub(super) path: PathBuf,
     pub(super) line: usize,
     /// Original byte range of this physical line, excluding its line ending.
-    #[allow(dead_code)] // Consumed by the diagnostic mapper added in the next step.
     pub(super) bytes: std::ops::Range<usize>,
+    /// Exact contents of the physical file (shared by its line records).
+    pub(super) source: std::sync::Arc<str>,
 }
 
 pub(super) struct LoadedSources {
@@ -108,6 +109,7 @@ fn expand(
         path: canonical.clone(),
         source,
     })?;
+    let physical_source: std::sync::Arc<str> = std::sync::Arc::from(text.as_str());
     if stack.is_empty() {
         *root_source = Some(text.clone());
     }
@@ -140,6 +142,7 @@ fn expand(
                 path: canonical.clone(),
                 line: index + 1,
                 bytes: bytes.clone(),
+                source: physical_source.clone(),
             });
             let tokens = super::lexer::lex(line).ok();
             let include = tokens.as_ref().and_then(|tokens| {
@@ -227,6 +230,7 @@ fn expand(
                 path: canonical.clone(),
                 line: index + 1,
                 bytes,
+                source: physical_source.clone(),
             });
         }
     }
