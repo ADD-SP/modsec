@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule REQUEST_BODY_LENGTH "@streq \"\"" "id:64502,phase:2,deny,status:403"

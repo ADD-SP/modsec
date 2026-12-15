@@ -470,7 +470,17 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("DURATION") {
+                        let candidate_values = if selector
+                            .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
+                            && phase == 1
+                        {
+                            // Native v3.0.17 publishes the pre-body length (zero) to
+                            // phase 1, even when the host has already attached bytes.
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(b"0"),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("DURATION") {
                             let start =
                                 process_cpu_start.map_err(TransactionError::ProcessClock)?;
                             let now = crate::process_clock::process_cpu_seconds()
@@ -998,7 +1008,10 @@ pub(super) fn request_headers(
             } else {
                 matched_values.extend(leaf_matched_contexts);
             }
-            if matched.is_none() {
+            // Each successful chain member advances the singular match
+            // context. A later MATCHED_VAR(_NAME) condition therefore tests
+            // the immediately preceding successful member, not the starter.
+            if leaf_matched.is_some() {
                 matched = leaf_matched;
             }
         }

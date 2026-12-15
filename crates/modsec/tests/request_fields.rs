@@ -1190,6 +1190,59 @@ fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() 
 }
 
 #[test]
+fn request_body_length_is_zero_in_phase_one_and_matches_body_in_phase_two() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 0\" \"id:7115,phase:1,deny,status:430\"\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7116,phase:2,deny,status:431\"\n",
+        ))
+        .unwrap();
+    // Native v3.0.17 measures zero at phase 1 even if the host has
+    // preattached body bytes. Keep the phase-1 zero and phase-2 nonzero
+    // observations independent: a phase-1 denial preempts phase 2.
+    let mut phase_one = rules.transaction(Request::new("POST").with_request_body(b"pear"));
+    assert_eq!(
+        phase_one.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 430,
+            rule_id: 7115,
+        }
+    );
+
+    let phase_two_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7117,phase:2,deny,status:432\"\n",
+        ))
+        .unwrap();
+    let mut phase_two =
+        phase_two_rules.transaction(Request::new("POST").with_request_body(b"pear"));
+    assert_eq!(
+        phase_two.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 432,
+            rule_id: 7117,
+        }
+    );
+}
+
+#[test]
+fn request_body_length_phase_one_does_not_publish_preattached_body_length() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7118,phase:1,deny,status:433\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"pear"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+}
+
+#[test]
 fn concurrent_phase_two_body_lengths_keep_outcomes_transaction_local() {
     let rules = modsec::Engine
         .load(concat!(
@@ -1815,7 +1868,7 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
     };
 
     for mode in ["On", "OnlyArgs"] {
-        let rules = load(mode, "ARGS:xml.color");
+        let rules = load(mode, "ARGS:xml.root.color");
         let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
         tx.process_request_headers().unwrap();
         assert_eq!(
@@ -1832,15 +1885,15 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
                 .map(|arg| (arg.name.as_bytes(), arg.value.as_bytes()))
                 .collect::<Vec<_>>(),
             [
-                (&b"xml.color"[..], &b"blue"[..]),
-                (&b"xml.fruit"[..], &b"apple"[..]),
-                (&b"xml.fruit"[..], &b"pear"[..])
+                (&b"xml.root.color"[..], &b"blue"[..]),
+                (&b"xml.root.fruit"[..], &b"apple"[..]),
+                (&b"xml.root.fruit"[..], &b"pear"[..])
             ]
         );
     }
 
     // Off is the default and does not create XML-derived ARGS.
-    let off_rules = load("Off", "ARGS:xml.color");
+    let off_rules = load("Off", "ARGS:xml.root.color");
     let mut off = off_rules.transaction(Request::new("POST").with_request_body(body));
     off.process_request_headers().unwrap();
     assert_eq!(
@@ -1857,6 +1910,46 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
         tx.process_request_body().unwrap(),
         modsec::Outcome::Continue
     );
+}
+
+#[test]
+fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
+    for (body, key, old_key) in [
+        (
+            &b"<root><fruit>apple</fruit></root>"[..],
+            "xml.root.fruit",
+            "xml.fruit",
+        ),
+        (&b"<fruit>apple</fruit>"[..], "xml.fruit", "xml.root.fruit"),
+    ] {
+        let rule = |name: &str, id: u32| {
+            modsec::Engine.load(&format!(
+                "SecRuleEngine On\nSecParseXmlIntoArgs On\nSecAction \"id:{},phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule ARGS:{} \"@streq apple\" \"id:{},phase:2,deny,status:403\"\n", id, name, id + 1
+            )).unwrap()
+        };
+        let rules = rule(key, 209940);
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Deny {
+                status: 403,
+                rule_id: 209941
+            }
+        );
+        assert_eq!(
+            tx.request_body_arguments().unwrap()[0].name.as_bytes(),
+            key.as_bytes()
+        );
+
+        let rules = rule(old_key, 209942);
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Continue
+        );
+    }
 }
 
 #[test]
