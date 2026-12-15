@@ -1207,7 +1207,7 @@ impl Engine {
                 continue;
             }
             if statement::parse_directive(text)
-                .is_ok_and(|directive| directive.name == "SecComponentSignature")
+                .is_ok_and(|directive| directive.name.eq_ignore_ascii_case("SecComponentSignature"))
             {
                 let value = statement::parse_component_signature(text)
                     .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
