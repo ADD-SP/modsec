@@ -8,10 +8,14 @@
 int main() {
     const std::string source =
         "SecRuleEngine On\n"
-        "SecAction \"id:82801,phase:1,pass,nolog,setvar:TX.fruit=+2\"\n"
-        "SecAction \"id:82802,phase:1,pass,nolog,setvar:TX.negative=-2\"\n"
-        "SecRule TX:fruit \"@streq 2\" \"id:82803,phase:2,deny,status:451\"\n"
-        "SecRule TX:negative \"@streq -2\" \"id:82804,phase:2,deny,status:452\"\n";
+        "SecAction \"id:82801,phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:TX.fruit=+2\"\n"
+        "SecAction \"id:82802,phase:1,pass,nolog,setvar:TX.negative=plum,setvar:TX.negative=-2\"\n"
+        "SecAction \"id:82805,phase:1,pass,nolog,setvar:TX.missing=+2\"\n"
+        "SecAction \"id:82806,phase:1,pass,nolog,setvar:TX.literal=2\"\n"
+        "SecRule TX:fruit \"@streq 2\" \"id:82803,phase:2,deny,status:451,msg:'fruit_plus'\"\n"
+        "SecRule TX:negative \"@streq -2\" \"id:82804,phase:2,deny,status:452,msg:'plum_minus'\"\n"
+        "SecRule TX:missing \"@streq 2\" \"id:82807,phase:2,deny,status:453,msg:'missing_plus'\"\n"
+        "SecRule TX:literal \"@streq 2\" \"id:82808,phase:2,deny,status:454,msg:'literal_control'\"\n";
     modsecurity::ModSecurity engine;
     modsecurity::RulesSet rules;
     const int loaded = rules.load(source.c_str());

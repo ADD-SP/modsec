@@ -36,3 +36,26 @@ fn relative_update_error_controls_remain_errors() {
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert!(tx.process_request_headers().is_err());
 }
+
+#[test]
+fn relative_update_message_labels_later_phase_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:82810,phase:1,pass,nolog,setvar:TX.fruit=+2\"\n",
+        "SecRule TX:fruit \"@streq 2\" \"id:82811,phase:2,deny,status:451,msg:'fruit_plus_label'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/"));
+    tx.tx_set("TX.fruit", b"pear").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 82811
+        }
+    );
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("fruit_plus_label")
+    );
+}

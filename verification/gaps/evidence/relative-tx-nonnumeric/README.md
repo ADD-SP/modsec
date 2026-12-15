@@ -10,6 +10,15 @@ g++ -std=c++17 verification/gaps/evidence/relative-tx-nonnumeric/native.cpp \
 /tmp/relative-native
 ```
 
+The fixture now seeds `fruit=pear` before `fruit=+2`, and `negative=plum`
+before `negative=-2`. It also includes missing-value `+2` and literal `2`
+controls with distinct rule IDs, status codes, and message labels. The current
+single transaction reports the first phase-2 intervention only, so its output
+directly confirms the nonnumeric positive case and later readback; it does not
+claim independent confirmation of the subsequent negative/control rules.
+The Rust public-engine regression separately asserts the nonnumeric negative
+case and an explicit public message label.
+
 Raw output:
 
 ```text
@@ -19,10 +28,9 @@ phase2=1
 hit=1 status=451
 ```
 
-The synthetic transaction executes relative `TX.fruit=+2`, then a later phase
-rule matching `TX.fruit` against `2` intervenes with status 451. This is direct,
-reproducible evidence for ordinary positive relative arithmetic and later-stage
-readback on the installed reference. It does not establish negative arithmetic,
-expanded RHS behavior, malformed RHS behavior, overflow semantics, or the
-host-seeded nonnumeric case; those remain covered only by Rust tests / prior
-limited observations and are not claimed by this probe. No external traffic.
+The synthetic transaction executes nonnumeric `TX.fruit=pear`, then relative
+`TX.fruit=+2`; the later phase rule matching `2` intervenes with status 451.
+This confirms ordinary positive relative arithmetic from a nonnumeric value on
+the installed reference. Negative and control cases are present in the source,
+but because the first intervention terminates the observable transaction they
+are not independently evidenced by this raw output. No external traffic.
