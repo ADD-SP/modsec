@@ -90,9 +90,41 @@ impl Regex {
     }
 }
 
+/// Transaction-local preparation data for an `@rx` operand containing macros.
+/// Unlike [`Regex`], this stores source text and compiles only after expansion.
+#[derive(Debug, Clone)]
+pub(crate) struct DynamicRegexOperand {
+    template: String,
+    match_limit: u32,
+}
+
+impl DynamicRegexOperand {
+    pub(crate) fn new(template: String, match_limit: u32) -> Self {
+        Self { template, match_limit }
+    }
+
+    /// Compile the supplied, already-expanded operand without changing the shared rule.
+    pub(crate) fn prepare(&self, expanded: &str) -> Result<Regex, RegexError> {
+        let _ = &self.template; // retain original operand as immutable IR for diagnostics.
+        Regex::new_with_match_limit(expanded, self.match_limit)
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::Regex;
+    use super::{DynamicRegexOperand, Regex};
+
+    #[test]
+    fn dynamic_operand_prepares_independent_transaction_patterns() {
+        let operand = DynamicRegexOperand::new("%{TX.label}".into(), 1000);
+        let apple = operand.prepare("^apple$").unwrap();
+        let pear = operand.prepare("^pear$").unwrap();
+        assert!(apple.is_match(b"apple").unwrap());
+        assert!(!apple.is_match(b"pear").unwrap());
+        assert!(pear.is_match(b"pear").unwrap());
+        assert!(!pear.is_match(b"apple").unwrap());
+        assert!(operand.prepare("(").is_err());
+    }
 
     #[test]
     fn byte_ranges_include_unmatched_groups_and_are_reusable() {
