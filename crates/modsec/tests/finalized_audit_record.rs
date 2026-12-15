@@ -191,6 +191,7 @@ fn eligible_facts_sink_error_is_returned_unchanged() {
 fn selected_h_retains_late_default_and_explicit_rule_messages() {
     use modsec::Observer;
     use std::sync::Mutex;
+    type CallbackRecords = std::sync::Arc<Mutex<Vec<(u64, usize, Option<String>)>>>;
 
     let rules = Engine.load(concat!(
         "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
@@ -200,7 +201,7 @@ fn selected_h_retains_late_default_and_explicit_rule_messages() {
         "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:7303,phase:1,pass\"\n",
     )).unwrap();
     #[derive(Debug)]
-    struct Callback(std::sync::Arc<Mutex<Vec<(u64, usize, Option<String>)>>>);
+    struct Callback(CallbackRecords);
     impl Observer for Callback {
         fn on_message(&self, event: modsec::MessageObservation<'_>) {
             self.0.lock().unwrap().push((
