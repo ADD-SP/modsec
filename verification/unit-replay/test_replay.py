@@ -108,10 +108,89 @@ class ExpectationTests(unittest.TestCase):
              patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
                  stdout=b"observed\t1\nobserved\t0\nextra\n", stderr=b"", returncode=0)) as run, \
              patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
-            with self.assertRaisesRegex(RuntimeError, "cardinality/framing"):
-                replay.main()
+            replay.main()
         run.assert_called_once()
-        self.assertFalse(output.exists())
+        invalid = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([row["id"] for row in invalid], ["operators:x#1", "operators:x#2"])
+        self.assertEqual([row["input"] for row in invalid], ["a", "b"])
+        self.assertEqual([row["expected"] for row in invalid], [True, True])
+        self.assertEqual([row["observation"] for row in invalid], [None, None])
+        self.assertEqual([row["assertion"] for row in invalid], ["not_asserted"] * 2)
+        self.assertEqual([row["adapter_error"] for row in invalid], ["adapter_cardinality_error"] * 2)
+
+        output.unlink()
+        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+             patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=b"observed\t1\n", stderr=b"", returncode=0)), \
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+            replay.main()
+        short = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([row["adapter_error"] for row in short], ["adapter_cardinality_error"] * 2)
+        self.assertEqual([row["observation"] for row in short], [None, None])
+
+    def test_empty_batch_is_successful_and_explicit_skip_keeps_identity(self):
+        import json
+        fixtures = [({"category": "operators", "source": "skip", "ordinal": 4},
+                     {"name": "notYetSupported", "input": "x", "param": "y", "ret": 0})]
+        output = Path("/tmp/unit-replay-empty-kat.jsonl")
+        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+             patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=b"", stderr=b"", returncode=0)) as run, \
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+            replay.main()
+        run.assert_called_once()
+        row = json.loads(output.read_text())
+        self.assertEqual(row["id"], "operators:skip#4")
+        self.assertEqual(row["expected"], False)
+        self.assertIsNone(row["observation"])
+        self.assertEqual(row["assertion"], "not_asserted")
+        self.assertEqual(row["adapter_error"], "unsupported_operator")
+
+    def test_batch_process_failure_retains_all_identities_and_error_evidence(self):
+        import json
+        fixtures = [
+            ({"category": "operators", "source": "synthetic", "ordinal": n},
+             {"name": "contains", "input": f"v{n}", "param": "v", "ret": n % 2})
+            for n in (1, 2)]
+        output = Path("/tmp/unit-replay-process-kat.jsonl")
+        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+             patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=b"observed\t1\n", stderr=b"synthetic failure", returncode=7)), \
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+            replay.main()
+        rows = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([row["ordinal"] for row in rows], [1, 2])
+        self.assertEqual([row["expected"] for row in rows], [True, False])
+        self.assertEqual([row["observation"] for row in rows], [None, None])
+        self.assertEqual([row["assertion"] for row in rows], ["not_asserted"] * 2)
+        self.assertEqual([row["adapter_error"] for row in rows], ["adapter_process_error"] * 2)
+        self.assertEqual([row["adapter_returncode"] for row in rows], [7, 7])
+        self.assertEqual([row["adapter_stderr"] for row in rows], ["synthetic failure"] * 2)
+
+    def test_batch_invocation_errors_retain_every_identity(self):
+        import json
+        fixtures = [
+            ({"category": "operators", "source": "synthetic", "ordinal": n},
+             {"name": "contains", "input": f"x{n}", "param": "x", "ret": 1})
+            for n in (1, 2)]
+        for exc in (OSError("binary missing"),
+                    subprocess.TimeoutExpired("cargo", 1, output=b"observed\t1\n", stderr=b"timed out")):
+            with self.subTest(error=type(exc).__name__):
+                output = Path("/tmp/unit-replay-invocation-kat.jsonl")
+                with patch.object(replay, "rows", return_value=iter(fixtures)), \
+                     patch.object(replay.subprocess, "run", side_effect=exc), \
+                     patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+                    replay.main()
+                rows = [json.loads(line) for line in output.read_text().splitlines()]
+                self.assertEqual([row["ordinal"] for row in rows], [1, 2])
+                self.assertEqual([row["input"] for row in rows], ["x1", "x2"])
+                self.assertEqual([row["expected"] for row in rows], [True, True])
+                self.assertEqual([row["observation"] for row in rows], [None, None])
+                self.assertEqual([row["assertion"] for row in rows], ["not_asserted"] * 2)
+                self.assertEqual([row["adapter_error"] for row in rows], ["adapter_invocation_error"] * 2)
+                if isinstance(exc, subprocess.TimeoutExpired):
+                    self.assertEqual([row["adapter_stdout_base64"] for row in rows], ["b2JzZXJ2ZWQJMQo="] * 2)
+                    self.assertEqual([row["adapter_stderr"] for row in rows], ["timed out"] * 2)
 
     def test_word_operator_replay_preserves_provenance_and_expectations(self):
         import json
