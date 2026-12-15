@@ -1808,6 +1808,12 @@ pub(super) fn request_headers(
                             )
                             .into());
                         }
+                        // The initcol binding is committed after its action list.
+                        // An assignment in that same list is a native-compatible no-op;
+                        // an actually unbound assignment remains an error.
+                        if resource_collection_key.is_none() && pending_resource_key.is_some() {
+                            continue;
+                        }
                         let key = resource_collection_key.as_deref().ok_or_else(|| {
                             StateError::InvalidSetVar(
                                 String::from_utf8_lossy(expression).into_owned(),
