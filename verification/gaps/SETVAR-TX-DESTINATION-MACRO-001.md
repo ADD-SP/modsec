@@ -39,6 +39,14 @@ Reduced distinguishing RHS: `setvar:TX.result=left%{TX.absent}right`; expected r
 
 ## 普通赋值 RHS 缺失选择器矩阵（T-1138）
 
-此前记录的缺失选择器失败仅限计算型目标（`TX.%{TX.absent}_x=value`），不得与 RHS 展开混为一谈。对于普通规则语言 RHS，原版 v3.0.17 将每个缺失的 TX 宏替换为空字节，并保留其周围字面量。新增的 Rust 缩减回归将 `left%{TX.absent}middle%{TX.absent}right` 赋给字面 TX 键，通过后续拒绝规则和公开 `tx_get` 验证得到 `leftmiddleright`，并覆盖存在的 `fruit` 选择器（`leftfruitright`）及仅含宏的空结果。测试在新事务中重复。原版来源是未修改本地 v3.0.17 的既有证据 artifact `60cbe95e-e66d-40bf-975b-2d6280841092`，并由 `5f0da098-92e4-4156-b140-9bf3cc6dbca5` 独立重跑；这些执行验证了目标中的缺失选择器，而非本次新增的 RHS 矩阵。此处 RHS 行为修复依据原版宏格式化器对缺失 TX 的空值投影；本条不声称新增 RHS 原版实测结果。
+此前记录的缺失选择器失败仅限计算型目标（`TX.%{TX.absent}_x=value`），不得与 RHS 展开混为一谈。对于普通规则语言 RHS，原版 v3.0.17 将每个缺失的 TX 宏替换为空字节，并保留其周围字面量。新增的 Rust 缩减回归将 `left%{TX.absent}middle%{TX.absent}right` 赋给字面 TX 键；后续拒绝规则及公开 `tx_get` 均观察到 `leftmiddleright`。测试还覆盖存在的 `fruit` 选择器（`leftfruitright`）、重复缺失选择器（`leftmiddleright`）及仅含缺失宏的空结果，并在两个新事务中重复。
+
+原版 RHS 矩阵来自 Designer agent-2752 的 artifact `28439c38-bd4c-437a-9727-4e521cd5bbb5`（`T1138-native-fruit-evidence.tar.gz`，SHA-256 `5490c1fab498ae3fd2cc71192221b1d2a984e2b34b7f15377a2a58ca6b851853`）。其中保存的 C++ 客户端通过原版 v3.0.17 公共 API，对合成的本地 `GET /fruit` 执行每份规则集加载一次、两个独立事务，并读取保留的 `m_rulesMessages`（规则 ID、消息和数据）。`reproduce.sh` 使用 `g++ -std=c++17 -Wall -Wextra ... $(pkg-config --cflags --libs modsecurity)` 构建并运行所有夹具；归档包含 REPORT.md、源码、原始输出和环境/来源信息。运行时及 pkg-config 均标识为 3.0.17。原始源码归档 SHA-256 为 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`；比对未发现源码内容变化，仅生成的 `.deps/*.Plo` 不同。未使用插桩或网络。
+
+原版原始夹具与 Rust 回归并非逐字相同：在 `TX.pear` 缺失时赋值 `apple%{TX.pear}plum`，随后检查 `TX:apple` 相等性及保留读回；后续动作写入标记。两个事务的 URI 和 headers 阶段结果均为 `1`，并按序保留读回、相等性和标记消息；观测值为 `TX:apple=appleplum`，标记为 `mango`。存在值控制读回 `applepeachplum`；重复缺失控制读回 `appleplummango`；存在但为空的控制（通过缺失的 `%{TX.peach}` 创建空 `pear`）读回 `appleplum`，并单独确认 `&TX:pear=1`、`pear=[]`；字面控制读回 `appleplum`。直接文本空赋值在加载时被拒绝并作为负控制保留；最终修正的运行器完成了主要夹具。缩减原版夹具保留相同赋值和标记，但只做无条件保留读回；两个独立事务均报告 `apple=[appleplum];marker=[mango]`。因此原版证据观测的是实际赋值连续性及后续保留读回，而非仅宏格式化。此证据由 Designer 提供，不是独立 Rust 验证。
+
+范围限定为非空字面目标 `TX.apple`、这些普通 RHS 情形、合成标签、两个事务及保留消息观测。不涉及动态目标、递归、算术、其他命名空间、安全结果、外部状态或网络流量。先前 artifact `60cbe95e-e66d-40bf-975b-2d6280841092` 和 `5f0da098-92e4-4156-b140-9bf3cc6dbca5` 测量的是目标行为，并非本 RHS 矩阵。
+
+原始混合 RHS：`setvar:TX.result=left%{TX.absent}middle%{TX.absent}right`；预期赋值继续，后续读回 `leftmiddleright`。缩减区分 RHS：`setvar:TX.result=left%{TX.absent}right`；预期读回 `leftright`（旧 Rust 返回缺失变量执行错误）。控制项：存在宏得到 `leftfruitright`；重复缺失宏仍保留两侧字面量；仅缺失宏的 RHS 保存空字节。计算型目标控制仍独立，保留其既有差异/错误行为。Rust 复现命令：`cargo test -p modsec --locked --test setvar_destination_macro`。
 
 原始混合 RHS：`setvar:TX.result=left%{TX.absent}middle%{TX.absent}right`；预期赋值继续，后续读回 `leftmiddleright`。缩减区分 RHS：`setvar:TX.result=left%{TX.absent}right`；预期读回 `leftright`（旧 Rust 返回缺失变量执行错误）。控制项：存在宏得到 `leftfruitright`；仅缺失宏的 RHS 保存空字节。计算型目标控制仍单独处理，并保留既有差异/错误行为。Rust 复现命令：`cargo test -p modsec --locked --test setvar_destination_macro`。
