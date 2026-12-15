@@ -38,6 +38,7 @@ type RecordedMessage = (u64, u8, usize, u32, Option<String>);
 
 #[derive(Clone, Default, Debug)]
 struct Messages(Arc<Mutex<Vec<RecordedMessage>>>);
+
 impl Observer for Messages {
     fn on_phase(&self, _: PhaseEvent) {}
     fn on_message(&self, event: MessageObservation<'_>) {
