@@ -804,22 +804,28 @@ pub(super) fn request_headers(
                     match value {
                         None => (false, None),
                         Some(value) => {
+                            // TX targets are ordinary rule subjects: apply the
+                            // selected member's transformation sequence to the
+                            // comparison view, without mutating transaction state.
+                            let transformed =
+                                apply_rule_transformations(value, transformations, unicode_map)?;
+                            let subject = transformed.as_ref();
                             let matched = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, &rhs)
+                                    .evaluate(subject, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::String(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Phrase(matcher) => matcher.is_match(value),
-                                MethodOperator::ValidateByteRange(range) => range.matches(value),
+                                MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Phrase(matcher) => matcher.is_match(subject),
+                                MethodOperator::ValidateByteRange(range) => range.matches(subject),
                                 MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(value)
+                                    crate::validation::invalid_url_encoding(subject)
                                 }
                                 MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(value)
+                                    crate::validation::invalid_utf8_encoding(subject)
                                 }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                                MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
                                 MethodOperator::Regex {
                                     regex,
                                     negated: op_negated,
@@ -831,10 +837,10 @@ pub(super) fn request_headers(
                                             regex,
                                             parameter.as_bytes(),
                                             &rhs,
-                                            value,
+                                            subject,
                                         )?;
                                         if captures.is_some() {
-                                            capture_subject = Some(value.to_vec());
+                                            capture_subject = Some(subject.to_vec());
                                         }
                                         captures.is_some()
                                     } else {
@@ -844,7 +850,7 @@ pub(super) fn request_headers(
                                                 regex,
                                                 parameter.as_bytes(),
                                                 &rhs,
-                                                value,
+                                                subject,
                                             )?
                                             .is_some(),
                                             *op_negated,
@@ -859,7 +865,7 @@ pub(super) fn request_headers(
                             };
                             (
                                 yes,
-                                yes.then(|| (value.to_vec(), format!("TX:{name}").into_bytes())),
+                                yes.then(|| (subject.to_vec(), format!("TX:{name}").into_bytes())),
                             )
                         }
                     }
