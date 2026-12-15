@@ -304,22 +304,32 @@ def parse_stage_error(diagnostic):
     else:
         malformed_completed = False
     skipped = fields.get("skipped", "")
+    order = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
+    def unknown():
+        return {"kind": "stage_execution_error", "diagnostic": diagnostic,
+                "attempted": None, "completed": [], "skipped": [], "failed": None}
     if not attempted:
-        return {"kind": "stage_execution_error", "diagnostic": diagnostic,
-                "attempted": None, "completed": [], "skipped": [], "failed": None}
+        return unknown()
     if malformed_completed:
-        return {"kind": "stage_execution_error", "diagnostic": diagnostic,
-                "attempted": None, "completed": [], "skipped": [], "failed": None}
+        return unknown()
     padding = "|".join(name + "=continue" for name in ["request_headers", "request_body", "response_headers", "response_body", "logging"][len(completed.split("|")):] if completed)
     normalized = completed + ("|" + padding if padding else "")
     parsed_completed = parse_observation("accepted=" + ("false" if "=deny(" in completed else "true") + ";stages=" + normalized) if completed else {"stages": []}
     if "stages" not in parsed_completed:
-        return {"kind": "stage_execution_error", "diagnostic": diagnostic,
-                "attempted": None, "completed": [], "skipped": [], "failed": None}
+        return unknown()
+    completed_names = [part.partition("=")[0] for part in completed.split("|")] if completed else []
+    skipped_names = skipped.split(",") if skipped else []
+    failed = fields.get("failed") or fields.get("reason")
+    if (attempted not in order or not failed or len(completed_names) >= len(order)
+            or completed_names != order[:len(completed_names)]
+            or attempted != order[len(completed_names)]):
+        return unknown()
+    if skipped_names != order[len(completed_names) + 1:]:
+        return unknown()
     return {"kind": "stage_execution_error", "attempted": attempted,
             "completed": parsed_completed["stages"][:len(completed.split("|"))] if completed else [],
-            "failed": fields.get("failed") or fields.get("reason"),
-            "skipped": skipped.split(",") if skipped else [],
+            "failed": failed,
+            "skipped": skipped_names,
             "diagnostic": diagnostic}
 
 
@@ -329,9 +339,14 @@ def parse_load_error(diagnostic):
         return {"kind": "load_rejection", "diagnostic": diagnostic,
                 "attempted": None, "completed": [], "skipped": [], "reason": diagnostic}
     skipped = fields.get("skipped", "")
+    expected = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
+    skipped_names = skipped.split(",") if skipped else []
+    if skipped_names != expected or not fields.get("reason"):
+        return {"kind": "load_rejection", "diagnostic": diagnostic,
+                "attempted": None, "completed": [], "skipped": [], "reason": diagnostic}
     return {"kind": "load_rejection", "diagnostic": diagnostic,
-            "attempted": "load", "completed": [], "skipped": skipped.split(",") if skipped else [],
-            "reason": fields.get("reason", "load_failed")}
+            "attempted": "load", "completed": [], "skipped": skipped_names,
+            "reason": fields["reason"]}
 
 
 def main():

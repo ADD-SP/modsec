@@ -481,16 +481,34 @@ class RustObservationTests(unittest.TestCase):
         self.assertEqual(result, {"kind": "diagnostic", "diagnostic": "request_headers_error:bad input"})
 
     def test_load_and_stage_failures_report_only_attempted_work(self):
-        load = MODULE.parse_load_error("attempted=load;completed=;skipped=request_headers,logging;reason=bad_rule")
+        load = MODULE.parse_load_error("attempted=load;completed=;skipped=request_headers,request_body,response_headers,response_body,logging;reason=bad_rule")
         self.assertEqual(load["attempted"], "load")
         self.assertEqual(load["completed"], [])
-        self.assertEqual(load["skipped"], ["request_headers", "logging"])
+        self.assertEqual(load["skipped"], ["request_headers", "request_body", "response_headers", "response_body", "logging"])
         completed = "request_headers=deny(status=403;rule_id=8)|request_body=continue".encode().hex()
         failed = MODULE.parse_stage_error(f"attempted=response_headers;completed_hex={completed};failed=response_headers:bad state;skipped=response_body,logging")
         self.assertEqual([x["stage"] for x in failed["completed"]], ["request_headers", "request_body"])
         self.assertEqual(failed["completed"][0]["result"], "deny")
         self.assertEqual(failed["skipped"], ["response_body", "logging"])
         self.assertEqual(failed["failed"], "response_headers:bad state")
+
+    def test_inconsistent_failure_metadata_is_unknown(self):
+        valid = "attempted=response_headers;completed_hex=726571756573745f686561646572733d636f6e74696e75657c726571756573745f626f64793d636f6e74696e7565;failed=response_headers:oops;skipped=response_body,logging"
+        for diagnostic in (valid.replace("attempted=response_headers", "attempted=garbage"),
+                           valid.replace("attempted=response_headers", "attempted=request_headers"),
+                           valid.replace("skipped=response_body,logging", "skipped=logging")):
+            with self.subTest(diagnostic=diagnostic):
+                result = MODULE.parse_stage_error(diagnostic)
+                self.assertIsNone(result["attempted"])
+                self.assertEqual(result["completed"], [])
+                self.assertEqual(result["skipped"], [])
+                self.assertEqual(result["diagnostic"], diagnostic)
+
+    def test_malformed_load_metadata_is_unknown(self):
+        result = MODULE.parse_load_error("attempted=load;completed=;skipped=bogus;reason=bad")
+        self.assertIsNone(result["attempted"])
+        self.assertEqual(result["skipped"], [])
+        self.assertEqual(result["diagnostic"], "attempted=load;completed=;skipped=bogus;reason=bad")
 
     def test_malformed_failure_metadata_is_not_invented(self):
         result = MODULE.parse_stage_error("request_body:legacy diagnostic")
