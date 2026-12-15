@@ -164,7 +164,17 @@ def fixture_field_dispositions(case):
             "body": response.get("body") is None or (isinstance(response.get("body"), list) and all(isinstance(part, str) for part in response["body"])),
         }
         for field, valid in supported.items():
-            result[f"response.{field}"] = ("supplied_to_engine; consumed only if replay reaches response phase" if field in response and valid else "unsupported_input; not_consumed" if field in response else "not_supplied")
+            if field not in response:
+                disposition = "not_supplied"
+            elif not valid:
+                disposition = "unsupported_input; not_consumed"
+            elif response[field] is None:
+                # The frame uses the absence sentinel for explicit null, so
+                # original fixture presence is retained but no value reaches Engine.
+                disposition = "explicit_null_encoded_as_absence; not_consumed"
+            else:
+                disposition = "supplied_to_engine; consumed only if replay reaches response phase"
+            result[f"response.{field}"] = disposition
     for section, mapping in (("client", {"ip": "remote_addr", "port": "remote_port"}), ("server", {"ip": "server_addr", "port": "server_port"})):
         values = case.get(section)
         if isinstance(values, dict):

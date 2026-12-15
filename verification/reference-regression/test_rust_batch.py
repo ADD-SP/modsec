@@ -96,9 +96,13 @@ class RustBatchFrameTests(unittest.TestCase):
     def test_response_field_dispositions_distinguish_empty_absent_and_unsupported(self):
         absent = MODULE.fixture_field_dispositions({"response": None})
         self.assertEqual(absent["response.body"], "not_supplied")
-        empty = MODULE.fixture_field_dispositions({"response": {"status": 201, "headers": {}, "body": []}})
+        explicit_null = MODULE.fixture_field_dispositions({"response": {"status": None, "protocol": None, "headers": None, "body": None}})
+        for key in ("response.status", "response.protocol", "response.headers", "response.body"):
+            self.assertEqual(explicit_null[key], "explicit_null_encoded_as_absence; not_consumed")
+        empty = MODULE.fixture_field_dispositions({"response": {"status": 201, "protocol": "HTTP/1.1", "headers": {}, "body": []}})
         for key in ("response.status", "response.headers", "response.body"):
             self.assertEqual(empty[key], "supplied_to_engine; consumed only if replay reaches response phase")
+        self.assertEqual(empty["response.protocol"], "supplied_to_engine; consumed only if replay reaches response phase")
         unsupported = MODULE.fixture_field_dispositions({"response": {"body": "not-chunks"}})
         self.assertEqual(unsupported["response.body"], "unsupported_input; not_consumed")
         self.assertEqual(unsupported["response"], "supplied_to_engine; consumed only if replay reaches response phase")
