@@ -633,3 +633,32 @@ fn global_delete_on_matched_chain_member_survives_later_link_miss() {
         Some("post-chain reader reached")
     );
 }
+
+#[test]
+fn global_expirevar_namespace_is_case_sensitive_and_does_not_skip_later_actions() {
+    use modsec::collections::GlobalCollection;
+
+    for (expiry_action, expected) in [
+        ("expirevar:GLOBAL.positive=0", Some(b"apple".as_slice())),
+        ("expirevar:global.positive=0", None),
+    ] {
+        let state = GlobalCollection::new();
+        let host = state.bind();
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:124701,phase:1,pass,nolog,initcol:global=fruit\"\nSecAction \"id:124702,phase:1,pass,nolog,setvar:GLOBAL.positive=apple,{expiry_action},setvar:GLOBAL.baseline=apple\"\n"
+            ))
+            .unwrap()
+            .with_global_state(&state);
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            host.get_for("fruit", "positive").unwrap(),
+            expected.map(ToOwned::to_owned)
+        );
+        assert_eq!(
+            host.get_for("fruit", "baseline").unwrap(),
+            Some(b"apple".to_vec())
+        );
+    }
+}

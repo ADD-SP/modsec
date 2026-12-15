@@ -1,0 +1,17 @@
+File | elapsed seconds -> positive/baseline | seed wall timestamp
+combined-0.10.txt  |  0.000030:apple/apple, 0.000488:apple/apple, 1.800385:apple/apple, 2.100551:apple/apple, 2.500252:apple/apple, 3.100518:apple/apple, 4.300070:apple/apple  |  1797371772.100196
+combined-0.80.txt  |  0.000019:apple/apple, 0.000344:apple/apple, 1.801215:apple/apple, 2.100433:apple/apple, 2.500946:apple/apple, 3.100097:apple/apple, 4.300121:apple/apple  |  1797371777.800490
+combined-bound-lower-0.10.txt  |  0.000014:apple/apple, 0.000292:apple/apple, 1.800163:apple/apple, 2.102061:-/apple, 2.500539:-/apple, 3.100653:-/apple, 4.300470:-/apple  |  1797371835.100181
+combined-bound-lower-0.80.txt  |  0.000014:apple/apple, 0.000422:apple/apple, 1.800182:apple/apple, 2.101664:-/apple, 2.500498:-/apple, 3.100210:-/apple, 4.300096:-/apple  |  1797371840.800210
+combined-bound-upper-0.10.txt  |  0.000010:apple/apple, 0.000302:apple/apple, 1.800222:apple/apple, 2.100255:apple/apple, 2.500219:apple/apple, 3.100386:apple/apple, 4.300452:apple/apple  |  1797371822.100507
+combined-bound-upper-0.80.txt  |  0.000015:apple/apple, 0.000334:apple/apple, 1.800152:apple/apple, 2.100097:apple/apple, 2.501116:apple/apple, 3.100122:apple/apple, 4.300356:apple/apple  |  1797371827.800227
+combined-lower-0.10.txt  |  0.000033:apple/apple, 0.000569:apple/apple, 1.800123:apple/apple, 2.101068:-/apple, 2.500169:-/apple, 3.100156:-/apple, 4.300279:-/apple  |  1797371813.100338
+combined-lower-0.80.txt  |  0.000006:apple/apple, 0.000277:apple/apple, 1.800269:apple/apple, 2.100128:-/apple, 2.500223:-/apple, 3.100260:-/apple, 4.300501:-/apple  |  1797371818.801024
+separate-0.10.txt  |  0.000007:apple/apple, 0.000257:apple/apple, 1.800288:apple/apple, 2.100570:apple/apple, 2.500112:apple/apple, 3.100314:apple/apple, 4.300288:apple/apple  |  1797371783.100491
+separate-0.80.txt  |  0.000007:apple/apple, 0.000273:apple/apple, 1.800227:apple/apple, 2.101329:apple/apple, 2.500087:apple/apple, 3.100104:apple/apple, 4.300381:apple/apple  |  1797371788.800159
+separate-bound-lower-0.10.txt  |  0.000011:apple/apple, 0.000534:apple/apple, 1.800996:apple/apple, 2.100527:-/apple, 2.500207:-/apple, 3.100210:-/apple, 4.300569:-/apple  |  1797371846.100148
+separate-bound-lower-0.80.txt  |  0.000006:apple/apple, 0.000263:apple/apple, 1.800881:apple/apple, 2.100087:-/apple, 2.500573:-/apple, 3.100151:-/apple, 4.300187:-/apple  |  1797371851.800141
+separate-bound-upper-0.10.txt  |  0.000010:apple/apple, 0.000339:apple/apple, 1.800619:apple/apple, 2.100265:apple/apple, 2.500188:apple/apple, 3.100165:apple/apple, 4.300372:apple/apple  |  1797371833.100167
+separate-bound-upper-0.80.txt  |  0.000015:apple/apple, 0.000315:apple/apple, 1.800139:apple/apple, 2.100160:apple/apple, 2.500152:apple/apple, 3.100150:apple/apple, 4.300288:apple/apple  |  1797371838.800193
+separate-lower-0.10.txt  |  0.000019:apple/apple, 0.000525:apple/apple, 1.800449:apple/apple, 2.100111:-/apple, 2.500355:-/apple, 3.100225:-/apple, 4.300050:-/apple  |  1797371824.101079
+separate-lower-0.80.txt  |  0.000020:apple/apple, 0.000444:apple/apple, 1.800094:apple/apple, 2.100192:-/apple, 2.500151:-/apple, 3.100345:-/apple, 4.300427:-/apple  |  1797371829.800942
