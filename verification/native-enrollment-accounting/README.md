@@ -19,6 +19,9 @@ because the phase vectors can contain the same marker at multiple offsets;
 vector position is not treated as the rule's effective phase. The load return
 is the library's actual RulesSet::load result. This small synthetic case is
 not a full parser, CRS, compatibility, or equivalence test.
+The vector-offset versus effective-phase distinction is also illustrated in
+public PR #711 comment #7752752619:
+https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
 
 # 原生规则登记统计探针（中文）
 
@@ -36,4 +39,6 @@ SecAction），并加载空配置。不加载完整配置文件或语料，不�
 marker placements 单独计数，因为 phase vector 可在多个偏移位置包含同一
 marker；vector 位置不视为规则的有效 phase。加载返回值是库实际返回的
 RulesSet::load 结果。此合成小例并非完整解析器、CRS、一致性或等价性测试。
+vector 偏移与有效 phase 的区别亦见公开 PR #711 评论 #7752752619：
+https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
 
