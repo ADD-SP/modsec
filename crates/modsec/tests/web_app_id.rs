@@ -36,7 +36,7 @@ fn configured_webappid_matches_and_misses_across_transactions() {
 #[test]
 fn omitted_webappid_matches_empty_and_rejects_invalid_values() {
     let rules = Engine
-        .load("SecRuleEngine On\nSecRule WEBAPPID \"@streq \" \"id:904,phase:1,deny,status:403\"")
+        .load("SecRuleEngine On\nSecRule WEBAPPID \"@rx ^$\" \"id:904,phase:1,deny,status:403\"")
         .unwrap();
     assert_eq!(rules.web_app_id(), "");
     assert_eq!(

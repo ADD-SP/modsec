@@ -114,7 +114,7 @@ fn response_content_type_is_available_in_runtime_macro_operands() {
         }
     );
 
-    let absent_rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq \" \"id:53706,phase:3,deny,status:456\"\n").unwrap();
+    let absent_rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@rx ^$\" \"id:53706,phase:3,deny,status:456\"\n").unwrap();
     let mut absent = absent_rules.transaction(Request::new("GET"));
     assert_eq!(
         absent.process_response_headers().unwrap(),

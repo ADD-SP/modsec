@@ -70,7 +70,11 @@ fn tx_chain_member_transforms_and_none_policy_are_local() {
 
 #[test]
 fn tx_missing_values_do_not_match_and_transform_errors_are_typed() {
-    let missing = Engine.load("SecRuleEngine On\nSecRule TX:absent \"@streq \" \"id:98210,phase:1,deny,status:422\"\n").unwrap();
+    let missing = Engine
+        .load(
+            "SecRuleEngine On\nSecRule TX:absent \"@rx ^$\" \"id:98210,phase:1,deny,status:422\"\n",
+        )
+        .unwrap();
     let mut tx = missing.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 
@@ -78,7 +82,7 @@ fn tx_missing_values_do_not_match_and_transform_errors_are_typed() {
     // transaction API can supply it even though SecLang assignment rejects
     // an empty literal RHS.
     let empty = Engine
-        .load("SecRuleEngine On\nSecRule TX:present_empty \"@streq \" \"id:98213,phase:1,deny,status:425,t:lowercase\"\n")
+        .load("SecRuleEngine On\nSecRule TX:present_empty \"@rx ^$\" \"id:98213,phase:1,deny,status:425,t:lowercase\"\n")
         .unwrap();
     let mut tx = empty.transaction(Request::new("GET"));
     tx.tx_set("present_empty", b"").unwrap();
