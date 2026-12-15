@@ -1,7 +1,12 @@
 """Tiny adapter contract tests; no upstream corpus or reference binary is read."""
 import importlib.util
 import pathlib
+import tempfile
 import unittest
+import contextlib
+import io
+import json
+from unittest.mock import patch
 
 PATH = pathlib.Path(__file__).with_name("run_reference.py")
 spec = importlib.util.spec_from_file_location("run_reference", PATH)
@@ -27,11 +32,19 @@ class ReportTests(unittest.TestCase):
 
     def test_build_failure_creates_rows_for_all_declared_inputs(self):
         cases = [{"type": "op", "name": "A", "ret": True},
-                 {"type": "op", "name": "lowercase", "ret": False},
+                 {"type": "op", "name": "B", "ret": False},
                  {"type": "other", "name": "unsupported"}]
-        def invoke(_): raise RuntimeError("reference build failed: compiler error")
-        rows = runner.replay_cases([("labels.json", cases, "operators")], invoke)
-        self.assertEqual([r["name"] for r in rows], ["A", "lowercase", "unsupported"])
+        with tempfile.TemporaryDirectory() as directory:
+            fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
+            fixtures.mkdir(parents=True)
+            (fixtures / "labels.json").write_text(json.dumps(cases), encoding="utf-8")
+            output = io.StringIO()
+            with patch.object(runner, "SOURCE", pathlib.Path(directory)), \
+                 patch.object(runner, "build_runner", side_effect=RuntimeError("compiler error")), \
+                 contextlib.redirect_stdout(output):
+                runner.main()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["name"] for r in rows], ["A", "B", "unsupported"])
         self.assertEqual([r["status"] for r in rows], ["unreliable-not-run", "unreliable-not-run", "unsupported-type"])
         self.assertEqual([r["raw_observation"] for r in rows], [None, None, None])
         self.assertEqual([r["expectation_state"] for r in rows], ["declared", "declared", "missing"])
