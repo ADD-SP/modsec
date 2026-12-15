@@ -38,6 +38,11 @@ pub(super) enum Statement {
         targets: String,
         line: usize,
     },
+    ActionUpdate {
+        rule_id: u32,
+        actions: String,
+        line: usize,
+    },
 }
 
 /// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
@@ -177,18 +182,22 @@ pub(super) fn compile(
     // compiled so a positive update can refer forward as well as backward.
     // Keep their original order (and line) for deterministic application and
     // source-attributed diagnostics.
-    let (statements, target_updates): (Vec<_>, Vec<_>) = statements
-        .into_iter()
-        .partition(|statement| !matches!(statement, Statement::TargetUpdate { .. }));
+    let (statements, updates): (Vec<_>, Vec<_>) = statements.into_iter().partition(|statement| {
+        !matches!(
+            statement,
+            Statement::TargetUpdate { .. } | Statement::ActionUpdate { .. }
+        )
+    });
     let mut mode = None;
     let mut rules = Vec::new();
+    let mut explicit_message_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
-    for statement in statements.into_iter().chain(target_updates) {
+    for statement in statements.into_iter().chain(updates) {
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
@@ -235,6 +244,7 @@ pub(super) fn compile(
                     logdata: None,
                     tags: Vec::new(),
                     version: None,
+                    revision: None,
                     severity: None,
                     audit_logging: None,
                 });
@@ -446,6 +456,33 @@ pub(super) fn compile(
                     }
                 }
             }
+            Statement::ActionUpdate {
+                rule_id,
+                actions,
+                line,
+            } => {
+                let parsed = crate::action_list::parse(&actions)
+                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                let mut message = None;
+                for entry in parsed {
+                    if !entry.name.eq_ignore_ascii_case("msg") {
+                        return Err(LoadError::new(
+                            line,
+                            format!("unsupported rule-update action `{}`", entry.name),
+                        ));
+                    }
+                    let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                    if value.is_empty() {
+                        return Err(LoadError::new(line, "msg requires a non-empty value"));
+                    }
+                    message = Some(value.to_owned());
+                }
+                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id)
+                    && !explicit_message_ids.contains(&rule_id)
+                {
+                    rule.message = message;
+                }
+            }
             Statement::Action { actions, line } => {
                 continuation = None;
                 let mut id = None;
@@ -454,7 +491,8 @@ pub(super) fn compile(
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
-                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut tags, mut version, mut revision, mut severity) =
+                    (Vec::new(), None, None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -508,6 +546,11 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
+                    } else if action == "rev" {
+                        let rev = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "rev requires a non-empty value")
+                        })?;
+                        revision = Some(rev.to_owned());
                     } else if action == "severity" {
                         let v = argument
                             .filter(|v| !v.is_empty())
@@ -647,6 +690,7 @@ pub(super) fn compile(
                     logdata,
                     tags,
                     version,
+                    revision,
                     severity,
                     audit_logging,
                 });
@@ -863,7 +907,8 @@ pub(super) fn compile(
                 let mut explicit_log = false;
                 let mut chain = false;
                 let mut audit_logging = None;
-                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut tags, mut version, mut revision, mut severity) =
+                    (Vec::new(), None, None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -973,6 +1018,11 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
+                    } else if action == "rev" {
+                        let rev = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "rev requires a non-empty value")
+                        })?;
+                        revision = Some(rev.to_owned());
                     } else if action == "severity" {
                         let v = value
                             .filter(|v| !v.is_empty())
@@ -1476,6 +1526,9 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
+                if message.is_some() {
+                    explicit_message_ids.insert(id);
+                }
                 rules.push(Rule {
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
@@ -1494,6 +1547,7 @@ pub(super) fn compile(
                     logdata,
                     tags,
                     version,
+                    revision,
                     severity,
                     audit_logging: audit_logging.or_else(|| {
                         inherited
