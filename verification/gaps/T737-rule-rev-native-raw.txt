@@ -1,0 +1,449 @@
+runtime=ModSecurity v3.0.17 (Linux)
+CASE spelling=RULE.rev rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.498905"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.498905"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.498905"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.498905"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.498905"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.498905"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121822.801270"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121822.801270"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121822.801270"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121822.801270"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121822.801270"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121822.801270"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.rev rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L7R] value=[7] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121876.213047"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121876.213047"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121876.213047"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121876.213047"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L7R' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "7"] [id "41011"] [rev ""] [msg "date"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121876.213047"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121876.213047"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L7R] value=[7] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212184.948440"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212184.948440"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212184.948440"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212184.948440"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L7R' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "7"] [id "41011"] [rev ""] [msg "date"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212184.948440"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212184.948440"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+CASE spelling=RULE.rev rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L007R] value=[007] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.365487"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.365487"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.365487"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.365487"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L007R' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "8"] [id "41012"] [rev ""] [msg "fig"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.365487"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121836.365487"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L007R] value=[007] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121867.391925"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121867.391925"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121867.391925"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121867.391925"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L007R' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "8"] [id "41012"] [rev ""] [msg "fig"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121867.391925"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121867.391925"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+CASE spelling=RULE.rev rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.309730"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.309730"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.309730"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.309730"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LPearR' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "9"] [id "41013"] [rev ""] [msg "grape"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.309730"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.309730"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121847.313353"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121847.313353"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121847.313353"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121847.313353"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LPearR' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "9"] [id "41013"] [rev ""] [msg "grape"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121847.313353"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121847.313353"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+CASE spelling=RULE:rev rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.304180"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.304180"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.304180"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.304180"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.304180"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.304180"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121877.860543"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121877.860543"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121877.860543"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121877.860543"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121877.860543"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121877.860543"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE:rev rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L7R] value=[7] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121854.081290"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121854.081290"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121854.081290"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121854.081290"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L7R' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "7"] [id "41011"] [rev ""] [msg "date"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121854.081290"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121854.081290"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L7R] value=[7] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121821.258531"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121821.258531"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121821.258531"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121821.258531"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L7R' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "7"] [id "41011"] [rev ""] [msg "date"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121821.258531"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121821.258531"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+CASE spelling=RULE:rev rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L007R] value=[007] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.757535"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.757535"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.757535"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.757535"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L007R' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "8"] [id "41012"] [rev ""] [msg "fig"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.757535"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.757535"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L007R] value=[007] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121890.021688"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121890.021688"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121890.021688"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121890.021688"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L007R' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "8"] [id "41012"] [rev ""] [msg "fig"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121890.021688"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121890.021688"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+CASE spelling=RULE:rev rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121829.998537"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121829.998537"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121829.998537"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121829.998537"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LPearR' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "9"] [id "41013"] [rev ""] [msg "grape"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121829.998537"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121829.998537"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212181.779167"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212181.779167"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212181.779167"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212181.779167"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LPearR' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "9"] [id "41013"] [rev ""] [msg "grape"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212181.779167"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212181.779167"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+CASE spelling=RULE.REV rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121820.662995"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121820.662995"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121820.662995"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121820.662995"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121820.662995"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121820.662995"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121858.256023"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121858.256023"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121858.256023"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121858.256023"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121858.256023"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121858.256023"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.REV rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.502967"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.502967"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.502967"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.502967"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.502967"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121898.502967"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121887.846934"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121887.846934"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121887.846934"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121887.846934"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121887.846934"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121887.846934"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.REV rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121885.669190"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121885.669190"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121885.669190"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121885.669190"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121885.669190"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121885.669190"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121838.810855"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121838.810855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121838.810855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121838.810855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121838.810855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121838.810855"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=RULE.REV rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121870.414668"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121870.414668"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121870.414668"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121870.414668"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121870.414668"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121870.414668"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212189.964533"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212189.964533"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212189.964533"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212189.964533"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212189.964533"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212189.964533"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=rule.rev rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121845.323230"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121845.323230"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121845.323230"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121845.323230"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121845.323230"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121845.323230"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LR] value=[] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212188.959083"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212188.959083"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212188.959083"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212188.959083"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LR' against variable `TX:wrapped' (Value: `LR' ) [file "<<reference missing or not informed>>"] [line "6"] [id "41010"] [rev ""] [msg "cherry"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212188.959083"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973212188.959083"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LR] value=[] control=[41002] previous=[91]
+message=banana data=
+message=cherry data=
+CASE spelling=rule.rev rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L7R] value=[7] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121884.090614"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121884.090614"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121884.090614"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121884.090614"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L7R' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "7"] [id "41011"] [rev ""] [msg "date"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121884.090614"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121884.090614"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L7R] value=[7] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.019764"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.019764"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.019764"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.019764"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L7R' against variable `TX:wrapped' (Value: `L7R' ) [file "<<reference missing or not informed>>"] [line "7"] [id "41011"] [rev ""] [msg "date"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.019764"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121897.019764"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L7R] value=[7] control=[41002] previous=[91]
+message=banana data=
+message=date data=
+CASE spelling=rule.rev rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L007R] value=[007] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121830.385382"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121830.385382"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121830.385382"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121830.385382"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L007R' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "8"] [id "41012"] [rev ""] [msg "fig"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121830.385382"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121830.385382"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[L007R] value=[007] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.519031"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.519031"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.519031"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.519031"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `L007R' against variable `TX:wrapped' (Value: `L007R' ) [file "<<reference missing or not informed>>"] [line "8"] [id "41012"] [rev ""] [msg "fig"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.519031"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121835.519031"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[L007R] value=[007] control=[41002] previous=[91]
+message=banana data=
+message=fig data=
+CASE spelling=rule.rev rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R',setvar:'tx.control=%{RULE.id}'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] control=[%{TX.control}] previous=[%{TX.previous}]'"
+SecRule TX:control "@streq 41002" "id:41004,phase:1,pass,log,msg:'banana'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+LOAD=9 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121839.466194"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121839.466194"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121839.466194"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121839.466194"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LPearR' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "9"] [id "41013"] [rev ""] [msg "grape"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121839.466194"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121839.466194"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
+TX=POST connection=1 uri=1 headers=1 messages=0
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "4"] [id "41003"] [rev ""] [msg "apple"] [data "wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121874.005254"] [ref "o0,0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121874.005254"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `41002' against variable `TX:control' (Value: `41002' ) [file "<<reference missing or not informed>>"] [line "5"] [id "41004"] [rev ""] [msg "banana"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121874.005254"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121874.005254"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `LPearR' against variable `TX:wrapped' (Value: `LPearR' ) [file "<<reference missing or not informed>>"] [line "9"] [id "41013"] [rev ""] [msg "grape"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121874.005254"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179732121874.005254"]
+TX=GET connection=1 uri=1 headers=1 messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] control=[41002] previous=[91]
+message=banana data=
+message=grape data=
