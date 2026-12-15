@@ -1106,11 +1106,17 @@ fn request_body_length_is_not_published_in_phase_one_and_matches_body_in_phase_t
     let mut tx = rules.transaction(Request::new("POST").with_request_body(b"pear"));
     // Native v3.0.17 does not expose the body length to phase-1 rules,
     // even when the host has already attached the body bytes.
-    assert_eq!(tx.process_request_headers().unwrap(), modsec::Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Deny {
-        status: 431,
-        rule_id: 7116,
-    });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 431,
+            rule_id: 7116,
+        }
+    );
 }
 
 #[test]
