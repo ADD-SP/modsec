@@ -131,6 +131,14 @@ fn typed_transformation_failure_is_downcastable_and_success_and_miss_work() {
             .downcast_ref::<ProviderCause>()
             .is_some()
     );
+
+    // A failed transaction must not poison a later transaction using the same
+    // immutable ruleset. The new request takes the normal transformation/miss path.
+    let mut fresh_tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        fresh_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
 }
 
 #[derive(Debug)]
