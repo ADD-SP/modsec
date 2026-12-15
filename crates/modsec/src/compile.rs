@@ -2059,6 +2059,9 @@ pub(super) fn compile(
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)
         {
+            if rule.logdata.is_none() {
+                rule.logdata.clone_from(&metadata.logdata);
+            }
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;
