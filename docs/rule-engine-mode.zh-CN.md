@@ -9,3 +9,10 @@
 覆盖省略与显式 On、后续规则读取 TX 写入、状态码、保留消息及新的未匹配事务。
 配对的原生 v3.0.17 探测记录于
 `verification/gaps/SECRULE-ENGINE-OMITTED-001.md`。
+
+宿主可通过 `Transaction::rule_engine_mode()` 只读检查事务自身当前有效设置，
+返回强类型 `RuleEngineMode`，创建事务时及各阶段处理后均可读取。该值是事务
+当前实际值，而非仅共享规则集配置。回归
+`host_readback_reports_transaction_owned_startup_mode_across_phases` 使用合成水果
+事务交错比较显式 DetectionOnly 与省略设置的对照，在阶段 1 和阶段 2 检查读回，
+并验证保留的消息仍彼此隔离。
