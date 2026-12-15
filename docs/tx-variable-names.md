@@ -1,13 +1,13 @@
 # Transaction variable names
 
 Rule-language `TX` destinations and selectors accept ASCII letters, digits,
-underscores, and ordinary internal hyphens (for example `fruit-label`). Names
+underscores, and internal hyphens, including adjacent hyphens (for example `fruit-label` and `fruit--label`). Names
 are case-insensitive; assignments overwrite the same normalized name, and
 later selectors and macro readback observe the assigned value. This is a
 bounded rule-language spelling, not a general relaxation: the public host
 `TransactionState` setters, including direct `apply_setvar*` calls, retain
 their stricter identifier validation, and
-malformed names such as leading, trailing, or repeated hyphens remain errors.
+malformed names such as leading or trailing hyphens remain errors.
 The public `TxReference::parse` and host lookup surface likewise retain the
 strict host-name grammar; the extended grammar is internal to compiled rules.
 This does not change relative TX arithmetic.
