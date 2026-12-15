@@ -1036,3 +1036,48 @@ fn repeated_audit_log_type_directives_use_last_value_in_both_orders() {
         assert_eq!(rules.audit_destination().unwrap().log_type, expected);
     }
 }
+
+#[test]
+fn descriptive_metadata_names_accept_ascii_case_variants_on_rules_and_actions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:891,phase:1,pass,ReV:'r Rule',AcCuRaCy:12,MsG:'Rule label'\"\n",
+        "SecAction \"id:892,phase:1,pass,REV:'r Action',MATURITY:78,MSG:'Action label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:893,phase:1,pass,REV:'r Mixed',aCcUrAcY:90,MSG:'Mixed label'\"\n",
+        "SecAction \"id:894,phase:1,pass,REV:'r Mixed action',mAtUrItY:12,MSG:'Mixed action label'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 4);
+    assert_eq!(messages[0].revision.as_deref(), Some("r Rule"));
+    assert_eq!(
+        (messages[0].accuracy, messages[0].maturity),
+        (Some(12), Some(0))
+    );
+    assert_eq!(messages[0].message.as_deref(), Some("Rule label"));
+    assert_eq!(messages[1].revision.as_deref(), Some("r Action"));
+    assert_eq!(
+        (messages[1].accuracy, messages[1].maturity),
+        (Some(0), Some(78))
+    );
+    assert_eq!(messages[1].message.as_deref(), Some("Action label"));
+    assert_eq!(messages[2].revision.as_deref(), Some("r Mixed"));
+    assert_eq!(
+        (messages[2].accuracy, messages[2].maturity),
+        (Some(90), Some(0))
+    );
+    assert_eq!(messages[3].revision.as_deref(), Some("r Mixed action"));
+    assert_eq!(
+        (messages[3].accuracy, messages[3].maturity),
+        (Some(0), Some(12))
+    );
+}
+
+#[test]
+fn unknown_metadata_action_still_fails_loading() {
+    let error = Engine
+        .load("SecRuleEngine On\nSecAction \"id:895,phase:1,pass,unknownMeta:'label'\"\n")
+        .expect_err("unknown action must remain rejected");
+    assert!(error.to_string().contains("unsupported"));
+}
