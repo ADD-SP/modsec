@@ -230,7 +230,7 @@ fn caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully() {
     let malformed_rules = run("RULES\t00\nSTAGE\tqueued\t474554\t2f\t\n");
     assert!(!malformed_rules.status.success());
     let stdout = String::from_utf8(malformed_rules.stdout).unwrap();
-    assert!(stdout.contains("LOAD\terror\tinvalid_rules_utf8"), "{stdout}");
+    assert!(stdout.contains("LOAD\terror\tline 1: invalid or unsupported directive syntax"), "{stdout}");
     assert!(!stdout.contains("STAGE\tqueued\tHEADERS"), "{stdout}");
 
     let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:73403,phase:1,deny,status:403\"\n";
