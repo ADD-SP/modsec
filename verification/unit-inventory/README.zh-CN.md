@@ -21,6 +21,9 @@ python3 -m unittest verification/unit-inventory/test_extract.py
 期望、各自产生器断言和实际值分开保留；两侧断言失败不代表实际值相同。缺失
 兄弟项、重复身份、孤立项和无效证明均不能算作成功比较。捕获仍不支持；native
 非捕获输出由 #517 负责。
+报告始终以已发现的声明用例为分母，即使任一完整流缺失或被拒绝也不例外。新增
+的 `accounting` 字段报告用例分母、已配对/不可用/歧义/缺少对应项计数及未匹配记录。
+该清单不表示配对已完整。
 
 ```sh
 python3 verification/unit-inventory/paired_report.py discovery.json native.json rust.json -o paired.json

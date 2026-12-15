@@ -100,6 +100,18 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(result["streams"]["native"]["status"], "available")
         self.assertTrue(all(x["status"] == "unavailable" and "rust" in x["unavailable_sides"] for x in result["comparisons"]))
 
+    def test_discovery_denominator_survives_both_missing_or_rejected_streams(self):
+        for native, rust in ((None, None), (self.stream("native"), self.stream("rust"))):
+            if native is not None:
+                native["source_sha256"] = None
+                rust["producer"] = "invalid"
+            result = paired_report.report(self.discovery, native, rust)
+            self.assertEqual(result["accounting"]["declared_cases"], 2)
+            self.assertEqual(len(result["comparisons"]), 2)
+            self.assertTrue(all(item["status"] == "unavailable" for item in result["comparisons"]))
+            self.assertTrue(all(item["native"]["status"] == "missing" for item in result["comparisons"]))
+            self.assertTrue(all(item["rust"]["status"] == "missing" for item in result["comparisons"]))
+
     def test_non_object_rows_are_preserved_as_invalid_not_missing(self):
         n, r = self.stream("native"), self.stream("rust")
         n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"

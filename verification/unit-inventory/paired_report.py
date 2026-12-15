@@ -41,7 +41,10 @@ def report(discovery, native, rust):
             if not isinstance(stream.get("rows"), list): reasons.append("rows_not_list")
         attestations[side] = {"status": "available" if not reasons else "unavailable", "reasons": reasons}
         if reasons:
-            projected[side] = []
+            # Project the independent discovery inventory even when the
+            # producer supplied no usable stream: every declared case remains
+            # in the denominator as a missing observation.
+            projected[side] = project_outcomes.project(discovery, [])
             continue
         rows = []
         malformed_rows = []
@@ -84,7 +87,15 @@ def report(discovery, native, rust):
         comparisons.append({"identity": key, "status": "compared" if valid else "unavailable", "native": l, "rust": r,
                             "actuals_equal": lv == rv if valid else None,
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
-    return {"streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
+    inventory = project_outcomes.project(discovery, [])
+    declared = [row for row in inventory if row.get("identity") is not None]
+    return {"accounting": {"declared_cases": len(declared),
+            "paired_cases": sum(item["status"] == "compared" for item in comparisons),
+            "unavailable_cases": sum(item["status"] == "unavailable" for item in comparisons),
+            "ambiguous_cases": sum(item["status"] == "ambiguous" for item in comparisons),
+            "missing_sibling_cases": sum(item["status"] == "missing_sibling" for item in comparisons),
+            "unmatched_records": sum(row.get("identity") is None for side in streams for row in projected[side])},
+            "streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
             "malformed_rows": {side: rows for side in streams if (rows := attestations[side].get("malformed_rows"))},
             "comparisons": comparisons}
 

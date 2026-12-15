@@ -39,6 +39,10 @@ source digest when spanning files. Both sides reuse the strict validators in
 Original fixture expectations and producer assertions remain separate; two
 failed assertions do not imply equal actuals. Missing siblings, duplicate
 identities, orphans and invalid attestations are not successful comparisons.
+The report always starts from declared discovered cases, including when either
+whole stream is absent or rejected. Additive `accounting` fields report the
+case denominator, paired/unavailable/ambiguous/missing-sibling counts and
+unmatched records. This ledger is not a claim of complete pairing.
 Capture cases remain unsupported; native noncapture output is tracked in #517.
 
 ```sh
