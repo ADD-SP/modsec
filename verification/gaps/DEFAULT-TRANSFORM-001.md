@@ -6,6 +6,12 @@
 - Discovery SHA: `f09152172425bb6ff7f5e7683b7f92c93c44b5b8`
 - Fix SHA: `09e58350a0f643464ecaaf7aaedaf48867da34c7` (initial executable lowering; subsequent rejection of invalid default `t:none` is being committed separately)
 
+## Archived discriminator and pre-fix result
+
+The persistent native observations in this record are the archived result set: the version/source, configuration, input, and load/intervention observations are tabulated below (including the twice-applied `hexEncode` discriminator). The original probe executable and `/tmp/dflt.c` were ephemeral and are not represented as a checked-in harness; the observations are preserved here rather than claiming a currently rerunnable native fixture.
+
+The Rust regression's pre-fix run is independently retained here: at commit `80ed94d0505e914632ac128b117a1b531870ada1`, command `cargo test -p modsec --test ordinary_transformations --locked phase_default_and_explicit_hex_encode_compose_in_order` failed (exit 101): expected `Deny { status: 403, rule_id: 234202 }`, got `Continue`. The test passed on the fix commit and current PR head.
+
 ## Native v3.0.17 evidence
 
 Source: unmodified `/opt/modsecurity-3.0.17` installed as `/usr/local`, version checked from supplied environment. A small local C API harness was compiled with `gcc /tmp/dflt.c -I/usr/local/include -L/usr/local/lib -lmodsecurity -o /tmp/dflt`. It adds `X-Fruit-Label: APPLE`, processes request headers, and prints load and intervention status. All rules below used `SecRuleEngine On` and synthetic local input only.
