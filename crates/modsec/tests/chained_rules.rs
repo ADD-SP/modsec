@@ -422,6 +422,25 @@ fn observer_keeps_documented_non_chain_assignment_scope() {
 }
 
 #[test]
+fn ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7050,phase:1,pass,chain\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"setvar:!TX.fruit,chain\"\n",
+            "SecRule TX:never \"@streq yes\" \"setvar:TX.unreachable=yes\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:7051,phase:1,pass,setvar:TX.independent_reader=seen\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("fruit", b"pear").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("fruit").unwrap(), None);
+    assert_eq!(tx.tx_get("unreachable").unwrap(), None);
+    assert_eq!(tx.tx_get("independent_reader").unwrap(), None);
+}
+
+#[test]
 fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
     // ModSecurity only permits disruptive actions on the chain starter.
     let invalid = concat!(
