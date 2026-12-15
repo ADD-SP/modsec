@@ -78,7 +78,7 @@ pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
 mod variables;
-pub use variables::{RequestVariables, Value as VariableValue};
+pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
 mod sources;
 pub use sources::SourceError;
 pub mod cookies;
