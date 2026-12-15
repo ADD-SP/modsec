@@ -54,6 +54,7 @@ pub(super) fn request_headers(
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
     unicode_map: Option<&crate::UnicodeMap>,
+    labels: &mut Vec<String>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -748,6 +749,9 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::Custom(action) => action
+                    .execute(&mut crate::ActionContext::new(rule.id, labels))
+                    .map_err(crate::TransactionError::Action)?,
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
                 RuleAction::ForceRequestBodyVariable => {}
@@ -1092,6 +1096,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap()
             .0,
@@ -1120,6 +1125,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap()
             .0,
@@ -1145,6 +1151,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap()
             .0,
@@ -1221,6 +1228,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             )
             .unwrap(),
             (
@@ -1278,6 +1286,7 @@ mod tests {
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
+                &mut Vec::new(),
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
