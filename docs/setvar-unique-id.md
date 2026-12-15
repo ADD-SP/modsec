@@ -23,9 +23,4 @@ missing-variable error and explicit empty remains empty. Hosts needing a usable
 effective ID can opt in with `Request::with_effective_unique_id`; it is borrowed
 and byte-preserving, and does not change `Request::unique_id()` (the supplied
 value). Transaction `unique_id()` and rule/macro reads use the effective value.
-For callers that want a generated ordinary correlation label, `EffectiveUniqueId::prepare()` returns an owned label. Keep it alive and pass `as_bytes()` to `with_effective_unique_id`; it remains opt-in and does not change the raw `Request::unique_id()` value. Labels are process-local monotonic correlation values, not secrets, and do not promise global uniqueness.
-The Rust side does not synthesize a fallback, including after host errors.
-These results cover only the measured initialized local request path.
-`EffectiveUniqueId::prepare()` is an opt-in owned process-local correlation
-label; keep it alive and borrow `as_bytes()` into `with_effective_unique_id`.
-It is a correlation convenience, not a secret or globally unique identifier.
+For callers that want a generated ordinary correlation label, `EffectiveUniqueId::prepare()` returns an owned label. Keep it alive and pass `as_bytes()` to `with_effective_unique_id`; it remains opt-in and does not change the raw `Request::unique_id()` value. Labels are process-local monotonic correlation values, not secrets, and do not promise global uniqueness. The Rust side does not synthesize a fallback, including after host errors. These results cover only the measured initialized local request path.
