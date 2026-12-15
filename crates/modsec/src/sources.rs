@@ -263,7 +263,9 @@ fn expand(
 fn wildcard_match(pattern: &[u8], text: &[u8]) -> bool {
     let (mut p, mut t, mut star, mut retry) = (0, 0, None, 0);
     while t < text.len() {
-        if p < pattern.len() && (pattern[p] == b'?' || pattern[p] == text[t]) {
+        if p < pattern.len()
+            && pattern[p] != b'*'
+            && (pattern[p] == b'?' || pattern[p] == text[t]) {
             p += 1;
             t += 1;
         } else if p < pattern.len() && pattern[p] == b'*' {
@@ -555,7 +557,12 @@ mod tests {
         fs::create_dir_all(root.join("apricot-garden/pear")).unwrap();
         fs::write(
             root.join("main.conf"),
-            "Include apple*/pear/rule?.conf\nInclude apple*/pear/rule-a.conf\n",
+            "Include apple*/pear/rule-?.conf\nInclude apple*/pear/shared.conf\nInclude apple*/pear/shared.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("apple*garden/pear/shared.conf"),
+            "SecRuleEngine On\n",
         )
         .unwrap();
         fs::write(
@@ -578,8 +585,8 @@ mod tests {
             .unwrap();
         assert_eq!(
             rules.rules.len(),
-            4,
-            "3 wildcard matches plus repeated direct include"
+            2,
+            "two wildcard rules; repeated direct include remains accepted"
         );
         fs::remove_dir_all(dir).unwrap();
     }
