@@ -15,7 +15,7 @@ fn transaction<'s, 'r>(
 }
 
 #[test]
-fn inbound_data_error_expands_empty_until_inspection_then_literal_one_only_when_true() {
+fn inbound_data_error_distinguishes_absent_empty_from_measured_literal_zero_and_one() {
     let engine = Engine.load(RULES).unwrap();
     let cases = [
         (
@@ -48,6 +48,8 @@ fn inbound_data_error_expands_empty_until_inspection_then_literal_one_only_when_
         let mut tx = transaction(&engine, &headers, body);
         tx.process_request_headers().unwrap();
         let phase1 = tx.messages().iter().find(|m| m.rule_id == 1347011).unwrap();
+        // Before request-body processing, an unset value expands to empty text;
+        // after processing, false is the literal `0`, not an empty placeholder.
         assert_eq!(phase1.message.as_deref(), Some("p1:I<>Q<plum>"));
         assert_eq!(phase1.logdata.as_deref(), Some("I<>F<>"));
 
