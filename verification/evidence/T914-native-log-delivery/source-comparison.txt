@@ -1,0 +1,2 @@
+Compared original archive src/ and headers/ source/header/lexer/parser files: 487
+Missing or different: []

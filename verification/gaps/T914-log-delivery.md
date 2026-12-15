@@ -2,7 +2,7 @@
 
 ## Scope and native evidence
 
-This bounded check uses synthetic `REQUEST_METHOD` rules, phase 1 only, on the unmodified v3.0.17 public API. It makes no full serializer or general compatibility claim. The complete reproducible client, five rule fixtures, raw outputs, environment record, and SHA-256 are preserved in artifact `daeee7e7-936b-43af-a389-c95230f4ebc8`; the plain-text report is artifact `04bdde3e-0437-4665-b9d6-e6115474648c` (agent-2164, measured 2026-12-15). The fixture source captures separately `ModSecurity::setServerLogCb` callback records, `Transaction::m_rulesMessages`, and `Transaction::intervention`; it verifies transaction pointer identity and does not construct callbacks from intervention logs. Build and runtime are v3.0.17 and source/header comparison is byte-identical to the published archive. Only synthetic in-memory public API transactions were used; no sockets, network, or live destinations.
+This bounded check uses synthetic `REQUEST_METHOD` rules, phase 1 only, on the unmodified v3.0.17 public API. It makes no full serializer or general compatibility claim. The complete reproducible client, all five rule fixtures, exact build/run script, raw outputs, environment record, and source-integrity record are committed in [`verification/evidence/T914-native-log-delivery/`](../evidence/T914-native-log-delivery/); see its README for reproduction. This preserves the fixture, inputs, and output independently of external artifacts. The fixture source captures separately `ModSecurity::setServerLogCb` callback records, `Transaction::m_rulesMessages`, and `Transaction::intervention`; it verifies transaction pointer identity and does not construct callbacks from intervention logs. Build and runtime are v3.0.17 and source/header comparison is byte-identical to the published archive. Only synthetic in-memory public API transactions were used; no sockets, network, or live destinations.
 
 Native findings (POST /apple, then a fresh GET /apple on each ruleset):
 
@@ -24,4 +24,4 @@ This is self-contained evidence of bounded native observations and the correspon
 
 ## Limits
 
-No full callback serializer comparison, arbitrary sink, I/O, audit-log behavior, redirect path (#505), cross-phase or chain claim is made. The native report itself records the published source checksum, runtime version, compile/run command and limitations; use the referenced artifacts for exact commands/raw output. No production dependency or unsafe/FFI change is part of this work.
+No full callback serializer comparison, arbitrary sink, I/O, audit-log behavior, redirect path (#505), cross-phase or chain claim is made. No production dependency or unsafe/FFI change is part of this work.
