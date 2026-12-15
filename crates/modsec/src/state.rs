@@ -376,8 +376,10 @@ impl TransactionState {
             // resolver's byte representation and surface resolver failures.
             if !reference_bytes.contains(&b':') && !reference_bytes.contains(&b'.') {
                 if let Some(request) = request {
-                    if let Some(values) = crate::RequestVariables::try_resolve(request, reference_bytes)
-                        .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    if let Some(values) =
+                        crate::RequestVariables::try_resolve(request, reference_bytes).map_err(
+                            |error| StateError::InvalidMacro(format!("{reference}: {error}")),
+                        )?
                     {
                         if values.len() == 1 {
                             output.extend_from_slice(&values[0].bytes);
