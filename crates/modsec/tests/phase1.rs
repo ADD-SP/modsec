@@ -263,6 +263,26 @@ fn html_entity_decode_is_available_for_ordinary_fruit_uri_labels() {
 }
 
 #[test]
+fn html_entity_decode_fruit_header_control_separates_uri_setup() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq /fruit/pear&applex\" \"id:98217,phase:1,deny,t:htmlEntityDecode\"\n",
+    )).unwrap();
+    let headers = [modsec::Header {
+        name: b"X-Fruit",
+        value: b"/fruit/pear&#38applex",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 98217,
+        }
+    );
+}
+
+#[test]
 fn escape_seq_decode_runs_through_public_rules_and_rejects_unknown_spelling() {
     let rules = Engine
         .load(concat!(

@@ -33,4 +33,23 @@ int main() {
               << " deny=" << hit << " status=" << (hit ? intervention.status : 0)
               << '\n';
   }
+  // Calibrate the same public transformation predicate on a header, leaving
+  // URI parsing/setup out of this control.
+  for (const auto &test : cases) {
+    modsecurity::RulesSet rules;
+    const std::string source = std::string("SecRuleEngine On\n") +
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq " + test.decoded +
+        "\" \"id:98217,phase:1,deny,t:htmlEntityDecode\"\n";
+    const int loaded = rules.load(source.c_str(), "fruit-header-control");
+    modsecurity::Transaction tx(&engine, &rules, nullptr);
+    tx.processConnection("127.0.0.1", 1234, "127.0.0.1", 80);
+    tx.processURI("/fruit/control", "GET", "1.1");
+    tx.addRequestHeader("X-Fruit", test.input);
+    tx.processRequestHeaders();
+    modsecurity::ModSecurityIntervention intervention{};
+    const bool hit = tx.intervention(&intervention);
+    std::cout << "header " << test.input << " => " << test.decoded
+              << " load=" << loaded << " deny=" << hit << " status="
+              << (hit ? intervention.status : 0) << '\n';
+  }
 }
