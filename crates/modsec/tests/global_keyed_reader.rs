@@ -300,21 +300,39 @@ fn global_assignment_rhs_reads_same_key_without_mutating_source() {
         Some(b"pear".to_vec())
     );
 
-    let other = GlobalCollection::new();
-    let other_rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecAction \"id:217110,phase:1,initcol:global=fruit-other,pass,nolog\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217111,phase:1,pass,nolog,setvar:GLOBAL.saved=%{GLOBAL.label}\"\n",
-    )).unwrap().with_global_state(&other);
-    let mut fresh_other_key = other_rules.transaction(Request::new("POST"));
+    // Select a different key through the same collection binding. A miss must
+    // not read fruit's label or change fruit's stored values.
+    let other_key_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:217110,phase:1,initcol:global=fruit-other,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:217111,phase:1,pass,nolog,setvar:GLOBAL.saved=%{GLOBAL.label}\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&globals);
+    let mut fresh_other_key = other_key_rules.transaction(Request::new("POST"));
     assert_eq!(
         fresh_other_key.process_request_headers().unwrap(),
         Outcome::Continue
     );
     assert_eq!(
-        other.bind().get_for("fruit-other", "saved").unwrap(),
+        host.get_for("fruit-other", "saved").unwrap(),
         Some(Vec::new())
     );
+    assert_eq!(host.get_for("fruit", "saved").unwrap(), Some(b"pear".to_vec()));
+
+    // Revisit the original key after selecting fruit-other in a separate
+    // transaction and verify its source and copied value remain intact.
+    let mut revisit_fruit = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        revisit_fruit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 421,
+            rule_id: 217104
+        }
+    );
+    assert_eq!(host.get_for("fruit", "label").unwrap(), Some(b"plum".to_vec()));
+    assert_eq!(host.get_for("fruit", "saved").unwrap(), Some(b"pear".to_vec()));
 }
 
 #[test]
