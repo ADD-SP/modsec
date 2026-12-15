@@ -64,6 +64,20 @@ pub(super) struct LoadedSources {
     pub(super) lines: Vec<SourceLine>,
     /// Exact root-file text when no Include directive expanded the input.
     pub(super) direct_source: Option<String>,
+    pub(super) reads: Vec<SourceRead>,
+}
+
+/// Immutable evidence for one successful file read during Include expansion.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceRead {
+    /// Path as requested by the root argument or Include directive.
+    pub requested_path: PathBuf,
+    /// Canonical path actually read.
+    pub resolved_path: PathBuf,
+    /// Canonical files containing the Include chain, outermost first.
+    pub ancestry: Vec<PathBuf>,
+    /// Exact UTF-8 bytes consumed by the loader.
+    pub bytes: Vec<u8>,
 }
 
 impl std::ops::Deref for LoadedSources {
@@ -74,22 +88,27 @@ impl std::ops::Deref for LoadedSources {
     }
 }
 
-pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> {
+pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> { load_with_receipt(path, false) }
+pub(super) fn load_with_receipt(path: &Path, capture: bool) -> Result<LoadedSources, SourceError> {
     let mut stack = Vec::new();
     let mut output = Vec::new();
     let mut expanded = false;
     let mut root_source = None;
+    let mut reads = Vec::new();
     expand(
         path,
         &mut stack,
         &mut output,
         &mut expanded,
         &mut root_source,
+        &mut reads,
+        capture,
     )?;
     let direct_source = if expanded { None } else { root_source };
     Ok(LoadedSources {
         lines: output,
         direct_source,
+        reads,
     })
 }
 
@@ -99,6 +118,8 @@ fn expand(
     output: &mut Vec<SourceLine>,
     expanded: &mut bool,
     root_source: &mut Option<String>,
+    reads: &mut Vec<SourceRead>,
+    capture: bool,
 ) -> Result<(), SourceError> {
     let canonical = fs::canonicalize(path).map_err(|source| SourceError::Io {
         path: path.to_owned(),
@@ -111,6 +132,9 @@ fn expand(
         path: canonical.clone(),
         source,
     })?;
+    if capture {
+        reads.push(SourceRead { requested_path: path.to_owned(), resolved_path: canonical.clone(), ancestry: stack.clone(), bytes: text.as_bytes().to_vec() });
+    }
     let physical_source: std::sync::Arc<str> = std::sync::Arc::from(text.as_str());
     if stack.is_empty() {
         *root_source = Some(text.clone());
@@ -219,7 +243,7 @@ fn expand(
                     });
                 }
                 for target in matches {
-                    expand(&target, stack, output, expanded, root_source)?;
+                    expand(&target, stack, output, expanded, root_source, reads, capture)?;
                 }
             } else {
                 let from_cwd = Path::new(".").join(include);
@@ -228,7 +252,7 @@ fn expand(
                 } else {
                     base.join(include)
                 };
-                expand(&target, stack, output, expanded, root_source)?;
+                expand(&target, stack, output, expanded, root_source, reads, capture)?;
             }
         } else {
             output.push(SourceLine {
