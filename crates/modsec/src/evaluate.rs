@@ -546,8 +546,7 @@ pub(super) fn request_headers(
                                     bytes: std::borrow::Cow::Borrowed(revision.as_bytes()),
                                 }]
                             })
-                        } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
-                        {
+                        } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
                                 bytes: std::borrow::Cow::Owned(
