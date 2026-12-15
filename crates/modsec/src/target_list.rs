@@ -276,15 +276,41 @@ impl Compiled {
             ),
             (
                 "REQUEST_HEADERS_NAMES",
-                request.headers().iter().map(|h| Candidate { name: h.name, value: h.name, position: 0 }).collect(),
+                request
+                    .headers()
+                    .iter()
+                    .map(|h| Candidate {
+                        name: h.name,
+                        value: h.name,
+                        position: 0,
+                    })
+                    .collect(),
             ),
             (
                 "RESPONSE_HEADERS",
-                request.response_headers().unwrap_or(&[]).iter().map(|h| Candidate { name: h.name, value: h.value, position: 0 }).collect(),
+                request
+                    .response_headers()
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|h| Candidate {
+                        name: h.name,
+                        value: h.value,
+                        position: 0,
+                    })
+                    .collect(),
             ),
             (
                 "RESPONSE_HEADERS_NAMES",
-                request.response_headers().unwrap_or(&[]).iter().map(|h| Candidate { name: h.name, value: h.name, position: 0 }).collect(),
+                request
+                    .response_headers()
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|h| Candidate {
+                        name: h.name,
+                        value: h.name,
+                        position: 0,
+                    })
+                    .collect(),
             ),
             ("ARGS", argument_candidates(request.argument_view())),
             (

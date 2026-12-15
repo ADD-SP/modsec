@@ -1464,9 +1464,9 @@ pub(super) fn compile(
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
-                                        | "REQUEST_HEADERS_NAMES"
+                                | "REQUEST_HEADERS_NAMES"
                                 | "RESPONSE_HEADERS"
-                                        | "RESPONSE_HEADERS_NAMES"
+                                | "RESPONSE_HEADERS_NAMES"
                                 | "REQUEST_COOKIES"
                                 | "ARGS"
                                 | "ARGS_GET"
@@ -1510,9 +1510,13 @@ pub(super) fn compile(
                             )
                             && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
                                 && target.selector.is_some())
-                            && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                            && !(target
+                                .variable
+                                .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                                 && target.selector.is_some())
-                            && !(target.variable.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                            && !(target
+                                .variable
+                                .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
                                 && target.selector.is_some())
                         {
                             return Err(LoadError::new(
