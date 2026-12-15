@@ -554,6 +554,80 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
 }
 
 #[test]
+fn startup_remove_by_msg_quoted_multiword_matches_native_and_is_transaction_local() {
+    use modsec::{Observer, PhaseEvent, RuleObservation};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug, Default)]
+    struct Seen(Arc<Mutex<Vec<u32>>>);
+    impl Observer for Seen {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_rule_context(&self, event: RuleObservation) {
+            self.0.lock().unwrap().push(event.rule.rule_id);
+        }
+    }
+
+    let fixture = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'keep pear label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,msg:'remove pear label'\"\n",
+    );
+    let seen = Seen::default();
+    let positive = Engine
+        .load(fixture)
+        .unwrap()
+        .with_phase_observer(seen.clone());
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = positive.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+    assert_eq!(
+        *seen.0.lock().unwrap(),
+        vec![7101, 7102, 7101, 7102, 7101, 7102]
+    );
+
+    // Exact public T865 counterexample: ordinary quoted multiword selector.
+    let seen = Seen::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'keep pear label'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,msg:'remove pear label'\"\n",
+            "SecRuleRemoveByMsg \"remove pear label\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(seen.clone());
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+    assert_eq!(*seen.0.lock().unwrap(), vec![7101, 7101, 7101]);
+}
+
+#[test]
+fn startup_remove_by_msg_selector_error_controls() {
+    for directive in [
+        "SecRuleRemoveByMsg",
+        "SecRuleRemoveByMsg \"\"",
+        "SecRuleRemoveByMsg \"unterminated",
+        "SecRuleRemoveByMsg \"two\" trailing",
+    ] {
+        assert!(
+            Engine
+                .load(&format!("SecRuleEngine On\n{directive}\n"))
+                .is_err(),
+            "{directive}"
+        );
+    }
+    // The legacy unquoted one-word form remains supported.
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRuleRemoveByMsg pear\n")
+            .is_ok()
+    );
+}
+
+#[test]
 fn startup_remove_by_metadata_supports_unmatched_and_repeated_selectors_and_rejects_empty() {
     let events = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     #[derive(Clone, Debug)]
