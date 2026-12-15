@@ -2778,9 +2778,11 @@ SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
 
     #[test]
     fn matched_var_name_target_rejects_empty_selector() {
-        assert!(Engine
-            .load("SecRule MATCHED_VAR_NAME: \"@streq x\" \"id:900099,phase:1,pass\"\n")
-            .is_err());
+        assert!(
+            Engine
+                .load("SecRule MATCHED_VAR_NAME: \"@streq x\" \"id:900099,phase:1,pass\"\n")
+                .is_err()
+        );
     }
 
     #[test]
