@@ -20,29 +20,38 @@ class MeasuredFruitBatchKat(unittest.TestCase):
     def tearDownClass(cls):
         cls.batch["_temporary_directory"].cleanup()
 
-    def test_positive_real_components_preserve_five_discovered_identities(self):
+    def test_real_native_contains_measurements_and_explicit_unrun_transformations(self):
         batch = self.batch
         report = batch["report"]
-        self.assertEqual(len(batch["native"]["rows"]), 5)
-        self.assertEqual(len(batch["rust"]["rows"]), 5)
+        self.assertEqual(len(batch["native"]["rows"]), 2)
+        self.assertEqual(batch["rust"]["availability"], "unavailable")
+        self.assertEqual(batch["rust"]["rows"], [])
+        self.assertEqual(batch["scope"]["unavailable"], ["Rust component", "all transformations"])
         self.assertEqual(report["accounting"]["declared_cases"], 5)
-        self.assertEqual(report["accounting"]["paired_cases"], 5)
-        self.assertEqual(report["accounting"]["unavailable_cases"], 0)
-        self.assertTrue(all(row["actuals_equal"] is True for row in report["comparisons"]))
+        self.assertEqual(report["accounting"]["paired_cases"], 0)
+        self.assertEqual(report["accounting"]["unavailable_cases"], 5)
+        self.assertTrue(all(row["status"] == "unavailable" for row in report["comparisons"]))
+        self.assertEqual([row["observation"] for row in batch["native"]["rows"]], [True, False])
         self.assertEqual([row["identity"]["ordinal"] for row in batch["bindings"]], [0, 1, 0, 1, 2])
 
     def test_reordering_preserves_identity_join_not_row_position(self):
         batch = self.batch
         native = copy.deepcopy(batch["native"])
-        rust = copy.deepcopy(batch["rust"])
+        rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                "source_sha256": "per-row", "rows": []}
         native["rows"].reverse()
         result = paired_report.report(batch["discovery"], native, rust)
         comparisons = {tuple(row["identity"]): row for row in result["comparisons"]}
         for row in batch["report"]["comparisons"]:
             key = tuple(row["identity"])
-            self.assertEqual(comparisons[key]["native"]["identity"], row["native"]["identity"])
-            self.assertEqual(comparisons[key]["rust"]["identity"], row["rust"]["identity"])
-            self.assertEqual(comparisons[key]["actuals_equal"], row["actuals_equal"])
+            self.assertEqual(comparisons[key]["status"], "unavailable")
+        projected = {(row["identity"]["category"], row["identity"]["path"],
+                      row["identity"]["ordinal"]): row for row in result["streams"]["native"]["rows"]
+                     if row.get("identity")}
+        self.assertEqual(projected[("operators", "operators/fruit.json", 0)]
+                         ["operator_comparison"]["observation"], True)
+        self.assertEqual(projected[("operators", "operators/fruit.json", 1)]
+                         ["operator_comparison"]["observation"], False)
 
     def test_drop_and_missing_observation_are_not_counted(self):
         batch = self.batch
@@ -54,9 +63,21 @@ class MeasuredFruitBatchKat(unittest.TestCase):
                      if row["identity"] == ("operators", "operators/fruit.json", 0))
         self.assertNotEqual(first["status"], "compared")
         self.assertIsNone(first.get("actuals_equal"))
-        self.assertEqual(result["accounting"]["paired_cases"], 4)
+        self.assertEqual(result["accounting"]["paired_cases"], 0)
+
+        native = copy.deepcopy(batch["native"])
+        native["rows"].reverse()
+        native["rows"].pop()
+        dropped_and_reordered = paired_report.report(batch["discovery"], native, batch["rust"])
+        first_again = next(row for row in dropped_and_reordered["comparisons"]
+                           if row["identity"] == ("operators", "operators/fruit.json", 0))
+        self.assertEqual(first_again["status"], "unavailable")
+        self.assertIsNone(first_again.get("actuals_equal"))
 
         rust = copy.deepcopy(batch["rust"])
+        rust["producer"] = paired_report.PRODUCERS["rust"]
+        rust["source_sha256"] = "per-row"
+        rust["rows"] = [copy.deepcopy(batch["native"]["rows"][0])]
         rust["rows"][0]["effective_input_hex"] = b"changed".hex()
         changed = paired_report.report(batch["discovery"], batch["native"], rust)
         changed_input = next(row for row in changed["comparisons"]
@@ -64,17 +85,16 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         self.assertNotEqual(changed_input["status"], "compared")
         self.assertIsNone(changed_input.get("actuals_equal"))
 
-        rust = copy.deepcopy(batch["rust"])
-        rust["rows"][2].pop("actual_output_hex")
-        missing = paired_report.report(batch["discovery"], batch["native"], rust)
-        transform = next(row for row in missing["comparisons"]
+        transform = next(row for row in batch["report"]["comparisons"]
                          if row["identity"] == ("transformations", "transformations/fruit.json", 0))
-        self.assertNotEqual(transform["status"], "compared")
+        self.assertEqual(transform["status"], "unavailable")
         self.assertIsNone(transform.get("actuals_equal"))
 
     def test_changed_observation_remains_measurable_as_inequality(self):
         batch = self.batch
-        rust = copy.deepcopy(batch["rust"])
+        rust = copy.deepcopy(batch["native"])
+        rust["side"] = "rust"
+        rust["producer"] = paired_report.PRODUCERS["rust"]
         rust["rows"][0]["observation"] = not rust["rows"][0]["observation"]
         rust["rows"][0]["assertion"] = "fail"
         result = paired_report.report(batch["discovery"], batch["native"], rust)

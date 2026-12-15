@@ -55,11 +55,25 @@ def _native_rows(discovery, bindings):
                               cwd=run_reference.SOURCE / "test").stdout
 
     observed = run_reference.replay_cases(groups, invoke)
+    observed_by_identity = {}
+    for raw in observed:
+        identity = raw.get("identity", {})
+        key = (identity.get("category"), identity.get("source"), identity.get("ordinal"))
+        if key in observed_by_identity:
+            raise ValueError("native producer returned duplicate discovery identity")
+        observed_by_identity[key] = raw
+    expected_keys = {(item["identity"]["category"], item["identity"]["path"],
+                      item["identity"]["ordinal"]) for item in bindings}
+    if set(observed_by_identity) != expected_keys:
+        raise ValueError("native producer identities do not match requested discovery cases")
     rows = []
-    for item, raw in zip(bindings, observed, strict=True):
+    for item in bindings:
         ident = item["identity"]
-        if raw.get("ordinal") != ident["ordinal"] or raw.get("source") != ident["path"]:
-            raise ValueError("native producer identity does not match discovery")
+        raw = observed_by_identity[(ident["category"], ident["path"], ident["ordinal"])]
+        if (raw.get("source_sha256") != item["source_sha256"]
+                or raw.get("case") != item["case"]
+                or raw.get("effective_input_hex") is None):
+            raise ValueError("native producer source, case, or input does not match discovery")
         case = raw["case"]
         common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
                   "category": ident["category"], "source": ident["path"],
@@ -173,15 +187,24 @@ def measure():
     batch = fruit_batch_ledger.discover()
     try:
         _verify_discovery_sources(batch["discovery"], batch["sources"])
+        operator_bindings = [item for item in batch["bindings"]
+                             if item["identity"]["category"] == "operators"]
         native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
-                  "source_sha256": "per-row", "rows": _native_rows(batch["discovery"], batch["bindings"])}
-        rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
-                "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
+                  "source_sha256": "per-row",
+                  "rows": _native_rows(batch["discovery"], operator_bindings)}
+        # This scoped delivery measures the real native operator producer only.
+        # In particular, an empty transformation stream is not a measured
+        # identity result: paired_report must retain it as unavailable.
+        rust = {"side": "rust", "producer": None, "source_sha256": None,
+                "rows": [], "availability": "unavailable",
+                "reason": "Rust and transformation producers not run in operator-only scope"}
         _verify_discovery_sources(batch["discovery"], batch["sources"])
         return {"discovery": batch["discovery"], "native": native, "rust": rust,
                 "source_bytes_base64": {path: base64.b64encode(record["bytes"]).decode("ascii")
                                          for path, record in batch["sources"].items()},
                 "report": paired_report.report(batch["discovery"], native, rust),
+                "scope": {"measured": "native contains operator rows only",
+                          "unavailable": ["Rust component", "all transformations"]},
                 "bindings": batch["bindings"],
                 "_temporary_directory": batch["_temporary_directory"]}
     except BaseException:
