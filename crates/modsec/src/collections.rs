@@ -18,7 +18,7 @@ struct Entry {
     expires_at: Option<SystemTime>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-enum StorageKey {
+pub(crate) enum StorageKey {
     Legacy(Collection, String),
     ScopedGlobal(String, String),
     ScopedResource(String, String),
