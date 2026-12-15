@@ -60,6 +60,7 @@ pub(super) fn request_headers(
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    web_app_id: &str,
     request_body_error: bool,
     request_body_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
@@ -312,7 +313,7 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, parameter.as_bytes())
+                                        .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
@@ -443,12 +444,13 @@ pub(super) fn request_headers(
                                 }
                                 Some(values)
                             } else {
-                                crate::RequestVariables::resolve_with_processor(
+                                crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
                                     request_body_processor,
                                     request_body_error,
                                     request_body_error_message,
+                                    web_app_id,
                                 )
                             }
                         } else if selector.eq_ignore_ascii_case("RULE:id") {
@@ -460,12 +462,13 @@ pub(super) fn request_headers(
                                 bytes: std::borrow::Cow::Owned(rule.id.to_string().into_bytes()),
                             }])
                         } else {
-                            crate::RequestVariables::resolve_with_processor(
+                            crate::RequestVariables::resolve_with_web_app_id(
                                 request,
                                 selector.as_bytes(),
                                 request_body_processor,
                                 request_body_error,
                                 request_body_error_message,
+                                web_app_id,
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -491,7 +494,7 @@ pub(super) fn request_headers(
                                 for candidate in &candidates {
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
-                                            .evaluate(candidate, parameter.as_bytes())
+                                            .evaluate(candidate, operator_parameter)
                                             .map_err(crate::TransactionError::Operator)?,
                                         MethodOperator::UnconditionalMatch => true,
                                         MethodOperator::String(op) => {
@@ -589,7 +592,7 @@ pub(super) fn request_headers(
                         Some(value) => {
                             let matched = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, parameter.as_bytes())
+                                    .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
@@ -660,7 +663,7 @@ pub(super) fn request_headers(
                             has_candidate = true;
                             let current = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, parameter.as_bytes())
+                                    .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
@@ -730,12 +733,13 @@ pub(super) fn request_headers(
                             )
                         })
                         .unwrap_or_else(|| {
-                            crate::RequestVariables::resolve_with_processor(
+                            crate::RequestVariables::resolve_with_web_app_id(
                                 request,
                                 selector.as_bytes(),
                                 request_body_processor,
                                 request_body_error,
                                 request_body_error_message,
+                                web_app_id,
                             )
                             .map_or(0, |values| values.len())
                         });
@@ -1235,6 +1239,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                "",
                 false,
                 None,
                 &mut None,
@@ -1265,6 +1270,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                "",
                 false,
                 None,
                 &mut None,
@@ -1292,6 +1298,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                "",
                 false,
                 None,
                 &mut None,
@@ -1374,6 +1381,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                "",
                 false,
                 None,
                 &mut None,
@@ -1439,6 +1447,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                "",
                 false,
                 None,
                 &mut None,

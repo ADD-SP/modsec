@@ -315,6 +315,7 @@ pub(super) fn compile(
                             | "REQUEST_URI"
                             | "REQUEST_URI_RAW"
                             | "REQUEST_URI_PATH"
+                            | "PATH_INFO"
                             | "REQUEST_FILENAME"
                             | "REQUEST_BASENAME"
                             | "QUERY_STRING"
@@ -1475,6 +1476,7 @@ pub(super) fn compile(
                                     | "REQUEST_URI"
                                     | "REQUEST_URI_RAW"
                                     | "REQUEST_URI_PATH"
+                                    | "PATH_INFO"
                                     | "REQUEST_FILENAME"
                                     | "REQUEST_BASENAME"
                                     | "QUERY_STRING"
@@ -1504,6 +1506,7 @@ pub(super) fn compile(
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
+                                    | "WEBAPPID"
                                     | "TIME_EPOCH"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
