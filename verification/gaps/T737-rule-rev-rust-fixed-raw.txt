@@ -1,0 +1,387 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.80s
+     Running `target/debug/examples/t737_paired`
+CASE spelling=RULE.rev rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE.rev rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE.rev rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE.rev rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{RULE.rev}',setvar:'tx.wrapped=L%{RULE.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE:rev rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE:rev rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[L7R] value=[7] previous=[]
+message=date data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[L7R] value=[7] previous=[]
+message=date data=
+message=lemon data=
+CASE spelling=RULE:rev rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[L007R] value=[007] previous=[]
+message=fig data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[L007R] value=[007] previous=[]
+message=fig data=
+message=lemon data=
+CASE spelling=RULE:rev rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{RULE:rev}',setvar:'tx.wrapped=L%{RULE:rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[]
+message=grape data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LPearR] value=[Pear] previous=[]
+message=grape data=
+message=lemon data=
+CASE spelling=RULE.REV rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE.REV rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE.REV rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=RULE.REV rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{RULE.REV}',setvar:'tx.wrapped=L%{RULE.REV}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=rule.rev rev=ABSENT
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=rule.rev rev=7
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'7',setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=rule.rev rev=007
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'007',setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+CASE spelling=rule.rev rev=Pear
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41001,phase:1,pass,nolog,rev:'91',setvar:'tx.previous=%{RULE.rev}'"
+SecRule REQUEST_METHOD "@streq GET" "id:41002,phase:1,pass,nolog,rev:'Pear',setvar:'tx.value=%{rule.rev}',setvar:'tx.wrapped=L%{rule.rev}R'"
+SecRule TX:wrapped "@rx ^" "id:41003,phase:1,pass,log,msg:'apple',logdata:'wrapped=[%{TX.wrapped}] value=[%{TX.value}] previous=[%{TX.previous}]'"
+SecRule TX:wrapped "@streq LR" "id:41010,phase:1,pass,log,msg:'cherry'"
+SecRule TX:wrapped "@streq L7R" "id:41011,phase:1,pass,log,msg:'date'"
+SecRule TX:wrapped "@streq L007R" "id:41012,phase:1,pass,log,msg:'fig'"
+SecRule TX:wrapped "@streq LPearR" "id:41013,phase:1,pass,log,msg:'grape'"
+SecRule TX:wrapped "@streq L91R" "id:41014,phase:1,pass,log,msg:'kiwi'"
+SecRule &TX:value "@eq 1" "id:41020,phase:1,pass,log,msg:'lemon'"
+SecRule &TX:value "@eq 0" "id:41021,phase:1,pass,log,msg:'mango'"
+LOAD=ok
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
+TX=POST result=Continue messages=1
+message=mango data=
+TX=GET result=Continue messages=3
+message=apple data=wrapped=[LR] value=[] previous=[]
+message=cherry data=
+message=lemon data=
