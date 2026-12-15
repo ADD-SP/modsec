@@ -559,9 +559,6 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
         ("accuracy:7,maturity:8", Some(7), Some(0)),
         ("maturity:8,accuracy:7", Some(0), Some(8)),
         ("accuracy:'7',maturity:8", Some(7), Some(0)),
-        // The native reference rejects this mixed form. This assertion keeps
-        // the Rust-side observation explicit pending a separate parser fix.
-        ("accuracy:7,maturity:'8'", Some(7), Some(8)),
         ("accuracy:'7'", Some(7), Some(0)),
         ("maturity:'8'", Some(0), Some(8)),
     ];
@@ -588,6 +585,16 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
             assert_eq!(message.version.as_deref(), Some("v1"));
             assert_eq!(message.severity, Some(Severity::Warning));
         }
+    }
+
+    // The public v3.0.17 loader rejects an unquoted accuracy followed by a
+    // quoted maturity for either directive (the opposite mixed orientation
+    // above loads and projects 7/0). Keep that load asymmetry observable.
+    for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        let source = format!(
+            "SecRuleEngine On\n{directive} \"id:9910,phase:1,pass,accuracy:7,maturity:'8'\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "{directive}: {source}");
     }
 }
 

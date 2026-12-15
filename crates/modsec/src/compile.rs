@@ -603,6 +603,7 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
                 let (mut accuracy, mut maturity) = (None, None);
+                let mut accuracy_was_quoted = None;
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -695,6 +696,14 @@ pub(super) fn compile(
                         let quoted = entry.argument.is_some_and(|raw| {
                             raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
                         });
+                        if action.eq_ignore_ascii_case("accuracy") {
+                            accuracy_was_quoted.get_or_insert(quoted);
+                        } else if quoted && accuracy_was_quoted == Some(false) {
+                            return Err(LoadError::new(
+                                line,
+                                "quoted maturity following unquoted accuracy is invalid",
+                            ));
+                        }
                         if quoted || (accuracy.is_none() && maturity.is_none()) {
                             if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy.get_or_insert(parsed);
@@ -1056,6 +1065,7 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
                 let (mut accuracy, mut maturity) = (None, None);
+                let mut accuracy_was_quoted = None;
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -1195,6 +1205,14 @@ pub(super) fn compile(
                         let quoted = entry.argument.is_some_and(|raw| {
                             raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
                         });
+                        if action.eq_ignore_ascii_case("accuracy") {
+                            accuracy_was_quoted.get_or_insert(quoted);
+                        } else if quoted && accuracy_was_quoted == Some(false) {
+                            return Err(LoadError::new(
+                                line,
+                                "quoted maturity following unquoted accuracy is invalid",
+                            ));
+                        }
                         if quoted || (accuracy.is_none() && maturity.is_none()) {
                             if action.eq_ignore_ascii_case("accuracy") {
                                 accuracy.get_or_insert(parsed);
