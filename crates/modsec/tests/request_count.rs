@@ -538,3 +538,93 @@ fn ordinary_string_operators_match_decimal_request_and_tx_counts() {
         }
     );
 }
+
+#[test]
+fn regex_matches_decimal_request_and_tx_counts_after_transformations() {
+    let empty = Request::new("GET");
+    for (rule, request, expected) in [
+        (
+            r#"SecRule &REQUEST_HEADERS "@rx ^0$" "id:140,phase:1,deny""#,
+            empty,
+            140,
+        ),
+        (
+            r#"SecRule &REQUEST_HEADERS "@rx ^[0-9]$" "id:141,phase:1,deny""#,
+            Request::new("GET").with_headers(&[Header {
+                name: b"X",
+                value: b"a",
+            }]),
+            141,
+        ),
+        (
+            r#"SecRule &REQUEST_HEADERS "@rx ^2$" "id:142,phase:1,deny""#,
+            Request::new("GET").with_headers(&[
+                Header {
+                    name: b"X",
+                    value: b"a",
+                },
+                Header {
+                    name: b"Y",
+                    value: b"b",
+                },
+            ]),
+            142,
+        ),
+    ] {
+        assert!(matches!(run(rule, request), Outcome::Deny { rule_id, .. } if rule_id == expected));
+    }
+    let rules = Engine.load("SecRuleEngine On\nSecRule &TX:fruit \"@rx ^[0-9]$\" \"id:143,phase:1,pass,nolog,t:length,setvar:TX.hit=ok\"\nSecRule TX:hit \"@streq ok\" \"id:144,phase:1,deny,status:456\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("fruit", b"apple").unwrap();
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            rule_id: 144,
+            status: 456
+        }
+    ));
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule &TX:fruit \"@rx [\" \"id:145,phase:1,pass\"\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn negated_count_regex_inverts_matches_once_for_request_and_tx_counts() {
+    let request = Request::new("GET").with_headers(&[Header {
+        name: b"X",
+        value: b"apple",
+    }]);
+    for (selector, wanted, should_deny, id) in [
+        ("&REQUEST_HEADERS", "^1$", false, 146),
+        ("&REQUEST_HEADERS", "^2$", true, 147),
+    ] {
+        let rule = format!(
+            "SecRuleEngine On\nSecRule {selector} \"!@rx {wanted}\" \"id:{id},phase:1,deny,status:458\"\n"
+        );
+        assert_eq!(
+            matches!(run(&rule, request), Outcome::Deny { .. }),
+            should_deny
+        );
+    }
+
+    for (value, wanted, should_deny, id) in
+        [("apple", "^1$", false, 148), ("apple", "^2$", true, 149)]
+    {
+        let engine = Engine.load(&format!(
+            "SecRuleEngine On\nSecAction \"id:{},phase:1,pass,nolog,setvar:TX.fruit={value}\"\nSecRule &TX:fruit \"!@rx {wanted}\" \"id:{id},phase:1,deny,status:459\"\n",
+            id + 10
+        )).unwrap();
+        assert_eq!(
+            matches!(
+                engine
+                    .transaction(Request::new("GET"))
+                    .process_request_headers()
+                    .unwrap(),
+                Outcome::Deny { .. }
+            ),
+            should_deny
+        );
+    }
+}
