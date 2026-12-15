@@ -560,7 +560,7 @@ fn startup_remove_by_metadata_supports_unmatched_and_repeated_selectors_and_reje
     for directive in ["SecRuleRemoveByTag", "SecRuleRemoveByMsg"] {
         assert!(
             Engine
-                .load(&format!("SecRuleEngine On\\n{directive}\\n"))
+                .load(&format!("SecRuleEngine On\n{directive}\n"))
                 .is_err()
         );
     }
