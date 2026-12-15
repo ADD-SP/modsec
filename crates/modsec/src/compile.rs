@@ -1535,10 +1535,9 @@ pub(super) fn compile(
                                 ));
                         if !supported
                             && !(target.variable.eq_ignore_ascii_case("RULE")
-                                && target
-                                    .selector
-                                    .as_ref()
-                                    .is_some_and(|s| s.eq_ignore_ascii_case("id")))
+                                && target.selector.as_ref().is_some_and(|s| {
+                                    s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")
+                                }))
                             && variables.get(&family).is_none()
                         {
                             return Err(LoadError::new(line, "unsupported variable"));
