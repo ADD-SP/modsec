@@ -1,6 +1,6 @@
 # RULE-REV-SETVAR-001: current rule revision in ordinary setvar
 
-**Status:** fixed; self-tested, awaiting independent review and fixed-main verification.
+**Status:** original RULE:rev scope fixed; RULE:id colon alias implemented in ordinary rule-context setvar RHS; independent review and verification pending.
 **Category:** semantic difference. **Scope:** ordinary matching `SecRule` setvar RHS only.
 
 ## Native observations and Rust regression evidence
@@ -53,3 +53,10 @@ testing remain due.
 
 Reproduce Rust checks with `cargo test -p modsec --test rule_messages --locked`
 and `cargo test --workspace --locked`.
+
+
+### Current rule ID colon spelling follow-up
+
+The additional public report (#431 comment 7730636769) identifies a separate selector gap: `%{RULE:id}` in an ordinary matching rule's TX setvar RHS. The implementation now supplies that rule's ID alongside revision as call-scoped context, and resolves that exact case-sensitive selector only in this path. Case variants and contexts without a current rule still resolve empty; inserted metadata bytes are not recursively expanded. No macro interpreter, parser, or persistent state was added.
+
+Permanent regression: `crates/modsec/tests/rule_messages.rs::ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion` uses actual `GET /fruit` and `POST /other` requests, checks later TX readback, combined ID/revision RHS (including `007`), a miss, and fresh-transaction reuse. Historical native probe and paired baseline/fixed artifacts above are preserved unchanged; they document RULE:id control behavior alongside revision spelling variations but do not alone constitute a native isolated colon-alias comparison. This change's self-test establishes only Rust regression, not independent fixed-main comparison.
