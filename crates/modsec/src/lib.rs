@@ -437,6 +437,10 @@ pub struct MessageObservation<'a> {
     pub phase: u8,
     /// Stable zero-based position in the transaction's retained message list.
     pub occurrence: usize,
+    /// Effective decision attributable to this retained record.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
 }
@@ -882,6 +886,7 @@ impl RuleSet {
             ip_collection_key: None,
             state,
             messages: Vec::new(),
+            message_contexts: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -1129,15 +1134,7 @@ impl Engine {
             let (keyword, _) = original_text
                 .split_once(char::is_whitespace)
                 .unwrap_or((original_text, ""));
-            let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
-                Some("SecRuleEngine")
-            } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
-                Some("SecWebAppId")
-            } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
-                Some("SecRequestBodyAccess")
-            } else {
-                None
-            };
+            let canonical = statement::canonical_directive(keyword);
             let text = if let Some(canonical) = canonical {
                 // All accepted canonical spellings are ASCII and have exactly
                 // the same byte length as their case variants. Replace only
@@ -1262,15 +1259,12 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyAccess" => {
-                        request_body_access = match directive.body.trim() {
-                            "On" => request_body::BodyAccess::On,
-                            "Off" => request_body::BodyAccess::Off,
-                            _ => {
-                                return Err(LoadError::new(
-                                    line,
-                                    "invalid SecRequestBodyAccess value",
-                                ));
-                            }
+                        request_body_access = if directive.body.trim().eq_ignore_ascii_case("On") {
+                            request_body::BodyAccess::On
+                        } else if directive.body.trim().eq_ignore_ascii_case("Off") {
+                            request_body::BodyAccess::Off
+                        } else {
+                            return Err(LoadError::new(line, "invalid SecRequestBodyAccess value"));
                         };
                         continue;
                     }
@@ -1440,16 +1434,17 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
-                        request_body_action = match directive.body.trim() {
-                            "Reject" => request_body::BodyLimitAction::Reject,
-                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
-                            _ => {
+                        request_body_action =
+                            if directive.body.trim().eq_ignore_ascii_case("Reject") {
+                                request_body::BodyLimitAction::Reject
+                            } else if directive.body.trim().eq_ignore_ascii_case("ProcessPartial") {
+                                request_body::BodyLimitAction::ProcessPartial
+                            } else {
                                 return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecRequestBodyLimitAction value",
                                 ));
-                            }
-                        };
+                            };
                         continue;
                     }
                     "SecRequestBodyJsonDepthLimit" => {
@@ -1463,15 +1458,15 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyAccess" => {
-                        response_body_access = match directive.body.trim() {
-                            "On" => true,
-                            "Off" => false,
-                            _ => {
-                                return Err(LoadError::new(
-                                    line,
-                                    "invalid SecResponseBodyAccess value",
-                                ));
-                            }
+                        response_body_access = if directive.body.trim().eq_ignore_ascii_case("On") {
+                            true
+                        } else if directive.body.trim().eq_ignore_ascii_case("Off") {
+                            false
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid SecResponseBodyAccess value",
+                            ));
                         };
                         continue;
                     }
@@ -1483,16 +1478,17 @@ impl Engine {
                         continue;
                     }
                     "SecResponseBodyLimitAction" => {
-                        response_body_limit_action = match directive.body.trim() {
-                            "Reject" => request_body::BodyLimitAction::Reject,
-                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
-                            _ => {
+                        response_body_limit_action =
+                            if directive.body.trim().eq_ignore_ascii_case("Reject") {
+                                request_body::BodyLimitAction::Reject
+                            } else if directive.body.trim().eq_ignore_ascii_case("ProcessPartial") {
+                                request_body::BodyLimitAction::ProcessPartial
+                            } else {
                                 return Err(LoadError::unsupported(
                                     line,
                                     "unsupported SecResponseBodyLimitAction value",
                                 ));
-                            }
-                        };
+                            };
                         continue;
                     }
                     "SecResponseBodyMimeTypesClear" => {
@@ -1603,10 +1599,20 @@ impl Engine {
             }
             let parsed = statement::parse(text).map_err(|cause| {
                 let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
-                error.diagnostic_range = logical
-                    .map_span(cause.offset..cause.offset, &source_map)
-                    .ok()
-                    .map(Box::new);
+                if !logical.is_continued()
+                    && let Some(origin) =
+                        origins.and_then(|items| items.get(line.saturating_sub(1)))
+                {
+                    let relative = cause.offset;
+                    let offset = origin.bytes.start.saturating_add(relative);
+                    let physical = source_map::SourceMap::new(&origin.source);
+                    error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                } else if origins.is_none() {
+                    error.diagnostic_range = logical
+                        .map_span(cause.offset..cause.offset, &source_map)
+                        .ok()
+                        .map(Box::new);
+                }
                 error
             })?;
             let operator = parsed.operator;
@@ -1713,9 +1719,6 @@ impl Engine {
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
         // source unless every line originates in the same file.
-        let source_is_unexpanded = lines
-            .first()
-            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         // For a direct file, parse the exact bytes read from disk rather than
         // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
         let source = if let Some(source) = loaded.direct_source {
@@ -1743,12 +1746,10 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
-                            // Expanded-source spans are not child-local offsets.
-                            diagnostic_range: if source_is_unexpanded {
-                                error.diagnostic_range
-                            } else {
-                                None
-                            },
+                            // Included lines are mapped from parser-relative byte offsets
+                            // to their original physical file above. Cross-file mappings
+                            // remain unavailable rather than implying a false range.
+                            diagnostic_range: error.diagnostic_range,
                             ..error
                         },
                     },
@@ -1876,6 +1877,8 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    /// Transaction-owned attribution parallel to the compatibility message records.
+    message_contexts: Vec<RuleMessageContext>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -1948,6 +1951,35 @@ pub struct RuleMessage {
     pub audit_logging: Option<bool>,
 }
 
+/// Effective action attribution for a retained rule message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleMessageDecision {
+    Ordinary,
+    Deny,
+}
+
+/// Source location of the declaration associated with a rule message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageOrigin {
+    pub path: std::path::PathBuf,
+    pub line: usize,
+}
+
+/// Transaction-owned context for a retained message, parallel to `messages()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessageContext {
+    /// Opaque identity of the transaction that recorded the message.
+    pub transaction_id: u64,
+    /// ModSecurity phase in which the rule ran (1–5).
+    pub phase: u8,
+    /// Effective decision attributable to this message.
+    pub decision: RuleMessageDecision,
+    /// Status requested by an effective deny action, if any.
+    pub status: Option<u16>,
+    /// Known declaration location, when available.
+    pub origin: Option<RuleMessageOrigin>,
+}
+
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
@@ -1956,6 +1988,21 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    fn enrich_message_context_origins(&mut self, first_new: usize) {
+        for (message, context) in self.messages[first_new..]
+            .iter()
+            .zip(&mut self.message_contexts[first_new..])
+        {
+            context.origin =
+                self.ruleset
+                    .rule_origin(message.rule_id)
+                    .map(|origin| RuleMessageOrigin {
+                        path: origin.path().to_path_buf(),
+                        line: origin.line(),
+                    });
+        }
+    }
+
     /// Return this transaction's opaque process-local observer correlation token.
     /// It is stable during this transaction and must not be persisted or treated as
     /// a request identifier.
@@ -2111,6 +2158,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.message_match_reasons
             .get(index)
             .and_then(Option::as_ref)
+    }
+
+    /// Return transaction-owned attribution parallel to [`Self::messages`].
+    pub fn message_contexts(&self) -> &[RuleMessageContext] {
+        &self.message_contexts
     }
 
     /// Final host-side audit selection after `process_logging`; this engine
@@ -2346,6 +2398,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .without_response_status()
             .without_response_headers_and_protocol()
             .without_response_body();
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -2371,9 +2424,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
+        self.enrich_message_context_origins(first_new_message);
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -2831,6 +2886,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -2856,9 +2912,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_contexts,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
+        self.enrich_message_context_origins(first_new_message);
         match evaluated {
             Ok(outcome) => {
                 if phase != 2 && phase < 4 {
@@ -4015,5 +4073,53 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             observer.0.lock().unwrap()[1].result,
             Some(PhaseResult::Error)
         );
+    }
+}
+
+#[cfg(test)]
+mod body_declaration_case_tests {
+    use super::{Engine, LoadErrorKind, request_body};
+
+    #[test]
+    fn mixed_case_body_declarations_and_options_load_with_effective_values() {
+        let rules = Engine
+            .load(
+                "sEcWeBaPpId OrchardBlue\nSeCrEqUeStBoDyAcCeSs oFf\nSeCrEqUeStBoDyLiMiT 12345\nSeCrEqUeStBoDyNoFiLeSlImIt 6789\nSeCrEqUeStBoDyLiMiTaCtIoN pRoCeSsPaRtIaL\nSeCrEsPoNsEbOdYaCcEsS oN\nSeCrEsPoNsEbOdYlImItAcTiOn rEjEcT\nSeCrEsPoNsEbOdYlImIt 54321\n",
+            )
+            .unwrap();
+        assert_eq!(rules.web_app_id(), "OrchardBlue");
+        assert_eq!(
+            rules.request_body_policy.access,
+            request_body::BodyAccess::Off
+        );
+        assert_eq!(rules.request_body_policy.limit, 12345);
+        assert_eq!(rules.request_body_policy.no_files_limit, 6789);
+        assert_eq!(
+            rules.request_body_policy.action,
+            request_body::BodyLimitAction::ProcessPartial
+        );
+        assert!(rules.response_body_access);
+        assert_eq!(rules.response_body_limit, 54321);
+        assert_eq!(
+            rules.response_body_limit_action,
+            request_body::BodyLimitAction::Reject
+        );
+    }
+
+    #[test]
+    fn malformed_option_and_misspelled_keyword_keep_typed_load_errors() {
+        let error = Engine.load("SecRequestBodyAccess maybe\n").unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+        assert_eq!(error.line(), 1);
+
+        let error = Engine
+            .load("SecRequestBodyLimitAction perhaps\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+        assert_eq!(error.line(), 1);
+
+        let error = Engine.load("SecRequestBodyLimti 10\n").unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+        assert_eq!(error.line(), 1);
     }
 }
