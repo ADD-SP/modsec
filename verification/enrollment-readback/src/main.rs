@@ -1,6 +1,28 @@
 use enrollment_readback::{EMPTY_KAT, FRUIT_KAT, summarize};
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("fixed-crs-load-only") {
+        match enrollment_readback::load_fixed_crs() {
+            Ok((_rules, summary)) => println!(
+                "load=success receipts=29 groups={} id_buckets={} id_multiset_sha256={} missing_ids={} chain_starters={} engine_on={:?} request_body_access={:?} request_body_limit={:?} request_body_no_files_limit={:?} response_body_access={:?}",
+                summary.groups,
+                summary.by_phase_id.len(),
+                summary.multiset_sha256.as_deref().unwrap_or("unavailable"),
+                summary.missing_ids,
+                summary.chain_starters,
+                summary.engine_on,
+                summary.request_body_access,
+                summary.request_body_limit,
+                summary.request_body_no_files_limit,
+                summary.response_body_access
+            ),
+            Err(_) => {
+                eprintln!("load=unavailable");
+                std::process::exit(2);
+            }
+        }
+        return;
+    }
     for (label, source) in [("empty", EMPTY_KAT), ("fruit", FRUIT_KAT)] {
         match summarize(source) {
             Ok((rules, summary)) => println!(
