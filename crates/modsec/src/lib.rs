@@ -4076,7 +4076,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 decision.inspected_body(),
                 self.ruleset.request_body_json_depth_limit,
             ) {
-Ok(mut arguments) => {
+                Ok(mut arguments) => {
                     // The configured limit applies to the combined query+JSON
                     // argument collection. Retain the permitted prefix while
                     // reporting the same processor failure as the reference.
@@ -4094,7 +4094,6 @@ Ok(mut arguments) => {
                         self.request_body_error_message =
                             Some("JSON argument count exceeds SecArgumentsLimit".to_owned());
                     }
-                }
                 }
                 Err(error) => {
                     self.request_body_error = true;
