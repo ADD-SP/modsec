@@ -3,23 +3,23 @@ pkg-config --modversion modsecurity
 g++ -std=c++17 verification/gaps/evidence/response_protocol_native_probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/response_protocol_probe
 === /tmp/response_protocol_probe 'HTTP/1.1' ===
 VERSION ModSecurity v3.0.17 (Linux) LOAD 6
-PH3 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "5"] [id "69131"] [rev ""] [msg "P3_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731679017.855112"] [ref "v20,8"]
+PH3 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "5"] [id "69131"] [rev ""] [msg "P3_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731776936.821482"] [ref "v20,8"]
 1
-PH4 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "6"] [id "69134"] [rev ""] [msg "P4_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731679017.855112"] [ref "v20,8"]
-LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `label' against variable `RESPONSE_BODY' (Value: `label' ) [file "<<reference missing or not informed>>"] [line "7"] [id "69137"] [rev ""] [msg "P4_BODY_CONTROL"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731679017.855112"] [ref "v20,5"]
+PH4 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "6"] [id "69134"] [rev ""] [msg "P4_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731776936.821482"] [ref "v20,8"]
+LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `label' against variable `RESPONSE_BODY' (Value: `label' ) [file "<<reference missing or not informed>>"] [line "7"] [id "69137"] [rev ""] [msg "P4_BODY_CONTROL"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731776936.821482"] [ref "v20,5"]
 1
-PH5 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "8"] [id "69135"] [rev ""] [msg "P5_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731679017.855112"] [ref "v20,8"]
-LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `TX:capture' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "9"] [id "69136"] [rev ""] [msg "MACRO_CAPTURE_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731679017.855112"] [ref ""]
+PH5 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `RESPONSE_PROTOCOL' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "8"] [id "69135"] [rev ""] [msg "P5_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731776936.821482"] [ref "v20,8"]
+LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HTTP/1.1' against variable `TX:capture' (Value: `HTTP/1.1' ) [file "<<reference missing or not informed>>"] [line "9"] [id "69136"] [rev ""] [msg "MACRO_CAPTURE_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731776936.821482"] [ref ""]
 1
 === /tmp/response_protocol_probe 'HTTP/2' ===
 VERSION ModSecurity v3.0.17 (Linux) LOAD 6
 PH3 1
-PH4 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `label' against variable `RESPONSE_BODY' (Value: `label' ) [file "<<reference missing or not informed>>"] [line "7"] [id "69137"] [rev ""] [msg "P4_BODY_CONTROL"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "17973167904.714728"] [ref "v20,5"]
+PH4 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `label' against variable `RESPONSE_BODY' (Value: `label' ) [file "<<reference missing or not informed>>"] [line "7"] [id "69137"] [rev ""] [msg "P4_BODY_CONTROL"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731776970.824149"] [ref "v20,5"]
 1
 PH5 1
 === /tmp/response_protocol_probe '' ===
 VERSION ModSecurity v3.0.17 (Linux) LOAD 6
 PH3 1
-PH4 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `label' against variable `RESPONSE_BODY' (Value: `label' ) [file "<<reference missing or not informed>>"] [line "7"] [id "69137"] [rev ""] [msg "P4_BODY_CONTROL"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731679089.839440"] [ref "v20,5"]
+PH4 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `label' against variable `RESPONSE_BODY' (Value: `label' ) [file "<<reference missing or not informed>>"] [line "7"] [id "69137"] [rev ""] [msg "P4_BODY_CONTROL"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/label"] [unique_id "179731776984.431160"] [ref "v20,5"]
 1
 PH5 1
