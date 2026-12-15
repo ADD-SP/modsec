@@ -164,6 +164,8 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A registered custom transformation failed while evaluating a request value.
+    Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
 }
@@ -180,6 +182,7 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
         }
     }
@@ -193,6 +196,7 @@ impl Error for TransactionError {
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
+            Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
         }
     }
