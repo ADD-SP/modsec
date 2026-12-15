@@ -140,6 +140,29 @@ fn parse_urlencoded(input: &[u8]) -> Vec<Argument<'_>> {
 }
 
 #[test]
+fn combined_size_rhs_is_observed_across_ordered_request_phases() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91313,phase:1,pass,nolog,setvar:TX.phase1=%{ARGS_COMBINED_SIZE}\"\n",
+            "SecAction \"id:91314,phase:2,pass,nolog,setvar:TX.phase2=%{ARGS_COMBINED_SIZE}\"\n",
+        ))
+        .unwrap();
+    let query = parse_urlencoded(b"fruit=pear");
+    let form = parse_urlencoded(b"x=");
+    let request = Request::with_uri(b"POST", b"/order?fruit=pear")
+        .with_argument_sources(Some(&query), Some(&form))
+        .with_request_body(b"x=");
+    let mut tx = rules.transaction(request);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let phase1 = tx.tx_get("phase1").unwrap().unwrap().to_vec();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let phase2 = tx.tx_get("phase2").unwrap().unwrap().to_vec();
+    assert_eq!(phase1, b"10");
+    assert_eq!(phase2, b"10");
+}
+
+#[test]
 fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates() {
     let rules = Engine
         .load(concat!(
