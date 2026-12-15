@@ -447,3 +447,32 @@ fn custom_provider_failure_remains_an_error_after_named_exclusion_loads() {
         Err(modsec::TransactionError::Variable(_))
     ));
 }
+
+
+#[test]
+fn configured_receipt_loaders_preserve_extensions_and_errors() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    config.transformations_mut().register("prefix", Prefix).unwrap();
+    config.operators_mut().register("byteeq", ByteEqual).unwrap();
+    config.actions_mut().register("mark", Mark("fruit" )).unwrap();
+    let rule = concat!("SecRuleEngine On\n",
+        "SecRule FRUIT \"@byteeq pear\" \"id:99101,phase:1,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq fruit:GET\" \"id:99102,phase:1,pass,nolog,t:prefix\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99103,phase:1,mark,deny,status:429\"\n");
+    let dir = std::env::temp_dir().join(format!("modsec-configured-receipt-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("rules.conf");
+    std::fs::write(&path, rule).unwrap();
+    let (file_rules, reads) = Engine.load_file_with_config_and_receipt(&path, &config).unwrap();
+    assert_eq!(reads.len(), 1);
+    assert_eq!(reads[0].bytes, rule.as_bytes());
+    let mut tx = file_rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 429, rule_id: 99103 });
+    assert_eq!(tx.labels(), ["fruit"]);
+    // An unconfigured read-receipt entry point has the same strict unknown-name behavior.
+    assert!(Engine.load_file_with_receipt(&path).is_err());
+    let missing = dir.join("missing.conf");
+    assert!(Engine.load_file_with_config_and_receipt(&missing, &config).is_err());
+    std::fs::remove_dir_all(dir).unwrap();
+}
