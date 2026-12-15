@@ -33,7 +33,6 @@ impl Observer for Recorder {
     }
 }
 
- 
 type MessageRecord = (u64, u8, usize, u32, Option<String>);
 
 #[derive(Clone, Default, Debug)]
