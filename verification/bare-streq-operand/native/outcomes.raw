@@ -1,0 +1,84 @@
+=== fixtures/complete-quoted.conf text ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=fixtures/complete-quoted.conf bytes=116 load=1 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+=== fixtures/complete-quoted.conf file ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=file file=fixtures/complete-quoted.conf bytes=116 load=1 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+=== fixtures/complete-quoted.conf labeled ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=labeled file=fixtures/complete-quoted.conf bytes=116 load=1 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+=== fixtures/complete-unquoted.conf text ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=fixtures/complete-unquoted.conf bytes=114 load=1 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+=== fixtures/complete-unquoted.conf file ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=file file=fixtures/complete-unquoted.conf bytes=114 load=1 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+=== fixtures/complete-unquoted.conf labeled ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=labeled file=fixtures/complete-unquoted.conf bytes=114 load=1 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=71003 message="fruit label" data="apple"
+=== fixtures/incomplete-no-actions.conf text ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=fixtures/incomplete-no-actions.conf bytes=52 load=-1 error="Rules must have an ID. File: <<reference missing or not informed>> at line: 2
+"
+=== fixtures/incomplete-no-actions.conf file ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=file file=fixtures/incomplete-no-actions.conf bytes=52 load=-1 error="Rules must have an ID. File: fixtures/incomplete-no-actions.conf at line: 2
+"
+=== fixtures/incomplete-no-actions.conf labeled ===
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=labeled file=fixtures/incomplete-no-actions.conf bytes=52 load=-1 error="Rules must have an ID. File: fruit-label.conf at line: 2
+"
+=== fixtures/incomplete-no-operand.conf text ===
+runtime="ModSecurity v3.0.17 (Linux)"
+label',logdata:'apple'mode=text file=fixtures/incomplete-no-operand.conf bytes=109 load=-1 error="Rules must have an ID. File: <<reference missing or not informed>> at line: 2
+"
+=== fixtures/incomplete-no-operand.conf file ===
+runtime="ModSecurity v3.0.17 (Linux)"
+label',logdata:'apple'mode=file file=fixtures/incomplete-no-operand.conf bytes=109 load=-1 error="Rules must have an ID. File: fixtures/incomplete-no-operand.conf at line: 2
+"
+=== fixtures/incomplete-no-operand.conf labeled ===
+runtime="ModSecurity v3.0.17 (Linux)"
+label',logdata:'apple'mode=labeled file=fixtures/incomplete-no-operand.conf bytes=109 load=-1 error="Rules must have an ID. File: fruit-label.conf at line: 2
+"
+=== fixtures/incomplete-operator-only.conf text ===
+runtime="ModSecurity v3.0.17 (Linux)"
+
+mode=text file=fixtures/incomplete-operator-only.conf bytes=47 load=-1 error="Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 30. syntax error, unexpected end of file "
+=== fixtures/incomplete-operator-only.conf file ===
+runtime="ModSecurity v3.0.17 (Linux)"
+
+mode=file file=fixtures/incomplete-operator-only.conf bytes=47 load=-1 error="Rules error. File: fixtures/incomplete-operator-only.conf. Line: 2. Column: 30. syntax error, unexpected end of file "
+=== fixtures/incomplete-operator-only.conf labeled ===
+runtime="ModSecurity v3.0.17 (Linux)"
+
+mode=labeled file=fixtures/incomplete-operator-only.conf bytes=47 load=-1 error="Rules error. File: fruit-label.conf. Line: 2. Column: 30. syntax error, unexpected end of file "
