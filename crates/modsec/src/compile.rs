@@ -245,7 +245,9 @@ pub(super) fn compile(
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
-                component_signatures.push(value);
+                // The native RulesSet exposes the closing quote as part of
+                // each effective component entry (the opening quote is not).
+                component_signatures.push(format!("{value}\""));
             }
             Statement::DefaultAction { body, line } => {
                 continuation = None;
@@ -1007,6 +1009,7 @@ pub(super) fn compile(
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
+                        || variables.get(family).is_some()
                 });
                 let tx_value = variable
                     .strip_prefix("TX:")
@@ -1499,6 +1502,7 @@ pub(super) fn compile(
                         && !block
                         && compiled_actions.is_empty()
                         && inherited.is_none()
+                        && requested_phase.is_none()
                         && skip.is_none()
                         && skip_after.is_none())
                 {
@@ -1542,6 +1546,7 @@ pub(super) fn compile(
                     };
                     RuleCondition::RequestCount {
                         selector: family.to_owned(),
+                        custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: numeric,
                         parameter: parameter.to_owned(),
                         negated,
@@ -1893,14 +1898,19 @@ pub(super) fn compile(
                         negated,
                     }
                 };
-                // multiMatch is implemented for request-variable candidates only.
-                // Other condition families (TX/IP collections and unconditional
-                // conditions) do not pass through the transform-round evaluator;
-                // reject them rather than silently ignoring the action.
-                if multi_match && !matches!(condition, RuleCondition::RequestVariables { .. }) {
+                // multiMatch has explicit round evaluators for request-variable
+                // candidates and ordinary scalar TX values. Other condition
+                // families (including IP and TX collection/count forms) remain
+                // unsupported and are rejected rather than silently ignored.
+                if multi_match
+                    && !matches!(
+                        condition,
+                        RuleCondition::RequestVariables { .. } | RuleCondition::TxValue { .. }
+                    )
+                {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions",
                     ));
                 }
                 if effective_deny {
