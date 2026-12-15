@@ -216,6 +216,7 @@ impl fmt::Display for TransactionReadError {
 impl Error for TransactionReadError {}
 mod sources;
 pub use sources::SourceError;
+pub use sources::SourceRead;
 pub mod cookies;
 mod fields;
 mod multipart;
@@ -228,6 +229,7 @@ pub mod action_list;
 pub mod collections;
 mod compile;
 pub mod defaults;
+mod detector;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
@@ -380,6 +382,8 @@ pub enum TransactionError {
     Action(extension::ActionError),
     /// A custom action failure raised through the source-preserving opt-in hook.
     ActionFailure(extension::ActionFailure),
+    /// The selected native detection backend returned an error result.
+    DetectorBackend(&'static str),
     /// A time-derived request variable could not be resolved.
     VariableResolution(VariableResolutionError),
     /// The operating system could not read process CPU time.
@@ -425,6 +429,9 @@ impl fmt::Display for TransactionError {
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
+            Self::DetectorBackend(operator) => {
+                write!(f, "native detector returned an error for {operator}")
+            }
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
@@ -446,6 +453,7 @@ impl Error for TransactionError {
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::ActionFailure(error) => Some(error),
+            Self::DetectorBackend(_) => None,
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
         }
@@ -614,6 +622,8 @@ pub enum PhaseCallFailure {
     RequestBodyProcessing,
     Operator,
     OperatorFailure,
+    /// A native detection backend failed during evaluation.
+    DetectorBackend,
     Transformation,
     TransformationFailure,
     Variable,
@@ -820,12 +830,13 @@ enum RuleCondition {
         name: String,
     },
     /// Apply a supported byte or numeric operator to the request method.
-    /// Compare the scalar TX collection cardinality using a numeric operator.
+    /// Compare the scalar TX collection cardinality.
     TxCount {
         name: String,
-        operator: NumericOperator,
+        operator: MethodOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Compare the number of members in a whole request collection (`&ARGS` or
     /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
@@ -871,6 +882,8 @@ enum MethodOperator {
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
     IpMatch(crate::operators::IpMatch),
+    DetectSqli,
+    DetectXss,
     Regex {
         regex: regex::Regex,
         negated: bool,
@@ -2379,7 +2392,27 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let loaded = sources::load(path.as_ref())?;
+        self.load_file_internal(path.as_ref(), config, false)
+            .map(|(rules, _)| rules)
+    }
+
+    /// Load a file and return immutable receipts of successful source reads.
+    /// Captures exact bytes already consumed by the loader; never rereads files.
+    pub fn load_file_with_receipt(
+        &self,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_file_internal(path.as_ref(), &EngineConfig::default(), true)
+    }
+
+    fn load_file_internal(
+        &self,
+        path: &std::path::Path,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        let loaded = sources::load_with_receipt(path, capture)?;
+        let reads = loaded.reads;
         let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
         // physical source. Any include can shift byte offsets, including a
@@ -2422,7 +2455,7 @@ impl Engine {
                     None => SourceError::Rule(error),
                 }
             })?;
-        Ok(rules)
+        Ok((rules, reads))
     }
 }
 
@@ -3642,6 +3675,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                     TransactionError::Operator(_) => PhaseCallFailure::Operator,
                     TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                    TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
                     TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                     TransactionError::TransformationFailure(_) => {
                         PhaseCallFailure::TransformationFailure

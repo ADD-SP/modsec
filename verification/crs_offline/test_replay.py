@@ -10,6 +10,65 @@ from adapter import evaluate_log_ids, parse_fixture
 
 
 class NativeReplayTests(unittest.TestCase):
+    def test_source_identity_distinguishes_duplicate_basenames_and_rejects_unbound_paths(self):
+        import tempfile
+        source = b"tests:\n- test_id: fruit\n  stages: [{input: {method: GET, uri: /, version: '1.1'}}]\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            left, right = root / "left" / "fruit.yaml", root / "right" / "fruit.yaml"
+            left.parent.mkdir(); right.parent.mkdir()
+            left.write_bytes(source); right.write_bytes(source)
+            output = SimpleNamespace(stdout=b"", stderr=b"", returncode=0)
+            with patch("replay.subprocess.run", return_value=output):
+                a = replay(left, Path("rules"), Path("runner"), "fruit", root=root)
+                b = replay(right, Path("rules"), Path("runner"), "fruit", root=root)
+            self.assertEqual((a["fixture"], b["fixture"]), ("left/fruit.yaml", "right/fruit.yaml"))
+            self.assertNotEqual(a["fixture"], b["fixture"])
+            self.assertEqual(a["prepared_stages"][0]["identity"]["path"], "left/fruit.yaml")
+            # The compatibility entry point without root uses a shared,
+            # stable filesystem-root anchor, not each file's own parent.
+            with patch("replay.subprocess.run", return_value=output):
+                a_default = replay(left, Path("rules"), Path("runner"), "fruit")
+                b_default = replay(right, Path("rules"), Path("runner"), "fruit")
+            self.assertEqual(a_default["fixture"], str(left.resolve()).lstrip("/"))
+            self.assertEqual(b_default["fixture"], str(right.resolve()).lstrip("/"))
+            self.assertNotEqual(a_default["fixture"], b_default["fixture"])
+            with self.assertRaises(FileNotFoundError):
+                replay(root / "missing" / "fruit.yaml", Path("rules"), Path("runner"), "fruit", root=root)
+            outside = root.parent / (root.name + "-outside.yaml")
+            outside.write_bytes(source)
+            try:
+                with self.assertRaisesRegex(ValueError, "existing file beneath"):
+                    replay(outside, Path("rules"), Path("runner"), "fruit", root=root)
+            finally:
+                outside.unlink()
+
+    def test_digest_and_root_relative_identity_use_captured_source(self):
+        import hashlib
+        import tempfile
+        from unittest.mock import patch
+        from types import SimpleNamespace
+
+        source = b"tests:\n- test_id: fruit\n  stages: [{input: {method: GET, uri: /, version: '1.1'}}]\n"
+        replacement = b"different backing bytes"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = root / "a" / "fruit.yaml"
+            fixture.parent.mkdir()
+            fixture.write_bytes(source)
+            def parse_and_mutate(data, name):
+                self.assertEqual(data, source)
+                self.assertEqual(name, "a/fruit.yaml")
+                fixture.write_bytes(replacement)
+                return parse_fixture(data, name)
+            with patch("replay.parse_fixture", side_effect=parse_and_mutate), \
+                 patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=b"", stderr=b"", returncode=0)), \
+                 patch("pathlib.Path.cwd", return_value=root):
+                result = replay(fixture, Path("rules"), Path("runner"), "fruit", root=root)
+        self.assertEqual(result["fixture"], "a/fruit.yaml")
+        self.assertEqual(result["fixture_sha256"], hashlib.sha256(source).hexdigest())
+        self.assertEqual(result["prepared_stages"][0]["identity"]["path"], "a/fruit.yaml")
+
     def test_single_stage_boundary_requires_explicit_unique_marker(self):
         import tempfile
         fixture_text = b"tests:\n- test_id: one\n  stages: [{input: {method: GET, uri: /, version: '1.1'}}]\n"

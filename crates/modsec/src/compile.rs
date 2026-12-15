@@ -215,6 +215,8 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@validateutf8encoding" => "@validateUtf8Encoding",
         "@ipmatch" => "@ipMatch",
         "@ipmatchfromfile" | "@ipmatchf" | "@ipmfromfile" | "@ipmf" => "@ipMatchFromFile",
+        "@detectsqli" => "@detectSQLi",
+        "@detectxss" => "@detectXSS",
         "@contains" => "@contains",
         "@beginswith" => "@beginsWith",
         "@endswith" => "@endsWith",
@@ -1210,6 +1212,8 @@ pub(super) fn compile(
                         crate::operators::IpMatch::parse(parameter)
                             .map_err(|e| LoadError::new(line, e.to_string()))?,
                     ),
+                    "@detectSQLi" => MethodOperator::DetectSqli,
+                    "@detectXSS" => MethodOperator::DetectXss,
                     "@ipMatchFromFile" | "@ipMatchF" | "@ipmFromFile" | "@ipmF" => {
                         let source = source_path.as_deref().ok_or_else(|| {
                             LoadError::new(line, "@ipMatchFromFile requires a local rule source")
@@ -1747,19 +1751,24 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(name) = tx_count {
-                    if !matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    if !matches!(
+                        operator,
+                        MethodOperator::Numeric(_)
+                            | MethodOperator::String(crate::StringOperator::Streq)
+                    ) {
+                        return Err(LoadError::new(
+                            line,
+                            "TX count requires a numeric operator or @streq",
+                        ));
                     }
                     crate::state::TxReference::parse_rule(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
-                    let MethodOperator::Numeric(numeric) = operator else {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
-                    };
                     RuleCondition::TxCount {
                         name: name.to_owned(),
-                        operator: numeric,
+                        operator,
                         parameter: parameter.to_owned(),
                         negated,
+                        transformations: transformations.clone(),
                     }
                 } else if let Some(pattern) = tx_regex {
                     RuleCondition::TxRegex {
@@ -1829,6 +1838,8 @@ pub(super) fn compile(
                             MethodOperator::String(_)
                                 | MethodOperator::Numeric(_)
                                 | MethodOperator::IpMatch(_)
+                                | MethodOperator::DetectSqli
+                                | MethodOperator::DetectXss
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
