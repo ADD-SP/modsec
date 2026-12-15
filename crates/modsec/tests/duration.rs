@@ -84,6 +84,48 @@ fn duration_projects_in_rule_message_and_retained_logdata() {
 }
 
 #[test]
+fn ordinary_retained_text_matches_native_fruit_controls() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI \"@streq /apple\" \"id:112301,phase:1,pass,log,msg:'apple %{DURATION}',logdata:'apple %{DURATION}'\"\n",
+        "SecRule REQUEST_URI \"@streq /apple\" \"id:112302,phase:1,pass,log,msg:'banana %{duration}'\"\n",
+        "SecRule REQUEST_URI \"@streq /apple\" \"id:112303,phase:1,pass,log,logdata:'cherry %{DURATION}'\"\n",
+        "SecRule REQUEST_URI \"@streq /apple\" \"id:112304,phase:1,pass,log,msg:'date DURATION',logdata:'date DURATION'\"\n",
+        "SecRule REQUEST_URI \"@streq /apple\" \"id:112305,phase:1,pass\"\n",
+    )).unwrap();
+    for uri in [b"/apple".as_slice(), b"/apple".as_slice()] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        assert_eq!(
+            messages.iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [112301, 112302, 112303, 112304, 112305]
+        );
+        for (text, prefix) in [
+            (messages[0].message.as_deref(), "apple "),
+            (messages[0].logdata.as_deref(), "apple "),
+            (messages[1].message.as_deref(), "banana "),
+            (messages[2].logdata.as_deref(), "cherry "),
+        ] {
+            let value = text.unwrap().strip_prefix(prefix).unwrap();
+            let (whole, frac) = value.split_once('.').unwrap();
+            assert!(!whole.is_empty() && whole.bytes().all(|b| b.is_ascii_digit()));
+            assert_eq!(frac.len(), 6);
+            assert!(frac.bytes().all(|b| b.is_ascii_digit()));
+        }
+        assert_eq!(messages[1].logdata, None);
+        assert_eq!(messages[2].message, None);
+        assert_eq!(messages[3].message.as_deref(), Some("date DURATION"));
+        assert_eq!(messages[3].logdata.as_deref(), Some("date DURATION"));
+        assert_eq!(messages[4].message, None);
+        assert_eq!(messages[4].logdata, None);
+    }
+    let mut miss = rules.transaction(Request::with_uri(b"GET", b"/pear"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(miss.messages().is_empty());
+}
+
+#[test]
 fn duration_clock_failure_is_only_relevant_when_selected() {
     // A normal transaction is not made dependent on the DURATION clock read.
     let rules = Engine
