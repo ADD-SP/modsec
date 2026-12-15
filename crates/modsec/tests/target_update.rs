@@ -1,6 +1,76 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
+fn target_update_adds_supported_metadata_targets() {
+    let cases = [
+        (
+            "SecRule REQUEST_METHOD \"@streq HTTP/1.1\" \"id:20901,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 20901 \"REQUEST_PROTOCOL\"\n",
+            Request::new("GET").with_protocol(b"1.1"),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 20901,
+            },
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq GET /fruit HTTP/1.1\" \"id:20902,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 20902 \"REQUEST_LINE\"\n",
+            Request::with_uri(b"GET", b"/fruit")
+                .with_protocol(b"1.1")
+                .with_request_line(b"GET /fruit HTTP/1.1"),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 20902,
+            },
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq application/x-fruit\" \"id:20903,phase:3,deny,status:403\"\nSecRuleUpdateTargetById 20903 \"RESPONSE_CONTENT_TYPE\"\n",
+            Request::new("GET")
+                .with_response_status(200)
+                .with_response_headers(&[Header {
+                    name: b"Content-Type",
+                    value: b"application/x-fruit",
+                }]),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 20903,
+            },
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:20904,phase:3,deny,status:403\"\nSecRuleUpdateTargetById 20904 \"RESPONSE_HEADERS:X-Fruit\"\n",
+            Request::new("GET")
+                .with_response_status(200)
+                .with_response_headers(&[Header {
+                    name: b"X-Fruit",
+                    value: b"apple",
+                }]),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 20904,
+            },
+        ),
+    ];
+    for (rules, request, expected) in cases {
+        let loaded = Engine.load(rules).unwrap();
+        let mut tx = loaded.transaction(request);
+        if expected
+            == (Outcome::Deny {
+                status: 403,
+                rule_id: 20903,
+            })
+            || expected
+                == (Outcome::Deny {
+                    status: 403,
+                    rule_id: 20904,
+                })
+        {
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_headers().unwrap(), expected);
+        } else {
+            assert_eq!(tx.process_request_headers().unwrap(), expected);
+        }
+    }
+}
+
+#[test]
 fn startup_remove_by_id_applies_to_rules_declared_later_too() {
     let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19101,phase:1,deny,status:403\"\nSecRuleRemoveById 19101\nSecRule REQUEST_METHOD \"@streq GET\" \"id:19102,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));

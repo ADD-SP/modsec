@@ -315,11 +315,14 @@ pub(super) fn compile(
                         "MATCHED_VAR"
                             | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
+                            | "REQUEST_PROTOCOL"
+                            | "REQUEST_LINE"
                             | "RESPONSE_STATUS"
                             | "STATUS"
                             | "STATUS_LINE"
                             | "RESPONSE_PROTOCOL"
                             | "RESPONSE_BODY"
+                            | "RESPONSE_CONTENT_TYPE"
                             | "RESPONSE_CONTENT_LENGTH"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
@@ -368,6 +371,7 @@ pub(super) fn compile(
                             | "ARGS_POST"
                             | "MULTIPART_PART_HEADERS"
                             | "ARGS_NAMES"
+                            | "RESPONSE_HEADERS"
                     );
                     let supported = if selector.is_some() {
                         collection
