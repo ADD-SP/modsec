@@ -793,6 +793,53 @@ mod tests {
     }
 
     #[test]
+    fn expands_absolute_leaf_wildcard_in_sorted_rule_order_and_logs_ids() {
+        use super::super::{Outcome, Request};
+        let dir = directory();
+        let tree = dir.join("absolute-leaf-fruit");
+        fs::create_dir_all(&tree).unwrap();
+        fs::write(
+            tree.join("main.conf"),
+            format!("SecRuleEngine On\nInclude {}/rule-?.conf\n", tree.display()),
+        )
+        .unwrap();
+        for (name, id, label) in [
+            ("rule-b.conf", 8824, "banana"),
+            ("rule-a.conf", 8823, "apple"),
+        ] {
+            fs::write(
+                tree.join(name),
+                format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'fruit-{label}'\"\n"),
+            )
+            .unwrap();
+        }
+        let rules = super::super::Engine
+            .load_file(tree.join("main.conf"))
+            .unwrap();
+        assert_eq!(
+            rules.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            [8823, 8824]
+        );
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [8823, 8824]
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.message.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            ["fruit-apple", "fruit-banana"]
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn unmatched_glob_and_shell_forms_fail_at_include_source() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
