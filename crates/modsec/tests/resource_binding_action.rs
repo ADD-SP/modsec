@@ -34,3 +34,11 @@ fn resource_binding_rejects_empty_literal_but_accepts_computed_key() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.resource_collection_key(), Some("fruit-lime-basket"));
 }
+
+#[test]
+fn computed_resource_key_rejects_non_tx_macros() {
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:99012,phase:1,initcol:resource=%{REQUEST_METHOD},pass,nolog\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+    assert_eq!(tx.resource_collection_key(), None);
+}

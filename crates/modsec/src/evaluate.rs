@@ -1916,12 +1916,8 @@ pub(super) fn request_headers(
                 }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::InitResource { key } => {
-                    let expanded = state.expand_bytes_with_request(
-                        key,
-                        None,
-                        Some(request.method()),
-                        Some(request),
-                    )?;
+                    let expanded =
+                        state.expand_resource_key(key, Some(request.method()), Some(request))?;
                     pending_resource_key = Some(
                         String::from_utf8(expanded)
                             .map_err(|_| StateError::InvalidCollectionKey)?,
