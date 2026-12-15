@@ -776,6 +776,7 @@ impl RuleSet {
             ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
             removed_targets_by_tag: Vec::new(),
@@ -1465,7 +1466,7 @@ impl Engine {
             let actions = parsed
                 .actions
                 .strip_prefix('"')
-                .and_then(|s| s.strip_suffix('"'))
+                .map(|s| s.strip_suffix('"').unwrap_or(s))
                 .unwrap_or("");
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
@@ -1717,6 +1718,7 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
@@ -1786,6 +1788,13 @@ pub struct RuleMessage {
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
     pub audit_logging: Option<bool>,
+}
+
+/// A supported, byte-preserving explanation of a successful rule match.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MatchReason {
+    /// `REQUEST_METHOD @streq` compared these method and operand bytes.
+    RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -1937,6 +1946,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+    /// Return the typed explanation associated with a recorded message.
+    /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
+    pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
+        self.message_match_reasons
+            .get(index)
+            .and_then(Option::as_ref)
     }
 
     /// Final host-side audit selection after `process_logging`; this engine
@@ -2197,6 +2213,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_match_reasons,
             self.process_cpu_start,
         );
         let outcome = match evaluated {
@@ -2645,6 +2662,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
             &mut self.messages,
+            &mut self.message_match_reasons,
             self.process_cpu_start,
         );
         match evaluated {
