@@ -145,7 +145,10 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
                 }
             }
             ("chain", None) | ("skip", Some(_)) | ("skipAfter", Some(_)) => {
-                return Err(unsupported_err(a.span.start, "action is not valid in SecDefaultAction"));
+                return Err(unsupported_err(
+                    a.span.start,
+                    "action is not valid in SecDefaultAction",
+                ));
             }
             _ => return Err(unsupported_err(a.span.start, "unsupported default action")),
         }
@@ -218,7 +221,11 @@ fn err(offset: usize, message: &str) -> Error {
     }
 }
 fn unsupported_err(offset: usize, message: &str) -> Error {
-    Error { offset, message: message.into(), unsupported: true }
+    Error {
+        offset,
+        message: message.into(),
+        unsupported: true,
+    }
 }
 fn quoted_args(s: &str) -> Result<Vec<&str>, Error> {
     let mut out = Vec::new();

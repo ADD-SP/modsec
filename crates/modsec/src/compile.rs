@@ -235,14 +235,13 @@ pub(super) fn compile(
             }
             Statement::DefaultAction { body, line } => {
                 continuation = None;
-                let default = crate::defaults::lower(&body)
-                    .map_err(|e| {
-                        if e.unsupported {
-                            LoadError::unsupported(line, e.to_string())
-                        } else {
-                            LoadError::new(line, e.to_string())
-                        }
-                    })?;
+                let default = crate::defaults::lower(&body).map_err(|e| {
+                    if e.unsupported {
+                        LoadError::unsupported(line, e.to_string())
+                    } else {
+                        LoadError::new(line, e.to_string())
+                    }
+                })?;
                 if !default.transformations.is_empty() {
                     return Err(LoadError::new(
                         line,
