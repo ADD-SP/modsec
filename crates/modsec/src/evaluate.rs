@@ -968,6 +968,9 @@ pub(super) fn request_headers(
                     .logdata
                     .as_ref()
                     .map(|text| {
+                        if rule.chain {
+                            return Ok(text.clone());
+                        }
                         let with_body_error = text.replace(
                             "%{REQBODY_ERROR_MSG}",
                             request_body_error_message.unwrap_or(""),
@@ -988,6 +991,9 @@ pub(super) fn request_headers(
                     .tags
                     .iter()
                     .map(|tag| {
+                        if rule.chain {
+                            return Ok(tag.clone());
+                        }
                         state
                             .expand_message_with_request(
                                 tag.as_bytes(),
