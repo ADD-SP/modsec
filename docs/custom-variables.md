@@ -1,7 +1,8 @@
 # Custom variables
 
 `Variable` providers are synchronous, `Send + Sync` values registered on a
-`VariableRegistry` before loading rules. `Engine::load_with_variables` resolves
+`VariableRegistry` before loading rules. `Engine::load_with_variables` and
+`Engine::load_with_config` resolve
 registered target names at compile time and retains provider handles in that
 immutable ruleset. Names are ASCII alphanumeric/underscore and case-insensitive.
 An unregistered name remains a load error.
@@ -43,9 +44,13 @@ let rules = Engine.load_with_variables(
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Custom variables currently participate in ordinary request-variable rule
-evaluation. They are not transaction mutation APIs; target-update and
-count-target forms that cannot preserve provider semantics are rejected.
+Custom variables participate in rule target evaluation through the configured
+loader, including request-aware resolution when a `Request` is available. The
+provider returns an owned sequence of values; this API imposes no engine-level
+maximum variable/member count. They are not transaction mutation APIs:
+target-update forms are not supported. Count targets are supported for the
+documented registered-provider form below; unsupported forms fail loading
+rather than silently dropping provider semantics.
 
 For a keyed `resolve_values` result that matches, `%{MATCHED_VAR_NAME}` retains
 the selected member identity as the original rule selector, a colon, and the

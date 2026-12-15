@@ -202,6 +202,7 @@ pub(super) fn request_headers(
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
     message_contexts: &mut Vec<crate::RuleMessageContext>,
+    message_logdata_bytes: &mut Vec<Option<Vec<u8>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -2220,6 +2221,7 @@ pub(super) fn request_headers(
                         if let Some(message) = message_record.take() {
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
+                            message_logdata_bytes.push(None);
                             message_contexts.push(crate::RuleMessageContext {
                                 transaction_id,
                                 phase,
@@ -2292,6 +2294,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
+        let mut retained_logdata_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
@@ -2328,26 +2331,33 @@ pub(super) fn request_headers(
                     process_cpu_start,
                     false,
                 )?;
-                message.logdata = Some(
-                    state
-                        .expand_logdata_for_rule(
-                            &with_duration,
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                            Some(request.method()),
-                            request,
-                            (
-                                global_binding,
-                                global_collection_key.as_deref().unwrap_or(""),
-                                rule.revision.as_deref(),
-                                collections,
-                                ip_collection_key.as_deref(),
-                                resource_collection_key.as_deref(),
-                            ),
-                        )
-                        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
-                );
+                let expanded = state.expand_logdata_for_rule(
+                    &with_duration,
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(request.method()),
+                    request,
+                    (
+                        global_binding,
+                        global_collection_key.as_deref().unwrap_or(""),
+                        rule.revision.as_deref(),
+                        collections,
+                        ip_collection_key.as_deref(),
+                        resource_collection_key.as_deref(),
+                    ),
+                )?;
+                message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
+                if phase == 1 {
+                    // Valid UTF-8 is already represented losslessly by the
+                    // public string; retain a marker only, avoiding a second
+                    // allocation. Keep the original buffer for lossy display.
+                    retained_logdata_bytes = Some(if std::str::from_utf8(&expanded).is_ok() {
+                        Vec::new()
+                    } else {
+                        expanded
+                    });
+                }
             }
             if !rule.tags.is_empty() {
                 message.tags = rule
@@ -2387,6 +2397,7 @@ pub(super) fn request_headers(
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
+            message_logdata_bytes.push(retained_logdata_bytes);
             message_contexts.push(crate::RuleMessageContext {
                 transaction_id,
                 phase,
@@ -2562,6 +2573,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2601,6 +2613,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2634,6 +2647,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2730,6 +2744,7 @@ mod tests {
                 &mut messages,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2803,6 +2818,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),

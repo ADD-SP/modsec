@@ -779,13 +779,13 @@ pub(super) fn compile(
                 for entry in parsed {
                     let action = entry.name;
                     let argument = entry.argument.map(|v| v.trim_matches(['\'', '"']));
-                    if action == "id" {
+                    if action.eq_ignore_ascii_case("id") {
                         let v = argument.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
-                    } else if action == "phase" {
+                    } else if action.eq_ignore_ascii_case("phase") {
                         let v = argument.unwrap_or("");
                         phase = Some(
                             crate::defaults::Phase::parse(v)
@@ -1406,7 +1406,7 @@ pub(super) fn compile(
                         continue;
                     }
                     let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
-                    if action == "id" {
+                    if action.eq_ignore_ascii_case("id") {
                         let v = value.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
@@ -1436,7 +1436,7 @@ pub(super) fn compile(
                             ));
                         }
                         redirect_path = Some(destination.to_owned());
-                    } else if action == "phase" {
+                    } else if action.eq_ignore_ascii_case("phase") {
                         let v = value.unwrap_or("");
                         phase = Some(
                             crate::defaults::Phase::parse(v)

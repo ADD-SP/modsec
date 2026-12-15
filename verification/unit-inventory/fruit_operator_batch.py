@@ -44,9 +44,10 @@ def _native_rows(discovery, bindings):
         key = (item["identity"]["category"], item["identity"]["path"])
         if key not in groups_by_source:
             groups_by_source[key] = [[], item["source_sha256"]]
-        groups_by_source[key][0].append(source_case)
-    groups = [(path, cases, category, digest)
-              for (category, path), (cases, digest) in groups_by_source.items()]
+        groups_by_source[key][0].append((item["identity"]["ordinal"], source_case))
+    groups = [(path, [case for _, case in entries], category, digest,
+               [ordinal for ordinal, _ in entries])
+              for (category, path), (entries, digest) in groups_by_source.items()]
     run_reference.build_runner()
 
     def invoke(lines):
@@ -54,7 +55,13 @@ def _native_rows(discovery, bindings):
                               capture_output=True, check=True,
                               cwd=run_reference.SOURCE / "test").stdout
 
-    observed = run_reference.replay_cases(groups, invoke)
+    # This producer is an isolated batch; preserve the legacy helper's global
+    # request counter so invoking this KAT cannot perturb other verification.
+    request_sequence = run_reference._request_sequence
+    try:
+        observed = run_reference.replay_cases(groups, invoke)
+    finally:
+        run_reference._request_sequence = request_sequence
     observed_by_identity = {}
     for raw in observed:
         identity = raw.get("identity", {})

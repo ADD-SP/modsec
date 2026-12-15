@@ -131,7 +131,7 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
     let mut metadata = Metadata::default();
     for a in actions {
         match (a.name, a.argument) {
-            ("phase", Some(v)) => {
+            (name, Some(v)) if name.eq_ignore_ascii_case("phase") => {
                 // ModSecurity 3.0.17 applies phase actions in order; the
                 // final valid phase selects the default-action slot.
                 phase = Some(Phase::parse(v).ok_or_else(|| {

@@ -261,6 +261,7 @@ pub use extension::{
 };
 pub use transformations::{
     PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
+    try_apply_prepared, try_apply_prepared_sequence,
 };
 
 peg::parser! {
@@ -1320,6 +1321,7 @@ impl RuleSet {
             state,
             messages: Vec::new(),
             message_contexts: Vec::new(),
+            message_logdata_bytes: Vec::new(),
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
@@ -1662,6 +1664,28 @@ impl Engine {
         let mut receipts = Vec::new();
         let rules =
             self.load_sources_internal(units, &EngineConfig::default(), Some(&mut receipts))?;
+        Ok((rules, receipts))
+    }
+
+    /// Compile sources with the explicit extension registrations and return
+    /// receipts for successful phrase-file reads.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, EngineConfig};
+    /// let config = EngineConfig::new();
+    /// let units = [ConfigSource::new("fruit.conf", "SecRuleEngine On\n")];
+    /// let (rules, receipts) = Engine.load_sources_with_config_and_phrase_receipts(&units, &config)?;
+    /// assert!(receipts.is_empty());
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources_with_config_and_phrase_receipts(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<phrase::PhraseResourceReceipt>), SourceError> {
+        let mut receipts = Vec::new();
+        let rules = self.load_sources_internal(units, config, Some(&mut receipts))?;
         Ok((rules, receipts))
     }
 
@@ -2517,10 +2541,14 @@ impl Engine {
                 error
             })?;
             let operator = parsed.operator;
-            let operator = operator
-                .strip_prefix('"')
-                .and_then(|s| s.strip_suffix('"'))
-                .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let operator = if operator.starts_with('"') {
+                operator
+                    .strip_prefix('"')
+                    .and_then(|s| s.strip_suffix('"'))
+                    .ok_or_else(|| LoadError::new(line, "invalid operator"))?
+            } else {
+                operator
+            };
             let mut rule_source_path = source_path.clone();
             if source_line.is_some_and(|origin| origin.memory_reference)
                 && let Some((name, operand)) = operator.split_once(char::is_whitespace)
@@ -2650,6 +2678,27 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
     ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
         self.load_file_internal(path.as_ref(), &EngineConfig::default(), true)
+    }
+
+    /// Load a file with explicit extension registrations and immutable source
+    /// read receipts. Failed loads return the same error without partial data.
+    ///
+    /// ```
+    /// use modsec::{Engine, EngineConfig};
+    /// let path = std::env::temp_dir().join(format!("modsec-read-config-{}", std::process::id()));
+    /// std::fs::write(&path, "SecRuleEngine On\n")?;
+    /// let (rules, reads) = Engine.load_file_with_config_and_receipt(&path, &EngineConfig::new())?;
+    /// assert_eq!(reads.len(), 1);
+    /// std::fs::remove_file(path)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_file_with_config_and_receipt(
+        &self,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_file_internal(path.as_ref(), config, true)
     }
 
     fn load_file_internal(
@@ -2839,6 +2888,8 @@ pub struct Transaction<'s, 'r> {
     messages: Vec<RuleMessage>,
     /// Transaction-owned attribution parallel to the compatibility message records.
     message_contexts: Vec<RuleMessageContext>,
+    /// Lossless bytes for supported retained logdata, indexed like `messages`.
+    message_logdata_bytes: Vec<Option<Vec<u8>>>,
     message_match_reasons: Vec<Option<MatchReason>>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
@@ -3149,6 +3200,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+
+    /// Return original expanded bytes for a retained ordinary phase-1 logdata value.
+    /// Returns `None` for an invalid index, absent logdata, or unsupported message path.
+    /// This is distinct from the display-oriented `RuleMessage::logdata` string.
+    pub fn message_logdata_bytes(&self, index: usize) -> Option<&[u8]> {
+        let retained = self.message_logdata_bytes.get(index)?.as_deref()?;
+        if retained.is_empty() {
+            self.messages
+                .get(index)?
+                .logdata
+                .as_deref()
+                .map(str::as_bytes)
+        } else {
+            Some(retained)
+        }
     }
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
@@ -3618,6 +3685,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             values.reverse();
         }
+        // The native bare query collection exposes equal-name members as a
+        // group at the position of their first occurrence. Keep group order
+        // by first-seen key and member order within each group; do not impose
+        // an order on storage or on distinct-key groups beyond this behavior.
+        if upper == b"ARGS_GET"
+            && let Some(values) = values.as_mut()
+        {
+            let mut grouped = Vec::with_capacity(values.len());
+            let mut emitted_keys: Vec<&[u8]> = Vec::new();
+            for value in values.iter() {
+                let Some(key) = value.key else {
+                    grouped.push(value.clone());
+                    continue;
+                };
+                if emitted_keys.contains(&key) {
+                    continue;
+                }
+                emitted_keys.push(key);
+                grouped.extend(
+                    values
+                        .iter()
+                        .filter(|member| member.key == Some(key))
+                        .cloned(),
+                );
+            }
+            *values = grouped;
+        }
         // The automatically prepared correlation value is transaction-owned;
         // project it only when the request has no explicit effective value.
         // This leaves the raw Request getter unchanged while making ordinary
@@ -3769,6 +3863,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observer_transaction_id,
             &mut self.messages,
             &mut self.message_contexts,
+            &mut self.message_logdata_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
@@ -4456,6 +4551,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observer_transaction_id,
             &mut self.messages,
             &mut self.message_contexts,
+            &mut self.message_logdata_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
