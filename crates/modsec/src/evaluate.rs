@@ -48,7 +48,7 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
-/// Evaluate phase-one rules in source order; each matching rule runs until deny.
+/// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
     stage: EvaluationStage,

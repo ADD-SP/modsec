@@ -56,3 +56,29 @@ fn interleaved_transactions_are_attributed_across_phases() {
         observations[3].transaction_id
     );
 }
+
+#[test]
+fn secaction_and_response_phase_observations_keep_context() {
+    let events = Events::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:813,phase:1,pass,nolog\"\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:814,phase:3,pass,nolog\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET").with_response_status(201));
+    tx.process_request_headers().unwrap();
+    tx.process_response_headers().unwrap();
+
+    let observations = events.0.lock().unwrap();
+    assert_eq!(observations.len(), 2);
+    assert_eq!(observations[0].phase, 1);
+    assert_eq!(observations[0].rule.rule_id, 813);
+    assert!(observations[0].rule.matched);
+    assert_eq!(observations[1].phase, 3);
+    assert_eq!(observations[1].rule.rule_id, 814);
+    assert!(observations[1].rule.matched);
+    assert_eq!(observations[0].transaction_id, observations[1].transaction_id);
+}
