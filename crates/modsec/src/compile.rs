@@ -722,10 +722,11 @@ pub(super) fn compile(
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {
-                            // Native's shared unquoted metadata slot is lost
-                            // when another metadata action follows maturity.
-                            accuracy = None;
-                            maturity = None;
+                            // An unquoted maturity initializes the first bare
+                            // metadata action; later bare actions do not replace
+                            // it. The scanner's `FREE_TEXT_QUOTE` rule also
+                            // consumes commas, so its tokenization is not a
+                            // generic comma-separated metadata slot.
                         }
                     } else if (action.eq_ignore_ascii_case("t")
                         && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
@@ -1247,10 +1248,8 @@ pub(super) fn compile(
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {
-                            // Native's shared unquoted metadata slot is lost
-                            // when another metadata action follows maturity.
-                            accuracy = None;
-                            maturity = None;
+                            // Later bare metadata actions do not reset the
+                            // field initialized by the first bare action.
                         }
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {

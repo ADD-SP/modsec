@@ -557,7 +557,12 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
         ("mAtUrItY:'7',AcCuRaCy:'8'", Some(8), Some(7)),
         ("maturity:'8',accuracy:'7'", Some(7), Some(8)),
         ("accuracy:7,maturity:8", Some(7), Some(0)),
-        ("maturity:8,accuracy:7", Some(0), Some(0)),
+        ("maturity:8,accuracy:7", Some(0), Some(8)),
+        // The bare scanner path retains the first action's metadata field;
+        // it does not clear that field when later bare actions are seen.
+        ("maturity:8,accuracy:7,maturity:9", Some(0), Some(8)),
+        ("accuracy:1,accuracy:2,maturity:3", Some(1), Some(0)),
+        ("maturity:1,maturity:2,accuracy:3", Some(0), Some(1)),
         ("accuracy:'7',maturity:8", Some(7), Some(0)),
         ("accuracy:'7'", Some(7), Some(0)),
         ("maturity:'8'", Some(0), Some(8)),
