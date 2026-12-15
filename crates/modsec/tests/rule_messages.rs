@@ -286,6 +286,8 @@ fn current_rule_revision_is_a_scalar_rule_target() {
             "SecRule RULE:rev \"@streq fruit-r1\" \"id:1167,phase:1,pass,rev:fruit-r1,msg:'revision matched'\"\n",
             "SecRule RULE:rev \"@streq 007\" \"id:1168,phase:1,pass,rev:7,msg:'padded revision did not match'\"\n",
             "SecRule RULE:rev \"@streq absent\" \"id:1169,phase:1,pass,msg:'missing revision matched'\"\n",
+            "SecRule RULE:REV \"@streq upper\" \"id:1170,phase:1,pass,rev:upper,msg:'upper alias matched'\"\n",
+            "SecRule rule:rev \"@streq lower\" \"id:1171,phase:1,pass,rev:lower,msg:'lower alias matched'\"\n",
         ))
         .unwrap();
     let mut transaction = rules.transaction(Request::new("GET"));
@@ -296,7 +298,7 @@ fn current_rule_revision_is_a_scalar_rule_target() {
             .iter()
             .map(|message| message.rule_id)
             .collect::<Vec<_>>(),
-        [1167]
+        [1167, 1170, 1171]
     );
 }
 

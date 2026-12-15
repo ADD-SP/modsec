@@ -539,7 +539,9 @@ pub(super) fn request_headers(
                             })
                             .transpose()?
                             .flatten();
-                        let candidate_values = if selector == "RULE:rev" {
+                        let candidate_values = if selector.eq_ignore_ascii_case("RULE:rev")
+                            || selector.eq_ignore_ascii_case("RULE.rev")
+                        {
                             rule.revision.as_ref().map(|revision| {
                                 vec![crate::variables::Value {
                                     key: None,
