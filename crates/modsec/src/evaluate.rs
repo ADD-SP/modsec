@@ -1699,13 +1699,15 @@ pub(super) fn request_headers(
                                 process_cpu_start,
                                 true,
                             )?;
-                            let expanded = state.expand_message_with_request(
+                            let expanded = state.expand_message_with_global(
                                 &with_duration,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
                             )?;
                             Ok(String::from_utf8_lossy(&expanded).into_owned())
                         })
@@ -2516,13 +2518,15 @@ pub(super) fn request_headers(
                     process_cpu_start,
                     true,
                 )?;
-                let expanded = state.expand_message_with_request(
+                let expanded = state.expand_message_with_global(
                     &with_duration,
                     matched
                         .as_ref()
                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                     Some(request.method()),
                     request,
+                    global_binding,
+                    global_collection_key.as_deref().unwrap_or(""),
                 )?;
                 retained_message_bytes = Some(expanded.clone());
                 crate::RuleMessage {
