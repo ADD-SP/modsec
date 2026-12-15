@@ -1,0 +1,6 @@
+Unmodified installed libmodsecurity 3.0.17; pkg-config reports 3.0.17. Public C++17 API probe; no instrumentation.
+Build: c++ -std=c++17 verification/gaps/CHAIN-TX-ASSIGNMENT-001/failed-capture/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/capture
+Each input loads as a separate rules file. For each, GET replaced with POST and READY remains absent, so chain continuation TX:READY == yes fails. A subsequent independent rule tests capture via TX collection; separate files avoid first intervention suppressing later predicate.
+TX.0 control (tx0.rules): load=3; ready=0 intervention=1 status=483; ready=1 intervention=1 status=483 (the probe's ready header is unrelated to TX:READY, so both are failed chain controls).
+TX.1 (tx1.rules): load=3; ready=0 intervention=1 status=484; ready=1 intervention=1 status=484.
+Interpretation: actual TX.0 and TX.1 both persist and are visible to later ordinary predicates after failed continuation. This does not yet establish successful-completion distinction; tx1 is captured from the starter before child failure. Capturing starter TX:1 baseline behavior retained by original grouped_conditions_capture_only_on_complete_match test is inaccurate and must be corrected only in light of this public-native evidence.

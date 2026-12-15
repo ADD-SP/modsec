@@ -519,6 +519,8 @@ enum RuleCondition {
         condition: Box<RuleCondition>,
         transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
+        actions: Vec<RuleAction>,
+        rule_id: u32,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
