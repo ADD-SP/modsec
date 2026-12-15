@@ -519,6 +519,8 @@ enum RuleCondition {
         condition: Box<RuleCondition>,
         transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
+        actions: Vec<RuleAction>,
+        rule_id: u32,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
@@ -595,7 +597,10 @@ enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
     /// Invoke a registered caller-defined action.
-    Custom(Arc<dyn extension::Action>),
+    Custom {
+        action: Arc<dyn extension::Action>,
+        argument: Option<String>,
+    },
     /// Stop request processing with the configured status.
     Deny {
         status: u16,
