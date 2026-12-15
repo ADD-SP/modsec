@@ -38,6 +38,42 @@ fn redirect_defaults_to_302_and_does_not_leak_between_transactions() {
 }
 
 #[test]
+fn redirect_status_selection_matches_v3_fallback_and_default_inheritance() {
+    for (requested, expected) in [
+        (301, 301),
+        (307, 307),
+        (200, 302),
+        (300, 302),
+        (308, 302),
+        (403, 302),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:83004,phase:1,redirect:/fruit/pear,status:{requested}\"\n"
+        )).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Redirect {
+                status: expected,
+                rule_id: 83004,
+                path: "/fruit/pear".to_owned()
+            },
+            "requested status {requested}"
+        );
+    }
+    let rules = Engine.load("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,status:307\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:83005,redirect:/fruit/pear\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Redirect {
+            status: 307,
+            rule_id: 83005,
+            path: "/fruit/pear".to_owned()
+        }
+    );
+}
+
+#[test]
 fn redirect_rejects_absolute_and_scheme_relative_destinations() {
     for destination in [
         "https://example.invalid/fruit",

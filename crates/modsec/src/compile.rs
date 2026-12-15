@@ -1566,9 +1566,19 @@ pub(super) fn compile(
                 if chain {
                     continuation = Some((id, phase));
                 }
-                let status = status
-                    .or_else(|| inherited.as_ref().map(|d| d.status))
-                    .unwrap_or(if redirect_path.is_some() { 302 } else { 403 });
+                let status = if redirect_path.is_some() {
+                    match status {
+                        // v3.0.17's redirect action selects only this status
+                        // range; other explicit values fall back to 302.
+                        Some(301..=307) => status.unwrap_or(302),
+                        Some(_) => 302,
+                        None => inherited.as_ref().map(|d| d.status).unwrap_or(302),
+                    }
+                } else {
+                    status
+                        .or_else(|| inherited.as_ref().map(|d| d.status))
+                        .unwrap_or(403)
+                };
                 if let Some(default) = inherited.as_ref()
                     && !explicit_log
                 {

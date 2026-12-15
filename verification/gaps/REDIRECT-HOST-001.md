@@ -12,6 +12,8 @@ The archive explicitly limits claims to listed fixtures; it is not an independen
 
 At checkpoint `7dacb11cc199f485fc99ee2ee638c0793ba205cd`, `redirect_observation_identifies_source_rule_and_path` loads a literal `/fruit/pear` rule with status 307 and matches GET. Rust returns typed `Outcome::Redirect { status: 307, rule_id: 8803, path: "/fruit/pear" }`; synchronous `RedirectObservation` carries phase 1, source rule 8803, status 307 and the same path. This is consistent with the native tested `redirect:/fruit/pear,status:307` behavior, though the archive's explicit 307 examples use its named paired-order fixtures, not this Rust-generated input. The API is host-only and uses a borrowed path in the callback.
 
+Follow-up against the archived native observations: the implementation now selects explicit redirect statuses 301–307 and falls back to 302 for tested values 200, 300, 308 and 403; absent explicit status inherits `SecDefaultAction` status (or defaults to 302). Public regressions cover these cases. This is still author-side paired fixture evidence, not an independent comparison.
+
 ## Limits
 
-No independent comparison was performed. Rust mode/config gates and all control fixtures are not yet paired against native; in particular default-action inheritance, ctl mode changes, status fallback values, and native parser acceptance boundaries remain follow-up. This record does not claim full v3.0.17 redirect compatibility. Source rule observer and typed redirect observer coexist; redirect does not become `Deny`.
+No independent comparison was performed. Rust mode/config gates and all control fixtures are not yet paired against native; ctl mode changes and native parser acceptance boundaries remain follow-up. This record does not claim full v3.0.17 redirect compatibility. Source rule observer and typed redirect observer coexist; redirect does not become `Deny`.
