@@ -250,10 +250,7 @@ fn combined_size_matched_macro_text_reaches_phase_two_consumers() {
         let observed_ids: Vec<_> = messages.iter().map(|message| message.rule_id).collect();
         let expected_ids: &[u64] = match (uri, body) {
             (b"/fruit", b"") | (b"/fruit?", b"") => &[933600, 933605],
-            // Native v3.0.17 renders this present zero-sized URI argument as
-            // `0.000000`; Rust retains its pre-existing empty zero spelling
-            // pending source-aware paired evidence.
-            (b"/fruit?=", b"") => &[933600, 933605],
+            (b"/fruit?=", b"") => &[933600, 933605, 933611],
             _ => &[933600, 933601, 933602, 933603, 933606, 933607],
         };
         assert_eq!(observed_ids, expected_ids);
@@ -271,8 +268,11 @@ fn combined_size_matched_macro_text_reaches_phase_two_consumers() {
                 message.logdata.as_deref(),
                 Some(match id {
                     933600 if expected_ids.contains(&933601) => "size=9.000000",
+                    933600 if expected_ids.contains(&933611) => "size=0.000000",
                     933600 => "size=",
+                    933605 if expected_ids.contains(&933611) => "0.000000",
                     933605 => "",
+                    _ if expected_ids.contains(&933611) => "0.000000",
                     _ => "9.000000",
                 }),
                 "rule {id}"
