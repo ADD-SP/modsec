@@ -1,5 +1,7 @@
 """Synthetic-only native transformation dispatch KAT; never loads fixture data."""
 import importlib.util
+import hashlib
+import json
 import pathlib
 import subprocess
 import unittest
@@ -23,12 +25,15 @@ class NativeTransformDispatchKAT(unittest.TestCase):
             {"type": "tfn", "name": "lowercase", "input": "KiWi"},
             {"type": "tfn", "name": "not-a-transform", "input": "plum", "output": "plum"},
         ]
+        snapshot = json.dumps(cases, separators=(",", ":")).encode()
+        digest = hashlib.sha256(snapshot).hexdigest()
         sent = []
         def invoke(lines):
             sent.extend(lines)
             return subprocess.run([str(runner.BINARY)], input="".join(lines).encode("ascii"),
                                   capture_output=True, check=True).stdout
-        rows = runner.replay_cases([("synthetic-fruit-kat", cases, "transformations"),
+        rows = runner.replay_cases([("synthetic-fruit-kat", cases, "transformations", digest,
+                                     list(range(len(cases))), snapshot),
                                     ("synthetic-fruit-operator-missing-param",
                                      [{"type": "op", "name": "contains", "input": "pear", "ret": 1}], "operators")], invoke)
         self.assertEqual(len(sent), 5)
@@ -38,6 +43,18 @@ class NativeTransformDispatchKAT(unittest.TestCase):
         self.assertEqual(rows[4]["actual"], "706c756d")
         self.assertEqual(rows[5]["status"], "unsupported-param")
         self.assertEqual(rows[5]["param_state"], "missing")
+        self.assertTrue(all(row["source_sha256"] == digest for row in rows[:5]))
+
+    def test_snapshot_rejects_forged_digest_and_changed_case(self):
+        cases = [{"type": "tfn", "name": "lowercase", "input": "Apple", "output": "apple"}]
+        snapshot = json.dumps(cases, separators=(",", ":")).encode()
+        digest = hashlib.sha256(snapshot).hexdigest()
+        invoke = lambda _lines: b""
+        with self.assertRaisesRegex(ValueError, "does not authenticate"):
+            runner.replay_cases([("synthetic", cases, "transformations", "0" * 64, [0], snapshot)], invoke)
+        changed = [{**cases[0], "input": "Pear"}]
+        with self.assertRaisesRegex(ValueError, "does not match captured source"):
+            runner.replay_cases([("synthetic", changed, "transformations", digest, [0], snapshot)], invoke)
 
     def test_runner_error_is_unavailable_not_assertion_failure(self):
         case = {"type": "tfn", "name": "lowercase", "input": "Apple", "output": "apple"}
