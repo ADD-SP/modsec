@@ -4568,6 +4568,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
+        // Entering phase two publishes a complete request-body snapshot even
+        // when the host supplied no body bytes. Keep the phase-one view absent.
+        let request = if phase == 2 && request.request_body().is_none() {
+            request.with_request_body(b"")
+        } else {
+            request
+        };
         // Multipart parse facts belong to the transaction, not just the temporary
         // phase-2 request view. Reapply them to every phase-specific request so
         // rules and macro expansion observe the same retained status.

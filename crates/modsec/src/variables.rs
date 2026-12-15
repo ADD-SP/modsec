@@ -690,11 +690,18 @@ impl RequestVariables {
                         bytes: Cow::Borrowed(b""),
                     }]);
                 };
-                let length = request.headers().iter().map(|header| {
-                    header.name.len() + 2 + header.value.len() + 1
-                }).sum::<usize>() + 2 + body.len();
+                let length = request
+                    .headers()
+                    .iter()
+                    .map(|header| header.name.len() + 2 + header.value.len() + 1)
+                    .sum::<usize>()
+                    + 2
+                    + body.len();
                 if name == b"FULL_REQUEST_LENGTH" {
-                    Some(vec![Value { key: None, bytes: Cow::Owned(length.to_string().into_bytes()) }])
+                    Some(vec![Value {
+                        key: None,
+                        bytes: Cow::Owned(length.to_string().into_bytes()),
+                    }])
                 } else {
                     let mut bytes = Vec::with_capacity(length);
                     for header in request.headers() {
@@ -705,7 +712,10 @@ impl RequestVariables {
                     }
                     bytes.extend_from_slice(b"\n\n");
                     bytes.extend_from_slice(body);
-                    Some(vec![Value { key: None, bytes: Cow::Owned(bytes) }])
+                    Some(vec![Value {
+                        key: None,
+                        bytes: Cow::Owned(bytes),
+                    }])
                 }
             }
             b"RESPONSE_BODY" => request.response_body().and_then(one),
