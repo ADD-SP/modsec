@@ -1367,6 +1367,7 @@ impl RuleSet {
                     mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
                 }),
             request_body_arguments: None,
+            request_body_argument_origin: None,
             request_body_error: false,
             request_body_error_message: None,
             request_body_part_headers: None,
@@ -2849,6 +2850,7 @@ pub struct Transaction<'s, 'r> {
     request_body_error_message: Option<String>,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
+    request_body_argument_origin: Option<ParsedArgumentOrigin>,
     /// Multipart part headers are kept separately to preserve OwnedArgument's
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
@@ -3559,7 +3561,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .position(|byte| *byte == b':')
             .map(|index| &selector[index + 1..]);
         if is_post
-            && self.request_body_processor != "XML"
+            && self.request_body_argument_origin != Some(ParsedArgumentOrigin::Xml)
             && let Some(arguments) = self.request_body_arguments.as_deref()
         {
             return Ok(Some(
@@ -3604,6 +3606,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 || self.request.has_legacy_arguments()
             {
                 RequestVariables::resolve(&self.request, selector)
+            } else if self.request_body_argument_origin == Some(ParsedArgumentOrigin::Xml) {
+                // XML supplements, rather than replaces, explicit host form input.
+                let mut values = parsed_query.unwrap_or_default();
+                values
+                    .extend(RequestVariables::resolve(&self.request, selector).unwrap_or_default());
+                Some(values)
             } else {
                 parsed_query
             };
@@ -3854,6 +3862,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     crate::xml::leaf_arguments(body).map_err(|error| error.to_string())
                 }) {
                 Ok(values) => {
+                    self.request_body_argument_origin = Some(ParsedArgumentOrigin::Xml);
                     self.request_body_arguments = Some(
                         values
                             .into_iter()
@@ -3899,6 +3908,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
                     arguments.truncate(remaining);
                     self.request_body_arguments = Some(arguments);
+                    self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
                 }
                 Err(error) => {
                     self.request_body_error = true;
@@ -3914,7 +3924,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 decision.inspected_body(),
                 self.ruleset.request_body_json_depth_limit,
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(arguments) => {
+                    self.request_body_arguments = Some(arguments);
+                    self.request_body_argument_origin = Some(ParsedArgumentOrigin::Json);
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error);
@@ -3939,6 +3952,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     },
                 )?;
             self.request_body_arguments = Some(arguments);
+            self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
@@ -3982,8 +3996,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let query_arguments = query_arguments
             .as_deref()
             .or(self.request.query_arguments());
-        let is_json = matches!(self.request_body_processor.as_str(), "JSON" | "XML");
-        let request = if is_json {
+        let is_json = self.request_body_processor == "JSON";
+        let request = if self.request_body_argument_origin == Some(ParsedArgumentOrigin::Xml) {
+            // XML is combined-only; explicit form and legacy host inputs survive.
+            let request = if let Some(query) = query_arguments {
+                request.with_argument_sources(Some(query), request.form_arguments())
+            } else {
+                request
+            };
+            body_arguments
+                .as_deref()
+                .map_or(request, |body| request.with_xml_arguments(body))
+        } else if is_json {
             match (query_arguments, body_arguments.as_deref()) {
                 (Some(query), Some(body)) => request
                     .with_argument_sources(Some(query), None)
@@ -4331,11 +4355,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // later phase; never parse the body again. Host-supplied form arguments
         // remain authoritative when present.
         let body_arguments = if phase > 2
-            && request.form_arguments().is_none()
-            && matches!(
-                self.request_body_processor.as_str(),
-                "JSON" | "URLENCODED" | "MULTIPART" | "XML"
-            ) {
+            && (self.request_body_argument_origin == Some(ParsedArgumentOrigin::Xml)
+                || (request.form_arguments().is_none()
+                    && matches!(
+                        self.request_body_processor.as_str(),
+                        "JSON" | "URLENCODED" | "MULTIPART" | "XML"
+                    ))) {
             self.request_body_arguments.as_deref().map(|args| {
                 args.iter()
                     .map(|arg| Argument {
@@ -4348,7 +4373,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             None
         };
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            if matches!(self.request_body_processor.as_str(), "JSON" | "XML") {
+            if self.request_body_argument_origin == Some(ParsedArgumentOrigin::Xml) {
+                request.with_xml_arguments(arguments)
+            } else if self.request_body_processor == "JSON" {
                 request.with_json_arguments(arguments)
             } else {
                 request.with_argument_sources(request.query_arguments(), Some(arguments))
@@ -5924,4 +5951,12 @@ mod body_declaration_case_tests {
         assert_eq!(error.kind(), LoadErrorKind::Syntax);
         assert_eq!(error.line(), 1);
     }
+}
+
+// Retained argument provenance is independent of later processor controls.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ParsedArgumentOrigin {
+    Form,
+    Json,
+    Xml,
 }
