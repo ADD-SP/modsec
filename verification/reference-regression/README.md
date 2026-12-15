@@ -282,3 +282,16 @@ has no schema tag; this adapter does not pretend otherwise. Its stage bindings
 name the original stage-list index, source phase, projected stage and transaction.
 Absent stages stay absent; child failures remain unreliable; the original
 record and assertion are retained separately. No corpus or runner is invoked.
+
+### Prepared Rust producer ingress (v1)
+
+`adapt_rust_batch` in `stage_projection.py` accepts a `run_rust_batch.py` row
+only with an explicit `modsec-rust-reference-run-batch/v1` manifest binding the
+row's root, relative path, exact source-file digest and ordinal. Each stage
+binding names the source list index and stage label, plus the projected stage
+and transaction; no positional transaction or missing/skipped observation is
+invented. Producer stage records and assertion dispositions remain intact.
+Unobserved, mismatched bindings stay stage entries without actual values; row
+disposition other than completed all-phase observations makes evidence
+unreliable. This is reporting-only and tested on synthetic labels, not corpus
+input.

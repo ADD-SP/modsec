@@ -125,6 +125,41 @@ class NativeProducerAdapterTests(unittest.TestCase):
         record["observation"]["stages"] = []
         self.assertNotIn("status", adapt_native_batch(record, manifest)["observation"]["stages"][0])
 
+
+class RustProducerAdapterTests(unittest.TestCase):
+    def test_manifest_bound_rust_batch_projection_retains_source_and_skips(self):
+        from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
+        record = {"root": "/fixtures", "path": "fruit.json", "source_file_sha256": "b"*64,
+                  "ordinal": 2, "disposition": "all_phases_observed_incomplete",
+                  "original_record": {"expected": {"http_code": 403}},
+                  "assertions": [{"disposition": "mismatched"}],
+                  "actual": {"stages": [{"stage": "request_headers", "result": "deny", "status": 403},
+                                         {"stage": "request_body", "result": "continue"}]}}
+        manifest = {"producer_schema": RUST_BATCH_SCHEMA, "suite": "synthetic-fruit", "revision": "r2",
+                    "base": "rust", "raw_reference": "fruit.json:2", "root": "/fixtures",
+                    "relative_path": "fruit.json", "source_sha256": "b"*64, "ordinal": 2,
+                    "stage_bindings": [{"source_index": 1, "source_stage": "request_body", "stage": "body", "transaction": "t"},
+                                       {"source_index": 4, "source_stage": "logging", "stage": "log", "transaction": "t"}]}
+        out = adapt_rust_batch(record, manifest)
+        self.assertEqual(out["observation"]["stages"][0]["original"]["result"], "continue")
+        self.assertNotIn("status", out["observation"]["stages"][0])
+        self.assertNotIn("status", out["observation"]["stages"][1])
+        self.assertEqual(out["original"], record)
+        self.assertEqual(out["assertion"], record["assertions"])
+
+    def test_wrong_binding_and_attestation_are_not_observations(self):
+        from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
+        record = {"root":"/fixtures", "path":"x.json", "source_file_sha256":"c"*64,
+                  "ordinal":0, "disposition":"all_phases_observed_incomplete",
+                  "actual":{"stages":[{"stage":"request_headers", "status":403}]}}
+        manifest = {"producer_schema":RUST_BATCH_SCHEMA, "root":"/fixtures", "relative_path":"x.json",
+                   "source_sha256":"c"*64, "ordinal":0, "stage_bindings":[{"source_index":0,
+                   "source_stage":"request_body", "stage":"headers", "transaction":"t"}]}
+        out = adapt_rust_batch(record, manifest)
+        self.assertNotIn("status", out["observation"]["stages"][0])
+        manifest["ordinal"] = False
+        with self.assertRaises(ValueError): adapt_rust_batch(record, manifest)
+
     def test_native_binding_and_attestation_fail_closed(self):
         from stage_projection import adapt_native_batch
         n, _, _ = records()

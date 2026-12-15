@@ -580,6 +580,7 @@ enum RuleCondition {
     RequestVariables {
         selectors: Vec<String>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
+        custom_exclusions: Vec<Vec<Vec<u8>>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
