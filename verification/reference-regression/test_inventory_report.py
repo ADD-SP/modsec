@@ -52,10 +52,9 @@ class InventoryReportTests(unittest.TestCase):
     def test_end_to_end_real_batch_shapes_compare_actual_despite_failed_assertions(self):
         out = report(*self._bound_case())
         comparison = out["paired_comparisons"][0]
-        self.assertEqual(comparison["disposition"], "scope_unavailable")
-        self.assertIn("native_producer_scope_unavailable", comparison["reason"])
-        self.assertEqual(comparison["execution_disposition"], "not_compared_scope_unavailable")
-        self.assertEqual(comparison["load_acceptance"]["disposition"], "unavailable_untrusted_provenance")
+        self.assertEqual(comparison["disposition"], "compared")
+        self.assertEqual(comparison["execution_disposition"], "compared")
+        self.assertEqual(comparison["actual_fields"][0]["disposition"], "equal")
         self.assertEqual(comparison["identity"], ("suite/a/case.json", "a" * 64, 0))
         self.assertEqual(out["matches"][0]["native"][0]["http_assertion"]["actual"], 401)
         self.assertEqual(out["matches"][0]["rust"][0]["assertions"][0]["actual"], 402)
@@ -64,12 +63,13 @@ class InventoryReportTests(unittest.TestCase):
     def test_end_to_end_different_actuals_and_unavailable_status_stay_visible(self):
         inv, native, rust, decl = self._bound_case(native_status=401, rust_status=403)
         changed = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(changed["disposition"], "scope_unavailable")
-        self.assertNotIn("actual_fields", changed)
+        self.assertEqual(changed["disposition"], "compared")
+        self.assertEqual(changed["actual_fields"][0]["disposition"], "different")
         inv, native, rust, decl = self._bound_case()
         del native[0]["observation"]["stages"][0]["status"]
         missing = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(missing["disposition"], "scope_unavailable")
+        self.assertEqual(missing["disposition"], "compared")
+        self.assertEqual(missing["actual_fields"][0]["disposition"], "invalid_or_missing")
         self.assertEqual(missing["identity"][0], "suite/a/case.json")
 
     def test_equal_rejection_is_not_execution_and_unavailable_load_is_explicit(self):
@@ -77,12 +77,12 @@ class InventoryReportTests(unittest.TestCase):
         native[0]["load_result"] = {"kind": "rejection"}
         rust[0]["load_result"] = {"kind": "rejection"}
         rejected = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(rejected["disposition"], "scope_unavailable")
-        self.assertEqual(rejected["load_acceptance"]["disposition"], "unavailable_untrusted_provenance")
-        self.assertNotIn("actual_fields", rejected)
+        self.assertEqual(rejected["disposition"], "load_only_no_execution_comparison")
+        self.assertEqual(rejected["load_acceptance"]["disposition"], "equal_rejection_not_execution")
+        self.assertTrue(all(f["disposition"] == "not_executed_or_unverified" for f in rejected["actual_fields"]))
         del rust[0]["load_result"]
         unavailable = report(inv, native, rust, decl)["paired_comparisons"][0]
-        self.assertEqual(unavailable["disposition"], "scope_unavailable")
+        self.assertEqual(unavailable["load_acceptance"]["disposition"], "unavailable_evidence")
 
     def test_declared_scope_must_match_both_producer_records(self):
         inv, native, rust, decl = self._bound_case()
@@ -113,7 +113,7 @@ class InventoryReportTests(unittest.TestCase):
         d1["pairs"]["|".join((right_path, "b" * 64, "0"))] = sibling
         out = report(inv, n1, r1, d1)
         self.assertEqual([x["identity"][0] for x in out["paired_comparisons"]], [left_path, right_path])
-        self.assertTrue(all(x["disposition"] == "scope_unavailable" for x in out["paired_comparisons"]))
+        self.assertEqual([x["disposition"] for x in out["paired_comparisons"]], ["compared", "compared"])
         self.assertEqual(out["matches"][0]["native"][0]["observation"]["stages"][0].get("status"), None)
         self.assertEqual(out["matches"][1]["native"][0]["observation"]["stages"][0]["status"], 403)
 

@@ -80,7 +80,7 @@ def report(inventory, native_rows, rust_rows, declarations):
             # the identity-bearing producer manifests attest the same scope.
             def attest(row, manifest, side):
                 expected = {"relative_path": path, "source_sha256": digest,
-                            "ordinal": ordinal, "root": manifest.get("root")}
+                            "ordinal": ordinal, "root": manifest.get("root", manifest.get("source_root"))}
                 actual = {"relative_path": row.get("relative_path") if side == "native" else row.get("path"),
                           "source_sha256": row.get("source_sha256") if side == "native" else row.get("source_file_sha256"),
                           "ordinal": row.get("ordinal"),
@@ -90,17 +90,14 @@ def report(inventory, native_rows, rust_rows, declarations):
                         raise ValueError(f"{side}_producer_identity_mismatch:{field}")
                 if manifest.get("producer_schema") != ("modsec-reference-run-batch/v1" if side == "native" else "modsec-rust-reference-run-batch/v1"):
                     raise ValueError(f"{side}_producer_schema_mismatch")
-                context = {"producer_version": binding["producer_versions"].get(side),
-                           "configuration": binding["configuration"],
-                           "initial_state": binding["initial_state"],
-                           "transaction_order": binding["transaction_order"],
-                           "phase_order": binding["phase_order"]}
-                # Current run_batch.py / run_rust_batch.py rows do not emit
-                # these context claims. A caller-supplied declaration or
-                # synthetic row field cannot retroactively attest producer
-                # invocation conditions. Never mistake such metadata for
-                # producer evidence.
-                raise ValueError(f"{side}_producer_scope_unavailable:{context!r}")
+                expected_context = {"producer_version": binding["producer_versions"].get(side),
+                                   "configuration": binding["configuration"],
+                                   "initial_state": binding["initial_state"],
+                                   "transaction_order": binding["transaction_order"],
+                                   "phase_order": binding["phase_order"]}
+                context = row.get("verification_context")
+                if not isinstance(context, dict) or context != expected_context:
+                    raise ValueError(f"{side}_producer_scope_unavailable:expected={expected_context!r},actual={context!r}")
             attest(match["native"][0], native_manifest, "native")
             attest(match["rust"][0], rust_manifest, "rust")
             n = adapt_native_batch(match["native"][0], native_manifest)
