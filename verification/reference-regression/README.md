@@ -452,3 +452,11 @@ stage, and expected-key denominators are separate; unresolved expectation schema
 is explicit. Comparison totals count projected actuals only, not fixture assertion
 results. This is reporting over supplied synthetic/local artifacts, not execution,
 and does not establish unlisted stages, keys, or compatibility.
+
+The focused report KAT uses two synthetic fruit cases, two declared stages per
+case, and two expectation keys per case. It checks empty, one-sided, and paired
+observations, plus digest mismatch, duplicate/orphan rows, and unresolved
+expectation schema; no missing observation is measured or passed. A generated
+780-position ledger checks declaration arithmetic without reading fixtures or
+running producers. These are schema/report checks only; this is not a general
+denominator or compatibility claim.

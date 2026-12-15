@@ -21,6 +21,59 @@ class InventoryReportTests(unittest.TestCase):
         self.assertEqual(totals["paired_declaration_count"], 1)
         self.assertEqual(totals["native_assertion_count"], 0)
 
+    def test_synthetic_two_case_two_stage_two_key_matrix_and_780_positions(self):
+        # Ordinary synthetic fruit labels; declarations, not available rows,
+        # establish every denominator. Keep source order and independent keys.
+        files = [{"tests": []}]
+        pairs = {}
+        for ordinal in range(2):
+            path, digest = f"fruit-{ordinal}.json", str(ordinal) * 64
+            files[0]["tests"].append({"identity": {"path": path, "sha256": digest,
+                "ordinal": ordinal}, "raw_case": {"expected": {"apple": 1, "pear": 2}}})
+            stages = [{"source_index": i, "source_stage": label, "stage": label,
+                       "transaction": f"fruit-tx-{ordinal}"}
+                      for i, label in enumerate(("phase-apple", "phase-pear"))]
+            pairs[f"{path}|{digest}|{ordinal}"] = {
+                side: {"stage_bindings": copy.deepcopy(stages)}
+                for side in ("native_manifest", "rust_manifest")}
+        inv = {"files": files}
+        totals = report(inv, [], [], {"pairs": pairs})["declaration_summary"]
+        self.assertEqual((totals["case_position_count"], totals["stage_position_count"],
+                          totals["expectation_count"], totals["expectation_known_count"]),
+                         (2, 8, 4, 4))
+        self.assertEqual(totals["actual_comparison_count"], 0)
+        self.assertEqual(totals["native_assertion_count"], 0)
+        # Generated synthetic ledger demonstrates arithmetic at a larger size;
+        # it does not load fixture files or run either producer.
+        ledger = {"files": [{"tests": [
+            {"identity": {"path": f"synthetic/{i}.json", "sha256": f"{i:064x}",
+                           "ordinal": i}, "raw_case": {"expected": {"apple": 1, "pear": 2}}}
+            for i in range(780)]}]}
+        large = report(ledger, [], [], {"pairs": {}})["declaration_summary"]
+        self.assertEqual(large["case_position_count"], 780)
+        self.assertEqual(large["expectation_count"], 1560)
+        self.assertEqual(large["actual_comparison_count"], 0)
+
+    def test_one_sided_wrong_digest_duplicate_orphan_and_unresolved_are_not_passes(self):
+        inv = {"files": [{"tests": [{"identity": {"path": "fruit.json", "sha256": "a"*64,
+            "ordinal": 0}, "raw_case": {"expected": {"apple": 1, "pear": 2}}}]}]}
+        native = [{"relative_path": "fruit.json", "source_sha256": "a"*64, "ordinal": 0,
+                   "http_assertion": {"apple": {"assertion": "matched"}}},
+                  {"relative_path": "fruit.json", "source_sha256": "b"*64, "ordinal": 0}]
+        rust = [{"path": "orphan.json", "source_file_sha256": "c"*64, "ordinal": 0}]
+        out = report(inv, native, rust, {"pairs": {}})
+        totals = out["declaration_summary"]
+        self.assertEqual(totals["actual_comparison_count"], 0)
+        self.assertEqual(totals["native_assertion_count"], 1)
+        self.assertEqual(totals["native_orphan_count"], 1)
+        self.assertEqual(totals["rust_orphan_count"], 1)
+        self.assertEqual(totals["manifest_missing_or_duplicate_count"], 1)
+        inv["files"][0]["tests"][0]["raw_case"] = {"expected": None}
+        unresolved = report(inv, [], [], {"pairs": {}})["declaration_summary"]
+        self.assertEqual(unresolved["expectation_count"], 1)
+        self.assertEqual(unresolved["expectation_unresolved_count"], 1)
+        self.assertEqual(unresolved["actual_comparison_count"], 0)
+
     def test_declaration_channels_are_independent_and_fail_closed(self):
         ident = {"suite":"synthetic", "revision":"r1", "root":"/fruit", "relative_path":"fruit.json",
                  "source_sha256":"a"*64, "ordinal":0, "base":"kat", "stage":"phase1", "transaction":"first"}

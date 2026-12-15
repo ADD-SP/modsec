@@ -309,7 +309,8 @@ def report(inventory, native_rows, rust_rows, declarations):
         "actual_comparison_count": sum(row.get("execution_disposition") == "compared"
                                         for row in result["paired_comparisons"]),
         "paired_declaration_count": len(result["paired_comparisons"]),
-        "native_assertion_count": sum(len(row.get("http_assertion", {}))
+        # Count assertion records, not fields inside a single assertion object.
+        "native_assertion_count": sum(bool(row.get("http_assertion"))
                                        for rows in native.values() for _, row in rows),
         "rust_assertion_count": sum(len(row.get("assertions", []))
                                      for rows in rust.values() for _, row in rows),
