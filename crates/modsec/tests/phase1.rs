@@ -1646,6 +1646,23 @@ fn regex_operand_expands_transaction_tx_value_without_changing_literals() {
 }
 
 #[test]
+fn regex_operand_with_absent_tx_macro_is_empty_at_runtime() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx %{TX.absent}\" \"id:39,phase:1,deny,status:439\"\n")
+        .unwrap();
+    // Empty TX expansion compiles as the empty regex, which matches GET.
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 439,
+            rule_id: 39
+        }
+    );
+    assert_eq!(tx.tx_get("absent").unwrap(), None);
+}
+
+#[test]
 fn tx_regex_positive_negative_and_missing_values() {
     let positive = Engine
         .load(concat!(
