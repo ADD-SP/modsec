@@ -6,6 +6,8 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import shutil
+import argparse
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -20,6 +22,9 @@ CASES = [
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=pathlib.Path, help="persist complete run evidence here")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="paired-fruit-unit-") as tmp:
         work = pathlib.Path(tmp)
         fixture = work / "fixture"
@@ -28,7 +33,7 @@ def main():
             path.parent.mkdir(parents=True)
             path.write_bytes((json.dumps(CASES, separators=(",", ":")) + "\n").encode())
         _, _, discovery = extract.extract(fixture, "synthetic-fruit-v1")
-        native_path = work / "native.jsonl"
+        native_path = work / "native.raw.jsonl"
         subprocess.run([sys.executable, str(HERE / "unit_smoke.py"), "--fixture-root", str(fixture),
                         "--output", str(native_path)], check=True)
         native_raw = [json.loads(line) for line in native_path.read_text().splitlines()]
@@ -50,6 +55,7 @@ def main():
         command = ["cargo", "run", "--manifest-path", str(ROOT / "verification/unit-replay/Cargo.toml"),
                    "--locked", "--quiet"]
         rust_rows = []
+        rust_raw = []
         for file in discovery["files"]:
             if file.get("status") != "discovered" or file.get("category") != "operators":
                 continue
@@ -61,6 +67,7 @@ def main():
                 lines = measured.stdout.decode("ascii").splitlines()
                 if len(lines) != 1 or lines[0] not in ("observed\t0", "observed\t1"):
                     raise RuntimeError(f"Rust producer unavailable for {source}#{ordinal}: {lines!r}")
+                rust_raw.append({"source": source, "ordinal": ordinal, "stdout": measured.stdout.decode("ascii"), "stderr": measured.stderr.decode("utf-8", "replace"), "returncode": measured.returncode})
                 observation = lines[0].endswith("1")
                 rust_rows.append({"id": f"operators:{source}#{ordinal}", "category": "operators",
                     "source": source, "ordinal": ordinal, "source_sha256": digest,
@@ -72,8 +79,19 @@ def main():
         native = {"side": "native", "producer": paired_report.PRODUCERS["native"], "source_sha256": "rows", "rows": native_rows}
         rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"], "source_sha256": "rows", "rows": rust_rows}
         result = paired_report.report(discovery, native, rust)
+        if args.output_dir:
+            out = args.output_dir
+            out.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(fixture, out / "fixture", dirs_exist_ok=True)
+            shutil.copyfile(native_path, out / "native.raw.jsonl")
+            (out / "discovery.json").write_text(json.dumps(discovery, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            (out / "native.stream.json").write_text(json.dumps(native, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            (out / "rust.stream.json").write_text(json.dumps(rust, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            (out / "rust.raw.jsonl").write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rust_raw), encoding="utf-8")
+        if args.output_dir:
+            (args.output_dir / "paired-report.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         comparisons = result["comparisons"]
-        if len(comparisons) != 4 or any(row["status"] != "compared" for row in comparisons):
+        if len(comparisons) != 4 or any(row["status"] != "compared" or row["actuals_equal"] is not True for row in comparisons):
             raise RuntimeError("paired fruit KAT failed: " + json.dumps(comparisons))
         identities = [tuple(row["identity"]) for row in comparisons]
         if len(set(identities)) != 4 or {i[2] for i in identities} != {0, 1}:
