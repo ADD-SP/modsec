@@ -218,12 +218,18 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
         }
         let text = pending.trim();
         let normalized;
-        let text = if text
-            .split_once(char::is_whitespace)
-            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
-        {
-            let (_, body) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
-            normalized = format!("SecRuleEngine {body}");
+        let (keyword, body) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+        let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
+            Some("SecRuleEngine")
+        } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
+            Some("SecWebAppId")
+        } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
+            Some("SecRequestBodyAccess")
+        } else {
+            None
+        };
+        let text = if let Some(canonical) = canonical {
+            normalized = format!("{canonical} {body}");
             normalized.as_str()
         } else {
             text
