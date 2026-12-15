@@ -54,3 +54,25 @@ The paired `dot.conf` changes only the writer and reader to `GLOBAL.name`. Indep
 
 Reproduce with `cargo test --locked -p modsec --test global_keyed_reader`. The recorded comparator was the independent public API probe described in comment 7713947286; this implementation has not independently repeated the native comparison after the fix. Preserve that as pending independent confirmation; do not close the record until confirmed on subsequent main.
 
+
+## Supplemental ordinary keyed GLOBAL unset (#T-775)
+
+- Category: semantic compatibility fix / regression
+- Status: Rust behavior implemented; local native comparative probe confirms member deletion; independent review pending (do not close).
+- Scope: `setvar:!GLOBAL.label` against the active `initcol:global=fruit` binding. Does not change namespace/key lifetime, host persistence policy, or storage implementation.
+- Rust change: dispatch ordinary unset through the existing bound collection `delete_for` operation. Added transition regression in `crates/modsec/tests/global_keyed_reader.rs`: seeded host value, deletion and host-visible absence, repeated/absent deletion, later set and readback in another transaction, same-key and distinct-key transactions, unrelated member/namespace controls, nonmatching method, and malformed unset runtime error. The test also includes an unrelated TX assignment in the deletion transaction. TX reads are not supported by this test engine, so it does not claim direct TX readback.
+- Rust command: `cargo test -p modsec --test global_keyed_reader --locked` (6 passed) at PR head `da8553a64520501ef9a0e81bc493cc12bbff69e0`.
+
+Native v3.0.17 comparison used the unmodified installed library (`pkg-config --modversion modsecurity` => `3.0.17`; flags from `pkg-config --cflags --libs modsecurity`). Temporary public C++ probe loaded this exact rule list:
+
+```apache
+SecRuleEngine On
+SecAction "id:880001,phase:1,initcol:global=fruit,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:880002,phase:1,pass,nolog,setvar:GLOBAL.label=apple"
+SecRule REQUEST_METHOD "@streq DELETE" "id:880003,phase:1,pass,nolog,setvar:!GLOBAL.label"
+SecRule GLOBAL.label "@streq apple" "id:880004,phase:1,deny,status:403"
+```
+
+It used `RulesSet::load`, then a fresh `Transaction` per method, `processURI("/", method, "HTTP/1.1")`, Host header, and `processRequestHeaders()`, collecting `Transaction::intervention`. Build: `g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe`; run `/tmp/probe`. `RulesSet::load` returned 4. POST => intervention/status 403, GET => 403 (writer value visible), DELETE => no intervention/status 0, following GET => no intervention/status 0. Thus an ordinary `setvar:!GLOBAL.label` removes the persisted scalar; no empty matching value remains. The Rust regression's host binding directly observed `None` after deletion, not an empty byte vector.
+
+Limitations: this was a local synthetic probe only, with no real persistence or external traffic. It does not compare every native store detail, TX internals, expiration, concurrency, or other collections. Full locked workspace and Clippy checks are not yet confirmed for the current head. The checked-in Rust test is the persistent regression; `/tmp/probe.cpp` was a temporary diagnostic probe; an archived copy is artifact `7a333e8f-4212-423c-a4a4-50ec447adc16`.
