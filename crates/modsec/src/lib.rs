@@ -388,12 +388,19 @@ impl From<regex::RegexError> for TransactionError {
 }
 
 /// A decision made at request-header phase.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
     /// No supported rule denied this request at the request-header phase.
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: u32 },
+    /// A matched `redirect` rule requests that the host use this literal relative path.
+    /// The engine does not construct a response or contact/follow the destination.
+    Redirect {
+        status: u16,
+        rule_id: u32,
+        path: String,
+    },
     /// The configured request-body limit rejected the request before phase-two rules.
     RequestBodyRejected { status: u16 },
     /// The configured response-body limit rejected response processing (host should return this status).
@@ -692,6 +699,11 @@ enum RuleAction {
     },
     /// Stop request processing with the configured status.
     Deny {
+        status: u16,
+    },
+    /// Request a host-side redirect to a validated literal relative path.
+    Redirect {
+        path: String,
         status: u16,
     },
     /// Apply a compiled TX setvar expression after a rule matches.

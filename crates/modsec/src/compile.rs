@@ -1163,6 +1163,7 @@ pub(super) fn compile(
                     mut skip,
                     mut skip_after,
                 ) = (None, None, None, false, false, false, None, None);
+                let mut redirect_path: Option<String> = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
                 let mut chain = false;
@@ -1208,6 +1209,24 @@ pub(super) fn compile(
                             v.parse::<u16>()
                                 .map_err(|_| LoadError::new(line, "invalid status"))?,
                         );
+                    } else if action.eq_ignore_ascii_case("redirect") {
+                        let destination = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "redirect requires a non-empty relative path")
+                        })?;
+                        // This API intentionally supports only literal origin-relative paths;
+                        // never accept authority-form, scheme-relative, or absolute URLs.
+                        if !destination.starts_with('/')
+                            || destination.starts_with("//")
+                            || destination
+                                .bytes()
+                                .any(|b| b.is_ascii_control() || b == b'\\')
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "redirect requires a literal relative path",
+                            ));
+                        }
+                        redirect_path = Some(destination.to_owned());
                     } else if action == "phase" {
                         let v = value.unwrap_or("");
                         phase = Some(
@@ -1545,7 +1564,7 @@ pub(super) fn compile(
                 }
                 let status = status
                     .or_else(|| inherited.as_ref().map(|d| d.status))
-                    .unwrap_or(403);
+                    .unwrap_or(if redirect_path.is_some() { 302 } else { 403 });
                 if let Some(default) = inherited.as_ref()
                     && !explicit_log
                 {
@@ -1985,8 +2004,16 @@ pub(super) fn compile(
                         "multiMatch is supported only for request-variable and scalar TX conditions",
                     ));
                 }
+                if effective_deny && redirect_path.is_some() {
+                    return Err(LoadError::new(
+                        line,
+                        "redirect cannot be combined with deny",
+                    ));
+                }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
+                } else if let Some(path) = redirect_path {
+                    compiled_actions.push(RuleAction::Redirect { path, status });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);
                 }

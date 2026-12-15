@@ -1,0 +1,52 @@
+use modsec::{Engine, Outcome, Request};
+
+#[test]
+fn redirect_is_a_host_observation_and_status_order_is_irrelevant() {
+    for actions in [
+        "redirect:/fruit/pear,status:307",
+        "status:307,redirect:/fruit/pear",
+    ] {
+        let rules = Engine
+            .load(&format!("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:83001,phase:1,{actions}\"\n"))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Redirect {
+                status: 307,
+                rule_id: 83001,
+                path: "/fruit/pear".to_owned()
+            }
+        );
+    }
+}
+
+#[test]
+fn redirect_defaults_to_302_and_does_not_leak_between_transactions() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:83002,phase:1,redirect:/fruit/apple\"\n").unwrap();
+    let mut hit = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Redirect {
+            status: 302,
+            rule_id: 83002,
+            path: "/fruit/apple".to_owned()
+        }
+    );
+    let mut miss = rules.transaction(Request::new("POST"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn redirect_rejects_absolute_and_scheme_relative_destinations() {
+    for destination in [
+        "https://example.invalid/fruit",
+        "//example.invalid/fruit",
+        "fruit/pear",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:83003,phase:1,redirect:{destination}\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {destination}");
+    }
+}

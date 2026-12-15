@@ -1885,6 +1885,31 @@ pub(super) fn request_headers(
                         });
                     }
                 }
+                RuleAction::Redirect { path, status } => {
+                    if mode == RuleEngineMode::On {
+                        if let Some(observer) = observer {
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_rule_context(crate::RuleObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule: crate::RuleEvent {
+                                        rule_id: rule.id,
+                                        matched: true,
+                                        intervention: Some(*status),
+                                    },
+                                })
+                            }));
+                        }
+                        if let Some(key) = pending_ip_key.take() {
+                            *ip_collection_key = Some(key);
+                        }
+                        return Ok(Outcome::Redirect {
+                            status: *status,
+                            rule_id: rule.id,
+                            path: path.clone(),
+                        });
+                    }
+                }
             }
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
