@@ -22,11 +22,21 @@ def api_version_for_evidence(token: str) -> str:
     raise ValueError("invalid HTTP version token")
 
 
-def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
+def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int | None = None) -> dict:
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
-    case = next((c for c in cases if str(c.test_id) == test_id), None)
-    if case is None:
+    matches = [(index, case) for index, case in enumerate(cases) if str(case.test_id) == test_id]
+    if not matches:
         raise ValueError(f"test_id {test_id!r} not found in {fixture}")
+    if ordinal is None:
+        if len(matches) != 1:
+            raise ValueError(f"test_id {test_id!r} is ambiguous; supply --ordinal (0-based fixture order)")
+        selected_ordinal, case = matches[0]
+    else:
+        if isinstance(ordinal, bool) or ordinal < 0 or ordinal >= len(cases):
+            raise ValueError(f"ordinal {ordinal!r} is outside fixture test range")
+        if str(cases[ordinal].test_id) != test_id:
+            raise ValueError(f"test_id {test_id!r} does not match ordinal {ordinal}")
+        selected_ordinal, case = ordinal, cases[ordinal]
     if not case.stages:
         raise ValueError("replay requires at least one stage")
     if any(stage.index != index for index, stage in enumerate(case.stages)):
@@ -179,7 +189,14 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     supported_predicates = {"log", "status"}
     output = pred if isinstance(pred, dict) else {}
     unsupported_predicates = sorted(set(output) - supported_predicates)
-    return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
+    return {"fixture": fixture.name, "ordinal": selected_ordinal,
+            "fixture_metadata": dict(stage.fixture_metadata), "test_metadata": dict(stage.test_metadata),
+            "prepared_stages": [{"stage_index": item.index, "identity": {"path": fixture.name,
+                                "ordinal": selected_ordinal, "stage_ordinal": item.index},
+                                "metadata": dict(item.stage_metadata), "input": dict(item.input),
+                                "expectation_present": item.predictions_present,
+                                "expectation": item.predictions} for item in case.stages],
+            "rule_id": case.rule_id, "test_id": case.test_id,
             "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "version": version, "version_synthesized": "version" not in fields, "version_original_utf8_hex": version.encode("utf-8").hex(), "version_api_numeric": api_version_for_evidence(version), "dest_addr": dest_addr, "port": port_number, "connection_metadata_synthesized": sorted(set(("dest_addr", "port")) - set(fields)), "headers": list(headers.items()), "headers_supplied": "headers" in fields, "body_supplied": "data" in fields or "body" in fields},
             "response_status_synthesized": False,
             "unsupported_input_fields": sorted(set(unsupported_fields) - {"response_status", "response_body", "response_data"}),
@@ -207,8 +224,9 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("fixture", type=Path); p.add_argument("rules", type=Path)
     p.add_argument("runner", type=Path); p.add_argument("test_id")
+    p.add_argument("--ordinal", type=int, help="disambiguate duplicate labels by 0-based fixture order")
     a = p.parse_args()
-    print(json.dumps(replay(a.fixture, a.rules, a.runner, a.test_id), indent=2))
+    print(json.dumps(replay(a.fixture, a.rules, a.runner, a.test_id, a.ordinal), indent=2))
 
 
 if __name__ == "__main__":
