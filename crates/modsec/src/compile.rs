@@ -218,6 +218,7 @@ pub(super) fn compile(
     let mut mode = None;
     let mut rules = Vec::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
+    let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
@@ -582,7 +583,9 @@ pub(super) fn compile(
                     {
                         rule.message = Some(message);
                     }
-                    if let Some(severity) = severity {
+                    if let Some(severity) = severity
+                        && !explicit_severity_ids.contains(&rule_id)
+                    {
                         rule.severity = Some(severity);
                     }
                 }
@@ -1705,6 +1708,9 @@ pub(super) fn compile(
                 }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
+                }
+                if severity.is_some() {
+                    explicit_severity_ids.insert(id);
                 }
                 rules.push(Rule {
                     condition,

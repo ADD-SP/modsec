@@ -1,0 +1,881 @@
+runtime=ModSecurity v3.0.17 (Linux)
+CASE message=1 severity=-1 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=-1 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=2 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=-1 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=2 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=-1 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=-1 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=-1 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=2 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=-1 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=2 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=-1 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=0 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=0 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=4 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=1 severity=7 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',msg:'apple',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="apple" severity=7 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=2 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=2 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=2 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=2 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=-1 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard'"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=0 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=0 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=0 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=0 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=0 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=0 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=0 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:0"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=0 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=4 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=4 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=4 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=4 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=4 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=4 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=4 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:4"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=4 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=before mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=7 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=before mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=7 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=before mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=7 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=before mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=7 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=after mode=0
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="" severity=7 tags="orchard" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=after mode=1
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=7 tags="orchard" "peach" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=after mode=2
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42310 "msg:'plum',severity:NOTICE,tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="grape" severity=7 tags="orchard" "peach" "cherry" 
+message="pear" severity=6 tags="lemon" 
+CASE message=0 severity=7 placement=after mode=3
+RULES
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq GET" "id:42310,phase:1,pass,tag:'orchard',severity:7"
+SecRule REQUEST_METHOD "@streq GET" "id:42311,phase:1,pass,msg:'pear',severity:6,tag:'lemon'"
+SecRuleUpdateActionById 42310 "severity:CRITICAL,msg:'grape',tag:'cherry'"
+SecRuleUpdateActionById 42310 "severity:NOTICE,msg:'plum',tag:'peach'"
+SecRuleUpdateActionById 42310 "severity:WARNING"
+SecRuleUpdateActionById 42399 "severity:CRITICAL,msg:'banana',tag:'melon'"
+END_RULES
+load=2 error=""
+connection=1 uri=1 phase=1 messages=2
+message="plum" severity=7 tags="orchard" "cherry" "peach" 
+message="pear" severity=6 tags="lemon" 

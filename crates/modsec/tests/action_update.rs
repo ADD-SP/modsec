@@ -50,22 +50,49 @@ fn malformed_or_unsupported_update_is_rejected() {
 }
 
 #[test]
-fn severity_updates_are_applied_in_order_and_keep_message_and_other_metadata() {
+fn explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42310,phase:1,pass,tag:'orchard',severity:2\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42310,phase:1,pass,msg:'apple',tag:'orchard',severity:4\"\n",
             "SecRuleUpdateActionById 42310 \"severity:WARNING\"\n",
-            "SecRuleUpdateActionById 42310 \"msg:'pear',severity:4\"\n",
+            "SecRuleUpdateActionById 42310 \"severity:4\"\n",
             "SecRuleUpdateActionById 42310 \"severity:CRITICAL\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42313,phase:1,pass,msg:'pear',severity:4\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 2);
+    let message = &tx.messages()[0];
+    assert_eq!(message.rule_id, 42310);
+    assert_eq!(message.message.as_deref(), Some("apple"));
+    // Native v3.0.17 keeps explicitly declared severity authoritative for
+    // updates placed either before or after the rule.
+    assert_eq!(message.severity, Some(modsec::Severity::Numeric(4)));
+    assert_eq!(message.tags, ["orchard"]);
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("pear"));
+    assert_eq!(
+        tx.messages()[1].severity,
+        Some(modsec::Severity::Numeric(4))
+    );
+}
+
+#[test]
+fn updates_still_apply_when_the_rule_omits_severity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42312,phase:1,pass,msg:'apple',tag:'orchard'\"\n",
+            "SecRuleUpdateActionById 42312 \"severity:WARNING\"\n",
+            "SecRuleUpdateActionById 42312 \"severity:CRITICAL\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.messages().len(), 1);
     let message = &tx.messages()[0];
-    assert_eq!(message.rule_id, 42310);
-    assert_eq!(message.message.as_deref(), Some("pear"));
+    assert_eq!(message.message.as_deref(), Some("apple"));
     assert_eq!(message.severity, Some(modsec::Severity::Critical));
     assert_eq!(message.tags, ["orchard"]);
 }
