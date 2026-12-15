@@ -151,7 +151,7 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                             status = "stored_channel_unavailable"
                         else:
                             status = "stored_channel_malformed"
-                        observations.append({"raw": record, "observation_status": status,
+                        observations.append({"source_record_index": index, "raw": record, "observation_status": status,
                                              "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
                                              "callback_observation": record.get("callback_observation"),
                                              "host_status": record.get("host_status"),
@@ -161,8 +161,15 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                               paired["native"][0]["observation_status"] == "complete" and
                               paired["rust"][0]["observation_status"] == "complete")
                 comparison = ("equal" if paired["native"][0]["actual_ordered_ids"] == paired["rust"][0]["actual_ordered_ids"] else "different") if comparable else "unavailable"
+                native_assertions = paired["native"][0]["assertions"] if len(paired["native"]) == 1 else []
+                rust_assertions = paired["rust"][0]["assertions"] if len(paired["rust"]) == 1 else []
+                native_verdict = _verdict(native_assertions, paired["native"])
+                rust_verdict = _verdict(rust_assertions, paired["rust"])
                 rows.append({"identity": stage_id, "native": paired["native"], "rust": paired["rust"],
-                             "actual_ids_comparison": comparison})
+                             "actual_ids_comparison": comparison,
+                             "native_vs_expected": native_verdict,
+                             "rust_vs_expected": rust_verdict,
+                             "observed_behavior_agreement": comparison})
     unmatched = {}
     for producer in ("native", "rust"):
         unmatched[producer] = [
@@ -171,6 +178,26 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
             for key, records in indexed[producer].items()
             for index, record in records if index not in consumed[producer]
         ]
-    return {"mode": "reporting_only", "predicate_evaluation": "stored_log_ids_only_after_completed_logging_and_stage_boundary",
+    # Every supplied source entry must be attributable to an inventory slot.
+    # Keep malformed and valid-but-unmatched entries separately traceable above,
+    # but never let otherwise successful pairs hide either class.
+    unaccounted = bool(malformed["native"] or malformed["rust"] or
+                       unmatched["native"] or unmatched["rust"])
+    complete = bool(rows) and not unaccounted and all(row["native_vs_expected"] != "unavailable" and
+                                  row["rust_vs_expected"] != "unavailable" and
+                                  row["observed_behavior_agreement"] != "unavailable" for row in rows)
+    passed = complete and all(row["native_vs_expected"] == "pass" and row["rust_vs_expected"] == "pass"
+                              and row["observed_behavior_agreement"] == "equal" for row in rows)
+    return {"mode": "reporting_only", "run_status": "pass" if passed else ("incomplete" if not complete else "fail"),
+            "predicate_evaluation": "stored_log_ids_only_after_completed_logging_and_stage_boundary",
             "actual_ordered_ids_include_duplicates": True, "rows": rows, "malformed": malformed,
             "unmatched": unmatched}
+
+
+def _verdict(assertions: list[dict[str, Any]], observations: list[dict[str, Any]]) -> str:
+    if len(observations) != 1 or observations[0]["observation_status"] != "complete" or not assertions:
+        return "unavailable"
+    dispositions = [item["disposition"] for item in assertions]
+    if "malformed" in dispositions:
+        return "malformed"
+    return "pass" if all(item == "passed" for item in dispositions) else "fail"
