@@ -4091,6 +4091,22 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn secaction_resource_member_assignment_is_shared_and_key_scoped() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900090,phase:1,initcol:resource=fruit-basket,pass,nolog\"\nSecAction \"id:900092,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        writer.process_request_headers().unwrap();
+        assert_eq!(writer.resource_collection_key(), Some("fruit-basket"));
+        let mut reader = rules.transaction(Request::new("GET"));
+        reader.process_request_headers().unwrap();
+        assert_eq!(reader.bind_resource("fruit-basket").unwrap().get("label").unwrap(), Some(b"pear-label".to_vec()));
+        assert_eq!(reader.bind_resource("other-basket").unwrap().get("label").unwrap(), None);
+
+        let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
+        let mut unbound = invalid.transaction(Request::new("GET"));
+        assert!(unbound.process_request_headers().is_err());
+    }
+
+    #[test]
     fn matched_rule_initcol_precedes_setvar_and_following_ip_reader() {
         let rules = Engine.load(r#"SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,setvar:IP.count=1,pass,nolog"
