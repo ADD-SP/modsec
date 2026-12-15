@@ -14,6 +14,7 @@ Synthetic rule words only. Rust public `Engine::load`, transaction creation, pha
 - preserve literal destination behavior;
 - changing `TX.kind` from `fruit` to `pear` before a second computed assignment writes `TX:pear_apple=plum` while preserving `TX:fruit_apple=ripe`; each of two fresh transactions independently repeats the writes;
 - literal `!TX.apple` deletes the key. Rust's literal, unknown-macro and computed-unset observations are also covered.
+- public `tx_get` readback observes literal assignment bytes, both computed destinations after the label changes, and `None` after deletion; a separate fresh transaction also begins without the deleted key. A later literal `TX:apple` selector following deletion does not deny. These are ordinary transaction-local observations, not native value-getter equivalence.
 
 Reproduce: `cargo test -p modsec --locked --test setvar_destination_macro`.
 
