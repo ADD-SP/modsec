@@ -104,6 +104,7 @@ peg::parser! {
             // longer keywords first so a shared prefix cannot steal a token.
             "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
             "SecRuleUpdateTargetById" /
+            "SecRuleRemoveByTag" / "SecRuleRemoveByMsg" /
             "SecRuleRemoveById" /
             "SecRuleUpdateActionById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
@@ -280,6 +281,8 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
         "SecResponseBodyAccess",
         "SecResponseBodyLimit",
         "SecResponseBodyLimitAction",
+        "SecRuleRemoveByTag",
+        "SecRuleRemoveByMsg",
     ];
     NAMES
         .iter()

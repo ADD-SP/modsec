@@ -63,6 +63,11 @@ pub(super) enum Statement {
         operands: String,
         line: usize,
     },
+    RemoveByMetadata {
+        selector: String,
+        by_tag: bool,
+        line: usize,
+    },
     ActionUpdate {
         rule_id: u32,
         actions: String,
@@ -239,6 +244,7 @@ pub(super) fn compile(
     // Startup selectors apply to the completed configuration, regardless of
     // where their directives occur relative to rule declarations.
     let mut startup_removals = Vec::new();
+    let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
     for statement in statements.into_iter().chain(updates) {
@@ -567,6 +573,20 @@ pub(super) fn compile(
                     selected.push((start, end));
                 }
                 startup_removals.extend(selected);
+            }
+            Statement::RemoveByMetadata {
+                selector,
+                by_tag,
+                line,
+            } => {
+                continuation = None;
+                if selector.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "rule metadata selector must not be empty",
+                    ));
+                }
+                metadata_removals.push((selector, by_tag));
             }
             Statement::ActionUpdate {
                 rule_id,
@@ -2109,7 +2129,13 @@ pub(super) fn compile(
         grouped.push(starter);
     }
     grouped.retain(|rule| {
-        !startup_removals
+        !metadata_removals.iter().any(|(selector, by_tag)| {
+            if *by_tag {
+                rule.tags.iter().any(|tag| tag == selector)
+            } else {
+                rule.message.as_deref() == Some(selector.as_str())
+            }
+        }) && !startup_removals
             .iter()
             .any(|(a, b)| (*a..=*b).contains(&rule.id))
     });
