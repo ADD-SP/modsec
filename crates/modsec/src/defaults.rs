@@ -26,8 +26,6 @@ impl Phase {
             Some(Self::RequestHeaders)
         } else if value.eq_ignore_ascii_case("REQUEST") || value == "2" {
             Some(Self::RequestBody)
-        } else if value == "2" {
-            Some(Self::RequestBody)
         } else if value == "3" {
             Some(Self::ResponseHeaders)
         } else if value.eq_ignore_ascii_case("RESPONSE") || value == "4" {
@@ -344,6 +342,10 @@ mod tests {
         }
         assert_eq!(Phase::parse("1"), Some(Phase::RequestHeaders));
         assert_eq!(Phase::parse("2"), Some(Phase::RequestBody));
+        assert_eq!(
+            lower(r#""phase:REQUEST,pass""#).unwrap().phase,
+            Phase::RequestBody
+        );
         assert_eq!(Phase::parse("3"), Some(Phase::ResponseHeaders));
         assert_eq!(Phase::parse("4"), Some(Phase::ResponseBody));
         for unsupported in [
