@@ -37,7 +37,9 @@ fn terminal_actions_run_only_when_all_chain_members_match() {
         }
     );
     assert_eq!(full.messages().len(), 1);
-    assert_eq!(full.messages()[0].message, None);
+    // The continuation supplies the missing starter message field, while the
+    // retained record remains associated with the starter rule.
+    assert_eq!(full.messages()[0].message.as_deref(), Some("chain"));
 
     let mut starter_only = rules.transaction(Request::new("POST"));
     assert_eq!(
@@ -420,6 +422,25 @@ fn observer_keeps_documented_non_chain_assignment_scope() {
 }
 
 #[test]
+fn ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7050,phase:1,pass,chain\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"setvar:!TX.fruit,chain\"\n",
+            "SecRule TX:never \"@streq yes\" \"setvar:TX.unreachable=yes\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:7051,phase:1,pass,setvar:TX.independent_reader=seen\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("fruit", b"pear").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("fruit").unwrap(), None);
+    assert_eq!(tx.tx_get("unreachable").unwrap(), None);
+    assert_eq!(tx.tx_get("independent_reader").unwrap(), None);
+}
+
+#[test]
 fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
     // ModSecurity only permits disruptive actions on the chain starter.
     let invalid = concat!(
@@ -525,4 +546,66 @@ fn each_chain_member_uses_its_own_transformation_policy() {
             rule_id: 98502
         }
     );
+}
+
+#[test]
+fn chain_message_uses_effective_literal_metadata_without_changing_starter_identity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Apple \"@streq apple\" \"id:98601,phase:1,pass,log,msg:apple,logdata:apricot,tag:avocado,tag:avocado,chain\"\n",
+            "SecRule REQUEST_HEADERS:X-Banana \"@streq banana\" \"log,msg:banana,logdata:berry,tag:banana,tag:banana,chain\"\n",
+            "SecRule REQUEST_HEADERS:X-Cherry \"@streq cherry\" \"log,msg:cherry,logdata:citrus,tag:cherry\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:98602,phase:1,pass,log,msg:later,logdata:date,tag:dragonfruit\"\n"
+        ))
+        .unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"X-Apple",
+            value: b"apple",
+        },
+        modsec::Header {
+            name: b"X-Banana",
+            value: b"banana",
+        },
+        modsec::Header {
+            name: b"X-Cherry",
+            value: b"cherry",
+        },
+    ];
+    let mut complete = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(complete.messages().len(), 2);
+    let root = &complete.messages()[0];
+    assert_eq!(root.rule_id, 98601);
+    assert_eq!(root.message.as_deref(), Some("apple"));
+    assert_eq!(root.logdata.as_deref(), Some("apricot"));
+    assert_eq!(
+        root.tags,
+        ["cherry", "banana", "banana", "avocado", "avocado"]
+    );
+    assert_eq!(complete.messages()[1].rule_id, 98602);
+    assert_eq!(complete.messages()[1].tags, ["dragonfruit"]);
+
+    let child_only = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Apple \"@streq apple\" \"id:98603,phase:1,pass,log,chain\"\n",
+            "SecRule REQUEST_HEADERS:X-Banana \"@streq banana\" \"log,msg:banana,logdata:berry,tag:banana,tag:banana\"\n"
+        ))
+        .unwrap();
+    let mut child = child_only.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(child.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(child.messages().len(), 1);
+    assert_eq!(child.messages()[0].rule_id, 98603);
+    assert_eq!(child.messages()[0].message.as_deref(), Some("banana"));
+    assert_eq!(child.messages()[0].logdata.as_deref(), Some("berry"));
+    assert_eq!(child.messages()[0].tags, ["banana", "banana"]);
+
+    let mut miss = child_only.transaction(Request::new("POST"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(miss.messages().is_empty());
 }

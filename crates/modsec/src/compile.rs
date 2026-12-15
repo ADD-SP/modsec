@@ -1996,6 +1996,8 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
+            let mut chain_message_seen = starter.message.is_some();
+            let mut chain_logdata_seen = starter.logdata.is_some();
             let mut conditions = vec![RuleCondition::ChainMember {
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
@@ -2010,6 +2012,26 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
+                // Native v3.0.17 retains the starter as the message owner,
+                // while each scalar message field comes from the highest
+                // ancestor that specifies it. Tags are accumulated from the
+                // leaf toward the starter, preserving duplicates.
+                if !chain_message_seen && let Some(value) = &member.message {
+                    chain_message_seen = true;
+                    if !value.contains('%') {
+                        starter.message.clone_from(&member.message);
+                    }
+                }
+                if !chain_logdata_seen && let Some(value) = &member.logdata {
+                    chain_logdata_seen = true;
+                    if !value.contains('%') {
+                        starter.logdata.clone_from(&member.logdata);
+                    }
+                }
+                starter.tags.splice(
+                    0..0,
+                    member.tags.iter().filter(|tag| !tag.contains('%')).cloned(),
+                );
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
@@ -2048,6 +2070,9 @@ pub(super) fn compile(
             .get(rule.phase as usize - 1)
             .and_then(Option::as_ref)
         {
+            if rule.logdata.is_none() {
+                rule.logdata.clone_from(&metadata.logdata);
+            }
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;

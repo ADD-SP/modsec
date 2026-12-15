@@ -69,6 +69,7 @@ pub struct DefaultAction {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Metadata {
     pub(crate) message: Option<String>,
+    pub(crate) logdata: Option<String>,
     pub(crate) tags: Vec<String>,
     pub(crate) setvars: Vec<Vec<u8>>,
 }
@@ -161,6 +162,7 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
                 }
                 metadata.message = Some(value.to_owned());
             }
+            ("logdata", Some(v)) => metadata.logdata = Some(unquote(v).to_owned()),
             ("tag", Some(v)) => metadata.tags.push(unquote(v).to_owned()),
             ("setvar", Some(v)) => {
                 let expression = unquote(v);

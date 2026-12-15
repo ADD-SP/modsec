@@ -38,6 +38,7 @@ fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
         .get(..7)
         .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
         .map(|_| &expression[7..])?;
+    let rest = rest.strip_prefix(b"!").unwrap_or(rest);
     rest.get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
         .map(|_| &rest[3..])
@@ -1205,11 +1206,8 @@ pub(super) fn request_headers(
                         continue;
                     }
                     // Ordinary unkeyed REQUEST_HEADERS is a candidate collection:
-                    // ModSecurity applies scalar TX setvar effects in candidate
-                    // order for each successful header, while the rule's truth and
-                    // singular MATCHED_VAR context remain the existing first match.
-                    // Keep this narrow; keyed selectors and other collections have
-                    // their own established action semantics.
+                    // apply scalar TX effects in candidate order, retaining the rule's
+                    // first-match truth and singular MATCHED_VAR context.
                     let header_effects: Vec<_> = if matches!(
                         condition,
                         RuleCondition::RequestVariables { selectors, .. }
@@ -1237,6 +1235,7 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                             rule.revision.as_deref().map(str::as_bytes),
+                            Some(rule.id),
                         )?;
                     } else {
                         for effect_context in header_effects {
@@ -1246,6 +1245,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                     }
@@ -1542,12 +1542,15 @@ pub(super) fn request_headers(
                             )
                             .into());
                         }
-                        let value = state.expand_bytes_with_context(
+                        let value = state.expand_global_setvar_value(
                             &rest[separator + 1..],
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
+                            Some(request),
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
                         )?;
                         global_binding
                             .set_for(
@@ -1611,6 +1614,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                         continue;
@@ -1669,6 +1673,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
+                                Some(rule.id),
                             )?;
                         }
                     }
