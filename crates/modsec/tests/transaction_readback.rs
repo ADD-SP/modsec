@@ -1,6 +1,30 @@
 use modsec::{Argument, Engine, Header, Request, TransactionReadError};
 
 #[test]
+fn args_count_accepts_literal_string_equality_without_widening_other_counts() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule &ARGS \"@streq 1\" \"id:98101,phase:1,pass,nolog,setvar:tx.one=matched\"\nSecRule &ARGS \"@streq 0\" \"id:98102,phase:1,pass,nolog,setvar:tx.zero=matched\"\nSecRule &ARGS \"@streq 2\" \"id:98103,phase:1,pass,nolog,setvar:tx.two=matched\"\nSecRule &ARGS \"@eq 1\" \"id:98104,phase:1,pass,nolog,setvar:tx.numeric=matched\"\n",
+        )
+        .unwrap();
+    let one = [Argument {
+        name: b"fruit",
+        value: b"apple",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&one));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("one").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.tx_get("zero").unwrap(), None);
+    assert_eq!(tx.tx_get("two").unwrap(), None);
+    assert_eq!(tx.tx_get("numeric").unwrap(), Some(b"matched".as_slice()));
+
+    let mut empty = rules.transaction(Request::new("GET"));
+    empty.process_request_headers().unwrap();
+    assert_eq!(empty.tx_get("zero").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(empty.tx_get("one").unwrap(), None);
+}
+
+#[test]
 fn public_readback_preserves_repeated_query_bytes_and_tx_compatibility() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let args = [

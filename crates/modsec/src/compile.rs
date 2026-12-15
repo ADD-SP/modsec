@@ -1863,7 +1863,11 @@ pub(super) fn compile(
                             | crate::StringOperator::Contains
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
-                        ) if family.starts_with("REQUEST_HEADERS") => operator,
+                        ) if family.starts_with("REQUEST_HEADERS")
+                            || family.eq_ignore_ascii_case("ARGS") =>
+                        {
+                            operator
+                        }
                         MethodOperator::Regex { global: false, .. }
                             if family.starts_with("REQUEST_HEADERS") =>
                         {
