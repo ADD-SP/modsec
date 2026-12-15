@@ -922,7 +922,11 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if id == 0 || !(1..=5).contains(&phase) || !ids.insert(id) {
+                // v3.0.17 does not apply the SecRule ID uniqueness check to
+                // SecAction declarations. In particular, repeated includes
+                // containing SecAction retain both actions; the `ids` set is
+                // populated and checked only for conditional SecRule entries.
+                if id == 0 || !(1..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
