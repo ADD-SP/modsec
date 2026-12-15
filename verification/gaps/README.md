@@ -28,4 +28,5 @@ engine behavior from verification-adapter faults.
 - [CHAIN-MEMBER-TRANSFORMS-001](CHAIN-MEMBER-TRANSFORMS-001.md) — heterogeneous chain-member transformation settings differ from native v3.0.17; local fix and synthetic evidence recorded, independent re-verification pending.
 - [VERIF-RESPONSE-LABELS-001](VERIF-RESPONSE-LABELS-001.md) — withdrawn phase-comparison setups excluded; corrected narrow five-case synthetic response header/body evidence and limits recorded.
 - [RESPONSE-CONTENT-TYPE-WS-001](RESPONSE-CONTENT-TYPE-WS-001.md) — phase-3 `RESPONSE_CONTENT_TYPE` projection trims token padding unlike the native comparison; corrected locally, independent confirmation pending.
-- [XML-ARGS-LEAF-001](XML-ARGS-LEAF-001.md) — corrected public phase-2 native/Rust simple fruit leaf discrepancy; native investigation and root cause pending.
+- [XML-ARGS-LEAF-001](XML-ARGS-LEAF-001.md) — simple XML leaf argument path projection correction; paired native evidence and regression recorded, scope limited to ordinary XML text.
+- [ARGS-KEYED-TX-ASSIGNMENT-001](ARGS-KEYED-TX-ASSIGNMENT-001.md) — combined keyed ARGS TX assignment source selection and native probe; Rust regression added.

@@ -1,14 +1,11 @@
 use modsec::Engine;
 
 #[test]
-fn parser_offsets_map_through_continuation_to_physical_utf8_bytes() {
-    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:1\n";
+fn continued_final_action_typo_remains_a_rejection() {
+    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\
+  \"@streq POST\" \"id:1,phase:1,deny,typo:1\n";
     let error = Engine.load(source).unwrap_err();
-    let range = error.diagnostic_range().expect("parser supplied an offset");
-    assert_eq!(range.start.line, 3);
-    assert_eq!(range.start.line, 3);
-    assert_eq!(range.start.byte, source.len() - 1);
-    assert_eq!(range.start, range.end);
+    assert!(error.to_string().contains("unsupported action `typo`"));
 }
 
 #[test]

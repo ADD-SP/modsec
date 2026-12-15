@@ -9,8 +9,12 @@ import unittest
 import shutil
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from run_batch import compare_redirect_url, compare_log_predicate
+from run_batch import compare_redirect_url, compare_log_predicate, account_expected_keys
 from run_batch import pcre_search
+import run_batch
+import contextlib
+import io
+from unittest import mock
 
 HERE = pathlib.Path(__file__).parent
 FIXTURE = pathlib.Path("/opt/modsecurity-3.0.17/test/test-cases/regression/action-block.json")
@@ -32,6 +36,26 @@ def compare_messages(expected, actual):
 
 
 class MessageComparisonTests(unittest.TestCase):
+    def test_expected_key_dispositions_are_independent_and_explicit(self):
+        raw = base64.b64encode(b"fruit marker").decode()
+        obs = {"observed_http_code": 403, "http_assertion": "mismatch",
+               "debug_log_raw_base64": raw, "server_log_raw_base64": raw,
+               "stages": [{"intervention": True, "url": ""}]}
+        d = account_expected_keys({"http_code": 200, "error_log": "fruit", "redirect_url": "",
+                                   "future_key": 7}, obs)
+        self.assertEqual(d["http_code"]["assertion"], "mismatch")
+        self.assertEqual(d["error_log"]["assertion"], "matched")
+        self.assertEqual(d["redirect_url"]["assertion"], "matched")
+        self.assertEqual(d["future_key"]["assertion"], "unknown_expectation")
+        self.assertEqual(account_expected_keys({}, obs), {})
+        self.assertEqual(account_expected_keys({"http_code": "200"}, obs)["http_code"]["assertion"],
+                         "malformed_input")
+        absent = account_expected_keys({"redirect_url": "x", "audit_log": "x"}, {"stages": []})
+        self.assertEqual(absent["redirect_url"]["assertion"], "unavailable_evidence")
+        self.assertEqual(absent["audit_log"]["assertion"], "unavailable_evidence")
+        self.assertEqual(account_expected_keys({"http_code": 200}, {})["http_code"]["assertion"],
+                         "unavailable_evidence")
+
     def test_log_predicates_match_mismatch_malformed_and_bytes(self):
         encoded = base64.b64encode(b"prefix \xff marker\n").decode("ascii")
         self.assertEqual(compare_log_predicate("marker", encoded)["assertion"], "matched")
@@ -53,6 +77,92 @@ class MessageComparisonTests(unittest.TestCase):
         self.assertFalse(result["matches"])
         self.assertEqual(compare_messages([same, same], [same, same])["missing"], [])
         self.assertEqual(compare_messages([same, same], [same])["missing"], [same])
+
+
+class BatchIntegrationKats(unittest.TestCase):
+    def invoke_batch(self, root, child_results):
+        output = io.StringIO()
+        with mock.patch.object(sys, "argv", ["run_batch.py", str(root)]), \
+             mock.patch.object(run_batch.subprocess, "run", side_effect=child_results), \
+             mock.patch.object(run_batch, "pcre_search", side_effect=lambda pattern, subject: (_ for _ in ()).throw(ValueError("synthetic invalid regex")) if pattern == b"[" else pattern.strip(b"\\\\d").lower() in subject.lower()), \
+             contextlib.redirect_stdout(output):
+            self.assertEqual(run_batch.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        return rows[:-1], rows[-1]["summary"]
+
+    def child(self, stdout="", stderr="", code=0):
+        return subprocess.CompletedProcess(["synthetic-child"], code, stdout, stderr)
+
+    def test_http_mismatch_keeps_other_predicates_and_exit_evidence(self):
+        observation = {"stages": [{"intervention": True, "url": ""}],
+                       "observed_http_code": 418, "http_assertion": "mismatch",
+                       "server_log_raw_base64": base64.b64encode(b"fruit").decode()}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([{"expected": {
+                "http_code": 200, "error_log": "fruit", "redirect_url": "",
+                "extra": "unknown"}}]), encoding="utf8")
+            rows, summary = self.invoke_batch(root, [self.child(json.dumps(observation), code=7)])
+        row = rows[0]
+        self.assertEqual(row["status"], "failure")
+        self.assertEqual(row["child_exit_code"], 7)
+        self.assertEqual(row["observation"], observation)
+        self.assertEqual(row["expected_key_dispositions"]["http_code"]["assertion"], "mismatch")
+        self.assertEqual(row["expected_key_dispositions"]["error_log"]["assertion"], "matched")
+        self.assertEqual(row["expected_key_dispositions"]["redirect_url"]["assertion"], "matched")
+        self.assertEqual(row["expected_key_dispositions"]["extra"]["assertion"], "unknown_expectation")
+        self.assertEqual(summary["failures"], 1)
+
+    def test_load_rejection_and_unavailable_are_distinguished(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([
+                {"expected": {"parser_error": "bad", "http_code": 200}},
+                {"expected": {"parser_error": "[", "future": 1}},
+                {"expected": {"error_log": "fruit", "redirect_url": "", "debug_log": "["}}]), encoding="utf8")
+            rows, _ = self.invoke_batch(root, [
+                self.child(stderr="reference rejected fixture rules parser_error=bad syntax", code=2),
+                self.child(stderr="native reference runner not found", code=127),
+                self.child(stderr="reference rejected fixture rules parser_error=bad syntax", code=2)])
+        self.assertEqual(rows[0]["execution_disposition"], "load_rejected")
+        self.assertEqual(rows[0]["expected_key_dispositions"]["parser_error"]["assertion"], "matched")
+        self.assertEqual(rows[0]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
+        self.assertEqual(rows[1]["execution_disposition"], "adapter_unavailable")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["parser_error"]["assertion"], "malformed_input")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["future"]["assertion"], "unknown_expectation")
+        dispositions = rows[2]["expected_key_dispositions"]
+        self.assertEqual(dispositions["error_log"]["assertion"], "not_evaluated")
+        self.assertEqual(dispositions["redirect_url"]["assertion"], "not_evaluated")
+        self.assertEqual(dispositions["debug_log"]["assertion"], "malformed_input")
+
+    def test_incomplete_transcript_timeout_and_empty_expectations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([
+                {"expected": {}}, {"expected": {"http_code": 200}}]), encoding="utf8")
+            timeout = subprocess.TimeoutExpired(["synthetic-child"], 1, output="partial")
+            rows, _ = self.invoke_batch(root, [self.child("{incomplete", code=0), timeout])
+        self.assertEqual(rows[0]["execution_disposition"], "execution_failed")
+        self.assertEqual(rows[0]["expected_key_dispositions"], {})
+        self.assertEqual(rows[1]["category"], "child_timeout")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["http_code"]["assertion"], "not_evaluated")
+
+    def test_unknown_expectations_never_pass_completed_or_load_rejection(self):
+        observation = {"stages": [], "observed_http_code": 200, "http_assertion": "matched"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "case.json").write_text(json.dumps([
+                {"expected": {"future": "value"}},
+                {"expected": {"parser_error": "bad", "future": "value"}}]), encoding="utf8")
+            rows, summary = self.invoke_batch(root, [
+                self.child(json.dumps(observation)),
+                self.child(stderr="reference rejected fixture rules parser_error=bad syntax", code=2)])
+        self.assertEqual(rows[0]["expected_key_dispositions"]["future"]["assertion"], "unknown_expectation")
+        self.assertNotEqual(rows[0]["status"], "observed")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["parser_error"]["assertion"], "matched")
+        self.assertEqual(rows[1]["expected_key_dispositions"]["future"]["assertion"], "unknown_expectation")
+        self.assertNotEqual(rows[1]["status"], "observed")
+        self.assertEqual(summary["observed"], 0)
 
 
 @unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
@@ -335,3 +445,26 @@ class RunnerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class DispositionReliabilityTests(unittest.TestCase):
+    def test_every_unavailable_path_still_validates_unknown_and_malformed_keys(self):
+        from run_batch import unavailable_expected_keys
+        got = unavailable_expected_keys({"http_code": True, "parser_error": "[", "mystery": 3,
+                                         "redirect_url": ""})
+        self.assertEqual(got["http_code"]["assertion"], "malformed_input")
+        self.assertEqual(got["parser_error"]["assertion"], "malformed_input")
+        self.assertEqual(got["mystery"]["assertion"], "unknown_expectation")
+        self.assertEqual(got["redirect_url"]["assertion"], "malformed_input")
+        self.assertEqual(unavailable_expected_keys({}) , {})
+        self.assertEqual(unavailable_expected_keys(None)["assertion"], "malformed_input")
+
+    def test_parser_error_disposition_has_single_completed_outcome(self):
+        completed = account_expected_keys({"parser_error": "expected"}, {})
+        self.assertEqual(completed["parser_error"]["assertion"], "mismatch")
+        rejected = account_expected_keys({"parser_error": "expected"},
+                                         {"actual_parser_error": "expected parse failure"},
+                                         load_rejected=True)
+        self.assertEqual(rejected["parser_error"]["assertion"], "matched")
+        invalid = account_expected_keys({"parser_error": "["},
+                                        {"actual_parser_error": "failure"}, load_rejected=True)
+        self.assertEqual(invalid["parser_error"]["assertion"], "malformed_input")

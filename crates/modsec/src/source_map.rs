@@ -172,6 +172,13 @@ impl LogicalLine {
     pub fn is_continued(&self) -> bool {
         self.origins.windows(2).any(|pair| pair[1] > pair[0] + 1)
     }
+    /// Whether a physical continuation falls before `end` in logical bytes.
+    pub fn has_continuation_before(&self, end: usize) -> bool {
+        self.origins
+            .windows(2)
+            .enumerate()
+            .any(|(index, pair)| pair[1] > pair[0] + 1 && index < end)
+    }
     pub fn map_span(
         &self,
         span: Range<usize>,

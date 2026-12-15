@@ -1,0 +1,7 @@
+date_utc=2026-12-15T05:15:58Z
+modsecurity=3.0.17
+prefix=/usr/local
+compiler=g++ (Debian 14.2.0-19) 14.2.0
+pkg-config-cflags=-I/usr/local/include
+pkg-config-libs=-lmodsecurity
+source-sha256=f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
