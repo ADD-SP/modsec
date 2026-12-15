@@ -55,6 +55,7 @@ pub(super) fn request_headers(
     global_binding: &crate::collections::GlobalBinding,
     unicode_map: Option<&crate::UnicodeMap>,
     labels: &mut Vec<String>,
+    observer: Option<&dyn crate::Observer>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -730,6 +731,15 @@ pub(super) fn request_headers(
             }
         }
         if !rule_matches {
+            if let Some(observer) = observer {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_rule(crate::RuleEvent {
+                        rule_id: rule.id,
+                        matched: false,
+                        intervention: None,
+                    })
+                }));
+            }
             continue;
         }
         if let Some((value, name)) = &matched {
@@ -984,6 +994,15 @@ pub(super) fn request_headers(
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
+                        if let Some(observer) = observer {
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_rule(crate::RuleEvent {
+                                    rule_id: rule.id,
+                                    matched: true,
+                                    intervention: Some(*status),
+                                })
+                            }));
+                        }
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
                         }
@@ -997,6 +1016,15 @@ pub(super) fn request_headers(
                     }
                 }
             }
+        }
+        if let Some(observer) = observer {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                observer.on_rule(crate::RuleEvent {
+                    rule_id: rule.id,
+                    matched: true,
+                    intervention: None,
+                })
+            }));
         }
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
@@ -1111,6 +1139,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap()
             .0,
@@ -1140,6 +1169,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap()
             .0,
@@ -1166,6 +1196,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap()
             .0,
@@ -1243,6 +1274,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             )
             .unwrap(),
             (
@@ -1301,6 +1333,7 @@ mod tests {
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
+                None,
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));

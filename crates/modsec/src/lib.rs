@@ -1543,6 +1543,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
+            self.ruleset.phase_observer.as_deref(),
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1845,6 +1846,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
+            self.ruleset.phase_observer.as_deref(),
         );
         match evaluated {
             Ok((outcome, messages)) => {

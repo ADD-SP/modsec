@@ -2,7 +2,7 @@
 
 `RuleSet::with_phase_observer` installs a synchronous `Observer` for request-header phase entry and completion. `Observer: Send + Sync`; the same observer instance is shared by transactions using that ruleset, so protect mutable captured state with a mutex or atomics. Different registrations are independent. Callbacks are read-only and receive only the phase number, boundary, and summary result—not request bytes. Events are emitted in start/finish order on the transaction's processing path. A failed evaluation emits a finished event with `Error`.
 
-This initial component observes request-header phase boundaries and final outcome category only. Per-rule match/skip/action notifications, other phase notifications, and host-side outcome changes after return are not implemented yet. It does not re-evaluate rules.
+The observer also receives `RuleEvent` for ordinary phase-one rules actually evaluated: `rule_id`, final `matched`, and an `intervention` status only when that rule denies. Misses are emitted immediately after predicate evaluation; hits are emitted after actions, with deny hits reported before returning the intervention. Rules bypassed by phase mismatch, removal, skip/skipAfter, or earlier denial produce no event. A condition/operator/action error does not produce a completed per-rule event. Chains are reported as one top-level rule result; this does not expose individual chain links. Other phases and host-side outcome changes after return are not observed. No request bytes are exposed and the observer never re-evaluates rules.
 
 See the crate-level Rustdoc example for a compilable registration example. Borrowed request input remains valid for the transaction lifetime; it need not be `'static`.
 
