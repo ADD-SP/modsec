@@ -13,11 +13,20 @@ fn url_encode_public_rule_matches_published_fruit_label_reproducer() {
         .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq a%2db%2ec%5fd\" \"id:234001,phase:1,deny,status:403,t:urlEncode\"\n")
         .unwrap();
     let run_header = |value: &[u8]| {
-        let headers = [Header { name: b"X-Fruit-Label", value }];
+        let headers = [Header {
+            name: b"X-Fruit-Label",
+            value,
+        }];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
         tx.process_request_headers().unwrap()
     };
-    assert_eq!(run_header(b"a-b.c_d"), Outcome::Deny { status: 403, rule_id: 234001 });
+    assert_eq!(
+        run_header(b"a-b.c_d"),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 234001
+        }
+    );
     assert_eq!(run_header(b"fruit-miss"), Outcome::Continue);
 
     for (id, value, expected) in [
@@ -28,12 +37,25 @@ fn url_encode_public_rule_matches_published_fruit_label_reproducer() {
         (234014, &[0xff][..], "@streq %ff"),
         (234015, b"a-b.c_d".as_slice(), "@streq a%2db%2ec%5fd"),
     ] {
-        let rules = Engine.load(&format!(r#"SecRuleEngine On
+        let rules = Engine
+            .load(&format!(
+                r#"SecRuleEngine On
 SecRule REQUEST_HEADERS:X-Fruit-Label "{expected}" "id:{id},phase:1,deny,t:urlEncode"
-"#)).unwrap();
-        let headers = [Header { name: b"X-Fruit-Label", value }];
+"#
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"X-Fruit-Label",
+            value,
+        }];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
-        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: id });
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
     }
     assert!(Engine.load("SecRule REQUEST_METHOD \"@streq GET\" \"id:234002,phase:1,deny,t:notARealTransform\"\n").is_err());
 }
