@@ -589,13 +589,14 @@ impl TransactionState {
                 if member.is_empty() {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
-                if let Some(header) = request
-                    .and_then(crate::Request::response_headers)
-                    .and_then(|headers| {
-                        headers
-                            .iter()
-                            .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
-                    })
+                if let Some(header) =
+                    request
+                        .and_then(crate::Request::response_headers)
+                        .and_then(|headers| {
+                            headers
+                                .iter()
+                                .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
+                        })
                 {
                     output.extend_from_slice(header.value);
                 }

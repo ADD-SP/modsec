@@ -67,7 +67,10 @@ fn retained_metadata_interpolates_attached_response_header_member() {
         "SecRule REQUEST_METHOD \"@streq PUT\" \"id:52722,phase:3,pass,log,msg:'absent=%{RESPONSE_HEADERS:X-Fruit}',logdata:'absent=%{RESPONSE_HEADERS:X-Fruit}',tag:'absent:%{RESPONSE_HEADERS:X-Fruit}'\"\n",
         "SecRule REQUEST_URI \"@streq /fruit\" \"id:52723,phase:3,pass,log,msg:'not-matched'\"\n",
     )).unwrap();
-    let headers = [Header { name: b"X-Fruit", value: b"plum" }];
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"plum",
+    }];
     let mut matching = rules.transaction(Request::new("GET").with_response_headers(&headers));
     matching.process_response_headers().unwrap();
     let record = &matching.messages()[0];
@@ -75,7 +78,10 @@ fn retained_metadata_interpolates_attached_response_header_member() {
     assert_eq!(record.logdata.as_deref(), Some("fruit=plum"));
     assert_eq!(record.tags, ["fruit:plum"]);
 
-    let changed = [Header { name: b"X-Fruit", value: b"peach" }];
+    let changed = [Header {
+        name: b"X-Fruit",
+        value: b"peach",
+    }];
     let mut fresh = rules.transaction(Request::new("GET").with_response_headers(&changed));
     fresh.process_response_headers().unwrap();
     assert_eq!(fresh.messages()[0].logdata.as_deref(), Some("fruit=peach"));
@@ -86,9 +92,15 @@ fn retained_metadata_interpolates_attached_response_header_member() {
     assert_eq!(absent.messages()[0].logdata.as_deref(), Some("absent="));
     assert_eq!(absent.messages()[0].tags, ["absent:"]);
 
-    let mut nonmatch = rules.transaction(Request::with_uri(b"GET", b"/other").with_response_headers(&headers));
+    let mut nonmatch =
+        rules.transaction(Request::with_uri(b"GET", b"/other").with_response_headers(&headers));
     nonmatch.process_response_headers().unwrap();
-    assert!(nonmatch.messages().iter().all(|message| message.rule_id != 52723));
+    assert!(
+        nonmatch
+            .messages()
+            .iter()
+            .all(|message| message.rule_id != 52723)
+    );
 }
 
 #[test]
