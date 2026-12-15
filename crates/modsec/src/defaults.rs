@@ -22,8 +22,10 @@ pub enum Phase {
 }
 impl Phase {
     pub(crate) fn parse(value: &str) -> Option<Self> {
-        if value.eq_ignore_ascii_case("REQUEST") || value == "1" {
+        if value == "1" {
             Some(Self::RequestHeaders)
+        } else if value.eq_ignore_ascii_case("REQUEST") || value == "2" {
+            Some(Self::RequestBody)
         } else if value == "2" {
             Some(Self::RequestBody)
         } else if value == "3" {
@@ -332,7 +334,7 @@ mod tests {
     #[test]
     fn native_named_phase_spellings_and_numeric_phases_are_distinct() {
         for (name, number, expected) in [
-            ("REQUEST", "1", Phase::RequestHeaders),
+            ("REQUEST", "2", Phase::RequestBody),
             ("RESPONSE", "4", Phase::ResponseBody),
             ("LOGGING", "5", Phase::Logging),
         ] {
@@ -340,6 +342,7 @@ mod tests {
             assert_eq!(Phase::parse(&name.to_ascii_lowercase()), Some(expected));
             assert_eq!(Phase::parse(number), Some(expected));
         }
+        assert_eq!(Phase::parse("1"), Some(Phase::RequestHeaders));
         assert_eq!(Phase::parse("2"), Some(Phase::RequestBody));
         assert_eq!(Phase::parse("3"), Some(Phase::ResponseHeaders));
         assert_eq!(Phase::parse("4"), Some(Phase::ResponseBody));

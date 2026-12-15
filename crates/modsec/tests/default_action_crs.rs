@@ -68,7 +68,7 @@ fn phase_metadata_order_and_rule_message_are_ordinary() {
 }
 
 #[test]
-fn native_named_phase_spellings_are_not_extended_to_body_aliases() {
+fn native_named_phase_spellings_use_measured_schedule_boundaries() {
     use modsec::{Engine, Request};
 
     let rules = Engine
@@ -79,6 +79,8 @@ fn native_named_phase_spellings_are_not_extended_to_body_aliases() {
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+    tx.process_request_body().unwrap();
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
         [7096]
