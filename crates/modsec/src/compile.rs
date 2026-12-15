@@ -1126,9 +1126,15 @@ pub(super) fn compile(
                     .any(|supported| family.eq_ignore_ascii_case(supported))
                         || variables.get(family).is_some()
                 });
+                // SecRule's simple TX target accepts both public spellings.
+                // Normalize only this selector boundary; setvar expressions
+                // retain their distinct literal/dynamic parsing semantics.
                 let tx_value = variable
-                    .strip_prefix("TX:")
-                    .or_else(|| variable.strip_prefix("tx:"));
+                    .get(..3)
+                    .filter(|prefix| {
+                        prefix.eq_ignore_ascii_case("TX:") || prefix.eq_ignore_ascii_case("TX.")
+                    })
+                    .map(|_| &variable[3..]);
                 let ip_value = variable
                     .strip_prefix("IP:")
                     .or_else(|| variable.strip_prefix("ip:"));
