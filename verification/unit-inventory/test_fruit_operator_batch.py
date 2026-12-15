@@ -216,6 +216,20 @@ class MeasuredFruitBatchKat(unittest.TestCase):
             path.write_bytes(original)
         fruit_operator_batch._verify_discovery_sources(batch["discovery"], sources)
 
+    def test_missing_or_changed_original_case_binding_is_rejected(self):
+        batch = self.batch
+        bindings = copy.deepcopy(batch["bindings"])
+        sources = {name: {"bytes": base64.b64decode(encoded),
+                          "sha256": hashlib.sha256(base64.b64decode(encoded)).hexdigest()}
+                   for name, encoded in batch["source_bytes_base64"].items()}
+        with self.assertRaisesRegex(ValueError, "missing or extra"):
+            fruit_operator_batch._verify_case_bindings(
+                batch["discovery"], sources, bindings[:-1])
+        bindings[0]["case"]["input"] = "changed-fruit"
+        with self.assertRaisesRegex(ValueError, "binding changed"):
+            fruit_operator_batch._verify_case_bindings(
+                batch["discovery"], sources, bindings)
+
     def test_sparse_operator_projection_keeps_original_file_ordinals(self):
         # A real unsupported source row sits between two observed operator rows.
         with tempfile.TemporaryDirectory() as directory:
