@@ -209,6 +209,12 @@ pub(super) fn request_headers(
         for (condition, member_transformations, member_multi_match, member_capture) in
             conditions(&rule.condition)
         {
+            let prior_captures = captures.clone();
+            let prior_capture_subject = capture_subject.clone();
+            if member_capture {
+                captures = None;
+                capture_subject = None;
+            }
             let transformations = member_transformations.unwrap_or(&rule.transformations);
             let multi_match = member_multi_match.unwrap_or(rule.multi_match);
             // A collection selector can yield several independently successful
@@ -985,8 +991,14 @@ pub(super) fn request_headers(
                 }
             };
             if !leaf_matches {
+                captures = prior_captures;
+                capture_subject = prior_capture_subject;
                 rule_matches = false;
                 break;
+            }
+            if captures.is_none() {
+                captures = prior_captures;
+                capture_subject = prior_capture_subject;
             }
             if leaf_matched_contexts.is_empty() {
                 if let Some(context) = &leaf_matched {
