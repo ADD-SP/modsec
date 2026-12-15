@@ -1,6 +1,10 @@
-use modsec::{Engine, Observer, PhaseEvent, Request, TxAssignment, TxDeletion};
+use modsec::{
+    Engine, MessageObservation, Observer, PhaseEvent, Request, RuleObservation, TxAssignment,
+    TxDeletion,
+};
 use std::sync::{Arc, Mutex};
 
+#[allow(clippy::type_complexity)]
 type Recorded = (u64, u8, Option<u32>, String, Vec<u8>);
 
 #[derive(Clone, Default, Debug)]
@@ -28,6 +32,185 @@ impl Observer for Recorder {
             Vec::new(),
         ));
     }
+}
+
+type RecordedMessage = (u64, u8, usize, u32, Option<String>);
+
+#[derive(Clone, Default, Debug)]
+struct Messages(Arc<Mutex<Vec<RecordedMessage>>>);
+
+impl Observer for Messages {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_message(&self, event: MessageObservation<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.occurrence,
+            event.message.rule_id,
+            event.message.message.clone(),
+        ));
+    }
+}
+
+#[derive(Clone, Default, Debug)]
+struct Order(Arc<Mutex<Vec<String>>>);
+impl Observer for Order {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_rule_context(&self, event: RuleObservation) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("rule:{}", event.rule.rule_id));
+    }
+    fn on_message(&self, event: MessageObservation<'_>) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("message:{}", event.message.rule_id));
+    }
+}
+
+#[test]
+fn deny_and_ordinary_message_callbacks_follow_rule_results() {
+    let observer = Order::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:610,phase:1,pass,msg:'ordinary'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:611,phase:1,deny,status:403,msg:'denied'\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        *observer.0.lock().unwrap(),
+        ["rule:610", "message:610", "rule:611", "message:611"]
+    );
+    assert_eq!(tx.messages().len(), 2);
+}
+
+#[test]
+fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
+    let observer = Messages::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:601,phase:1,pass,msg:'same'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:602,phase:1,pass,msg:'same'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:603,phase:1,pass,msg:'hidden',nolog\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 2);
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 2);
+    assert_eq!(
+        (
+            events[0].1,
+            events[0].2,
+            events[0].3,
+            events[0].4.as_deref()
+        ),
+        (1, 0, 601, Some("same"))
+    );
+    assert_eq!(
+        (
+            events[1].1,
+            events[1].2,
+            events[1].3,
+            events[1].4.as_deref()
+        ),
+        (1, 1, 602, Some("same"))
+    );
+    assert_eq!(events[0].0, events[1].0);
+}
+
+#[derive(Clone, Default, Debug)]
+struct Legacy(Arc<Mutex<Vec<PhaseEvent>>>);
+impl Observer for Legacy {
+    fn on_phase(&self, event: PhaseEvent) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+#[test]
+fn correlates_shared_observer_events_when_transactions_interleave_phases() {
+    let observer = Messages::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:620,phase:1,pass,msg:'fruit'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:621,phase:2,pass,msg:'fruit'\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut a = rules.transaction(Request::new("GET"));
+    let mut b = rules.transaction(Request::new("GET"));
+    a.process_request_headers().unwrap();
+    b.process_request_headers().unwrap();
+    a.process_request_body().unwrap();
+    b.process_request_body().unwrap();
+    let events = observer.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .map(|e| (e.0, e.1, e.2, e.3))
+            .collect::<Vec<_>>(),
+        vec![
+            (a.observer_transaction_id(), 1, 0, 620),
+            (b.observer_transaction_id(), 1, 0, 620),
+            (a.observer_transaction_id(), 2, 1, 621),
+            (b.observer_transaction_id(), 2, 1, 621),
+        ]
+    );
+}
+
+#[test]
+fn legacy_phase_hook_still_receives_context_events_once() {
+    let observer = Legacy::default();
+    let rules = Engine
+        .load("SecRuleEngine On")
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(observer.0.lock().unwrap().len(), 2);
+}
+
+#[test]
+fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
+    use modsec::Header;
+    let observer = Messages::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:630,phase:1,pass,msg:'prefix'\"\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:631,phase:2,pass,msg:'failed'\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"not multipart"),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::RequestBodyProcessing(_))
+    ));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        vec![630]
+    );
+    let e = observer.0.lock().unwrap();
+    assert_eq!(e.len(), 1);
+    assert_eq!((e[0].1, e[0].2, e[0].3), (1, 0, 630));
 }
 
 #[test]

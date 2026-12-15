@@ -1,9 +1,8 @@
 //! Fallible local civil-time projection used by clock-backed rule variables.
 //!
-//! The local system-zone lookup currently uses `/etc/localtime` on Unix via
-//! `tz-rs`; it deliberately does not claim to honor process `TZ`/`TZDIR`.
-//! Call [`hour_in_timezone`] with a POSIX TZ string when explicit zone control
-//! is required. Non-Unix local-zone lookup is explicitly unsupported.
+//! On Unix, named process `TZ` values are resolved only beneath the system
+//! zoneinfo directory; `TZDIR` and arbitrary paths are deliberately ignored.
+//! Without `TZ`, the system local zone is used. Non-Unix lookup is unsupported.
 
 use std::{
     error::Error,
@@ -18,6 +17,8 @@ pub enum ClockError {
     SystemTime(std::time::SystemTimeError),
     /// Timezone loading or timestamp projection failed.
     TimeZone(tz::Error),
+    /// A requested process timezone is invalid or unavailable.
+    InvalidTimeZone(String),
     /// Host local-zone lookup is not implemented on this platform.
     UnsupportedPlatform,
     /// The clock value cannot be represented by the timezone library.
@@ -29,6 +30,7 @@ impl fmt::Display for ClockError {
         match self {
             Self::SystemTime(error) => write!(f, "system clock error: {error}"),
             Self::TimeZone(error) => write!(f, "local timezone error: {error}"),
+            Self::InvalidTimeZone(name) => write!(f, "invalid or unavailable timezone: {name}"),
             Self::UnsupportedPlatform => {
                 f.write_str("local timezone is unsupported on this platform")
             }
@@ -42,6 +44,7 @@ impl Error for ClockError {
         match self {
             Self::SystemTime(error) => Some(error),
             Self::TimeZone(error) => Some(error),
+            Self::InvalidTimeZone(_) => None,
             Self::UnsupportedPlatform => None,
             Self::TimestampOutOfRange => None,
         }
@@ -74,7 +77,7 @@ pub fn local_date() -> Result<(i32, u8, u8, u8), ClockError> {
 pub fn local_date_at(unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError> {
     #[cfg(unix)]
     {
-        let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
+        let zone = process_timezone()?;
         let offset = zone
             .find_local_time_type(unix_seconds)
             .map_err(|error| ClockError::TimeZone(error.into()))?
@@ -161,7 +164,7 @@ fn local_component_at(unix_seconds: i64, component: u8) -> Result<u8, ClockError
 fn local_components_at(unix_seconds: i64) -> Result<(u8, u8, u8), ClockError> {
     #[cfg(unix)]
     {
-        let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
+        let zone = process_timezone()?;
         Ok((
             component_for_zone(&zone, unix_seconds, 0)?,
             component_for_zone(&zone, unix_seconds, 1)?,
@@ -173,6 +176,45 @@ fn local_components_at(unix_seconds: i64) -> Result<(u8, u8, u8), ClockError> {
         let _ = unix_seconds;
         Err(ClockError::UnsupportedPlatform)
     }
+}
+
+#[cfg(unix)]
+fn process_timezone() -> Result<tz::TimeZone, ClockError> {
+    use std::{env, fs};
+    let Some(name) = env::var_os("TZ") else {
+        return tz::TimeZone::local().map_err(ClockError::TimeZone);
+    };
+    let name = name
+        .to_str()
+        .ok_or_else(|| ClockError::InvalidTimeZone("non-UTF-8 TZ".into()))?;
+    if name.is_empty() {
+        return Err(ClockError::InvalidTimeZone(name.into()));
+    }
+    let identifier = name.strip_prefix(':').unwrap_or(name);
+    let force_zoneinfo = name.starts_with(':');
+    if identifier.starts_with('/') {
+        return Err(ClockError::InvalidTimeZone(name.into()));
+    }
+    let named_zone = force_zoneinfo
+        || identifier.contains('/')
+            && !identifier.split('/').any(|part| {
+                part.is_empty()
+                    || part == "."
+                    || part == ".."
+                    || !part
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'+')
+            });
+    if identifier.contains('/') && !named_zone {
+        return Err(ClockError::InvalidTimeZone(name.into()));
+    }
+    if !named_zone {
+        return tz::TimeZone::from_posix_tz(name)
+            .map_err(|_| ClockError::InvalidTimeZone(name.into()));
+    }
+    let path = std::path::Path::new("/usr/share/zoneinfo").join(identifier);
+    let bytes = fs::read(path).map_err(|_| ClockError::InvalidTimeZone(name.into()))?;
+    tz::TimeZone::from_tz_data(&bytes).map_err(|_| ClockError::InvalidTimeZone(name.into()))
 }
 
 /// Project Unix seconds through an explicit POSIX `TZ` string.
@@ -201,8 +243,105 @@ fn component_for_zone(
 }
 
 #[cfg(test)]
+fn civil_date_at_zone(
+    zone: &tz::TimeZone,
+    unix_seconds: i64,
+) -> Result<(i32, u8, u8, u8), ClockError> {
+    let offset = zone
+        .find_local_time_type(unix_seconds)
+        .map_err(|error| ClockError::TimeZone(error.into()))?
+        .ut_offset() as i64;
+    let local = unix_seconds
+        .checked_add(offset)
+        .ok_or(ClockError::TimestampOutOfRange)?;
+    civil_date(local.div_euclid(86_400))
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn child_process_timezone_projection() {
+        const CHILD: &str = "MODSEC_CLOCK_TZ_CHILD";
+        if let Ok(zone) = std::env::var(CHILD) {
+            if zone == "<omitted>" {
+                assert!(std::env::var_os("TZ").is_none());
+                let stamp = 1_704_067_200;
+                let native = tz::TimeZone::local().unwrap();
+                let offset = native.find_local_time_type(stamp).unwrap().ut_offset() as i64;
+                assert_eq!(
+                    local_date_at(stamp).unwrap(),
+                    civil_date((stamp + offset).div_euclid(86_400)).unwrap()
+                );
+                return;
+            }
+            let expected = match zone.as_str() {
+                ":UTC" => (2024, 1, 1, 1),
+                "America/Los_Angeles" => (2023, 12, 31, 7),
+                _ => panic!("unexpected test zone"),
+            };
+            for (stamp, expected_date, expected_time) in [
+                (
+                    1_704_067_199,
+                    (2023, 12, 31, 7),
+                    if zone == ":UTC" {
+                        "23:59:59"
+                    } else {
+                        "15:59:59"
+                    },
+                ),
+                (
+                    1_704_067_200,
+                    expected,
+                    if zone == ":UTC" {
+                        "00:00:00"
+                    } else {
+                        "16:00:00"
+                    },
+                ),
+                (
+                    1_704_153_600,
+                    if zone == ":UTC" {
+                        (2024, 1, 2, 2)
+                    } else {
+                        (2024, 1, 1, 1)
+                    },
+                    if zone == ":UTC" {
+                        "00:00:00"
+                    } else {
+                        "16:00:00"
+                    },
+                ),
+            ] {
+                assert_eq!(local_date_at(stamp).unwrap(), expected_date);
+                assert_eq!(local_time_at(stamp).unwrap(), expected_time);
+            }
+            assert_eq!(
+                local_time_at(1_704_067_200).unwrap(),
+                if zone == ":UTC" {
+                    "00:00:00"
+                } else {
+                    "16:00:00"
+                }
+            );
+            return;
+        }
+        for zone in [":UTC", "America/Los_Angeles", "<omitted>"] {
+            let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+            command
+                .args(["--exact", "clock::tests::child_process_timezone_projection"])
+                .env(CHILD, zone);
+            if zone != "<omitted>" {
+                command.env("TZ", zone);
+            } else {
+                command.env_remove("TZ");
+            }
+            let status = command.status().unwrap();
+            assert!(status.success(), "child failed for TZ={zone}");
+        }
+    }
 
     #[test]
     fn explicit_zones_project_boundaries_and_reject_invalid_input() {
@@ -268,6 +407,29 @@ mod tests {
         for (stamp, minute, second) in [(0, 0, 0), (59, 0, 59), (60, 1, 0), (3_599, 59, 59)] {
             assert_eq!(component_for_zone(&zone, stamp, 1).unwrap(), minute);
             assert_eq!(component_for_zone(&zone, stamp, 2).unwrap(), second);
+        }
+    }
+
+    #[test]
+    fn fixed_instants_assert_every_civil_component_across_year_rollover() {
+        // 2024-01-01 00:00:00 UTC: Los Angeles is still on the previous year.
+        for (zone_name, stamp, date, time) in [
+            ("UTC0", 1_704_067_200, (2024, 1, 1, 1), (0, 0, 0)),
+            ("PST8", 1_704_067_200, (2023, 12, 31, 7), (16, 0, 0)),
+            ("UTC0", 1_704_153_600, (2024, 1, 2, 2), (0, 0, 0)),
+            ("PST8", 1_704_153_600, (2024, 1, 1, 1), (16, 0, 0)),
+        ] {
+            let zone = tz::TimeZone::from_posix_tz(zone_name).unwrap();
+            assert_eq!(civil_date_at_zone(&zone, stamp).unwrap(), date);
+            assert_eq!(
+                (
+                    component_for_zone(&zone, stamp, 0).unwrap(),
+                    component_for_zone(&zone, stamp, 1).unwrap(),
+                    component_for_zone(&zone, stamp, 2).unwrap(),
+                ),
+                time,
+                "{zone_name} at {stamp}"
+            );
         }
     }
 }
