@@ -7,7 +7,7 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
     fn rules(id: u32, label: &str) -> modsec::RuleSet {
         Engine
             .load(&format!(
-                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,setvar:tx.version={label}\"\nSecRule RESPONSE_BODY \"@contains S\" \"id:{},phase:4,deny,status:{}\"\n",
+                "SecRuleEngine On\nSecResponseBodyAccess On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,setvar:tx.version={label}\"\nSecRule RESPONSE_BODY \"@contains S\" \"id:{},phase:4,deny,status:{}\"\n",
                 id + 1,
                 if label == "old" { 418 } else { 419 }
             ))
@@ -40,8 +40,19 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
         assert!(old_tx.messages().iter().any(|m| m.rule_id == 7101));
 
         // A newly loaded version is independently usable while the old TX lives.
-        let replacement_tx = replacement.transaction(Request::new("GET"));
-        drop(replacement_tx);
+        let mut replacement_tx = replacement.transaction(
+            Request::with_uri(method, uri)
+                .with_response_headers(&response_headers)
+                .with_response_body(&response_body),
+        );
+        assert_eq!(
+            replacement_tx.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            replacement_tx.tx_get("version").unwrap(),
+            Some(b"new".as_slice())
+        );
         let request_body_ptr = request_body.as_ptr() as usize;
         let request_headers_ptr = request_headers.as_ptr() as usize;
         let response_body_ptr = response_body.as_ptr() as usize;
@@ -65,33 +76,69 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
                 response_body_ptr
             );
             assert_eq!(old_tx.request_body().unwrap(), &request_body);
+            assert_eq!(old_tx.request_headers()[0].name, request_headers[0].name);
             assert_eq!(old_tx.request_headers()[0].value, request_headers[0].value);
             assert_eq!(
                 old_tx.response_headers().unwrap()[0].value,
                 response_headers[0].value
+            );
+            assert_eq!(
+                old_tx.response_headers().unwrap()[0].name,
+                response_headers[0].name
             );
             assert_eq!(old_tx.response_body().unwrap(), &response_body);
             assert_eq!(
                 old_tx.process_response_headers().unwrap(),
                 Outcome::Continue
             );
-            assert_eq!(old_tx.process_response_body().unwrap(), Outcome::Continue);
+            assert_eq!(
+                old_tx.process_response_body().unwrap(),
+                Outcome::Deny {
+                    status: 418,
+                    rule_id: 7102
+                }
+            );
+            assert_eq!(old_tx.tx_get("version").unwrap(), Some(b"old".as_slice()));
             assert_eq!(old_tx.process_logging().unwrap(), Outcome::Continue);
             old_tx
         });
 
+        assert_eq!(
+            replacement_tx.process_response_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            replacement_tx.process_response_body().unwrap(),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 7202
+            }
+        );
+        assert_eq!(replacement_tx.process_logging().unwrap(), Outcome::Continue);
+        assert!(replacement_tx.messages().iter().any(|m| m.rule_id == 7202));
         let old_tx = worker.join().unwrap();
         assert!(!old_tx.messages().iter().any(|m| m.rule_id == 7201));
+        assert!(old_tx.messages().iter().any(|m| m.rule_id == 7102));
 
-        let mut new_tx = replacement.transaction(Request::new("GET"));
+        let mut new_tx = replacement.transaction(
+            Request::with_uri(method, uri)
+                .with_response_headers(&response_headers)
+                .with_response_body(&response_body),
+        );
         assert_eq!(new_tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(
             new_tx.process_response_headers().unwrap(),
             Outcome::Continue
         );
-        assert_eq!(new_tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            new_tx.process_response_body().unwrap(),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 7202
+            }
+        );
         assert_eq!(new_tx.process_logging().unwrap(), Outcome::Continue);
-        assert!(new_tx.messages().iter().any(|m| m.rule_id == 7201));
+        assert!(new_tx.messages().iter().any(|m| m.rule_id == 7202));
         assert!(!new_tx.messages().iter().any(|m| m.rule_id == 7101));
     });
 }
