@@ -951,10 +951,19 @@ pub(super) fn request_headers(
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
                             .map(|_| &expression[7..])
-                            .filter(|tail| tail.get(..3).is_some_and(|p| p.eq_ignore_ascii_case(b"TX.")))
-                            .and_then(|tail| tail.iter().position(|b| *b == b'=').map(|sep| (&tail[..sep], &tail[sep + 1..])))
+                            .filter(|tail| {
+                                tail.get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"TX."))
+                            })
+                            .and_then(|tail| {
+                                tail.iter()
+                                    .position(|b| *b == b'=')
+                                    .map(|sep| (&tail[..sep], &tail[sep + 1..]))
+                            })
                             .filter(|(_, value)| !value.windows(2).any(|w| w == b"%{"))
-                    } else { None };
+                    } else {
+                        None
+                    };
                     let global_setvar =
                         [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
                             .into_iter()
@@ -1113,13 +1122,22 @@ pub(super) fn request_headers(
                     }
                     if let (Some((name, _)), Some(observer)) = (observed_tx, observer) {
                         let name = std::str::from_utf8(name).ok();
-                        if let Some(name) = name {
-                            if let Ok(normalized) = crate::state::normalize_name_for_observer(name) {
-                                // Report the expanded bytes now available in TX state.
-                                if let Some(value) = state.get(&normalized)? {
-                                    let event = crate::TxAssignment { transaction_id, phase, rule_id: Some(rule.id), name: &normalized, value };
-                                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| observer.on_tx_assignment(event)));
-                                }
+                        if let Some(name) = name
+                            && let Ok(normalized) = crate::state::normalize_name_for_observer(name)
+                        {
+                            // Report the expanded bytes now available in TX state.
+                            if let Some(value) = state.get(&normalized)? {
+                                let event = crate::TxAssignment {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(rule.id),
+                                    name: &normalized,
+                                    value,
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_tx_assignment(event)
+                                    }));
                             }
                         }
                     }

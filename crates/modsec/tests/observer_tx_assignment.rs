@@ -1,8 +1,10 @@
 use modsec::{Engine, Observer, PhaseEvent, Request, TxAssignment};
 use std::sync::{Arc, Mutex};
 
+type Recorded = (u64, u8, Option<u32>, String, Vec<u8>);
+
 #[derive(Clone, Default, Debug)]
-struct Recorder(Arc<Mutex<Vec<(u64, u8, Option<u32>, String, Vec<u8>)>>>);
+struct Recorder(Arc<Mutex<Vec<Recorded>>>);
 
 impl Observer for Recorder {
     fn on_phase(&self, _: PhaseEvent) {}
@@ -34,9 +36,24 @@ fn reports_only_successful_ordinary_literal_tx_assignments_in_order() {
     let events = observer.0.lock().unwrap();
     assert_eq!(events.len(), 5);
     assert_ne!(events[0].0, events[3].0);
-    assert_eq!((events[0].2, events[0].3.as_str(), events[0].4.as_slice()), (Some(501), "fruit", b"pear".as_slice()));
-    assert_eq!((events[1].2, events[1].3.as_str(), events[1].4.as_slice()), (Some(501), "fruit", b"plum".as_slice()));
-    assert_eq!((events[2].3.as_str(), events[2].4.as_slice()), ("no", b"leak".as_slice()));
-    assert_eq!((events[3].3.as_str(), events[3].4.as_slice()), ("fruit", b"pear".as_slice()));
-    assert_eq!((events[4].3.as_str(), events[4].4.as_slice()), ("fruit", b"plum".as_slice()));
+    assert_eq!(
+        (events[0].2, events[0].3.as_str(), events[0].4.as_slice()),
+        (Some(501), "fruit", b"pear".as_slice())
+    );
+    assert_eq!(
+        (events[1].2, events[1].3.as_str(), events[1].4.as_slice()),
+        (Some(501), "fruit", b"plum".as_slice())
+    );
+    assert_eq!(
+        (events[2].3.as_str(), events[2].4.as_slice()),
+        ("no", b"leak".as_slice())
+    );
+    assert_eq!(
+        (events[3].3.as_str(), events[3].4.as_slice()),
+        ("fruit", b"pear".as_slice())
+    );
+    assert_eq!(
+        (events[4].3.as_str(), events[4].4.as_slice()),
+        ("fruit", b"plum".as_slice())
+    );
 }

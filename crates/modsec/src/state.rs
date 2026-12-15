@@ -18,7 +18,6 @@ impl TransactionState {
         self.matched_value = Some(value);
         self.matched_name = Some(name);
     }
-
 }
 
 /// A parsed reference to a transaction variable. `&TX:key` requests the
