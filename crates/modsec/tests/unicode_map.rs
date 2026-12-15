@@ -12,7 +12,7 @@ fn configured_maps_are_relative_and_ruleset_local_including_multi_match() {
         &first,
         concat!(
             "SecRuleEngine On\nSecUnicodeMapFile first.map 1252\n",
-            "SecRule REQUEST_URI \"@streq /efruit\" \"id:1,phase:1,deny,t:urlDecodeUni\"\n",
+            "SecRule REQUEST_URI \"@streq /efruit\" \"id:1,phase:1,deny,t:none,t:urlDecodeUni\"\n",
         ),
     )
     .unwrap();

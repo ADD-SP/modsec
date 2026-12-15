@@ -38,6 +38,10 @@ pub(super) enum Statement {
         targets: String,
         line: usize,
     },
+    RemoveById {
+        operands: String,
+        line: usize,
+    },
     ActionUpdate {
         rule_id: u32,
         actions: String,
@@ -195,6 +199,9 @@ pub(super) fn compile(
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
+    // Startup selectors apply to the completed configuration, regardless of
+    // where their directives occur relative to rule declarations.
+    let mut startup_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
     for statement in statements.into_iter().chain(updates) {
@@ -278,6 +285,7 @@ pub(super) fn compile(
                             | "REMOTE_PORT"
                             | "SERVER_ADDR"
                             | "SERVER_PORT"
+                            | "SERVER_NAME"
                             | "REQUEST_URI"
                             | "REQUEST_URI_RAW"
                             | "REQUEST_URI_PATH"
@@ -300,6 +308,8 @@ pub(super) fn compile(
                             | "ARGS_GET_COUNT"
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
+                            | "MULTIPART_STRICT_ERROR"
+                            | "MULTIPART_BOUNDARY_QUOTED"
                             | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
@@ -456,6 +466,32 @@ pub(super) fn compile(
                     }
                 }
             }
+            Statement::RemoveById { operands, line } => {
+                continuation = None;
+                let mut selected = Vec::new();
+                for part in operands.split(',') {
+                    let part = part.trim();
+                    let (a, b) = part
+                        .split_once('-')
+                        .map_or((part, None), |(a, b)| (a, Some(b)));
+                    let start = a
+                        .parse::<u32>()
+                        .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
+                    let end = b
+                        .map(|v| {
+                            v.parse::<u32>().map_err(|_| {
+                                LoadError::new(line, "invalid SecRuleRemoveById range")
+                            })
+                        })
+                        .transpose()?
+                        .unwrap_or(start);
+                    if start > end {
+                        return Err(LoadError::new(line, "invalid SecRuleRemoveById range"));
+                    }
+                    selected.push((start, end));
+                }
+                startup_removals.extend(selected);
+            }
             Statement::ActionUpdate {
                 rule_id,
                 actions,
@@ -569,8 +605,11 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if (action == "t" && argument == Some("none"))
-                        || action.starts_with("t:")
+                    } else if (action.eq_ignore_ascii_case("t")
+                        && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
+                        || action
+                            .get(..2)
+                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("t:"))
                     {
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = argument else {
@@ -982,20 +1021,11 @@ pub(super) fn compile(
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
-                    } else if action == "t" {
+                    } else if action.eq_ignore_ascii_case("t") {
                         match value.unwrap_or("") {
-                            "none" => transformations.clear(),
-                            // The generated v3 SecLang lexer recognizes this
-                            // built-in token case-insensitively (t:cmdLine).
-                            // Keep the underscore-separated replay spelling
-                            // distinct; it is not a lexer alias.
+                            t if t.eq_ignore_ascii_case("none") => transformations.clear(),
                             t => transformations.push(
-                                (if t.eq_ignore_ascii_case("cmdLine") {
-                                    Some(crate::Transformation::CmdLine)
-                                } else {
-                                    crate::transformations::resolve_builtin(t)
-                                })
-                                .ok_or_else(|| {
+                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
                                     LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
@@ -1375,6 +1405,7 @@ pub(super) fn compile(
                                     | "REMOTE_PORT"
                                     | "SERVER_ADDR"
                                     | "SERVER_PORT"
+                                    | "SERVER_NAME"
                                     | "REQUEST_URI"
                                     | "REQUEST_URI_RAW"
                                     | "REQUEST_URI_PATH"
@@ -1403,6 +1434,8 @@ pub(super) fn compile(
                                     | "ARGS_COMBINED_SIZE"
                                     | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
+                                    | "MULTIPART_STRICT_ERROR"
+                                    | "MULTIPART_BOUNDARY_QUOTED"
                                     | "XML"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
@@ -1613,6 +1646,11 @@ pub(super) fn compile(
         }
         grouped.push(starter);
     }
+    grouped.retain(|rule| {
+        !startup_removals
+            .iter()
+            .any(|(a, b)| (*a..=*b).contains(&rule.id))
+    });
     Ok((
         mode.unwrap_or(RuleEngineMode::On),
         grouped,

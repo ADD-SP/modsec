@@ -230,6 +230,16 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
+            b"MULTIPART_BOUNDARY_QUOTED" => request
+                .multipart_boundary_quoted()
+                .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
+            // This bounded aggregate currently represents only the parser's
+            // real quoted-boundary fact; it is not a complete native flag set.
+            b"MULTIPART_STRICT_ERROR" => request
+                .multipart_boundary_quoted()
+                .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
@@ -280,6 +290,7 @@ impl RequestVariables {
             b"REMOTE_PORT" => request.remote_port().and_then(one),
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
+            b"SERVER_NAME" => request.server_name().and_then(one),
             // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
             // RAW remains the caller-supplied request target byte-for-byte.
             b"REQUEST_URI" => Some(vec![Value {
