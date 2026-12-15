@@ -360,10 +360,10 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::DetectSqli => {
-                                        libinjectionrs::detect_sqli(candidate).is_injection()
+                                        crate::detector::detect_sqli(candidate)?
                                     }
                                     MethodOperator::DetectXss => {
-                                        libinjectionrs::detect_xss(candidate).is_injection()
+                                        crate::detector::detect_xss(candidate)?
                                     }
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
@@ -431,10 +431,10 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::DetectSqli => {
-                                        libinjectionrs::detect_sqli(candidate).is_injection()
+                                        crate::detector::detect_sqli(candidate)?
                                     }
                                     MethodOperator::DetectXss => {
-                                        libinjectionrs::detect_xss(candidate).is_injection()
+                                        crate::detector::detect_xss(candidate)?
                                     }
                                     MethodOperator::Custom(operator) => operator
                                         .evaluate(candidate, operator_parameter)
@@ -507,10 +507,10 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::DetectSqli => {
-                                        libinjectionrs::detect_sqli(candidate).is_injection()
+                                        crate::detector::detect_sqli(candidate)?
                                     }
                                     MethodOperator::DetectXss => {
-                                        libinjectionrs::detect_xss(candidate).is_injection()
+                                        crate::detector::detect_xss(candidate)?
                                     }
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
@@ -783,10 +783,10 @@ pub(super) fn request_headers(
                                             matcher.evaluate(candidate)
                                         }
                                         MethodOperator::DetectSqli => {
-                                            libinjectionrs::detect_sqli(candidate).is_injection()
+                                            crate::detector::detect_sqli(candidate)?
                                         }
                                         MethodOperator::DetectXss => {
-                                            libinjectionrs::detect_xss(candidate).is_injection()
+                                            crate::detector::detect_xss(candidate)?
                                         }
                                         MethodOperator::Regex { regex, .. } => {
                                             let found = match_regex_operand(
@@ -936,10 +936,10 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
                                     MethodOperator::DetectSqli => {
-                                        libinjectionrs::detect_sqli(subject).is_injection()
+                                        crate::detector::detect_sqli(subject)?
                                     }
                                     MethodOperator::DetectXss => {
-                                        libinjectionrs::detect_xss(subject).is_injection()
+                                        crate::detector::detect_xss(subject)?
                                     }
                                     MethodOperator::Regex {
                                         regex,
@@ -1040,11 +1040,9 @@ pub(super) fn request_headers(
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
                                 MethodOperator::DetectSqli => {
-                                    libinjectionrs::detect_sqli(subject).is_injection()
+                                    crate::detector::detect_sqli(subject)?
                                 }
-                                MethodOperator::DetectXss => {
-                                    libinjectionrs::detect_xss(subject).is_injection()
-                                }
+                                MethodOperator::DetectXss => crate::detector::detect_xss(subject)?,
                                 MethodOperator::Regex { regex, .. } => match_regex_operand(
                                     operator,
                                     regex,
@@ -1185,12 +1183,8 @@ pub(super) fn request_headers(
                                 crate::validation::invalid_utf8_encoding(value)
                             }
                             MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                            MethodOperator::DetectSqli => {
-                                libinjectionrs::detect_sqli(value).is_injection()
-                            }
-                            MethodOperator::DetectXss => {
-                                libinjectionrs::detect_xss(value).is_injection()
-                            }
+                            MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
+                            MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
                             MethodOperator::Regex { regex, .. } => match_regex_operand(
                                 operator,
                                 regex,

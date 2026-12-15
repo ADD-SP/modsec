@@ -38,18 +38,19 @@ v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支
 
 ## 防御性检测操作符
 
-`@detectSQLi` 和 `@detectXSS` 将转换后的 subject 交给生产运行时依赖 `libinjectionrs` 0.1.1 的字节切片 API，只使用其布尔检测结果。它是独立的纯 Rust 移植（仓库 `https://github.com/saarw/libinjectionrs`；crate 元数据记录源代码修订 `a43ca33fc7d05c55e91d5ea6b11d9cea81757b0b`）；registry checksum 为 `b35e2042f461acc92e23665eaecdee7a403e08d7aaa41935dd6cd66c84209be1`，发布时间为 2025-09-03T14:34:24Z。crate 元数据声明 BSD-3-Clause，但发布包不含许可文本；下游再分发者必须从上游源码分发保留 BSD-3-Clause 通知。其清单 lint 禁止 unsafe，且不使用 FFI。工作区锁文件新增的依赖（包括被引入的构建/开发依赖）均固定在超过 336 小时的版本；本次依赖发布时间审计已执行。
+`@detectSQLi` 和 `@detectXSS` 使用小型项目自写 Rust FFI 封装，调用独立 vendored 的上游 libinjection v4.0.3。完整来源身份、精确文件边界、校验和、许可及已知公告元数据记录在 `vendor/libinjection/ORIGIN.md`。源码独立于 ModSecurity；不链接 libmodsecurity API、源码或二进制。项目将转换后的 subject 作为指针+长度字节切片传入，仅读取 C 布尔结果；SQLi 指纹输出缓冲区为局部变量并丢弃。空切片以存活的一个字节作为 backing storage，长度为零。后端不保留 Rust 指针，状态为每次调用局部创建。原生错误会转为事务错误而非未匹配。
 
 选型矩阵（判断范围仅限本地 API、元数据及构建检查）：
 
 | 方案 | 兼容性与生命周期 | 准入/构建发现 | 决策 |
 |---|---|---|---|
-| `libinjectionrs` 0.1.1 纯 Rust | 接受任意字节；无状态 SQLi/XSS 顶层检测返回 bool，满足此操作符输出需求。不持有原生句柄，也无需调用方管理生命周期。 | BSD-3-Clause、crate checksum 和嵌入 VCS 修订如上。README 声称通过差分测试，但也说明代码由 AI 翻译且审阅有限；成熟度和广泛等价性尚未证实。 | 当前选用为较合适的字节安全、非 FFI 方案；仍需独立审查和语义比较。 |
-| `barbacane-libinjection` 0.1.4 纯 Rust | 同样提供字节 API 和布尔结果。 | BSD-3-Clause；crates.io 显示发布时间为 2026-12-13，在评估时未满强制 336 小时，因此目前不合格（并非兼容性问题）。 | 暂不选；满足发布时间后可重新评估。 |
-| `libinjection` 0.3.8 FFI binding | 提供上游 C 后端封装；语义可能更接近，但 ABI/构建生命周期需要额外封装审查。 | 构建脚本在构建期间 `git clone` 固定上游 commit，并运行 autotools/make/bindgen，违反产品构建期间禁止下载约束。 | 不采用该 crate 发行包；单独固定、提供、可复现的源码构建仍是后续可选 FFI 路径。 |
-| 随附 ModSecurity 归档中的 `others/libinjection` | 含 C 字节+长度 API，但归档本身是 ModSecurity 发行版。 | 尚待核验独立上游源码边界、再分发通知和 checksum；不得复制 ModSecurity adapter 或私有二进制。 | 在独立源码边界核验前不采用。 |
+| 独立 libinjection v4.0.3 源码 | C 长度限定 API；状态按调用创建，不保留 Rust 指针。ABI 类型为 `char*`、`size_t`、`enum injection_result_t`，封装映射为指针、`usize` 和 C 整数返回表示。 | 上游 tag/commit/tree 及全部十个分发文件的哈希已核验；包含 BSD-3-Clause COPYING。GHSA-r97g-xfh2-h3jj 列出 <=4.0.2 受影响、4.0.3 已修复。本地用 C compiler 和 `cc` 构建，产品构建无下载/安装。 | 选用：已识别独立上游的修复版本和字节 API 符合准入要求；仍必须有两名独立 FFI Reviewer 和 Safety 证据。 |
+| `libinjection` 0.3.8 FFI binding | 上游 C 接口相近，但 wrapper 生命周期由生成代码管理。 | 构建脚本期间运行固定 commit 的 `git clone`、autotools/make/bindgen，违反构建期间禁止下载。 | 不采用该发行包，非 API 不兼容。 |
+| `libinjectionrs` 0.1.1 纯 Rust | 字节切片 bool API；crate 层无 unsafe/ABI。 | BSD-3-Clause 元数据，但包缺许可文本；README 描述其为 AI 翻译、审阅有限的移植。`cargo audit` 发现 serde_json 构建依赖的三项公告（RUSTSEC-2026-0650、-0649、-0659）；该候选已从产品锁文件移除。 | 不选；成熟度/等价性证据和公告风险使已修复的上游源码更优。 |
+| `barbacane-libinjection` 0.1.4 纯 Rust | 相似的字节布尔 API。 | BSD-3-Clause；发布时间 2026-12-13，评估时未满 336 小时，尚不合格。 | 不选；不代表兼容性不适配。 |
+| 附录 A 归档的 libinjection v4.0.0 子树 | 已独立核验上游 commit/tree 源及归档字节。 | BSD-3-Clause；GHSA-r97g-xfh2-h3jj 列出 <=4.0.2 受影响。 | 不选，优先使用已修复的 v4.0.3。这不是源码可行性阻塞。 |
 
-本集成不宣称完整 libinjection 或 CRS 等价。运行时检测没有错误通道；空和无效字节切片直接传给后端，不会被悄悄转成 UTF-8。普通水果标签控制仅覆盖布尔路径及规则取反。未使用对抗性检测字符串或实时流量。此有限的依赖选型审核不声称已完成已知漏洞公告检索。
+本集成不宣称完整 CRS 等价。上游 `injection_result_t` 有 false、true 和 error，封装将后端错误保留为事务错误。普通水果标签、空/二进制 subject 和规则取反控制在不使用对抗性检测样本的情况下覆盖适配器；未发送实时流量。公告检索范围仅限记录的 GHSA，不证明不存在其他公告。
 
 ## 检测操作符加载前沿
 
