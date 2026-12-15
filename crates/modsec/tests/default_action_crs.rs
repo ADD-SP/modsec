@@ -359,3 +359,17 @@ fn public_engine_loads_unmodified_setup_without_trimming() {
         .load(&setup)
         .expect("unmodified CRS setup should compile through Engine");
 }
+
+#[test]
+fn default_action_retains_its_original_public_struct_literal_shape() {
+    let action = defaults::DefaultAction {
+        phase: defaults::Phase::RequestHeaders,
+        transformations: Vec::new(),
+        disruptive: defaults::DisruptiveAction::Pass,
+        log: true,
+        audit_log: false,
+        audit_log_explicit: false,
+        status: 403,
+    };
+    assert_eq!(action, defaults::lower(r#""phase:1,pass""#).unwrap());
+}
