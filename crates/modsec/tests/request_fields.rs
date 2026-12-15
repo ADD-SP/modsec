@@ -1031,14 +1031,17 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
     let mut array = make!(br#"{"orchard":["plum"]}"#);
     assert_eq!(
         array.process_request_body().unwrap(),
-        modsec::Outcome::Deny {
-            status: 421,
-            rule_id: 209905
-        }
+        modsec::Outcome::Continue
     );
-    assert!(array.request_body_error());
-    assert!(array.request_body_error_message().is_some());
-    assert!(array.request_body_arguments().is_none());
+    assert!(!array.request_body_error());
+    assert_eq!(
+        array.request_body_arguments().unwrap()[0].name.as_bytes(),
+        b"json.orchard.array_0"
+    );
+    assert_eq!(
+        array.request_body_arguments().unwrap()[0].value.as_bytes(),
+        b"plum"
+    );
 }
 
 #[test]
