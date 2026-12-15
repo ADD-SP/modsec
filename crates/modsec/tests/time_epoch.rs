@@ -80,3 +80,32 @@ fn time_hour_is_two_digit_local_hour_in_ordinary_rules() {
             .is_err()
     );
 }
+
+#[test]
+fn local_minute_and_second_are_two_digit_ordinary_targets() {
+    for (target, id, range) in [
+        ("TIME_MIN", 9420, "(?:[0-5][0-9])"),
+        ("TIME_SEC", 9421, "(?:[0-5][0-9])"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {target} \"@rx ^{range}$\" \"id:{id},phase:1,deny,status:403\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("pear"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { rule_id, .. } if rule_id == id
+        ));
+        let invalid = Engine.load(&format!(
+            "SecRuleEngine On\nSecRule {target}:pear \"@rx .\" \"id:{},phase:1,deny\"\n",
+            id + 10
+        ));
+        assert!(invalid.is_err());
+    }
+
+    // Names are reserved native scalars and cannot be shadowed by a collection.
+    let collision =
+        Engine.load("SecRuleEngine On\nSecRule TX_TIME_MIN \"@rx .\" \"id:9430,phase:1,deny\"\n");
+    assert!(collision.is_err());
+}

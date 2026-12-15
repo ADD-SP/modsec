@@ -132,4 +132,13 @@ mod tests {
         assert!(hour_in_timezone(i64::MAX, "JST-9").is_err());
         assert_eq!(hour_in_timezone(i64::MIN, "UTC0").unwrap(), 8);
     }
+
+    #[test]
+    fn deterministic_local_components_cover_minute_and_second_boundaries() {
+        let zone = tz::TimeZone::from_posix_tz("UTC0").unwrap();
+        for (stamp, minute, second) in [(0, 0, 0), (59, 0, 59), (60, 1, 0), (3_599, 59, 59)] {
+            assert_eq!(component_for_zone(&zone, stamp, 1).unwrap(), minute);
+            assert_eq!(component_for_zone(&zone, stamp, 2).unwrap(), second);
+        }
+    }
 }
