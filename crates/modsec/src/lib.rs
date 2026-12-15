@@ -1144,6 +1144,16 @@ impl RuleSet {
         self
     }
 
+    /// Configuration provenance, distinct from effective DetectionOnly fallback.
+    /// Omission reports `PropertyNotSet`; it does not change the effective fallback.
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
+        if self.mode_was_configured {
+            RuleEngineModeSetting::Explicit(self.mode)
+        } else {
+            RuleEngineModeSetting::PropertyNotSet
+        }
+    }
+
     /// Return the declaration location for a uniquely numbered rule loaded from files.
     /// Rules loaded from in-memory text have no fabricated filesystem location.
     ///
@@ -1153,15 +1163,6 @@ impl RuleSet {
     /// assert_eq!(rules.rule_origin(7), None);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
-    /// Configuration provenance, distinct from effective DetectionOnly fallback.
-    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
-        if self.mode_was_configured {
-            RuleEngineModeSetting::Explicit(self.mode)
-        } else {
-            RuleEngineModeSetting::PropertyNotSet
-        }
-    }
-
     pub fn rule_origin(&self, id: RuleId) -> Option<&RuleOrigin> {
         self.rule_origins.get(&id)
     }
