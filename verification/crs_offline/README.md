@@ -287,3 +287,28 @@ the replay parser. It verifies raw-row retention and invalid-stage evidence,
 plus an absent request-row control. The producer does not emit a response-call
 row for this request-only profile; that channel is explicitly checked as
 unavailable rather than fabricated or claimed tested by mutation.
+
+## Transaction association KAT (named synthetic cases only)
+
+`association_trial.py --named-fruit-kat` is a producer/consumer association
+known-answer test, not a CRS replay. It invokes only the explicit local native
+and Rust producer modes with two fruit-labeled request transactions per
+producer, preserving raw streams and per-client JSON records. Public transaction
+IDs bind construction, startup getters, actual phase/logging returns, and
+retained message context; native callbacks are independently joined by their
+public transaction ID and checked against raw message bytes. The consumer rejects
+missing, duplicate, swapped-stage and conflicting associations, including equal
+rule IDs, and reports valid but different retained messages as a difference.
+Declared settings and effective getter observations remain distinct. Run only
+with a private output directory and built producer binaries:
+
+```sh
+python3 verification/crs_offline/association_trial.py --named-fruit-kat \
+  --native /tmp/native_runner --rust target/debug/modsec-unit-replay \
+  --out /tmp/fruit-association
+```
+
+These synthetic labels are ordinary local data, not persistent identities. This
+KAT does not prove the general `paired_report.py` schema enforces the association;
+that consumer integration and public response/body phase binding remain outside
+this narrow KAT.

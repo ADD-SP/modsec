@@ -35,6 +35,12 @@ static void logCallback(void *, const void *value) {
                                              << static_cast<unsigned>(byte);
     std::cout << std::dec << "\n";
 }
+static std::string fruitHex(const std::string &value) {
+    const char *digits="0123456789abcdef";
+    std::string out;
+    for (unsigned char c : value) { out += digits[c >> 4]; out += digits[c & 15]; }
+    return out;
+}
 static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSet &rules, uint32_t stage, const char *initial_magic=nullptr) {
     char magic[4]; std::string method,uri,version;
     if ((initial_magic ? (std::copy(initial_magic, initial_magic+4, magic), false) : !std::cin.read(magic,4)) || (std::string(magic,4)!="MRQ1" && std::string(magic,4)!="MRQ2" && std::string(magic,4)!="MRQ3" && std::string(magic,4)!="MRQ4") || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
@@ -50,7 +56,10 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
         }
     }
     uint32_t count; if (!readU32(count) || count>100000) { std::cerr << "invalid_header_count\n"; return 2; }
-    modsecurity::Transaction tx(&engine,&rules,nullptr);
+    // Synthetic KAT label, not an ordinal and not a persistent request identity.
+    const std::string label = "fruit-" + fruitHex(uri);
+    modsecurity::Transaction tx(&engine,&rules,label.c_str(),nullptr);
+    std::cout << "TX\t" << stage << "\tnative.m_id\t" << tx.m_id << "\t" << fruitHex(uri) << "\n";
     // Read the public getter immediately after transaction construction, before
     // connection setup or any other lifecycle operation can alter state.
     const int initial_engine_state = tx.getRuleEngineState();
@@ -58,6 +67,8 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
         initial_engine_state == 1 ? "Enabled" : initial_engine_state == 2 ? "DetectionOnly" : "unavailable";
     std::cout << "ENGINE_STATE\t" << stage << "\tinitial\tnative.getRuleEngineState\t"
               << initial_engine_state << "\t" << initial_engine_name << "\n";
+    std::cout << "BIND\t" << stage << "\tinitial\tnative.getRuleEngineState\t" << tx.m_id
+              << "\t" << initial_engine_state << "\t" << initial_engine_name << "\n";
     int rc=tx.processConnection("127.0.0.1",12345,dest_addr.c_str(),dest_port);
     std::string api_version;
     try { api_version=apiVersion(version); } catch (...) { std::cerr << "invalid_http_version\n"; return 2; }
@@ -68,6 +79,7 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
     if(rc>=0 && !body.empty()) rc=tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()),body.size());
     if(rc>=0 && !body.empty()) rc=tx.processRequestBody();
     modsecurity::ModSecurityIntervention intervention{}; bool disrupted=tx.intervention(&intervention);
+    std::cout << "BOUND\t" << stage << "\tHEADERS\tnative.m_id\t" << tx.m_id << "\t" << rc << "\tintervention=" << disrupted << "\tstatus=" << (disrupted?intervention.status:0) << "\n";
     std::cout << "request\t" << rc << "\tintervention=" << disrupted << "\tstatus=" << (disrupted?intervention.status:0) << "\n";
     if (framed_response) {
         uint32_t response_status, response_count;
@@ -88,6 +100,11 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
     // Logging is the transaction's phase 5. Observe stored messages only after
     // that lifecycle call, while callback records remain a separate channel.
     const int logging_rc = tx.processLogging();
+    std::cout << "BOUND\t" << stage << "\tLOGGING\tnative.m_id\t" << tx.m_id << "\t" << logging_rc << "\n";
+    for (const auto &m : tx.m_rulesMessages)
+        std::cout << "RETAIN\t" << stage << "\tLOGGING\tnative.RuleMessage.m_transaction.m_id\t"
+                  << m.m_transaction.m_id << "\t" << m.m_rule.m_ruleId << "\t" << m.getPhase()
+                  << "\t" << fruitHex(m.m_message) << "\n";
     // Explicit lifecycle evidence: an empty following rule list is meaningful
     // only when this call completed and the enclosing stage boundary arrives.
     std::cout << "logging\t" << stage << "\t" << logging_rc << "\tstored_channel=observed\n";
