@@ -12,6 +12,7 @@ sys.path.insert(0, str(HERE.parent / "unit-replay"))
 import run_reference
 import replay
 import replay_transformations
+import paired_report
 
 # category, operation, byte input, argument, expected result
 CASES = (
@@ -33,7 +34,7 @@ def paired_report(native_invoke=None, rust_invoke=None, expected=None, omit_nati
             [str(run_reference.BINARY)], input="".join(lines).encode("ascii"),
             capture_output=True, check=True).stdout
     if rust_invoke is None:
-        rust_invoke = replay.run_adapter
+        rust_invoke = None
     native_specs = []
     for category, name, inp, arg, want in CASES:
         if category == "operators":
@@ -59,8 +60,19 @@ def paired_report(native_invoke=None, rust_invoke=None, expected=None, omit_nati
             if category == "operators":
                 item = {"name": name, "input": inp.decode(), "param": arg.decode(),
                         "ret": int(bool(want))}
-                rust = replay.replay_entry({"source": "synthetic-fruit-mixed", "ordinal": i,
-                                           "case": item}, rust_invoke)
+                if rust_invoke is None:
+                    proc = subprocess.run(["cargo", "run", "--manifest-path",
+                        str(HERE.parents[1] / "unit-replay" / "Cargo.toml"), "--locked", "--quiet"],
+                        input=f"contains\t{inp.hex()}\t{arg.hex()}\n".encode(), capture_output=True,
+                        cwd=HERE.parents[1])
+                    raw = proc.stdout
+                    actual = raw == b"observed\t1\n" if proc.returncode == 0 and raw in (b"observed\t0\n", b"observed\t1\n") else None
+                    rust = {"observation": actual, "assertion": "pass" if actual == bool(want) else "fail",
+                            "raw_stdout_base64": __import__('base64').b64encode(raw).decode(),
+                            "adapter_error": None if actual is not None else f"exit={proc.returncode}; stderr={proc.stderr.hex()}"}
+                else:
+                    rust = replay.replay_entry({"source": "synthetic-fruit-mixed", "ordinal": i,
+                                               "case": item}, rust_invoke)
                 native = native_raw_rows[i]
                 na = native.get("actual")
                 ra = rust.get("observation")
