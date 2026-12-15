@@ -53,6 +53,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_URI",
         "REQUEST_URI_RAW",
         "REQUEST_URI_PATH",
+        "PATH_INFO",
         "REQUEST_FILENAME",
         "REQUEST_BASENAME",
         "QUERY_STRING",
@@ -319,10 +320,21 @@ impl RequestVariables {
                 bytes: Cow::Owned(decode_uri(request.uri())),
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
-            b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
+            // REQUEST_URI_PATH is the native engine's separately exposed raw
+            // path field in this API. PATH_INFO and filename labels follow
+            // v3.0.17 processURI: decode the path, excluding the query.
+            b"REQUEST_URI_PATH" => request.uri_path().and_then(one),
+            b"PATH_INFO" | b"REQUEST_FILENAME" => request.uri_path().map(|path| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(decode_uri(path)),
+                }]
+            }),
             // v3 sets the basename only for a non-empty component following a
             // path separator; the query is excluded by uri_path().
             b"REQUEST_BASENAME" => request.uri_path().and_then(|path| {
+                let decoded = decode_uri(path);
+                let path = decoded.as_slice();
                 let separator = path
                     .iter()
                     .rposition(|byte| matches!(*byte, b'/' | b'\\'))?;
@@ -331,7 +343,7 @@ impl RequestVariables {
                 (!basename.is_empty())
                     .then_some(Value {
                         key: None,
-                        bytes: Cow::Borrowed(basename),
+                        bytes: Cow::Owned(basename.to_vec()),
                     })
                     .map(|value| vec![value])
             }),

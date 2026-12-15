@@ -156,6 +156,7 @@ mod variable_registration_tests {
             "REQBODY_ERROR_MSG",
             "REQBODY_PROCESSOR",
             "REQUEST_URI_PATH",
+            "PATH_INFO",
             "REQUEST_BASENAME",
             "MULTIPART_PART_HEADERS",
             "multipart_part_headers",

@@ -65,6 +65,51 @@ fn missing_key_declines_and_method_remains_supported() {
 }
 
 #[test]
+fn decoded_path_labels_exclude_query_and_keep_raw_uri_path_distinct() {
+    use modsec::RequestVariables;
+    let req = Request::with_uri(b"GET", b"/fruit%20basket/apple%20pie?q=x%20y");
+    let val = |name: &[u8]| {
+        RequestVariables::resolve(&req, name).unwrap()[0]
+            .bytes
+            .to_vec()
+    };
+    assert_eq!(val(b"REQUEST_FILENAME"), b"/fruit basket/apple pie");
+    assert_eq!(val(b"REQUEST_BASENAME"), b"apple pie");
+    assert_eq!(val(b"REQUEST_URI_PATH"), b"/fruit%20basket/apple%20pie");
+    assert_eq!(
+        val(b"REQUEST_URI_RAW"),
+        b"/fruit%20basket/apple%20pie?q=x%20y"
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_FILENAME "@streq /fruit basket/apple pie" "id:4821,phase:1,deny""#,
+            req
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 4821
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_BASENAME "@streq apple pie" "id:4822,phase:1,deny""#,
+            req
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 4822
+        }
+    );
+    assert!(
+        RequestVariables::resolve(&Request::with_uri(b"GET", b"/"), b"REQUEST_BASENAME").is_none()
+    );
+    assert!(
+        RequestVariables::resolve(&Request::with_uri(b"GET", b"/fruit/"), b"REQUEST_BASENAME")
+            .is_none()
+    );
+}
+
+#[test]
 fn args_combined_size_is_a_numeric_public_rule_variable() {
     use modsec::Argument;
     let query = [
