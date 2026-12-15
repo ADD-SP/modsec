@@ -356,6 +356,33 @@ fn byte_encoding_transformations_compile_and_run_in_ordinary_rules() {
 }
 
 #[test]
+fn sql_hex_decode_runs_through_public_rule_pipeline_for_plain_label_bytes() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:2404,phase:1,deny,t:sqlHexDecode\"\n",
+            "SecRule REQUEST_METHOD \"@streq pears\" \"id:2405,phase:1,deny,t:sqlHexDecode\"\n",
+        ))
+        .unwrap();
+    let mut plain = rules.transaction(Request::new("apple"));
+    assert_eq!(
+        plain.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 2404
+        }
+    );
+    let mut ordinary_control = rules.transaction(Request::new("pears"));
+    assert_eq!(
+        ordinary_control.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 2405
+        }
+    );
+}
+
+#[test]
 fn path_transforms_are_exercised_through_public_rules() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
