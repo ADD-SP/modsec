@@ -147,6 +147,30 @@ class RustProducerAdapterTests(unittest.TestCase):
         self.assertEqual(out["original"], record)
         self.assertEqual(out["assertion"], record["assertions"])
 
+    def test_producer_to_projection_real_rust_shape_detects_changed_status(self):
+        from stage_projection import adapt_rust_batch, adapt_native_batch, RUST_BATCH_SCHEMA, NATIVE_BATCH_SCHEMA
+        nrec = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
+                "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
+                "http_assertion":"failed", "observation":{"stages":[{"phase":"request_headers","status":451}]}}
+        nman = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1", "base":"n",
+                "raw_reference":"n:0", "source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
+                "ordinal":0, "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"t"}]}
+        rrec = {"root":"/fixtures", "path":"x.json", "source_file_sha256":"d"*64, "ordinal":0,
+                "disposition":"all_phases_observed_incomplete", "assertions":[{"disposition":"failed"}],
+                "actual":{"stages":[{"stage":"request_headers","status":452}]}}
+        rman = {"producer_schema":RUST_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1", "base":"r",
+                "raw_reference":"r:0", "base":"n", "root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
+                "ordinal":0,"stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"t"}]}
+        n, r = adapt_native_batch(nrec,nman), adapt_rust_batch(rrec,rman)
+        decl = dict(zip(IDENTITY, ("synthetic-fruit","r1","/fixtures","x.json","d"*64,0,"n","headers","t")))
+        decl["bindings"]={"native":{"ordinal":0,"stage":"headers","transaction":"t"},
+                          "rust":{"ordinal":0,"stage":"headers","transaction":"t"}}
+        out=project_pair(n,r,decl,["status"])
+        self.assertEqual(out["mapping"]["reliability"],"reliable")
+        self.assertEqual(out["actual_fields"][0],{"field":"status","native":451,"rust":452,"disposition":"different"})
+        self.assertEqual(out["native"]["assertion"],"failed")
+        self.assertEqual(out["rust"]["assertion"],[{"disposition":"failed"}])
+
     def test_wrong_binding_and_attestation_are_not_observations(self):
         from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
         record = {"root":"/fixtures", "path":"x.json", "source_file_sha256":"c"*64,
