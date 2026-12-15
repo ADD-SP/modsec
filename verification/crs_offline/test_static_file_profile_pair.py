@@ -57,7 +57,7 @@ class StaticProfilePairTests(unittest.TestCase):
             expected = [(str((d / name).resolve()).encode(), data)
                         for name, data in PROFILE.items()]
             rust = subprocess.run(
-                ["python3", str(ROOT / "verification/crs_offline/engine_stage.py"),
+                [sys.executable, str(ROOT / "verification/crs_offline/engine_stage.py"),
                  str(fixture), str(d / "unused.conf"), "fruit",
                  "--runner", str(ROOT / "target/debug/modsec-unit-replay"),
                  "--file-profile-root", str(d)],
