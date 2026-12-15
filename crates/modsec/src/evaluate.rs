@@ -437,11 +437,11 @@ pub(super) fn request_headers(
                             for value in values {
                                 has_candidate = true;
                                 let candidates: Vec<Vec<u8>> = if multi_match {
-                                    crate::transformations::transformation_rounds_with_map(
+                                    crate::transformations::prepared_transformation_rounds_with_map(
                                         &value.bytes,
                                         transformations,
                                         unicode_map,
-                                    )
+                                    ).map_err(crate::TransactionError::Transformation)?
                                 } else {
                                     vec![
                                         apply_rule_transformations(
