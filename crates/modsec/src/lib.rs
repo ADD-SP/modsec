@@ -1680,6 +1680,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn server_port(&self) -> Option<&'r [u8]> {
         self.request.server_port()
     }
+    /// Borrow the host-supplied server name, if available.
+    pub fn server_name(&self) -> Option<&'r [u8]> {
+        self.request.server_name()
+    }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
         self.request.unique_id()
