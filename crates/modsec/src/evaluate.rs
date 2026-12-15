@@ -291,12 +291,11 @@ pub(super) fn request_headers(
                                 .map_err(StateError::from)?
                             {
                                 has_candidate = true;
-                                let transformed =
-                                    crate::transformations::apply_transformations_with_unicode_map(
-                                        &value,
-                                        transformations,
-                                        unicode_map.map(crate::UnicodeMap::table),
-                                    );
+                                let transformed = apply_rule_transformations(
+                                    &value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
@@ -429,10 +428,11 @@ pub(super) fn request_headers(
                                     )
                                 } else {
                                     vec![
-                                        crate::transformations::apply_transformations_with_unicode_map(
-                                            &value.bytes, transformations,
-                                            unicode_map.map(crate::UnicodeMap::table),
-                                        )
+                                        apply_rule_transformations(
+                                            &value.bytes,
+                                            transformations,
+                                            unicode_map,
+                                        )?
                                         .into_owned(),
                                     ]
                                 };
