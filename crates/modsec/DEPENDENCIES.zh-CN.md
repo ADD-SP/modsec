@@ -35,3 +35,16 @@ v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支
 ## REQUEST-920 加载前沿与 FILES_COMBINED_SIZE
 
 加入从已解析 multipart 文件内容字节长度计算数值型 `FILES_COMBINED_SIZE` 后，完整公开加载诊断 `public_loader_smoke_for_intact_setup_and_lexically_included_rules` 通过：完整 setup + `REQUEST-920-PROTOCOL-ENFORCEMENT.conf` 可加载。更广泛的完整 setup + 词法展开 `rules/*.conf` 首次在 `rules/REQUEST-941-APPLICATION-ATTACK-XSS.conf` 第 83 行因 `unsupported operator` 被拒绝。单独 REQUEST-920 文件仍有较早的 setup/action 不支持诊断；这里的结果专指 combined setup + REQUEST-920 加载。该检查仅加载规则，未运行 CRS 事务。作为有限的无害对照，未修改的公开 ModSecurity v3.0.17 运行 `cd /opt/modsecurity-3.0.17/test && ./.libs/regression_tests test-cases/regression/variable-FILES_COMBINED_SIZE.json` 并通过；该夹具预期 `FILES_COMBINED_SIZE` 为 70。公开 Rust API 测试使用相同的普通文件内容，匹配数值规则 `@eq 70`；还验证纯文本表单的值为零、畸形请求体报错及事务隔离。这仅比较该定向数值，不表示 multipart 广泛兼容。未发送外部流量或使用安全样本。
+
+### 省略动作的链续接边界（v3.0.17）
+
+使用已安装的 `pkg-config modsecurity` v3.0.17，通过公共 `RulesSet::load` 原始探针（`g++ probe.cpp $(pkg-config --cflags --libs modsecurity)`）加载以下无害普通夹具：
+
+```apache
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91,phase:1,pass,chain"
+SecRule REQUEST_METHOD "@streq POST"
+SecRule REQUEST_METHOD "@streq POST" "id:92,phase:1,pass"
+```
+
+原生结果：`-1`；第 4 行解析诊断为 `Expecting an action, got: SecRule REQUEST_METHOD ...`。将中间规则中省略的动作字段替换为显式引号空列表（`""`）则返回 `2`（接受）。没有后续 SecRule 的同一省略动作终端续接在 EOF 可接受，并保留正常继承链效果（见 `actionless_final_continuation_terminates_explicit_chain`）。因此实现保留词法区别：EOF 处接受省略动作终端成员，但其后出现 SecRule 时拒绝；显式空字段不会触发该解析边界。编译器中已有指令/标记会终止续接；正向效果测试覆盖 EOF。此项是基于公共原生加载的 §5.5 兼容性差异/回归，不涉及 CRS 事务或安全规则复现。范围仅限生成式 SecRule 解析来源信息传入编译器链边界诊断，不含文件或规则专用行为。
