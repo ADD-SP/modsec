@@ -621,6 +621,32 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
+            // Selected request-cookie values are projected through the same
+            // byte-valued resolver used by rule targets. Keep this narrowly
+            // scoped: other keyed/macro expressions retain their established
+            // handling and errors.
+            if let Some(separator) = reference_bytes
+                .iter()
+                .position(|byte| *byte == b':' || *byte == b'.')
+                && reference_bytes[..separator].eq_ignore_ascii_case(b"REQUEST_COOKIES")
+            {
+                let key = &reference_bytes[separator + 1..];
+                if key.is_empty() || request.is_none() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let request =
+                    request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let mut selector = b"REQUEST_COOKIES:".to_vec();
+                selector.extend_from_slice(key);
+                let values = crate::RequestVariables::try_resolve(request, &selector)
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // Scalar request variables (including aggregate argument sizes)
             // use the same resolver as ordinary rule targets. Preserve the
             // resolver's byte representation and surface resolver failures.
