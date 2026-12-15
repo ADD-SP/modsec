@@ -1,0 +1,9 @@
+# REQUEST-HEADER-CANDIDATE-SETVAR-001
+
+- **Category/status:** semantic difference; implementation added, independent review pending.
+- **Scope:** ordered scalar TX setvar effects when an unkeyed REQUEST_HEADERS rule has multiple matching ordinary header candidates.
+- **Probe:** two synthetic headers (X-Fruit: ripe, x-fruit: ripe), starter rule increments TX.hits and chains to a child testing TX.hits == 2; a later rule denies only at 2. A control transaction has X-Fruit: green.
+- **Official reference:** unmodified installed public ModSecurity 3.0.17, using public C++ RulesSet::load, Transaction::addRequestHeader, processRequestHeaders, and intervention; local synthetic inputs only. Build: g++ -std=c++17 /tmp/header_candidates.cpp -lmodsecurity -o /tmp/header_candidates. Output: load=2, both rc=1 status=429, neither rc=0 status=0. Thus both matching fields each contribute a setvar increment before the child reads TX; neither does not trigger the child/later deny.
+- **Rust regression:** cargo test -p modsec --test request_header_candidate_setvar --locked. Two matching fields produce TX.hits=2, child assignment is visible, and later reader denies 429; neither match leaves both assignments absent and continues. The chain child is evaluated once.
+- **Implementation:** only unkeyed ordinary REQUEST_HEADERS uses its successful per-candidate contexts to apply ordinary TX setvar actions in candidate order. Existing singular MATCHED_VAR context and scalar TX selector evaluation remain unchanged; keyed and other collection selectors are not broadened.
+- **Limitations:** this focused case establishes two ordinary candidates and a no-match control; it does not claim all action classes, collection families, or complete v3.0.17 parity. Preserve the full native source as /tmp/header_candidates.cpp in the local verification environment.
