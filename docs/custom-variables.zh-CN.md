@@ -44,3 +44,10 @@ let rules = Engine.load_with_variables(
 `FRUIT:`。无键结果（包括默认 `resolve` 适配器返回的值）仍仅使用原有选择器名称。
 匹配顺序保持提供者顺序；重复值仍是不同成员，首个成功匹配提供单数匹配上下文。
 这是 Rust 扩展 API 合约，不代表与原生自定义提供者行为一致。
+
+提供者可覆盖 `try_resolve_values_with_request`，用
+`Err(VariableError::new(source))` 报告运行故障。`Ok(None)` 仍表示未知选择器，
+`Ok(Some(vec![]))` 仍表示已知但为空；错误会立即终止求值，并作为
+`TransactionError::Variable` 返回，其错误源保留提供者错误。现有的
+`resolve_values_with_request` 覆盖仍可通过默认的可失败方法正常工作。新增公开
+`TransactionError` 变体可能要求调用方更新穷尽式 `match`。

@@ -2048,6 +2048,39 @@ fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
 }
 
 #[test]
+fn arguments_limit_is_shared_by_automatic_query_and_urlencoded_body() {
+    use modsec::Engine;
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentsLimit 2\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/labels?fruit=pear")
+            .with_headers(&headers)
+            .with_request_body(b"color=green&label=fresh"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    let post = tx.request_body_arguments().unwrap();
+    assert_eq!(post.len(), 1);
+    assert_eq!(post[0].name.as_bytes(), b"color");
+
+    let unlimited = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut tx = unlimited.transaction(
+        Request::with_uri(b"POST", b"/labels?fruit=pear")
+            .with_headers(&headers)
+            .with_request_body(b"color=green&label=fresh"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.request_body_arguments().unwrap().len(), 2);
+}
+
+#[test]
 fn parsed_query_cap_and_count_are_visible_to_phase_one_rules() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
