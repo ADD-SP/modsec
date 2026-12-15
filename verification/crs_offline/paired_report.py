@@ -29,7 +29,8 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
                        "stored_channel_observed": stage.get("stored_channel_observed") is True,
                        "callback_observation": replay.get("callback_observation"),
                        "host_status": stage.get("native_result"), "actual_ordered_ids": ids,
-                       "raw_output": replay.get("native_output"), "process_returncode": replay.get("native_returncode")})
+                       "raw_output": replay.get("native_output"), "raw_stderr": replay.get("native_stderr"),
+                       "process_returncode": replay.get("native_returncode")})
     return output
 
 

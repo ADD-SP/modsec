@@ -63,3 +63,11 @@ behavior. No corpus replay is claimed.
 Run `python3 verification/unit-inventory/run_paired_smoke.py --output-dir /tmp/fruit-run` for the bounded paired KAT. The output directory retains the exact fixture files, discovery ledger, raw native and Rust process observations, normalized producer streams, and paired report. Raw stdout/stderr are base64-encoded from the original process bytes, so invalid UTF-8 round-trips exactly; decoded text used for framing is not substituted for raw evidence. It creates two ordinary synthetic fruit files (both `fruit.json`, distinct paths), discovers them via `extract.py`, runs the native smoke and the actual public Rust `StringOperator::Contains` producer on those same bytes, and sends both measured streams through `project_outcomes` and `paired_report`. It asserts four bound rows per side, ordinals 0/1 under both paths, and actual-value equality. No official corpus is read. Existing report and unit test entry points are reused.
 
 KAT limits: it covers only `contains` on two synthetic UTF-8 strings, both expected assertion outcomes, path/ordinal/digest association and producer row availability. It does not validate other operators, transformations, capture, the full Rust engine, upstream corpus behavior, or broad compatibility. Assertions are metadata distinct from actual equality; the report compares observed booleans even when assertions fail.
+
+## Immutable synthetic paired KAT
+
+Run `python3 verification/unit-inventory/fruit_kat.py [--output-dir DIR]` for a single-source, two-case `contains` comparison and an omitted-result control. The KAT captures the exact JSON bytes once, then uses those bytes' parsed values and digest for discovery and both local producers. Output evidence preserves raw Rust process bytes (hex), producer rows, discovery and paired/control reports. The control proves ordinal 0 remains comparable while ordinal 1 remains declared but unavailable; it cannot manufacture a positive comparison. This is a narrow adapter conformance check, not an upstream corpus or engine compatibility claim.
+
+## 合成配对 KAT（单一不可变来源）
+
+运行 `python3 verification/unit-inventory/fruit_kat.py [--output-dir DIR]`，执行两个 `contains` 用例及一个缺少结果的控制。脚本仅创建一份合成 JSON 字节流，发现记录及两个本地生产器均绑定该字节流的解析值和摘要。输出目录保存原始 Rust 进程字节（十六进制）、生产器行、发现记录及配对/控制报告。控制断言序号 0 仍可比较，序号 1 仍保留在声明清单中且不可用；缺失结果不得伪造成功。这只是有限的适配器一致性检查，不代表官方语料或完整引擎兼容性。
