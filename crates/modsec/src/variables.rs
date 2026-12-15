@@ -1000,6 +1000,15 @@ mod tests {
     }
 
     #[test]
+    fn processor_error_variable_is_a_distinct_supported_scalar() {
+        let req = Request::new("POST");
+        let value = RequestVariables::resolve(&req, b"reqbody_processor_error").unwrap();
+        assert_eq!(value.len(), 1);
+        assert_eq!(value[0].bytes.as_ref(), b"0");
+        assert!(supports_name("REQBODY_PROCESSOR_ERROR"));
+    }
+
+    #[test]
     fn keyed_collections_preserve_all_matching_occurrences() {
         let headers = [
             Header {
