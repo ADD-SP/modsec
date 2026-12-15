@@ -95,9 +95,12 @@ fn query_string_macro_is_empty_when_uri_has_no_query_delimiter() {
         "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:814,phase:1,pass,setvar:TX.query=%{QUERY_STRING}\"\nSecRule TX:query \"@rx ^$\" \"id:815,phase:1,deny,status:425\"\n",
     ).unwrap();
     let mut tx = engine.transaction(Request::with_uri(b"GET", b"/fruit"));
-    assert_eq!(tx.process_request_headers().unwrap(), modsec::Outcome::Deny {
-        status: 425,
-        rule_id: 815,
-    });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 425,
+            rule_id: 815,
+        }
+    );
     assert_eq!(tx.tx_get("query").unwrap(), Some(b"".as_slice()));
 }
