@@ -1504,6 +1504,7 @@ pub(super) fn compile(
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
+                                    | "WEBAPPID"
                                     | "TIME_EPOCH"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
