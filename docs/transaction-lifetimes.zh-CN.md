@@ -10,7 +10,7 @@
 use modsec::{Engine, Request};
 let rules = Engine.load("SecRuleEngine On")?;
 let body = [0xff, 0x00, b'x'];
-let request = Request::new("POST").with_body(&body);
+let request = Request::new("POST").with_request_body(&body);
 let tx = rules.transaction(request);
 std::thread::scope(|scope| {
     scope.spawn(move || {
@@ -27,7 +27,7 @@ let body = [0xff, 0x00, b'x'];
 let header_name = b"content-type";
 let header_value = b"application/octet-stream";
 let request_headers = [Header { name: header_name, value: header_value }];
-let request = Request::new("POST").with_body(&body).with_headers(&request_headers);
+let request = Request::new("POST").with_request_body(&body).with_headers(&request_headers);
 let mut tx = rules.transaction(request);
 assert_eq!(tx.request_body(), Some(body.as_slice()));
 tx.process_request_headers()?;
@@ -65,7 +65,7 @@ let rules = Engine.load("SecRuleEngine On")?;
 let tx;
 {
     let body = [0_u8];
-    tx = rules.transaction(Request::new("POST").with_body(&body));
+    tx = rules.transaction(Request::new("POST").with_request_body(&body));
 }
 tx.request_body(); // 请求字节不能早于事务失效
 ```
