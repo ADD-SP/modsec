@@ -1310,13 +1310,12 @@ pub struct Engine;
 impl Engine {
     /// Compile an engine-mode unit followed by an ordinary method-rule unit.
     ///
-    /// This deliberately narrow composition API accepts only `SecRuleEngine`
-    /// in either unit, plus ordinary `REQUEST_METHOD` `SecRule` directives
-    /// in either unit. Other directives
+    /// This deliberately narrow composition API accepts `SecRuleEngine` and
+    /// ordinary `REQUEST_METHOD` `SecRule` directives in either unit. Other directives
     /// and split/chained rule syntax are rejected, never discarded. If both
     /// units set a mode, the first explicit mode controls the compiled set;
     /// otherwise the second mode (or DetectionOnly default) applies. Rules are
-    /// compiled once from the two units in order and retain their origins.
+    /// compiled once in unit order and retain their origins.
     /// `load_sources` remains the combined-stream API.
     ///
     /// # Examples

@@ -1,16 +1,14 @@
 # Bounded method-unit composition
 
 `Engine::load_method_units` compiles a narrow pair of independent configuration
-units: an optional first `SecRuleEngine On|Off|DetectionOnly` setting, then a
-second unit containing optional engine mode and ordinary `REQUEST_METHOD`
-rules. The first explicit mode wins; when it is omitted the second explicit
+units: ordinary `REQUEST_METHOD` rules and an optional `SecRuleEngine On|Off|DetectionOnly` setting in either unit. The first explicit mode wins; when it is omitted the second explicit
 mode or the usual DetectionOnly default applies. Rules compile once from the
-second unit and diagnostics retain its source label. Unsupported directives,
+both units in order and diagnostics retain each source label. Unsupported directives,
 other rule targets, and chained/split syntax return typed `SourceError`
 failures. Nothing is silently dropped. This API does not combine `RuleSet`
 stores. Existing `load_sources` keeps its single combined-stream semantics.
 
-The public regression `method_units` measures a deliberate difference: On in
+The public regression `method_units` checks first-unit matching, order, duplicate IDs and unsupported composition. It also measures a deliberate difference: On in
 unit one and Off in unit two allows the fruit-method deny to intervene under
 `load_method_units`; concatenated `load_sources` uses the latter Off setting
 and continues. Evidence from the participating native v3.0.17 investigation is
