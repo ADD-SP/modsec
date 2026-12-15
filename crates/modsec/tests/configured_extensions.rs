@@ -91,3 +91,22 @@ fn configured_failure_and_unknown_custom_names_are_explicit() {
     );
     assert!(Engine.load(SOURCE).is_err());
 }
+
+#[test]
+fn file_loader_uses_the_same_combined_configuration() {
+    let path =
+        std::env::temp_dir().join(format!("modsec-config-actions-{}.conf", std::process::id()));
+    std::fs::write(&path, SOURCE).unwrap();
+    let loaded = Engine.load_file_with_config(&path, &config());
+    std::fs::remove_file(&path).unwrap();
+    let rules = loaded.unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 93001
+        }
+    );
+    assert_eq!(tx.labels(), ["first", "second"]);
+}
