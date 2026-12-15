@@ -1,0 +1,160 @@
+Tue Dec 15 11:30:27 UTC 2026
+Linux d6e7aca1120b 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+	linux-vdso.so.1 (0x00007ffef70f4000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007274bab66000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007274ba8fc000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007274ba8cf000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007274ba6db000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007274ba5e9000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007274ba5ab000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007274ba3f3000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007274ba3af000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007274ba300000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007274ba2f9000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007274ba2f0000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007274ba2e4000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007274bade7000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007274ba1f4000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007274ba1ca000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007274ba198000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007274ba163000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007274ba145000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007274ba0fc000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007274ba0e8000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007274b9fd8000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007274b999a000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007274b9942000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007274b98de000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007274b98cd000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007274b9803000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007274b97f5000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007274b97d5000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007274b97a2000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007274b95ba000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007274b9391000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007274b9346000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007274b92f0000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007274b9264000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007274b918c000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007274b915e000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007274b9158000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007274b914a000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007274b912c000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007274b9109000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007274b8f68000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007274b8f52000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007274b8f4b000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007274b8f38000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007274b8f2b000)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+LD_LIBRARY_PATH=/usr/local/lib
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+CHANGES
+LICENSE
+SECURITY.md
+modsecurity.conf-recommended
+modsecurity.pc
+modsecurity.pc.in
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+161:  - Fix modsecurity-regression-test-secremoterules.txt URL in example
+181:  - Adjust reference to modsecurity::utils::string::VALID_HEX
+215:  - Do not assume ModSecurityIntervention argument to
+256:  - Add support to build libModSecurity v3 on Windows
+264:  - Deleted redundant code in 'ModSecurity::serverLog(...)'.
+290:  - Set the minimum security protocol version for SecRemoteRules
+291:    [Issue security/code-scanning/2 - @airween]
+378:  - Adjust parser activation rules in modsecurity.conf-recommended
+396:  - Add SecArgumentsLimit, 200007 to modsecurity.conf-recommended
+426:  - Add SecRequestBodyJsonDepthLimit to modsecurity.conf-recommended
+482:  - modsecurity.pc.in: add Libs.private
+490: - Fix: ModSecurity 3.x inspectFile operator does not pass
+530:   security numbers.
+572: - Regression: Sets MODSECURITY env var during the tests execution
+582: - Correct the usage of modsecurity::Phases::NUMBER_OF_PHASES
+698: - Use rvalue reference in ModSecurity::serverLog
+720: - Fix memory leak in modsecurity::utils::expandEnv()
+CONFIGURE:
+  $ ./configure --prefix=/usr/local --disable-static
+FEATURES:
+#define MSC_WITH_CURL 1
+SOURCE ORIGIN:
+8:![Quality Assurance](https://github.com/owasp-modsecurity/ModSecurity/workflows/Quality%20Assurance/badge.svg)
+28:[here](https://github.com/owasp-modsecurity/ModSecurity/tree/v2/master).
+44:The 'ModSecurity' branch no longer contains the traditional module logic (for Nginx, Apache, and IIS) that has traditionally been packaged all together. Instead, this branch only contains the library portion (libmodsecurity) for this project. This library is consumed by what we have termed 'Connectors' these connectors will interface with your webserver and provide the library with a common format that it understands. Each of these connectors is maintained as a separate GitHub project. For instance, the Nginx connector is supplied by the ModSecurity-nginx project (https://github.com/owasp-modsecurity/ModSecurity-nginx).
+66:git clone https://github.com/owasp-modsecurity/ModSecurity ModSecurity
+BUILT LIBRARY:
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /opt/modsecurity-3.0.17/src/.libs/libmodsecurity.so.3.0.17
+OPTIONAL BUILD COMPONENTS:
+CURL_DISPLAY='-lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 '
+CURL_FOUND='1'
+CURL_VERSION='8.14.1'
+GEOIP_DISPLAY='-lGeoIP , -I/usr/include/ '
+GEOIP_FOUND='1'
+GEOIP_VERSION='1.6.12'
+LMDB_DISPLAY=''
+LMDB_FOUND='2'
+LMDB_VERSION='0.9.31'
+LUA_DISPLAY='-llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 '
+LUA_FOUND='1'
+LUA_VERSION='5.4.7'
+MAXMIND_DISPLAY='-lmaxminddb , -I/usr/include/x86_64-linux-gnu '
+MAXMIND_FOUND='1'
+MAXMIND_VERSION='1.12.2'
+PCRE2_DISPLAY='-lpcre2-8 , '
+PCRE2_FOUND='1'
+PCRE2_VERSION='10.46'
+SSDEEP_DISPLAY='/usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include'
+SSDEEP_FOUND='1'
+SSDEEP_VERSION='unknown'
+YAJL_DISPLAY='-lyajl ,  -DWITH_YAJL -I/usr/include'
+YAJL_FOUND='1'
+YAJL_VERSION='2.1.0'

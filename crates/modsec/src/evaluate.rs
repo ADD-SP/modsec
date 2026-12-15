@@ -126,24 +126,27 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
 }
 
 fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason> {
-    // The typed explanation currently describes raw byte equality only. If
-    // evaluation transformed the subject or expanded the operand, these AST
-    // bytes are not necessarily the operands that actually matched.
-    if !rule.transformations.is_empty() {
-        return None;
-    }
+    // Explanations are intentionally limited to a single method leaf and a
+    // literal operand: dynamic operands and arbitrary/custom transforms cannot
+    // safely be reconstructed from the compiled declaration.
     let mut leaves = conditions(&rule.condition);
     let (leaf, transformations, _, _) = leaves.next()?;
     if leaves.next().is_some() {
         return None;
     }
-    if transformations.is_some_and(|items| !items.is_empty()) {
-        return None;
-    }
+    let transformations = transformations.unwrap_or(&rule.transformations);
+    let transformed = transformations
+        .iter()
+        .try_fold(method.to_vec(), |value, item| match item {
+            crate::transformations::PreparedTransformation::BuiltIn(
+                crate::transformations::Transformation::Uppercase,
+            ) => Some(value.iter().map(u8::to_ascii_uppercase).collect()),
+            _ => None,
+        });
     match leaf {
         RuleCondition::RequestVariables {
             selectors,
-            operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+            operator: MethodOperator::String(operator),
             parameter,
             negated: false,
             ..
@@ -151,9 +154,24 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
             if parameter.contains("%{") {
                 return None;
             }
-            Some(crate::MatchReason::RequestMethodEquals {
-                method: method.to_vec(),
-                expected: parameter.as_bytes().to_vec(),
+            let transformed = transformed?;
+            if *operator == crate::operators::StringOperator::Streq && transformations.is_empty() {
+                return Some(crate::MatchReason::RequestMethodEquals {
+                    method: method.to_vec(),
+                    expected: parameter.as_bytes().to_vec(),
+                });
+            }
+            let operator = match operator {
+                crate::operators::StringOperator::Streq => "@streq",
+                crate::operators::StringOperator::Contains => "@contains",
+                _ => return None,
+            };
+            Some(crate::MatchReason::RequestMethodMatch {
+                subject_name: "REQUEST_METHOD".into(),
+                original: method.to_vec(),
+                transformed,
+                operator: operator.into(),
+                operand: parameter.as_bytes().to_vec(),
             })
         }
         _ => None,
