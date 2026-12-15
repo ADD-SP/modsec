@@ -48,7 +48,7 @@ fn epoch_seconds(now: SystemTime) -> Result<u64, VariableResolutionError> {
         .map_err(|_| VariableResolutionError::ClockBeforeUnixEpoch)
 }
 
-fn decode_uri(uri: &[u8]) -> Vec<u8> {
+pub(crate) fn decode_uri(uri: &[u8]) -> Vec<u8> {
     let mut decoded = Vec::with_capacity(uri.len());
     let mut i = 0;
     while i < uri.len() {
@@ -229,6 +229,13 @@ impl RequestVariables {
     ) -> Result<Option<Vec<Value<'a>>>, VariableResolutionError> {
         if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
             return Self::time_epoch_at(SystemTime::now()).map(Some);
+        }
+        if selector.eq_ignore_ascii_case(b"TIME") {
+            let value = crate::clock::local_time().map_err(VariableResolutionError::LocalTime)?;
+            return Ok(Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(value.into_bytes()),
+            }]));
         }
         if selector.eq_ignore_ascii_case(b"TIME_HOUR") {
             let hour = crate::clock::local_hour().map_err(VariableResolutionError::LocalTime)?;

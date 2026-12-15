@@ -446,6 +446,7 @@ pub(super) fn request_headers(
                                 ),
                             }])
                         } else if selector.eq_ignore_ascii_case("TIME_EPOCH")
+                            || selector.eq_ignore_ascii_case("TIME")
                             || selector.eq_ignore_ascii_case("TIME_HOUR")
                             || selector.eq_ignore_ascii_case("TIME_MIN")
                             || selector.eq_ignore_ascii_case("TIME_SEC")
