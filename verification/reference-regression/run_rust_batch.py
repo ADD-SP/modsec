@@ -154,10 +154,10 @@ def frame(case):
     else:
         if not isinstance(response, dict):
             raise ValueError("unsupported_response")
-        status = response.get("status", 200)
+        status = response.get("status")
         response_headers = response.get("headers")
         response_body = response.get("body")
-        if not isinstance(status, int) or isinstance(status, bool) or not 100 <= status <= 999:
+        if status is not None and (not isinstance(status, int) or isinstance(status, bool) or not 100 <= status <= 999):
             raise ValueError("unsupported_response_status")
         if response_headers is not None and (not isinstance(response_headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in response_headers.items())):
             raise ValueError("unsupported_response_headers")
@@ -167,7 +167,7 @@ def frame(case):
         if response_protocol is not None and not isinstance(response_protocol, str):
             raise ValueError("unsupported_response_protocol")
         protocol_field = "-" if response_protocol is None else "+" + hx(response_protocol)
-        fields.extend((str(status), protocol_field, str(len(response_headers) if response_headers is not None else -1)))
+        fields.extend((str(status) if status is not None else "-1", protocol_field, str(len(response_headers) if response_headers is not None else -1)))
         if response_headers is not None:
             for name, value in response_headers.items():
                 fields.extend((hx(name), hx(value)))

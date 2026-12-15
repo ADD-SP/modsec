@@ -62,6 +62,9 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertEqual(frame(empty).split("\t")[-4:], ["201", "-", "0", "0"])
         absent = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}}}
         self.assertEqual(frame(absent).split("\t")[-4:], ["-1", "-", "-1", "-1"])
+        no_status = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}},
+                     "response": {"body": ["x"]}}
+        self.assertEqual(frame(no_status).split("\t")[-5:], ["-1", "-", "-1", "1", b"x".hex()])
 
     def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
         rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
