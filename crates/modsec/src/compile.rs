@@ -700,12 +700,15 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
-                    } else if action == "setvar" || action.starts_with("setvar:") {
-                        let normalized = if action == "setvar" {
+                    } else if action.eq_ignore_ascii_case("setvar")
+                        || action
+                            .get(..7)
+                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
+                    {
+                        let normalized = if action.eq_ignore_ascii_case("setvar") {
                             format!("setvar:{}", argument.unwrap_or(""))
                         } else {
-                            action
-                                .replace("setvar:'", "setvar:")
+                            format!("setvar:{}", &action[7..])
                                 .trim_end_matches('\'')
                                 .to_owned()
                         };
@@ -1180,7 +1183,7 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
-                    } else if action == "setvar" {
+                    } else if action.eq_ignore_ascii_case("setvar") {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));

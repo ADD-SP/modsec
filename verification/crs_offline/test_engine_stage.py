@@ -3,9 +3,35 @@ import unittest
 from pathlib import Path
 
 from engine_stage import encode, invocation_ledger
+from engine_stage import assess_stage_output
 
 
 class EngineStageTests(unittest.TestCase):
+    def test_stage_output_assessment_requires_complete_ordered_transcript(self):
+        from adapter import parse_fixture
+        case = parse_fixture(b'''tests:\n- test_id: x\n  stages:\n  - input: {method: GET, data: abc}\n  - input: {method: GET}\n''')[0]
+        good = (b"LOAD\tok\t1\nSTAGE\t0\tHEADERS\tContinue\t\n"
+                b"STAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n"
+                b"STAGE\t1\tHEADERS\tContinue\t\nSTAGE\t1\tLOGGING\tContinue\taudit=false\t\n")
+        self.assertTrue(assess_stage_output(case, good)["complete"])
+        for bad in (
+            good[:-1],
+            good.replace(b"STAGE\t1\tLOGGING", b"STAGE\t1\tHEADERS"),
+            good + b"STAGE\t9\tHEADERS\tContinue\t\n",
+            good + b"STAGE\t1\tLOGGING\tContinue\t\n",
+            good.replace(b"LOAD\tok\t1", b"LOAD\terror\tload failed"),
+            good.replace(b"STAGE\t0\tBODY\tContinue", b"STAGE\t0\tBODY\terror"),
+            good.replace(b"STAGE\t0\tHEADERS\tContinue", b"STAGE\t0\tBOGUS\tContinue"),
+            good + b"STAGE\t0\tHEADERS\tContinue\t\n",
+        ):
+            self.assertFalse(assess_stage_output(case, bad)["complete"], bad)
+        malformed = good.replace(b"LOAD\tok\t1", b"LOAD\tok\t\xff")
+        self.assertIn("stdout contains malformed UTF-8", assess_stage_output(case, malformed)["problems"])
+        partial = b"LOAD\terror\tfailed\nSTAGE\t0\tHEADERS\terror\tcall failed\n"
+        assessment = assess_stage_output(case, partial)
+        self.assertFalse(assessment["complete"])
+        self.assertIn("LOAD\terror\tfailed", assessment["diagnostic_records"])
+
     def test_encodes_uri_ordered_duplicate_and_empty_headers_and_body(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"
@@ -96,7 +122,7 @@ class EngineStageTests(unittest.TestCase):
         self.assertEqual([stage["stage_index"] for stage in prepared], [0, 1])
         self.assertEqual([stage["rule_id"] for stage in prepared], ["fruit-demo"] * 2)
         self.assertEqual(prepared[0]["expectation"], {})
-        self.assertEqual(prepared[0]["assertion_status"], "unevaluated")
+        self.assertEqual(prepared[0]["assertion_status"], "not_evaluated")
         self.assertEqual(prepared[1]["expectation"], {"status": 202})
         self.assertTrue(prepared[0]["expectation_present"])
         self.assertIn("stage_0:input.extension.unknown", unsupported)
