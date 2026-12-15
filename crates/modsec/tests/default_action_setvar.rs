@@ -99,6 +99,36 @@ fn default_setvar_rejects_unsupported_targets_and_macro_values() {
 }
 
 #[test]
+fn secaction_omitted_phase_schedules_in_headers_and_keeps_phase_default_effects() {
+    // Default declarations before and after the action both participate in
+    // compile-time default resolution, while SecAction itself remains phase 1.
+    for source in [
+        "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.fruit=apple\"\nSecAction \"id:83020,setvar:TX.seen=pear\"\nSecDefaultAction \"phase:2,pass,nolog,setvar:TX.fruit=plum\"\n",
+        "SecAction \"id:83021,setvar:TX.seen=pear\"\nSecDefaultAction \"phase:1,pass,nolog,setvar:TX.fruit=apple\"\nSecDefaultAction \"phase:2,pass,nolog,setvar:TX.fruit=plum\"\n",
+    ] {
+        let rules = Engine.load(&format!("SecRuleEngine On\n{source}")).unwrap();
+        for _ in 0..2 {
+            let mut tx = rules.transaction(Request::new("GET"));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.tx_get("TX.seen").unwrap(), Some(&b"pear"[..]));
+            assert_eq!(tx.tx_get("TX.fruit").unwrap(), Some(&b"apple"[..]));
+            tx.process_request_body().unwrap();
+            assert_eq!(tx.tx_get("TX.fruit").unwrap(), Some(&b"apple"[..]));
+        }
+    }
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAction \"id:83022,setvar:TX.fruit=apple\"\n")
+            .is_ok()
+    );
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAction \"setvar:TX.fruit=apple\"\n")
+            .is_err()
+    );
+}
+
+#[test]
 fn later_default_applies_to_prior_rule_and_ordinary_secaction() {
     let rules = Engine
         .load(concat!(

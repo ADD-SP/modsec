@@ -131,3 +131,11 @@ ModSecurity compatibility beyond exercised inputs.
 字节替换为空格；`removeNulls` 仍是删除操作。转换按声明顺序执行，后续
 `t:none` 仍会重置前序转换。本范围不声称支持 Unicode 大小写映射或超出已测
 输入的完整 ModSecurity 兼容性。
+
+### SecAction phase omission
+
+`SecAction` requires an explicit nonzero `id`, but its `phase` is optional and defaults to request headers (phase 1), regardless of `SecDefaultAction` phase declarations or source order. Applicable phase-1 defaults still supply supported post-rule effects; they do not reschedule the action. A permanent public regression covers both declaration orderings and fresh transactions.
+
+### SecAction 省略阶段
+
+`SecAction` 必须提供非零显式 `id`，但 `phase` 可省略，此时固定在请求头阶段（阶段 1），不受 `SecDefaultAction` 的阶段声明及源顺序影响。适用的阶段 1 默认动作仍可提供受支持的后置效果，但不会重新调度该动作。永久公开回归测试覆盖两种声明顺序及全新事务。
