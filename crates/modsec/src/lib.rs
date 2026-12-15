@@ -3036,7 +3036,9 @@ pub struct RuleMessage {
     pub message: Option<String>,
     /// Optional `logdata` action argument.
     pub logdata: Option<String>,
-    /// Ordered, byte-preserving `tag` action values (duplicates retained).
+    /// Ordered display projections of `tag` action values (duplicates retained).
+    /// For lossless expanded octets on ordinary phase-1 records, use
+    /// [`Transaction::message_tag_bytes`].
     pub tags: Vec<String>,
     /// Optional `ver` action value.
     pub version: Option<String>,
@@ -3317,6 +3319,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Original expanded tag octets for an ordinary phase-1 retained message.
+    ///
+    /// Tag occurrences preserve rule order and duplicates. `Some(&[])` means
+    /// that the message was retained with no tags; a tag expanding to empty
+    /// bytes is represented by `Some(&[b""])`. `None` identifies an invalid
+    /// occurrence or a message for which phase-1 tag bytes are not supported.
+    /// The `RuleMessage::tags` strings remain display projections.
+    ///
+    /// # Examples
+    /// ```
+    /// use modsec::{Engine, Outcome, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'fruit',tag:'pear',tag:''\"\n").unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    /// assert_eq!(tx.message_tag_bytes(0), Some(&[b"pear".to_vec(), Vec::new()][..]));
+    /// assert_eq!(tx.message_tag_bytes(1), None);
+    /// ```
     /// The outer slice is in tag occurrence order (duplicates included). Returns
     /// `None` when no supported phase-1 record exists; an empty tag list is `Some(&[])`.
     pub fn message_tag_bytes(&self, index: usize) -> Option<&[Vec<u8>]> {

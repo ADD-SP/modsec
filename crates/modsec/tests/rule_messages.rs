@@ -2146,6 +2146,55 @@ fn ordinary_phase_one_message_bytes_are_available_by_occurrence() {
 }
 
 #[test]
+fn phase_one_tag_bytes_preserve_order_duplicates_empty_and_encoding_per_occurrence() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:99011,phase:1,pass,log,msg:'fruit tags',tag:'fruit:%{REQUEST_HEADERS.X-Fruit}',tag:'duplicate',tag:'duplicate',tag:'%{REQUEST_HEADERS.X-Missing}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:99012,phase:1,pass,log,msg:'empty tag',tag:'%{REQUEST_HEADERS.X-Missing}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:99013,phase:1,pass,log,msg:'no tags'\"\n",
+    )).unwrap();
+    for (fruit, expected, display) in [
+        (
+            b"p\xeache".as_slice(),
+            b"fruit:p\xeache".as_slice(),
+            "fruit:p�che",
+        ),
+        (
+            b"p\xc3\xaache".as_slice(),
+            b"fruit:p\xc3\xaache".as_slice(),
+            "fruit:pêche",
+        ),
+    ] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx = rules.transaction(Request::new("POST").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages()[0].tags[0], display);
+        assert_eq!(
+            tx.message_tag_bytes(0),
+            Some(
+                &[
+                    expected.to_vec(),
+                    b"duplicate".to_vec(),
+                    b"duplicate".to_vec(),
+                    Vec::new()
+                ][..]
+            )
+        );
+        assert_eq!(tx.message_tag_bytes(1), Some(&[Vec::new()][..]));
+        assert_eq!(tx.message_tag_bytes(2), Some(&[][..]));
+        assert_eq!(tx.message_tag_bytes(3), None);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit tags"));
+    }
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().is_empty());
+    assert_eq!(fresh.message_tag_bytes(0), None);
+}
+
+#[test]
 fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
     let rules = Engine
         .load(include_str!("../../../verification/gaps/T-1224/rules.conf"))
