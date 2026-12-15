@@ -56,7 +56,7 @@ class StageKatTests(unittest.TestCase):
         self.assertEqual(second[0]["expected"], 9)
         self.assertEqual(second[0]["stage_index"], 1)
         self.assertIn("no trusted host status", first[0]["reason"])
-        self.assertIn("no trusted stage-local", first[1]["reason"])
+        self.assertEqual(first[1]["reason"], "stored rule channel unavailable")
 
     def test_malformed_unknown_incomplete_empty_and_missing_are_distinct(self):
         invalid = {"status": True, "log": {"expect_id": "7", "expect_ids": [7, False],
