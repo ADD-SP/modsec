@@ -29,12 +29,30 @@ fn relative_updates_replace_nonnumeric_values_and_are_visible_later_without_leak
 }
 
 #[test]
-fn relative_update_error_controls_remain_errors() {
+fn nonnumeric_relative_operand_converts_to_zero() {
     let rules = Engine
         .load("SecRuleEngine On\nSecAction \"id:82803,phase:1,pass,nolog,setvar:TX.value=+not-a-number\"\n")
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
-    assert!(tx.process_request_headers().is_err());
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.value").unwrap(), Some(&b"0"[..]));
+}
+
+#[test]
+fn relative_operand_uses_numeric_prefix_for_plain_and_macro_forms_both_directions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:82820,phase:1,pass,nolog,setvar:TX.a=+2pears,setvar:TX.b=-2pears,setvar:TX.c=+%{TX.word},setvar:TX.d=-%{TX.word},setvar:TX.e=+pears,setvar:TX.f=-pears\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/"));
+    tx.tx_set("TX.word", b"2pears").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.a").unwrap(), Some(&b"2"[..]));
+    assert_eq!(tx.tx_get("TX.b").unwrap(), Some(&b"-2"[..]));
+    assert_eq!(tx.tx_get("TX.c").unwrap(), Some(&b"2"[..]));
+    assert_eq!(tx.tx_get("TX.d").unwrap(), Some(&b"-2"[..]));
+    assert_eq!(tx.tx_get("TX.e").unwrap(), Some(&b"0"[..]));
+    assert_eq!(tx.tx_get("TX.f").unwrap(), Some(&b"0"[..]));
 }
 
 #[test]

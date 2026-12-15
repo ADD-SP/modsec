@@ -814,8 +814,10 @@ impl TransactionState {
             rule_id,
         )?;
         if let Some(sign) = operator {
-            let amount = parse_integer(&expanded)
-                .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
+            // ModSecurity's relative setvar operand uses C-style integer
+            // prefix conversion: a numeric prefix is sufficient (unlike the
+            // current value, which retains strict handling for integer syntax).
+            let amount = parse_integer_prefix(&expanded).unwrap_or(0);
             let current_bytes = self.get(name)?;
             let current = match current_bytes {
                 None => 0,
@@ -894,6 +896,24 @@ impl TransactionState {
 
 fn parse_integer(bytes: &[u8]) -> Option<i64> {
     std::str::from_utf8(bytes).ok()?.parse().ok()
+}
+
+fn parse_integer_prefix(bytes: &[u8]) -> Option<i64> {
+    let start = bytes.iter().position(|byte| !byte.is_ascii_whitespace())?;
+    let rest = &bytes[start..];
+    let sign_len = usize::from(matches!(rest.first(), Some(b'+') | Some(b'-')));
+    let digits = rest.get(sign_len..)?;
+    let digit_count = digits
+        .iter()
+        .take_while(|byte| byte.is_ascii_digit())
+        .count();
+    if digit_count == 0 {
+        return None;
+    }
+    std::str::from_utf8(&rest[..sign_len + digit_count])
+        .ok()?
+        .parse()
+        .ok()
 }
 
 fn is_integer_syntax(bytes: &[u8]) -> bool {
@@ -1014,7 +1034,7 @@ mod tests {
     }
 
     #[test]
-    fn relative_setvar_expands_macro_and_checks_errors() {
+    fn relative_setvar_expands_macro_and_coerces_nonnumeric_operand() {
         let mut state = TransactionState::default();
         state.set("critical_anomaly_score", "5").unwrap();
         state
@@ -1033,10 +1053,8 @@ mod tests {
             state.get("TX.signed_fruit").unwrap(),
             Some(b"-3".as_slice())
         );
-        assert!(matches!(
-            state.apply_setvar("setvar:TX.score=+not-a-number"),
-            Err(StateError::InvalidSetVar(_))
-        ));
+        state.apply_setvar("setvar:TX.score=+not-a-number").unwrap();
+        assert_eq!(state.get("score").unwrap(), Some(b"3".as_slice()));
         assert!(state.apply_setvar("setvar:TX.score=+1").is_ok());
         state.set("large", i64::MAX.to_string()).unwrap();
         assert!(matches!(
@@ -1090,7 +1108,8 @@ mod tests {
         action = b"setvar:TX.empty=".to_vec();
         state.apply_setvar_bytes(&action).unwrap();
         assert_eq!(state.get_bytes("empty").unwrap(), Some(b"".as_slice()));
-        assert!(state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").is_err());
+        state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").unwrap();
+        assert_eq!(state.get_bytes("x").unwrap(), Some(b"0".as_slice()));
         assert!(matches!(
             state.apply_setvar_bytes(b"bad\xff"),
             Err(StateError::InvalidSetVar(_))
