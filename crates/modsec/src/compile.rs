@@ -391,6 +391,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -410,6 +412,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                         .then_some(position)
@@ -437,6 +441,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
@@ -470,6 +476,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     }) {
@@ -1615,6 +1623,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -1637,6 +1647,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
