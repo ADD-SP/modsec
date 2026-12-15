@@ -23,12 +23,14 @@ def api_version_for_evidence(token: str) -> str:
     raise ValueError("invalid HTTP version token")
 
 
-def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int | None = None) -> dict:
+def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int | None = None,
+           root: Path | None = None) -> dict:
     # Capture once: parsing and evidence identity must describe the same bytes.
     source_bytes = fixture.read_bytes()
     try:
         source_path = fixture.resolve(strict=True)
-        source_identity = source_path.relative_to(Path.cwd().resolve()).as_posix()
+        source_root = (root if root is not None else fixture.parent).resolve(strict=True)
+        source_identity = source_path.relative_to(source_root).as_posix()
     except (OSError, ValueError) as exc:
         raise ValueError(f"fixture must be an existing file beneath the current working directory: {fixture}") from exc
     if not source_path.is_file():
@@ -295,7 +297,7 @@ def main() -> None:
     p.add_argument("runner", type=Path); p.add_argument("test_id")
     p.add_argument("--ordinal", type=int, help="disambiguate duplicate labels by 0-based fixture order")
     a = p.parse_args()
-    print(json.dumps(replay(a.fixture, a.rules, a.runner, a.test_id, a.ordinal), indent=2))
+    print(json.dumps(replay(a.fixture, a.rules, a.runner, a.test_id, a.ordinal, Path.cwd()), indent=2))
 
 
 if __name__ == "__main__":

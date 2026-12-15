@@ -31,7 +31,7 @@ class NativeReplayTests(unittest.TestCase):
             with patch("replay.parse_fixture", side_effect=parse_and_mutate), \
                  patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=b"", stderr=b"", returncode=0)), \
                  patch("pathlib.Path.cwd", return_value=root):
-                result = replay(fixture, Path("rules"), Path("runner"), "fruit")
+                result = replay(fixture, Path("rules"), Path("runner"), "fruit", root=root)
         self.assertEqual(result["fixture"], "a/fruit.yaml")
         self.assertEqual(result["fixture_sha256"], hashlib.sha256(source).hexdigest())
         self.assertEqual(result["prepared_stages"][0]["identity"]["path"], "a/fruit.yaml")
