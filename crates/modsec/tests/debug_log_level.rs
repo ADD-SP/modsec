@@ -11,7 +11,11 @@ fn disabled_debug_level_loads_without_changing_rule_messages_or_host_delivery() 
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
-    assert!(tx.messages().iter().any(|m| m.message.as_deref().is_some_and(|s| s.contains("fruit retained"))));
+    assert!(tx.messages().iter().any(|m| {
+        m.message
+            .as_deref()
+            .is_some_and(|s| s.contains("fruit retained"))
+    }));
 }
 
 #[test]
