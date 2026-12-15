@@ -297,8 +297,7 @@ pub enum Outcome {
     ResponseBodyRejected { status: u16 },
 }
 
-/// Request-header phase boundary notification. `result` is present only for
-/// the finished event; errors are reported without exposing internal data.
+/// Phase boundary notification. `result` is present only for the finished event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PhaseEvent {
     /// Phase number (request headers is phase 1).
@@ -307,6 +306,15 @@ pub struct PhaseEvent {
     pub boundary: PhaseBoundary,
     /// Final transaction decision, or error marker on completion.
     pub result: Option<PhaseResult>,
+}
+
+/// Phase boundary paired with its opaque in-process transaction token.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PhaseObservation {
+    /// Process-local correlation token, unrelated to request data or external IDs.
+    pub transaction_id: u64,
+    /// Existing phase event payload.
+    pub phase: PhaseEvent,
 }
 
 /// Synchronous, read-only recipient of transaction phase and rule events.
@@ -338,6 +346,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
+
+    /// Observe a boundary with transaction context. Defaults to the legacy callback
+    /// exactly once, so existing Observer implementations retain their behavior.
+    fn on_phase_context(&self, event: PhaseObservation) {
+        self.on_phase(event.phase);
+    }
 }
 
 /// Successful ordinary transaction-local TX assignment, reported at its action point.
@@ -1696,6 +1710,12 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Return this transaction's opaque process-local observer correlation token.
+    /// It is stable during this transaction and must not be persisted or treated as
+    /// a request identifier.
+    pub fn observer_transaction_id(&self) -> u64 {
+        self.observer_transaction_id
+    }
     /// Attach response headers after request setup and before response-header processing.
     /// Borrowed bytes remain caller-owned and are read directly. `Some(&[])` is present-empty.
     pub fn attach_response_headers(
@@ -2093,10 +2113,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             // Observer failures must not influence engine behavior. Catch only ordinary
             // Rust unwinding; panic=abort terminates before this handler can run.
             let _ = catch_unwind(AssertUnwindSafe(|| {
-                observer.on_phase(PhaseEvent {
-                    phase,
-                    boundary,
-                    result,
+                observer.on_phase_context(PhaseObservation {
+                    transaction_id: self.observer_transaction_id,
+                    phase: PhaseEvent {
+                        phase,
+                        boundary,
+                        result,
+                    },
                 })
             }));
         }
