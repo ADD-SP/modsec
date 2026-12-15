@@ -687,6 +687,38 @@ impl<'a> ActionContext<'a> {
     }
     /// Store owned byte values under a name for later registered actions in this transaction.
     /// Values are isolated per transaction and are not persisted or visible to native variables.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+    /// #[derive(Debug)] struct Produce;
+    /// impl Action for Produce {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         c.set_extension_values(b"FRUIT", vec![b"pear".to_vec()]);
+    ///         Ok(())
+    ///     }
+    /// }
+    /// #[derive(Debug)] struct Consume(std::sync::Arc<std::sync::Mutex<Vec<Vec<u8>>>>);
+    /// impl Action for Consume {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         if let Some(values) = c.extension_values(b"FRUIT") {
+    ///             self.0.lock().unwrap().extend_from_slice(values);
+    ///         }
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let observed = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    /// let mut actions = ActionRegistry::new();
+    /// actions.register("produce", Produce)?;
+    /// actions.register("consume", Consume(observed.clone()))?;
+    /// let rules = Engine.load_with_actions(r#"SecRuleEngine On
+    /// SecRule REQUEST_METHOD "@streq POST" "id:99001,phase:1,pass,produce"
+    /// SecRule REQUEST_METHOD "@streq POST" "id:99002,phase:2,pass,consume""#, &actions)?;
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// tx.process_request_body()?;
+    /// assert_eq!(*observed.lock().unwrap(), vec![b"pear".to_vec()]);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn set_extension_values(&mut self, name: impl AsRef<[u8]>, values: Vec<Vec<u8>>) {
         if let Some(extension) = self.extension.as_deref_mut() {
             extension.set_values(name, values);
