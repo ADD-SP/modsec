@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Replay unchanged transformation inventory through the public byte API."""
 import json
-import subprocess
 import re
+import base64
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +56,7 @@ def replay_entry(row, run_adapter):
     case = row["case"]
     name, value = case.get("name"), case.get("input")
     observation = error = None
+    result = {"stdout": b"", "stderr": b"", "returncode": None}
     dispatch_name = ALIASES.get(name, name)
     if dispatch_name not in SUPPORTED:
         error = "unsupported_transformation"
@@ -64,8 +66,14 @@ def replay_entry(row, run_adapter):
         error = "indeterminate_upstream_json2bin"
     else:
         request = f"transform-{dispatch_name}\t{byte_string(value).hex()}\n".encode()
-        raw, returncode = run_adapter(request)
-        observation, error = parse_adapter_output(raw, returncode)
+        result = run_adapter(request)
+        if isinstance(result, tuple):  # Compatibility for small in-process KATs.
+            result = {"stdout": result[0], "stderr": b"", "returncode": result[1]}
+        raw = result.get("stdout", b"")
+        returncode = result.get("returncode")
+        observation, error = parse_adapter_output(raw, returncode or 0)
+        if result.get("failure"):
+            observation, error = None, result["failure"]
     expected = case.get("output")
     expected_state, expected_bytes = decode_expected(case)
     verdict = ("not_asserted" if expected_state == "not_asserted" else
@@ -73,11 +81,28 @@ def replay_entry(row, run_adapter):
                "indeterminate_expectation" if expected_state == "indeterminate_expected_output" else
                "indeterminate_observation" if observation is None else
                "pass" if observation == expected_bytes else "fail")
-    return {"id": f"transformations:{row['source']}#{row['ordinal']}", "source": row["source"], "ordinal": row["ordinal"], "source_case": case, "expected_output_raw": expected, "expected_output_state": expected_state, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "assertion": verdict, "adapter_error": error}
+    return {"id": f"transformations:{row['source']}#{row['ordinal']}", "source": row["source"], "ordinal": row["ordinal"], "source_case": case, "expected_output_raw": expected, "expected_output_state": expected_state, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "assertion": verdict, "adapter_error": error,
+            "adapter_returncode": result.get("returncode") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None,
+            "adapter_stderr_base64": base64.b64encode(result.get("stderr", b"")).decode("ascii") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None,
+            "adapter_stdout_base64": base64.b64encode(raw).decode("ascii") if dispatch_name in SUPPORTED and isinstance(value, str) and not has_indeterminate(value) else None}
 
 def write_results(output, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(x, ensure_ascii=True) + "\n" for x in output), encoding="utf-8")
+
+def run_adapter(request):
+    """Run the adapter, converting process startup and timeout faults to rows."""
+    try:
+        proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True, timeout=60)
+        return {"stdout": proc.stdout, "stderr": proc.stderr, "returncode": proc.returncode}
+    except OSError as exc:
+        return {"stdout": b"", "stderr": str(exc).encode(), "returncode": None, "failure": "adapter_launch_error"}
+    except subprocess.TimeoutExpired as exc:
+        stdout, stderr = exc.stdout or b"", exc.stderr or b""
+        return {"stdout": stdout.encode() if isinstance(stdout, str) else stdout,
+                "stderr": stderr.encode() if isinstance(stderr, str) else stderr,
+                "returncode": None, "failure": "adapter_timeout"}
+
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
 SUPPORTED = {"none", "lowercase", "utf8toUnicode", "trim", "compressWhitespace", "cmdLine", "removeWhitespace", "removeNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode", "escapeSeqDecode", "cssDecode", "normalizePath", "normalizePathWin", "base64Decode", "base64DecodeExt", "length", "replaceComments", "removeComments", "removeCommentsChar", "parityEven7bit", "parityOdd7bit", "parityZero7bit"}
 
@@ -89,9 +114,6 @@ ALIASES = {"cmd_line": "cmdLine", "normalisePath": "normalizePath",
 def main():
     entries = [json.loads(line) for line in INVENTORY.read_text(encoding="utf-8").split("\n") if line]
     entries = [row for row in entries if row["category"] == "transformations"]
-    def run_adapter(request):
-        proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True)
-        return proc.stdout, proc.returncode
     output = [replay_entry(row, run_adapter) for row in entries]
     path = ROOT / "verification/unit-replay/results/transformations.jsonl"
     write_results(output, path)
