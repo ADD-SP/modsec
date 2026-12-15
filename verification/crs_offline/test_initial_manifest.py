@@ -37,9 +37,19 @@ class InitialManifestKAT(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = self.fixture(Path(d)); out = root / 'm.json'
             expected = ['crs-setup.conf.example', *[f'rules/{n}' for n in profile.RULES]]
-            initial_manifest.create(root, out, observed_order=expected)
+            ordered_profile = ''.join(f'Include {root / name}\n' for name in expected)
+            self.assertEqual(initial_manifest.validate_profile_text(
+                ordered_profile, root.resolve(), expected), expected)
+            initial_manifest.create(root, out)
+            drifted_profile = ''.join(f'Include {root / name}\n'
+                                      for name in reversed(expected))
             with self.assertRaises(ValueError):
-                initial_manifest.create(root, out, observed_order=list(reversed(expected)))
+                initial_manifest.validate_profile_text(
+                    drifted_profile, root.resolve(), expected)
+            with self.assertRaises(ValueError):
+                initial_manifest.validate_profile_text(
+                    ''.join(f'Include {root / name}\n' for name in expected[:-1]),
+                    root.resolve(), expected)
             with self.assertRaises(ValueError):
                 initial_manifest.create(root, out, observed_order=expected[:-1])
 

@@ -17,6 +17,23 @@ def validate_order(observed, expected):
     if list(observed) != list(expected):
         raise ValueError("ordered include profile differs from expected source order")
 
+def validate_profile_text(profile_text, crs, expected):
+    """Validate an observed generated-profile document, not merely generator constants."""
+    ordered = []
+    for line in profile_text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if not line.startswith("Include "):
+            raise ValueError(f"unsupported generated profile directive: {line}")
+        target = Path(line[len("Include "):])
+        try:
+            ordered.append(str(target.resolve().relative_to(crs)))
+        except ValueError as exc:
+            raise ValueError("profile include escapes source root") from exc
+    validate_order(ordered, expected)
+    return ordered
+
 def read_harness(crs):
     paths = {name: crs / name for name in HARNESS}
     missing = [name for name, path in paths.items() if not path.is_file()]
@@ -60,10 +77,12 @@ def create(crs, output, version="4.31.0", *, observed_order=None):
     initial_settings, log_path = read_harness(crs)
     p = output.parent / "generated-load-profile.conf"
     generated.write_profile(crs, p)
-    lines = [x.removeprefix("Include ") for x in p.read_text().splitlines()]
-    ordered = [str(Path(x).resolve().relative_to(crs)) for x in lines]
     expected = ["crs-setup.conf.example", *[f"rules/{n}" for n in generated.RULES]]
-    validate_order(ordered if observed_order is None else observed_order, expected)
+    generated_text = p.read_text()
+    ordered = validate_profile_text(generated_text, crs, expected)
+    # Optional observed_order is retained for callers that already have parsed paths.
+    if observed_order is not None:
+        validate_order(observed_order, expected)
     harness = {x: sha(crs / x) for x in HARNESS}
     manifest = {
       "schema":"crs-offline-initial-profile-v1", "crs_version":"4.31.0",
