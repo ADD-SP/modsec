@@ -126,6 +126,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "ARGS_COMBINED_SIZE",
         "REQUEST_BODY",
         "REQUEST_BODY_LENGTH",
+        "FULL_REQUEST",
+        "FULL_REQUEST_LENGTH",
         "RESPONSE_BODY",
         "RESPONSE_HEADERS",
         "RESPONSE_HEADERS_NAMES",
@@ -676,6 +678,36 @@ impl RequestVariables {
                         .into_bytes(),
                 ),
             }]),
+            // Native v3 assembles this only in phase 2, after request-body
+            // access has completed. Keep the aggregate lazy and byte-oriented.
+            b"FULL_REQUEST" | b"FULL_REQUEST_LENGTH" => {
+                // v3.0.17 publishes empty scalar instances before body
+                // publication; notably the numeric operators consume that
+                // empty value rather than a synthesized zero.
+                let Some(body) = request.request_body() else {
+                    return Some(vec![Value {
+                        key: None,
+                        bytes: Cow::Borrowed(b""),
+                    }]);
+                };
+                let length = request.headers().iter().map(|header| {
+                    header.name.len() + 2 + header.value.len() + 1
+                }).sum::<usize>() + 2 + body.len();
+                if name == b"FULL_REQUEST_LENGTH" {
+                    Some(vec![Value { key: None, bytes: Cow::Owned(length.to_string().into_bytes()) }])
+                } else {
+                    let mut bytes = Vec::with_capacity(length);
+                    for header in request.headers() {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                    bytes.extend_from_slice(b"\n\n");
+                    bytes.extend_from_slice(body);
+                    Some(vec![Value { key: None, bytes: Cow::Owned(bytes) }])
+                }
+            }
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
             b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {
