@@ -3202,8 +3202,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self.messages
     }
 
-    /// Return original expanded bytes for a retained ordinary phase-1 logdata value.
-    /// Returns `None` for an invalid index, absent logdata, or unsupported message path.
+    /// Return original expanded bytes for a retained ordinary logdata value.
+    /// Supports retained logdata from ordinary rules in any phase. Returns `None`
+    /// for an invalid index, absent logdata, or unsupported message path.
     /// This is distinct from the display-oriented `RuleMessage::logdata` string.
     pub fn message_logdata_bytes(&self, index: usize) -> Option<&[u8]> {
         let retained = self.message_logdata_bytes.get(index)?.as_deref()?;
