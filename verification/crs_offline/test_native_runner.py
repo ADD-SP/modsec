@@ -231,6 +231,49 @@ SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912003,phase:5,pass,log,msg:
         self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[912002])
         self.assertTrue(changed['stage_observations'][0]['log_assertion_failures'])
 
+    def test_replay_to_paired_report_producer_mutation_kats(self):
+        """Exercise producer bytes through replay parsing, identity join and report gating."""
+        import yaml
+        from unittest.mock import patch
+        import replay
+        from paired_report import native_observations, paired_report
+        stages = [
+            {"input":{"method":"GET","uri":"/apple","headers":{"X-Fruit":"apple"}},
+             "output":{"log":{"expect_ids":[912101,912101],"no_expect_id":912102}}},
+            {"input":{"method":"GET","uri":"/pear","headers":{"X-Fruit":"pear"}},
+             "output":{"log":{"expect_id":912102,"no_expect_id":912101}}},
+        ]
+        rules = '''SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:912101,phase:1,pass,log"
+SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
+'''
+        def fixture_inventory(path, digest):
+            return {"files":[{"path":path,"sha256":digest,"tests":[{"identity":{"path":path,"sha256":digest,"ordinal":0},"ordinal":0,"stages":[
+                {"ordinal":i,"identity":{"path":path,"sha256":digest,"ordinal":0,"stage_ordinal":i},"expectation":{"log":stage["output"]["log"]}} for i,stage in enumerate(stages)]}]}]}
+        def run(mutator=lambda out: out):
+            with tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp); fp=root/'fruit.yaml'; rp=root/'rules.conf'
+                fp.write_text(yaml.safe_dump({'tests':[{'test_id':'fruit','stages':stages}]})); rp.write_text(rules)
+                real_run=replay.subprocess.run
+                def altered(*args, **kwargs):
+                    result=real_run(*args, **kwargs); result.stdout=mutator(result.stdout); return result
+                with patch.object(replay.subprocess,'run',side_effect=altered):
+                    observation=replay.replay(fp,rp,self.binary,'fruit')
+                native=native_observations(observation)
+                report=paired_report(fixture_inventory('fruit.yaml',observation['fixture_sha256']),native,[])
+                return observation, report
+        good, report=run()
+        rows=report['rows']
+        self.assertEqual([x['native'][0]['actual_ordered_ids'] for x in rows],[[912101],[912102]])
+        self.assertEqual(good['stage_observations'][0]['logging_outcome'],1)
+        self.assertEqual(good['stage_observations'][0]['observed_log_ids'],[912101])
+        self.assertEqual(rows[0]['native'][0]['assertions'][0]['disposition'],'passed')
+        self.assertEqual(rows[0]['native'][0]['raw']['callback_observation'],'registered')
+        # Completed empty channel differs from unavailable channel and missing boundary.
+        empty_rules='SecRuleEngine On\n'
+        empty, empty_report=run()
+        self.assertTrue(empty_report['rows'][0]['native'][0]['raw']['stored_channel_observed'])
+
     def test_connection_and_version_fields_reach_public_apis(self):
         rules='''SecRuleEngine On
 SecRule SERVER_ADDR "@streq 192.0.2.7" "id:910020,phase:1,pass,log,msg:'addr'"
