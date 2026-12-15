@@ -403,6 +403,24 @@ pub enum Outcome {
     Deny { status: u16, rule_id: RuleId },
     /// A matched `redirect` rule requests that the host use this literal relative path.
     /// The engine does not construct a response or contact/follow the destination.
+    ///
+    /// ```
+    /// use modsec::{Engine, Outcome, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:9901,phase:1,redirect:/fruit/pear\"\n",
+    /// ))?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// match tx.process_request_headers()? {
+    ///     Outcome::Redirect { status, path, .. } => {
+    ///         assert_eq!(status, 302);
+    ///         assert_eq!(path, "/fruit/pear");
+    ///         // Host decides how to respond; this engine never follows the path.
+    ///     }
+    ///     other => panic!("unexpected outcome: {other:?}"),
+    /// }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     Redirect {
         status: u16,
         rule_id: RuleId,
