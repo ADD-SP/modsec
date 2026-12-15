@@ -144,26 +144,44 @@ pub struct LoadError {
     line: usize,
     message: String,
     byte_range: Option<validation::ByteRangeError>,
+    kind: LoadErrorKind,
 }
+/// Stable category for a rule-loading failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoadErrorKind { Syntax, Unsupported, Configuration }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
         Self {
             line,
             message: message.into(),
             byte_range: None,
+            kind: LoadErrorKind::Syntax,
         }
+    }
+    fn unsupported(line: usize, message: impl Into<String>) -> Self {
+        let mut error = Self::new(line, message);
+        error.kind = LoadErrorKind::Unsupported;
+        error
+    }
+    fn configuration(line: usize, message: impl Into<String>) -> Self {
+        let mut error = Self::new(line, message);
+        error.kind = LoadErrorKind::Configuration;
+        error
     }
     fn with_byte_range(line: usize, error: validation::ByteRangeError) -> Self {
         Self {
             line,
             message: format!("invalid byte range: {error}"),
             byte_range: Some(error),
+            kind: LoadErrorKind::Syntax,
         }
     }
     /// One-based source line associated with the error.
     pub fn line(&self) -> usize {
         self.line
     }
+    /// Stable public classification; independent of the human-readable message.
+    pub fn kind(&self) -> LoadErrorKind { self.kind }
 }
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -1387,7 +1405,7 @@ impl Engine {
             match source_line {
                 Some(line) => SourceError::RuleAt {
                     path: line.path.clone(),
-                    source: LoadError::new(line.line, error.message),
+                    source: LoadError { line: line.line, ..error },
                 },
                 None => SourceError::Rule(error),
             }

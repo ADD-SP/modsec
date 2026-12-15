@@ -980,8 +980,8 @@ pub(super) fn compile(
                     _ if name.starts_with('@') => operators
                         .get(&name[1..])
                         .map(MethodOperator::Custom)
-                        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?,
-                    _ => return Err(LoadError::new(line, "unsupported operator")),
+                        .ok_or_else(|| LoadError::unsupported(line, "unsupported operator"))?,
+                    _ => return Err(LoadError::unsupported(line, "unsupported operator")),
                 };
                 let parsed = parsed_actions;
                 let (
