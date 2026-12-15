@@ -20,8 +20,10 @@ fn main() {
 
     cc::Build::new()
         .include(source)
+        .include(".")
         .file(source.join("libinjection_sqli.c"))
         .file(source.join("libinjection_html5.c"))
         .file(source.join("libinjection_xss.c"))
+        .file("detector_abi.c")
         .compile("libinjection");
 }
