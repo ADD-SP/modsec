@@ -462,6 +462,16 @@ pub(super) fn request_headers(
                                 key: Some(b"RULE:id"),
                                 bytes: std::borrow::Cow::Owned(rule.id.to_string().into_bytes()),
                             }])
+                        } else if selector.eq_ignore_ascii_case("RULE:msg") {
+                            // The official v3.0.17 variable-RULE regression checks
+                            // RULE:msg on the same rule that declares msg. It is
+                            // current-rule metadata, not state carried from a prior rule.
+                            rule.message.as_deref().map(|message| {
+                                vec![crate::variables::Value {
+                                    key: Some(b"RULE:msg"),
+                                    bytes: std::borrow::Cow::Borrowed(message.as_bytes()),
+                                }]
+                            })
                         } else {
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
