@@ -1,10 +1,10 @@
 native=ModSecurity v3.0.17 (Linux)
-macro=ARGS_COMBINED_SIZE load=8
-single uri=1 headers=1 first=[9.000000] append=1 body=1 second=[10.000000] label=<absent> direct_first=[match] direct_second=[match]
-duplicate uri=1 headers=1 first=[18.000000] append=1 body=1 second=[28.000000] label=<absent> direct_first=<absent> direct_second=<absent>
-reversed uri=1 headers=1 first=[17.000000] append=1 body=1 second=[27.000000] label=<absent> direct_first=<absent> direct_second=<absent>
-absent uri=1 headers=1 first=[8.000000] append=1 body=1 second=[18.000000] label=<absent> direct_first=<absent> direct_second=<absent>
-empty uri=1 headers=1 first=[5.000000] append=1 body=1 second=[10.000000] label=<absent> direct_first=<absent> direct_second=[match]
-query_only uri=1 headers=1 first=[9.000000] append=1 body=1 second=[9.000000] label=<absent> direct_first=[match] direct_second=<absent>
-form_only uri=1 headers=1 first=[] append=1 body=1 second=[9.000000] label=<absent> direct_first=<absent> direct_second=<absent>
-fresh uri=1 headers=1 first=[] append=1 body=1 second=[] label=<absent> direct_first=<absent> direct_second=<absent>
+macro=ARGS_COMBINED_SIZE load=9
+single uri=1 headers=1 first=[9.000000] append=1 body=1 second=[10.000000] first_match=[phase1_9] first_zero=<absent> second_match=[phase2_10] second_zero=<absent> direct_first=[match] direct_second=[match]
+duplicate uri=1 headers=1 first=[18.000000] append=1 body=1 second=[28.000000] first_match=<absent> first_zero=<absent> second_match=<absent> second_zero=<absent> direct_first=<absent> direct_second=<absent>
+reversed uri=1 headers=1 first=[17.000000] append=1 body=1 second=[27.000000] first_match=<absent> first_zero=<absent> second_match=<absent> second_zero=<absent> direct_first=<absent> direct_second=<absent>
+absent uri=1 headers=1 first=[8.000000] append=1 body=1 second=[18.000000] first_match=<absent> first_zero=<absent> second_match=<absent> second_zero=<absent> direct_first=<absent> direct_second=<absent>
+empty uri=1 headers=1 first=[5.000000] append=1 body=1 second=[10.000000] first_match=<absent> first_zero=<absent> second_match=[phase2_10] second_zero=<absent> direct_first=<absent> direct_second=[match]
+query_only uri=1 headers=1 first=[9.000000] append=1 body=1 second=[9.000000] first_match=[phase1_9] first_zero=<absent> second_match=[phase2_9] second_zero=<absent> direct_first=[match] direct_second=<absent>
+form_only uri=1 headers=1 first=[] append=1 body=1 second=[9.000000] first_match=<absent> first_zero=[phase1_zero] second_match=[phase2_9] second_zero=<absent> direct_first=<absent> direct_second=<absent>
+fresh uri=1 headers=1 first=[] append=1 body=1 second=[] first_match=<absent> first_zero=[phase1_zero] second_match=<absent> second_zero=[phase2_zero] direct_first=<absent> direct_second=<absent>

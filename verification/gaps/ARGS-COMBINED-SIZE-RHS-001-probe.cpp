@@ -28,10 +28,11 @@ int main() {
     "SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\n"
     "SecAction \"id:7001,phase:1,pass,nolog,setvar:'tx.red=red',setvar:'tx.blue=blue',setvar:'tx.green=green',setvar:'tx.yellow=yellow',setvar:'tx.first=%{" + macro + "}'\"\n"
     "SecAction \"id:7002,phase:2,pass,nolog,setvar:'tx.second=%{" + macro + "}'\"\n"
-    "SecRule TX:second \"@streq red\" \"id:7003,phase:2,pass,nolog,setvar:'tx.label=red'\"\n"
-    "SecRule TX:second \"@streq blue\" \"id:7004,phase:2,pass,nolog,setvar:'tx.label=blue'\"\n"
-    "SecRule TX:second \"@streq green\" \"id:7005,phase:2,pass,nolog,setvar:'tx.label=green'\"\n"
-    "SecRule TX:second \"@streq yellow\" \"id:7006,phase:2,pass,nolog,setvar:'tx.label=yellow'\"\n";
+    "SecRule TX:first \"@eq 9\" \"id:7003,phase:1,pass,nolog,setvar:'tx.first_match=phase1_9'\"\n"
+    "SecRule TX:first \"@eq 0\" \"id:7004,phase:1,pass,nolog,setvar:'tx.first_zero=phase1_zero'\"\n"
+    "SecRule TX:second \"@eq 9\" \"id:7005,phase:2,pass,nolog,setvar:'tx.second_match=phase2_9'\"\n"
+    "SecRule TX:second \"@eq 10\" \"id:7006,phase:2,pass,nolog,setvar:'tx.second_match=phase2_10'\"\n"
+    "SecRule TX:second \"@eq 0\" \"id:7009,phase:2,pass,nolog,setvar:'tx.second_zero=phase2_zero'\"\n";
    rules +=
     "SecRule ARGS_COMBINED_SIZE \"@eq 9\" \"id:7007,phase:1,pass,nolog,setvar:'tx.direct_first=match'\"\n"
     "SecRule ARGS_COMBINED_SIZE \"@eq 10\" \"id:7008,phase:2,pass,nolog,setvar:'tx.direct_second=match'\"\n";
@@ -55,7 +56,7 @@ int main() {
     std::cout << " first=" << value("first");
     std::cout << " append=" << tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()),body.size());
     std::cout << " body=" << tx.processRequestBody();
-    std::cout << " second=" << value("second") << " label=" << value("label") << " direct_first=" << value("direct_first") << " direct_second=" << value("direct_second") << "\n";
+    std::cout << " second=" << value("second") << " first_match=" << value("first_match") << " first_zero=" << value("first_zero") << " second_match=" << value("second_match") << " second_zero=" << value("second_zero") << " direct_first=" << value("direct_first") << " direct_second=" << value("direct_second") << "\n";
    }
   }
  }
