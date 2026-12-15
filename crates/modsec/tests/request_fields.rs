@@ -3356,6 +3356,10 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 tx.request_body_arguments()
                     .is_none_or(|args| args.is_empty())
             );
+            assert_eq!(
+                tx.request_body_error_message(),
+                Some("Request body excluding files is bigger than the maximum expected.")
+            );
         } else {
             assert_eq!(
                 result,
@@ -3365,6 +3369,7 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 }
             );
             assert!(!tx.request_body_error());
+            assert_eq!(tx.request_body_error_message(), None);
         }
     }
     let mut fresh = rules.transaction(
@@ -3380,6 +3385,7 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
             rule_id: 98122
         }
     );
+    assert_eq!(fresh.request_body_error_message(), None);
 }
 
 #[test]

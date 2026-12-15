@@ -4386,7 +4386,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             if self.request_body_processor == "JSON" {
                 self.state.set_request_body_processor_error(true);
             }
-            self.request_body_error_message = Some("request body exceeded configured limit".into());
+            self.request_body_error_message = Some(
+                "Request body excluding files is bigger than the maximum expected.".into(),
+            );
         }
         if decision.rejected() {
             self.body_processed = true;
@@ -4396,7 +4398,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.body_processed = true;
             return Ok(Outcome::Continue);
         }
-        if !self.body_processed
+        if !decision.inbound_data_error()
+            && !self.body_processed
             && self.request_body_processor == "XML"
             && self.ruleset.parse_xml_into_args != request_body::XmlArgsMode::Off
             && self.request.request_body().is_some()
@@ -4446,7 +4449,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
             }
         }
-        if !self.body_processed
+        if !decision.inbound_data_error()
+            && !self.body_processed
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
@@ -4478,7 +4482,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
             }
         }
-        if !self.body_processed
+        if !decision.inbound_data_error()
+            && !self.body_processed
             && self.request_body_processor == "JSON"
             && self.request.request_body().is_some()
         {
