@@ -1,0 +1,578 @@
+{
+  "reject": {
+    "whole": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "split": {
+      "append_returns": [
+        1,
+        1,
+        1
+      ],
+      "append_lengths": [
+        2,
+        4,
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "split-empty": {
+      "append_returns": [
+        1,
+        1,
+        1
+      ],
+      "append_lengths": [
+        2,
+        2,
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "empty-only": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        0
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "absent": {
+      "append_returns": [],
+      "append_lengths": [],
+      "append_interventions": [],
+      "phase2_body": "",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "boundary-whole": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "boundary-split": {
+      "append_returns": [
+        1,
+        1
+      ],
+      "append_lengths": [
+        4,
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "beyond-whole": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        0
+      ],
+      "append_interventions": [
+        [
+          1,
+          403
+        ]
+      ],
+      "phase2_body": "",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "1",
+      "processor_error": "0"
+    },
+    "beyond-split": {
+      "append_returns": [
+        1,
+        1
+      ],
+      "append_lengths": [
+        4,
+        4
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          1,
+          403
+        ]
+      ],
+      "phase2_body": "bana",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "1",
+      "processor_error": "0"
+    },
+    "beyond-after-boundary": {
+      "append_returns": [
+        1,
+        1
+      ],
+      "append_lengths": [
+        8,
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          1,
+          403
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "1",
+      "processor_error": "0"
+    },
+    "fresh-whole": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    }
+  },
+  "partial": {
+    "whole": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "split": {
+      "append_returns": [
+        1,
+        1,
+        1
+      ],
+      "append_lengths": [
+        2,
+        4,
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "split-empty": {
+      "append_returns": [
+        1,
+        1,
+        1
+      ],
+      "append_lengths": [
+        2,
+        2,
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "empty-only": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        0
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "absent": {
+      "append_returns": [],
+      "append_lengths": [],
+      "append_interventions": [],
+      "phase2_body": "",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "boundary-whole": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "boundary-split": {
+      "append_returns": [
+        1,
+        1
+      ],
+      "append_lengths": [
+        4,
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    },
+    "beyond-whole": {
+      "append_returns": [
+        0
+      ],
+      "append_lengths": [
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "1",
+      "processor_error": "0"
+    },
+    "beyond-split": {
+      "append_returns": [
+        1,
+        0
+      ],
+      "append_lengths": [
+        4,
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "1",
+      "processor_error": "0"
+    },
+    "beyond-after-boundary": {
+      "append_returns": [
+        1,
+        0
+      ],
+      "append_lengths": [
+        8,
+        8
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ],
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "bananaaa",
+      "control": false,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "1",
+      "processor_error": "0"
+    },
+    "fresh-whole": {
+      "append_returns": [
+        1
+      ],
+      "append_lengths": [
+        6
+      ],
+      "append_interventions": [
+        [
+          0,
+          200
+        ]
+      ],
+      "phase2_body": "banana",
+      "control": true,
+      "phase_returns": {
+        "phase1": 1,
+        "phase2": 1,
+        "logging": 1
+      },
+      "inbound": "0",
+      "processor_error": "0"
+    }
+  }
+}
