@@ -93,6 +93,24 @@ fn configured_failure_and_unknown_custom_names_are_explicit() {
 }
 
 #[test]
+fn custom_operator_receives_expanded_tx_operand_for_ordinary_request_variable() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@unconditionalMatch\" \"id:93005,phase:1,pass,setvar:tx.expected=POST\"\n",
+        "SecRule REQUEST_METHOD \"@fruit %{TX.expected}\" \"id:93006,phase:1,deny,status:419\""
+    );
+    let rules = Engine.load_with_config(source, &config()).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 93006
+        }
+    );
+}
+
+#[test]
 fn file_loader_uses_the_same_combined_configuration() {
     let path =
         std::env::temp_dir().join(format!("modsec-config-actions-{}.conf", std::process::id()));
