@@ -12,28 +12,23 @@ Reference: `/opt/modsecurity-3.0.17`, installed `/usr/local` library;
 `pkg-config --modversion modsecurity` and public `whoAmI()` both identify 3.0.17.
 Release archive `/opt/modsecurity-v3.0.17.tar.gz` SHA-256:
 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
-`provenance.py` compared 483 C/C++/lexer/parser source and header files under
-`src/` and `headers/` to that archive: no mismatches. Archive top-level directory
-is `modsecurity-v3.0.17`, mapped to installed source directory without the `v`.
-No instrumentation or patches. Library identity, hash, linked components, package
+The original comparison recorded 483 C/C++/lexer/parser source and header files
+under `src/` and `headers/` matching that archive; the one-off provenance script
+was not retained, so this check is reported but is not directly replayable from
+this bundle. Archive top-level directory is `modsecurity-v3.0.17`, mapped to
+installed source directory without the `v`. No instrumentation or patches. Library identity, hash, linked components, package
 versions and relevant environment variables are preserved in `environment.txt`.
 Native build invocation in image: `./configure --prefix=/usr/local --disable-static`.
 `upstream-configure.log` records component versions/options. It retains a stale
 `v3.0.16-70-g19257539` configure banner; runtime and pkg-config identify 3.0.17,
 and checked source/headers match the prescribed release archive.
 
-Debian 13, g++ 14.2.0. Client compiled separately:
+Debian 13, g++ 14.2.0. The bundle now includes an executable replay script;
+the original one-off compiled executable and build logs were not retained here.
 
-```sh
-cd /tmp/bytag-native
-./run.sh
-# Focused example, same input path and exact config used in measurement:
-./client fixtures/after.conf inputs.txt > after-reproduced.txt 2>&1
-```
-
-To reproduce in a fresh image with the prescribed local reference, extract the
-bundle under `/tmp`, then run `/tmp/bytag-native/run.sh`. This regenerates the
-exact configs and inputs with `generate.py`, compiles the public API client with:
+In a fresh directory on the supplied reference image, copy this bundle and run
+`./run.sh`. It reuses the exact checked-in fixture and input files, compiles the
+public API client with:
 
 ```sh
 g++ -std=c++17 -Wall -Wextra -Werror client.cpp \
@@ -50,11 +45,14 @@ server-log output is preserved verbatim along with the retained-label output.
 
 ## Exact scope and observations
 
-16 load fixtures; 14 accepted, 2 rejected; 182 completed transactions.
-Every executed `processURI` and `processRequestHeaders` returned 1.
-`build.stdout` and `build.stderr` are empty: compilation passed with warnings as
-errors. Every client process exited 0 (`exits.tsv`); a rejected load is reported
-as `load=-1`, not inferred from process exit.
+Original measurement: 16 load fixtures; 14 accepted, 2 rejected; 182 completed
+transactions. Every executed `processURI` and `processRequestHeaders` returned 1.
+Compilation passed with warnings as errors. Every client process exited 0
+(`exits.tsv`); a rejected load is reported as `load=-1`, not inferred from
+process exit. In a new temporary directory, `./run.sh` was rehearsed against
+the supplied local install: version reported v3.0.17 and all 16 fixture client
+processes exited 0. The resulting `reproduced/` files are fresh raw output; the
+two bad-target files should contain the expected `load=-1` diagnostics.
 
 Shared config: engine On, request-body access Off, audit engine Off.
 Original selector `ARGS:pear`, operator `@streq ripe`, `phase:1,pass,log`.
@@ -113,13 +111,15 @@ Update: `SecRuleUpdateTargetByTag "apple" "ARGS:plum"`.
 ## Evidence map and normalization
 
 `fixtures/*.conf`: exact loaded text. `inputs.txt`: exact URI strings and order.
-`client.cpp` and executable `client`: source and measured compiled client.
-`generate.py`, `run.sh`: reproduction commands. `out/*.txt`: original merged
-stdout/stderr, including default native server logs and nondeterministic IDs.
-`out/*.retained`: mechanically selected version/load/URI/label lines only.
-`retained.json`: corresponding structured URI/result/label records.
-`summarize.py` only filters retained output; it does not rewrite raw evidence or
-assert semantic expectations. No timestamps or IDs are modified in raw output.
+`client.cpp`: client source; the executable is built locally by `run.sh` and is
+not stored in the evidence bundle.
+`run.sh`: executable replay of the supplied inputs and fixtures; it writes
+raw stdout/stderr and process statuses under `reproduced/`. No generator or
+source-provenance script is included. `out/*.txt`: original merged stdout/stderr,
+including default native server logs and nondeterministic IDs. `out/*.retained`:
+mechanically selected version/load/URI/label lines only. `retained.json`:
+corresponding structured URI/result/label records. The retained views are evidence,
+not generated assertions; the replay script does not compare against them. No timestamps or IDs are modified in raw output.
 The retained view intentionally omits default server log lines rather than
 claiming they are byte-identical across runs. Rule labels/data and order are
 not normalized. Match data and IDs in the report are directly measured.
