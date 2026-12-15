@@ -1201,14 +1201,11 @@ impl Engine {
                         continue;
                     }
                     "SecArgumentSeparator" => {
-                        // v3.0.17 accepts an optional matching quote pair and
-                        // consumes the first whitespace-delimited value.
-                        let value = directive
-                            .body
-                            .trim()
-                            .split_ascii_whitespace()
-                            .next()
-                            .unwrap_or("");
+                        // v3.0.17 only applies this setting when the argument
+                        // consists of one token. A trailing token is accepted
+                        // by the loader but leaves the prior setting intact.
+                        let mut tokens = directive.body.split_ascii_whitespace();
+                        let value = tokens.next().unwrap_or("");
                         let value = if (value.starts_with('\'') && value.ends_with('\''))
                             || (value.starts_with('"') && value.ends_with('"'))
                         {
@@ -1220,7 +1217,9 @@ impl Engine {
                         if bytes.len() != 1 || !bytes[0].is_ascii() {
                             return Err(LoadError::new(line, "invalid SecArgumentSeparator value"));
                         }
-                        argument_separator = bytes[0];
+                        if tokens.next().is_none() {
+                            argument_separator = bytes[0];
+                        }
                         continue;
                     }
                     "SecArgumentsLimit" => {

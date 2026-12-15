@@ -2158,7 +2158,6 @@ fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
         ("SecArgumentSeparator :\\n", b':'),
         ("SecArgumentSeparator ':'\\n", b':'),
         ("SecArgumentSeparator \":\"\\n", b':'),
-        ("SecArgumentSeparator ':' trailing\\n", b':'),
     ] {
         let config = config.replace("\\n", "\n");
         assert_eq!(
@@ -2168,6 +2167,61 @@ fn sec_argument_separator_accepts_native_quote_forms_and_uses_the_value() {
     }
     for config in ["SecArgumentSeparator ''\n", "SecArgumentSeparator '::'\n"] {
         assert!(Engine.load(config).is_err());
+    }
+    // Native v3.0.17 accepts trailing text but does not apply the setting.
+    assert_eq!(
+        Engine
+            .load("SecArgumentSeparator ':' trailing\n")
+            .unwrap()
+            .argument_separator(),
+        b'&'
+    );
+}
+
+#[test]
+fn quoted_separator_retains_native_query_field_split_and_marker_controls() {
+    use modsec::{Engine, Outcome, Request};
+    for (separator, label) in [
+        (":", "unquoted"),
+        ("':'", "single-quoted"),
+        ("\":\"", "double-quoted"),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecArgumentSeparator {separator}\nSecRule ARGS_GET:fruit \"@streq apple\" \"id:789001,phase:1,deny,status:451\"\n"
+        );
+        let rules = Engine
+            .load(&config)
+            .unwrap_or_else(|e| panic!("{label}: {e}"));
+        let outcome = rules
+            .transaction(Request::with_uri(b"GET", b"/?fruit=pear:fruit=apple"))
+            .process_request_headers()
+            .unwrap();
+        assert_eq!(
+            outcome,
+            Outcome::Deny {
+                status: 451,
+                rule_id: 789001
+            },
+            "{label}"
+        );
+
+        // Same actual split, but the second retained value is not the marker.
+        let negative = rules
+            .transaction(Request::with_uri(b"GET", b"/?fruit=pear:fruit=banana"))
+            .process_request_headers()
+            .unwrap();
+        assert_eq!(negative, Outcome::Continue, "{label} negative value");
+        // With the same rule and config, '&' is not the configured delimiter;
+        // apple is therefore not a second fruit field.
+        let delimiter_control = rules
+            .transaction(Request::with_uri(b"GET", b"/?fruit=pear&fruit=apple"))
+            .process_request_headers()
+            .unwrap();
+        assert_eq!(
+            delimiter_control,
+            Outcome::Continue,
+            "{label} delimiter control"
+        );
     }
 }
 

@@ -1,0 +1,14 @@
+separator=: load=1 uri=/?fruit=pear:fruit=apple intervention=1 status=451
+ uri=/?fruit=pear:fruit=banana intervention=0
+ uri=/?fruit=pear&fruit=apple intervention=0
+separator=':' load=1 uri=/?fruit=pear:fruit=apple intervention=1 status=451
+ uri=/?fruit=pear:fruit=banana intervention=0
+ uri=/?fruit=pear&fruit=apple intervention=0
+separator=":" load=1 uri=/?fruit=pear:fruit=apple intervention=1 status=451
+ uri=/?fruit=pear:fruit=banana intervention=0
+ uri=/?fruit=pear&fruit=apple intervention=0
+separator=':' trailing load=1 uri=/?fruit=pear:fruit=apple intervention=0
+ uri=/?fruit=pear:fruit=banana intervention=0
+ uri=/?fruit=pear&fruit=apple intervention=1 status=451
+separator='' load=-1 error=Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 16. Argument separator should be set to a single character. 
+separator='::' load=-1 error=Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 16. Argument separator should be set to a single character. 
