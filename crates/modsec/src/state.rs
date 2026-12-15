@@ -272,6 +272,14 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("UNIQUE_ID") {
+                let value = request
+                    .and_then(crate::Request::unique_id)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("REQUEST_LINE")
                 || reference.eq_ignore_ascii_case("REQUEST_URI")
                 || reference.eq_ignore_ascii_case("REQUEST_URI_RAW")
@@ -340,6 +348,20 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("TIME_EPOCH") {
+                let Some(request) = request else {
+                    return Err(StateError::MissingVariable(reference.to_owned()));
+                };
+                let values = crate::RequestVariables::try_resolve(request, b"TIME_EPOCH")
+                    .map_err(|error| StateError::InvalidMacro(format!("TIME_EPOCH: {error}")))?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let value = values
+                    .first()
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(&value.bytes);
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("SERVER_NAME") {
                 let value = request
                     .and_then(crate::Request::server_name)
@@ -349,33 +371,46 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
-            let argument_source = if reference_bytes
+            let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
+                prefix.eq_ignore_ascii_case(b"ARGS")
+                    && reference_bytes
+                        .get(4)
+                        .is_some_and(|separator| matches!(separator, b':' | b'.'))
+            }) {
+                Some((None, &reference_bytes[5..]))
+            } else if reference_bytes
                 .get(..9)
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
             {
-                Some((true, &reference_bytes[9..]))
+                Some((Some(true), &reference_bytes[9..]))
             } else if reference_bytes
                 .get(..10)
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
             {
-                Some((false, &reference_bytes[10..]))
+                Some((Some(false), &reference_bytes[10..]))
             } else {
                 None
             };
-            if let Some((get, name)) = argument_source {
+            if let Some((source, name)) = argument_source {
                 if name.is_empty() {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
                 let req =
                     request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                let arguments = if get {
-                    req.query_arguments()
-                } else {
-                    req.form_arguments()
+                let arguments: Vec<&crate::Argument<'_>> = match source {
+                    Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
+                    Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
+                    None => match req.argument_view() {
+                        crate::ArgumentView::Query(args) | crate::ArgumentView::Form(args) => {
+                            args.iter().collect()
+                        }
+                        crate::ArgumentView::Combined { query, form } => {
+                            query.iter().chain(form).collect()
+                        }
+                    },
                 };
                 if let Some(value) = arguments
-                    .unwrap_or(&[])
-                    .iter()
+                    .into_iter()
                     .rev()
                     .find(|argument| argument.name.eq_ignore_ascii_case(name))
                 {
@@ -731,5 +766,19 @@ mod tests {
         );
         assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
         assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
+    }
+
+    #[test]
+    fn empty_keyed_argument_macros_are_invalid() {
+        let request = crate::Request::with_uri(b"GET", b"/");
+        for reference in [b"%{ARGS:}".as_slice(), b"%{ARGS.}".as_slice()] {
+            let mut state = TransactionState::default();
+            let mut action = b"setvar:TX.value=".to_vec();
+            action.extend_from_slice(reference);
+            assert!(matches!(
+                state.apply_setvar_bytes_with_request(&action, None, None, Some(&request)),
+                Err(StateError::InvalidMacro(_))
+            ));
+        }
     }
 }
