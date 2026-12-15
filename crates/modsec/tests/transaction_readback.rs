@@ -39,6 +39,30 @@ fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_lim
 }
 
 #[test]
+fn logging_projection_counts_repeated_query_names_without_changing_args_count() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 2\" \"id:98103,phase:2,pass,nolog,setvar:tx.names2=matched\"\nSecRule &ARGS_NAMES \"@eq 2\" \"id:98104,phase:5,pass,nolog,setvar:tx.names5=matched\"\nSecRule &ARGS \"@eq 2\" \"id:98105,phase:5,pass,nolog,setvar:tx.args5=matched\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple&fruit=pear"));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.tx_get("names2").unwrap(), Some(b"matched".as_slice()));
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.tx_get("names5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.tx_get("args5").unwrap(), Some(b"matched".as_slice()));
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    fresh.process_request_headers().unwrap();
+    fresh.process_request_body().unwrap();
+    assert_eq!(fresh.tx_get("names2").unwrap(), None);
+    fresh.process_response_headers().unwrap();
+    fresh.process_response_body().unwrap();
+    fresh.process_logging().unwrap();
+    assert_eq!(fresh.tx_get("names5").unwrap(), None);
+    assert_eq!(fresh.tx_get("args5").unwrap(), None);
+}
+
+#[test]
 fn logging_projection_preserves_explicit_host_argument_source_precedence() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98110,phase:2,pass,nolog,setvar:tx.p2=matched\"\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98111,phase:5,pass,nolog,setvar:tx.p5=matched\"\n")
