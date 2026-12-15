@@ -16,6 +16,6 @@
   length-fig load=2 request/response=1 intervention=0 status=0
   length-empty load=2 request/response=1 intervention=0 status=0
   ```
-- Observed native results: phase-3 `@gt 10` denied count `12` (451/id69301); values `9`, `10`, and missing continued. `@streq 12` control denied (452/id69302). `@eq 0`: present `0` denied (453/id69303), missing continued. Dynamic phase-3 `TX.limit=3` with `t:length` denied `pear` (419/id919); `fig`, empty, missing and `0` continued. Literal `t:length @gt 3` likewise matched `pear`, not `fig`. Request-header observations had no intervention.
+- Observed native results from the retained probe: phase-3 `@gt 10` denied count `12` (451) and continued count `9` and missing; `@eq 0` denied present `0` (453) and continued missing. Phase-3 dynamic `TX.limit=3` with `t:length` denied `pear` (419; transformed length 4) and continued `fig` and empty. All listed rules loaded, and each transaction's request/response processing returned 1. These outputs establish only these bounded cases.
 - Rust regression exercises response-phase evaluation, transformed length before comparison, numeric missing-versus-zero, string control, and transaction isolation. Run `cargo test -p modsec --locked --test request_variable_rules keyed_response_header_numeric_predicate_is_response_phase_only` and `cargo test -p modsec --locked --test response_header_numeric`.
 - Limits: bounded synthetic cases only; no live traffic, personal/real headers, instrumentation, or broad parity conclusion. This is direct public-API observation, not a Rust execution claim.
