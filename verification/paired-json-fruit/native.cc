@@ -33,7 +33,8 @@ int main() {
     std::cout<<"APPEND "<<tx.appendRequestBody((const unsigned char*)body.data(),body.size())<<"\nBODY "<<tx.processRequestBody()<<"\n";
     modsecurity::ModSecurityIntervention iv={};iv.status=200; int intervention=tx.intervention(&iv);
     std::cout<<"INTERVENTION "<<intervention<<" status="<<iv.status<<" disruptive="<<iv.disruptive<<"\n";
-    if(iv.url)free(iv.url);if(iv.log)free(iv.log);
+    if (iv.url) free(iv.url);
+    if (iv.log) free(iv.log);
     for(const auto&m:tx.m_rulesMessages)std::cout<<"MESSAGE id="<<m.m_rule.m_ruleId<<" phase="<<m.getPhase()<<" msg="<<m.m_message<<" data="<<m.m_data<<" match="<<m.m_match<<"\n";
   }
 }

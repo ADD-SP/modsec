@@ -58,9 +58,15 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
             }
             None => assert_eq!(actual, Outcome::Continue, "{name}"),
         }
-        let matched: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        let messages = tx.messages();
+        let matched: Vec<_> = messages.iter().map(|m| m.rule_id).collect();
         match expected {
-            Some((id, _)) => assert!(matched.contains(&id), "{name}: {matched:?}"),
+            Some((id, _)) => {
+                let message = messages.iter().find(|m| m.rule_id == id).unwrap();
+                assert!(matched.contains(&id), "{name}: {matched:?}");
+                assert!(message.message.is_some(), "{name}: retained message");
+                assert_eq!(tx.messages().len(), 1, "{name}: public messages");
+            }
             None => assert!(matched.is_empty(), "{name}: {matched:?}"),
         }
     }

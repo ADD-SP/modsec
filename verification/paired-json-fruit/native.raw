@@ -1,0 +1,57 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+CASE object-and-query INPUT uri=/fruit?apple=query body={"apple":"red"}
+
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 1 status=418 disruptive=1
+MESSAGE id=901002 phase=2 msg=json apple red data= match=Matched "Operator `StrEq' with parameter `red' against variable `ARGS:json.apple' (Value: `red' )
+CASE query-positive INPUT uri=/fruit?apple=query body={"apple":"green"}
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 1 status=419 disruptive=1
+MESSAGE id=901003 phase=2 msg=query apple query data= match=Matched "Operator `StrEq' with parameter `query' against variable `ARGS_GET:apple' (Value: `query' )
+CASE object-no-label INPUT uri=/fruit?pear=gold body={"pear":"gold"}
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 0 status=200 disruptive=0
+CASE array-labels INPUT uri=/fruit body=["plum","lime"]
+
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 1 status=420 disruptive=1
+MESSAGE id=901004 phase=2 msg=array zero plum data= match=Matched "Operator `StrEq' with parameter `plum' against variable `ARGS:json.array_0' (Value: `plum' )
+CASE array-no-label INPUT uri=/fruit?pear=gold body=["pear","gold"]
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 0 status=200 disruptive=0
