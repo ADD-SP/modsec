@@ -3325,6 +3325,7 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
         "SecRequestBodyLimit 100\n",
         "SecRequestBodyNoFilesLimit 13\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:98120,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecAction \"id:98123,phase:2,pass,log,msg:'processor error snapshot',logdata:'%{REQBODY_PROCESSOR_ERROR}'\"\n",
         "SecRule REQBODY_ERROR \"@eq 1\" \"id:98121,phase:2,deny,status:409\"\n",
         "SecRule ARGS:json.label \"@streq x\" \"id:98122,phase:2,deny,status:418\"\n",
     )).unwrap();
@@ -3356,6 +3357,7 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 tx.request_body_arguments()
                     .is_none_or(|args| args.is_empty())
             );
+            assert_eq!(tx.messages().iter().find(|m| m.rule_id == 98123).unwrap().logdata.as_deref(), Some(""));
         } else {
             assert_eq!(
                 result,
@@ -3365,6 +3367,7 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 }
             );
             assert!(!tx.request_body_error());
+            assert_eq!(tx.messages().iter().find(|m| m.rule_id == 98123).unwrap().logdata.as_deref(), Some("0"));
         }
     }
     let mut fresh = rules.transaction(
