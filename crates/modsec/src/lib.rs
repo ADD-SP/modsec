@@ -1652,6 +1652,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate response-body phase rules once.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(4, PhaseBoundary::Started, None);
+        let result = self.process_response_body_inner();
+        self.observe_result(4, &result);
+        result
+    }
+
+    fn process_response_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
@@ -1711,6 +1718,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate logging phase rules once.
     pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(5, PhaseBoundary::Started, None);
+        let result = self.process_logging_inner();
+        self.observe_result(5, &result);
+        result
+    }
+
+    fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {
         let outcome = self.process_phase_once(5)?;
         self.audit_decision = Some(
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
@@ -1749,6 +1763,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(outcome)
     }
 
+    fn observe_result(&self, phase: u8, result: &Result<Outcome, TransactionError>) {
+        self.observe_phase_number(
+            phase,
+            PhaseBoundary::Finished,
+            Some(match result {
+                Err(_) => PhaseResult::Error,
+                Ok(Outcome::Continue) => PhaseResult::Continue,
+                Ok(_) => PhaseResult::Intervene,
+            }),
+        );
+    }
+
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
         self.process_phase_once_with_request(phase, self.request)
     }
@@ -1773,7 +1799,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
-        self.observe_phase_number(phase, PhaseBoundary::Started, None);
+        if phase < 4 {
+            self.observe_phase_number(phase, PhaseBoundary::Started, None);
+        }
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -1797,20 +1825,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
         match evaluated {
             Ok((outcome, messages)) => {
                 self.messages.extend(messages);
-                self.observe_phase_number(
-                    phase,
-                    PhaseBoundary::Finished,
-                    Some(if outcome == Outcome::Continue {
-                        PhaseResult::Continue
-                    } else {
-                        PhaseResult::Intervene
-                    }),
-                );
+                if phase < 4 {
+                    self.observe_phase_number(
+                        phase,
+                        PhaseBoundary::Finished,
+                        Some(if outcome == Outcome::Continue {
+                            PhaseResult::Continue
+                        } else {
+                            PhaseResult::Intervene
+                        }),
+                    );
+                }
                 Ok(outcome)
             }
             Err(error) => {
                 self.processing_failed = true;
-                self.observe_phase_number(phase, PhaseBoundary::Finished, Some(PhaseResult::Error));
+                if phase < 4 {
+                    self.observe_phase_number(
+                        phase,
+                        PhaseBoundary::Finished,
+                        Some(PhaseResult::Error),
+                    );
+                }
                 Err(error)
             }
         }
@@ -2451,6 +2487,50 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 },
             ]
         );
+    }
+
+    #[test]
+    fn response_body_and_logging_observe_early_returns_and_repeated_calls() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecResponseBodyAccess Off\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        let events = observer.0.lock().unwrap();
+        assert_eq!(
+            events
+                .iter()
+                .filter(|e| e.phase == 4)
+                .copied()
+                .collect::<Vec<_>>(),
+            vec![
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Continue)
+                },
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 4,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Continue)
+                },
+            ]
+        );
+        assert_eq!(events.iter().filter(|e| e.phase == 5).count(), 2);
     }
 
     #[derive(Debug)]
