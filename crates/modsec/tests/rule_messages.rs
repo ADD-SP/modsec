@@ -301,6 +301,32 @@ fn current_rule_revision_is_a_scalar_rule_target() {
 }
 
 #[test]
+fn current_rule_revision_matches_exact_own_value_without_inheritance() {
+    // Native v3.0.17's RULE:rev subject reads the subject rule's own revision,
+    // not the preceding matched rule's metadata. Keep a later marker rule to
+    // prove both successful and unsuccessful subjects continue evaluation.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1170,phase:1,pass,rev:pear,msg:'prior'\"\n",
+            "SecRule RULE:rev \"@streq plum\" \"id:1171,phase:1,pass,rev:plum,setvar:TX.hit=1,msg:'own revision'\"\n",
+            "SecRule TX:hit \"@streq 1\" \"id:1172,phase:1,pass,msg:'hit marker'\"\n",
+            "SecRule RULE:rev \"@streq 007\" \"id:1173,phase:1,pass,rev:007,msg:'padded exact'\"\n",
+            "SecRule RULE:rev \"@streq 7\" \"id:1174,phase:1,pass,rev:7,msg:'plain exact'\"\n",
+            "SecRule RULE:rev \"@streq pear\" \"id:1175,phase:1,pass,msg:'inherited revision'\"\n",
+            "SecRule RULE:rev \"@rx .*\" \"id:1176,phase:1,pass,msg:'absent is a value'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1177,phase:1,pass,msg:'tail'\"\n",
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(
+        transaction.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [1170, 1171, 1172, 1173, 1174, 1177]
+    );
+}
+
+#[test]
 fn ordinary_setvar_keeps_macro_looking_revision_bytes_literal() {
     let rules = Engine
         .load(concat!(
