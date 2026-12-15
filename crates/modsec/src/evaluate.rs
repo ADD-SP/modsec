@@ -986,7 +986,10 @@ pub(super) fn request_headers(
             } else {
                 matched_values.extend(leaf_matched_contexts);
             }
-            if matched.is_none() {
+            // Each successful chain member advances the singular match
+            // context. A later MATCHED_VAR(_NAME) condition therefore tests
+            // the immediately preceding successful member, not the starter.
+            if leaf_matched.is_some() {
                 matched = leaf_matched;
             }
         }

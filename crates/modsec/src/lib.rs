@@ -3098,6 +3098,28 @@ SecRule MATCHED_VAR "@streq pear"
     }
 
     #[test]
+    fn matched_var_advances_to_each_successful_chain_link() {
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule TX:first \"@streq apple\" \"id:900110,phase:1,deny,status:470,chain\"\n",
+                "SecRule TX:second \"@streq pear\" \"chain\"\n",
+                "SecRule MATCHED_VAR \"@streq pear\"\n",
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.tx_set("first", b"apple").unwrap();
+        tx.tx_set("second", b"pear").unwrap();
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 470,
+                rule_id: 900110,
+            }
+        );
+    }
+
+    #[test]
     fn matched_var_name_target_uses_chain_match_name_and_resets() {
         let chain = Engine
             .load(
