@@ -1507,6 +1507,7 @@ pub(super) fn compile(
                                     | "STATUS"
                                     | "STATUS_LINE"
                                     | "RESPONSE_PROTOCOL"
+                                    | "RESPONSE_CONTENT_TYPE"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
                                     | "RESPONSE_HEADERS_NAMES"
