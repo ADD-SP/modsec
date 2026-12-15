@@ -75,7 +75,7 @@ def project(discovery, outcomes, bindings=None):
                 if not isinstance(cases, list):
                     continue
             for case_record in cases:
-                if not isinstance(case_record, dict) or case_record.get("status") != "discovered":
+                if not isinstance(case_record, dict):
                     unresolved.append({"file": file_record, "case": case_record})
                     continue
                 cid = case_record.get("identity")
@@ -85,11 +85,17 @@ def project(discovery, outcomes, bindings=None):
                 row = {"category": file_record.get("category"),
                        "source": cid.get("relative_path"), "ordinal": cid.get("ordinal"),
                        "sha256": cid.get("sha256", file_record.get("sha256")),
-                       "case": case_record.get("case"), "discovery_file": file_record,
+                       "case": case_record.get("case", case_record), "discovery_file": file_record,
                        "discovery_case": case_record}
                 key = identity(row)
                 if key is None:
                     unresolved.append({"file": file_record, "case": case_record})
+                elif case_record.get("status") != "discovered":
+                    # The ordinal is known even when this array element cannot
+                    # be interpreted as a test. Keep it in the declaration
+                    # denominator; never compact later siblings around it.
+                    positions[key].append({**row, "declaration_status": case_record.get("status"),
+                                           "declaration_error": case_record.get("failure_category")})
                 else:
                     positions[key].append(row)
     else:
@@ -104,7 +110,8 @@ def project(discovery, outcomes, bindings=None):
     for key, source_rows in positions.items():
         for source in source_rows:
             out.append({"identity": {"category": key[0], "path": key[1], "ordinal": key[2]},
-                        "source": source, "outcomes": [], "status": "missing"})
+                        "source": source, "outcomes": [],
+                        "status": ("unresolved_source" if source.get("declaration_status") not in (None, "discovered") else "missing")})
     # Keep every discovery position. A repeated identity is ambiguous and
     # must not be silently collapsed to whichever source record came last.
     bykey = defaultdict(list)
@@ -123,6 +130,10 @@ def project(discovery, outcomes, bindings=None):
             continue
         target = targets[0]
         target["outcomes"].append(side)
+        if target.get("status") == "unresolved_source":
+            # Preserve the producer record without treating an unrecognized
+            # array element as an executable assertion.
+            continue
         if key in consumed:
             target["status"] = "duplicate"
             continue
@@ -184,6 +195,8 @@ def project(discovery, outcomes, bindings=None):
                          and side.get("conversion_evidence") == "upstream_json2bin_v1"
                          and actual_bytes is not None)
                 valid = measured_valid and expectation_valid
+                target["measurement_valid"] = measured_valid
+                target["expected_assertion_valid"] = expectation_valid
                 if valid and expected_bytes is not None:
                     valid = (side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
                              and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
@@ -236,6 +249,11 @@ def project(discovery, outcomes, bindings=None):
                          type(side.get("observation")) is bool and "adapter_error" in side and side["adapter_error"] is None)
                 expected_valid = (expected is not None and type(side.get("expected_raw")) is int
                                   and side.get("expected_raw") == raw_expected and side.get("expected") is expected)
+                target["measurement_valid"] = measurement_valid
+                # Fixture assertability is a property of the immutable declaration,
+                # not whether this producer supplied a matching expectation.
+                target["expected_assertion_valid"] = expected is not None
+                target["producer_expectation_valid"] = expected_valid
                 producer_agrees = side.get("assertion") == ("pass" if side.get("observation") == expected else "fail") if expected_valid else None
                 valid = measurement_valid
                 target["operator_comparison"] = {
@@ -256,6 +274,29 @@ def project(discovery, outcomes, bindings=None):
             out.append({"identity": None, "source": file_record, "outcomes": [],
                         "status": "unresolved_source"})
     return out
+
+
+def declaration_view(discovery, outcomes=(), bindings=None):
+    """Reusable ordinal-preserving declarations and validity denominators."""
+    rows = project(discovery, outcomes, bindings)
+    declared = [row for row in rows if row.get("identity") is not None]
+    def expectation_valid(row):
+        if "expected_assertion_valid" in row:
+            return bool(row["expected_assertion_valid"])
+        source = row.get("source") or {}
+        case = source.get("case") or {}
+        if row["identity"]["category"] == "operators":
+            value = case.get("ret")
+            return type(value) is int and value in (0, 1)
+        if row["identity"]["category"] == "transformations":
+            return "output" in case and _upstream_bytes(case.get("output")) is not None
+        return False
+    return {"rows": rows, "denominators": {
+        "declared_positions": len(declared),
+        "measurement_valid": sum(row.get("measurement_valid", False)
+                                  for row in declared),
+        "expected_assertion_valid": sum(expectation_valid(row) for row in declared),
+        "unresolved_files": sum(row.get("status") == "unresolved_source" for row in rows)}}
 
 
 def main():
