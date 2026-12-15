@@ -73,14 +73,8 @@ class StageKatTests(unittest.TestCase):
         self.assertEqual(produced.returncode, 0, produced.stderr.decode())
         import engine_stage
         assessment = engine_stage.assess_stage_output(case, produced.stdout)
-        assessment["raw_output"] = produced.stdout.decode()
         identity = {"path": "fruit.yaml", "sha256": digest, "ordinal": 0}
-        observations = rust_observations(identity, {
-            **assessment, "stage_records": [
-                {"logging_completed": True, "stage_boundary": assessment["complete"],
-                 "stored_channel_observed": i in assessment["stored_log_ids"],
-                 "actual_ordered_ids": assessment["stored_log_ids"].get(i)}
-                for i in range(2)]})
+        observations = rust_observations(identity, assessment)
         inventory = {"files": [{"path": "fruit.yaml", "sha256": digest, "tests": [{
             "identity": {**identity}, "stages": [
                 {"ordinal": i, "identity": {**identity, "stage_ordinal": i},
@@ -93,6 +87,20 @@ class StageKatTests(unittest.TestCase):
         self.assertEqual([a["disposition"] for a in report["rows"][0]["rust"][0]["assertions"]],
                          ["passed", "passed"])
         self.assertEqual(report["rows"][1]["rust"][0]["actual_ordered_ids"], [])
+
+        # Mutate bytes emitted by the real producer, then parse and adapt that
+        # transcript; never substitute synthetic stage_records into assessment.
+        for mutated in (produced.stdout.replace(b"STAGE\t0\tLOGGING", b"STAGE\t0\tBROKEN", 1),
+                        produced.stdout[:-1]):
+            damaged = engine_stage.assess_stage_output(case, mutated)
+            damaged_rows = rust_observations(identity, damaged)
+            damaged_report = paired_report(inventory, [], damaged_rows)
+            self.assertTrue(all(row["rust"][0]["observation_status"] != "complete"
+                                for row in damaged_report["rows"]))
+            self.assertTrue(all(not row["rust"][0]["assertions"]
+                                for row in damaged_report["rows"]))
+            self.assertEqual(damaged_rows[0]["raw_output"],
+                             mutated.decode("utf-8", errors="replace"))
 
     def test_stored_log_id_predicates_follow_actual_ordered_stage_output(self):
         raw = b'''tests:\n- test_id: fruit\n  stages:\n  - input: {method: GET}\n    output: {log: {expect_ids: [71, 71], no_expect_id: 72}}\n  - input: {method: POST}\n    output: {log: {expect_id: 72, no_expect_id: 71}}\n'''
