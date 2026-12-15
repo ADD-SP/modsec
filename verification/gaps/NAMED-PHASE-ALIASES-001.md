@@ -12,8 +12,10 @@ actual stage. The tested uppercase/lowercase `REQUEST` cases first logged at
 request-body, matching numeric phase 2; tested `RESPONSE` first logged at
 response-body, matching numeric 4; tested `LOGGING` first logged at logging,
 matching numeric 5. Numeric phases 1–5 each loaded and appeared at their
-respective measured slots; numeric 6 was rejected. `phase:0` loaded but produced
-no message during the measured stage calls. The two tested uppercase spellings
+respective measured slots; numeric 6 was rejected. `SecRule phase:0` loaded but
+produced no message during the measured stage calls. A separate `SecAction`
+matrix also loaded `phase:0`; that action first logged at request headers.
+Numeric 6 was rejected for both tested SecRule and SecAction forms. The two tested uppercase spellings
 `REQUEST_BODY` and `RESPONSE_BODY` were rejected. Unknown `bogus` was rejected.
 These are only the tested forms and scenarios, not general alias compatibility.
 
