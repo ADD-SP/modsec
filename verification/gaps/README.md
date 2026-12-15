@@ -1,5 +1,6 @@
 # Compatibility gaps
 
+- [HTML-ENTITY-ORDINARY-FRUIT-001](HTML-ENTITY-ORDINARY-FRUIT-001.md) — bounded named/numeric HTML entity observations on synthetic fruit labels; regression coverage added.
 - [TRIM-FAMILY-001](TRIM-FAMILY-001.md) — default-C-locale vertical-tab trim semantics measured against the installed v3.0.17 public API; Rust edge behavior corrected and regressions added.
 
 - [MATCHED-VAR-TARGET-001](MATCHED-VAR-TARGET-001.md) — native v3.0.17 and Rust do not match a subsequent `MATCHED_VAR` target in the measured ordinary-rule case; broader lifecycle semantics remain open.
