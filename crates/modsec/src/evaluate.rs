@@ -426,7 +426,8 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
+                        let candidate_values = if selector
+                            .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
                             && phase == 1
                         {
                             // Native v3.0.17 publishes the pre-body length (zero) to
