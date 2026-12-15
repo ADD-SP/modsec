@@ -24,6 +24,43 @@ def observation(producer, stage, ids):
 
 
 class PairedReportTests(unittest.TestCase):
+    def test_startup_load_profile_binding_is_required_and_fail_closed(self):
+        inv = inventory()
+        stages = inv['files'][0]['tests'][0]['stages']
+        expected = {'load_instance': 'native:original:decl',
+                    'profile_identity': {'logical_profile': 'original', 'sha256': 'decl'}}
+        for stage in stages:
+            stage['load_identity'] = {'native': expected}
+        good = observation('native', 0, [41])
+        good['transaction_association'] = {**expected, 'startup_observations': [['ENGINE_STATE', 'On']]}
+        good['transaction_association']['effective_settings'] = {
+            'rule_engine': {'status': 'measured', 'value': False},
+            'audit_engine': {'status': 'unknown'}}
+        good['transaction_association']['declared_settings'] = {
+            'rule_engine': {'status': 'explicit', 'value': 'Off'},
+            'audit_engine': {'status': 'unset'}}
+        row = paired_report(inv, [good], [])['rows'][0]
+        self.assertEqual(row['native'][0]['load_binding_status'], 'valid')
+        self.assertEqual(row['native'][0]['observation_status'], 'complete')
+        raw_association = row['native'][0]['raw']['transaction_association']
+        self.assertEqual(raw_association['effective_settings']['rule_engine']['value'], False)
+        self.assertEqual(raw_association['effective_settings']['audit_engine']['status'], 'unknown')
+        self.assertEqual(raw_association['declared_settings']['audit_engine']['status'], 'unset')
+        for mutation in ('wrong_profile', 'missing_startup', 'missing_link'):
+            bad = dict(good)
+            bad['transaction_association'] = dict(good['transaction_association'])
+            if mutation == 'wrong_profile':
+                bad['transaction_association']['profile_identity'] = {'logical_profile': 'alternate', 'sha256': 'decl'}
+            elif mutation == 'missing_startup':
+                bad['transaction_association']['startup_observations'] = []
+            else:
+                bad.pop('transaction_association')
+            result = paired_report(inv, [bad], [])
+            observed = result['rows'][0]['native'][0]
+            self.assertNotEqual(observed['observation_status'], 'complete')
+            self.assertEqual(observed['actual_ordered_ids'], None)
+            self.assertEqual(observed['assertions'], [])
+
     def test_native_marker_integrity_and_process_logging_outcome_gate_assertions(self):
         # Producer-shaped records model mutations in the native runner stream;
         # adaptation must carry the exact outcome/status into the final pair.

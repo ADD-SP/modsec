@@ -134,6 +134,24 @@ producer 配对。每条记录保留原始 producer transcript。已完成但为
 分别保留；重复 producer 记录不合并。只有完成且边界明确后才检查存储通道 ID，
 不从回调或断言推断结果。
 
+
+The opt-in `association_trial.py --named-fruit-kat` report attaches validated
+startup getter rows to each synthetic stage, with a logical profile label, SHA-256
+of the supplied declaration bytes (not a native read digest), producer-specific
+load instance, and separate declared versus measured setting fields. Native
+configuration-presence readback remains unavailable; no FNV observation is
+promoted to SHA-256. Raw phase records are retained. This limited trial does not
+prove engine file-read provenance or full profile admission.
+
+The generic `paired_report` consumer validates that receipt when an inventory
+stage declares `load_identity`: the producer's load instance and logical profile
+identity must match exactly, and startup observations must be present. Missing or
+cross-profile receipts make the observation unusable for IDs and predicates.
+Stages without a declared load identity retain legacy reporting behavior and
+report the binding as unavailable. Effective measurements and declaration
+presence remain separate evidence; absent, explicitly unset, unknown, and a
+measured false value must not be collapsed.
+
 ### Rust Engine stage bridge (limited known-answer path)
 
 `engine_stage.py` consumes the same parsed stage records as the offline adapter
