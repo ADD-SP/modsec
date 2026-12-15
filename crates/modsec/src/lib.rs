@@ -3012,6 +3012,30 @@ SecRule MATCHED_VARS "@streq apple"
     }
 
     #[test]
+    fn matched_vars_names_reads_chain_target_names_not_values() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900097,phase:1,deny,status:457,chain"
+SecRule MATCHED_VARS_NAMES "@streq REQUEST_HEADERS:Fruit"
+"#,
+            )
+            .unwrap();
+        let headers = [Header {
+            name: b"Fruit",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 457,
+                rule_id: 900097
+            }
+        );
+    }
+
+    #[test]
     fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
         let rules = Engine
             .load(

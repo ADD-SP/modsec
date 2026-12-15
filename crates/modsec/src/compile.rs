@@ -305,6 +305,7 @@ pub(super) fn compile(
                     let scalar_supported = matches!(
                         family.as_str(),
                         "MATCHED_VAR"
+                            | "MATCHED_VARS_NAMES"
                             | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
                             | "STATUS"
@@ -1509,6 +1510,7 @@ pub(super) fn compile(
                                 family.as_str(),
                                 "MATCHED_VAR"
                                     | "MATCHED_VARS"
+                                    | "MATCHED_VARS_NAMES"
                                     | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
