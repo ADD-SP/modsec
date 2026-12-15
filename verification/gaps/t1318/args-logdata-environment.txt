@@ -11,4 +11,4 @@ cargo 1.100.1 (3acc79c0c 2026-11-05)
 b801fb664eb3c3a095eb69c43db183b25e4339e4f068c7a7f59c4ebc476895d0  crates/modsec/examples/t1318_json_cap.rs
 g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/t1318/args-logdata-native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1318-args-native
 /tmp/t1318-args-native "$PWD/verification/gaps/t1318/minimal-rust.conf"
-cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/minimal-rust.conf
+cargo run -p modsec --example t1353_args_logdata --locked -- verification/gaps/t1318/minimal-rust.conf
