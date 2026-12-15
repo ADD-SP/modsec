@@ -1656,6 +1656,9 @@ impl Engine {
         )
     }
 
+    // Keep the existing registry arguments explicit; the optional receipt
+    // sink is a narrow compile-time observation and not persistent Engine state.
+    #[allow(clippy::too_many_arguments)]
     fn load_impl(
         &self,
         source: &str,
