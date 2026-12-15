@@ -1,0 +1,21 @@
+# Synchronous request-body chunk staging
+
+`RequestBodyBuffer` is caller-owned byte staging for hosts that receive a body in chunks. Append ordinary borrowed byte slices (including empty slices); after successful request-header processing attach `buffer.as_slice()` once with `Transaction::set_request_body`, then call `process_request_body` once. Appending itself does not touch a transaction, apply limits, parse fields, invoke observers, or evaluate rules. Existing request-body policy is applied at the normal body phase to the complete concatenation. The original whole-slice path remains zero-copy; staging necessarily copies each appended chunk once into contiguous caller-owned storage.
+
+Keep the buffer alive and immutable for the transaction/request-body decision lifetime. Clear/reuse it only after all transactions and body-borrowing results have ended. A buffer that remains unattached represents no supplied body; attaching an empty buffer represents a present empty body. Allocation and length overflow are returned by `append` without changing the buffer. Attachment errors retain the established `RequestBodyAttachError` precedence and leave transaction and buffer unchanged. This is not native append-time enforcement, streaming, or bounded-memory intake; policy-limit timing differences remain open.
+
+```rust
+use modsec::{Engine, Request, RequestBodyBuffer};
+let rules = Engine.load("SecRuleEngine On\n")?;
+let mut staged = RequestBodyBuffer::new();
+staged.append(b"fruit=pe")?;
+staged.append(b"")?;
+staged.append(b"ar")?;
+let mut tx = rules.transaction(Request::new("POST"));
+tx.process_request_headers()?;
+tx.set_request_body(staged.as_slice())?;
+let outcome = tx.process_request_body()?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Validation: `cargo test --workspace --locked -p modsec --test request_body_chunks`; whole-slice borrowed behavior and lifecycle error matrix remain covered by `deferred_request_body`. Native v3.0.17 comparison status: pending/omitted in this implementation report; no equivalence claim about append-time statuses or readback is made.
