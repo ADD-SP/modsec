@@ -10,7 +10,7 @@ The supplied tree is `/opt/owasp-crs-4.31.0`; the mission pins it to CRS commit 
 python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
 ```
 
-The inventory tool uses only Python's standard library and does not execute fixture content. It reports every YAML file; it never filters cases based on support, result, or category.
+The structural inventory uses the existing safe YAML parser and does not execute fixture content. For each relative path it retains the source SHA-256, parsed test ordinal and label, every ordered stage ordinal, original inputs and expectations. Duplicate labels/IDs remain separate by path and ordinal. Read, parse, and unsupported conditions are explicit statuses rather than omitted rows. Output is path-sorted and repeatable. This identity inventory complements the `(suite, revision, source, ordinal, hash)` reconciliation contract in `RECONCILE.md`; it does not itself produce runner comparisons or assert exhaustive discovery. The `engine_stage.py` invocation ledger remains the record of actual calls and outcomes, not a substitute for declared test/stage inventory. A later coordinator must join those ledgers by stable source identity and ordinal/hash, preserve unmatched/error rows, and must not infer coverage from counts. Synthetic KATs exercise this boundary only; this is not CRS replay or compatibility evidence.
 
 ## Local stage adapter
 

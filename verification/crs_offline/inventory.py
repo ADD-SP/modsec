@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Emit a deterministic structural inventory of FTW YAML fixture files."""
+"""Emit a deterministic, failure-preserving structural FTW inventory."""
 
 from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 
-
-TEST_ID = re.compile(r"^\s{2}-\s+test_id\s*:", re.MULTILINE)
-STAGE_INPUT = re.compile(r"^\s{6}-\s+input\s*:", re.MULTILINE)
+from adapter import FixtureError, parse_fixture
 
 
 def inventory(root: Path) -> dict[str, object]:
@@ -19,23 +16,51 @@ def inventory(root: Path) -> dict[str, object]:
         raise ValueError(f"fixture directory does not exist: {root}")
 
     files: list[dict[str, object]] = []
-    for path in sorted(root.rglob("*")):
-        if path.is_file() and path.suffix.lower() in {".yaml", ".yml"}:
+    for path in sorted(root.rglob("*"), key=lambda item: item.relative_to(root).as_posix()):
+        if not path.is_file() or path.suffix.lower() not in {".yaml", ".yml"}:
+            continue
+        relative = path.relative_to(root).as_posix()
+        record: dict[str, object] = {"path": relative}
+        try:
             raw = path.read_bytes()
-            source = raw.decode("utf-8")
-            files.append(
-                {
-                    "path": path.relative_to(root).as_posix(),
-                    "sha256": hashlib.sha256(raw).hexdigest(),
-                    "test_entries": len(TEST_ID.findall(source)),
-                    "stage_inputs": len(STAGE_INPUT.findall(source)),
-                }
-            )
+        except OSError as error:
+            record.update(status="read_error", error=f"{type(error).__name__}: {error}")
+            files.append(record)
+            continue
+        digest = hashlib.sha256(raw).hexdigest()
+        record["sha256"] = digest
+        record["status"] = "parsed"
+        try:
+            cases = parse_fixture(raw, relative)
+        except FixtureError as error:
+            record.update(status="parse_error", error=str(error), tests=[])
+            files.append(record)
+            continue
+        tests: list[dict[str, object]] = []
+        for ordinal, case in enumerate(cases):
+            tests.append({
+                "ordinal": ordinal,
+                "source": case.source,
+                "source_sha256": digest,
+                "rule_id": case.rule_id,
+                "test_id": case.test_id,
+                "status": "parsed",
+                "stages": [{
+                    "ordinal": stage.index,
+                    "source": stage.source,
+                    "source_sha256": digest,
+                    "input": dict(stage.input),
+                    "expectation_present": stage.predictions_present,
+                    "expectation": stage.predictions,
+                    "status": "parsed",
+                } for stage in case.stages],
+            })
+        record.update(test_count=len(tests), stage_count=sum(len(test["stages"]) for test in tests), tests=tests)
+        files.append(record)
     return {
-        "root": str(root),
-        "yaml_file_count": len(files),
-        "test_entry_count": sum(int(item["test_entries"]) for item in files),
-        "stage_input_count": sum(int(item["stage_inputs"]) for item in files),
+        "root": str(root), "yaml_file_count": len(files),
+        "test_entry_count": sum(int(item.get("test_count", 0)) for item in files),
+        "stage_input_count": sum(int(item.get("stage_count", 0)) for item in files),
         "files": files,
     }
 
@@ -46,7 +71,7 @@ def main(arguments: list[str]) -> int:
         return 2
     try:
         result = inventory(Path(arguments[1]))
-    except (OSError, UnicodeError, ValueError) as error:
+    except (OSError, ValueError) as error:
         print(f"inventory error: {error}", file=sys.stderr)
         return 1
     json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
