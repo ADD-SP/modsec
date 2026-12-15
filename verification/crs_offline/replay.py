@@ -10,6 +10,7 @@ import argparse
 import json
 import subprocess
 import struct
+import hashlib
 from pathlib import Path
 
 from adapter import evaluate_log_ids, evaluate_status, parse_fixture
@@ -22,8 +23,22 @@ def api_version_for_evidence(token: str) -> str:
     raise ValueError("invalid HTTP version token")
 
 
-def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int | None = None) -> dict:
-    cases = parse_fixture(fixture.read_bytes(), fixture.name)
+def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int | None = None,
+           root: Path | None = None) -> dict:
+    # Capture once: parsing and evidence identity must describe the same bytes.
+    source_bytes = fixture.read_bytes()
+    try:
+        source_path = fixture.resolve(strict=True)
+        # Without a caller-provided evidence root, anchor identities at the
+        # filesystem root rather than the fixture's parent (which erases the
+        # directory component and collides for duplicate basenames).
+        source_root = (root if root is not None else Path("/")).resolve(strict=True)
+        source_identity = source_path.relative_to(source_root).as_posix()
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"fixture must be an existing file beneath the current working directory: {fixture}") from exc
+    if not source_path.is_file():
+        raise ValueError(f"fixture is not a regular file: {fixture}")
+    cases = parse_fixture(source_bytes, source_identity)
     matches = [(index, case) for index, case in enumerate(cases) if str(case.test_id) == test_id]
     if not matches:
         raise ValueError(f"test_id {test_id!r} not found in {fixture}")
@@ -241,9 +256,9 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
     supported_predicates = {"log", "status"}
     output = pred if isinstance(pred, dict) else {}
     unsupported_predicates = sorted(set(output) - supported_predicates)
-    return {"fixture": fixture.name, "ordinal": selected_ordinal,
+    return {"fixture": source_identity, "ordinal": selected_ordinal,
             "fixture_metadata": dict(stage.fixture_metadata), "test_metadata": dict(stage.test_metadata),
-            "prepared_stages": [{"stage_index": item.index, "identity": {"path": fixture.name,
+            "prepared_stages": [{"stage_index": item.index, "identity": {"path": source_identity,
                                 "ordinal": selected_ordinal, "stage_ordinal": item.index},
                                 "metadata": dict(item.stage_metadata), "input": dict(item.input),
                                 "expectation_present": item.predictions_present,
@@ -261,7 +276,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "status_assertion": status_assertion,
             "missing_observations": (["host_response_status"] if status_assertion and status_assertion["result"] == "missing_observation" else []),
             "unsupported_predicates": unsupported_predicates,
-            "fixture_sha256": __import__("hashlib").sha256(fixture.read_bytes()).hexdigest(),
+            "fixture_sha256": hashlib.sha256(source_bytes).hexdigest(),
             "stage_observations": [{"stage": i + 1, "observed_log_records": records,
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
                                     "logging_completed": logging_rows.get(i + 1, False),
@@ -285,7 +300,7 @@ def main() -> None:
     p.add_argument("runner", type=Path); p.add_argument("test_id")
     p.add_argument("--ordinal", type=int, help="disambiguate duplicate labels by 0-based fixture order")
     a = p.parse_args()
-    print(json.dumps(replay(a.fixture, a.rules, a.runner, a.test_id, a.ordinal), indent=2))
+    print(json.dumps(replay(a.fixture, a.rules, a.runner, a.test_id, a.ordinal, Path.cwd()), indent=2))
 
 
 if __name__ == "__main__":
