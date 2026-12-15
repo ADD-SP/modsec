@@ -1137,9 +1137,15 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
-                RuleAction::Custom(action) => action
-                    .execute(&mut crate::ActionContext::new(rule.id, labels))
-                    .map_err(crate::TransactionError::Action)?,
+                RuleAction::Custom { action, argument } => {
+                    let context = &mut crate::ActionContext::new(rule.id, labels);
+                    if let Some(argument) = argument {
+                        action.execute_with_argument(context, argument)
+                    } else {
+                        action.execute(context)
+                    }
+                    .map_err(crate::TransactionError::Action)?;
+                }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
                 RuleAction::ForceRequestBodyVariable => {}
