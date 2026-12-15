@@ -569,6 +569,41 @@ fn ordinary_string_operators_match_decimal_request_and_tx_counts() {
 }
 
 #[test]
+fn added_word_string_operators_run_on_both_decimal_count_kinds() {
+    let headers = [Header { name: b"X-fruit", value: b"pear" }, Header { name: b"X-other", value: b"plum" }];
+    let cases = [
+        ("@containsWord 2", true),
+        ("@containsWord 10", false),
+        ("@strmatch 2", true),
+        ("@strmatch 10", false),
+        ("@within 0,1,2", true),
+        ("@within 0,1,10", false),
+    ];
+    for (index, (operator, matches)) in cases.into_iter().enumerate() {
+        let id = 150 + index as u32;
+        let rule = format!("SecRule &REQUEST_HEADERS \"{operator}\" \"id:{id},phase:1,deny,status:403,log,msg:'count-hit'\"");
+        let rules = Engine.load(&format!("SecRuleEngine On\n{rule}\n")).unwrap();
+        let outcome = rules.transaction(Request::new("GET").with_headers(&headers)).process_request_headers().unwrap();
+        assert_eq!(matches!(outcome, Outcome::Deny { .. }), matches, "{operator}");
+    }
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:160,phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+        "SecRule &TX:fruit \"@containsWord 1\" \"id:161,phase:1,pass,nolog,setvar:TX.hit=word\"\n",
+        "SecRule &TX:fruit \"@strmatch 1\" \"id:162,phase:1,pass,nolog,setvar:TX.hit=substring\"\n",
+        "SecRule &TX:fruit \"@within 1,2\" \"id:163,phase:1,deny,status:463\"\n",
+        "SecRule TX:hit \"@streq substring\" \"id:164,phase:1,deny,status:464\"\n",
+    )).unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Deny { status: 463, rule_id: 163 });
+    let fresh_rules = Engine.load("SecRuleEngine On\nSecRule &TX:fruit \"@within 1,2\" \"id:166,phase:1,deny,status:463\"\n").unwrap();
+    assert_eq!(fresh_rules.transaction(Request::new("GET")).process_request_headers().unwrap(), Outcome::Continue);
+
+    assert!(Engine.load("SecRuleEngine On\nSecRule &TX:fruit \"@unknownString 1\" \"id:165,phase:1,pass\"\n").is_err());
+}
+
+#[test]
 fn regex_matches_decimal_request_and_tx_counts_after_transformations() {
     let empty = Request::new("GET");
     for (rule, request, expected) in [
