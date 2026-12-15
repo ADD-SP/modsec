@@ -3282,11 +3282,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let is_json = self.request_body_processor == "JSON";
         let request = if is_json {
             match (query_arguments, body_arguments.as_deref()) {
-                (Some(_query), Some(body)) => request.with_json_arguments(body),
+                (Some(query), Some(body)) => request
+                    .with_argument_sources(Some(query), None)
+                    .with_json_arguments(body),
                 (Some(query), None) => {
                     request.with_argument_sources(Some(query), self.request.form_arguments())
                 }
-                (None, Some(body)) => request.with_json_arguments(body),
+                (None, Some(body)) => request
+                    .with_argument_sources(None, None)
+                    .with_json_arguments(body),
                 (None, None) => request,
             }
         } else {
