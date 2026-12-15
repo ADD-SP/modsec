@@ -1,0 +1,7 @@
+load=4
+REQUEST_METHOD load=2 uri=1 header=1 phase1=1 append=1 phase2=1 intervention=1 status=403
+ARGS:xml.fruit load=2 uri=1 header=1 phase1=1 append=1 phase2=1 intervention=0 status=0
+ARGS:fruit load=2 uri=1 header=1 phase1=1 append=1 phase2=1 intervention=0 status=0
+ARGS_NAMES:fruit load=2 uri=1 header=1 phase1=1 append=1 phase2=1 intervention=0 status=0
+ARGS_NAMES:xml.fruit load=2 uri=1 header=1 phase1=1 append=1 phase2=1 intervention=0 status=0
+ARGS load=2 uri=1 header=1 phase1=1 append=1 phase2=1 intervention=1 status=403
