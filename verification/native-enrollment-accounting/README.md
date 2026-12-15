@@ -3,15 +3,19 @@
 This isolated C++17 conformance helper uses only the public C++ API from the
 locally installed ModSecurity **v3.0.17**. Authority is the unmodified
 v3.0.17 library and its public headers; it does not inspect the Rust engine.
-The test configuration is embedded synthetic text only (including a marker,
-a chained SecRule, and a SecAction). The empty configuration is also
+The test configuration is the exact 340-byte UTF-8 synthetic sequence
+(SHA-256 cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8)
+coordinated with the separate T-1343 helper. It includes a marker, chained
+SecRules, a SecAction, and five explicitly set properties. The empty
+configuration is also
 loaded. No profile/corpus is loaded and no transaction, network traffic, file
 input, or other side effect is used.
 
 Run verification/native-enrollment-accounting/test.sh from any directory.
 It builds with pkg-config modsecurity and checks the complete aggregate
-output against a known answer. It reports only aggregate counts and five
-effective settings; it never prints rule contents or individual IDs.
+output against a known answer. It reports only aggregate phase-group, chain, missing-ID and marker-placement counts plus five
+effective settings (including actual mode, argument limit, separator, and body
+access values); it never prints rule contents or individual IDs.
 
 The expected count is based on unique retained non-marker rule objects and
 their Rule::getPhase() values. Marker placements are counted separately
@@ -33,7 +37,13 @@ SecAction），并加载空配置。不加载完整配置文件或语料，不�
 
 可从任意目录运行 verification/native-enrollment-accounting/test.sh。
 脚本使用 pkg-config modsecurity 构建，并将完整汇总输出与已知答案比较。
-只输出汇总计数和五项生效设置；不会输出规则内容或单独规则 ID。
+只输出 phase-group、chain、missing-ID 和 marker placement 汇总计数及五项生效
+设置（包括实际模式、参数上限、分隔符和请求/响应体访问值）；不会输出规则内容
+或单独规则 ID。
+
+测试文本为与独立 T-1343 辅助程序协调的同一 340 字节 UTF-8 合成序列
+（SHA-256：cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8）。
+它包含 marker、链式 SecRule、SecAction 和五项显式配置。
 
 预期计数以唯一保留的非 marker 规则对象及其 Rule::getPhase() 值为依据。
 marker placements 单独计数，因为 phase vector 可在多个偏移位置包含同一

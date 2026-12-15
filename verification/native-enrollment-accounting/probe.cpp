@@ -14,14 +14,15 @@ namespace {
 // Keep this byte sequence stable for independent synthetic-only comparisons.
 const std::string kRules =
     "SecRuleEngine On\n"
-    "SecRequestBodyAccess On\n"
-    "SecResponseBodyAccess Off\n"
-    "SecRequestBodyLimit 12345\n"
-    "SecResponseBodyLimit 23456\n"
-    "SecMarker START_FRUIT\n"
-    "SecRule REQUEST_METHOD \"@streq GET\" \"id:910001,phase:1,pass,chain\"\n"
-    " SecRule ARGS:fruit \"@streq apple\" \"id:910002\"\n"
-    "SecAction \"id:910003,phase:2,pass\"\n";
+    "SecArgumentsLimit 77\n"
+    "SecArgumentSeparator ;\n"
+    "SecRequestBodyAccess Off\n"
+    "SecResponseBodyAccess On\n"
+    "SecMarker FRUIT_START\n"
+    "SecAction \"id:711001,phase:1,pass\"\n"
+    "SecRule REQUEST_METHOD \"@streq GET\" \"id:711002,phase:2,chain,pass\"\n"
+    "SecRule REQUEST_URI \"@contains /fruit\" \"\"\n"
+    "SecRule REQUEST_URI \"@contains /pear\" \"id:711003,phase:2,pass\"\n";
 
 bool check(bool condition, const char* name) {
   if (!condition) std::cerr << "FAIL " << name << '\n';
@@ -57,20 +58,21 @@ int run() {
   ok &= check(markers == 7, "marker placement count");
   ok &= check(chains == 1, "chain count");
   ok &= check(no_id == 0, "no-id count");
-  ok &= check(loaded == 9, "load return");
-  ok &= check(phase_counts[2] == 1 && phase_counts[3] == 1,
+  ok &= check(loaded == 10, "load return");
+  ok &= check(phase_counts[2] == 1 && phase_counts[3] == 2,
               "effective phase counts by rule phase");
   ok &= check(rules.m_secRuleEngine == modsecurity::RulesSetProperties::EnabledRuleEngine,
-              "engine effective value");
-  ok &= check(rules.m_secRequestBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean,
+              "mode effective value");
+  ok &= check(rules.m_argumentsLimit.m_value == 77, "arguments limit effective value");
+  ok &= check(rules.m_secArgumentSeparator.m_value == ";", "separator effective value");
+  ok &= check(rules.m_secRequestBodyAccess == modsecurity::RulesSetProperties::FalseConfigBoolean,
               "request body effective value");
-  ok &= check(rules.m_secResponseBodyAccess == modsecurity::RulesSetProperties::FalseConfigBoolean,
+  ok &= check(rules.m_secResponseBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean,
               "response body effective value");
-  ok &= check(rules.m_requestBodyLimit.m_value == 12345, "request limit effective value");
-  ok &= check(rules.m_responseBodyLimit.m_value == 23456, "response limit effective value");
-  if (ok) std::cout << "load=" << loaded << " effective_phase_counts=0,0,1,1,0 markers="
-                    << markers << " chains=" << chains << " no_id=" << no_id
-                    << " settings=On,On,Off,12345,23456\n";
+  if (ok) std::cout << "load=" << loaded << " groups_by_phase=0,1,2,0,0 chains="
+                    << chains << " missing_ids=" << no_id
+                    << " marker_placements=" << markers
+                    << " settings=On,77,;,Off,On\n";
   return ok ? 0 : 1;
 }
 }  // namespace
