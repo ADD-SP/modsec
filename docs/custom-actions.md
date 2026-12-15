@@ -26,3 +26,9 @@ assert_eq!(tx.labels(), &["rule-9001"]);
 Names are ASCII alphanumeric/underscore, unique per registry, and may not shadow built-in actions. Unknown actions are load errors. The matched rule's ordered action sequence invokes the implementation only after all chain predicates match; deny short-circuit and failed chains do not execute it. Effects are isolated to each transaction. Errors are returned as `TransactionError::Action`, retaining the typed `ActionError` source.
 
 Concurrent processing is supported when the action itself honors `Send + Sync`; mutable per-request state belongs in the supplied context, not shared mutable global state. Keep implementations deterministic where compatibility matters.
+
+## Per-use literal arguments
+
+An action may opt into ordinary literal arguments by implementing both `supports_arguments` and `execute_with_argument`. For example, register `fruit_label` once and use `fruit_label:pear` or `fruit_label:plum` on individual `SecAction` or `SecRule` occurrences. Calls are made in rule action order, and a matching `SecRule` must match before its action runs. Bare `fruit_label` continues through `execute`. Argument interpolation/macros are intentionally unsupported; invalid, empty, or unsupported arguments fail rule loading rather than being ignored. This Rust extension is not a native ModSecurity action.
+
+The `Action` trait Rustdoc contains a runnable end-to-end example. The same registered provider can be shared through scoped threads with an immutable ruleset; each transaction's labels remain isolated. `load_file_with_config` uses the same configured registry and supports rules reached through relative `Include` directives.
