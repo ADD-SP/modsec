@@ -1166,7 +1166,10 @@ pub enum RuleLabelLookup<'a> {
 
 impl RuleSet {
     /// Read the effective body-processing configuration retained at load time.
-    /// Values reflect the final directive in source order, including defaults;
+    /// Effective values reflect the final directive in source order, including defaults;
+    /// `declared_limit` and `declared_no_files_limit` separately indicate whether
+    /// their directives appeared. Those provenance fields do not establish that
+    /// omitted native defaults have identical effective behavior.
     /// this accessor neither reparses source nor reports transaction-local
     /// processor selections. Runtime choices remain available on `Transaction`.
     ///
@@ -1969,6 +1972,8 @@ impl Engine {
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_no_files_limit = 131_072usize;
+        let mut declared_request_body_limit = None;
+        let mut declared_request_body_no_files_limit = None;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
@@ -2335,6 +2340,7 @@ impl Engine {
                             parse_unsigned_decimal(directive.body).map_err(|_| {
                                 LoadError::configuration(line, "invalid SecRequestBodyLimit value")
                             })?;
+                        declared_request_body_limit = Some(request_body_limit);
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
@@ -2345,6 +2351,7 @@ impl Engine {
                                     "invalid SecRequestBodyNoFilesLimit value",
                                 )
                             })?;
+                        declared_request_body_no_files_limit = Some(request_body_no_files_limit);
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
@@ -2679,7 +2686,9 @@ impl Engine {
             request_body_policy: request_body::BodyPolicy {
                 access: request_body_access,
                 limit: request_body_limit,
+                declared_limit: declared_request_body_limit,
                 no_files_limit: request_body_no_files_limit,
+                declared_no_files_limit: declared_request_body_no_files_limit,
                 action: request_body_action,
                 engine: body_mode,
             },
