@@ -777,7 +777,21 @@ pub(super) fn request_headers(
                                     .iter()
                                     .filter(|candidate| candidate.position == selector_index)
                                     .collect::<Vec<_>>();
-                                if keyed_query {
+                                // The measured keyed-order compatibility case is a
+                                // single-assignment rule. Keep candidate-major
+                                // action sequencing for rules with multiple TX
+                                // assignments (including the independent T1169
+                                // sequencing contract).
+                                let candidate_major_multi_assignment = member_actions
+                                    .map_or(rule.actions.as_slice(), |(actions, _)| actions)
+                                    .iter()
+                                    .filter(|action| {
+                                        matches!(action, crate::RuleAction::SetVar { .. })
+                                    })
+                                    .take(2)
+                                    .count()
+                                    > 1;
+                                if keyed_query && !candidate_major_multi_assignment {
                                     candidates.reverse();
                                 }
                                 for candidate in candidates {
@@ -956,7 +970,15 @@ pub(super) fn request_headers(
                         }
                     }
                     // Native keyed ARGS_GET traversal applies per-candidate TX effects in reverse query order, while singular match metadata remains first-occurrence.
-                    if selectors.len() == 1
+                    let candidate_major_multi_assignment = member_actions
+                        .map_or(rule.actions.as_slice(), |(actions, _)| actions)
+                        .iter()
+                        .filter(|action| matches!(action, crate::RuleAction::SetVar { .. }))
+                        .take(2)
+                        .count()
+                        > 1;
+                    if !candidate_major_multi_assignment
+                        && selectors.len() == 1
                         && selectors[0]
                             .get(..8)
                             .is_some_and(|family| family.eq_ignore_ascii_case("ARGS_GET"))
