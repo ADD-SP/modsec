@@ -916,3 +916,19 @@ fn audit_log_type_configures_caller_owned_dispatch() {
             .is_none()
     );
 }
+
+#[test]
+fn repeated_audit_log_type_directives_use_last_value_in_both_orders() {
+    use modsec::{AuditLogType, Engine};
+
+    for (directives, expected) in [
+        ("Serial\nSecAuditLogType Concurrent", AuditLogType::Concurrent),
+        ("Concurrent\nSecAuditLogType Serial", AuditLogType::Serial),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAuditLogType {directives}\nSecAuditLog /synthetic/audit\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        assert_eq!(rules.audit_destination().unwrap().log_type, expected);
+    }
+}
