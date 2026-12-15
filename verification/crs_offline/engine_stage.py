@@ -26,7 +26,8 @@ def _unknown_paths(value: object, prefix: str) -> list[str]:
     return found
 
 
-def stage_expectations(case: object) -> list[dict[str, object]]:
+def stage_expectations(case: object, fixture_path: str = "", fixture_sha256: str = "",
+                       test_ordinal: int = 0) -> list[dict[str, object]]:
     """Keep decoded predicates, identity and support assessment separate from verdicts."""
     stages = case.stages
     result = []
@@ -34,6 +35,8 @@ def stage_expectations(case: object) -> list[dict[str, object]]:
         predicates = stage.predictions
         predicate_states = _predicate_states(predicates)
         result.append({
+            "identity": {"path": fixture_path, "ordinal": test_ordinal,
+                         "sha256": fixture_sha256, "stage_ordinal": stage.index},
             "source": stage.source, "rule_id": stage.rule_id, "test_id": stage.test_id,
             "stage_index": stage.index, "input": dict(stage.input),
             "expectation_present": stage.predictions_present,
@@ -76,7 +79,8 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
         else:
             classify(str(key), child, child_path)
     return states
-def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
+def invocation_ledger(case: object, output: str, fixture_path: str = "",
+                      fixture_sha256: str = "", test_ordinal: int = 0) -> list[dict[str, object]]:
     """Index host phase calls in order; distinguish omitted phases from empty data.
 
     The bridge's existing STAGE rows remain untouched. This supplementary view
@@ -115,7 +119,9 @@ def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
                        values.get("response_body") is not None, "response status/body absent"),
                       ("LOGGING", True, "host invokes logging")]
         for phase, eligible, reason in candidates:
-            row = {"stage_index": stage.index, "call_index": len(ledger), "phase": phase}
+            row = {"identity": {"path": fixture_path, "ordinal": test_ordinal,
+                                "sha256": fixture_sha256, "stage_ordinal": stage.index},
+                   "stage_index": stage.index, "call_index": len(ledger), "phase": phase}
             result = observed.get((stage.index, phase))
             if result is not None:
                 row.update({"status": result[0], "result": result[1]})
@@ -195,11 +201,15 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             "diagnostic_records": diagnostics}
 
 
-def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]:
+def encode(rules: bytes, fixture: Path, test_id: str, ordinal: int | None = None) -> tuple[bytes, list[str]]:
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
     matches = [item for item in cases if str(item.test_id) == test_id]
     if not matches:
         raise ValueError(f"test_id {test_id!r} not found")
+    if ordinal is not None:
+        if ordinal < 0 or ordinal >= len(cases) or str(cases[ordinal].test_id) != test_id:
+            raise ValueError(f"test_id {test_id!r} does not match ordinal {ordinal}")
+        matches = [cases[ordinal]]
     if len(matches) != 1:
         raise ValueError(f"test_id {test_id!r} is ambiguous ({len(matches)} cases)")
     case = matches[0]
@@ -293,25 +303,31 @@ def main() -> None:
     parser.add_argument("fixture", type=Path)
     parser.add_argument("rules", type=Path)
     parser.add_argument("test_id")
+    parser.add_argument("--ordinal", type=int, help="disambiguate duplicate labels using fixture order")
     parser.add_argument("--runner", required=True, type=Path, help="built modsec-unit-replay executable")
     args = parser.parse_args()
     fixture_bytes = args.fixture.read_bytes()
     rules_bytes = args.rules.read_bytes()
-    wire, unsupported = encode(rules_bytes, args.fixture, args.test_id)
+    wire, unsupported = encode(rules_bytes, args.fixture, args.test_id, args.ordinal)
     result = subprocess.run([str(args.runner), "--stage"], input=wire, capture_output=True, check=False)
-    selected_case = next(case for case in parse_fixture(fixture_bytes, args.fixture.name)
-                         if str(case.test_id) == args.test_id)
+    cases = parse_fixture(fixture_bytes, args.fixture.as_posix())
+    selected_ordinal = args.ordinal if args.ordinal is not None else next(
+        index for index, case in enumerate(cases) if str(case.test_id) == args.test_id)
+    selected_case = cases[selected_ordinal]
+    fixture_hash = hashlib.sha256(fixture_bytes).hexdigest()
     output = result.stdout.decode("utf-8", errors="replace")
-    report = {"test_id": args.test_id, "fixture": args.fixture.name,
-              "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
+    report = {"test_id": args.test_id, "fixture": args.fixture.as_posix(),
+              "fixture_sha256": fixture_hash,
+              "identity": {"path": args.fixture.as_posix(), "ordinal": selected_ordinal,
+                           "sha256": fixture_hash},
               "rules_bytes": len(rules_bytes), "rules_sha256": hashlib.sha256(rules_bytes).hexdigest(),
               "stage_output": output,
               "stage_output_raw_base64": base64.b64encode(result.stdout).decode("ascii"),
               "stage_output_assessment": assess_stage_output(selected_case, result.stdout),
-              "invocation_ledger": invocation_ledger(selected_case, output),
+              "invocation_ledger": invocation_ledger(selected_case, output, args.fixture.as_posix(), fixture_hash, selected_ordinal),
               "stderr": result.stderr.decode("utf-8", errors="replace"),
               "returncode": result.returncode, "unsupported_or_unobserved": unsupported,
-              "prepared_stages": stage_expectations(selected_case)}
+              "prepared_stages": stage_expectations(selected_case, args.fixture.as_posix(), fixture_hash, selected_ordinal)}
     print(json.dumps(report, indent=2))
     if result.returncode:
         raise SystemExit(result.returncode)

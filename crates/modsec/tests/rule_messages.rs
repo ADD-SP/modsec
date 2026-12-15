@@ -1,5 +1,5 @@
 //! Transaction-local rule message and log action behavior.
-use modsec::{Engine, Outcome, Request, Severity};
+use modsec::{Engine, MatchReason, Outcome, Request, Severity};
 
 /// Keeps the exact public GAP-0001 input as a positive engine regression.
 #[test]
@@ -22,10 +22,57 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
         Some("paired diagnostic")
     );
     assert_eq!(post.messages()[0].logdata, None);
+    assert_eq!(
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
 
     let mut get = rules.transaction(Request::new("GET"));
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     assert!(get.messages().is_empty());
+}
+
+#[test]
+fn reason_belongs_to_saved_record_even_without_msg_text() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:14,phase:1,pass,log\"\n",
+        )
+        .unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.messages().len(), 1);
+    assert_eq!(post.messages()[0].message, None);
+    assert_eq!(
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(get.messages().is_empty());
+}
+
+#[test]
+fn omits_raw_byte_reason_when_rule_transforms_the_method() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq FUJI\" \"id:15,phase:1,pass,log,t:uppercase\"\n",
+        )
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("fuji"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(transaction.messages().len(), 1);
+    assert_eq!(transaction.message_match_reason(0), None);
 }
 
 #[test]
@@ -150,6 +197,35 @@ fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
         assert_eq!(record.logdata.as_deref(), Some("literal-log=grape"));
         assert_eq!(record.tags, ["literal-tag=grape"]);
     }
+}
+
+#[test]
+fn metadata_expansion_distinguishes_surviving_and_deleted_tx_labels() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1160,phase:1,pass,setvar:TX.fruit=apple\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1161,phase:1,pass,logdata:'survivor=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1162,phase:1,pass,setvar:TX.fruit=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1163,phase:1,pass,setvar:!TX.fruit\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1164,phase:1,pass,logdata:'deleted=%{TX.fruit}',tag:'fruit:%{TX.fruit}'\"\n",
+    )).unwrap();
+
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    let surviving = get.messages().iter().find(|m| m.rule_id == 1161).unwrap();
+    assert_eq!(surviving.logdata.as_deref(), Some("survivor=apple"));
+    assert_eq!(surviving.tags, ["fruit:apple"]);
+
+    // POST seeds and deletes the label within this transaction before the
+    // observation, proving deletion rather than merely testing absence.
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    let deleted = post.messages().iter().find(|m| m.rule_id == 1164).unwrap();
+    assert_eq!(deleted.logdata.as_deref(), Some("deleted="));
+    assert_eq!(deleted.tags, ["fruit:"]);
+    assert!(post.messages().iter().all(|m| m.rule_id != 1160));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1162));
+    assert!(post.messages().iter().any(|m| m.rule_id == 1163));
 }
 
 #[test]

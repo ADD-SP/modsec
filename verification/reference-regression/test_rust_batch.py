@@ -1,7 +1,10 @@
 """Wire framing regression tests for exact rule bytes and record boundaries."""
 import unittest
+import sys
+from unittest import mock
 import importlib.util
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
 
 SPEC = importlib.util.spec_from_file_location("run_rust_batch", Path(__file__).with_name("run_rust_batch.py"))
 MODULE = importlib.util.module_from_spec(SPEC)
@@ -588,7 +591,8 @@ class AssertionDispositionTests(unittest.TestCase):
         summary = next(row["summary"] for row in rows if "summary" in row)
         self.assertEqual(case["disposition"], "adapter_error")
         self.assertEqual(case["actual"], {"kind": "not_available", "diagnostic": "child_lifecycle_failure"})
-        self.assertEqual(case["assertions"], "not_evaluated")
+        self.assertEqual(case["assertions"]["http_code"]["disposition"], "not_evaluated")
+        self.assertEqual(case["prior_evidence"]["kind"], "diagnostic")
         self.assertEqual(summary, {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"adapter_error": 1}})
 
 class LateChildFailureAccountingTests(unittest.TestCase):
@@ -649,3 +653,92 @@ class LateChildFailureAccountingTests(unittest.TestCase):
         self.assertEqual(record["disposition"], "adapter_error")
         self.assertEqual(rows[-1]["summary"]["replayed"], 0)
         self.assertEqual(rows[-1]["summary"]["dispositions"], {"adapter_error": 1})
+
+    def test_build_failure_unreadable_file_has_explicit_missing_hash_reason(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory, "case.json")
+            fixture.write_text("[]")
+            readable = Path(directory, "readable.json")
+            readable.write_text("[{}]")
+            original_read = Path.read_bytes
+
+            def fail_fixture_read(path):
+                if path == fixture:
+                    raise OSError("synthetic unreadable fixture")
+                return original_read(path)
+
+            output = io.StringIO()
+            failed_build = type("Build", (), {"returncode": 1, "stderr": "synthetic build failure"})()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=failed_build), \
+                 patch.object(Path, "read_bytes", fail_fixture_read), \
+                 contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(MODULE.main(), 1)
+        row = json.loads(output.getvalue().splitlines()[0])
+        self.assertEqual(row["disposition"], "file_error")
+        self.assertEqual(row["path"], "case.json")
+        self.assertIsNone(row["source_file_sha256"])
+        self.assertEqual(row["hash_unavailable_reason"], "file_read_failed")
+        readable_row = json.loads(output.getvalue().splitlines()[1])
+        self.assertEqual(readable_row["source_file_sha256"], MODULE.hashlib.sha256(b"[{}]").hexdigest())
+        self.assertNotIn("hash_unavailable_reason", readable_row)
+
+    def test_normal_replay_unreadable_file_has_explicit_missing_hash_reason(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory, "case.json")
+            fixture.write_text("[]")
+            original_read = Path.read_bytes
+
+            def fail_fixture_read(path):
+                if path == fixture:
+                    raise OSError("synthetic unreadable fixture")
+                return original_read(path)
+
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=OSError("synthetic launch failure")), \
+                 patch.object(Path, "read_bytes", fail_fixture_read), \
+                 contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        row = next(item for item in rows if item.get("path") == "case.json")
+        self.assertEqual(row["disposition"], "file_error")
+        self.assertIsNone(row["source_file_sha256"])
+        self.assertEqual(row["hash_unavailable_reason"], "file_read_failed")
+
+
+class RustParserErrorDispositionTests(unittest.TestCase):
+    def test_structured_rejection_match_and_mismatch(self):
+        actual = {"kind": "load_rejection", "attempted": "load", "reason": "bad fruit syntax"}
+        with mock.patch.object(MODULE, "pcre_search", return_value=True) as matcher:
+            result = MODULE.assertion_dispositions({"parser_error": "fruit"}, actual)["parser_error"]
+        matcher.assert_called_once_with(b"fruit", b"bad fruit syntax")
+        self.assertEqual(result["actual"], actual["reason"])
+        self.assertEqual(result["disposition"], "matched")
+        with mock.patch.object(MODULE, "pcre_search", return_value=False):
+            self.assertEqual(MODULE.assertion_dispositions({"parser_error": "fruit"}, actual)["parser_error"]["disposition"], "mismatched")
+
+    def test_invalid_regex_transport_and_incomplete_are_not_matches(self):
+        with mock.patch.object(MODULE, "pcre_search", side_effect=ValueError("bad regex")):
+            result = MODULE.assertion_dispositions({"parser_error": "["}, {"kind": "load_rejection", "attempted": "load", "reason": "reject"})["parser_error"]
+        self.assertEqual(result["disposition"], "malformed_input")
+        with mock.patch.object(MODULE, "pcre_search", side_effect=OSError("matcher absent")):
+            result = MODULE.assertion_dispositions({"parser_error": "fruit"}, {"kind": "load_rejection", "attempted": "load", "reason": "reject"})["parser_error"]
+        self.assertEqual(result["disposition"], "matcher_unavailable")
+        self.assertEqual(MODULE.assertion_dispositions({"parser_error": "fruit"}, None)["parser_error"]["disposition"], "unavailable_evidence")
+        self.assertEqual(MODULE.assertion_dispositions({"parser_error": "fruit"}, {"kind": "stage_execution_error"})["parser_error"]["disposition"], "unavailable_evidence")
+
+    def test_acceptance_multiple_keys_and_http_types(self):
+        result = MODULE.assertion_dispositions({"parser_error": "fruit", "other": 1}, {"kind": "acceptance"})
+        self.assertEqual(result["parser_error"]["disposition"], "mismatched")
+        self.assertEqual(result["other"]["disposition"], "not_evaluated")
+        for code in (True, "200"):
+            self.assertNotIn("actual", MODULE.assertion_dispositions({"http_code": code}, {"stages": [{"status": 200}]})["http_code"])
+        self.assertEqual(MODULE.assertion_dispositions({"http_code": 200}, {"kind": "acceptance", "stages": [{"result": "continue"}]})["http_code"]["disposition"], "not_evaluated")

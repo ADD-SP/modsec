@@ -34,7 +34,7 @@ PyYAML 6.0.2 是成熟版本（发布于 2024-09-29），采用 MIT 许可；选
 python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
 ```
 
-清单工具仅使用 Python 标准库，不执行夹具内容，并报告每个 YAML 文件；不会按支持情况、结果或类别筛选。
+结构化清单使用现有安全 YAML 解析器，不执行夹具内容。每个相对路径记录源 SHA-256、解析后的测试序号和标签、所有有序阶段序号、原始输入及预期。重复标签/ID 由路径和序号区分。读取、解析及不支持情形以明确状态保留，不静默省略。输出按路径排序且可重复。此身份清单补充 `RECONCILE.md` 中 `(suite, revision, source, ordinal, hash)` 对账契约；它本身不生成 runner 比较，也不声称发现过程穷尽。`engine_stage.py` 调用账本记录实际调用和结果，不能替代声明的测试/阶段清单。后续协调器须按稳定来源身份及序号/哈希连接账本，保留未匹配/错误行，不能从计数推断覆盖。合成 KAT 仅验证该边界；这不是 CRS 回放或兼容性证据。
 
 ## 本地回放契约
 
@@ -88,3 +88,9 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 支持 method、URI、version、有序请求头和文本请求体 data/body。请求头 pair 列表保留重复名称和空值；普通 YAML 映射受 YAML 重复键模型限制。输入按 UTF-8 编码为字节并以十六进制分帧，不做规范化。BODY 帧保留缺失与显式空值的区别，也可承载任意字节。Rust 仅对非空字节执行请求体阶段，与所提供 v3.0.17 runner 声明一致（`appendRequestBody` 和 `processRequestBody` 均受 `!body.empty()` 条件保护）。头部和请求体阶段使用 Rust 公共 Request/Transaction API。未支持字段及未执行预测会明确列出；Rust 输出包含实际加载诊断、头/体阶段结果和消息 ID。证据仅限选定本地良性夹具与已知答案，不代表完整 FTW 或 CRS 兼容性；不会执行语料事务。通用 FTW 适配器和原生参照运行器不变。
 
 公共引擎阶段桥接现在会在各事务已有的请求/响应阶段之后调用第五阶段日志处理。`LOGGING` 观测报告引擎实际结果、审计资格（`true`/`false`/`unavailable`）及累计消息规则 ID；不会派发或写入审计记录。规则加载失败仍作为加载失败处理；除非另行评估，夹具断言仍明确标记为未观测。
+
+## 仅报告用途的清单关联
+
+`join_ledger.py` 将已保存的清单 JSON 与既有阶段报告数组关联（参数 `--inventory`、`--reports`）。它不调用引擎、不解析夹具，也不评估谓词。按路径/序号/源哈希精确关联；重复身份不会折叠，并会标记。完整报告（含原始转录编码）、清单状态、阶段调用账本、转录完整性评估、传输/读取/超时/解析故障标记和断言评估状态均保留。缺失及额外报告明确列出。传输可靠性、转录完整性和断言评估相互独立；进程退出码为零不代表完整或成功。谓词支持与评估属于后续增量。
+
+合成定向 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_join_ledger.py'`。无需引擎可执行文件或语料。

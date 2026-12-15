@@ -82,6 +82,17 @@ fn time_hour_is_two_digit_local_hour_in_ordinary_rules() {
 }
 
 #[test]
+fn time_epoch_expands_in_tx_assignment_and_is_visible_to_later_rules() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule TIME_EPOCH \"@rx ^[0-9]+$\" \"id:9420,phase:1,setvar:TX.fruit=%{TIME_EPOCH}\"\nSecRule TX:fruit \"@rx ^[0-9]+$\" \"id:9421,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("pear"));
+    let outcome = tx.process_request_headers().unwrap();
+    assert!(
+        matches!(outcome, Outcome::Deny { rule_id: 9421, .. }),
+        "{outcome:?}"
+    );
+}
+
+#[test]
 fn local_minute_and_second_are_two_digit_ordinary_targets() {
     for (target, id, range) in [
         ("TIME_MIN", 9420, "(?:[0-5][0-9])"),
@@ -103,4 +114,62 @@ fn local_minute_and_second_are_two_digit_ordinary_targets() {
         ));
         assert!(invalid.is_err());
     }
+}
+
+#[test]
+fn calendar_components_are_ordinary_scalar_targets_and_reject_keys() {
+    for (target, id, pattern) in [
+        ("TIME_YEAR", 9430, "-?[0-9]+"),
+        ("TIME_MON", 9431, "(?:[1-9]|1[0-2])"),
+        ("TIME_DAY", 9432, "(?:0[1-9]|[12][0-9]|3[01])"),
+        ("TIME_WDAY", 9433, "[1-7]"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {target} \"@rx ^{pattern}$\" \"id:{id},phase:1,deny\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("pear"));
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id, .. } if rule_id == id)
+        );
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecRule {target}:pear \"@rx .\" \"id:{},phase:1,deny\"\n",
+                    id + 10
+                ))
+                .is_err()
+        );
+    }
+}
+
+#[test]
+fn time_is_native_two_digit_civil_clock_scalar() {
+    let value = modsec::clock::local_time().unwrap();
+    let bytes = value.as_bytes();
+    assert_eq!(bytes.len(), 8);
+    assert_eq!((bytes[2], bytes[5]), (b':', b':'));
+    assert!(
+        bytes
+            .iter()
+            .enumerate()
+            .all(|(index, byte)| index == 2 || index == 5 || byte.is_ascii_digit())
+    );
+    let rules = Engine.load("SecRuleEngine On\nSecRule TIME \"@rx ^(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$\" \"id:9430,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("pear"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny { rule_id: 9430, .. }
+    ));
+    let invalid = Engine
+        .load("SecRule TIME \"@rx ^[0-9]{6}$\" \"id:9431,phase:1,deny\"\n")
+        .unwrap();
+    let mut tx = invalid.transaction(Request::new("pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        Engine
+            .load("SecRule TIME:pear \"@rx .\" \"id:9432,phase:1,deny\"\n")
+            .is_err()
+    );
 }

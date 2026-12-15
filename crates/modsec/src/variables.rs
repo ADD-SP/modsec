@@ -48,7 +48,7 @@ fn epoch_seconds(now: SystemTime) -> Result<u64, VariableResolutionError> {
         .map_err(|_| VariableResolutionError::ClockBeforeUnixEpoch)
 }
 
-fn decode_uri(uri: &[u8]) -> Vec<u8> {
+pub(crate) fn decode_uri(uri: &[u8]) -> Vec<u8> {
     let mut decoded = Vec::with_capacity(uri.len());
     let mut i = 0;
     while i < uri.len() {
@@ -147,7 +147,12 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "TIME",
         "TIME_DAY",
         "TIME_EPOCH",
+        "DURATION",
         "TIME_HOUR",
+        "TIME_DAY",
+        "TIME_MON",
+        "TIME_WDAY",
+        "TIME_YEAR",
         "TIME_MIN",
         "TIME_SEC",
         "TIME_MON",
@@ -229,12 +234,40 @@ impl RequestVariables {
         if selector.eq_ignore_ascii_case(b"TIME_EPOCH") {
             return Self::time_epoch_at(SystemTime::now()).map(Some);
         }
+        if selector.eq_ignore_ascii_case(b"TIME") {
+            let value = crate::clock::local_time().map_err(VariableResolutionError::LocalTime)?;
+            return Ok(Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(value.into_bytes()),
+            }]));
+        }
         if selector.eq_ignore_ascii_case(b"TIME_HOUR") {
             let hour = crate::clock::local_hour().map_err(VariableResolutionError::LocalTime)?;
             return Ok(Some(vec![Value {
                 key: None,
                 bytes: Cow::Owned(format!("{hour:02}").into_bytes()),
             }]));
+        }
+        for (name, component, width) in [
+            (b"TIME_YEAR".as_slice(), 0usize, 0usize),
+            (b"TIME_MON", 1, 0),
+            (b"TIME_DAY", 2, 2),
+            (b"TIME_WDAY", 3, 0),
+        ] {
+            if selector.eq_ignore_ascii_case(name) {
+                let date =
+                    crate::clock::local_date().map_err(VariableResolutionError::LocalTime)?;
+                let value = [date.0, date.1 as i32, date.2 as i32, date.3 as i32][component];
+                let formatted = if width == 2 {
+                    format!("{value:02}")
+                } else {
+                    value.to_string()
+                };
+                return Ok(Some(vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(formatted.into_bytes()),
+                }]));
+            }
         }
         for (name, component) in [(b"TIME_MIN".as_slice(), 1u8), (b"TIME_SEC".as_slice(), 2u8)] {
             if selector.eq_ignore_ascii_case(name) {
