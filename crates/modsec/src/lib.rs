@@ -259,7 +259,8 @@ pub use extension::{
     OperatorRegistry,
 };
 pub use extension::{
-    CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
+    CustomVariableValue, CustomVariableValueRef, Variable, VariableError,
+    VariableRegistrationError, VariableRegistry,
 };
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationFailure,

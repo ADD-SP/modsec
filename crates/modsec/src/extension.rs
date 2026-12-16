@@ -125,6 +125,25 @@ pub trait Variable: Send + Sync + fmt::Debug {
         let _ = context;
         self.try_resolve_values_with_request(selector, request)
     }
+
+    /// Resolve values that may borrow directly from this call's request data.
+    ///
+    /// The returned lifetime is tied to `request`; providers must not retain
+    /// either the request or these results. The default adapts legacy owned
+    /// providers without changing their fallible/context-aware dispatch.
+    fn try_resolve_borrowed_values_with_context<'a>(
+        &self,
+        selector: &[u8],
+        request: &'a crate::Request<'_>,
+        context: &ExtensionContext,
+    ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+        Ok(self.try_resolve_values_with_context(selector, request, context)?.map(|values| {
+            values.into_iter().map(|value| CustomVariableValueRef {
+                key: value.key.map(std::borrow::Cow::Owned),
+                value: std::borrow::Cow::Owned(value.value),
+            }).collect()
+        }))
+    }
 }
 
 /// An operational failure reported by a custom variable provider.
@@ -154,6 +173,16 @@ pub struct CustomVariableValue {
     pub key: Option<Vec<u8>>,
     /// Byte-preserving member value.
     pub value: Vec<u8>,
+}
+
+/// A byte-preserving custom-variable result whose fields may borrow from the
+/// current request. Owned fields remain available for data that must be kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CustomVariableValueRef<'a> {
+    /// Optional collection-member name.
+    pub key: Option<std::borrow::Cow<'a, [u8]>>,
+    /// Variable bytes.
+    pub value: std::borrow::Cow<'a, [u8]>,
 }
 
 /// Per-loader registry of custom variables.
