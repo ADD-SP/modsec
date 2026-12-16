@@ -253,6 +253,8 @@ fn retained_logdata_combined_json_key_precedes_colliding_query_key() {
         );
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let phase2_ids = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
+        assert_eq!(phase2_ids, [91312, 91313]);
         assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
         assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
         assert_eq!(
@@ -482,6 +484,141 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
     let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(fresh.tx_get("size").unwrap(), Some(b"".as_slice()));
+}
+
+#[test]
+fn explicit_host_form_source_wins_over_raw_urlencoded_body_through_phase_two() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_POST:fruit \"@streq host\" \"id:91320,phase:2,deny,status:423\"\n",
+            "SecRule ARGS_POST:fruit \"@streq raw\" \"id:91321,phase:2,deny,status:424\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let host = [Argument {
+        name: b"fruit",
+        value: b"host",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=raw")
+            .with_argument_sources(None, Some(&host)),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 91320
+        }
+    );
+    assert_eq!(
+        tx.readback(b"ARGS_POST:fruit").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"host"
+    );
+
+    let empty: [Argument<'_>; 0] = [];
+    let mut explicitly_empty = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=raw")
+            .with_argument_sources(None, Some(&empty)),
+    );
+    assert_eq!(
+        explicitly_empty.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        explicitly_empty.process_request_body().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
+fn automatic_query_and_explicit_host_form_aggregate_readback_survives_phases_and_transactions() {
+    use modsec::TransactionReadError;
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let host = [
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"plum",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS:fruit \"@streq pear\" \"id:91330,phase:2,pass,log,msg:'query'\"\n",
+        "SecRule ARGS:fruit \"@streq apple\" \"id:91331,phase:2,pass,log,msg:'host'\"\n",
+        "SecRule ARGS:fruit \"@streq plum\" \"id:91332,phase:2,pass,log,msg:'host duplicate'\"\n",
+        "SecRule ARGS \"@contains plum\" \"id:91335,phase:2,pass,log,msg:'aggregate host'\"\n",
+        "SecAction \"id:91333,phase:2,pass,nolog,setvar:TX.phase2=%{ARGS:fruit}\"\n",
+        "SecRule TX:phase2 \"@streq plum\" \"id:91334,phase:5,pass,log,msg:'phase5'\"\n",
+        "SecRule ARGS:fruit \"@streq plum\" \"id:91336,phase:5,pass,log,msg:'phase5 host'\"\n",
+        "SecRule ARGS \"@contains plum\" \"id:91337,phase:5,pass,log,msg:'phase5 aggregate host'\"\n",
+    )).unwrap();
+
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/fruit?fruit=pear&fruit=lemon")
+                .with_headers(&headers)
+                .with_request_body(b"fruit=raw")
+                .with_argument_sources(None, Some(&host)),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let phase2_ids = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
+        assert_eq!(phase2_ids, [91330, 91331, 91332, 91335]);
+        for selector in [
+            b"ARGS".as_slice(),
+            b"ARGS:fruit",
+            b"ARGS_GET:fruit",
+            b"ARGS_POST:fruit",
+        ] {
+            assert!(tx.readback(selector).unwrap().is_some());
+        }
+        let values = tx.readback(b"ARGS:fruit").unwrap().unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"pear".as_slice(), b"lemon", b"apple", b"plum"]
+        );
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [91330, 91331, 91332, 91335, 91334, 91336, 91337]
+        );
+        assert!(matches!(
+            tx.readback(b"NOT_A_SELECTOR"),
+            Err(TransactionReadError::UnsupportedSelector(_))
+        ));
+    }
+
+    let empty: [Argument<'_>; 0] = [];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit?fruit=pear")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=raw")
+            .with_argument_sources(None, Some(&empty)),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.readback(b"ARGS:fruit").unwrap().unwrap().len(), 1);
+    assert_eq!(tx.readback(b"ARGS_POST:fruit").unwrap(), Some(vec![]));
 }
 
 #[test]

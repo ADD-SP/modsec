@@ -1454,6 +1454,47 @@ fn source_specific_argument_targets_with_named_exclusion_select_values() {
 }
 
 #[test]
+fn aggregate_args_readback_includes_authoritative_host_form_even_when_empty() {
+    use modsec::RequestVariables;
+    let query = [Argument {
+        name: b"fruit",
+        value: b"pear",
+    }];
+    let form = [
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"plum",
+        },
+    ];
+    let request = Request::with_uri(b"POST", b"/fruit?fruit=pear")
+        .with_argument_sources(Some(&query), Some(&form));
+    let values = RequestVariables::resolve(&request, b"ARGS:fruit").unwrap();
+    assert_eq!(
+        values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"pear".as_slice(), b"apple", b"plum"]
+    );
+
+    let empty: [Argument<'_>; 0] = [];
+    let request = Request::with_uri(b"POST", b"/fruit?fruit=pear")
+        .with_argument_sources(Some(&query), Some(&empty));
+    assert_eq!(
+        RequestVariables::resolve(&request, b"ARGS:fruit")
+            .unwrap()
+            .len(),
+        1
+    );
+    assert!(
+        RequestVariables::resolve(&request, b"ARGS_POST")
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
 fn generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers() {
     let body = br#"{"fruit":"pear"}"#;
     let headers = [Header {

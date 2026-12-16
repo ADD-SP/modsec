@@ -5242,6 +5242,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .position(|byte| *byte == b':')
             .map(|index| &selector[index + 1..]);
+        if is_post && self.request.form_arguments().is_some() {
+            let arguments = self.request.form_arguments().unwrap_or_default();
+            return Ok(Some(
+                arguments
+                    .iter()
+                    .filter(|argument| {
+                        name.is_none_or(|name| argument.name.eq_ignore_ascii_case(name))
+                    })
+                    .map(|argument| VariableValue {
+                        key: Some(argument.name),
+                        bytes: std::borrow::Cow::Borrowed(argument.value),
+                    })
+                    .collect(),
+            ));
+        }
         if is_post
             && self.request_body_argument_origin != Some(ParsedArgumentOrigin::Xml)
             && let Some(arguments) = self.request_body_arguments.as_deref()
@@ -5368,7 +5383,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 bytes: std::borrow::Cow::Borrowed(id.as_bytes()),
             }]);
         }
-        if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
+        // Explicit host form descriptors are the effective ordinary form source.
+        // Add them to aggregate ARGS alongside the URI query, but never append
+        // transaction-parsed URL-encoded/multipart values when they override it.
+        let host_form_is_authoritative = self.request.form_arguments().is_some()
+            && matches!(
+                self.request_body_processor.as_str(),
+                "URLENCODED" | "MULTIPART"
+            );
+        if is_args
+            && !host_form_is_authoritative
+            && let Some(arguments) = self.request_body_arguments.as_deref()
+        {
             let selected = arguments
                 .iter()
                 .filter(|argument| {
@@ -5379,6 +5405,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
                 });
             values.get_or_insert_with(Vec::new).extend(selected);
+        }
+        if is_args && host_form_is_authoritative {
+            let host_values = RequestVariables::resolve(&self.request, selector);
+            if let Some(host_values) = host_values {
+                values.get_or_insert_with(Vec::new).extend(host_values);
+            }
         }
         Ok(values)
     }
@@ -5974,11 +6006,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
             }
         } else {
             match (query_arguments, body_arguments.as_deref()) {
-                (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+                // Explicit host descriptors are authoritative, even when the
+                // supplied slice is empty. Raw body parsing remains available
+                // as a fallback when no host form source was supplied.
+                (Some(query), Some(body)) if request.form_arguments().is_none() => {
+                    request.with_argument_sources(Some(query), Some(body))
+                }
+                (Some(query), Some(_body)) => {
+                    request.with_argument_sources(Some(query), request.form_arguments())
+                }
                 (Some(query), None) => {
                     request.with_argument_sources(Some(query), self.request.form_arguments())
                 }
-                (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+                (None, Some(body)) if request.form_arguments().is_none() => {
+                    request.with_argument_sources(None, Some(body))
+                }
+                (None, Some(_body)) => {
+                    request.with_argument_sources(None, request.form_arguments())
+                }
                 (None, None) => request,
             }
         };
