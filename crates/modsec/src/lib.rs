@@ -616,7 +616,32 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_tx_assignment(&self, _event: TxAssignment) {}
     /// Observe successful literal TX writes performed by an individually matched
     /// chain member. Opt-in and separate from `on_tx_assignment`, which excludes chains.
-    /// Values are borrowed bytes valid only for this synchronous call.
+    /// Values are borrowed bytes valid only for this synchronous call. The event is
+    /// emitted at the actual write point, so prior writes remain observable if a
+    /// later member misses; it is not a prediction of final TX state. The byte value
+    /// may contain application data, so avoid retaining or logging it unnecessarily.
+    ///
+    /// ```
+    /// use modsec::{Engine, Observer, Request};
+    /// use std::sync::{Arc, Mutex};
+    /// #[derive(Debug, Default, Clone)]
+    /// struct Writes(Arc<Mutex<Vec<(usize, Vec<u8>)>>>);
+    /// impl Observer for Writes {
+    ///     fn on_chain_tx_assignment(&self, e: modsec::ChainTxAssignment<'_>) {
+    ///         self.0.lock().unwrap().push((e.member_position, e.value.to_vec()));
+    ///     }
+    /// }
+    /// let seen = Writes::default();
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,pass,nolog,chain\"\n",
+    ///     "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=pear\"\n"
+    /// ))?.with_phase_observer(seen.clone());
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(seen.0.lock().unwrap().as_slice(), &[(1, b"pear".to_vec())]);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     fn on_chain_tx_assignment(&self, _event: ChainTxAssignment<'_>) {}
     /// Observe a successful ordinary TX deletion only when it removed a value.
     /// The name is normalized and borrowed for this synchronous callback.
