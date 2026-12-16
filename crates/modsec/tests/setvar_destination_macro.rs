@@ -166,6 +166,20 @@ fn assignment_rhs_metadata_missing_nolog_nomatch_and_fresh_controls() {
 }
 
 #[test]
+fn secaction_logdata_assignment_readback_is_present_empty_but_secrule_is_declared() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:99861,phase:1,pass,nolog,logdata:'literal',setvar:TX.literal=%{RULE.logdata},setvar:TX.template=%{RULE:logdata}\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99862,phase:1,pass,nolog,logdata:'fruit-apple',setvar:TX.rule=%{RULE:logdata}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("literal").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.tx_get("template").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.tx_get("rule").unwrap(), Some(b"fruit-apple".as_slice()));
+}
+
+#[test]
 fn rule_message_readback_projects_missing_tx_as_empty_without_losing_presence() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
