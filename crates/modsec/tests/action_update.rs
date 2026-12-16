@@ -80,6 +80,27 @@ fn bare_metadata_update_followed_by_declaration_is_rejected() {
 }
 
 #[test]
+fn repeated_bare_metadata_updates_are_rejected_without_merging_records() {
+    // The v3.0.17 measurements in verification/t1533/paired-evidence/README.md
+    // show that these six forms are accepted natively as one value containing
+    // the next declaration, not as two clean updates. Keep this known gap
+    // explicit; do not accidentally interpret or silently discard a record.
+    for source in [
+        include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-lf.conf"),
+        include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-crlf.conf"),
+        include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-noeol.conf"),
+        include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-lf.conf"),
+        include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-crlf.conf"),
+        include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-noeol.conf"),
+    ] {
+        assert!(
+            Engine.load(source).is_err(),
+            "accepted repeated input: {source:?}"
+        );
+    }
+}
+
+#[test]
 fn continued_bare_update_uses_the_terminal_physical_record_boundary() {
     let source = concat!(
         "SecRuleEngine On\n",
