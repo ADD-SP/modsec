@@ -50,7 +50,10 @@ const std::string kRules =
     "SecAction \"id:711001,phase:1,pass\"\n"
     "SecRule REQUEST_METHOD \"@streq GET\" \"id:711002,phase:2,chain,pass\"\n"
     "SecRule REQUEST_URI \"@contains /fruit\" \"\"\n"
-    "SecRule REQUEST_URI \"@contains /pear\" \"id:711003,phase:2,pass\"\n";
+    "SecRule REQUEST_URI \"@contains /pear\" \"id:711003,phase:2,pass\"\n"
+    "SecRule REQUEST_METHOD \"@streq POST\" \"id:711004,phase:2,chain,pass\"\n"
+    "SecRule REQUEST_URI \"@contains /fruit\" \"chain\"\n"
+    "SecRule REQUEST_URI \"@contains /pear\" \"\"\n";
 
 bool check(bool condition, const char* name) {
   if (!condition) std::cerr << "FAIL " << name << '\n';
@@ -117,13 +120,13 @@ int run() {
     }
   }
   ok &= check(markers == 7, "marker placement count");
-  ok &= check(chains == 1, "chain count");
+  ok &= check(chains == 2, "chain count");
   ok &= check(no_id == 0, "no-id count");
-  ok &= check(retained_members == 4 && standalone_groups == 2 &&
-              chain_members.size() == 1 && chain_members.at(2) == 1,
+  ok &= check(retained_members == 7 && standalone_groups == 2 &&
+              chain_members.size() == 2 && chain_members.at(2) == 1 && chain_members.at(3) == 1,
               "actual retained member extents");
-  ok &= check(loaded == 10, "load return");
-  ok &= check(phase_counts[1] == 1 && phase_counts[2] == 2,
+  ok &= check(loaded == 11, "load return");
+  ok &= check(phase_counts[1] == 1 && phase_counts[2] == 3,
               "effective phase counts by rule phase");
   ok &= check(rules.m_secRuleEngine == modsecurity::RulesSetProperties::EnabledRuleEngine,
               "mode effective value");
@@ -155,7 +158,7 @@ int run() {
   static constexpr char hex[] = "0123456789abcdef";
   std::string hash;
   for (unsigned char byte : digest) { hash += hex[byte >> 4]; hash += hex[byte & 15]; }
-  if (!check(hash == "ea811b0506f68591d8d41ac8a88db38d4e8fc3b0833b888812efe5e4fef03045",
+  if (!check(hash == "4396a0e3ba0c2853f4ee42a2e8863c0f4254aef8e6bb947ce64b04c249fd1b47",
              "synthetic canonical digest")) return 1;
   const std::string changed = canonical_bytes + "2:999999\n";
   unsigned char changed_digest[SHA256_DIGEST_LENGTH];
@@ -163,7 +166,7 @@ int run() {
   if (!check(!std::equal(std::begin(digest), std::end(digest), std::begin(changed_digest)),
              "distinct synthetic digest")) return 1;
   if (ok) {
-    std::cout << "load=" << loaded << " groups_by_phase=0,1,2,0,0 chains="
+    std::cout << "load=" << loaded << " groups_by_phase=0,1,3,0,0 chains="
                     << chains << " missing_ids=" << no_id
                     << " marker_placements=" << markers
                     << " marker_phase_counts=";

@@ -3,12 +3,9 @@
 This isolated C++17 conformance helper uses only the public C++ API from the
 locally installed ModSecurity **v3.0.17**. Authority is the unmodified
 v3.0.17 library and its public headers; it does not inspect the Rust engine.
-The original test configuration is the exact 340-byte UTF-8 synthetic sequence
-(SHA-256 cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8)
-coordinated with the separate T-1343 helper. It includes a marker, chained
-SecRules, a SecAction, and five explicitly set properties. The empty
-configuration is also
-loaded. No profile/corpus is loaded and no transaction, network traffic, file
+The fixed UTF-8 synthetic configuration includes a marker, two chained
+SecRule groups with actual extents 2 and 3, standalone rules, a SecAction, and
+five explicitly set properties. The empty configuration is also loaded. No profile/corpus is loaded and no transaction, network traffic, file
 input, or other side effect is used.
 
 Run verification/native-enrollment-accounting/test.sh from any directory.
