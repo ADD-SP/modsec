@@ -52,6 +52,7 @@ fn independent_match_and_miss() {
 }
 #[test]
 fn fresh_empty_and_alias_errors() {
+    use modsec::LoadErrorKind;
     assert_eq!(
         run("RESPONSE_HEADERS:X-Fruit", "@streq 0", &[]),
         (b"1".to_vec(), b"RESPONSE_HEADERS/0".to_vec(), 1)
@@ -60,7 +61,11 @@ fn fresh_empty_and_alias_errors() {
         let rules = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq 3\" \"id:970100,phase:3,pass,log,msg:'fruit'\"\nSecRuleUpdateTargetById 970100 \"{alias}\"\n"
         );
-        assert!(Engine.load(&rules).is_err());
+        assert_eq!(
+            Engine.load(&rules).expect_err("count alias must stay unsupported").kind(),
+            LoadErrorKind::Syntax,
+            "{alias}"
+        );
     }
     let rules=Engine.load("SecRuleEngine On\nSecRule &RESPONSE_HEADERS \"@streq 0\" \"id:970101,phase:3,pass,log,msg:'fruit'\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
