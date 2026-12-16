@@ -78,7 +78,7 @@ fn response_content_type_preserves_token_whitespace() {
 }
 
 #[test]
-fn repeated_content_type_uses_first_field_for_scalar_projection() {
+fn repeated_content_type_uses_last_field_for_scalar_projection() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule RESPONSE_CONTENT_TYPE \"@streq application/x-pear\" \"id:53730,phase:3,pass,nolog,setvar:TX.kind=%{RESPONSE_CONTENT_TYPE}\"\n",
@@ -96,7 +96,7 @@ fn repeated_content_type_uses_first_field_for_scalar_projection() {
                     value: b"application/x-plum",
                 },
             ],
-            true,
+            false,
         ),
         (
             [
@@ -109,7 +109,7 @@ fn repeated_content_type_uses_first_field_for_scalar_projection() {
                     value: b"application/x-pear; charset=utf-8",
                 },
             ],
-            false,
+            true,
         ),
     ] {
         let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
