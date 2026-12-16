@@ -1,5 +1,6 @@
 use modsec::{CustomVariableValue, Engine, EngineConfig, Request, Variable};
 
+#[derive(Debug)]
 struct Fruit;
 impl Variable for Fruit {
     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
