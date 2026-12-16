@@ -7,10 +7,12 @@ paired stage comparisons to stage_projection; it never launches either engine.
 import argparse
 import json
 import hashlib
+from dataclasses import asdict
 from pathlib import Path
 
 from stage_projection import adapt_native_batch, adapt_rust_batch, project_pair
 from lifecycle_coverage import adapt_rust_batch_records, adapt_declaration_envelope
+from receipt_admission import admit as admit_receipts
 
 
 def report(inventory, native_rows, rust_rows, declarations):
@@ -26,7 +28,11 @@ def report(inventory, native_rows, rust_rows, declarations):
             identity = test.get("identity") if isinstance(test, dict) else None
             if isinstance(identity, dict):
                 identities.append((identity.get("path"), identity.get("sha256"), identity.get("ordinal")))
+    receipt_admissions = admit_receipts(inventory, native_rows, rust_rows, declarations)
+    admitted_by_identity = {(a.receipt.identity.path, a.receipt.identity.digest,
+                             a.receipt.identity.ordinal) for a in receipt_admissions if a.paired}
     result = {"mode": "reporting_only", "inventory_entries": files,
+              "receipt_admissions": [asdict(a) for a in receipt_admissions],
               "native_orphans": [], "rust_orphans": [], "matches": [], "declarations": declarations,
               # Passive, per-producer lifecycle inventory. Keep this separate
               # from declaration matching and paired verdicts.
@@ -112,7 +118,7 @@ def report(inventory, native_rows, rust_rows, declarations):
     for match in result["matches"]:
         key = match["identity"]
         path, digest, ordinal = key
-        if match["disposition"] != "unique_pair":
+        if match["disposition"] != "unique_pair" or key not in admitted_by_identity:
             result["paired_comparisons"].append({"identity": key, "disposition": "positional_ambiguity_or_missing"})
             continue
         binding = by_identity.get("|".join((path, digest, str(ordinal)))) if isinstance(by_identity, dict) else None
@@ -311,6 +317,8 @@ def report(inventory, native_rows, rust_rows, declarations):
     # Comparison totals mean a real projection was performed; assertions remain
     # separate producer-side evidence and do not promote missing observations.
     result["declaration_summary"].update({
+        "receipt_admission_count": len(receipt_admissions),
+        "receipt_admitted_count": sum(a.paired for a in receipt_admissions),
         "actual_comparison_count": sum(
             any(field.get("disposition") in ("equal", "different")
                 for field in row.get("actual_fields", []))
