@@ -76,18 +76,24 @@ fn tag_updates_append_after_declared_and_inherited_tags_and_expand_per_event() {
 }
 
 #[test]
-fn tag_update_is_a_noop_for_missing_id_and_empty_tag_is_retained() {
+fn tag_update_is_a_noop_for_missing_id_and_rejects_empty_or_missing_values() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:42371,phase:1,pass,msg:'event'\"\n",
             "SecRuleUpdateActionById 99999 \"tag:'unused'\"\n",
-            "SecRuleUpdateActionById 42371 \"tag:''\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages()[0].tags, [""]);
+    assert!(tx.messages()[0].tags.is_empty());
+
+    for update in ["tag:''", "tag"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRuleUpdateActionById 42371 \\\"{update}\\\"\nSecRule REQUEST_METHOD \\\"@streq GET\\\" \\\"id:42371,phase:1,pass\\\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {update}");
+    }
 }
 
 #[test]

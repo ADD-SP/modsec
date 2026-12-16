@@ -767,13 +767,11 @@ pub(super) fn compile(
                             );
                         }
                     } else if entry.name.eq_ignore_ascii_case("tag") {
-                        updated_tags.push(
-                            entry
-                                .argument
-                                .unwrap_or("")
-                                .trim_matches(['\'', '"'])
-                                .to_owned(),
-                        );
+                        let tag = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if tag.is_empty() {
+                            return Err(LoadError::new(line, "tag requires a non-empty value"));
+                        }
+                        updated_tags.push(tag.to_owned());
                     } else {
                         return Err(LoadError::new(
                             line,
