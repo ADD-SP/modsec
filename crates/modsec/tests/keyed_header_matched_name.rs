@@ -284,8 +284,8 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
             "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
             "REQUEST_HEADERS:X-Fruit-A",
             "apple",
-            "REQUEST_HEADERS:X-Fruit-A",
-            "apple",
+            "REQUEST_HEADERS:X-Fruit-B",
+            "banana",
         ),
     ] {
         let rules = Engine
