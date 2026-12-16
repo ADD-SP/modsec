@@ -2417,7 +2417,7 @@ pub(super) fn request_headers(
                                 && matches!(rule.condition,
                                     RuleCondition::RequestVariables { ref selectors, .. }
                                         if selectors.iter().all(|selector| {
-                                            ["REQUEST_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
                                                 selector.eq_ignore_ascii_case(family)
                                                     || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                                         prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
