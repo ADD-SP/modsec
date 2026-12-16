@@ -41,7 +41,6 @@ fn unkeyed_header_candidate_setvar_effects_run_in_order_and_chain_once() {
     assert_eq!(tx.tx_get("child").unwrap(), None);
 }
 
-
 #[test]
 fn unkeyed_request_header_direct_selection_retains_last_matching_candidate() {
     let rules = Engine.load(concat!(
@@ -50,20 +49,44 @@ fn unkeyed_request_header_direct_selection_retains_last_matching_candidate() {
         "SecRule TX:saved \"@streq pear\" \"id:92312,phase:1,deny,status:453\"\n",
     )).unwrap();
     let ab = [
-        Header { name: b"X-Fruit", value: b"apple" },
-        Header { name: b"x-fruit", value: b"pear" },
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"x-fruit",
+            value: b"pear",
+        },
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&ab));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 453, rule_id: 92312 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 92312
+        }
+    );
     assert_eq!(tx.tx_get("saved").unwrap(), Some(b"pear".as_slice()));
-    assert_eq!(tx.tx_get("name").unwrap(), Some(b"REQUEST_HEADERS:x-fruit".as_slice()));
+    assert_eq!(
+        tx.tx_get("name").unwrap(),
+        Some(b"REQUEST_HEADERS:x-fruit".as_slice())
+    );
 
     let ba = [
-        Header { name: b"x-fruit", value: b"pear" },
-        Header { name: b"X-Fruit", value: b"apple" },
+        Header {
+            name: b"x-fruit",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&ba));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("saved").unwrap(), Some(b"apple".as_slice()));
-    assert_eq!(tx.tx_get("name").unwrap(), Some(b"REQUEST_HEADERS:X-Fruit".as_slice()));
+    assert_eq!(
+        tx.tx_get("name").unwrap(),
+        Some(b"REQUEST_HEADERS:X-Fruit".as_slice())
+    );
 }
