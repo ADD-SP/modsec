@@ -1,0 +1,4 @@
+sequence	method	uri	version
+1	GET	/fruit	1.1
+2	HEAD	/fruit	1.1
+3	GET	/fruit	1.1

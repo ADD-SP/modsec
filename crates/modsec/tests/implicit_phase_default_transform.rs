@@ -53,3 +53,15 @@ fn same_phase_default_declared_after_implicit_rule_applies_and_controls_chain_ph
     negative.process_request_headers().unwrap();
     assert!(negative.messages().is_empty());
 }
+
+#[test]
+fn exact_minimal_984831_fixture_does_not_match_get() {
+    let source = include_str!(
+        "../../../verification/gaps/evidence/DEFAULT-IMPLICIT-PHASE-TRANSFORM-001/native/configs/minimal.conf"
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.tx_get("TX.next").unwrap(), None);
+}
