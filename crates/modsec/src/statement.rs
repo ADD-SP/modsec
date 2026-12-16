@@ -115,6 +115,13 @@ peg::parser! {
     grammar statement() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
+        // Metadata action values are sometimes emitted without the inner
+        // single quotes (for example `msg:fruit`). Keep this admission within
+        // the outer action-list field; semantic support is checked later.
+        rule bare_metadata_action() =
+            ("msg:" / "MSG:" / "Msg:" / "tag:" / "TAG:" / "Tag:")
+            (![' ' | '\t' | '\r' | '\n' | '#'] [_])*
+        rule action_field() = quoted() / bare_metadata_action()
         // A target field may be a single double-quoted list. Its own
         // delimiters belong to this envelope; separators are parsed later.
         rule target_field() = quoted() / (!ws() [_])+
@@ -209,7 +216,7 @@ peg::parser! {
         pub rule action_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateActionById" ws() id_start:position!()
             digits:$(['0'..='9']+) id_end:position!() ws()
-            action_start:position!() quoted() action_end:position!() ws0() ![_]
+            action_start:position!() action_field() action_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, action_start, action_end) }
     }
 }

@@ -50,6 +50,50 @@ fn malformed_or_unsupported_update_is_rejected() {
 }
 
 #[test]
+fn bare_message_and_tag_updates_are_admitted_and_observable() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log\"\n",
+        "SecRuleUpdateActionById 42380 msg:fruit-message\n",
+        "SecRuleUpdateActionById 42380 tag:fruit-tag\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log,msg:'quoted-control'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-message"));
+    assert_eq!(tx.messages()[0].tags, ["fruit-tag"]);
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("quoted-control"));
+}
+
+#[test]
+fn bare_metadata_update_line_endings_missing_and_unmatched_targets() {
+    for (ending, final_newline) in [("\n", true), ("\r\n", true), ("\n", false)] {
+        let mut source = [
+            "SecRuleEngine On",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log\"",
+            "SecRuleUpdateActionById 42382 msg:fruit",
+            "SecRuleUpdateActionById 99999 tag:absent",
+        ]
+        .join(ending);
+        if final_newline {
+            source.push_str(ending);
+        }
+        let rules = Engine.load(&source).unwrap();
+        for _ in 0..2 {
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit"));
+        }
+    }
+    for missing in [
+        "SecRuleUpdateActionById 42382",
+        "SecRuleUpdateActionById 42382 ",
+    ] {
+        assert!(Engine.load(missing).is_err(), "accepted {missing:?}");
+    }
+}
+
+#[test]
 fn tag_updates_append_after_declared_and_inherited_tags_and_expand_per_event() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
