@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `/tmp/t1698-target-current/debug/examples/t1698_pair /tmp/t1698-named-paired/fixtures/conditional-empty.conf /tmp/t1698-named-paired/fixtures/transactions.txt`

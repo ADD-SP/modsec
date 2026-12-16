@@ -105,6 +105,14 @@ other collections and MATCHED_VAR_NAME were not measured. Do not infer their
 behavior from these files. Author must retain typed genuine host invalid-name
 errors and decide the narrowly source-grounded rule representation/path.
 
+Implementation is centralized in the shared rule-assignment state path. The
+special case applies only in internal rule context, only to the literal `TX.`
+destination with a plain assignment, and after RHS expansion. Relative assignment
+and public host validation retain their ordinary error path. Regression tests
+exercise SecAction, conditional SecRule hit/miss, matched header-candidate replay,
+chain-member execution, invalid host names, and fresh transactions. No per-evaluator
+skip/continue sites or blanket `InvalidName` suppression remain.
+
 No product unsafe or FFI was edited. Native research client is not a production
 native dependency; no direct §6.4 product impact from this artifact. Author/Driver
 must assess any indirect affected project-authored objects in the actual Rust diff.
@@ -150,8 +158,11 @@ internal-state proof. Exact public readbacks and rule continuation only.
 Tx_DynamicElement 生效。本结论不推广到动态展开空名，不支持吞掉任意 InvalidName
 或放宽公开 Rust 宿主名称验证。其他集合、MATCHED_VAR_NAME、算术/删除均不在范围。
 原公开评论最小配置按显示文字转录；旧 artifact 不可获取，未宣称原文件字节相同。
-请作者使用本目录同一物理规则和输入文件完成 Rust 前后配对并保存到 Git。
-没有产品 unsafe/FFI 改动；实际 Rust 改动的间接 §6.4 影响仍需作者与 Driver 核对。
+实现集中于共享规则赋值状态路径：仅内部规则上下文、字面量 `TX.` 目标、普通赋值，
+且先展开 RHS 后才作为空操作返回。相对赋值和公开宿主验证仍走原错误路径。永久测试
+覆盖 SecAction、条件 SecRule 命中/未命中、请求头候选回放、链成员执行、无效宿主名和
+新事务；没有 evaluator 局部跳过，也不屏蔽泛化 InvalidName。
+没有产品 unsafe/FFI 改动；作者已核对实际改动，无已识别的间接 §6.4 对象影响。
 
 首轮 Rust 配对材料保存在 `paired-bare-tx/`：六份包含裸 `&TX` 计数目标的配置在
 两版 Rust 均于加载时因不支持而失败，因此这些文件没有 Rust 运行时观测；公开评论

@@ -39,14 +39,14 @@ names = sorted(path.stem for path in (ROOT / "fixtures").glob("*.conf"))
 assert len(names) == 7, names
 for name in names:
     native = transactions(RAW / f"native-{name}.stdout", native=True)
-    corrected = transactions(RAW / f"fixed-{name}.stdout")
+    corrected = transactions(RAW / f"current-{name}.stdout")
     prior = transactions(RAW / f"prior-{name}.stdout")
     for tx in range(1, 4):
         assert corrected[tx]["status"] == "Ok(Continue)", (name, tx, corrected[tx])
         assert corrected[tx]["messages"] == native[tx]["messages"], (name, tx)
         assert prior[tx]["status"] is not None, (name, tx)
 
-    for rust_revision in ("prior", "fixed"):
+    for rust_revision in ("prior", "current"):
         output = (RAW / f"{rust_revision}-{name}.stdout").read_text()
         assert 'key="" error=InvalidName("")' in output
         assert 'key="TX." error=InvalidName("")' in output
@@ -55,13 +55,13 @@ for name in names:
 prior_results = transactions(RAW / "prior-action-empty.stdout")
 assert prior_results[1]["status"] == 'Err(State(InvalidName("")))'
 assert [m[0] for m in prior_results[1]["messages"]] == [9101]
-fixed_results = transactions(RAW / "fixed-action-empty.stdout")
+fixed_results = transactions(RAW / "current-action-empty.stdout")
 assert [m[0] for m in fixed_results[1]["messages"]] == [9101, 9103, 9104, 9121, 9122]
 
 # The one normal conditional rule misses GET and hits POST; only a hit evaluates
 # the empty assignment. On a miss prior and corrected behavior both continue.
 prior_conditional = transactions(RAW / "prior-conditional-empty.stdout")
-fixed_conditional = transactions(RAW / "fixed-conditional-empty.stdout")
+fixed_conditional = transactions(RAW / "current-conditional-empty.stdout")
 assert prior_conditional[1] == fixed_conditional[1]
 assert prior_conditional[2]["status"] == 'Err(State(InvalidName("")))'
 assert [m[0] for m in prior_conditional[2]["messages"]] == [9101]
@@ -70,7 +70,7 @@ assert [m[0] for m in prior_conditional[2]["messages"]] == [9101]
 for name in ("action-named", "action-no-assignment", "conditional-named"):
     for tx in range(1, 4):
         assert transactions(RAW / f"prior-{name}.stdout")[tx] == transactions(
-            RAW / f"fixed-{name}.stdout"
+            RAW / f"current-{name}.stdout"
         )[tx]
 
 print(f"PASS: 7 same-file configs x 3 transactions; corrected Rust/native messages match; prior empty-assignment failures and controls asserted")

@@ -11,9 +11,11 @@ instrumentation, or production FFI/unsafe changes.
 
 The prior source endpoint is task base
 `63cd645f76700a19b2e228406216653e611689d5`. The corrected endpoint is this PR
-head `97b41e3dc11c4a6df3397f25d88f58a2660326e6`. `raw/revisions.txt` contains the
+head `fdc47524654881a05e88724fb4d2bc13ae8b37fd`. `raw/revisions.txt` contains the
 actual checked-out `git rev-parse HEAD` values. The Rust target directories were
-separate: `/tmp/t1698-target-prior` and `/tmp/t1698-target-fixed`.
+separate: `/tmp/t1698-target-prior` and `/tmp/t1698-target-current`. Earlier
+`fixed` outputs from the initial implementation are also retained; final results
+are prefixed `current` and were rerun on the final implementation.
 
 The same physical `.conf` files and `transactions.txt` under `fixtures/` were
 opened by unchanged local public ModSecurity v3.0.17 and both Rust endpoints. Each
@@ -82,6 +84,14 @@ corrected. Public host `tx_get("")` and `tx_get("TX.")` remain typed
 `InvalidName("")` in both Rust versions, before and after processing; these are
 not treated as absent storage. Native public lookup reports empty-key absence,
 not an invalid-name error. Raw observations are retained without conflation.
+
+The correction is implemented in the shared rule-assignment state path, not as
+multiple evaluator skip/continue sites. It is enabled only in internal rule
+context, only for literal `TX.` targets with a plain assignment, and only after
+the RHS is expanded. Relative assignment behavior and public host validation
+remain unchanged. Permanent tests exercise SecAction, conditional SecRule hit/miss,
+matched collection-candidate replay, chain-member execution, typed invalid host
+names, nonempty controls and fresh transactions.
 
 The original public-comment minimal file loads on all three subjects and retains
 ID 916980 `candidate` followed by ID 916981 `continued` on all three fresh
