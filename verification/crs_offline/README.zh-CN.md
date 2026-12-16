@@ -252,3 +252,7 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 ```sh
 cd verification/crs_offline && python -m unittest test_paired_report
 ```
+
+### 阶段关联与启动观测（PR #913）
+
+当前 native PHASE/TX/BOUND/RETAIN 转换会独立保留实测启动状态与调用方提供的有效加载回执。配对时二者必须一致；矛盾时不提供比较或断言。两阶段端到端合成 KAT 包含重复 ID 和回执变更控制。旧 transcript 形状只能证明其实际发出的字段，不会凭空产生启动来源信息。依赖有歧义或阶段错位关联的历史记录，在受影响阶段应视为未验证；本次未重跑或重分类历史运行。详见 `verification/gaps/T1050-stage-receipt-linkage.md`。这些仅是离线适配器控制，不是生产者、引擎或套件结果。

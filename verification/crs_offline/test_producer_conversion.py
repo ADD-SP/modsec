@@ -100,6 +100,32 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(report["rows"][1]["actual_ids_comparison"], "different")
         self.assertEqual([p["disposition"] for p in report["rows"][0]["native"][0]["assertions"]], ["failed", "failed"])
 
+    def test_current_native_conversion_then_pair_report_preserves_stage_labels_and_receipt_mismatch(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["stages"][0]["load_identity"]["native"] = {
+            "load_instance": "native:fruit:load-0",
+            "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"}}
+        rows = convert_native(native_current([[41, 41], [42, 42]]), SOURCE)
+        # Bind only the caller-provided effective-load receipt; measured startup
+        # observations remain those emitted by conversion and must agree.
+        for row in rows:
+            row["transaction_association"] = {
+                "load_instance": "native:fruit:load-0",
+                "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"},
+                "startup_observations": row["startup_observations"]}
+        report = paired_report(inv, rows, [])
+        self.assertEqual([row["actual_ordered_ids"] for row in rows], [[41, 41], [42, 42]])
+        self.assertEqual(report["rows"][0]["native"][0]["assertions"][0]["disposition"], "passed")
+        # A receipt altered after observation cannot produce a complete pair or
+        # a passing assertion, even though both stages have the same label shape.
+        rows[1]["transaction_association"]["startup_observations"] = [["ENGINE_STATE", "Disabled"]]
+        negative = paired_report(inv, rows, [])
+        self.assertEqual(negative["rows"][1]["native"][0]["observation_status"], "load_identity_mismatch")
+        self.assertEqual(negative["rows"][1]["native"][0]["assertions"], [])
+        self.assertEqual(negative["rows"][1]["actual_ids_comparison"], "unavailable")
+
     def test_native_current_emissions_and_association_rejections(self):
         rows=convert_native(native_current([[41], []]), SOURCE)
         self.assertEqual([r["actual_ordered_ids"] for r in rows], [[41], []])
