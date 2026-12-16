@@ -15,3 +15,14 @@ Participant measurement on the same installed, unmodified v3.0.17 reports 15 con
 Exact native measured configs and input matrix from participant artifact `bf1d5506-6a04-4c33-8947-c6c48f5ca2ea` (SHA-256 `1a59ecb818a52bd21c650b7229f4f95b6018280b5f4fbc5db0b43b7124b30a04`) are checked in at `verification/gaps/evidence/DEFAULT-IMPLICIT-PHASE-TRANSFORM-001/native/`; exact minimal config SHA-256 is `2c8ff3894cdfc1a52aad4e88df0069728beac301edd8afd09b140e631ccfcc64`. The participant's full raw native outputs/provenance archive and paired Rust comparison are still pending. Native reported outcomes are not a claim that the currently modified Rust has passed its regression.
 
 - **Paired Rust execution:** at revision `ab49021f4fa13f93e761e0d5a986a0eb05eb7cb8`, `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test implicit_phase_default_transform` passed 4 tests. The suite loads the exact checked-in `minimal.conf`, then loads all 15 exact native configurations from disk and executes the identical ordered GET/HEAD/GET input sequence as fresh transactions through request headers/body and response headers/body/logging. Assertions require HEAD negatives and repeated GET stability; the focused three tests assert the minimal `984831` mismatch fix, explicit phase controls, TX.next absence, same-phase late default and chain continuation. Native public snapshots for the same 15 configurations/45 transactions are in `native/raw.jsonl`; participant's complete source-only runner, raw outputs and provenance are artifact `6b3e33f5-ebc8-4e8a-9e76-966c2b23d733` (SHA-256 `f5f64863490be307314786416cfc2554ca12edef629df832c5716b443a163484`). Native measurement was by participant; Rust execution is author-side, not independent verification.
+
+## Author check ledger
+
+At exact implementation/evidence checkpoint `3008b15bd3091a005b85ca5e1c6db5f4f342e447` (locked dependencies):
+
+- `RUSTFLAGS='-D warnings' cargo build --locked -p modsec`: passed.
+- `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test implicit_phase_default_transform`: passed 4 tests at this checkpoint. The related combined targeted run passed new target 3, T-1108 target 8, ordinary transform target 6, defaults target 23 before the paired-physical-config test was added; the final workspace run below includes that added test.
+- `cargo test --workspace --locked`: passed, including workspace and doctests.
+- `cargo clippy --workspace --all-targets --locked -- -D warnings`: passed.
+- `rustfmt +nightly --edition 2024 --check crates/modsec/tests/implicit_phase_default_transform.rs`: passed.
+- `cargo +nightly fmt --all -- --check`: failed only on pre-existing formatting in unrelated `crates/modsec/tests/registered_variable_logdata.rs:313` (`config.variables_mut().register(...)`); no unrelated file was modified. No dependency or lockfile changes.
