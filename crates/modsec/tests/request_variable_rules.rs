@@ -111,6 +111,38 @@ fn decoded_path_labels_exclude_query_and_keep_raw_uri_path_distinct() {
 }
 
 #[test]
+fn uri_fragment_is_only_in_raw_caller_fields_not_semantic_scalars() {
+    use modsec::RequestVariables;
+    let raw = b"/menu?fruit=pear#harvest";
+    let req = Request::with_uri(b"GET", raw).with_protocol(b"HTTP/1.1");
+    let value = |name: &[u8]| {
+        RequestVariables::resolve(&req, name).unwrap()[0]
+            .bytes
+            .to_vec()
+    };
+    assert_eq!(value(b"REQUEST_URI"), b"/menu?fruit=pear");
+    assert_eq!(value(b"REQUEST_URI_RAW"), raw);
+    assert_eq!(value(b"REQUEST_URI_PATH"), b"/menu");
+    assert_eq!(value(b"REQUEST_FILENAME"), b"/menu");
+    assert_eq!(value(b"REQUEST_BASENAME"), b"menu");
+    assert_eq!(value(b"QUERY_STRING"), b"fruit=pear");
+    assert_eq!(
+        value(b"REQUEST_LINE"),
+        b"GET /menu?fruit=pear#harvest HTTP/1.1"
+    );
+
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:14321,phase:1,pass,nolog,setvar:TX.query=%{QUERY_STRING}\"\nSecRule TX:query \"@streq fruit=pear\" \"id:14323,phase:1,deny,status:420\"\n").unwrap();
+    let mut tx = rules.transaction(req);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 420,
+            rule_id: 14323
+        }
+    );
+}
+
+#[test]
 fn args_combined_size_is_a_numeric_public_rule_variable() {
     use modsec::Argument;
     let query = [

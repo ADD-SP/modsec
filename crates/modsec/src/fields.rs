@@ -481,20 +481,24 @@ impl<'a> Request<'a> {
 
     /// URI path bytes before the first `?`, or the full URI if absent.
     pub fn uri_path(&self) -> Option<&'a [u8]> {
-        Some(
-            self.uri
-                .split(|byte| *byte == b'?')
-                .next()
-                .unwrap_or(self.uri),
-        )
+        let uri = self
+            .uri
+            .split(|byte| *byte == b'#')
+            .next()
+            .unwrap_or(self.uri);
+        Some(uri.split(|byte| *byte == b'?').next().unwrap_or(uri))
     }
 
     /// URI query bytes after the first `?`, without the delimiter.
     pub fn uri_query(&self) -> Option<&'a [u8]> {
-        self.uri
-            .iter()
+        let uri = self
+            .uri
+            .split(|byte| *byte == b'#')
+            .next()
+            .unwrap_or(self.uri);
+        uri.iter()
             .position(|byte| *byte == b'?')
-            .map(|i| &self.uri[i + 1..])
+            .map(|i| &uri[i + 1..])
     }
 }
 

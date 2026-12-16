@@ -562,11 +562,17 @@ impl RequestVariables {
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
             b"SERVER_NAME" => request.server_name().and_then(one),
-            // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
-            // RAW remains the caller-supplied request target byte-for-byte.
+            // The URI argument is a request-target string: fragments are not
+            // part of its semantic URI projection. RAW preserves caller bytes.
             b"REQUEST_URI" => Some(vec![Value {
                 key: None,
-                bytes: Cow::Owned(decode_uri(request.uri())),
+                bytes: Cow::Owned(decode_uri(
+                    request
+                        .uri()
+                        .split(|b| *b == b'#')
+                        .next()
+                        .unwrap_or(request.uri()),
+                )),
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
             // REQUEST_URI_PATH is the native engine's separately exposed raw
