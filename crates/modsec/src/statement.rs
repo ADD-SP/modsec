@@ -126,6 +126,11 @@ peg::parser! {
         // delimiters belong to this envelope; separators are parsed later.
         rule target_field() = quoted() / (!ws() [_])+
         rule quoted_or_single() = quoted() / "\'" (!"\'" [_])* "\'"
+        // Generated boundary recognition for SecWebAppId. Hashes and
+        // backslashes remain ordinary label bytes; semantic compatibility
+        // handling is intentionally performed by the loader.
+        pub rule web_app_id_double_quoted_end() -> usize =
+            "\"" (!"\"" [_])* "\"" end:position!() [_]* { end - 1 }
         rule legacy_operand() = quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
         rule bare_streq() = "@streq" ws() (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
         pub rule legacy_operands() =
@@ -219,6 +224,11 @@ peg::parser! {
             action_start:position!() action_field() action_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, action_start, action_end) }
     }
+}
+
+/// Return the closing quote byte offset of a quoted SecWebAppId operand.
+pub(crate) fn web_app_id_double_quoted_end(input: &str) -> Option<usize> {
+    statement::web_app_id_double_quoted_end(input).ok()
 }
 
 /// Parse a complete directive shape while leaving directive-specific meaning to later layers.
