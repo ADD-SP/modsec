@@ -3207,12 +3207,12 @@ pub(super) fn compile(
             || parsed[0].selector.is_none()
             || !matches!(
                 parsed[0].variable.to_ascii_uppercase().as_str(),
-                "REQUEST_HEADERS"
+                "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST"
             )
         {
             return Err(LoadError::unsupported(
                 line,
-                "only one positive REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
+                "only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
             ));
         }
         let addition = format!(

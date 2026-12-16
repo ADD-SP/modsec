@@ -147,6 +147,66 @@ fn tag_target_update_adds_literal_argument_to_matching_rule_only() {
 }
 
 #[test]
+fn message_target_update_adds_named_get_argument_and_keeps_original_candidate() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:original \"@streq fruit\" \"id:31980,phase:1,pass,nolog,msg:'fruit-message',setvar:TX.fruit=matched\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-message' \"ARGS_GET:added\"\n",
+        ))
+        .unwrap();
+
+    let mut added = rules.transaction(Request::new("GET").with_argument_sources(
+        Some(&[
+            Argument {
+                name: b"original",
+                value: b"plain",
+            },
+            Argument {
+                name: b"added",
+                value: b"fruit",
+            },
+        ]),
+        None,
+    ));
+    assert_eq!(added.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        added.readback(b"TX:fruit").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"matched"
+    );
+
+    let mut original = rules.transaction(Request::new("GET").with_argument_sources(
+        Some(&[Argument {
+            name: b"original",
+            value: b"fruit",
+        }]),
+        None,
+    ));
+    assert_eq!(
+        original.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        original.readback(b"TX:fruit").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"matched"
+    );
+
+    let mut absent = rules.transaction(Request::new("GET").with_argument_sources(
+        Some(&[Argument {
+            name: b"other",
+            value: b"fruit",
+        }]),
+        None,
+    ));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(absent.readback(b"TX:fruit").unwrap(), None);
+}
+
+#[test]
 fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
     use modsec::{Observer, PhaseEvent, RuleObservation};
     use std::sync::{Arc, Mutex};
