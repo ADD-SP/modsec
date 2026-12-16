@@ -2316,6 +2316,128 @@ impl Engine {
         self.load_sources_internal(units, config, None)
     }
 
+    /// Compile ordinary configuration source units in order, composing their
+    /// phase-one `SecDefaultAction` transformation lists. Each unit may contain
+    /// at most one default, restricted to `phase:1,pass,log` and `t:lowercase`,
+    /// `t:uppercase`, `t:trim`, or `t:hexEncode`. The listed transformations
+    /// are concatenated in source-unit and declaration order and applied to
+    /// rules without explicit transformations. All other directives and rules
+    /// are parsed and compiled normally; this is not a general emulation of
+    /// repeated native ruleset loading. Includes are not expanded.
+    ///
+    /// Ordinary [`Engine::load_sources`] keeps combined-stream semantics,
+    /// including duplicate-default errors. This opt-in route only changes the
+    /// supported defaults; duplicate rule IDs and all other parser/compiler
+    /// behavior remain errors as usual.
+    pub fn load_sources_composed(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<RuleSet, SourceError> {
+        self.load_sources_composed_with_config(units, &EngineConfig::default())
+    }
+
+    /// Configured variant of [`Engine::load_sources_composed`].
+    pub fn load_sources_composed_with_config(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut transforms = Vec::new();
+        let mut rewritten = Vec::with_capacity(units.len());
+        let mut origin = None;
+        let mut origin_unit = None;
+        let mut origin_line = None;
+        for unit in units {
+            let mut kept = Vec::new();
+            let mut seen = false;
+            for (index, line) in unit.text.lines().enumerate() {
+                if line
+                    .trim()
+                    .to_ascii_lowercase()
+                    .starts_with("secdefaultaction")
+                {
+                    if std::mem::replace(&mut seen, true) {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one SecDefaultAction per source unit is supported",
+                            ),
+                        });
+                    }
+                    let body = line
+                        .trim()
+                        .get("SecDefaultAction".len()..)
+                        .unwrap_or("")
+                        .trim();
+                    let (default, metadata) =
+                        crate::defaults::lower_with_metadata(body).map_err(|error| {
+                            SourceError::RuleAt {
+                                path: unit.path.clone(),
+                                source: LoadError::new(index + 1, error.to_string()),
+                            }
+                        })?;
+                    if default.phase != crate::defaults::Phase::RequestHeaders
+                        || default.disruptive != crate::defaults::DisruptiveAction::Pass
+                        || !default.log
+                        || default.audit_log
+                        || default.status != 403
+                        || metadata.message.is_some()
+                        || metadata.logdata.is_some()
+                        || !metadata.tags.is_empty()
+                        || !metadata.setvars.is_empty()
+                        || metadata.severity.is_some()
+                        || default.transformations.iter().any(|name| {
+                            !matches!(
+                                name.as_str(),
+                                "lowercase" | "uppercase" | "trim" | "hexEncode"
+                            )
+                        })
+                    {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composed defaults support only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
+                            ),
+                        });
+                    }
+                    if origin.is_none() {
+                        origin = Some(unit.path.clone());
+                        origin_unit = Some(rewritten.len());
+                        origin_line = Some(index);
+                    }
+                    transforms.extend(default.transformations);
+                    kept.push(String::new());
+                } else {
+                    kept.push(line.to_owned());
+                }
+            }
+            rewritten.push((unit.path.clone(), kept.join("\n")));
+        }
+        if let Some(path) = origin {
+            let mut default = String::from("SecDefaultAction \"phase:1,pass,log");
+            for transform in transforms {
+                default.push_str(",t:");
+                default.push_str(&transform);
+            }
+            default.push('\"');
+            if let (Some(unit), Some(line)) = (origin_unit, origin_line) {
+                let physical: Vec<_> = rewritten[unit].1.split('\n').map(str::to_owned).collect();
+                let mut physical = physical;
+                physical[line] = default;
+                rewritten[unit].1 = physical.join("\n");
+            } else {
+                rewritten.push((path, default));
+            }
+        }
+        let sources: Vec<_> = rewritten
+            .iter()
+            .map(|(path, text)| ConfigSource::new(path, text))
+            .collect();
+        self.load_sources_internal(&sources, config, None)
+    }
+
     /// Compile sources and return receipts for successful phrase-file reads.
     /// Receipts contain the exact bytes used to compile each matcher, in rule
     /// order; ordinary loading remains unchanged and stores none by default.
