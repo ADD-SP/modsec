@@ -23,6 +23,23 @@ fn message_update_applies_in_declaration_order_and_only_when_original_is_absent(
 }
 
 #[test]
+fn declared_message_takes_precedence_over_updated_message_on_combined_head() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:42300,phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42301,phase:1,pass,log,msg:'declared-%{TX.fruit}'\"\n",
+            "SecRuleUpdateActionById 42301 \"msg:'updated-%{TX.fruit}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 42301);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("declared-pear"));
+}
+
+#[test]
 fn explicit_message_wins_and_unmatched_update_is_ineffective() {
     let rules = Engine
         .load(concat!(
