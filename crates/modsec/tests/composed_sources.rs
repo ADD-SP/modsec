@@ -205,6 +205,113 @@ fn composed_route_rejects_unsupported_default_and_keeps_origin() {
 }
 
 #[test]
+fn composed_default_accepts_physical_continuation_and_executes_all_transformations() {
+    let sources = [
+        ConfigSource::new(
+            "continued.conf",
+            "SecDefaultAction \"phase:1,pass,log,\\\n    t:lowercase,\\\n    t:trim\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:995080,msg:'continued default'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources_composed(&sources).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b" Apple ",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("continued default"))
+    );
+}
+
+#[test]
+fn composed_default_continuation_does_not_cross_source_units_or_accept_unsupported_forms() {
+    let sources = [
+        ConfigSource::new("first.conf", "SecDefaultAction \\\n"),
+        ConfigSource::new("second.conf", "\"phase:1,pass,log\"\n"),
+    ];
+    assert!(Engine.load_sources_composed(&sources).is_err());
+    let unsupported = [ConfigSource::new(
+        "unsupported.conf",
+        "SecDefaultAction \"phase:2,pass,log,\\\n    t:lowercase\"\n",
+    )];
+    assert!(Engine.load_sources_composed(&unsupported).is_err());
+}
+
+#[test]
+fn native_t1985_physical_fixtures_match_across_composed_unit_boundaries() {
+    const CONTINUED: &str = include_str!("fixtures/t1985-defaults-continued.conf");
+    const RULE: &str = include_str!("fixtures/t1985-rule.conf");
+    const FRESH: &str = include_str!("fixtures/t1985-fresh.conf");
+    const EXPLICIT: &str = include_str!("fixtures/t1985-rule-explicit.conf");
+
+    let composed = Engine
+        .load_sources_composed(&[
+            ConfigSource::new("defaults-continued.conf", CONTINUED),
+            ConfigSource::new("rule.conf", RULE),
+        ])
+        .unwrap();
+    for (method, expected) in [("PeAr", true), ("PlUm", false), ("pear", true)] {
+        let mut tx = composed.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|message| message.rule_id == 198501),
+            expected,
+            "method {method}"
+        );
+    }
+
+    let fresh = Engine
+        .load_sources_composed(&[
+            ConfigSource::new("fresh.conf", FRESH),
+            ConfigSource::new("rule.conf", RULE),
+        ])
+        .unwrap();
+    let mut tx = fresh.transaction(Request::new("PeAr"));
+    tx.process_request_headers().unwrap();
+    assert!(
+        !tx.messages()
+            .iter()
+            .any(|message| message.rule_id == 198501)
+    );
+
+    let explicit = Engine
+        .load_sources_composed(&[ConfigSource::new("rule-explicit.conf", EXPLICIT)])
+        .unwrap();
+    let mut tx = explicit.transaction(Request::new("PeAr"));
+    tx.process_request_headers().unwrap();
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|message| message.rule_id == 198502)
+    );
+
+    assert!(
+        Engine
+            .load_sources_composed(&[
+                ConfigSource::new("first-defaults.conf", CONTINUED),
+                ConfigSource::new("second-defaults.conf", CONTINUED),
+                ConfigSource::new("rule.conf", RULE),
+            ])
+            .is_ok()
+    );
+    let joined = format!("{CONTINUED}{CONTINUED}{RULE}");
+    assert!(
+        Engine
+            .load_sources_composed(&[ConfigSource::new("combined-physical.conf", &joined)])
+            .is_err()
+    );
+}
+
+#[test]
 fn composed_routes_reject_default_metadata_instead_of_dropping_it() {
     let sources = [
         ConfigSource::new(
