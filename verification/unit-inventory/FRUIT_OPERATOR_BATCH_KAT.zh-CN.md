@@ -17,3 +17,12 @@ python3 -m unittest verification/unit-inventory/test_fruit_operator_batch.py
 ## 显式快照调用接口
 
 本地 QA 也可调用 `fruit_operator_batch.measure(snapshots)`，传入由合成相对名称映射到不可变 `bytes` 的映射。接口会创建新的临时聚合，执行实际声明发现与摘要绑定，并将投影后的声明输入交给两个现有 producer 和比较器。覆盖多个来源、每文件原始序号、保留不支持的同级项，以及区分实际值与预期断言；仍会验证来源。范围仅限本地合成 fruit 标签的操作符/转换 JSON，不是通用 runner、语料执行、安全输入测试或覆盖率声明。无参旧 KAT 仍保留。
+
+转换证据将 producer 观测与测试预期断言分开。未知名称的原生原始结果与 Rust 的 `unsupported_transformation` 独立保留；本 KAT 中原生返回未变化的输出，而 Rust 明确报告不支持。两侧都不会被改写成与另一侧一致。若原生返回有效的 `ERROR`，也会作为带原因码的不可用结果保留，不会当作转换成功。测试分别覆盖缺失 `output`、显式空输出及故意错误输出。原始发现 ledger 保留全部来源位置及摘要。
+
+用以下命令复现真实 producer 路径及同级项/预期状态检查：
+
+```sh
+python3 -m unittest verification.unit-inventory.test_fruit_operator_batch
+python3 -m py_compile verification/unit-inventory/fruit_operator_batch.py verification/unit-inventory/project_outcomes.py
+```
