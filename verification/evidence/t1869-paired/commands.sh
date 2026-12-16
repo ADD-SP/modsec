@@ -3,10 +3,10 @@ set -euo pipefail
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
 BASE_SHA=68004842b952cd1e899bf5acdd670fe30ef3293b
-EXPECTED_HEAD=e5d5f7646585fd05264f712f79c1e8055876fc10
 EXPECTED_LIB_SHA=9ff6adf6b10809c35759356b17b7cc8c170ff6b39aa0caba0b7a00154de8eb11
 HEAD_SHA="$(git -C "$REPO" rev-parse HEAD)"
-[[ "$HEAD_SHA" == "$EXPECTED_HEAD" ]] || { echo "expected checkout $EXPECTED_HEAD, got $HEAD_SHA" >&2; exit 2; }
+[[ -z "$(git -C "$REPO" status --porcelain)" ]] || { echo "checkout must be clean" >&2; exit 2; }
+git -C "$REPO" merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA" || { echo "task base is not an ancestor of checkout" >&2; exit 2; }
 [[ "$(git -C "$REPO" rev-parse "$BASE_SHA^{commit}")" == "$BASE_SHA" ]] || { echo "baseline commit unavailable" >&2; exit 2; }
 [[ "$(sha256sum "$REPO/crates/modsec/src/lib.rs" | cut -d' ' -f1)" == "$EXPECTED_LIB_SHA" ]] || { echo "current production source hash mismatch" >&2; exit 2; }
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/t1869-replay.XXXXXXXX")"

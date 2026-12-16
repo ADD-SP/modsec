@@ -4,7 +4,7 @@
 
 ## 复现
 
-在精确 PR head `e5d5f7646585fd05264f712f79c1e8055876fc10` 的干净检出中执行 `bash verification/evidence/t1869-paired/commands.sh`。脚本按自身位置定位证据，并校验检出 SHA、生产源文件 SHA-256，且要求记录的任务基线提交可用。脚本使用私有 `mktemp` 临时构建目录，退出时清理；无需固定 `/tmp` 路径、解压归档、网络或修改检出。需要离线 Cargo 依赖缓存及已安装参考开发库。生成夹具和保留的文本结果仅写入本证据目录。
+在已发布 PR 的干净检出（本次测试为 `db1dc699de815a0e2ab85e10cf63a23e8b1a055e`）中执行 `bash verification/evidence/t1869-paired/commands.sh`。脚本按自身位置定位证据，并校验检出 SHA、生产源文件 SHA-256，且要求记录的任务基线提交可用。脚本使用私有 `mktemp` 临时构建目录，退出时清理；无需固定 `/tmp` 路径、解压归档、网络或修改检出。需要离线 Cargo 依赖缓存及已安装参考开发库。生成夹具和保留的文本结果仅写入本证据目录。
 
 精确最小输入为 `fixtures/exact-harmless-lf/root.conf`：`Include empty.conf\r\nInclude terminal.conf\n`；empty.conf 为 `# harmless comment\r\n`；terminal.conf 为 `SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  "@streq GET" "id:76212,phase:1,pass,log,msg:'feijoa-95!"`，双引号后立即 EOF。`exact-harmless-crlf` 仅将续行结尾改为 CRLF；另保留 ordinary-comment 一对。manifest.json 保存全部物理字节 hex、哈希、输入路径、命中方法；src/generate.py 可精确重建。Include 均为夹具内相对路径。
 
@@ -12,7 +12,7 @@
 
 ## 版本与检查
 
-Rust before 为任务真实基线 `68004842b952cd1e899bf5acdd670fe30ef3293b`，after 为精确测量检出 `e5d5f7646585fd05264f712f79c1e8055876fc10`；生产源文件 SHA-256 为 `9ff6adf6b10809c35759356b17b7cc8c170ff6b39aa0caba0b7a00154de8eb11`。未声称运行历史 c99a0014、49b00c41、167db8bb。原版未经修改，pkg-config 与运行时 whoAmI 确认 v3.0.17；附录 A 源码包 SHA-256 为 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`，实测一致。environment.txt 仅含允许的编译器、链接及可选组件信息，无完整环境转储。
+Rust before 为任务真实基线 `68004842b952cd1e899bf5acdd670fe30ef3293b`，after 为检出中已提交的生产源代码；记录测量 head `e5d5f7646585fd05264f712f79c1e8055876fc10` 与复跑检出 `db1dc699de815a0e2ab85e10cf63a23e8b1a055e` 的生产 `lib.rs` 字节一致，SHA-256 为 `9ff6adf6b10809c35759356b17b7cc8c170ff6b39aa0caba0b7a00154de8eb11`。未声称运行历史 c99a0014、49b00c41、167db8bb。原版未经修改，pkg-config 与运行时 whoAmI 确认 v3.0.17；附录 A 源码包 SHA-256 为 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`，实测一致。environment.txt 仅含允许的编译器、链接及可选组件信息，无完整环境转储。
 
 两个 Cargo.lock 相同并已保存，无依赖新增或升级。工作区及原版许可证均为 Apache-2.0。已读取本地原版 v3.0.17 CHANGES 中公开 GHSA 修复摘要，见 local-source-license-advisories.txt。未联网刷新公告，未运行可选 cargo audit/deny，不声称全面公告检查无问题。
 
