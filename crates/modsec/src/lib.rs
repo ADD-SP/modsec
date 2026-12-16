@@ -1960,9 +1960,9 @@ fn message_origin_line_loss(
             let source = update.source.as_bytes();
             let mut loss = 0;
             let end = update.bytes.end;
-            if source.get(end) == Some(&b'\r') && source.get(end + 1) == Some(&b'\n') {
-                loss += 1;
-            } else if source.get(end) == Some(&b'\n') {
+            if source.get(end) == Some(&b'\n')
+                || (source.get(end) == Some(&b'\r') && source.get(end + 1) == Some(&b'\n'))
+            {
                 loss += 1;
             } else {
                 return 0;
@@ -1978,9 +1978,10 @@ fn message_origin_line_loss(
                     break;
                 }
                 let ending = blank.bytes.end;
-                if source.get(ending) == Some(&b'\r') && source.get(ending + 1) == Some(&b'\n') {
-                    loss += 1;
-                } else if source.get(ending) == Some(&b'\n') {
+                if source.get(ending) == Some(&b'\n')
+                    || (source.get(ending) == Some(&b'\r')
+                        && source.get(ending + 1) == Some(&b'\n'))
+                {
                     loss += 1;
                 } else {
                     break;
