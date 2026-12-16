@@ -1925,9 +1925,10 @@ pub(super) fn request_headers(
                             let keyed_response_header = matches!(condition,
                                 RuleCondition::RequestVariables { selectors, .. }
                                     if selectors.iter().all(|selector| {
-                                        selector.as_bytes().get(..17).is_some_and(|prefix| {
-                                            prefix[..16].eq_ignore_ascii_case(b"RESPONSE_HEADERS")
-                                                && prefix[16] == b':'
+                                        selector.split_once(':').is_some_and(|(family, key)| {
+                                            family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                                && !key.is_empty()
+                                                && !(key.starts_with('/') && key.ends_with('/'))
                                         })
                                     })
                             );
@@ -2181,7 +2182,7 @@ pub(super) fn request_headers(
                             .transpose()
                     };
                 Some(crate::RuleMessage {
-                    rule_id: rule.id,
+                    rule_id: rule.inventory_declared_id.unwrap_or(0),
                     message: expand_message(
                         &rule
                             .action_update_message
@@ -2814,7 +2815,7 @@ pub(super) fn request_headers(
                                             .collect();
                                         let keyed_response = matches!(rule.condition,
                                             RuleCondition::RequestVariables { ref selectors, .. }
-                                                if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty()))
+                                                if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty() && !(k.starts_with('/') && k.ends_with('/'))))
                                         );
                                         if keyed_response {
                                             // Replay duplicate candidates in native order as complete
@@ -3322,13 +3323,10 @@ pub(super) fn request_headers(
                     // Retain ordinary logdata from every phase. A later phase may
                     // run after the host attaches response data, so its expanded
                     // bytes must remain available through the same occurrence API.
-                    // Valid UTF-8 is already represented losslessly by the public
-                    // string; retain a marker only to avoid a second allocation.
-                    retained_logdata_bytes = Some(if std::str::from_utf8(&expanded).is_ok() {
-                        Vec::new()
-                    } else {
-                        expanded
-                    });
+                    // Keep the occurrence bytes themselves: finalized H exposes
+                    // this retained slice and must not mistake empty UTF-8 marker
+                    // storage for the actual expanded value.
+                    retained_logdata_bytes = Some(expanded);
                 }
                 if !rule.tags.is_empty() {
                     let mut tag_octets = Vec::with_capacity(rule.tags.len());
@@ -3884,7 +3882,7 @@ mod tests {
             maturity: None,
             audit_logging: None,
             inventory_kind: None,
-            inventory_declared_id: None,
+            inventory_declared_id: Some(id),
             inventory_chained: false,
         };
         let rules = [

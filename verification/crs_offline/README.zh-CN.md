@@ -275,8 +275,31 @@ python -m pip install --requirement requirements.txt
 python -m unittest discover -s . -p 'test_producer_conversion.py'
 ```
 
+### 跨适配器准入边界（不可用）
+
+本适配器转换的位置尚未进入 `verification/reference-regression/inventory_report.py` 的
+`receipt_admission.admit`。两种接口没有共同声明的身份/位置契约：本适配器使用自身的清单和
+producer 关联结构，而 reference-regression 准入要求 `files[].tests[].identity` 及成对的
+native/Rust 行封套。目前没有经过核验的转换器到准入桥接，可提供按侧区分的来源、阶段和注册证据。
+因此这些转换位置对于 reference-regression 准入明确保持不可用；不进行字段改名或推断身份。
+首个缺失边界是将转换后的位置记录显式、类型化地映射到保留的清单位置，并按每侧实际来源身份、摘要
+及阶段证据验证。这不构成套件结果。
+
+范围受限的负边界组件 KAT 命令为
+`python3 verification/reference-regression/test_cross_adapter_admission_kat.py`（1 项测试，通过）。
+它使用手写合成水果记录调用现有 `_identity` 和 `inventory_report.report` 接口，确认转换侧身份没有与
+清单准入关联，并检查回执的未配对/歧义状态。它不调用完整转换器/绑定器流水线，也不实现缺失桥接；
+不证明跨适配器正向准入、引擎行为或套件覆盖。
 ## 原生保留消息观察
 
 当前原生 transcript 转换按序保留每条提供的 `RETAIN` 记录为 `stored_messages`，包含规则 ID、事务 ID、阶段及原始消息十六进制字节。`actual_ordered_ids` 仍保持既有的仅按 ID 投影/判断。回调 `log` 记录仍单独置于 `callback_logs`；转换器不声称回调与保留通道等价。会验证十六进制记录格式，并保留空字节。这仅是 transcript 转换证据，不认证 producer，也不推断未记录的 Rust 侧行为。见 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md`。
 
 此前披露的宽范围 discovery 中有三个失败，超出本专项检查范围。测试版本、测试名称、命令/环境限制及未知原因作为未解决验证问题记录在 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md` 中；这些失败不计入套件成绩，本次受限后续工作未重跑。
+
+### 显式提供的可选保留消息标签
+
+`convert_rust(raw, source, retained_messages=...)` 仅接受调用方明确提供的惰性数据记录序列（`stage_ordinal`、`position`、`phase="LOGGING"`、`rule_id`、非空 `label`）。它验证与 transcript ID 的位置完全对应（包括重复 ID），并经加载绑定与配对报告保留独立通道。省略参数表示不可用；提供 `[]` 表示明确观测到空序列（仅在 ID 列表为空时有效）。此通道不会从桥接输出、回调文本、规则消息或引擎执行推导字节，不证明真实性，也不改变仅按 ID 比较。KAT：在此目录运行 `python3 -m unittest test_producer_conversion test_paired_report`。
+
+### 旧报告结构兼容性修正
+
+最初的可选通道实现即使未显式提供保留消息观测，也会给报告观测添加默认键。修正后该路径精确保留原有观测键集合；只有 Rust 转换器收到显式观测参数时才输出保留消息键。独立静态计数确认两个指定模块共有 **11 + 20 = 31** 个测试方法；此前的 11 + 21 说法有误。23 个独立旧格式差分观测中，11 个出现了不应新增的键（并非行为/判断变化），12 个字节级相同。本修正会在通道不可用时移除这些键。历史 discovery 失败原因仍未知且未分类；未重跑，也不计套件成绩。

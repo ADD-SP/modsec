@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use modsec::{Engine, Header, Outcome, Request};
+use modsec::{Engine, Header, LoadErrorKind, Outcome, Request};
 
 #[test]
 fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() {
@@ -15,7 +15,6 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
     }
 
     let old_rules = Arc::new(rules(7101, "old"));
-    let replacement = Arc::new(rules(7201, "new"));
     let method = b"GET";
     let uri = b"/bytes?raw=%ff";
     let request_body = [0xff, 0x00, b'R'];
@@ -51,6 +50,11 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
         assert_eq!(old_tx.process_request_headers().unwrap(), Outcome::Continue);
         assert!(old_tx.messages().iter().any(|m| m.rule_id == 7101));
 
+        // Compile synchronously on another scoped thread while the original
+        // transaction continues borrowing caller-owned request bytes.
+        let compile_worker = scope.spawn(|| rules(7201, "new"));
+        let replacement = Arc::new(compile_worker.join().unwrap());
+
         // A newly loaded version is independently usable while the old TX lives.
         let mut replacement_tx = replacement.transaction(
             Request::with_uri(method, uri)
@@ -76,7 +80,13 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
         let response_header_name_ptr = response_header_name.as_ptr() as usize;
         let response_header_value_ptr = response_header_value.as_ptr() as usize;
 
+        let rendezvous = Arc::new(std::sync::Barrier::new(2));
+        let worker_barrier = Arc::clone(&rendezvous);
         let worker = scope.spawn(move || {
+            // Rendezvous before fallible checks so a failing assertion cannot
+            // strand the parent on the barrier. Both generations then proceed
+            // concurrently through their remaining phases.
+            worker_barrier.wait();
             assert_eq!(
                 old_tx.request_body().unwrap().as_ptr() as usize,
                 request_body_ptr
@@ -147,6 +157,7 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
             old_tx
         });
 
+        rendezvous.wait();
         assert_eq!(
             replacement_tx.process_response_headers().unwrap(),
             Outcome::Continue
@@ -184,5 +195,31 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
         assert_eq!(new_tx.process_logging().unwrap(), Outcome::Continue);
         assert!(new_tx.messages().iter().any(|m| m.rule_id == 7202));
         assert!(!new_tx.messages().iter().any(|m| m.rule_id == 7101));
+
+        // Rejecting a later generation is typed and cannot affect the live
+        // generation or a transaction already bound to it.
+        let invalid = Engine.load("SecRuleEngine On\nSecRule broken");
+        assert!(matches!(invalid, Err(ref error) if error.kind() == LoadErrorKind::Syntax));
+        let mut after_rejection = old_rules
+            .transaction(Request::with_uri(method, uri).with_response_body(&response_body));
+        assert_eq!(
+            after_rejection.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            after_rejection.tx_get("version").unwrap(),
+            Some(b"old".as_slice())
+        );
+        assert_eq!(
+            after_rejection.process_response_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            after_rejection.process_response_body().unwrap(),
+            Outcome::Deny {
+                status: 418,
+                rule_id: 7102
+            }
+        );
     });
 }

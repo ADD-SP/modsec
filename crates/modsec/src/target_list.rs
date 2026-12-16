@@ -205,6 +205,7 @@ impl Compiled {
                 let position = positions.map_or(index, |positions| positions[index]);
                 let family = target.variable.to_ascii_uppercase();
                 if family != "REQUEST_HEADERS"
+                    && family != "RESPONSE_HEADERS"
                     && family != "REQUEST_HEADERS_NAMES"
                     && family != "RESPONSE_HEADERS_NAMES"
                     && family != "ARGS"
@@ -233,6 +234,7 @@ impl Compiled {
                 collection: matches!(
                     target.variable.to_ascii_uppercase().as_str(),
                     "REQUEST_HEADERS"
+                        | "RESPONSE_HEADERS"
                         | "REQUEST_HEADERS_NAMES"
                         | "RESPONSE_HEADERS_NAMES"
                         | "ARGS"
@@ -432,6 +434,42 @@ fn combined_argument_name_candidates<'a>(request: &'a crate::Request<'_>) -> Vec
 mod tests {
     use super::*;
     use crate::Argument;
+
+    #[test]
+    fn response_header_value_and_name_regex_selectors_match() {
+        let headers = [
+            crate::Header {
+                name: b"X-Note",
+                value: b"pear",
+            },
+            crate::Header {
+                name: b"X-Other",
+                value: b"plum",
+            },
+            crate::Header {
+                name: b"X-Note-Extra",
+                value: b"apple",
+            },
+        ];
+        let request = Request::new("GET").with_response_headers(&headers);
+        let values = Compiled::new("RESPONSE_HEADERS:/^X-Note$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            values.iter().map(|c| c.value).collect::<Vec<_>>(),
+            [b"pear".as_slice()]
+        );
+        let names = Compiled::new("RESPONSE_HEADERS_NAMES:/^X-Note$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            names.iter().map(|c| c.value).collect::<Vec<_>>(),
+            [b"X-Note".as_slice()]
+        );
+        assert!(Compiled::new("RESPONSE_HEADERS:/[/").is_err());
+    }
 
     #[test]
     fn combined_selection_includes_generated_json_members_without_query_label() {

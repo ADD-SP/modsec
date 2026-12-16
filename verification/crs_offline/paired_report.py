@@ -226,6 +226,23 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                                  record.get("stored_channel_observed") is True and
                                  isinstance(record.get("actual_ordered_ids"), list) and
                                  all(_nat(v) for v in record["actual_ordered_ids"]))
+                        retained_present = "retained_message_observations_available" in record
+                        retained = record.get("retained_message_observations")
+                        if retained_present:
+                            if (record.get("retained_message_observations_available") is not True or
+                                    not isinstance(retained, list) or not isinstance(record.get("actual_ordered_ids"), list)):
+                                raise ValueError("malformed retained-message observation channel")
+                            positions = []
+                            for message in retained:
+                                if (not isinstance(message, dict) or message.get("phase") != "LOGGING" or
+                                        type(message.get("position")) is not int or message["position"] < 0 or
+                                        type(message.get("rule_id")) is not int or message["rule_id"] < 0 or
+                                        not isinstance(message.get("label"), str) or not message["label"]):
+                                    raise ValueError("malformed retained-message observation")
+                                positions.append(message["position"])
+                            if (positions != list(range(len(record["actual_ordered_ids"]))) or
+                                    [m["rule_id"] for m in retained] != record["actual_ordered_ids"]):
+                                raise ValueError("retained-message observation mismatch")
                         if not marker_valid:
                             status = "logging_marker_" + str(marker_status)
                         elif binding == "mismatch":
@@ -246,12 +263,18 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                             status = "stored_channel_unavailable"
                         else:
                             status = "stored_channel_malformed"
-                        observations.append({"source_record_index": index, "raw": record, "observation_status": status,
-                                             "load_binding_status": binding,
-                                             "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
-                                             "callback_observation": record.get("callback_observation"),
-                                             "host_status": record.get("host_status"),
-                                             "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []})
+                        observation = {"source_record_index": index, "raw": record, "observation_status": status,
+                                       "load_binding_status": binding,
+                                       "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
+                                       "callback_observation": record.get("callback_observation"),
+                                       "host_status": record.get("host_status"),
+                                       "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []}
+                        # Preserve the historical report schema unless this optional
+                        # observation channel was explicitly supplied.
+                        if retained_present:
+                            observation["retained_message_observations_available"] = True
+                            observation["retained_message_observations"] = retained
+                        observations.append(observation)
                     paired[producer] = observations
                 comparable = (len(paired["native"]) == 1 and len(paired["rust"]) == 1 and
                               paired["native"][0]["observation_status"] == "complete" and

@@ -311,7 +311,8 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
     return output
 
 
-def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
+def convert_rust(raw: str, source: dict[str, Any],
+                 retained_messages: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Convert engine-stage's measured STAGE LOGGING field after full transcript validation."""
     lines = _framed(raw)
     load_count = 0
@@ -382,4 +383,30 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
                        "native_stage_boundary": True, "stored_channel_observed": True,
                        "actual_ordered_ids": ids[index], "audit_decision": audits[index],
                        "status": "complete"})
+    # Optional caller-supplied observation, kept distinct from the transcript's
+    # ID-only stored channel. This is data, not producer attestation.
+    if retained_messages is not None:
+        if not isinstance(retained_messages, list):
+            raise ValueError("retained message observations must be a list")
+        by_stage: dict[int, list[dict[str, Any]]] = {i: [] for i in range(len(output))}
+        positions: set[tuple[int, int]] = set()
+        for item in retained_messages:
+            if not isinstance(item, dict):
+                raise ValueError("malformed retained message observation")
+            stage, position, rule_id = item.get("stage_ordinal"), item.get("position"), item.get("rule_id")
+            label = item.get("label")
+            if (type(stage) is not int or stage not in by_stage or type(position) is not int or position < 0 or
+                    type(rule_id) is not int or rule_id < 0 or position >= len(ids[stage]) or
+                    ids[stage][position] != rule_id or (stage, position) in positions or
+                    item.get("phase") != "LOGGING" or not isinstance(label, str) or not label):
+                raise ValueError("invalid or mismatched retained message observation")
+            positions.add((stage, position))
+            by_stage[stage].append({"position": position, "rule_id": rule_id,
+                                    "phase": "LOGGING", "label": label})
+        for stage, messages in by_stage.items():
+            messages.sort(key=lambda message: message["position"])
+            if [m["position"] for m in messages] != list(range(len(ids[stage]))):
+                raise ValueError("retained message observation count mismatch")
+            output[stage]["retained_message_observations"] = messages
+            output[stage]["retained_message_observations_available"] = True
     return output

@@ -472,8 +472,21 @@ python -m pip install --requirement requirements.txt
 python -m unittest discover -s . -p 'test_producer_conversion.py'
 ```
 
+### Cross-adapter admission boundary (unavailable)
+
+Converted positions in this adapter are not admitted by `verification/reference-regression/inventory_report.py`'s `receipt_admission.admit`. The interfaces do not share a declared identity/position contract: this adapter uses its own inventory and producer-association shape, while reference-regression admission requires `files[].tests[].identity` and paired native/Rust row envelopes. No checked converter-to-admission bridge supplies side-specific source, stage, and registration evidence. Consequently these converted positions remain unavailable for reference-regression receipt admission; no field renaming or inferred identity is performed. The first missing boundary is an explicit typed mapping from converted position records to retained inventory positions, validated against each side's actual source identity/digest and stage evidence. This is not a suite result.
+
+The scoped negative-boundary component KAT is `python3 verification/reference-regression/test_cross_adapter_admission_kat.py` (one test; passed). It calls the current `_identity` and `inventory_report.report` interfaces with hand-authored synthetic fruit records, confirms that the converted-side identity has no admitted inventory join, and checks the receipt's unpaired/ambiguous disposition. It does not call the converter/binder pipeline or implement the missing bridge, and establishes no positive cross-adapter admission, engine behavior, or suite coverage.
 ## Native retained-message observations
 
 Current native transcript conversion preserves each supplied `RETAIN` record, in order, as `stored_messages` with rule ID, transaction ID, phase and original message hex bytes. `actual_ordered_ids` remains the existing ID-only projection/judgment. Callback `log` records remain separately available as `callback_logs`; the converter makes no equivalence claim between callback and retained channels. Hex framing is validated, but empty bytes are preserved. This is transcript conversion evidence only; it does not authenticate a producer or establish undocumented Rust-side behavior. See `verification/gaps/CRS-RETAINED-BYTES-001.md`.
 
 The earlier broad discovery disclosed three failures outside this focused check. Their tested revision, test identities, command/environment limits and unknown causes are recorded as open verification issues in `verification/gaps/CRS-RETAINED-BYTES-001.md`; they are not suite credit and were not rerun during the scoped follow-up.
+
+### Optional supplied retained-message labels
+
+`convert_rust(raw, source, retained_messages=...)` accepts only an explicit caller-supplied sequence of inert data records (`stage_ordinal`, `position`, `phase="LOGGING"`, `rule_id`, nonempty `label`). It validates exact positional correspondence to transcript IDs, including repeated IDs, then carries the separate channel through load binding and paired reporting. Omitting the argument means unavailable; supplying `[]` means an explicitly observed empty sequence (valid only where the ID list is empty). This channel never derives bytes from bridge output, callback text, rule messages, or engine execution; it does not establish authenticity or alter ID-only comparisons. KAT: `python3 -m unittest test_producer_conversion test_paired_report` from this directory.
+
+### Legacy schema compatibility correction
+
+The initial opt-in implementation added default keys to report observations without an explicit retained-message channel. The corrected implementation preserves the exact prior observation key set on that path; retained-message keys appear only when the Rust converter receives an explicit observation argument. Independent static counting found **11 + 20 = 31** test methods in the two named modules; an earlier 11 + 21 statement was erroneous. Of 23 independent legacy-shaped differential observations, 11 had the unintended added keys (not behavior/judgment changes); 12 were byte-identical. This correction removes the keys when unavailable. Historical discovery failures remain unknown and unclassified; they were not rerun and receive no suite credit.

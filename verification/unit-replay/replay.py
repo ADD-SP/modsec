@@ -272,7 +272,6 @@ def main():
             elif expected_state in ("unsupported", "malformed"):
                 expectation_error = f"{expected_state}_expectation"
             if expectation_error:
-                error = expectation_error if error is None else f"{error};{expectation_error}"
                 verdict = "invalid_expectation"
             else:
                 verdict = (("pass" if observation == expected else "fail")
@@ -297,6 +296,7 @@ def main():
                 "expected_raw": expected_raw,
                 "expected_state": expected_state,
                 "expected": expected, "observation": observation, "assertion": verdict,
+                "assertion_error": expectation_error,
                 "adapter_error": error,
                 "adapter_returncode": result.get("adapter_returncode"),
                 "adapter_stderr": result.get("adapter_stderr"),
