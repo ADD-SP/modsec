@@ -211,7 +211,7 @@ fn header_streq_reason(
 ) -> Option<crate::MatchReason> {
     let mut leaves = conditions(&rule.condition);
     let (leaf, transformations, _, _) = leaves.next()?;
-    if leaves.next().is_some() || matched_values.len() != 1 {
+    if leaves.next().is_some() || matched_values.is_empty() {
         return None;
     }
     let transformations = transformations.unwrap_or(&rule.transformations);
@@ -235,17 +235,30 @@ fn header_streq_reason(
     if !family.eq_ignore_ascii_case(b"REQUEST_HEADERS") || key.is_empty() {
         return None;
     }
-    let (matched, matched_name) = &matched_values[0];
-    let separator = matched_name.iter().position(|byte| *byte == b':')?;
-    if !matched_name[..separator].eq_ignore_ascii_case(b"REQUEST_HEADERS")
-        || !matched_name[separator + 1..].eq_ignore_ascii_case(key)
-        || matched.as_slice() != parameter.as_bytes()
-    {
-        return None;
+    let mut candidates = Vec::with_capacity(matched_values.len());
+    for (matched, matched_name) in matched_values {
+        let separator = matched_name.iter().position(|byte| *byte == b':')?;
+        if !matched_name[..separator].eq_ignore_ascii_case(b"REQUEST_HEADERS")
+            || !matched_name[separator + 1..].eq_ignore_ascii_case(key)
+            || matched.as_slice() != parameter.as_bytes()
+        {
+            return None;
+        }
+        candidates.push(crate::RequestHeaderMatchCandidate {
+            matched_name: matched_name.clone(),
+            matched: matched.clone(),
+        });
     }
+    if candidates.len() > 1 {
+        return Some(crate::MatchReason::RequestHeaderEqualsMultiple {
+            candidates,
+            expected: parameter.as_bytes().to_vec(),
+        });
+    }
+    let candidate = &candidates[0];
     Some(crate::MatchReason::RequestHeaderEquals {
-        matched_name: matched_name.clone(),
-        matched: matched.clone(),
+        matched_name: candidate.matched_name.clone(),
+        matched: candidate.matched.clone(),
         expected: parameter.as_bytes().to_vec(),
     })
 }

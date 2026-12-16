@@ -198,11 +198,7 @@ fn request_header_equality_reason_tracks_the_successful_literal_candidate() {
     ];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&duplicate_matches));
     tx.process_request_headers().unwrap();
-    assert_eq!(
-        tx.message_match_reason(0),
-        None,
-        "ambiguous repeated match must not be guessed"
-    );
+    assert!(matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected }) if candidates.len() == 2 && candidates.iter().all(|candidate| candidate.matched == b"kiwi") && expected == b"kiwi"), "retain ambiguity facts without guessing occurrence identity");
     let miss = [Header {
         name: b"X-Label",
         value: b"plum",
@@ -315,7 +311,14 @@ fn request_header_reason_never_assigns_an_ambiguous_repeated_occurrence() {
             [52921]
         );
         assert_eq!(tx.messages()[0].message.as_deref(), Some("tone one"));
-        assert_eq!(tx.message_match_reason(0), None);
+        assert!(matches!(
+            tx.message_match_reason(0),
+            Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected })
+                if candidates.len() == 2
+                    && candidates.iter().all(|candidate| candidate.matched == b"saffron")
+                    && candidates.iter().all(|candidate| candidate.matched_name.eq_ignore_ascii_case(b"REQUEST_HEADERS:X-Tone"))
+                    && expected == b"saffron"
+        ), "retain both observed match facts without selecting an occurrence");
         tx.process_request_body().unwrap();
         tx.process_response_headers().unwrap();
         tx.process_response_body().unwrap();
@@ -325,7 +328,14 @@ fn request_header_reason_never_assigns_an_ambiguous_repeated_occurrence() {
             [52921, 52922]
         );
         assert_eq!(tx.messages()[1].message.as_deref(), Some("tone two"));
-        assert_eq!(tx.message_match_reason(1), None);
+        assert!(matches!(
+            tx.message_match_reason(1),
+            Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected })
+                if candidates.len() == 2
+                    && candidates.iter().all(|candidate| candidate.matched == b"saffron")
+                    && candidates.iter().all(|candidate| candidate.matched_name.eq_ignore_ascii_case(b"REQUEST_HEADERS:X-Tone"))
+                    && expected == b"saffron"
+        ));
     }
 
     // Repeated keys with only one matching value retain the exact selected
