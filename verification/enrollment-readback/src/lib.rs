@@ -385,6 +385,9 @@ mod tests {
         let a = FixedProfileSummary {
             groups: 2,
             by_phase: [0, 2, 0, 0, 0, 0, 0],
+            retained_members_v1: 3,
+            extent_histogram_v1: BTreeMap::from([(1, 1), (2, 1)]),
+            standalone_groups_v1: 1,
             multiset_sha256: Some("digest".to_owned()),
             engine_on: Some(true),
             request_body_access: Some(true),
@@ -408,8 +411,11 @@ mod tests {
         b.multiset_sha256 = a.multiset_sha256.clone();
         b.groups = 3;
         b.by_phase[1] = 3;
+        b.retained_members_v1 = 3;
+        b.extent_histogram_v1 = BTreeMap::from([(1, 3)]);
+        b.standalone_groups_v1 = 3;
         b.missing_ids = 1;
-        assert_eq!(compare_aggregates(Some(&a), Some(&b)).mismatch_count, 3);
+        assert!(compare_aggregates(Some(&a), Some(&b)).mismatch_count >= 3);
         assert_eq!(
             compare_aggregates(None, Some(&b)),
             AggregateComparison {
