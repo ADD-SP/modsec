@@ -75,7 +75,7 @@ fn inbound_data_error_distinguishes_absent_empty_from_measured_literal_zero_and_
         let phase5 = tx.messages().iter().find(|m| m.rule_id == 1347015).unwrap();
         assert_eq!(
             phase5.message.as_deref(),
-            Some(format!("p5:I<{projected}>Q<>").as_str())
+            Some(format!("p5:I<{projected}>Q<plum>").as_str())
         );
         assert_eq!(
             phase5.logdata.as_deref(),
