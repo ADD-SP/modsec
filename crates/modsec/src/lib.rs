@@ -5487,6 +5487,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
         result
     }
 
+    /// Explicitly re-evaluate response-header rules against the transaction's
+    /// existing immutable response inputs. Ordinary phase calls remain once-only;
+    /// this opt-in is useful when a host intentionally invokes the native phase
+    /// API more than once. Response attachment remains closed after the first call.
+    pub fn reprocess_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        let was_processed = self.response_headers_processed;
+        self.response_headers_processed = false;
+        let result = self.process_response_headers();
+        self.response_headers_processed |= was_processed;
+        result
+    }
+
     /// Evaluate response-body phase rules once.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
         self.response_body_call_count = self.response_body_call_count.saturating_add(1);
