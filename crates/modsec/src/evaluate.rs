@@ -3059,7 +3059,7 @@ pub(super) fn request_headers(
                 && message.message.as_deref() == Some("")
                 && has_present_empty_tx_macro(
                     rule.message.as_deref().unwrap_or_default(),
-                    &state,
+                    state,
                 )?
             {
                 None
