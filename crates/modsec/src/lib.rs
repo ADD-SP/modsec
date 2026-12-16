@@ -2148,6 +2148,71 @@ impl Engine {
         .map_err(|source| SourceError::RuleAt { path, source })
     }
 
+    /// Load caller-provided rules using a local source identity and expand ordinary
+    /// `Include` directives relative to each containing source. The root path is
+    /// metadata only: its contents are never read from or written to disk. Included
+    /// files are read synchronously through the normal bounded file-loading pipeline.
+    /// Unlike [`Engine::load`], this explicit method permits those local reads.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-memory-include-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::write(dir.join("fruit.conf"), "SecRuleEngine On\n")?;
+    /// let rules = Engine.load_with_source_and_includes("Include fruit.conf\n", dir.join("memory.conf"))?;
+    /// let _ = rules;
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source_and_includes(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<RuleSet, SourceError> {
+        self.load_with_source_and_includes_and_config(source, path, &EngineConfig::default())
+    }
+
+    /// Configured variant of [`Engine::load_with_source_and_includes`].
+    pub fn load_with_source_and_includes_and_config(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let loaded = sources::load_memory_root(path.as_ref(), source)?;
+        let lines = loaded.lines;
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load_impl(
+            &expanded,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+            None,
+        )
+        .map_err(|error| {
+            let line = lines.get(error.line.saturating_sub(1));
+            match line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError {
+                        line: line.line,
+                        diagnostic_range: error.diagnostic_range,
+                        parse_cause: error.parse_cause,
+                        ..error
+                    },
+                },
+                None => SourceError::Rule(error),
+            }
+        })
+    }
+
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
     pub fn load_with_variables(
         &self,
