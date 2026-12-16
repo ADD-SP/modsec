@@ -385,16 +385,18 @@ pub(super) fn request_headers(
                             | MethodOperator::Numeric(_)
                             | MethodOperator::Custom(_)
                     ) {
-                        Some(
-                            state.expand_operator_operand_with_request(
-                                parameter.as_bytes(),
-                                Some(request.method()),
-                                request,
+                        Some(state.expand_operator_operand_with_request(
+                            parameter.as_bytes(),
+                            Some(request.method()),
+                            request,
+                            if matches!(operator, MethodOperator::String(_)) {
                                 matched
                                     .as_ref()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                            )?,
-                        )
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                            } else {
+                                None
+                            },
+                        )?)
                     } else {
                         None
                     };
@@ -1237,9 +1239,13 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        matched
-                            .as_ref()
-                            .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                        if matches!(operator, MethodOperator::String(_)) {
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                        } else {
+                            None
+                        },
                     )?;
                     match value {
                         None => (false, None),
@@ -1446,9 +1452,13 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        matched
-                            .as_ref()
-                            .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                        if matches!(operator, MethodOperator::String(_)) {
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                        } else {
+                            None
+                        },
                     )?;
                     let matched_result = match operator {
                         MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
@@ -1548,9 +1558,13 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        matched
-                            .as_ref()
-                            .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                        if matches!(operator, MethodOperator::String(_)) {
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                        } else {
+                            None
+                        },
                     )?;
                     let matched = match operator {
                         MethodOperator::UnconditionalMatch => true,
