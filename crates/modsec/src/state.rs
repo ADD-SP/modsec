@@ -1389,14 +1389,24 @@ impl TransactionState {
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
-            } else if selector == b"RULE:msg" || selector == b"RULE:logdata" {
-                let template = if selector == b"RULE:msg" {
+            } else if selector == b"RULE:msg"
+                || selector == b"RULE.msg"
+                || selector == b"rule:msg"
+                || selector == b"rule.msg"
+                || selector == b"RULE:logdata"
+                || selector == b"RULE.logdata"
+            {
+                let is_message = selector == b"RULE:msg"
+                    || selector == b"RULE.msg"
+                    || selector == b"rule:msg"
+                    || selector == b"rule.msg";
+                let template = if is_message {
                     macro_context.rule_message
                 } else {
                     macro_context.rule_logdata
                 };
                 if let Some(template) = template {
-                    let expanded = if selector == b"RULE:msg" {
+                    let expanded = if is_message {
                         // A missing TX member in a declared rule message is an
                         // empty interpolation (message-format semantics), not
                         // a missing variable error from the assignment RHS.
@@ -1409,7 +1419,26 @@ impl TransactionState {
                             None,
                         )?
                     } else {
-                        self.expand_bytes_with_request(template, matched, request_method, request)?
+                        // The native dotted RULE.logdata assignment alias uses
+                        // the same missing-TX-as-empty interpolation as retained
+                        // logdata. Keep canonical RULE:logdata assignment behavior.
+                        if selector == b"RULE.logdata" {
+                            self.expand_bytes_with_context_inner(
+                                template,
+                                matched,
+                                request_method,
+                                request,
+                                true,
+                                None,
+                            )?
+                        } else {
+                            self.expand_bytes_with_request(
+                                template,
+                                matched,
+                                request_method,
+                                request,
+                            )?
+                        }
                     };
                     output.extend_from_slice(&expanded);
                 }
@@ -1417,6 +1446,12 @@ impl TransactionState {
                 || selector.eq_ignore_ascii_case(b"RULE:logdata")
             {
                 // Current-rule metadata selectors are case-sensitive.
+            } else if selector == b"RULE.MSG" || selector == b"RULE:MSG" {
+                // RULE's family name is recognized, but member names remain
+                // case-sensitive; native expands these known members as empty.
+            } else if selector == b"rule.MSG" || selector == b"rule:MSG" {
+                // The lowercase family spelling is also accepted only with
+                // the lowercase member spelling above.
             } else if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
                 // ModSecurity expands an unrecognized member of the RULE
                 // family as an empty value. Keep this scoped to that family:

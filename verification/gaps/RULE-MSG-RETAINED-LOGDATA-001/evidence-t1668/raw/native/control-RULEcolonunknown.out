@@ -1,0 +1,20 @@
+source=53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504154434822202269643a3938313735302c70686173653a312c706173732c6c6f672c6d73673a6665696a6f612c6c6f67646174613a2773656c663d257b52554c453a756e6b6e6f776e7d27220a
+version=ModSecurity v3.0.17 (Linux)
+load=1
+tx=0 method=PATCH connection=1 uri=1 headers=1
+body=1
+response_headers=1
+response_body=1
+logging=1
+message=981750|6665696a6f61|73656c663d
+tx=1 method=GET connection=1 uri=1 headers=1
+body=1
+response_headers=1
+response_body=1
+logging=1
+tx=2 method=PATCH connection=1 uri=1 headers=1
+body=1
+response_headers=1
+response_body=1
+logging=1
+message=981750|6665696a6f61|73656c663d

@@ -1,0 +1,1118 @@
+[
+  {
+    "fixture": "RULE-MSG-46-action-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-action-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-action-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-action-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-assignment-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-assignment-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-assignment-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-assignment-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-both-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-both-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-both-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-both-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-46-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-action-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-action-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-action-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-action-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-assignment-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-assignment-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-assignment-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-assignment-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-both-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-both-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-both-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-both-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-MSG-58-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-action-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-action-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-action-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-action-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-assignment-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-assignment-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-assignment-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-assignment-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-both-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-both-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-both-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-both-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "RULE-msg-46-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-46-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-action-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-action-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-action-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-action-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-assignment-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-assignment-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-assignment-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-assignment-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-both-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-both-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-both-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-both-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "RULE-msg-58-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "build-control.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "control-REQUEST_BASENMAE.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "control-REQUEST_METHOD.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "control-RULEcolonid.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "control-RULEcolonmsg.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "control-RULEcolonunknown.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "control-RULEdotid.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "control-RULEdotmsg.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "control-RULEdotunknown.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "literal-logdata.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "logdata-46-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "logdata-46-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "logdata-46-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "logdata-46-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": true
+  },
+  {
+    "fixture": "logdata-46-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "logdata-58-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "logdata-58-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "logdata-58-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "logdata-58-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "logdata-58-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "malformed.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "original-assignment.conf",
+    "pre_native_equal": false,
+    "post_native_equal": true,
+    "changed": true
+  },
+  {
+    "fixture": "original-retained.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-action-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-action-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-action-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-action-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-assignment-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-assignment-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-assignment-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-assignment-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-both-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-both-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-both-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-both-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-46-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-action-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-action-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-action-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-action-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-assignment-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-assignment-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-assignment-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-assignment-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-both-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-both-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-both-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-both-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-MSG-58-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-action-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-action-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-action-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-action-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-assignment-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-assignment-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-assignment-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-assignment-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-both-absent.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-both-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-both-missing.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-both-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-46-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-action-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-action-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-action-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-action-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-action-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-assignment-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-assignment-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-assignment-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-assignment-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-assignment-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-both-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-both-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-both-literal.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-both-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-both-template.conf",
+    "pre_native_equal": false,
+    "post_native_equal": false,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-retained-absent.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-retained-empty.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-retained-literal.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-retained-missing.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "rule-msg-58-retained-template.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "unknown-action.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "unknown-directive.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  },
+  {
+    "fixture": "uri-method-check.conf",
+    "pre_native_equal": true,
+    "post_native_equal": true,
+    "changed": false
+  }
+]

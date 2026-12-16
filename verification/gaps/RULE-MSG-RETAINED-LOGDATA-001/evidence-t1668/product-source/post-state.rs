@@ -1,0 +1,1989 @@
+//! Safe, per-transaction byte storage and basic SecLang TX macro expansion.
+//!
+//! This component handles transaction-local `TX` names and references.
+
+use std::collections::BTreeMap;
+
+/// Mutable transaction-local byte variables. Create one per request; values
+/// never share storage with another transaction. Names remain ASCII identifiers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransactionState {
+    values: BTreeMap<String, Vec<u8>>,
+    matched_value: Option<Vec<u8>>,
+    matched_name: Option<Vec<u8>>,
+    web_app_id: Option<Vec<u8>>,
+    highest_severity: i32,
+    request_body_processor_error: Option<bool>,
+    inbound_data_error: Option<bool>,
+    request_body_error: Option<bool>,
+}
+
+impl Default for TransactionState {
+    fn default() -> Self {
+        Self {
+            values: BTreeMap::new(),
+            matched_value: None,
+            matched_name: None,
+            web_app_id: None,
+            highest_severity: 255,
+            request_body_processor_error: None,
+            inbound_data_error: None,
+            request_body_error: None,
+        }
+    }
+}
+
+impl TransactionState {
+    /// Records the body processor outcome independently from REQBODY_ERROR.
+    pub(crate) fn set_request_body_processor_error(&mut self, value: bool) {
+        self.request_body_processor_error = Some(value);
+    }
+
+    /// Returns the body processor outcome, preserving unset versus false.
+    pub(crate) fn request_body_processor_error(&self) -> Option<bool> {
+        self.request_body_processor_error
+    }
+
+    pub(crate) fn set_inbound_data_error(&mut self, value: bool) {
+        self.inbound_data_error = Some(value);
+    }
+
+    pub(crate) fn set_request_body_error(&mut self, value: bool) {
+        self.request_body_error = Some(value);
+    }
+
+    pub(crate) fn request_body_error(&self) -> Option<bool> {
+        self.request_body_error
+    }
+
+    /// Project the ordinary, unkeyed DURATION macro in retained diagnostic
+    /// text. The process clock is sampled only when that exact macro occurs.
+    pub(crate) fn project_duration_text(
+        &self,
+        input: &[u8],
+        start: Result<f64, nix::errno::Errno>,
+        case_insensitive: bool,
+    ) -> Result<Vec<u8>, StateError> {
+        const MACRO: &[u8] = b"%{DURATION}";
+        let matches = |window: &[u8]| {
+            if case_insensitive {
+                window.eq_ignore_ascii_case(MACRO)
+            } else {
+                window == MACRO
+            }
+        };
+        let has_native = input.windows(MACRO.len()).any(|window| {
+            if case_insensitive {
+                matches(window)
+            } else {
+                window == MACRO
+            }
+        });
+        let has_any = input.windows(MACRO.len()).any(matches);
+        if !has_any {
+            return Ok(input.to_vec());
+        }
+        let value = if has_native {
+            let start = start.map_err(StateError::ProcessClock)?;
+            let now =
+                crate::process_clock::process_cpu_seconds().map_err(StateError::ProcessClock)?;
+            Some(format!("{:.6}", now - start))
+        } else {
+            None
+        };
+        let mut output = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(index) = rest.windows(MACRO.len()).position(matches) {
+            output.extend_from_slice(&rest[..index]);
+            if (case_insensitive || rest[index..index + MACRO.len()] == *MACRO)
+                && let Some(value) = &value
+            {
+                output.extend_from_slice(value.as_bytes());
+            }
+            rest = &rest[index + MACRO.len()..];
+        }
+        output.extend_from_slice(rest);
+        Ok(output)
+    }
+
+    pub(crate) fn highest_severity(&self) -> i32 {
+        self.highest_severity
+    }
+
+    pub(crate) fn update_highest_severity(&mut self, severity: &crate::Severity) {
+        let value = match severity {
+            crate::Severity::Emergency => 0,
+            crate::Severity::Alert => 1,
+            crate::Severity::Critical => 2,
+            crate::Severity::Error => 3,
+            crate::Severity::Warning => 4,
+            crate::Severity::Notice => 5,
+            crate::Severity::Info => 6,
+            crate::Severity::Debug => 7,
+            crate::Severity::Numeric(value) => *value,
+        };
+        self.highest_severity = self.highest_severity.min(value);
+    }
+    pub(crate) fn set_web_app_id(&mut self, value: &[u8]) {
+        self.web_app_id = Some(value.to_vec());
+    }
+    pub(crate) fn set_matched(&mut self, value: Vec<u8>, name: Vec<u8>) {
+        self.matched_value = Some(value);
+        self.matched_name = Some(name);
+    }
+}
+
+/// A parsed reference to a transaction variable. `&TX:key` requests the
+/// variable's cardinality, while `TX:key` requests its byte-compatible value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxReference<'a> {
+    name: &'a str,
+    count: bool,
+}
+
+impl<'a> TxReference<'a> {
+    /// Parse `TX:key` or `&TX:key`; collection and key matching are
+    /// case-insensitive, while the original key spelling is retained.
+    pub fn parse(reference: &'a str) -> Result<Self, StateError> {
+        Self::parse_with_name_validator(reference, normalize_name)
+    }
+
+    pub(crate) fn parse_rule(reference: &'a str) -> Result<Self, StateError> {
+        Self::parse_with_name_validator(reference, normalize_rule_name_unprefixed)
+    }
+
+    fn parse_with_name_validator(
+        reference: &'a str,
+        validate: fn(&str) -> Result<String, StateError>,
+    ) -> Result<Self, StateError> {
+        let (reference, count) = reference
+            .strip_prefix('&')
+            .map_or((reference, false), |s| (s, true));
+        let Some(name) = reference
+            .get(..3)
+            .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
+            .map(|_| &reference[3..])
+        else {
+            return Err(StateError::InvalidName(reference.to_owned()));
+        };
+        validate(name)?;
+        Ok(Self { name, count })
+    }
+
+    /// Whether the source reference used the count operator (`&`).
+    pub const fn is_count(&self) -> bool {
+        self.count
+    }
+}
+
+/// Result of resolving a TX reference. `Present("")` differs from missing;
+/// count references expose 0 or 1 for these scalar TX variables.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TxLookup<'a> {
+    /// Key spelling from the reference.
+    pub name: String,
+    /// Resolved scalar value; an empty string is still present.
+    pub value: TxValue<'a>,
+    /// Scalar collection cardinality (0 when missing, otherwise 1).
+    pub count: usize,
+}
+
+/// Presence-aware value from a TX lookup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TxValue<'a> {
+    Missing,
+    Present(&'a [u8]),
+}
+
+/// Failures in supported TX reference or action syntax.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StateError {
+    InvalidName(String),
+    InvalidMacro(String),
+    MissingVariable(String),
+    InvalidSetVar(String),
+    PreviousExecutionFailed,
+    ConnectionPhaseOutOfOrder,
+    /// An expanded persistent collection key is not valid UTF-8.
+    InvalidCollectionKey,
+    Collection(String),
+    /// The transaction process CPU clock failed during DURATION expansion.
+    ProcessClock(nix::errno::Errno),
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct AssignmentMacroContext<'a> {
+    pub(crate) allow_rule_hyphen: bool,
+    pub(crate) rule_revision: Option<&'a [u8]>,
+    pub(crate) rule_id: Option<crate::RuleId>,
+    pub(crate) rule_message: Option<&'a [u8]>,
+    pub(crate) rule_logdata: Option<&'a [u8]>,
+    pub(crate) duration_start: Option<Result<f64, nix::errno::Errno>>,
+}
+
+impl std::fmt::Display for StateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidName(name) => write!(f, "invalid TX variable name `{name}`"),
+            Self::InvalidMacro(macro_text) => write!(f, "invalid macro `{macro_text}`"),
+            Self::MissingVariable(name) => write!(f, "missing TX variable `{name}`"),
+            Self::InvalidSetVar(action) => write!(f, "invalid setvar action `{action}`"),
+            Self::PreviousExecutionFailed => {
+                f.write_str("request-header execution previously failed")
+            }
+            Self::ConnectionPhaseOutOfOrder => {
+                f.write_str("connection phase must run before request headers")
+            }
+            Self::InvalidCollectionKey => {
+                f.write_str("expanded IP collection key is not valid UTF-8")
+            }
+            Self::Collection(error) => write!(f, "IP collection error: {error}"),
+            Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for StateError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::ProcessClock(error) => Some(error),
+            _ => None,
+        }
+    }
+}
+
+impl From<crate::collections::CollectionError> for StateError {
+    fn from(error: crate::collections::CollectionError) -> Self {
+        Self::Collection(error.to_string())
+    }
+}
+
+impl TransactionState {
+    /// Resolve a parsed TX key or count reference without conflating missing
+    /// variables with assigned empty values.
+    pub fn lookup<'a>(&'a self, reference: TxReference<'_>) -> Result<TxLookup<'a>, StateError> {
+        let key = normalize_rule_name(reference.name)?;
+        let value = match self.values.get(&key).map(Vec::as_slice) {
+            Some(value) => TxValue::Present(value),
+            None => TxValue::Missing,
+        };
+        let count = usize::from(matches!(value, TxValue::Present(_)));
+        Ok(TxLookup {
+            name: reference.name.to_owned(),
+            value,
+            count,
+        })
+    }
+    /// Read a TX value by its case-insensitive name.
+    pub fn get(&self, name: &str) -> Result<Option<&[u8]>, StateError> {
+        let key = normalize_name(name)?;
+        Ok(self.values.get(&key).map(Vec::as_slice))
+    }
+
+    /// Assign a value to a TX variable.
+    pub fn set(&mut self, name: &str, value: impl Into<String>) -> Result<(), StateError> {
+        let key = normalize_name(name)?;
+        self.values.insert(key, value.into().into_bytes());
+        Ok(())
+    }
+
+    /// Assign arbitrary bytes to a TX variable without UTF-8 conversion.
+    pub fn set_bytes(&mut self, name: &str, value: impl Into<Vec<u8>>) -> Result<(), StateError> {
+        let key = normalize_name(name)?;
+        self.values.insert(key, value.into());
+        Ok(())
+    }
+
+    /// Read arbitrary bytes by case-insensitive name, borrowing stored memory.
+    pub fn get_bytes(&self, name: &str) -> Result<Option<&[u8]>, StateError> {
+        self.get(name)
+    }
+
+    /// Iterate distinct normalized TX keys and their byte values in stable order.
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.values
+            .iter()
+            .map(|(name, value)| (name.as_str(), value.as_slice()))
+    }
+
+    /// Remove a TX variable, returning its former value if present.
+    pub fn remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, StateError> {
+        let key = normalize_name(name)?;
+        Ok(self.values.remove(&key))
+    }
+
+    /// Expand literals and `%{TX.name}` references using this transaction.
+    /// Unclosed or unsupported references are explicit errors.
+    pub fn expand(&self, input: &str) -> Result<String, StateError> {
+        let bytes = self.expand_bytes(input.as_bytes())?;
+        String::from_utf8(bytes)
+            .map_err(|_| StateError::InvalidMacro("expanded value is not UTF-8".to_owned()))
+    }
+
+    /// Expand `%{TX.name}` references in arbitrary bytes, preserving bytes exactly.
+    pub fn expand_bytes(&self, input: &[u8]) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_match(input, None)
+    }
+
+    /// Expand transaction references plus the current rule match context.
+    pub fn expand_bytes_with_match(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context(input, matched, None)
+    }
+
+    /// Expand supported macros using the current request and match context.
+    pub fn expand_bytes_with_context(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_request(input, matched, request_method, None)
+    }
+
+    /// Expand an operator's dynamic string operand. ModSecurity treats an
+    /// absent TX macro as an empty byte string in operator operands; the
+    /// presence-aware state APIs and other macro contexts retain strict lookup.
+    pub(crate) fn expand_operator_operand_with_request(
+        &self,
+        input: &[u8],
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true, None)
+    }
+
+    /// Expand an ordinary rule message, where an absent TX reference projects
+    /// as an empty value (as in ModSecurity's message formatter).
+    pub(crate) fn expand_message_with_request(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            Some(request),
+            true,
+            None,
+        )
+    }
+
+    /// Expand retained rule messages with the transaction's selected GLOBAL collection.
+    pub(crate) fn expand_message_with_global(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        global: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            Some(request),
+            true,
+            Some((global, scope)),
+        )
+    }
+
+    /// Expand retained logdata with the transaction's currently selected
+    /// GLOBAL collection.
+    pub(crate) fn expand_logdata_with_global(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        global: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            Some(request),
+            true,
+            Some((global, scope)),
+        )
+    }
+
+    /// Apply native v3.0.17's empty expansion for revision selectors in
+    /// retained logdata before the ordinary transaction macro pass.
+    pub(crate) fn expand_logdata_for_rule(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        context: (
+            &crate::collections::GlobalBinding,
+            &str,
+            Option<&str>,
+            &crate::collections::CollectionStore,
+            Option<&str>,
+            Option<&str>,
+        ),
+    ) -> Result<Vec<u8>, StateError> {
+        let (global, scope, _revision, collections, ip_key, resource_key) = context;
+        let mut staged = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            staged.extend_from_slice(&rest[..start]);
+            let after = &rest[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                staged.extend_from_slice(&rest[start..]);
+                rest = &[];
+                break;
+            };
+            let selector = &after[..end];
+            if selector == b"RULE:msg" {
+                // A retained logdata macro is expanded independently of the
+                // event's message metadata; v3.0.17 yields an empty value for
+                // RULE:msg in this context.
+                rest = &after[end + 1..];
+                continue;
+            }
+            let has_rule_member = selector.len() > b"RULE:".len()
+                && (selector
+                    .get(..b"RULE:".len())
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"RULE:"))
+                    || selector
+                        .get(..b"RULE.".len())
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"RULE.")));
+            if selector.eq_ignore_ascii_case(b"RULE") || has_rule_member {
+                // Unknown members within the recognized RULE family have
+                // native's empty-value behavior. The family and delimiter are
+                // case-insensitive in retained logdata. Do not relax unknown
+                // families or empty selectors such as RULE: and RULE.
+                rest = &after[end + 1..];
+                continue;
+            }
+            // v3.0.17's dictionary selector consumes only through the first
+            // closing brace. A nested-looking selector is therefore a
+            // literal (missing) collection member, not recursive expansion;
+            // the unmatched outer `}` remains ordinary logdata text.
+            if selector.windows(2).any(|window| window == b"%{")
+                && [
+                    b"IP:".as_slice(),
+                    b"IP.".as_slice(),
+                    b"TX:".as_slice(),
+                    b"TX.".as_slice(),
+                ]
+                .iter()
+                .any(|prefix| {
+                    selector
+                        .get(..prefix.len())
+                        .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+                })
+            {
+                rest = &after[end + 1..];
+                continue;
+            }
+            if selector.eq_ignore_ascii_case(b"RULE:rev")
+                || selector.eq_ignore_ascii_case(b"RULE.rev")
+            {
+                // Native's retained m_data is empty for these selectors even
+                // when revision metadata is present. `revision` remains an
+                // argument for API-call compatibility but is not projected.
+            } else if selector
+                .get(..5)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS:"))
+            {
+                if selector.len() == 5 {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                let name = &selector[5..];
+                let value = request
+                    .form_arguments()
+                    .unwrap_or(&[])
+                    .iter()
+                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                    .or_else(|| {
+                        request
+                            .json_arguments()
+                            .unwrap_or(&[])
+                            .iter()
+                            .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                    })
+                    .or_else(|| {
+                        request
+                            .query_arguments()
+                            .unwrap_or(&[])
+                            .iter()
+                            .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                    });
+                if let Some(value) = value {
+                    staged.extend_from_slice(value.value);
+                }
+            } else if let Some(member) = selector
+                .get(..3)
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case(b"IP:") || prefix.eq_ignore_ascii_case(b"IP.")
+                })
+                .map(|_| &selector[3..])
+            {
+                if member.is_empty()
+                    || !member
+                        .iter()
+                        .all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                let member = std::str::from_utf8(member)
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
+                let key = format!("{}:{}", ip_key.unwrap_or(""), member.to_ascii_lowercase());
+                if let Some(value) = collections
+                    .get(crate::collections::Collection::Ip, &key)
+                    .map_err(StateError::from)?
+                {
+                    staged.extend_from_slice(&value);
+                }
+            } else if let Some(member) = selector
+                .get(..9)
+                .filter(|prefix| prefix.eq_ignore_ascii_case(b"RESOURCE:"))
+                .map(|_| &selector[9..])
+            {
+                if member.is_empty()
+                    || !member
+                        .iter()
+                        .all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                let member = std::str::from_utf8(member).map_err(|_| {
+                    StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
+                })?;
+                if let Some(key) = resource_key
+                    && let Some(value) = collections
+                        .get_resource(key, &member.to_ascii_lowercase())
+                        .map_err(StateError::from)?
+                {
+                    staged.extend_from_slice(&value);
+                }
+            } else {
+                staged.extend_from_slice(&rest[start..start + 2 + end + 1]);
+            }
+            rest = &after[end + 1..];
+        }
+        staged.extend_from_slice(rest);
+        self.expand_logdata_with_global(&staged, matched, request_method, request, global, scope)
+    }
+
+    /// Expand macros using borrowed request fields in addition to transaction state.
+    pub fn expand_bytes_with_request(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(input, matched, request_method, request, false, None)
+    }
+
+    /// Expand only transaction variables for a computed RESOURCE binding key.
+    pub(crate) fn expand_resource_key(
+        &self,
+        input: &[u8],
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+    ) -> Result<Vec<u8>, StateError> {
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            let after = &rest[start + 2..];
+            let end = after.iter().position(|b| *b == b'}').ok_or_else(|| {
+                StateError::InvalidMacro(String::from_utf8_lossy(&rest[start..]).into_owned())
+            })?;
+            let reference = std::str::from_utf8(&after[..end])
+                .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            let name = reference
+                .get(..3)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                .map(|_| &reference[3..]);
+            if !name.is_some_and(|name| {
+                !name.is_empty()
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                    && !name.starts_with('-')
+                    && !name.ends_with('-')
+            }) {
+                return Err(StateError::InvalidMacro(reference.to_owned()));
+            }
+            rest = &after[end + 1..];
+        }
+        self.expand_bytes_with_request(input, None, request_method, request)
+    }
+
+    /// Expand a GLOBAL assignment value against the rule's selected GLOBAL
+    /// namespace, without changing the stored value or transaction state.
+    pub(crate) fn expand_global_setvar_value(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        global: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            request,
+            true,
+            Some((global, scope)),
+        )
+    }
+
+    fn expand_bytes_with_context_inner(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        missing_tx_is_empty: bool,
+        global: Option<(&crate::collections::GlobalBinding, &str)>,
+    ) -> Result<Vec<u8>, StateError> {
+        let mut output = Vec::with_capacity(input.len());
+        let mut remaining = input;
+        while let Some(start) = remaining.windows(2).position(|w| w == b"%{") {
+            output.extend_from_slice(&remaining[..start]);
+            let after = &remaining[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                return Err(StateError::InvalidMacro(
+                    String::from_utf8_lossy(&remaining[start..]).into_owned(),
+                ));
+            };
+            let reference = std::str::from_utf8(&after[..end])
+                .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            if reference.eq_ignore_ascii_case("MATCHED_VAR") {
+                let (value, name) =
+                    matched.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                // v3.0.17's textual matched-variable projection formats this
+                // aggregate numeric scalar as a floating-point value. Keep
+                // the underlying byte-valued variable (and numeric operators)
+                // unchanged; this applies only at the macro boundary.
+                if name.eq_ignore_ascii_case(b"ARGS_COMBINED_SIZE")
+                    && !value.is_empty()
+                    && value.iter().all(u8::is_ascii_digit)
+                {
+                    output.extend_from_slice(b".000000");
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
+                let value = matched
+                    .map(|(_, name)| name)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REQUEST_METHOD") {
+                output.extend_from_slice(
+                    request_method.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?,
+                );
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // In retained message text ModSecurity projects a collection macro
+            // as its first value (rather than the collection's numeric count).
+            // Resolve against the transaction's current request snapshot: query
+            // arguments are available in phase 1, while body arguments appear
+            // only after request-body processing.
+            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+                if let Some(request) = request
+                    && let Some(value) = crate::RequestVariables::resolve(request, b"ARGS_NAMES")
+                        .and_then(|values| values.into_iter().next())
+                {
+                    output.extend_from_slice(value.bytes.as_ref());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // Native v3 projects a bare header-name collection macro as the
+            // first header name, just like its other collection text macros.
+            // This is deliberately separate from selector evaluation/counts.
+            if reference.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                || reference.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+            {
+                if let Some(request) = request
+                    && let Some(value) =
+                        crate::RequestVariables::resolve(request, reference.as_bytes())
+                            .and_then(|values| values.into_iter().next())
+                {
+                    output.extend_from_slice(value.bytes.as_ref());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("WEBAPPID") {
+                let value = self
+                    .web_app_id
+                    .as_deref()
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
+                output.extend_from_slice(self.highest_severity.to_string().as_bytes());
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("INBOUND_DATA_ERROR") {
+                // Native v3 exposes the macro as empty before body inspection,
+                // then as the literal numeric marker `0` or `1`.
+                match self.inbound_data_error {
+                    None => {}
+                    Some(false) => output.extend_from_slice(b"0"),
+                    Some(true) => output.extend_from_slice(b"1"),
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REQBODY_ERROR") {
+                // Retained macro is empty before body inspection and numeric
+                // afterward, independently of the direct variable's native
+                // present-empty pre-inspection value.
+                match self.request_body_error {
+                    None => {}
+                    Some(false) => output.extend_from_slice(b"0"),
+                    Some(true) => output.extend_from_slice(b"1"),
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if let Some(name) = reference
+                .get(..7)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("GLOBAL."))
+                .map(|_| &reference[7..])
+            {
+                if name.is_empty()
+                    || !name
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let (binding, scope) =
+                    global.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                if let Some(value) = binding
+                    .get_for(scope, &name.to_ascii_lowercase())
+                    .map_err(StateError::from)?
+                {
+                    output.extend_from_slice(&value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("UNIQUE_ID") {
+                let value = request
+                    .and_then(crate::Request::effective_unique_id)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // Retained metadata may interpolate a concrete response-header
+            // member. Values are copied as bytes; no UTF-8 conversion occurs
+            // until the public, string-valued RuleMessage projection.
+            if let Some((family, member)) = reference.split_once(':')
+                && (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
+            {
+                if member.is_empty() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let header = request.and_then(|request| {
+                    if family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                        || family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                    {
+                        request
+                            .headers()
+                            .iter()
+                            .rev()
+                            .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
+                    } else {
+                        request.response_headers().and_then(|headers| {
+                            headers
+                                .iter()
+                                .rev()
+                                .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
+                        })
+                    }
+                });
+                if let Some(header) = header {
+                    if family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                        || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                    {
+                        output.extend_from_slice(header.value);
+                    } else {
+                        output.extend_from_slice(header.name);
+                    }
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // In message/logdata interpolation, an unavailable response-body
+            // view is an empty value. This is distinct from rule-target
+            // resolution, where an unavailable body has no values to match.
+            if reference.eq_ignore_ascii_case("RESPONSE_BODY") {
+                if let Some(body) = request.and_then(crate::Request::response_body) {
+                    output.extend_from_slice(body);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // Response metadata is transaction-owned. The evaluator applies
+            // selector-specific phase visibility before resolving targets.
+            if reference.eq_ignore_ascii_case("RESPONSE_STATUS")
+                || reference.eq_ignore_ascii_case("STATUS")
+                || reference.eq_ignore_ascii_case("STATUS_LINE")
+                || reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
+                || reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE")
+            {
+                let Some(request) = request else {
+                    return Err(StateError::MissingVariable(reference.to_owned()));
+                };
+                if reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL") {
+                    if let Some(protocol) = request.response_protocol() {
+                        output.extend_from_slice(protocol);
+                    }
+                } else if reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE") {
+                    if let Some(token) = request.response_content_type() {
+                        output.extend_from_slice(token);
+                    }
+                } else if let Some(status) = request.response_status() {
+                    output.extend_from_slice(status.to_string().as_bytes());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REQUEST_LINE")
+                || reference.eq_ignore_ascii_case("REQUEST_URI")
+                || reference.eq_ignore_ascii_case("REQUEST_URI_RAW")
+                || reference.eq_ignore_ascii_case("QUERY_STRING")
+                || reference.eq_ignore_ascii_case("REQUEST_PROTOCOL")
+                || reference.eq_ignore_ascii_case("REQUEST_FILENAME")
+                || reference.eq_ignore_ascii_case("REQUEST_BASENAME")
+            {
+                let Some(request) = request else {
+                    return Err(StateError::MissingVariable(reference.to_owned()));
+                };
+                if reference.eq_ignore_ascii_case("REQUEST_LINE") {
+                    if let Some(line) = request.request_line() {
+                        output.extend_from_slice(line);
+                    } else if let Some(version) = request.protocol() {
+                        output.extend_from_slice(request.method());
+                        output.push(b' ');
+                        output.extend_from_slice(request.uri());
+                        output.extend_from_slice(b" HTTP/");
+                        output.extend_from_slice(version.strip_prefix(b"HTTP/").unwrap_or(version));
+                    } else {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_URI") {
+                    output.extend_from_slice(&crate::variables::decode_uri(request.uri_semantic()));
+                } else if reference.eq_ignore_ascii_case("REQUEST_URI_RAW") {
+                    output.extend_from_slice(request.uri());
+                } else if reference.eq_ignore_ascii_case("QUERY_STRING") {
+                    // A request without a '?' has an empty query string in
+                    // ModSecurity, distinct from a request that is unavailable.
+                    if let Some(value) = request.uri_query() {
+                        output.extend_from_slice(value);
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_FILENAME") {
+                    if let Some(value) =
+                        crate::variables::RequestVariables::resolve(request, b"REQUEST_FILENAME")
+                            .and_then(|values| values.into_iter().next())
+                    {
+                        output.extend_from_slice(&value.bytes);
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_BASENAME") {
+                    if let Some(value) =
+                        crate::variables::RequestVariables::resolve(request, b"REQUEST_BASENAME")
+                            .and_then(|values| values.into_iter().next())
+                    {
+                        output.extend_from_slice(&value.bytes);
+                    }
+                } else {
+                    let Some(version) = request.protocol() else {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    };
+                    // Match REQUEST_PROTOCOL's host convenience normalization: callers
+                    // may provide either a numeric version or an already-prefixed label.
+                    output.extend_from_slice(b"HTTP/");
+                    output.extend_from_slice(version.strip_prefix(b"HTTP/").unwrap_or(version));
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REMOTE_ADDR")
+                || reference.eq_ignore_ascii_case("REMOTE_HOST")
+            {
+                let value = request
+                    .and_then(crate::Request::remote_addr)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if [
+                "TIME_EPOCH",
+                "TIME",
+                "TIME_HOUR",
+                "TIME_MIN",
+                "TIME_SEC",
+                "TIME_YEAR",
+                "TIME_MON",
+                "TIME_DAY",
+                "TIME_WDAY",
+            ]
+            .iter()
+            .any(|name| reference.eq_ignore_ascii_case(name))
+            {
+                let Some(request) = request else {
+                    return Err(StateError::MissingVariable(reference.to_owned()));
+                };
+                let values = crate::RequestVariables::try_resolve(request, reference.as_bytes())
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let value = values
+                    .first()
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(&value.bytes);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("SERVER_NAME") {
+                let value = request
+                    .and_then(crate::Request::server_name)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            let reference_bytes = reference.as_bytes();
+            // Selected request-cookie values are projected through the same
+            // byte-valued resolver used by rule targets. Keep this narrowly
+            // scoped: other keyed/macro expressions retain their established
+            // handling and errors.
+            if let Some(separator) = reference_bytes
+                .iter()
+                .position(|byte| *byte == b':' || *byte == b'.')
+                && reference_bytes[..separator].eq_ignore_ascii_case(b"REQUEST_COOKIES")
+            {
+                let key = &reference_bytes[separator + 1..];
+                if key.is_empty() || request.is_none() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let request =
+                    request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let mut selector = b"REQUEST_COOKIES:".to_vec();
+                selector.extend_from_slice(key);
+                let values = crate::RequestVariables::try_resolve(request, &selector)
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // ARGS_NAMES is a collection for rule target evaluation, but v3.0.17
+            // textual macro expansion projects its first available name (or
+            // empty text when the collection has no members).
+            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+                if let Some(request) = request
+                    && let Some(values) =
+                        crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
+                            |error| StateError::InvalidMacro(format!("{reference}: {error}")),
+                        )?
+                    && let Some(value) = values.first()
+                {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // Scalar request variables (including aggregate argument sizes)
+            // use the same resolver as ordinary rule targets. Preserve the
+            // resolver's byte representation and surface resolver failures.
+            if !reference_bytes.contains(&b':')
+                && !reference_bytes.contains(&b'.')
+                && let Some(request) = request
+                && let Some(values) = crate::RequestVariables::try_resolve(request, reference_bytes)
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                && values.len() == 1
+            {
+                // In v3.0.17's message/logdata scalar formatter, an empty
+                // request body length expands to no text. This is deliberately
+                // limited to textual macro expansion: numeric selectors still
+                // resolve to the numeric value zero.
+                if reference.eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
+                    && values[0].bytes.as_ref() == b"0"
+                {
+                    remaining = &after[end + 1..];
+                    continue;
+                }
+                // Native v3.0.17 formats a present zero-sized argument
+                // collection as 0.000000, but keeps an empty collection's
+                // scalar macro expansion empty.
+                if reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE") {
+                    let query_has_assignment = request
+                        .uri()
+                        .iter()
+                        .position(|byte| *byte == b'?')
+                        .is_some_and(|index| request.uri()[index + 1..].contains(&b'='));
+                    if values[0].bytes.as_ref() != b"0" || query_has_assignment {
+                        output.extend_from_slice(&values[0].bytes);
+                        output.extend_from_slice(b".000000");
+                    }
+                } else {
+                    output.extend_from_slice(&values[0].bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
+                prefix.eq_ignore_ascii_case(b"ARGS")
+                    && reference_bytes
+                        .get(4)
+                        .is_some_and(|separator| matches!(separator, b':' | b'.'))
+            }) {
+                Some((None, &reference_bytes[5..]))
+            } else if reference_bytes
+                .get(..9)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
+                || reference_bytes
+                    .get(..9)
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET."))
+            {
+                Some((Some(true), &reference_bytes[9..]))
+            } else if reference_bytes
+                .get(..10)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
+                || reference_bytes
+                    .get(..10)
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST."))
+            {
+                Some((Some(false), &reference_bytes[10..]))
+            } else {
+                None
+            };
+            if let Some((source, name)) = argument_source {
+                if name.is_empty() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let req =
+                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let arguments: Vec<&crate::Argument<'_>> = match source {
+                    Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
+                    Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
+                    None => req
+                        .combined_argument_slices()
+                        .into_iter()
+                        .flat_map(|args| args.iter())
+                        .collect(),
+                };
+                if let Some(value) = arguments
+                    .into_iter()
+                    .rev()
+                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                {
+                    output.extend_from_slice(value.value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            let header = reference.as_bytes();
+            if header
+                .get(..15)
+                .is_some_and(|p| p.eq_ignore_ascii_case(b"REQUEST_HEADERS"))
+                && header.get(15).is_some_and(|b| *b == b'.' || *b == b':')
+            {
+                let header = std::str::from_utf8(&header[16..])
+                    .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
+                if header.is_empty() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let req =
+                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                if let Some(value) = req
+                    .headers()
+                    .iter()
+                    .rev()
+                    .find(|field| field.name.eq_ignore_ascii_case(header.as_bytes()))
+                {
+                    output.extend_from_slice(value.value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            let Some(name) = reference
+                .get(..3)
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case("TX.") || prefix.eq_ignore_ascii_case("TX:")
+                })
+                .map(|_| &reference[3..])
+            else {
+                return Err(StateError::InvalidMacro(reference.to_owned()));
+            };
+            let key = normalize_rule_name(name)?;
+            match self.values.get(&key).map(Vec::as_slice) {
+                Some(value) => output.extend_from_slice(value),
+                None if missing_tx_is_empty => {}
+                None => return Err(StateError::MissingVariable(name.to_owned())),
+            }
+            remaining = &after[end + 1..];
+        }
+        output.extend_from_slice(remaining);
+        Ok(output)
+    }
+
+    /// Apply the supported `setvar:TX.name=value` or `setvar:!TX.name` action.
+    /// The right-hand side is expanded before assignment.
+    pub fn apply_setvar(&mut self, action: &str) -> Result<(), StateError> {
+        self.apply_setvar_bytes(action.as_bytes())
+    }
+
+    /// Apply a setvar action whose expression may contain arbitrary bytes.
+    /// The action syntax and variable name remain ASCII; assigned values and
+    /// macro expansions are byte-preserving.
+    pub fn apply_setvar_bytes(&mut self, action: &[u8]) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_match(action, None)
+    }
+
+    /// Apply setvar with matched bytes/name available to macro expansion.
+    pub fn apply_setvar_bytes_with_match(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+    ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_context(action, matched, None)
+    }
+
+    /// Apply setvar using the current request method and match context.
+    pub fn apply_setvar_bytes_with_context(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+    ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_request(action, matched, request_method, None)
+    }
+
+    /// Apply setvar with the borrowed request available to value macro expansion.
+    pub fn apply_setvar_bytes_with_request(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+    ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_impl(
+            action,
+            matched,
+            request_method,
+            request,
+            AssignmentMacroContext {
+                allow_rule_hyphen: false,
+                rule_message: None,
+                rule_logdata: None,
+                rule_revision: None,
+                rule_id: None,
+                duration_start: None,
+            },
+        )
+    }
+
+    /// Apply an ordinary rule setvar with that rule's revision available to
+    /// the assignment RHS. The metadata is deliberately call-scoped.
+    pub(crate) fn apply_setvar_bytes_with_rule_revision(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        macro_context: AssignmentMacroContext<'_>,
+    ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_impl(action, matched, request_method, request, macro_context)
+    }
+
+    fn apply_setvar_bytes_impl(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        macro_context: AssignmentMacroContext<'_>,
+    ) -> Result<(), StateError> {
+        let rule_revision = macro_context.rule_revision;
+        let rule_id = macro_context.rule_id;
+        let duration_start = macro_context.duration_start;
+        let allow_rule_hyphen = macro_context.allow_rule_hyphen;
+        let display_action = || String::from_utf8_lossy(action).into_owned();
+        let Some(expression) = action
+            .get(..7)
+            .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
+            .map(|_| &action[7..])
+        else {
+            return Err(StateError::InvalidSetVar(display_action()));
+        };
+        if let Some(name) = expression.strip_prefix(b"!") {
+            let name =
+                std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            self.values.remove(&key);
+            return Ok(());
+        }
+        let Some(separator) = expression.iter().position(|byte| *byte == b'=') else {
+            // ModSecurity's setvar grammar treats a bare variable as set-to-one.
+            let name = std::str::from_utf8(expression)
+                .map_err(|_| StateError::InvalidName(display_action()))?;
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            self.values.insert(key, b"1".to_vec());
+            return Ok(());
+        };
+        let raw_name = &expression[..separator];
+        // ModSecurity expands a TX macro in an ordinary TX assignment target
+        // once, against the transaction state at this action's execution time.
+        // Keep all non-macro targets on the historical validation path.
+        let expanded_name;
+        let is_ordinary_tx_destination = raw_name
+            .get(..3)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."));
+        let name_bytes =
+            if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
+                expanded_name = self.expand_bytes_with_rule_revision(
+                    raw_name,
+                    matched,
+                    request_method,
+                    request,
+                    AssignmentMacroContext {
+                        allow_rule_hyphen,
+                        rule_message: macro_context.rule_message,
+                        rule_logdata: macro_context.rule_logdata,
+                        rule_revision,
+                        rule_id,
+                        duration_start: None,
+                    },
+                    true,
+                )?;
+                expanded_name.as_slice()
+            } else {
+                raw_name
+            };
+        let name = std::str::from_utf8(name_bytes)
+            .map_err(|_| StateError::InvalidName(display_action()))?;
+        let value = &expression[separator + 1..];
+        let (operator, operand) = match value.first() {
+            Some(b'+') => (Some(1_i64), &value[1..]),
+            Some(b'-') => (Some(-1_i64), &value[1..]),
+            _ => (None, value),
+        };
+        let expanded = self.expand_bytes_with_rule_revision(
+            operand,
+            matched,
+            request_method,
+            request,
+            AssignmentMacroContext {
+                allow_rule_hyphen,
+                rule_message: macro_context.rule_message,
+                rule_logdata: macro_context.rule_logdata,
+                rule_revision,
+                rule_id,
+                duration_start,
+            },
+            // An unset TX macro in a setvar value is an empty interpolation
+            // in ModSecurity's ordinary assignment semantics. This applies
+            // to all destinations (including GLOBAL), not just TX targets;
+            // the flag above remains specific to TX target-name expansion.
+            true,
+        )?;
+        if let Some(sign) = operator {
+            // ModSecurity's relative setvar operand uses C-style integer
+            // prefix conversion: a numeric prefix is sufficient (unlike the
+            // stored value, which uses the same decimal-prefix conversion).
+            let amount = parse_integer_prefix(&expanded).unwrap_or(0);
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            let current_bytes = self.values.get(&key).map(Vec::as_slice);
+            let current = match current_bytes {
+                None => 0,
+                Some(bytes) => match parse_integer_prefix(bytes) {
+                    Some(value) => value,
+                    None if is_integer_syntax(bytes) => {
+                        return Err(StateError::InvalidSetVar(display_action()));
+                    }
+                    None => 0,
+                },
+            };
+            let value = if sign == 1 {
+                current.checked_add(amount)
+            } else {
+                current.checked_sub(amount)
+            }
+            .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
+            self.values.insert(key, value.to_string().into_bytes());
+            Ok(())
+        } else {
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            self.values.insert(key, expanded);
+            Ok(())
+        }
+    }
+
+    fn expand_bytes_with_rule_revision(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        macro_context: AssignmentMacroContext<'_>,
+        missing_tx_is_empty: bool,
+    ) -> Result<Vec<u8>, StateError> {
+        // Expand each macro from the original RHS independently. In particular,
+        // bytes supplied by the revision are data, not another macro template.
+        let mut output = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            output.extend_from_slice(&rest[..start]);
+            let macro_bytes = &rest[start..];
+            let after = &macro_bytes[2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                return Err(StateError::InvalidMacro(
+                    String::from_utf8_lossy(macro_bytes).into_owned(),
+                ));
+            };
+            let selector = &after[..end];
+            if selector == b"RULE:id" {
+                if let Some(id) = macro_context.rule_id {
+                    output.extend_from_slice(id.to_string().as_bytes());
+                }
+            } else if selector.eq_ignore_ascii_case(b"RULE:id") {
+                // Current-rule metadata selectors are case-sensitive.
+            } else if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev"
+            {
+                output.extend_from_slice(macro_context.rule_revision.unwrap_or_default());
+            } else if selector.eq_ignore_ascii_case(b"RULE:rev")
+                || selector.eq_ignore_ascii_case(b"RULE.rev")
+            {
+                // The native macro names are case-sensitive: recognized spellings above
+                // read the current rule, while case variants expand to empty.
+            } else if selector == b"RULE:msg"
+                || selector == b"RULE.msg"
+                || selector == b"RULE:logdata"
+                || selector == b"RULE.logdata"
+            {
+                let is_message = selector == b"RULE:msg" || selector == b"RULE.msg";
+                let template = if is_message {
+                    macro_context.rule_message
+                } else {
+                    macro_context.rule_logdata
+                };
+                if let Some(template) = template {
+                    let expanded = if is_message {
+                        // A missing TX member in a declared rule message is an
+                        // empty interpolation (message-format semantics), not
+                        // a missing variable error from the assignment RHS.
+                        self.expand_bytes_with_context_inner(
+                            template,
+                            matched,
+                            request_method,
+                            request,
+                            true,
+                            None,
+                        )?
+                    } else {
+                        self.expand_bytes_with_request(template, matched, request_method, request)?
+                    };
+                    output.extend_from_slice(&expanded);
+                }
+            } else if selector.eq_ignore_ascii_case(b"RULE:msg")
+                || selector.eq_ignore_ascii_case(b"RULE:logdata")
+            {
+                // Current-rule metadata selectors are case-sensitive.
+            } else if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
+                // ModSecurity expands an unrecognized member of the RULE
+                // family as an empty value. Keep this scoped to that family:
+                // unknown macro families (and malformed references) remain
+                // errors through the ordinary expansion path below.
+            } else if selector == b"DURATION" {
+                let macro_text =
+                    String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
+                let start_time = macro_context
+                    .duration_start
+                    .ok_or(StateError::InvalidMacro(macro_text))?
+                    .map_err(StateError::ProcessClock)?;
+                let now = crate::process_clock::process_cpu_seconds()
+                    .map_err(StateError::ProcessClock)?;
+                output.extend_from_slice(format!("{:.6}", now - start_time).as_bytes());
+            } else {
+                let macro_end = start + 2 + end + 1;
+                let macro_bytes = &rest[start..macro_end];
+                let expanded = if missing_tx_is_empty {
+                    self.expand_bytes_with_context_inner(
+                        macro_bytes,
+                        matched,
+                        request_method,
+                        request,
+                        true,
+                        None,
+                    )?
+                } else {
+                    self.expand_bytes_with_request(macro_bytes, matched, request_method, request)?
+                };
+                output.extend_from_slice(&expanded);
+            }
+            rest = &after[end + 1..];
+        }
+        output.extend_from_slice(rest);
+        Ok(output)
+    }
+}
+
+fn parse_integer_prefix(bytes: &[u8]) -> Option<i64> {
+    let start = bytes.iter().position(|byte| !byte.is_ascii_whitespace())?;
+    let rest = &bytes[start..];
+    let sign_len = usize::from(matches!(rest.first(), Some(b'+') | Some(b'-')));
+    let digits = rest.get(sign_len..)?;
+    let digit_count = digits
+        .iter()
+        .take_while(|byte| byte.is_ascii_digit())
+        .count();
+    if digit_count == 0 {
+        return None;
+    }
+    std::str::from_utf8(&rest[..sign_len + digit_count])
+        .ok()?
+        .parse()
+        .ok()
+}
+
+fn is_integer_syntax(bytes: &[u8]) -> bool {
+    let digits = bytes
+        .strip_prefix(b"-")
+        .or_else(|| bytes.strip_prefix(b"+"))
+        .unwrap_or(bytes);
+    !digits.is_empty() && digits.iter().all(u8::is_ascii_digit)
+}
+
+fn normalize_name(name: &str) -> Result<String, StateError> {
+    let name = name
+        .get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+        .map_or(name, |_| &name[3..]);
+    if name.is_empty()
+        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            && !name.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_ascii_lowercase())
+}
+
+// Rule-language TX destinations and references have a bounded extended
+// spelling: ASCII letters/digits/underscore plus ordinary internal hyphens.
+// The public host state API deliberately retains its stricter identifier set.
+fn normalize_rule_name(name: &str) -> Result<String, StateError> {
+    let name = name
+        .get(..3)
+        .filter(|p| p.eq_ignore_ascii_case("TX."))
+        .map_or(name, |_| &name[3..]);
+    normalize_rule_name_unprefixed(name)
+}
+
+fn normalize_assignment_name(name: &str, allow_rule_hyphen: bool) -> Result<String, StateError> {
+    if allow_rule_hyphen {
+        normalize_rule_name(name)
+    } else {
+        normalize_name(name)
+    }
+}
+
+fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        || name.starts_with('-')
+        || name.ends_with('-')
+    {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_ascii_lowercase())
+}
+
+pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateError> {
+    normalize_name(name)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn processor_error_state_is_independent_and_transaction_local() {
+        let mut first = super::TransactionState::default();
+        let second = super::TransactionState::default();
+        assert_eq!(first.request_body_processor_error(), None);
+        first.set_request_body_processor_error(false);
+        assert_eq!(first.request_body_processor_error(), Some(false));
+        assert_eq!(second.request_body_processor_error(), None);
+        first.set_request_body_processor_error(true);
+        assert_eq!(first.request_body_processor_error(), Some(true));
+    }
+
+    use super::*;
+
+    #[test]
+    fn duration_assignment_preserves_typed_clock_error_without_mutation() {
+        let mut state = TransactionState::default();
+        let error = state
+            .apply_setvar_bytes_with_rule_revision(
+                b"setvar:TX.fruit=%{DURATION}",
+                None,
+                None,
+                None,
+                AssignmentMacroContext {
+                    allow_rule_hyphen: true,
+                    rule_message: None,
+                    rule_logdata: None,
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: Some(Err(nix::errno::Errno::EINVAL)),
+                },
+            )
+            .unwrap_err();
+        assert_eq!(error, StateError::ProcessClock(nix::errno::Errno::EINVAL));
+        assert!(std::error::Error::source(&error).is_some());
+        assert!(state.get("fruit").unwrap().is_none());
+    }
+
+    #[test]
+    fn typed_lookup_distinguishes_missing_empty_and_present_and_retains_name() {
+        let mut state = TransactionState::default();
+        let missing = TxReference::parse("&TX:Missing").unwrap();
+        assert!(missing.is_count());
+        let result = state.lookup(missing).unwrap();
+        assert_eq!(result.name, "Missing");
+        assert_eq!(result.value, TxValue::Missing);
+        assert_eq!(result.count, 0);
+
+        state.set("tx.Empty", "").unwrap();
+        let empty = state
+            .lookup(TxReference::parse("TX:Empty").unwrap())
+            .unwrap();
+        assert_eq!(empty.value, TxValue::Present(b""));
+        assert_eq!(empty.count, 1);
+        let pre_set = state
+            .lookup(TxReference::parse("&tX:eMpTy").unwrap())
+            .unwrap();
+        assert_eq!(pre_set.value, TxValue::Present(b""));
+        assert_eq!(pre_set.count, 1);
+        assert_eq!(pre_set.name, "eMpTy");
+    }
+
+    #[test]
+    fn rule_tx_names_allow_hyphens_without_relaxing_host_state_api() {
+        let mut state = TransactionState::default();
+        assert!(matches!(
+            state.set("fruit-label", "bad"),
+            Err(StateError::InvalidName(_))
+        ));
+        for action in [
+            "setvar:TX.fruit-label=apple",
+            "setvar:!TX.fruit-label",
+            "setvar:TX.fruit-label=+1",
+        ] {
+            assert!(matches!(
+                state.apply_setvar(action),
+                Err(StateError::InvalidName(_))
+            ));
+        }
+        state
+            .apply_setvar_bytes_with_rule_revision(
+                b"setvar:TX.fruit-label=apple",
+                None,
+                None,
+                None,
+                AssignmentMacroContext {
+                    allow_rule_hyphen: true,
+                    rule_message: None,
+                    rule_logdata: None,
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: None,
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            state
+                .lookup(TxReference::parse_rule("TX:FRUIT-LABEL").unwrap())
+                .unwrap()
+                .value,
+            TxValue::Present(b"apple")
+        );
+        state
+            .apply_setvar_bytes_with_rule_revision(
+                b"setvar:TX.Fruit-Label=pear",
+                None,
+                None,
+                None,
+                AssignmentMacroContext {
+                    allow_rule_hyphen: true,
+                    rule_message: None,
+                    rule_logdata: None,
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: Some(Err(nix::errno::Errno::EINVAL)),
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            state
+                .lookup(TxReference::parse_rule("TX:fruit-label").unwrap())
+                .unwrap()
+                .value,
+            TxValue::Present(b"pear")
+        );
+        assert!(TxReference::parse_rule("TX:fruit--label").is_ok());
+        for malformed in ["-fruit-label", "fruit-label-"] {
+            assert!(matches!(
+                TxReference::parse_rule(&format!("TX:{malformed}")),
+                Err(StateError::InvalidName(_))
+            ));
+        }
+        assert!(matches!(
+            TxReference::parse("TX:fruit-label"),
+            Err(StateError::InvalidName(_))
+        ));
+    }
+
+    #[test]
+    fn lookup_observes_assignment_order_and_macro_assignment() {
+        let mut state = TransactionState::default();
+        let reference = TxReference::parse("TX:blocking_paranoia_level").unwrap();
+        assert_eq!(state.lookup(reference).unwrap().value, TxValue::Missing);
+        state.set("TX.blocking_paranoia_level", "1").unwrap();
+        state
+            .apply_setvar("setvar:TX.detection_paranoia_level=%{TX.blocking_paranoia_level}")
+            .unwrap();
+        assert_eq!(
+            state.lookup(reference).unwrap().value,
+            TxValue::Present(b"1")
+        );
+        assert_eq!(
+            state.get("detection_paranoia_level").unwrap(),
+            Some(b"1".as_slice())
+        );
+    }
+
+    #[test]
+    fn assignment_macro_and_removal_are_transaction_local() {
+        let mut first = TransactionState::default();
+        let second = TransactionState::default();
+        first.set("TX.score", "5").unwrap();
+        first.apply_setvar("setvar:TX.copy=%{TX.SCORE}").unwrap();
+        assert_eq!(first.expand("score=%{TX.copy}").unwrap(), "score=5");
+        assert_eq!(second.get("score").unwrap(), None);
+        first.apply_setvar("setvar:!TX.copy").unwrap();
+        assert_eq!(first.get("copy").unwrap(), None);
+    }
+
+    #[test]
+    fn rejects_unknown_macros_and_malformed_actions() {
+        let mut state = TransactionState::default();
+        assert!(matches!(
+            state.expand("%{REQUEST_METHOD}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+        assert!(matches!(
+            state.expand("%{TX.absent}"),
+            Err(StateError::MissingVariable(_))
+        ));
+        state.apply_setvar("setvar:TX.x").unwrap();
+        assert_eq!(state.get("x").unwrap(), Some(b"1".as_slice()));
+        assert!(matches!(
+            state.apply_setvar("setvar:TX."),
+            Err(StateError::InvalidName(_))
+        ));
+        assert!(matches!(
+            state.set("bad-name", "x"),
+            Err(StateError::InvalidName(_))
+        ));
+    }
+
+    #[test]
+    fn mixed_case_prefixes_and_names_are_case_insensitive() {
+        let mut state = TransactionState::default();
+        state.set("tX.Score", "5").unwrap();
+        state.apply_setvar("SETVAR:Tx.Copy=%{tX.sCoRe}").unwrap();
+        assert_eq!(state.get("TX.COPY").unwrap(), Some(b"5".as_slice()));
+        assert_eq!(state.expand("%{tx.COPY}").unwrap(), "5");
+    }
+
+    #[test]
+    fn relative_setvar_expands_macro_and_coerces_nonnumeric_operand() {
+        let mut state = TransactionState::default();
+        state.set("critical_anomaly_score", "5").unwrap();
+        state
+            .apply_setvar("setvar:tx.score=+%{TX.CRITICAL_ANOMALY_SCORE}")
+            .unwrap();
+        state.apply_setvar("setvar:TX.score=-2").unwrap();
+        assert_eq!(state.get("score").unwrap(), Some(b"3".as_slice()));
+        state.apply_setvar("setvar:TX.new=+2").unwrap();
+        assert_eq!(state.get("new").unwrap(), Some(b"2".as_slice()));
+        state.set("TX.fruit", "pear").unwrap();
+        state.apply_setvar("setvar:TX.fruit=+2").unwrap();
+        assert_eq!(state.get("TX.fruit").unwrap(), Some(b"2".as_slice()));
+        state.set("TX.signed_fruit", "pear").unwrap();
+        state.apply_setvar("setvar:TX.signed_fruit=-3").unwrap();
+        assert_eq!(
+            state.get("TX.signed_fruit").unwrap(),
+            Some(b"-3".as_slice())
+        );
+        state.apply_setvar("setvar:TX.score=+not-a-number").unwrap();
+        assert_eq!(state.get("score").unwrap(), Some(b"3".as_slice()));
+        assert!(state.apply_setvar("setvar:TX.score=+1").is_ok());
+        state.set("large", i64::MAX.to_string()).unwrap();
+        assert!(matches!(
+            state.apply_setvar("setvar:TX.large=+1"),
+            Err(StateError::InvalidSetVar(_))
+        ));
+        state.set("TX.too_large", "9223372036854775808").unwrap();
+        assert!(matches!(
+            state.apply_setvar("setvar:TX.too_large=+1"),
+            Err(StateError::InvalidSetVar(_))
+        ));
+    }
+
+    #[test]
+    fn relative_setvar_converts_existing_value_by_decimal_prefix() {
+        let mut state = TransactionState::default();
+        state.set("TX.value", "12pear").unwrap();
+        state.apply_setvar("setvar:TX.value=+2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"14".as_slice()));
+        state.set("TX.value", " -3fruit").unwrap();
+        state.apply_setvar("setvar:TX.value=+2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"-1".as_slice()));
+        state.set("TX.value", "fruit").unwrap();
+        state.apply_setvar("setvar:TX.value=-2").unwrap();
+        assert_eq!(state.get("TX.value").unwrap(), Some(b"-2".as_slice()));
+    }
+
+    #[test]
+    fn arbitrary_bytes_round_trip_through_lookup_and_macro_expansion() {
+        let mut first = TransactionState::default();
+        let second = TransactionState::default();
+        let value = [0, 0xff, b'a', 0x80];
+        first.set_bytes("TX.binary", value).unwrap();
+        let borrowed = first.get_bytes("binary").unwrap().unwrap();
+        assert_eq!(borrowed, value);
+        let lookup = first
+            .lookup(TxReference::parse("TX:binary").unwrap())
+            .unwrap();
+        assert_eq!(lookup.value, TxValue::Present(value.as_slice()));
+        let mut expected = b"x".to_vec();
+        expected.extend_from_slice(&value);
+        expected.extend_from_slice(b"\0y");
+        assert_eq!(first.expand_bytes(b"x%{TX.BINARY}\0y").unwrap(), expected);
+        first.apply_setvar("setvar:TX.copy=%{TX.binary}").unwrap();
+        assert_eq!(first.get_bytes("copy").unwrap(), Some(value.as_slice()));
+        assert_eq!(second.get_bytes("binary").unwrap(), None);
+        assert!(matches!(
+            first.expand("%{TX.binary}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+        assert!(matches!(
+            first.expand_bytes(b"%{TX.absent}"),
+            Err(StateError::MissingVariable(_))
+        ));
+    }
+
+    #[test]
+    fn byte_setvar_expands_arbitrary_byte_values_and_preserves_empty() {
+        let mut state = TransactionState::default();
+        let value = [0, 0xff, 0x80];
+        state.set_bytes("source", value).unwrap();
+        let mut action = b"setvar:TX.copy=%{TX.source}".to_vec();
+        state.apply_setvar_bytes(&action).unwrap();
+        assert_eq!(state.get_bytes("copy").unwrap(), Some(value.as_slice()));
+        action = b"setvar:TX.empty=".to_vec();
+        state.apply_setvar_bytes(&action).unwrap();
+        assert_eq!(state.get_bytes("empty").unwrap(), Some(b"".as_slice()));
+        state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").unwrap();
+        assert_eq!(state.get_bytes("x").unwrap(), Some(b"0".as_slice()));
+        assert!(matches!(
+            state.apply_setvar_bytes(b"bad\xff"),
+            Err(StateError::InvalidSetVar(_))
+        ));
+    }
+
+    /// Exercises the actual TX setvar forms used by CRS 901 initialization.
+    /// The assignments are copied verbatim from REQUEST-901-INITIALIZATION.conf.
+    #[test]
+    fn crs_901_initialization_sequence_is_ordered_present_aware_and_local() {
+        let mut transaction = TransactionState::default();
+        let isolated = TransactionState::default();
+
+        // CRS assigns lowercase tx.* destinations, then reads the assigned
+        // value back through an uppercase TX macro in the next operation.
+        transaction
+            .apply_setvar("setvar:tx.blocking_paranoia_level=1")
+            .unwrap();
+        transaction
+            .apply_setvar("setvar:tx.detection_paranoia_level=%{TX.blocking_paranoia_level}")
+            .unwrap();
+        assert_eq!(
+            transaction.get("TX.DETECTION_PARANOIA_LEVEL").unwrap(),
+            Some(b"1".as_slice())
+        );
+
+        // A missing TX key and a CRS-style explicit empty assignment remain
+        // distinguishable; reassignment takes effect for later macros.
+        assert_eq!(transaction.get("tx.not_initialized").unwrap(), None);
+        transaction
+            .apply_setvar("setvar:tx.restricted_extensions=")
+            .unwrap();
+        assert_eq!(
+            transaction.get("tx.restricted_extensions").unwrap(),
+            Some(b"".as_slice())
+        );
+        transaction
+            .apply_setvar("setvar:tx.restricted_extensions=|.example/|")
+            .unwrap();
+        transaction
+            .apply_setvar("setvar:tx.restricted_copy=%{TX.RESTRICTED_EXTENSIONS}")
+            .unwrap();
+        assert_eq!(
+            transaction.get("tx.restricted_copy").unwrap(),
+            Some(b"|.example/|".as_slice())
+        );
+        assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
+        assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
+    }
+
+    #[test]
+    fn retained_logdata_projects_ip_members_for_colon_and_dot_syntax() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, Some("melon"), None),
+            )
+        };
+        assert_eq!(expand(b"%{IP:color}").unwrap(), b"");
+        collections
+            .store(
+                crate::collections::Collection::Ip,
+                "melon:color",
+                b"ripe".to_vec(),
+            )
+            .unwrap();
+        assert_eq!(expand(b"%{IP:color}/%{IP.color}").unwrap(), b"ripe/ripe");
+        assert_eq!(expand(b"%{IP:absent}").unwrap(), b"");
+        assert!(matches!(
+            expand(b"%{IP:bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+        assert_eq!(
+            collections
+                .get(crate::collections::Collection::Ip, "melon:color")
+                .unwrap(),
+            Some(b"ripe".to_vec())
+        );
+    }
+
+    #[test]
+    fn retained_logdata_resource_projection_rejects_invalid_member_and_preserves_other_macro() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, None, Some("fruit")),
+            )
+        };
+        assert_eq!(expand(b"%{RESOURCE:plum}").unwrap(), b"");
+        assert_eq!(expand(b"%{REQUEST_METHOD}").unwrap(), b"GET");
+        assert!(matches!(
+            expand(b"%{RESOURCE:bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+    }
+
+    #[test]
+    fn retained_logdata_treats_nested_collection_selector_as_literal_missing_member() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, Some("mango"), None),
+            )
+        };
+        for template in [
+            b"%{IP.%{TX.key}}".as_slice(),
+            b"%{IP:%{TX.key}}",
+            b"%{TX.%{TX.key}}",
+            b"%{TX:%{TX.key}}",
+        ] {
+            assert_eq!(expand(template).unwrap(), b"}");
+        }
+        assert_eq!(expand(b"peach%{IP.%{TX.key}}plum").unwrap(), b"peach}plum");
+        assert_eq!(expand(b"%{IP.%{TX.key}}/%{TX.key}").unwrap(), b"}/");
+        assert_eq!(expand(b"%{IP.mango}").unwrap(), b"");
+        assert!(matches!(
+            expand(b"%{IP.bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+    }
+
+    #[test]
+    fn empty_keyed_argument_macros_are_invalid() {
+        let request = crate::Request::with_uri(b"GET", b"/");
+        for reference in [b"%{ARGS:}".as_slice(), b"%{ARGS.}".as_slice()] {
+            let mut state = TransactionState::default();
+            let mut action = b"setvar:TX.value=".to_vec();
+            action.extend_from_slice(reference);
+            assert!(matches!(
+                state.apply_setvar_bytes_with_request(&action, None, None, Some(&request)),
+                Err(StateError::InvalidMacro(_))
+            ));
+        }
+    }
+}
