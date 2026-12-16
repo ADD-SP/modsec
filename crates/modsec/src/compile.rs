@@ -876,6 +876,7 @@ pub(super) fn compile(
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -913,6 +914,7 @@ pub(super) fn compile(
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -2813,6 +2815,7 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -2841,6 +2844,7 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
