@@ -1,7 +1,29 @@
 use modsec::{
-    Engine, Header, Request, RequestBodyAttachError, RequestBodyBuffer, RequestBodySegments,
-    TransactionError,
+    CustomVariableValue, Engine, EngineConfig, Header, Request, RequestBodyAttachError,
+    RequestBodyBuffer, RequestBodySegments, TransactionError, Variable,
 };
+
+#[derive(Debug)]
+struct AttachedBody;
+impl Variable for AttachedBody {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values_with_request(
+        &self,
+        selector: &[u8],
+        request: &Request<'_>,
+    ) -> Option<Vec<CustomVariableValue>> {
+        if selector == b"ATTACHED_BODY" {
+            Some(vec![CustomVariableValue {
+                key: None,
+                value: request.request_body()?.to_vec(),
+            }])
+        } else {
+            None
+        }
+    }
+}
 
 #[test]
 fn borrowed_segments_complete_as_one_form_body_and_match_contiguous_input() {
@@ -63,6 +85,68 @@ fn borrowed_segments_complete_as_one_form_body_and_match_contiguous_input() {
             .map(|m| m.rule_id)
             .collect::<Vec<_>>(),
         [998802, 998803, 998804]
+    );
+}
+
+#[test]
+fn segmented_transactions_are_isolated_and_request_aware_variables_match_whole_body() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("ATTACHED_BODY", AttachedBody)
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule ATTACHED_BODY \"@streq fruit=pear\" \"id:998805,phase:2,pass\"\n",
+            ),
+            &config,
+        )
+        .unwrap();
+    let mut storage_a = RequestBodyBuffer::new();
+    let mut parts_a = RequestBodySegments::new();
+    parts_a.append(b"fruit=").unwrap();
+    parts_a.append(b"pear").unwrap();
+    let mut first = rules.transaction(Request::new("POST"));
+    first.process_request_headers().unwrap();
+    first
+        .set_request_body_segments(&parts_a, &mut storage_a)
+        .unwrap();
+    first.process_request_body().unwrap();
+    assert_eq!(
+        first
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [998805]
+    );
+    assert_eq!(first.request_body(), Some(&b"fruit=pear"[..]));
+    drop(first);
+
+    let mut storage_b = RequestBodyBuffer::new();
+    let mut parts_b = RequestBodySegments::new();
+    parts_b.append(b"fruit=plum").unwrap();
+    let mut second = rules.transaction(Request::new("POST"));
+    second.process_request_headers().unwrap();
+    second
+        .set_request_body_segments(&parts_b, &mut storage_b)
+        .unwrap();
+    second.process_request_body().unwrap();
+    assert!(second.messages().is_empty());
+    assert_eq!(second.request_body(), Some(&b"fruit=plum"[..]));
+
+    let mut whole = rules.transaction(Request::new("POST").with_request_body(b"fruit=pear"));
+    whole.process_request_headers().unwrap();
+    whole.process_request_body().unwrap();
+    assert_eq!(
+        whole
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [998805]
     );
 }
 
