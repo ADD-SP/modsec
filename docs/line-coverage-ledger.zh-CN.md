@@ -1,6 +1,6 @@
 # 未排除行覆盖率源码台账
 
-本声明式台账用于解释集成 `cargo llvm-cov` 未排除行导出；它不是覆盖率结果，不报告行数、阈值、完整核算或验收结论。调查源码检出版本为 PR 源码 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`（之后仅文档变更不影响声明）。源码或工作区变化时须重新清点并刷新。英文版含可复制的命令及实际清点结果：`docs/line-coverage-ledger.md`；两版范围一致。
+本声明式台账用于解释集成 `cargo llvm-cov` 未排除行导出；它不是覆盖率结果，不报告行数、阈值、完整核算或验收结论。调查源码检出版本为 PR 源码 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`（之后仅文档变更不影响声明）。源码或工作区变化时须重新清点并刷新。英文版含可复制的命令及实际清点结果；打印基线 `9ff2af01407f76338987a72ee2164aadb55d1713` 是本次静态清点版本：`docs/line-coverage-ledger.md`；两版范围一致。
 
 ## 成员资格、范围与锚点
 
@@ -24,6 +24,6 @@
 
 记录于 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`：筛选器输出 556 条路径（`crates/` 201、`verification/` 354、根目录 `Cargo.toml` 1），`verification/` 有 2,583 个受跟踪路径。在打印检出版本 `9ff2af01407f76338987a72ee2164aadb55d1713`，相同筛选器输出 622 条（`crates/` 206、`verification/` 415、根目录 1）；`verification/` 有 3,489 个受跟踪路径，vendor/证据/探针/缺口筛选器命中 307 条。这些是静态文件数，不是覆盖率数据。根工作区清单包含 `crates/modsec`、`verification/unit-replay`、`verification/reference-regression/rust-replay`、`verification/reference-regression/ordinary-labels` 和 `verification/enrollment-readback`；`configured-separator-pair` 有独立清单。工作区成员关系仅说明构建归属，不代表覆盖率语义归属。此前清点的 `crates/modsec/src` 有 28 个模块、517 条 Rust 声明检索结果；旧版 vendor/证据/探针/缺口筛选器命中 246 条，旧版 gap/evidence 文件分别为 1,742/412。这些历史数字不可与新检出混用。
 
-92 条历史残余路径已按静态路径角色分类（45 个 Python 工具、30 个 `.cpp` 和 1 个 `.cc` 原生验证实现、8 个 shell 运行器、8 个 Rust 验证程序/测试），但并非行级归属结论。英文版列出完整路径和分类规则；这些历史数量不代表当前残余。新路径按英文版确定性步骤处理：固定 SHA，使用 `git ls-files` 清单并排序，按 Cargo 清单与路径用途标记唯一主类别及可重叠次级范围；用 `git diff --name-status <旧SHA> <新SHA>` 找新增/重命名项。清点所有其他受跟踪路径；生成文件记录生成器和源文件，无法确定则显式保留残余，绝不因覆盖率低而排除。不得执行脚本或读取测试场景。定义导出全集时，还须另枚举该筛选器未捕获但受跟踪的其他源码扩展。核实工作区成员，检查示例/测试/构建脚本，并以 `nl -ba` 补充函数/范围锚点；勿以执行仓库脚本作为清点捷径。
+92 条历史残余是早期清点版本中筛选器的精确输出，并非当前完整清单或当前未分类数。下方逐字列出的路径按用途分类，不从扩展名推断：它们均为维护中的验证实现/运行器，不是测试数据、归档或生成输出。执行/比较测试的脚本属于工具/适配器；输入夹具和结果快照属于数据。在这 92 条中未发现生成路径。打印基线 `9ff2af01407f76338987a72ee2164aadb55d1713` 上的新清点有 622 条，但不声称历史 92 条等于当前集合。其他筛选路径和非源码受跟踪路径未在此逐项列出。英文版列出完整路径。历史 92 条细分为 45 个 `.py`、30 个 `.cpp`、1 个 `.cc`、8 个 `.sh`、8 个 `.rs`。`.py` 为列出的 `crs_offline/`、`modsecurity-regression/`、`probes/paired-media/**/check-observations.py` 与 `make-fixtures.py`、`reference-regression/`、`t1523-unkeyed-names/native/check.py`、`unit-inventory/` 脚本；C/C++ 为列出的原生适配器/探针/运行器；shell 为列出的 `run.sh`/`reproduce.sh`；8 个 Rust 源码恰为列表中的两个 `enrollment-readback/src`、两个 `probes/paired-media`、三个 `reference-regression/**/src/main.rs` 及 `unit-replay/src/main.rs`。这些 `src/` 路径是可执行工具/探针或库源码，不是测试。未包含在历史 92 条中的 `unit-replay/tests/stage_stream.rs` 按 `tests/` 位置另归为测试源码。四个 Rust 工作区验证 crate 为 `unit-replay`、`reference-regression/rust-replay`、`reference-regression/ordinary-labels` 和 `enrollment-readback`；`configured-separator-pair` 为独立 crate。Cargo 清单只表示构建归属。清点所有其他受跟踪路径；生成文件记录生成器和源文件，无法确定则显式保留残余，绝不因覆盖率低而排除。不得执行脚本或读取测试场景。定义导出全集时，还须另枚举该筛选器未捕获但受跟踪的其他源码扩展。核实工作区成员，检查示例/测试/构建脚本，并以 `nl -ba` 补充函数/范围锚点；勿以执行仓库脚本作为清点捷径。
 
 未来报告须固定 SHA、精确 `cargo llvm-cov` 命令/配置及导出格式、路径规范化、插桩/语言限制和台账版本，并报告分类残余。源码或工作区变化时刷新成员和锚点。项目总量按路径和行去重，不得排除低覆盖代码；成员资格和 LLVM 可执行行分母须分开报告。
