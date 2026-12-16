@@ -4,6 +4,24 @@
 //! directives using `REQUEST_METHOD`, `@streq`, `id`, `phase:1`, `deny`, and
 //! `status`. Unsupported syntax is rejected rather than ignored.
 //!
+//! # Typed syntax diagnostics
+//!
+//! A malformed recognized declaration exposes its parser error through
+//! `Error::source` and its physical byte location when the source mapping is
+//! unambiguous. Offsets are bytes; multibyte parser-offset correction is
+//! tracked separately.
+//!
+//! ```
+//! use modsec::Engine;
+//! use std::error::Error;
+//! let text = "SecRuleEngine On\nSecRuleUpdateTargetById 12 REQUEST_METHOD";
+//! let error = Engine.load(text).unwrap_err();
+//! assert!(error.source().is_some());
+//! let span = error.diagnostic_range().unwrap();
+//! assert_eq!(span.start.line, 2);
+//! assert!(span.start.byte <= text.len());
+//! ```
+//!
 //! # Borrowed HTTP input
 //!
 //! ```
