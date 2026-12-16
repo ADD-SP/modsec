@@ -84,7 +84,7 @@ class ClientObservation:
                              "returncode": self.returncode, "binding": self.binding},
                 "assertion": None,
                 ("observation" if side == "native" else "actual"): {"stages": stages,
-                    **({"lifecycle_calls": list(self.calls)} if side == "native" else {})}}
+                    "api_calls": list(self.calls)}}
 
 def parse_client(name, stdout, stderr, returncode, digest, size):
     # Keep exact streams at the boundary; decode only for validating the protocol.
@@ -98,16 +98,23 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
         match = re.fullmatch(r"CALL transaction=(post|fresh_get) stage=(connection|uri|header|request_headers) state=called return_code=(-?\d+)", line)
         if match:
             calls.append({"source_index": len(calls), "transaction": match.group(1), "stage": match.group(2),
-                          "state": "called", "return_code": int(match.group(3)),
-                          "return_code_availability": "available"})
+                          "state": "called", "result": {"type": "native_integer", "value": int(match.group(3))},
+                          "result_availability": "available"})
+            continue
+        match = re.fullmatch(r"CALL transaction=(post|fresh_get) stage=request_headers state=called result=(.+)", line)
+        if match:
+            calls.append({"source_index": len(calls), "transaction": match.group(1), "stage": "request_headers",
+                          "state": "called", "result": {"type": "rust_result_debug", "value": match.group(2)},
+                          "result_availability": "available"})
     lines = [line for line in lines if not line.startswith("CALL ")]
-    if len(lines) != 3 or (name == "native" and calls and len(calls) != 7):
+    if len(lines) != 3 or (calls and len(calls) != (7 if name == "native" else 2)):
         raise SystemExit(f"UNAVAILABLE {name} output line count: {output!r}")
-    if name == "native" and calls and [(c["transaction"], c["stage"]) for c in calls] != [
+    if calls and [(c["transaction"], c["stage"]) for c in calls] != ([
             ("post", "connection"), ("post", "uri"), ("post", "header"),
             ("post", "request_headers"), ("fresh_get", "connection"),
-            ("fresh_get", "uri"), ("fresh_get", "request_headers")]:
-        raise SystemExit(f"UNAVAILABLE {name} lifecycle call order is malformed")
+            ("fresh_get", "uri"), ("fresh_get", "request_headers")] if name == "native" else [
+            ("post", "request_headers"), ("fresh_get", "request_headers")]):
+        raise SystemExit(f"UNAVAILABLE {name} API call order is malformed")
     binding = f"READ binding=ordinary-labels/explicit-named-kat bytes={size} bytes_hex={EXPECTED.hex()}"
     if lines[0] != binding:
         raise SystemExit(f"UNAVAILABLE {name} read binding/identity mismatch: {lines[0]!r}")

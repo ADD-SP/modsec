@@ -13,6 +13,24 @@ spec.loader.exec_module(coordinator)
 
 
 class CoordinatorValidation(unittest.TestCase):
+    def test_rust_actual_call_is_projected_from_public_output(self):
+        from stage_projection import project_pair
+        binding = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
+                   f"bytes_hex={coordinator.EXPECTED.hex()}\n")
+        raw = (binding + "CALL transaction=post stage=request_headers state=called result=Ok(Deny { status: 418, rule_id: 6502 })\n"
+               "KAT method=POST outcome=Deny { status: 418, rule_id: 6502 } rust_result=Ok(Deny { status: 418, rule_id: 6502 }) host_effect=intervention status=418 messages=2 id=6501 msg=fruit method data=method-data tags=fruit:synthetic,fruit:ordered\n"
+               "CALL transaction=fresh_get stage=request_headers state=called result=Ok(Continue)\n"
+               "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n")
+        rust = coordinator.parse_client("rust", raw.encode(), b"", 0, coordinator.EXPECTED_SHA256, 286)
+        identity = {"suite": "ordinary-labels", "revision": "local-kat-v1", "root": str(PATH.parent),
+                    "relative_path": "fixtures.rules", "source_sha256": coordinator.EXPECTED_SHA256,
+                    "ordinal": 0, "base": "native-rust", "stage": "named_post_kat", "transaction": "post"}
+        report = rust.stage_record("rust", identity)
+        self.assertEqual(report["actual"]["api_calls"][0]["result"],
+                         {"type": "rust_result_debug", "value": "Ok(Deny { status: 418, rule_id: 6502 })"})
+        self.assertEqual(report["actual"]["api_calls"][0]["transaction"], "post")
+        self.assertEqual(report["actual"]["api_calls"][1]["transaction"], "fresh_get")
+
     def test_native_call_ledger_requires_real_ordered_records_and_retains_position(self):
         valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}\n")
@@ -29,9 +47,9 @@ class CoordinatorValidation(unittest.TestCase):
         observation = coordinator.parse_client("native", (valid + raw).encode(), b"", 0,
                                                coordinator.EXPECTED_SHA256, 286)
         record = observation.stage_record("native", {"suite": "kat"})
-        ledger = record["observation"]["lifecycle_calls"]
+        ledger = record["observation"]["api_calls"]
         self.assertEqual([item["source_index"] for item in ledger], list(range(7)))
-        self.assertEqual([item["return_code"] for item in ledger], [1] * 7)
+        self.assertEqual([item["result"]["value"] for item in ledger], [1] * 7)
         with self.assertRaises(SystemExit):
             coordinator.parse_client("native", (valid + raw.replace("stage=uri", "stage=header", 1)).encode(),
                                      b"", 0, coordinator.EXPECTED_SHA256, 286)
@@ -45,9 +63,9 @@ class CoordinatorValidation(unittest.TestCase):
                     "base": "native-rust", "stage": "named_post_kat", "transaction": "post"}
         calls = [
             {"source_index": 0, "transaction": "post", "stage": "connection",
-             "state": "called", "return_code": 1, "return_code_availability": "available"},
+             "state": "called", "result": {"type": "native_integer", "value": 1}, "result_availability": "available"},
             {"source_index": 1, "transaction": "post", "stage": "uri",
-             "state": "called", "return_code": -1, "return_code_availability": "available"},
+             "state": "called", "result": {"type": "native_integer", "value": -1}, "result_availability": "available"},
         ]
         native = coordinator.ClientObservation(
             "native", 3, b"synthetic failure fixture", b"INVOCATION_ERROR",
@@ -70,8 +88,8 @@ class CoordinatorValidation(unittest.TestCase):
                                "relative_path": "fixtures.rules", "source_sha256": coordinator.EXPECTED_SHA256,
                                "ordinal": 0, "stage": "named_post_kat", "transaction": "post",
                                "bindings": []}, ["message_count"])
-        self.assertEqual([(c["stage"], c["return_code"]) for c in
-                          report["native"]["record"]["observation"]["lifecycle_calls"]],
+        self.assertEqual([(c["stage"], c["result"]["value"]) for c in
+                          report["native"]["record"]["observation"]["api_calls"]],
                          [("connection", 1), ("uri", -1)])
         self.assertEqual(report["native"]["record"]["original"]["returncode"], 3)
         self.assertEqual(report["mapping"]["reliability"], "unavailable_or_unreliable")
