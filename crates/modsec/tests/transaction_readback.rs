@@ -259,6 +259,60 @@ fn public_readback_preserves_repeated_query_bytes_and_tx_compatibility() {
 }
 
 #[test]
+fn public_response_header_readback_is_typed_and_tracks_availability() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Empty",
+            value: b"",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.readback(b"RESPONSE_HEADERS").unwrap(), None);
+    assert_eq!(tx.readback(b"RESPONSE_HEADERS_NAMES").unwrap(), None);
+    assert!(matches!(
+        tx.readback(b"RESPONSE_COOKIES"),
+        Err(TransactionReadError::UnsupportedSelector(_))
+    ));
+    tx.attach_response_headers(&headers).unwrap();
+    let values = tx.readback(b"RESPONSE_HEADERS:x-fruit").unwrap().unwrap();
+    assert_eq!(
+        values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"pear".as_slice(), b"plum"]
+    );
+    assert_eq!(
+        values.iter().map(|v| v.key.unwrap()).collect::<Vec<_>>(),
+        [b"X-Fruit".as_slice(), b"X-Fruit"]
+    );
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS:X-Empty").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b""
+    );
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS:X-Missing").unwrap().unwrap(),
+        []
+    );
+    let names = tx.readback(b"RESPONSE_HEADERS_NAMES").unwrap().unwrap();
+    assert_eq!(
+        names.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"X-Fruit".as_slice(), b"X-Fruit", b"X-Empty"]
+    );
+    tx.process_response_headers().unwrap();
+    let fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.readback(b"RESPONSE_HEADERS").unwrap(), None);
+}
+
+#[test]
 fn public_readback_observes_processed_form_and_header_labels_without_processing() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [

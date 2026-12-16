@@ -4393,13 +4393,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// executing a phase or changing transaction state. Collection values keep
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
-    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, and `REQUEST_HEADERS[:name]`.
+    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
+    /// and `RESPONSE_HEADERS[:name]` / `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
-    /// A supported but absent selector returns `None`; a present empty collection
-    /// returns `Some(vec![])`.
+    /// A supported but unavailable selector returns `None`; an available empty
+    /// collection returns `Some(vec![])`. Response headers are available only
+    /// after response headers have been attached; this readback does not run a
+    /// phase. Header values and names retain caller-provided bytes and order.
     ///
     /// ```
     /// use modsec::{Argument, Engine, Request};
@@ -4408,6 +4411,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
     /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// let headers = [modsec::Header { name: b"X-Fruit", value: b"pear" }];
+    /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    /// assert_eq!(tx.readback(b"RESPONSE_HEADERS:x-fruit")?.unwrap()[0].bytes.as_ref(), b"pear");
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn readback(
@@ -4439,6 +4445,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             b"ARGS_GET",
             b"ARGS_POST",
             b"REQUEST_HEADERS",
+            b"RESPONSE_HEADERS",
+            b"RESPONSE_HEADERS_NAMES",
             b"UNIQUE_ID",
         ]
         .iter()
@@ -4450,6 +4458,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         let is_post = upper == b"ARGS_POST" || upper.starts_with(b"ARGS_POST:");
         let is_args = upper == b"ARGS" || upper.starts_with(b"ARGS:");
+        let is_response = upper == b"RESPONSE_HEADERS" || upper.starts_with(b"RESPONSE_HEADERS:");
+        let is_response_name =
+            upper == b"RESPONSE_HEADERS_NAMES" || upper.starts_with(b"RESPONSE_HEADERS_NAMES:");
         let name = selector
             .iter()
             .position(|byte| *byte == b':')
@@ -4513,6 +4524,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 query = Some(Vec::new());
             }
             query
+        } else if is_response || is_response_name {
+            let Some(headers) = self.request.response_headers() else {
+                return Ok(None);
+            };
+            let selected = headers
+                .iter()
+                .filter(|header| name.is_none_or(|name| header.name.eq_ignore_ascii_case(name)))
+                .map(|header| VariableValue {
+                    key: Some(header.name),
+                    bytes: std::borrow::Cow::Borrowed(if is_response_name {
+                        header.name
+                    } else {
+                        header.value
+                    }),
+                })
+                .collect();
+            return Ok(Some(selected));
         } else {
             RequestVariables::resolve(&self.request, selector)
         };
