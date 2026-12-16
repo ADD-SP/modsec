@@ -1,0 +1,30 @@
+02.rust.txt retained stability checked 5 transactions
+08.rust.txt retained stability checked 5 transactions
+04.rust.txt retained stability checked 5 transactions
+01.native.txt retained stability checked 5 transactions
+06.native.txt retained stability checked 5 transactions
+01.rust.txt retained stability checked 0 transactions
+09.native.txt retained stability checked 5 transactions
+06.rust.txt retained stability checked 5 transactions
+05.native.txt retained stability checked 5 transactions
+08.native.txt retained stability checked 5 transactions
+07.native.txt retained stability checked 5 transactions
+00.rust.txt retained stability checked 0 transactions
+09.rust.txt retained stability checked 5 transactions
+minimal.native.txt retained stability checked 5 transactions
+07.rust.txt retained stability checked 5 transactions
+03.rust.txt retained stability checked 5 transactions
+03.native.txt retained stability checked 5 transactions
+04.native.txt retained stability checked 5 transactions
+02.native.txt retained stability checked 5 transactions
+00.native.txt retained stability checked 5 transactions
+05.rust.txt retained stability checked 5 transactions
+minimal.rust.txt retained stability checked 0 transactions
+02: retained message records equal for these inputs
+03: retained message records equal for these inputs
+04: retained message records equal for these inputs
+05: retained message records equal for these inputs
+06: retained message records equal for these inputs
+07: retained message records equal for these inputs
+08: retained message records equal for these inputs
+09: retained message records equal for these inputs

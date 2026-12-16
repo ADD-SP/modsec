@@ -1,0 +1,56 @@
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+phase1 Ok(Continue)
+retained p1 1
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+retained reread-p2 2
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+phase1 Ok(Continue)
+retained p1 1
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|
+retained reread-p2 2
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+phase1 Ok(Continue)
+retained p1 1
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+retained reread-p2 2
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+phase1 Ok(Continue)
+retained p1 1
+message 10313 |&ARGS_GET p1 @eq 3| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10313 |&ARGS_GET p1 @eq 3| |fruit-observation|
+message 10323 |&ARGS_GET p2 @eq 3| |fruit-observation|
+retained reread-p2 2
+message 10313 |&ARGS_GET p1 @eq 3| |fruit-observation|
+message 10323 |&ARGS_GET p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+phase1 Ok(Continue)
+retained p1 1
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|
+retained reread-p2 2
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|

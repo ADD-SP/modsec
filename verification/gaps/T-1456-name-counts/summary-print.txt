@@ -1,0 +1,272 @@
+00.native.txt
+load 14 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10012 |&ARGS_GET_NAMES p1 @eq 2| |fruit-observation|
+message 10022 |&ARGS_GET_NAMES p2 @eq 2| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10010 |&ARGS_GET_NAMES p1 @eq 0| |fruit-observation|
+message 10020 |&ARGS_GET_NAMES p2 @eq 0| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10012 |&ARGS_GET_NAMES p1 @eq 2| |fruit-observation|
+message 10022 |&ARGS_GET_NAMES p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10013 |&ARGS_GET_NAMES p1 @eq 3| |fruit-observation|
+message 10023 |&ARGS_GET_NAMES p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+message 10010 |&ARGS_GET_NAMES p1 @eq 0| |fruit-observation|
+message 10020 |&ARGS_GET_NAMES p2 @eq 0| |fruit-observation|
+00.rust.txt
+load rejected LoadError { line: 3, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None } line 3: unsupported count target
+01.native.txt
+load 14 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10110 |&ARGS_POST_NAMES p1 @eq 0| |fruit-observation|
+message 10120 |&ARGS_POST_NAMES p2 @eq 0| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10110 |&ARGS_POST_NAMES p1 @eq 0| |fruit-observation|
+message 10122 |&ARGS_POST_NAMES p2 @eq 2| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10110 |&ARGS_POST_NAMES p1 @eq 0| |fruit-observation|
+message 10122 |&ARGS_POST_NAMES p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10110 |&ARGS_POST_NAMES p1 @eq 0| |fruit-observation|
+message 10123 |&ARGS_POST_NAMES p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+message 10110 |&ARGS_POST_NAMES p1 @eq 0| |fruit-observation|
+message 10120 |&ARGS_POST_NAMES p2 @eq 0| |fruit-observation|
+01.rust.txt
+load rejected LoadError { line: 3, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None } line 3: unsupported count target
+02.native.txt
+load 14 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10224 |&ARGS_NAMES p2 @eq 4| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10213 |&ARGS_NAMES p1 @eq 3| |fruit-observation|
+message 10226 |&ARGS_NAMES p2 @eq 6| |fruit-observation|
+case empty uri=/fruit body=
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10220 |&ARGS_NAMES p2 @eq 0| |fruit-observation|
+02.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10224 |&ARGS_NAMES p2 @eq 4| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10213 |&ARGS_NAMES p1 @eq 3| |fruit-observation|
+message 10226 |&ARGS_NAMES p2 @eq 6| |fruit-observation|
+case empty uri=/fruit body=
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10220 |&ARGS_NAMES p2 @eq 0| |fruit-observation|
+03.native.txt
+load 14 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10313 |&ARGS_GET p1 @eq 3| |fruit-observation|
+message 10323 |&ARGS_GET p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|
+03.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10312 |&ARGS_GET p1 @eq 2| |fruit-observation|
+message 10322 |&ARGS_GET p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10313 |&ARGS_GET p1 @eq 3| |fruit-observation|
+message 10323 |&ARGS_GET p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+message 10310 |&ARGS_GET p1 @eq 0| |fruit-observation|
+message 10320 |&ARGS_GET p2 @eq 0| |fruit-observation|
+04.native.txt
+load 14 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10423 |&ARGS_POST p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|
+04.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10423 |&ARGS_POST p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|
+05.native.txt
+load 6 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10510 |ARGS_GET_NAMES p1 @streq apple| |fruit-observation|
+message 10520 |ARGS_GET_NAMES p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10510 |ARGS_GET_NAMES p1 @streq apple| |fruit-observation|
+message 10520 |ARGS_GET_NAMES p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10510 |ARGS_GET_NAMES p1 @streq apple| |fruit-observation|
+message 10520 |ARGS_GET_NAMES p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+05.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10510 |ARGS_GET_NAMES p1 @streq apple| |fruit-observation|
+message 10520 |ARGS_GET_NAMES p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10510 |ARGS_GET_NAMES p1 @streq apple| |fruit-observation|
+message 10520 |ARGS_GET_NAMES p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10510 |ARGS_GET_NAMES p1 @streq apple| |fruit-observation|
+message 10520 |ARGS_GET_NAMES p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+06.native.txt
+load 6 
+case query uri=/fruit?apple=pear&plum=peach body=
+case form uri=/fruit body=apple=pear&plum=peach
+message 10620 |ARGS_POST_NAMES p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10620 |ARGS_POST_NAMES p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10620 |ARGS_POST_NAMES p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+06.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+case form uri=/fruit body=apple=pear&plum=peach
+message 10620 |ARGS_POST_NAMES p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10620 |ARGS_POST_NAMES p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10620 |ARGS_POST_NAMES p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+07.native.txt
+load 6 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+07.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+08.native.txt
+load 6 
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+08.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+09.native.txt
+load 6 
+case query uri=/fruit?apple=pear&plum=peach body=
+case form uri=/fruit body=apple=pear&plum=peach
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+09.rust.txt
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+case form uri=/fruit body=apple=pear&plum=peach
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+minimal.native.txt
+load 1 
+case query uri=/fruit?apple=pear&plum=peach body=
+case form uri=/fruit body=apple=pear&plum=peach
+message 11001 |empty count| ||
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+case empty uri=/fruit body=
+message 11001 |empty count| ||
+minimal.rust.txt
+load rejected LoadError { line: 2, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None } line 2: unsupported count target
+

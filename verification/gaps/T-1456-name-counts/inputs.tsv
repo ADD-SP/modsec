@@ -1,0 +1,5 @@
+query	/fruit?apple=pear&plum=peach	
+form	/fruit	apple=pear&plum=peach
+both	/fruit?apple=pear&plum=peach	apple=pear&plum=peach
+repeated	/fruit?apple=pear&apple=plum&peach=pear	apple=pear&apple=plum&peach=pear
+empty	/fruit	

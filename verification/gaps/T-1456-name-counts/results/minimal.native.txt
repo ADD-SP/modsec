@@ -1,0 +1,55 @@
+version ModSecurity v3.0.17 (Linux)
+load 1 
+case query uri=/fruit?apple=pear&plum=peach body=
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 1
+retained p2 0
+retained reread-p2 0
+case form uri=/fruit body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_GET_NAMES' (Value: `0' ) [file "minimal.conf"] [line "2"] [id "11001"] [rev ""] [msg "empty count"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738573074.530392"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738573074.530392"]
+1
+retained p1 1
+message 11001 |empty count| ||
+append 1
+phase2 1
+retained p2 1
+message 11001 |empty count| ||
+retained reread-p2 1
+message 11001 |empty count| ||
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 1
+retained p2 0
+retained reread-p2 0
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 1
+retained p2 0
+retained reread-p2 0
+case empty uri=/fruit body=
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_GET_NAMES' (Value: `0' ) [file "minimal.conf"] [line "2"] [id "11001"] [rev ""] [msg "empty count"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738573094.608194"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738573094.608194"]
+1
+retained p1 1
+message 11001 |empty count| ||
+append 1
+phase2 1
+retained p2 1
+message 11001 |empty count| ||
+retained reread-p2 1
+message 11001 |empty count| ||

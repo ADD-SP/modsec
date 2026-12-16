@@ -1,0 +1,56 @@
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+phase1 Ok(Continue)
+retained p1 1
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+retained reread-p2 2
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+phase1 Ok(Continue)
+retained p1 1
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+retained reread-p2 2
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10222 |&ARGS_NAMES p2 @eq 2| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+phase1 Ok(Continue)
+retained p1 1
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10224 |&ARGS_NAMES p2 @eq 4| |fruit-observation|
+retained reread-p2 2
+message 10212 |&ARGS_NAMES p1 @eq 2| |fruit-observation|
+message 10224 |&ARGS_NAMES p2 @eq 4| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+phase1 Ok(Continue)
+retained p1 1
+message 10213 |&ARGS_NAMES p1 @eq 3| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10213 |&ARGS_NAMES p1 @eq 3| |fruit-observation|
+message 10226 |&ARGS_NAMES p2 @eq 6| |fruit-observation|
+retained reread-p2 2
+message 10213 |&ARGS_NAMES p1 @eq 3| |fruit-observation|
+message 10226 |&ARGS_NAMES p2 @eq 6| |fruit-observation|
+case empty uri=/fruit body=
+phase1 Ok(Continue)
+retained p1 1
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10220 |&ARGS_NAMES p2 @eq 0| |fruit-observation|
+retained reread-p2 2
+message 10210 |&ARGS_NAMES p1 @eq 0| |fruit-observation|
+message 10220 |&ARGS_NAMES p2 @eq 0| |fruit-observation|

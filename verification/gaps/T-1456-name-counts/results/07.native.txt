@@ -1,0 +1,71 @@
+version ModSecurity v3.0.17 (Linux)
+load 6 
+case query uri=/fruit?apple=pear&plum=peach body=
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_NAMES:apple' (Value: `apple' ) [file "configs/07.conf"] [line "3"] [id "10710"] [rev ""] [msg "ARGS_NAMES p1 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572985.319720"] [ref "v12,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572985.319720"]
+1
+retained p1 1
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_NAMES:apple' (Value: `apple' ) [file "configs/07.conf"] [line "6"] [id "10720"] [rev ""] [msg "ARGS_NAMES p2 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572985.319720"] [ref "v12,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572985.319720"]
+1
+retained p2 2
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+retained reread-p2 2
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_NAMES:apple' (Value: `apple' ) [file "configs/07.conf"] [line "6"] [id "10720"] [rev ""] [msg "ARGS_NAMES p2 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572981.726217"] [ref "v89,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572981.726217"]
+1
+retained p2 1
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+retained reread-p2 1
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_NAMES:apple' (Value: `apple' ) [file "configs/07.conf"] [line "3"] [id "10710"] [rev ""] [msg "ARGS_NAMES p1 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572954.510017"] [ref "v12,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572954.510017"]
+1
+retained p1 1
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_NAMES:apple' (Value: `apple' ) [file "configs/07.conf"] [line "6"] [id "10720"] [rev ""] [msg "ARGS_NAMES p2 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572954.510017"] [ref "v12,5v111,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572954.510017"]
+1
+retained p2 2
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+retained reread-p2 2
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_NAMES:apple' (Value: `apple' ) [file "configs/07.conf"] [line "3"] [id "10710"] [rev ""] [msg "ARGS_NAMES p1 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572981.498743"] [ref "v12,5v23,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572981.498743"]
+1
+retained p1 1
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_NAMES:apple' (Value: `apple' ) [file "configs/07.conf"] [line "6"] [id "10720"] [rev ""] [msg "ARGS_NAMES p2 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572981.498743"] [ref "v12,5v23,5v122,5v133,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572981.498743"]
+1
+retained p2 2
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+retained reread-p2 2
+message 10710 |ARGS_NAMES p1 @streq apple| |fruit-observation|
+message 10720 |ARGS_NAMES p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 1
+retained p2 0
+retained reread-p2 0

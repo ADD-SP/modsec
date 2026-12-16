@@ -1,0 +1,347 @@
+                omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
+                let parsed_actions = if actionless {
+                    Vec::new()
+                } else {
+                    crate::action_list::parse(&actions)
+                        .map_err(|_| LoadError::new(line, "invalid action list"))?
+                };
+                let requested_phase = parsed_actions
+                    .iter()
+                    .find(|a| a.name == "phase")
+                    .and_then(|a| a.argument)
+                    .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
+                    .map(|phase| phase as u8);
+                // Phase-scoped defaults are selected independently from rule
+                // scheduling: an implicit rule may inherit the latest declared
+                // phase default, but remains scheduled in request headers.
+                let effective_phase = requested_phase
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .position(Option::is_some)
+                            .map(|offset| (5 - offset) as u8)
+                    });
+                let inherited_default = effective_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
+                    .or_else(|| phase_defaults[0].as_ref());
+                let inherited = inherited_default
+                    .map(|d| {
+                        crate::defaults::inherit(&d.0, actions.trim_matches('"'))
+                            .map_err(|e| LoadError::new(line, e.to_string()))
+                    })
+                    .transpose()?;
+                let tx_count = variable
+                    .strip_prefix("&TX:")
+                    .or_else(|| variable.strip_prefix("&tx:"));
+                // Preserve keyed selectors for the shared resolver, including multipart headers.
+                let request_count = variable.strip_prefix('&').filter(|selector| {
+                    let family = selector.split(':').next().unwrap_or("");
+                    [
+                        "ARGS",
+                        "ARGS_NAMES",
+                        "ARGS_GET",
+                        "ARGS_POST",
+                        "REQBODY_ERROR",
+                        "REQBODY_PROCESSOR",
+                        "REQBODY_PROCESSOR_ERROR",
+                        "REQUEST_HEADERS",
+                        "RESPONSE_HEADERS",
+                        "REQUEST_HEADERS_NAMES",
+                        "RESPONSE_HEADERS_NAMES",
+                        "REQUEST_COOKIES",
+                        "MULTIPART_PART_HEADERS",
+                        "MULTIPART_NAME",
+                        "FILES",
+                        "FILES_NAMES",
+                        "FILES_SIZES",
+                    ]
+                    log = default.log;
+                }
+                if !(100..=599).contains(&status) {
+                    return Err(LoadError::new(line, "status must be between 100 and 599"));
+                }
+                let condition = if let Some(family) = request_count {
+                    if family.is_empty() {
+                        return Err(LoadError::new(line, "empty request collection selector"));
+                    }
+                    let count_operator = match operator {
+                        MethodOperator::Numeric(_) => operator,
+                        MethodOperator::String(
+                            crate::StringOperator::Streq
+                            | crate::StringOperator::Contains
+                            | crate::StringOperator::ContainsWord
+                            | crate::StringOperator::Strmatch
+                            | crate::StringOperator::Within
+                            | crate::StringOperator::BeginsWith
+                            | crate::StringOperator::EndsWith,
+                        ) if family.starts_with("REQUEST_HEADERS") => operator,
+                        MethodOperator::Regex { global: false, .. }
+                            if family.starts_with("REQUEST_HEADERS") =>
+                        {
+                            operator
+                        }
+                        _ => {
+                            return Err(LoadError::new(
+                                line,
+                                "request header count supports numeric and ordinary string operators",
+                            ));
+                        }
+                    };
+                    RuleCondition::RequestCount {
+                        selector: family.to_owned(),
+                        custom_provider: variables.get(family.split(':').next().unwrap_or("")),
+                        operator: count_operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                        transformations: transformations.clone(),
+                    }
+                } else if variable.starts_with('&') && tx_count.is_none() {
+                    return Err(LoadError::unsupported(line, "unsupported count target"));
+                } else if let Some(name) = ip_value {
+                    if name.is_empty()
+                        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    {
+            ),
+            b"FILES_SIZES" => Some(file_size_values(request, None)),
+            b"ARGS" => Some(combined_arguments_view(request)),
+            b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
+            b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
+            b"ARGS_NAMES" => Some(
+                combined_argument_slices(request)
+                    .into_iter()
+                    .flat_map(|args| args.iter())
+                    .map(|a| Value {
+                        key: None,
+                        bytes: Cow::Borrowed(a.name),
+                    })
+                    .collect(),
+            ),
+            b"ARGS_COUNT" => Some(vec![count_value(
+                combined_argument_slices(request)
+                    .iter()
+                    .map(|args| args.len())
+                    .sum(),
+            )]),
+            b"ARGS_GET_NAMES" => Some(argument_names(request.query_arguments().unwrap_or(&[]))),
+            b"ARGS_POST_NAMES" => Some(argument_names(request.form_arguments().unwrap_or(&[]))),
+            b"ARGS_GET_COUNT" => Some(vec![count_value(
+                request.query_arguments().unwrap_or(&[]).len(),
+            )]),
+            b"ARGS_POST_COUNT" => Some(vec![count_value(
+    | VARIABLE_SESSION
+      {
+        VARIABLE_CONTAINER($$, new variables::Session_NoDictElement());
+      }
+    | VARIABLE_ARGS_NAMES DICT_ELEMENT
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsNames_DictElement($2));
+      }
+    | VARIABLE_ARGS_NAMES DICT_ELEMENT_REGEXP
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsNames_DictElementRegexp($2));
+      }
+    | VARIABLE_ARGS_NAMES
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsNames_NoDictElement());
+      }
+    | VARIABLE_ARGS_GET_NAMES DICT_ELEMENT
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsGetNames_DictElement($2));
+      }
+    | VARIABLE_ARGS_GET_NAMES DICT_ELEMENT_REGEXP
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsGetNames_DictElementRegexp($2));
+      }
+    | VARIABLE_ARGS_GET_NAMES
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsGetNames_NoDictElement());
+      }
+
+    | VARIABLE_ARGS_POST_NAMES DICT_ELEMENT
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsPostNames_DictElement($2));
+      }
+    | VARIABLE_ARGS_POST_NAMES DICT_ELEMENT_REGEXP
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsPostNames_DictElementRegexp($2));
+      }
+    | VARIABLE_ARGS_POST_NAMES
+      {
+        VARIABLE_CONTAINER($$, new variables::ArgsPostNames_NoDictElement());
+      }
+
+    | VARIABLE_REQUEST_HEADERS_NAMES DICT_ELEMENT
+      {
+        VARIABLE_CONTAINER($$, new variables::RequestHeadersNames_DictElement($2));
+/*
+ * ModSecurity, http://www.modsecurity.org/
+ * Copyright (c) 2015 - 2021 Trustwave Holdings, Inc. (http://www.trustwave.com/)
+ *
+ * You may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * If any of the files related to licensing are missing or if you have any
+ * other questions related to licensing please contact Trustwave Holdings, Inc.
+ * directly using the email address security@modsecurity.org.
+ *
+ */
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <list>
+#include <utility>
+
+#ifndef SRC_VARIABLES_ARGS_GET_NAMES_H_
+#define SRC_VARIABLES_ARGS_GET_NAMES_H_
+
+#include "src/variables/variable.h"
+
+namespace modsecurity {
+
+class Transaction;
+namespace variables {
+
+
+DEFINE_VARIABLE_DICT(ArgsGetNames, ARGS_GET_NAMES, m_variableArgsGetNames)
+
+
+}  // namespace variables
+}  // namespace modsecurity
+
+#endif  // SRC_VARIABLES_ARGS_GET_NAMES_H_
+/*
+ * ModSecurity, http://www.modsecurity.org/
+ * Copyright (c) 2015 - 2021 Trustwave Holdings, Inc. (http://www.trustwave.com/)
+ *
+ * You may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * If any of the files related to licensing are missing or if you have any
+ * other questions related to licensing please contact Trustwave Holdings, Inc.
+ * directly using the email address security@modsecurity.org.
+ *
+ */
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <list>
+#include <utility>
+
+#ifndef SRC_VARIABLES_ARGS_POST_NAMES_H_
+#define SRC_VARIABLES_ARGS_POST_NAMES_H_
+
+#include "src/variables/variable.h"
+
+namespace modsecurity {
+
+class Transaction;
+namespace variables {
+
+
+DEFINE_VARIABLE_DICT(ArgsPostNames, ARGS_POST_NAMES, m_variableArgsPostNames)
+
+
+}  // namespace variables
+}  // namespace modsecurity
+
+#endif  // SRC_VARIABLES_ARGS_POST_NAMES_H_
+bool Transaction::addArgument(const std::string& orig, const std::string& key,
+    const std::string& value, size_t offset) {
+    ms_dbg(4, "Adding request argument (" + orig + "): name \"" + \
+                key + "\", value \"" + value + "\"");
+
+    if (m_rules->m_argumentsLimit.m_set
+            && m_variableArgs.size() >= m_rules->m_argumentsLimit.m_value) {
+        ms_dbg(4, "Skipping request argument, over limit (" + std::to_string(m_rules->m_argumentsLimit.m_value) + ")")
+        return false;
+    }
+
+    offset = offset + key.size() + 1;
+    m_variableArgs.set(key, value, offset);
+
+    if (orig == "GET") {
+        m_variableArgsGet.set(key, value, offset);
+    } else if (orig == "POST") {
+        m_variableArgsPost.set(key, value, offset);
+    }
+
+    m_ARGScombinedSizeDouble = m_ARGScombinedSizeDouble + \
+        key.length() + value.length();
+
+    m_variableARGScombinedSize.set(std::to_string(m_ARGScombinedSizeDouble),
+        offset - key.size() - 1, key.size());
+    m_variableARGScombinedSize.set(std::to_string(m_ARGScombinedSizeDouble),
+        offset, value.length());
+
+    return true;
+}
+
+
+/**
+ * @name    processURI
+ * @brief   Perform the analysis on the URI and all the query string variables.
+ *
+ * This method should be called at very beginning of a request process, it is
+ * expected to be executed prior to the virtual host resolution, when the
+ * connection arrives on the server.
+ *
+ * @note There is no direct connection between this function and any phase of
+ *       the SecLanguage's phases. It is something that may occur between the
+ *       SecLanguage phase 1 and 2.
+ * @note Remember to check for a possible intervention.
+ *
+ * @param transaction ModSecurity transaction.
+ * @param uri   Uri.
+ * @param method   Method (GET, POST, PUT).
+ * @param http_version   Http version (1.0, 1.1, 2.0).
+127:        return m_re.searchAll(a).size() > 0;
+142:        return a.size() == m_key.size() && std::equal(a.begin(), a.end(),
+177:        return a.size() == b.size()
+613:        return m_collectionName.size() == var->m_collectionName.size()
+697:class VariableModificatorCount : public Variable {
+699:    explicit VariableModificatorCount(std::unique_ptr<Variable> var)
+                let request_count = variable.strip_prefix('&').filter(|selector| {
+                    let family = selector.split(':').next().unwrap_or("");
+                    [
+                        "ARGS",
+                        "ARGS_NAMES",
+                        "ARGS_GET",
+                        "ARGS_POST",
+                        "REQBODY_ERROR",
+                        "REQBODY_PROCESSOR",
+                        "REQBODY_PROCESSOR_ERROR",
+                        "REQUEST_HEADERS",
+                        "RESPONSE_HEADERS",
+                        "REQUEST_HEADERS_NAMES",
+                        "RESPONSE_HEADERS_NAMES",
+                        "REQUEST_COOKIES",
+                        "MULTIPART_PART_HEADERS",
+                        "MULTIPART_NAME",
+                        "FILES",
+                        "FILES_NAMES",
+                        "FILES_SIZES",
+                    ]
+                    .iter()
+                    .any(|supported| family.eq_ignore_ascii_case(supported))
+                        || variables.get(family).is_some()
+                        || ["RULE:msg", "RULE:rev", "RULE:severity", "RULE:logdata"]
+                            .iter()
+                            .any(|name| selector.eq_ignore_ascii_case(name))
+                });
+                // SecRule's simple TX target accepts both public spellings.
+                // Normalize only this selector boundary; setvar expressions
+                // retain their distinct literal/dynamic parsing semantics.
+                let tx_value = variable
+                    .get(..3)
+                    .filter(|prefix| {
+                        prefix.eq_ignore_ascii_case("TX:") || prefix.eq_ignore_ascii_case("TX.")
+                    })
+                    .map(|_| &variable[3..]);
