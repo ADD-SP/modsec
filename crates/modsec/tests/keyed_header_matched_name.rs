@@ -103,3 +103,24 @@ fn duplicate_response_header_matching_value_retains_its_own_spelling() {
         );
     }
 }
+
+#[test]
+fn keyed_header_identity_survives_value_changing_transform_and_duplicate_candidates() {
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:x-fruit-stand \"@streq apple\" \"id:14654,phase:1,pass,log,t:lowercase,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let upper_miss = Header { name: b"X-Fruit-Stand", value: b"pear" };
+    let transformed = Header { name: b"x-fruit-stand", value: b"APPLE" };
+    for headers in [[upper_miss, transformed], [transformed, upper_miss]] {
+        let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some("REQUEST_HEADERS:x-fruit-stand=apple")
+        );
+    }
+}

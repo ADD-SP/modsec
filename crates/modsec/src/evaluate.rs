@@ -1017,7 +1017,7 @@ pub(super) fn request_headers(
                                             let actual = selected.as_ref().and_then(|items| {
                                                 items.iter().find(|item| {
                                                     item.position == selector_index
-                                                        && item.value == candidate.as_slice()
+                                                        && item.value == value.bytes.as_ref()
                                                         && item.name.eq_ignore_ascii_case(_key)
                                                 })
                                             });
