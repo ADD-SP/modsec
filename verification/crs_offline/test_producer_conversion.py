@@ -67,6 +67,32 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_separate_declared_load_input_is_bound_by_full_stage_position(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        declarations = {"entries": []}
+        for stage in range(2):
+            declarations["entries"].append({
+                "path": "fruit.yaml", "sha256": SOURCE["sha256"], "ordinal": 0,
+                "stage_ordinal": stage,
+                "producers": {p: {"load_instance": f"{p}:fruit:load-0",
+                    "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"}}
+                    for p in ("native", "rust")}})
+        n = bind_synthetic_load_receipts(convert_native(native([[41], [42]]), SOURCE), inv)
+        r = bind_synthetic_load_receipts(convert_rust(rust([[41], [42]]), SOURCE), inv)
+        for stage in inv["files"][0]["tests"][0]["stages"]:
+            stage.pop("load_identity", None)
+        report = paired_report(inv, n, r, load_declarations=declarations)
+        self.assertEqual([x["actual_ids_comparison"] for x in report["rows"]], ["equal", "equal"])
+        shifted = {"entries": declarations["entries"][:1]}
+        rejected = paired_report(inv, n, r, load_declarations=shifted)
+        self.assertEqual([x["actual_ids_comparison"] for x in rejected["rows"]],
+                         ["equal", "unavailable"])
+        duplicate = {"entries": declarations["entries"] + [declarations["entries"][0]]}
+        rejected = paired_report(inv, n, r, load_declarations=duplicate)
+        self.assertEqual(rejected["rows"][0]["native"][0]["observation_status"], "load_evidence_unavailable")
+
     def test_native_and_rust_measured_outputs_join_end_to_end(self):
         # Replace expected source digest with the explicitly discovered binding.
         inv = inventory()
