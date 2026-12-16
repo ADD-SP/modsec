@@ -1139,7 +1139,8 @@ pub(super) fn compile(
                         if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
                             return Err(LoadError::new(line, "invalid skip argument"));
                         }
-                        let count = raw.parse::<usize>()
+                        let count = raw
+                            .parse::<usize>()
                             .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
                         compiled.push(RuleAction::Skip { count });
                     } else if action.eq_ignore_ascii_case("log") {

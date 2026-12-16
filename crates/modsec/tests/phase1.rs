@@ -5,10 +5,20 @@ const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"
 #[test]
 fn standalone_skip_counts_later_phase_rules_and_zero_is_valid() {
     for (count, expected) in [("0", "yes"), ("1", "no")] {
-        let source = format!("SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71001,phase:1,deny,status:451\"\n");
-        let rules = Engine.load(&source).unwrap_or_else(|e| panic!("{source}: {e}"));
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71001,phase:1,deny,status:451\"\n"
+        );
+        let rules = Engine
+            .load(&source)
+            .unwrap_or_else(|e| panic!("{source}: {e}"));
         let mut tx = rules.transaction(Request::new("GET"));
-        assert_eq!(matches!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 451, .. }), expected == "yes");
+        assert_eq!(
+            matches!(
+                tx.process_request_headers().unwrap(),
+                Outcome::Deny { status: 451, .. }
+            ),
+            expected == "yes"
+        );
     }
 }
 
