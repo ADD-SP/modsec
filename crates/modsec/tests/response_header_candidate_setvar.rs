@@ -43,6 +43,16 @@ fn ordinary_unkeyed_response_candidates_apply_tx_effect_per_match() {
         },
     ];
     assert_eq!(run(&three).0.as_deref(), Some(b"3".as_slice()));
+    assert_eq!(
+        run(&three).1.as_deref(),
+        Some(b"RESPONSE_HEADERS:X-Other".as_slice())
+    );
+    let reversed = [two[1], two[0]];
+    assert_eq!(run(&reversed).0.as_deref(), Some(b"2".as_slice()));
+    assert_eq!(
+        run(&reversed).1.as_deref(),
+        Some(b"RESPONSE_HEADERS:X-Fruit".as_slice())
+    );
     let miss = [Header {
         name: b"X-Fruit",
         value: b"green",
