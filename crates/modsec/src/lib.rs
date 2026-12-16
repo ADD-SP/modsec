@@ -1916,10 +1916,11 @@ impl<'a> ConfigSource<'a> {
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
-    /// Compile an engine-mode unit followed by an ordinary method-rule unit.
+    /// Compile an engine-mode unit followed by an ordinary method or labeled
+    /// query-argument text rule unit.
     ///
     /// This deliberately narrow composition API accepts `SecRuleEngine` and
-    /// ordinary `REQUEST_METHOD` `SecRule` directives in either unit. Other directives
+    /// ordinary `REQUEST_METHOD` or `ARGS_GET:name` `SecRule` directives in either unit. Other directives
     /// and split/chained rule syntax are rejected, never discarded. If both
     /// units set a mode, the first explicit mode controls the compiled set;
     /// otherwise the second mode (or DetectionOnly default) applies. Rules are
@@ -1946,8 +1947,12 @@ impl Engine {
         self.load_method_sources(&[mode_unit, method_unit])
     }
 
-    /// Compile an ordered collection of labeled units in the bounded method-rule subset.
-    /// Each unit may contain one simple engine mode and ordinary REQUEST_METHOD rules.
+    /// Compile an ordered collection of labeled units in a bounded rule subset.
+    /// Each unit may contain one simple engine mode and ordinary `REQUEST_METHOD`
+    /// rules or `ARGS_GET:name` text equality rules. For the latter, use `@streq`
+    /// and the existing `trim`/`lowercase` transformations as needed. This is a
+    /// single immutable compilation, not repeated mutation of a native RulesSet;
+    /// it does not merge shared configuration or update an existing ruleset.
     /// The first explicit mode wins; rules compile once in input order and retain origins.
     /// This does not model repeated native RulesSet loads or permit other directives.
     pub fn load_method_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
@@ -1999,12 +2004,18 @@ impl Engine {
                     }
                 } else if allowed_rules && lower.starts_with("secrule ") {
                     let rest = s.get(8..).unwrap_or("");
-                    if !rest.to_ascii_lowercase().starts_with("request_method ") {
+                    let target = rest.split_ascii_whitespace().next().unwrap_or("");
+                    let method_target = target.eq_ignore_ascii_case("REQUEST_METHOD");
+                    let arg_target = target
+                        .get(..9)
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("ARGS_GET:"))
+                        && target.len() > 9;
+                    if !method_target && !arg_target {
                         return Err(SourceError::RuleAt {
                             path: path.to_owned(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "composition accepts only ordinary REQUEST_METHOD rules",
+                                "composition accepts only ordinary REQUEST_METHOD or named ARGS_GET rules",
                             ),
                         });
                     }
