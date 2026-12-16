@@ -1,7 +1,7 @@
 # LOGDATA-MACRO-ADMISSION-001
 
-**Category/status:** semantic difference; implementation candidate, independent recheck pending.  
-**Scope:** ordinary `logdata` macro-family admission, including `SecAction` and `SecRule`; not message macro admission, action-update syntax, or assignment execution.  
+**Category/status:** semantic difference; implementation candidate, independent recheck pending.
+**Scope:** ordinary `logdata` macro-family admission, including `SecAction` and `SecRule`; not message macro admission, action-update syntax, or assignment execution.
 **Origin:** public Engine #861 report #7763626778, native v3.0.17 comparison; implementation baseline `f24ff26208b1861fdd9dc94274d4beec6be1b164`.
 
 The native loader rejects retained `GROVE:rind` and `REQUEST_BASENMAE` references before transactions, including in an ordinary `SecRule` that misses its condition. Rust previously accepted these rules and could report `InvalidMacro` at runtime. Empty `RULE:`/`RULE.` members are the related malformed-reference regression; bare `RULE` and nonempty unknown `RULE` members remain valid.
