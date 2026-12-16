@@ -198,3 +198,26 @@ fn retained_logdata_rejects_unknown_families_and_empty_rule_selectors_at_load() 
         assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{macro_text}");
     }
 }
+
+#[test]
+fn guarded_fruit_assignment_dotted_logdata_flows_to_later_rule() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975990,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.copy=%{RULE.logdata}\"\n",
+            "SecRule TX:copy \"@streq fruit=pear\" \"id:975991,phase:1,pass,log,msg:'retained-copy',logdata:'downstream=%{TX.copy}'\"\n",
+        ))
+        .unwrap();
+
+    let mut missing = rules.transaction(Request::new("PATCH"));
+    assert_eq!(missing.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(missing.messages().is_empty());
+
+    let mut present = rules.transaction(Request::new("PATCH"));
+    present.tx_set("fruit", b"pear").unwrap();
+    assert_eq!(present.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(present.messages().len(), 1);
+    assert_eq!(present.messages()[0].rule_id, 975991);
+    assert_eq!(present.messages()[0].message.as_deref(), Some("retained-copy"));
+    assert_eq!(present.messages()[0].logdata.as_deref(), Some("downstream=fruit=pear"));
+}
