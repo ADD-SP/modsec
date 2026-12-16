@@ -9,10 +9,10 @@ def parse(path):
  return {'accepted':accepted,'transactions':tx}
 records=[]
 for path in sorted((root/'fixtures').glob('*.conf')):
- n=path.stem; native=parse(root/'raw-final'/f'{n}.native.stdout'); rust=parse(root/'raw-final'/f'{n}.rust-after.stdout')
+ n=path.stem; native=parse(root/'raw'/f'{n}.native.stdout'); rust=parse(root/'raw'/f'{n}.rust-after.stdout')
  records.append({'fixture':n,'native':native,'rust_after':rust})
-(root/'ordered-observations-after.json').write_text(json.dumps(records,indent=2)+'\n')
-with (root/'comparison-after.tsv').open('w') as f:
+(root/'ordered-observations.json').write_text(json.dumps(records,indent=2)+'\n')
+with (root/'comparison.tsv').open('w') as f:
  w=csv.writer(f,delimiter='\t'); w.writerow(['fixture','transaction','native_accepted','rust_accepted','native_primary','rust_primary','native_events_ordered','rust_events_ordered','equal_event_projection'])
  for row in records:
   n=row['native']; r=row['rust_after']

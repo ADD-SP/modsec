@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 # Supply a local repository containing this exact object. No network is used.
 repo=${1:-/workspace}
-sha=5a1c3f047197d97fa0348afcf6cc9eba38d43149
+sha=8d5f71cb5b8b08c38f49f0d8d31ebf5bd92b6918
 test ! -e rust-source
 mkdir rust-source
 git -C "$repo" archive "$sha" | tar -x -C rust-source

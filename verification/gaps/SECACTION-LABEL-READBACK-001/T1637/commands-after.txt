@@ -1,13 +1,13 @@
 Exact post-fix paired client run (author evidence):
-  Source: 5a1c3f047197d97fa0348afcf6cc9eba38d43149 (prepare-after.sh exports this exact local object and checks Cargo.lock).
-  Rust build: CARGO_TARGET_DIR=/tmp/t1637-final/target-final-5a1c3f RUSTFLAGS='-D warnings' cargo build --manifest-path rust-source/Cargo.toml --locked --offline -p modsec --example t1637_pair
+  Source: 8d5f71cb5b8b08c38f49f0d8d31ebf5bd92b6918 (prepare-after.sh exports this exact local object and checks Cargo.lock).
+  Rust build: CARGO_TARGET_DIR=/tmp/t1637-pair-8d/target-final-8d5f RUSTFLAGS='-D warnings' cargo build --manifest-path rust-source/Cargo.toml --locked --offline -p modsec --example t1637_pair
   Native build: g++ -std=c++17 -Wall -Wextra -Werror native.cpp $(pkg-config --cflags --libs modsecurity) -o bin/native
   Execution: run-after.sh invokes both public clients for each physical fixtures/*.conf with the same transactions.tsv and saves stdout/stderr/status in raw-final/.
-  Analysis: python3 analyze-after.py > analysis-after.txt; analyzer reads raw-final and writes comparison-after.tsv and ordered-observations-after.json.
+  Analysis: python3 analyze-after.py > analysis-after.txt; analyzer reads raw-final and writes comparison-after.tsv and ordered-observations-after.json. `python3 assert-after.py` passes: all 80 core direct-event projections match, all 32 update log/nolog load errors remain explicit.
   Native pkg-config version: 3.0.17. Executable SHA-256 values: binary-after.txt.
 
-Engine acceptance checks on final checkpoint d2d1a87ff88b97857bd9794bd12dd9c2eb6176ae (the changes after the paired evidence SHA are formatting/test-only and a Clippy-suggested needless-borrow fix):
-  CARGO_TARGET_DIR=/tmp/t1637-author-final RUSTFLAGS='-D warnings' cargo build --workspace --locked — passed.
-  CARGO_TARGET_DIR=/tmp/t1637-author-final RUSTFLAGS='-D warnings' cargo test --workspace --locked — passed (unit, integration, regression, doctest targets; all invoked).
-  CARGO_TARGET_DIR=/tmp/t1637-author-final RUSTFLAGS='-D warnings' cargo clippy --workspace --all-targets --locked -- -D warnings — passed.
+Engine acceptance checks on final checkpoint 8d5f71cb5b8b08c38f49f0d8d31ebf5bd92b6918 (same exact source SHA as post-fix paired run):
+  CARGO_TARGET_DIR=/tmp/t1637-clean-8d RUSTFLAGS='-D warnings' cargo build --workspace --locked — passed.
+  CARGO_TARGET_DIR=/tmp/t1637-clean-8d RUSTFLAGS='-D warnings' cargo test --workspace --locked — passed (unit, integration, regression, doctest targets; all invoked).
+  CARGO_TARGET_DIR=/tmp/t1637-clean-8d RUSTFLAGS='-D warnings' cargo clippy --workspace --all-targets --locked -- -D warnings — passed.
   cargo +nightly fmt --all -- --check — passed.
