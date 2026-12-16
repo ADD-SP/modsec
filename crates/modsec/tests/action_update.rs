@@ -804,3 +804,25 @@ fn message_update_macro_and_split_order_are_transaction_local() {
     assert!(miss.messages().is_empty());
     assert_eq!(miss.tx_get("note").unwrap(), None);
 }
+
+#[test]
+fn secaction_declared_message_precedes_runtime_updates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 86720 \"msg:'before'\"\n",
+            "SecAction \"id:86720,phase:1,pass,log,msg:'declared-%{REQUEST_METHOD}'\"\n",
+            "SecRuleUpdateActionById 86720 \"msg:'after'\"\n",
+        ))
+        .unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].rule_id, 86720);
+        assert_eq!(
+            tx.messages()[0].message.as_deref(),
+            Some(format!("declared-{method}").as_str())
+        );
+    }
+}
