@@ -120,6 +120,31 @@ fn keyed_header_replay_keeps_each_effect_name_paired_with_its_value() {
 }
 
 #[test]
+fn keyed_header_replay_composes_with_expanded_global_setvar_and_binding() {
+    use modsec::collections::GlobalCollection;
+
+    let globals = GlobalCollection::new();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:92351,phase:1,pass,nolog,initcol:global=fruit\"\n",
+            "SecAction \"id:92352,phase:1,pass,nolog,setvar:TX.trace=start\"\n",
+            "SecRule REQUEST_HEADERS:x-fruit \"@rx ^(apple|pear)$\" \"id:92353,phase:1,pass,log,t:none,setvar:'TX.trace=%{TX.trace}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}',setvar:GLOBAL.label=%{MATCHED_VAR}\"\n",
+            "SecRule GLOBAL.label \"@streq apple\" \"id:92354,phase:1,deny,status:454,nolog\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&globals);
+    let headers = [
+        Header { name: b"X-Fruit", value: b"apple" },
+        Header { name: b"x-fruit", value: b"pear" },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 454, rule_id: 92354 });
+    assert_eq!(tx.tx_get("trace").unwrap(), Some(b"start>REQUEST_HEADERS:x-fruit~pear>REQUEST_HEADERS:X-Fruit~apple".as_slice()));
+    assert_eq!(globals.bind().get_for("fruit", "label").unwrap().as_deref(), Some(b"apple".as_slice()));
+}
+
+#[test]
 fn keyed_header_replay_preserves_candidate_count_and_transaction_isolation() {
     let rules = Engine
         .load(concat!(
