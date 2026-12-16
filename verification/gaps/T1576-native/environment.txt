@@ -1,0 +1,203 @@
+Wed Dec 16 04:31:17 UTC 2026
+Linux 42e09ad8f7f9 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+	linux-vdso.so.1 (0x00007fffda930000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007db560b57000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007db5608ed000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007db5608c0000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007db5606cc000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007db5605da000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007db56059c000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007db5603e4000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007db5603a0000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007db5602f1000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007db5602ea000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007db5602e1000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007db5602d5000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007db560dd8000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007db5601e5000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007db5601bb000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007db560189000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007db560154000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007db560136000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007db5600ed000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007db5600d9000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007db55ffc9000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007db55f98b000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007db55f933000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007db55f8cf000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007db55f8be000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007db55f7f4000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007db55f7e6000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007db55f7c6000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007db55f793000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007db55f5ab000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007db55f382000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007db55f337000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007db55f2e1000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007db55f255000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007db55f17d000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007db55f14f000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007db55f149000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007db55f13b000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007db55f11d000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007db55f0fa000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007db55ef59000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007db55ef43000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007db55ef3c000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007db55ef29000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007db55ef1c000)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+v3.0.17 - 2026-Sep-29
+---------------------
+
+  - [fix: t:htmlEntityDecode does not decode all ASCII named HTML entities]
+    [PR from private repo - @marcstern, @fzipi, @airween; fixed GHSA-cxqf-vgrr-xxrv]
+  - [fix: use secure value for host verification in case of remote rules download]
+    [PR from private repo - @amitu314, @airween; fixed GHSA-2vqc-36qp-ccmw]
+  - [fix: uninitialized pointer dereference in XML request body processor]
+    [PR from private repo - Tobias Klein (www.trapkit.de), @airween; fixed GHSA-jx3r-phvx-2jmj]
+  - [fix: response body inspection bypass with mixed case Content-Type value]
+    [PR from private repo - @zuesdevil, @airween; fixed GHSA-vmg8-j66p-vgvw]
+  - [fix: nullptr dereference if @rx/@rxGlobal pattern is invalid (at startup or after macro expansion)]
+    [PR from private repo - @AnnoyingTechnology, @fzipi, @airween; fixed GHSA-5m93-4h75-3p2w]
+  - [fix: t:removeComments behavior in case of adjacent comments]
+    [PR from private repo - @HEXER365, @airween; fixed GHSA-qrch-pjfr-9g47]
+  - [fix: t:base64DecodeExt does not handle '-' and '_' characters (URL-safe alphabet)]
+    [PR from private repo - @fzipi, @airween; fixed GHSA-4j47-8qcr-jf59]
+  - [fix: handle 'filename*' and duplicated 'filename' parameters in multipart Content-Disposition header;
+     add new variables MULTIPART_DUPLICATE_PART_HEADER, MULTIPART_FILENAME_CHARSET, MULTIPART_FILENAME_LANGUAGE]
+    [PR from private repo - @hnakamur, @fzipi, @theseion, @airween; fixed GHSA-5pww-8rfg-9crf]
+  - fix: align cppcheck 2.22.0 warnings
+    [PR #3645 - @airween]
+  - fix: seclang scanner mis-parsing escaped quotes right after a macro
+    [PR #3641 - @fzipi]
+  - fix: drop MDB_WRITEMAP to avoid LMDB freelist assertion crash
+    [PR #3639 - @fzipi]
+
+v3.0.16 - 2026-Jun-29
+---------------------
+
+  - [fix: wrong behavior in utf8toUnicode on i386 architecture]
+    [PR from private repo - @airween; fixed CVE-2026-52761]
+  - [fix: multipart/form-data request body parser invalidly handles `\r` and `\n` characters]
+    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+  - fix(lexer): rejection of '@' in ctl:ruleRemoveTarget actions
+    [PR #3566, #3589 - @Jitterx69, @airween]
+  - fix: cppcheck warnings with version 2.21.0
+    [PR #3577 - @airween]
+  - ci: pin Windows version in workflow
+    [PR #3570 - @airween]
+  - Alternative fix for @inspectFile: improved fork safety with multi-threaded tests (PR #3489)
+    [PR #3552 - @Easton97-Jens]
+
+v3.0.15 - 2026-Apr-28
+---------------------
+
+  - [fix: unsig integer underflow issue in verify* operators]
+    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+  - [fix: buffer overflow in hex_decode.cc]
+    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+  - Add is_interrupted flag in the audit JSON log
+    [PR #3553 - @meirdev]
+  - Add C API to retrieve matched rules from a transaction
+    [PR #3551 - @meirdev]
+  - fix: buffer overflow in multipart body proc
+    [PR #3546 - @fumfel, @airween]
+  - fix: heap buffer overflow in acmp pm
+    [PR #3544 - @fumfel, @airween]
+  - fix: nullptr dereference in seclang scanner
+    [PR #3543 - @fumfel, @airween]
+  - fix: probably UB (left shift of neg. val) in ip_tree
+    [PR #3541 - @fumfel, @airween]
+  - Add initial mbedTLS v4 support
+    [PR #3532 - @Easton97-Jens]
+  - Fix Lua Detection on ci_new
+# Security Policy
+
+## Supported Versions
+
+The latest versions of both v2.9.x and v3.0.x are supported.
+
+## Reporting a Vulnerability
+
+For information on how to report a security issue, please see https://github.com/owasp-modsecurity/ModSecurity#security-issue
+fatal: not a git repository (or any of the parent directories): .git
+
+Optional components (configured macros)
+#define HAVE_ALARM 1
+#define HAVE_ARPA_INET_H 1
+#define HAVE_CLOCK_GETTIME 1
+#define HAVE_CXX17 1
+#define HAVE_DLFCN_H 1
+#define HAVE_FCNTL_H 1
+#define HAVE_FORK 1
+#define HAVE_GETHOSTNAME 1
+#define HAVE_GETTIMEOFDAY 1
+#define HAVE_INET_NTOA 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_LIBINTL_H 1
+#define HAVE_LOCALTIME_R 1
+#define HAVE_MALLOC 1
+#define HAVE_MALLOC_H 1
+#define HAVE_MEMMOVE 1
+#define HAVE_MEMSET 1
+#define HAVE_MKDIR 1
+#define HAVE_NETDB_H 1
+#define HAVE_NETINET_IN_H 1
+#define HAVE_PTRDIFF_T 1
+#define HAVE_REALLOC 1
+#define HAVE_SELECT 1
+#define HAVE_SETENV 1
+#define HAVE_SOCKET 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDIO_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRCASECMP 1
+#define HAVE_STRCHR 1
+#define HAVE_STRDUP 1
+#define HAVE_STRERROR 1
+#define HAVE_STRINGS_H 1
+#define HAVE_STRING_H 1
+#define HAVE_STRNCASECMP 1
+#define HAVE_STRSPN 1
+#define HAVE_STRSTR 1
+#define HAVE_STRTOL 1
+#define HAVE_STRTOUL 1
+#define HAVE_STRTOULL 1
+#define HAVE_SYS_IOCTL_H 1
+#define HAVE_SYS_PARAM_H 1
+#define HAVE_SYS_SOCKET_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TIME_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_SYS_UTSNAME_H 1
+#define HAVE_TIME_T 1
+#define HAVE_UNAME 1
+#define HAVE_UNISTD_H 1
+#define HAVE_VFORK 1
+#define HAVE_WORKING_FORK 1
+#define HAVE_WORKING_VFORK 1
+#define HAVE__BOOL 1
+#define MSC_WITH_CURL 1
+
+Archive source/header comparison
+Compared archive .cc/.h files: 920
+Mismatches: []

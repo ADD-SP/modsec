@@ -1,0 +1,33 @@
+runtime=ModSecurity v3.0.17 (Linux) config=union-ab.conf load=2
+reverse=0 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple"
+reverse=0 mode=only-kiwi connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple"
+reverse=0 mode=only-papaya connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=apple;copy_pv=apple"
+reverse=0 mode=miss connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=absent connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple"
+reverse=1 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple"
+reverse=1 mode=only-kiwi connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple"
+reverse=1 mode=only-papaya connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=apple;copy_pv=apple"
+reverse=1 mode=miss connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=absent connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Kiwi;sv=apple;pv=apple"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=apple;copy_pv=apple"

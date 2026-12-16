@@ -1,0 +1,13 @@
+runtime=ModSecurity v3.0.17 (Linux) load=2
+reverse=0 both=1
+15761 "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A|apple" "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A|apple"
+15762 "copy=REQUEST_HEADERS:X-Fruit-A" ""
+reverse=0 both=0
+15761 "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-A|apple" "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-A|apple"
+15762 "copy=REQUEST_HEADERS:X-Fruit-A" ""
+reverse=1 both=1
+15761 "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A|apple" "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A|apple"
+15762 "copy=REQUEST_HEADERS:X-Fruit-A" ""
+reverse=1 both=0
+15761 "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-A|apple" "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-A|apple"
+15762 "copy=REQUEST_HEADERS:X-Fruit-A" ""

@@ -215,6 +215,29 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
             .all(|action| matches!(action, RuleAction::Pass))
 }
 
+/// Return the name/value pair exposed by the plural collection projection
+/// for retained metadata. The native projection uses the first resolved dictionary entry,
+/// independently of the final scalar match.
+fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u8>, Vec<u8>)> {
+    let names = matched_values
+        .iter()
+        .map(|(_, name)| name.as_slice())
+        .collect::<Vec<_>>();
+    crate::variables::collection_indices(&names)
+        .and_then(|order| order.first().and_then(|index| matched_values.get(*index)))
+        .cloned()
+}
+
+fn has_explicit_target_union(rule: &Rule) -> bool {
+    conditions(&rule.condition)
+        .next()
+        .and_then(|(condition, _, _, _)| match condition {
+            RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
+            _ => None,
+        })
+        .is_some_and(|selectors| selectors.len() > 1 || selectors.iter().any(|s| s.contains('|')))
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -261,6 +284,9 @@ pub(super) fn request_headers(
     for rule in rules.iter().filter(|rule| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
+        // Plural textual macro context is per top-level rule, unlike the
+        // transaction's retained singular MATCHED_VAR state.
+        state.set_plural_matched(None);
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
                 skip_to_marker = None;
@@ -1974,6 +2000,10 @@ pub(super) fn request_headers(
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
         }
+        // Native retained metadata reads the collection projection, which
+        // can differ from the scalar context selected by the final candidate.
+        let plural_projection = plural_metadata_match(&matched_values);
+        state.set_plural_matched(plural_projection.clone());
         if let Some(severity) = &rule.default_severity {
             state.update_highest_severity(severity);
         }
@@ -2109,6 +2139,12 @@ pub(super) fn request_headers(
         } else {
             None
         };
+        // Keep collection projection during action expansion for explicit
+        // unions; other selectors retain their existing replay-specific macro
+        // context (notably multi-match TX assignments).
+        if !has_explicit_target_union(rule) {
+            state.set_plural_matched(None);
+        }
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_resource_key = None;
@@ -3011,6 +3047,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
+        state.set_plural_matched(plural_projection);
         let mut retained_logdata_bytes = None;
         let mut retained_message_bytes = None;
         let mut retained_tags_bytes = None;
