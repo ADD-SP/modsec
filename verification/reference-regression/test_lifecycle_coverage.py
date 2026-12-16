@@ -117,6 +117,50 @@ class LifecycleCoverageTests(unittest.TestCase):
                          by_stage["response_headers"]["call"]["status"], "missing")
         self.assertEqual(result["load"][0]["status"], "success")
 
+    def test_declaration_envelope_joins_one_based_receipts_without_inventing_schedule(self):
+        from lifecycle_coverage import adapt_declaration_envelope
+        digest = "e" * 64
+        inventory = {"files": [
+            {"source": "a/fruit.json", "sha256": digest, "status": "partial",
+             "original": 3, "case_failures": [{"ordinal": 2, "error": "synthetic"}]},
+            {"source": "b/fruit.json", "sha256": "f" * 64, "status": "empty", "original": 0},
+            {"source": "broken.json", "sha256": None, "status": "read_error", "original": None}]}
+        native = [{"relative_path": "a/fruit.json", "source_sha256": digest, "ordinal": 0},
+                  {"relative_path": "a/fruit.json", "source_sha256": digest, "ordinal": 2}]
+        rust = [{"path": "a/fruit.json", "source_file_sha256": digest, "ordinal": 0},
+                {"path": "a/fruit.json", "source_file_sha256": digest, "ordinal": 0}]
+        result = adapt_declaration_envelope(inventory, native, rust)
+        self.assertEqual(result["position_count"], 3)
+        self.assertEqual(result["positions"][0]["producer_position_zero_based"], 0)
+        self.assertEqual(result["positions"][1]["status"], "declared_invalid_case")
+        self.assertEqual(result["positions"][0]["rust"]["status"], "duplicate")
+        self.assertEqual(result["positions"][2]["rust"]["status"], "missing")
+        self.assertEqual(result["stage_schedule"], "unavailable_without_explicit_stage_declaration")
+        self.assertEqual(len(result["problems"]), 1)
+        self.assertIsNone(result["verdict"])
+
+    def test_lifecycle_rows_for_undeclared_sources_and_digest_mismatch_are_reported(self):
+        from lifecycle_coverage import adapt_declaration_envelope
+        declared_digest, changed_digest = "1" * 64, "2" * 64
+        inventory = {"files": [{"source": "fruit/a.json", "sha256": declared_digest,
+                                 "status": "ok", "original": 1}]}
+        native = [{"relative_path": "fruit/absent.json", "source_sha256": "3" * 64,
+                   "ordinal": 0},
+                  {"relative_path": "fruit/a.json", "source_sha256": changed_digest,
+                   "ordinal": 0}]
+        rust = [{"path": "fruit/absent.json", "source_file_sha256": "3" * 64,
+                 "ordinal": 0},
+                {"path": "fruit/a.json", "source_file_sha256": changed_digest,
+                 "ordinal": 0}]
+        result = adapt_declaration_envelope(inventory, native, rust)
+        orphans = result["problems"]
+        self.assertEqual(len(orphans), 4)
+        self.assertEqual({item["status"] for item in orphans},
+                         {"orphan_source_not_in_declarations"})
+        self.assertEqual({item["side"] for item in orphans}, {"native", "rust"})
+        self.assertEqual(result["positions"][0]["native"]["status"], "missing")
+        self.assertEqual(result["positions"][0]["rust"]["status"], "missing")
+
 
 if __name__ == "__main__":
     unittest.main()

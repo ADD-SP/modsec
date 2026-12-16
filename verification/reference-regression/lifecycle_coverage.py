@@ -13,6 +13,77 @@ RUST_RUNNER_STAGES = ("request_headers", "request_body", "response_headers",
                       "response_body", "logging")
 
 
+def adapt_declaration_envelope(inventory: dict[str, Any], native_records: list[Any],
+                               rust_records: list[Any]) -> dict[str, Any]:
+    """Passively reconcile adapt.py file receipts with producer rows.
+
+    adapt.py records original array ordinals as one-based; batch producers use
+    zero-based positions. We retain both explicitly and only join on immutable
+    path+digest plus that conversion. This does not infer a stage schedule.
+    """
+    by_source: dict[tuple[Any, Any], list[dict[str, Any]]] = defaultdict(list)
+    for side, records, path_key, digest_key in (
+            ("native", native_records, "relative_path", "source_sha256"),
+            ("rust", rust_records, "path", "source_file_sha256")):
+        for row in records:
+            if isinstance(row, dict):
+                by_source[(row.get(path_key), row.get(digest_key))].append(
+                    {"side": side, "row": row})
+    positions = []
+    problems = []
+    declared_sources: set[tuple[Any, Any]] = set()
+    for file_index, file in enumerate(inventory.get("files", [])):
+        if not isinstance(file, dict):
+            problems.append({"status": "malformed_declaration_file", "file_position": file_index})
+            continue
+        path, digest, count = file.get("source"), file.get("sha256"), file.get("original")
+        if not isinstance(path, str) or not isinstance(digest, str) or len(digest) != 64:
+            problems.append({"status": "source_identity_unavailable", "file": file})
+            continue
+        declared_sources.add((path, digest))
+        failures = {entry.get("ordinal") for entry in file.get("case_failures", [])
+                    if isinstance(entry, dict) and type(entry.get("ordinal")) is int}
+        candidates = by_source.get((path, digest), [])
+        if type(count) is not int or count < 0:
+            positions.append({"path": path, "sha256": digest, "status": "positions_unavailable",
+                              "file_status": file.get("status"), "native": [], "rust": []})
+            continue
+        for original_ordinal in range(1, count + 1):
+            producer_position = original_ordinal - 1
+            matched = {side: [item["row"] for item in candidates
+                              if item["side"] == side and item["row"].get("ordinal") == producer_position]
+                       for side in ("native", "rust")}
+            status = "declared_invalid_case" if original_ordinal in failures else "declared_position"
+            positions.append({"path": path, "sha256": digest,
+                "original_ordinal_one_based": original_ordinal,
+                "producer_position_zero_based": producer_position, "status": status,
+                "native": {"status": "missing" if not matched["native"] else
+                           "duplicate" if len(matched["native"]) > 1 else "observed",
+                           "rows": matched["native"]},
+                "rust": {"status": "missing" if not matched["rust"] else
+                         "duplicate" if len(matched["rust"]) > 1 else "observed",
+                         "rows": matched["rust"]}})
+        expected = set(range(count))
+        for item in candidates:
+            row = item["row"]
+            if type(row.get("ordinal")) is not int or row["ordinal"] not in expected:
+                problems.append({"status": "orphan_or_inconsistent_position", "side": item["side"],
+                                 "path": path, "sha256": digest, "row": row})
+    # A lifecycle row can be perfectly well-formed yet refer to a source absent
+    # from the declaration envelope. Do not silently lose it merely because no
+    # per-file pass could discover it.
+    for (path, digest), candidates in by_source.items():
+        if (path, digest) not in declared_sources:
+            for item in candidates:
+                problems.append({"status": "orphan_source_not_in_declarations",
+                                 "side": item["side"], "path": path,
+                                 "sha256": digest, "row": item["row"]})
+    return {"schema": "declaration-lifecycle-bridge-v1", "positions": positions,
+            "position_count": len(positions), "problems": problems,
+            "stage_schedule": "unavailable_without_explicit_stage_declaration",
+            "verdict": None}
+
+
 def adapt_rust_batch_records(records: list[dict[str, Any]]) -> dict[str, Any]:
     """Adapt retained `rust-batch-scope-v3` rows and their phase-call ledger.
 
