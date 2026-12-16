@@ -266,10 +266,22 @@ mod tests {
         let records = [(2, 10), (1, 9), (2, 10), (1, 100)];
         let expected = b"1:9\n1:100\n2:10\n2:10\n";
         assert_eq!(canonical_identity_bytes(&records), expected);
-        assert_eq!(sha256(expected).as_deref(), Some("8b7a6b62d9a2a0fb18e7d94348644d31de4429e8ec2e9382464566bf47a079c9"));
-        assert_eq!(canonical_identity_bytes(&records), canonical_identity_bytes(&[(2,10),(1,100),(1,9),(2,10)]));
-        assert_ne!(canonical_identity_bytes(&records), canonical_identity_bytes(&[(2,10),(1,100),(1,9)]));
-        assert_ne!(canonical_identity_bytes(&records), b"1:100\n1:9\n2:10\n2:10\n");
+        assert_eq!(
+            sha256(expected).as_deref(),
+            Some("8b7a6b62d9a2a0fb18e7d94348644d31de4429e8ec2e9382464566bf47a079c9")
+        );
+        assert_eq!(
+            canonical_identity_bytes(&records),
+            canonical_identity_bytes(&[(2, 10), (1, 100), (1, 9), (2, 10)])
+        );
+        assert_ne!(
+            canonical_identity_bytes(&records),
+            canonical_identity_bytes(&[(2, 10), (1, 100), (1, 9)])
+        );
+        assert_ne!(
+            canonical_identity_bytes(&records),
+            b"1:100\n1:9\n2:10\n2:10\n"
+        );
     }
 
     #[test]

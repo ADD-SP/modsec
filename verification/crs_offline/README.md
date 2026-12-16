@@ -348,3 +348,22 @@ binding remains outside this narrow KAT; it makes no claim about any official
 suite run.
 
 The named `synthetic-local-loader-kat-v1` uses `fruit-loader-manifest.json` as an external source-only declaration of the common profile root, engine setting, exact local fixture sources and include order. Rust's measured `SOURCE` receipt carries requested and resolved path bytes, canonical ancestry, ordered index, byte length and FNV byte observation from the actual loader reads. The validator checks all of these against the manifest-backed expected profile; FNV is not a cryptographic claim. Raw output remains retained. Native execution currently has no measured per-source read/ancestry receipt: native fixture/configuration identity is not proof of its actual file reads. This KAT is only benign synthetic local conformance. Full-profile integration still requires binding the applicable external profile manifest, settings and include order and obtaining appropriately measured Rust/native source evidence; it does not satisfy full CRS integration or compatibility obligations.
+# Fixed-profile enrollment aggregate comparison
+
+Run `python3 verification/crs_offline/compare_fixed_aggregates.py` for the
+fixed-name, hash-verified, load-only comparison of the native public-API probe
+and Rust enrollment readback. It builds/runs only these bounded startup modes,
+prints compared-field and difference names only, and reports a single-side
+failure as unavailable (the failing side is named). It never starts
+transactions, emits rules/IDs, accepts a profile path, or runs corpus tests.
+The current local run reports all 10 aggregate fields available and equal;
+this observation is specific to the installed sources and configuration.
+
+# 固定配置登记汇总比较
+
+运行 `python3 verification/crs_offline/compare_fixed_aggregates.py`，即可对
+native 公开 API 探针和 Rust 登记回读执行固定名称、哈希校验、仅加载比较。
+它只构建/运行受限启动模式，仅输出比较字段及差异名称；单侧失败报告为不可用
+并标明失败方。不会创建事务、输出规则/ID、接受配置路径或运行语料测试。
+当前本地执行结果为 10 个汇总字段均可用且相同；此观察仅适用于当前安装源码
+和配置。
