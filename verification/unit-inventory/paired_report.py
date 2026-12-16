@@ -103,15 +103,24 @@ def report(discovery, native, rust):
     for row in declared:
         key = identity_key(row["identity"])
         pair = comparison_by_key.get(key)
+        source = row.get("source") if isinstance(row.get("source"), dict) else {}
+        discovery_case = source.get("discovery_case") if isinstance(source.get("discovery_case"), dict) else {}
+        discovered = discovery_case.get("status")
+        case = source.get("case") if isinstance(source.get("case"), dict) else {}
+        expectation = ("assertable" if type(case.get("ret")) is int and case.get("ret") in (0, 1)
+                       else "invalid" if key[0] == "operators" else
+                       "assertable" if "output" in case and isinstance(case.get("output"), str)
+                       else "missing" if "output" not in case else "invalid")
         # The discovery ledger is the denominator. Attach the observations
         # that were (or were not) available for this exact declared identity;
         # never infer pairing success from a complete discovery inventory.
         declared_case_ledger.append({
             "identity": {**row["identity"], "sha256": row.get("source", {}).get("sha256")
                          if isinstance(row.get("source"), dict) else None},
-            "discovery_disposition": row.get("status"),
-            "disposition": row.get("status"),
+            "discovery_disposition": discovered or row.get("status"),
+            "disposition": pair.get("status") if pair else "unavailable",
             "pair_disposition": pair.get("status") if pair else "unavailable",
+            "expectation_availability": expectation,
             "native_observations": left.get(key, []),
             "rust_observations": right.get(key, []),
             "actuals_equal": pair.get("actuals_equal") if pair else None,
