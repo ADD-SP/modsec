@@ -1,0 +1,3 @@
+GET 29 fixtures; 23 common-observation matches; 6 differences
+POST 29 fixtures; 23 common-observation matches; 6 differences
+GET/POST common-observation control parity: True

@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD rejected ERROR Rules error. File: /tmp/t1625-current/T1625-paired/fixtures/tx-rule-comma.conf. Line: 2. Column: 114. Expecting an action, got:  Fig',setvar:TX.after=Pear"
