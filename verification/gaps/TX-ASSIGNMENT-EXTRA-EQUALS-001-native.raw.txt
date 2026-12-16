@@ -1,3 +1,5 @@
 -1|Rules error. File: /tmp/eq.rules. Line: 2. Column: 72. Expecting an action, got:  =rambutan"
 1|
 -1|Rules error. File: /tmp/eq.rules. Line: 2. Column: 74. Expecting an action, got:  =rambutan'"
+fixture value=lychee:rambutan result=1|
+fixture value='TX.label=lychee' result=-1|Rules error. File: /tmp/eq.rules. Line: 2. Column: 74. Expecting an action, got:  =lychee'"
