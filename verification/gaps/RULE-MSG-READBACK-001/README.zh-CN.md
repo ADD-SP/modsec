@@ -36,3 +36,11 @@ cargo test --locked -p modsec --test setvar_destination_macro rule_message_readb
 参与者配对运行完整材料保存在 `../RULE-MSG-RETAINED-LOGDATA-001/evidence-t1668/`（仅源码归档 SHA-256：`a820a8c22808018366a5a184e025c85fe9f1ee83bf14daa6ade69446291c2871`）。包含两端公开客户端源码、186 个相同物理夹具、native/BEFORE/AFTER 原始 stdout、stderr 与退出状态、锁文件、精确命令和环境记录、规范化观测、逐夹具比较及断言。BEFORE 为集成 #861 的 `f24ff26208b1861fdd9dc94274d4beec6be1b164`，AFTER 为 `591d5909618a96cf384e333e04d53cc9b1314410`。558 次调用均以 0 退出；并核验来源字节与每个物理夹具一致。这是参与者证据，不是独立验证。
 
 包含原始 #854 公开案例：#861 后直接保留的 `RULE.msg` 自引用在 BEFORE 已一致；普通赋值 `%{RULE.msg}` 再读回 TX 的行为在 BEFORE 为 `InvalidMacro`，AFTER 为 `copy=[feijoa]`。测量了字面量、模板、已存在空值、缺失和未声明消息，以及 SecAction/SecRule、未匹配和新鲜 PATCH/GET/PATCH 控制。186 个夹具规范化相等数从 BEFORE 113/186 增至 AFTER 133/186；21 项变化，其中 20 项改善，1 项从 `InvalidMacro` 变为更具体的 `MissingVariable`，没有相等转不等。剩余差异见证据报告，包括区分成员大小写及 RULE.logdata 缺失 TX 的行为；证据不支持全局折叠大小写或通用回退。本报告不构成独立验证完成或全面兼容性声明。
+
+## T-1668 配对后续（参与实现者证据）
+
+扩展的仅源码归档位于 `../RULE-MSG-RETAINED-LOGDATA-001/evidence-t1668/`，包含 `REPORT.md`、物理夹具清单、客户端、构建/运行脚本、原始输出及比较结果。同一物理输入由未修改的已安装 native v3.0.17 与 Rust BEFORE `f24ff26208b1861fdd9dc94274d4beec6be1b164` / AFTER `591d5909618a96cf384e333e04d53cc9b1314410` 执行，共记录 558 次调用。这是参与者测量，不是独立复验。Native 接受 186 个夹具中的 182 个，Rust 接受 184 个；规范化相等数分别为 BEFORE 113/186、AFTER 133/186；21 项变化中 20 项改善，没有从相等变不等。详细结果和例外见报告；进程退出码为 0 不代表语义成功。
+
+赋值执行家族的公开宿主结果显示 `RULE.msg` 字面/模板/缺失控制：native 与修正后 Rust 分别复制 `feijoa`、`fruit-pear`、存在但为空。仅保留数据投影是另一操作，#861 后已经一致。大小写变体 `RULE.MSG` 有区别：native 返回存在空值，而 Rust 点号写法可返回强类型 `InvalidMacro`；不得全局忽略大小写。普通 `RULE.logdata` 赋值且 TX 模板缺失仍是独立观测差异（native 为空，Rust 为 `MissingVariable`），本修复未静默接受该差异。报告保留两种读回写法、SecAction/SecRule、fresh PATCH/GET/PATCH 控制及后续可观察结果。
+
+永久 SecAction 回归位于 `setvar_destination_macro.rs`，断言点号与冒号选择器、字面元数据产生存在空值、缺失模板展开为 `-`、用 `&TX` 证明空值存在、下游消息/数据影响、SecRule 非空控制及新事务隔离。目标命令 `cargo test --locked -p modsec --test setvar_destination_macro` 在追加回归前的作者版本 aee5982567b869e572a7759b9f623faaaeebbec1 为 8 项通过；追加后的结果另在 PR 记录。仍需独立复验。

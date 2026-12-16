@@ -169,14 +169,34 @@ fn assignment_rhs_metadata_missing_nolog_nomatch_and_fresh_controls() {
 fn secaction_logdata_assignment_readback_is_present_empty_but_secrule_is_declared() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:99861,phase:1,pass,nolog,logdata:'literal',setvar:TX.literal=%{RULE.logdata},setvar:TX.template=%{RULE:logdata}\"\n",
+        "SecAction \"id:99861,phase:1,pass,nolog,setvar:TX.fruit=pear,logdata:'literal',setvar:TX.literal=%{RULE.logdata},setvar:TX.template=%{RULE:logdata}\"\n",
+        "SecAction \"id:99863,phase:1,pass,nolog,logdata:'literal',setvar:TX.missing=%{RULE:logdata}-%{TX.absent}\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:99862,phase:1,pass,nolog,logdata:'fruit-apple',setvar:TX.rule=%{RULE:logdata}\"\n",
+        "SecRule &TX:literal \"@eq 1\" \"id:99864,phase:1,pass,log,msg:empty-literal,logdata:'literal-copy=%{TX.literal}'\"\n",
+        "SecRule &TX:template \"@eq 1\" \"id:99865,phase:1,pass,log,msg:empty-template,logdata:'template-copy=%{TX.template}'\"\n",
+        "SecRule TX:missing \"@streq -\" \"id:99866,phase:1,pass,log,msg:missing-template,logdata:'missing-copy=%{TX.missing}'\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("literal").unwrap(), Some(b"".as_slice()));
     assert_eq!(tx.tx_get("template").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.tx_get("missing").unwrap(), Some(b"-".as_slice()));
     assert_eq!(tx.tx_get("rule").unwrap(), Some(b"fruit-apple".as_slice()));
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        vec![99864, 99865, 99866]
+    );
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("empty-literal"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("literal-copy="));
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("template-copy="));
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("missing-copy=-"));
+
+    // A new transaction starts without the prior transaction's TX assignments.
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("literal").unwrap(), Some(b"".as_slice()));
+    assert_eq!(fresh.tx_get("missing").unwrap(), Some(b"-".as_slice()));
 }
 
 #[test]
