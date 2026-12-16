@@ -12,7 +12,7 @@ SecRule REQUEST_METHOD "@streq GET" "id:993201,phase:1,pass,log,msg:''"
 ```
 
 - Unmodified installed ModSecurity v3.0.17, verified with `pkg-config --modversion modsecurity` => `3.0.17`: `/usr/local/bin/modsec-rules-check /tmp/msg-empty.conf` rejects (`Loaded -1 rules`, line 3, `syntax error, unexpected end of file`, exit 255). This is load-time rejection; there is no rule execution or message/log effect.
-- Original Rust implementation at discovery revision `0acdfbdfdde1b8d40b93e702baa5019db800317f` accepted the source: its SecRule compiler tested the raw argument for equality with the empty string before quote removal, so the literal `''` bypassed the check. The same flaw existed in SecAction. It could retain an empty message value. The current regression test exercises both declarations and verifies rejection with typed `LoadErrorKind::Syntax`.
+- Original Rust implementation at PR parent `72832643f533af2ef773c1764be6fc6bbb8dab15` accepted the source in an external public-API consumer: it printed `ACCEPT` (exit 0). On the fixed tree the same consumer and source printed `REJECT: line 2: msg requires a non-empty value` (exit 2). Permanent regressions assert typed `LoadErrorKind::Syntax` rejection for SecRule and SecAction.
 - Fixed Rust behavior rejects the declarations with typed load errors. The diagnostic wording is not required to match native wording.
 
 The minimum rule above is the discriminator: it differs from the accepted spelling only in the empty single-quoted `msg` value. The SecAction form below was separately checked because it shares action metadata parsing, but is not inferred from the SecRule result.
@@ -28,26 +28,16 @@ CONFIG
 modsec-rules-check /tmp/msg-empty.conf
 ```
 
-Rust before/after reproduction uses this same configuration, written as a
-string by the permanent public-API regression in
-`crates/modsec/src/lib.rs::empty_literal_message_tests` (the generated
-consumer is the test itself):
+External Rust public-API consumer source (`/tmp/empty-msg-consumer/src/main.rs`):
 
-```sh
-cargo test -p modsec --lib empty_literal_message_tests --locked
+```rust
+use modsec::Engine;
+fn main() {
+ let config = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:993201,phase:1,pass,log,msg:''\"\n";
+ match Engine.load(config) { Ok(_) => println!("ACCEPT"), Err(e) => { println!("REJECT: {e}"); std::process::exit(2); } }
+}
 ```
-
-At the original discovery revision `0acdfbdfdde1b8d40b93e702baa5019db800317f`,
-the raw-argument check ran before quote removal, so `msg:''` passed that check
-for both rule kinds; this is confirmed by the original code, not a retained
-pre-fix executable run. To reproduce there, check out that SHA and run a public
-`Engine::load` consumer asserting the minimal rule is accepted. At fixed revision
-`5eba6c651386c4f9a69ee7a6b7500ade7e8039b2`, the permanent regression has 2
-passing tests and requires `LoadErrorKind::Syntax` for both. The native tool is the
-unmodified installed v3.0.17 public rules checker, version confirmed above;
-it rejects the identical SecRule physical config (exit 255, `Loaded -1 rules`,
-EOF syntax diagnostic). Its SecAction probe has the same load rejection. These
-are load-only observations, not execution comparisons.
+Reproduce parent with `git worktree add --detach /tmp/modsec-before 72832643f533af2ef773c1764be6fc6bbb8dab15`, point consumer dependency to `/tmp/modsec-before/crates/modsec`, then run `(cd /tmp/empty-msg-consumer && cargo run --offline)`: `ACCEPT`, exit 0. Point to `/workspace/crates/modsec` and repeat: `REJECT: line 2: msg requires a non-empty value`, exit 2. Same consumer and physical source; actual before/after result.
 
 Reproduce Rust checks from repository root:
 
