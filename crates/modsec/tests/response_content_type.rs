@@ -263,3 +263,29 @@ fn absent_content_type_is_an_empty_scalar_for_direct_and_assigned_predicates() {
     assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(fresh.tx_get("kind").unwrap(), None);
 }
+
+#[test]
+fn response_content_type_count_is_a_distinct_numeric_target() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &RESPONSE_CONTENT_TYPE \"@eq 1\" \"id:53740,phase:3,pass,nolog,setvar:TX.seen=1\"\n",
+        "SecRule TX:seen \"@streq 1\" \"id:53741,phase:3,deny,status:481\"\n",
+    )).unwrap();
+    for (headers, expected) in [
+        // Scalar variables are represented by one scalar slot even when their
+        // byte value is empty; this is intentionally not header cardinality.
+        (None, true),
+        (Some(&[][..]), true),
+        (Some(&[Header { name: b"Content-Type", value: b"text/pear; charset=utf-8" }][..]), true),
+        (Some(&[
+            Header { name: b"Content-Type", value: b"text/plum" },
+            Header { name: b"Content-Type", value: b"text/pear" },
+        ][..]), true),
+    ] {
+        let request = headers.map_or_else(|| Request::new("GET"), |h| Request::new("GET").with_response_headers(h));
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_response_headers().unwrap(), if expected {
+            Outcome::Deny { status: 481, rule_id: 53741 }
+        } else { Outcome::Continue });
+    }
+}

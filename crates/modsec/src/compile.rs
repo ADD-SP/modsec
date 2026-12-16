@@ -1393,6 +1393,7 @@ pub(super) fn compile(
                         "RESPONSE_HEADERS",
                         "REQUEST_HEADERS_NAMES",
                         "RESPONSE_HEADERS_NAMES",
+                        "RESPONSE_CONTENT_TYPE",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "MULTIPART_NAME",
@@ -2097,7 +2098,7 @@ pub(super) fn compile(
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "request header count supports numeric and ordinary string operators",
+                                "collection count supports numeric and ordinary string operators",
                             ));
                         }
                     };
