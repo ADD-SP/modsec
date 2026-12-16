@@ -378,6 +378,10 @@ impl LoadError {
     pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
         self.diagnostic_range.as_deref()
     }
+    /// Typed reason when a `SecWebAppId` operand was rejected.
+    pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
+        self.web_app_id_cause
+    }
 }
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -2599,6 +2603,15 @@ impl Engine {
                     }
                     "SecWebAppId" => {
                         let value = directive.body.trim();
+                        let reject = |cause, span: std::ops::Range<usize>| {
+                            let mut error = LoadError::new(line, "invalid SecWebAppId value");
+                            error.web_app_id_cause = Some(cause);
+                            error.diagnostic_range = logical.map_span(span, &source_map).ok().map(Box::new);
+                            error
+                        };
+                        let body_start = directive.body.as_ptr() as usize - text.as_ptr() as usize;
+                        let trim_start = directive.body.len() - directive.body.trim_start().len();
+                        let operand_start = body_start + trim_start;
                         // v3.0.17's effective WEBAPPID value retains the closing
                         // quote, despite accepting the opening quote as syntax.
                         // Preserve that observed behavior; the opening quote is
@@ -2606,15 +2619,18 @@ impl Engine {
                         let value = if value.starts_with('"') {
                             let quoted = value
                                 .strip_prefix('"')
-                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                                .ok_or_else(|| reject(WebAppIdError::UnclosedQuote, operand_start..text.len()))?;
                             let end = quoted
                                 .find('"')
-                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                                .ok_or_else(|| reject(WebAppIdError::UnclosedQuote, text.len()..text.len()))?;
                             // A trailing configuration comment is outside the literal;
                             // a hash within it remains part of the configured bytes.
                             let suffix = quoted[end + 1..].trim();
                             if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
-                                return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                                let cause = if end == 0 { WebAppIdError::EmptyQuotedValue } else { WebAppIdError::TrailingOperand };
+                                let suffix_offset = quoted[end + 1..].len() - quoted[end + 1..].trim_start().len();
+                                let range = if end == 0 { operand_start..(operand_start + 2).min(text.len()) } else { operand_start + end + 2 + suffix_offset..text.len() };
+                                return Err(reject(cause, range));
                             }
                             if directive
                                 .separator
@@ -2638,7 +2654,7 @@ impl Engine {
                                 value
                             }
                         } else if value.is_empty() {
-                            return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                            return Err(reject(WebAppIdError::EmptyValue, operand_start..operand_start));
                         } else {
                             value
                         };

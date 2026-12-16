@@ -1,6 +1,30 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn rejected_webappid_operands_have_typed_causes_and_physical_ranges() {
+    use modsec::WebAppIdError;
+    use std::error::Error;
+
+    for (input, cause, operand) in [
+        ("# poire é\r\nSecWebAppId \"\"", WebAppIdError::EmptyQuotedValue, "\"\""),
+        ("# poire é\r\nSecWebAppId \"Apple", WebAppIdError::UnclosedQuote, "\"Apple"),
+        ("# poire é\r\nSecWebAppId \"Apple\" Pear", WebAppIdError::TrailingOperand, "Pear"),
+    ] {
+        let error = Engine.load(input).unwrap_err();
+        assert_eq!(error.web_app_id_cause(), Some(cause));
+        let source = Error::source(&error).expect("typed cause is chained");
+        assert_eq!(source.downcast_ref::<WebAppIdError>(), Some(&cause));
+        let start = input.rfind(operand).unwrap();
+        let range = error.diagnostic_range().expect("physical range");
+        let expected = if cause == WebAppIdError::UnclosedQuote { input.len()..input.len() } else { start..start + operand.len() };
+        assert_eq!(range.start.byte, expected.start);
+        assert_eq!(range.end.byte, expected.end);
+        assert_eq!(range.start.line, 2);
+        assert_eq!(range.start.column, expected.start - input.rfind('\n').unwrap());
+    }
+}
+
+#[test]
 fn webappid_bare_label_accepts_leading_whitespace_and_blank_lines() {
     for source in [
         "  SecWebAppId mango\n",
