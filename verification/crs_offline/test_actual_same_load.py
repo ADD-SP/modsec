@@ -1,0 +1,69 @@
+"""Synthetic known-answer coverage for the exact fixed-client output formats."""
+import unittest
+
+from actual_same_load import fields
+
+
+class ActualLoadFieldTests(unittest.TestCase):
+    def test_native_full_aggregate_is_lossless(self):
+        line = ("load_instance=n-1 unique_nonmarkers=17 groups_by_phase=1, 2,3,4,5,6,7,8,9 "+
+                "invalid_phase=2 ids_sha256=" + "a" * 64 +
+                " missing_ids=3 chains=4 settings=On,Off,131072,65536,On")
+        instance, values = fields(line)
+        self.assertEqual(instance, "n-1")
+        self.assertEqual(values["groups_by_phase"], list(range(1, 10)))
+        self.assertEqual(values["id_multiset_sha256"], "a" * 64)
+        self.assertEqual(values["chain_starters"], 4)
+        self.assertEqual(values["request_body_no_files_limit"], "65536")
+
+    def test_rust_full_aggregate_preserves_option_settings_and_spaces(self):
+        line = ("load_instance=r-1 engine_on=Some(true) groups=45 groups_by_phase=[1, 2, 3] "+
+                "invalid_phase=0 id_multiset_sha256=" + "b" * 64 +
+                " missing_ids=0 chain_starters=6 request_body_access=Some(false) "+
+                "request_body_limit=Some(131072) request_body_no_files_limit=Some(65536) "+
+                "response_body_access=Some(true)")
+        instance, values = fields(line)
+        self.assertEqual(instance, "r-1")
+        self.assertEqual(values["groups_by_phase"], [1, 2, 3])
+        self.assertEqual(values["id_multiset_sha256"], "b" * 64)
+        self.assertEqual(values["chain_starters"], 6)
+        self.assertEqual(values["response_body_access"], "true")
+
+    def test_rejects_missing_contradictory_malformed_measurements(self):
+        valid = ("load_instance=r engine_on=Some(true) groups=1 groups_by_phase=[1] "+
+                 "invalid_phase=0 id_multiset_sha256=" + "c" * 64 +
+                 " missing_ids=0 chain_starters=0 request_body_access=Some(false) "+
+                 "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "+
+                 "response_body_access=Some(false)")
+        for output in (valid.replace("chain_starters=0 ", ""),
+                       valid.replace("groups_by_phase=[1]", "groups_by_phase=[x]"),
+                       valid + " groups=2", valid.replace("request_body_limit=Some(1)", "request_body_limit=1")):
+            with self.subTest(output=output), self.assertRaises(RuntimeError):
+                fields(output)
+
+    def test_rejects_valid_plus_malformed_duplicates_in_both_formats(self):
+        rust = ("load_instance=r engine_on=Some(true) groups=1 groups_by_phase=[1] "
+                "invalid_phase=0 id_multiset_sha256=" + "d" * 64 +
+                " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
+                "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "
+                "response_body_access=Some(false)")
+        native = ("load_instance=n unique_nonmarkers=1 groups_by_phase=1,2,3 "
+                  "invalid_phase=0 ids_sha256=" + "e" * 64 +
+                  " missing_ids=0 chains=0 settings=On,Off,1,1,On")
+        malformed = (
+            rust + " groups=bogus",
+            rust + " groups_by_phase=[x]",
+            rust + " id_multiset_sha256=bad",
+            rust + " request_body_limit=Some(nope)",
+            native + " unique_nonmarkers=bogus",
+            native + " groups_by_phase=1,x",
+            native + " ids_sha256=bad",
+            native + " settings=On,Off,bad,1,On",
+        )
+        for output in malformed:
+            with self.subTest(output=output), self.assertRaises(RuntimeError):
+                fields(output)
+
+
+if __name__ == "__main__":
+    unittest.main()

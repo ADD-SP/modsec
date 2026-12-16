@@ -14,21 +14,76 @@ HERE = Path(__file__).resolve().parent
 
 
 def fields(output):
-    # Only allowlisted aggregate metadata is retained; never print raw tool output.
-    allowed = ("groups", "unique_nonmarkers", "groups_by_phase", "invalid_phase",
-               "id_multiset_sha256", "ids_sha256", "chains", "missing_ids", "settings")
-    return {key: value for key, value in re.findall(r"([a-z_]+)=([^\s]+)", output)
-            if key in allowed}
+    """Parse a complete known client record, retaining all observed aggregates."""
+    def one(pattern, name, keys=None):
+        # Count field labels independently of value validity: a good copy must
+        # not hide a malformed second occurrence from the value regex.
+        keys = keys or (name,)
+        labels = re.findall(r"(?<!\S)(?:" + "|".join(map(re.escape, keys)) + r")=", output)
+        if len(labels) != 1:
+            raise RuntimeError("client omitted or duplicated required measurement: " + name)
+        found = re.findall(pattern, output)
+        if len(found) != 1:
+            raise RuntimeError("client omitted or contradicted required measurement: " + name)
+        value = found[0]
+        if isinstance(value, tuple):
+            nonempty = [part for part in value if part]
+            if len(nonempty) != 1: raise RuntimeError("malformed measurement: " + name)
+            value = nonempty[0]
+        return value.strip()
+
+    instance = one(r"(?:^|\s)load_instance=([A-Za-z0-9_-]+)", "load_instance")
+    if "engine_on" in output:
+        values = {
+            "groups": one(r"(?:^|\s)groups=(\d+)", "groups"),
+            "groups_by_phase": one(r"(?:^|\s)groups_by_phase=\[([0-9, ]+)\]", "groups_by_phase"),
+            "invalid_phase": one(r"(?:^|\s)invalid_phase=(\d+)", "invalid_phase"),
+            "id_multiset_sha256": one(r"(?:^|\s)id_multiset_sha256=([0-9a-f]{64})", "id_multiset_sha256"),
+            "missing_ids": one(r"(?:^|\s)missing_ids=(\d+)", "missing_ids"),
+            "chain_starters": one(r"(?:^|\s)chain_starters=(\d+)", "chain_starters"),
+        }
+        for k in ("engine_on", "request_body_access", "request_body_limit",
+                  "request_body_no_files_limit", "response_body_access"):
+            values[k] = one(r"(?:^|\s)" + k + r"=Some\(([^()]*)\)", k)
+        try:
+            values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
+            if not values["groups_by_phase"]: raise ValueError("empty phase array")
+            for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
+                values[key] = int(values[key])
+        except ValueError as exc:
+            raise RuntimeError("malformed measurement: numeric aggregate") from exc
+        return instance, values
+    values = {
+        "groups": int(one(r"(?:^|\s)unique_nonmarkers=(\d+)", "unique_nonmarkers")),
+        "groups_by_phase": one(r"(?:^|\s)groups_by_phase=([0-9, ]+)", "groups_by_phase"),
+        "invalid_phase": int(one(r"(?:^|\s)invalid_phase=(\d+)", "invalid_phase")),
+        "id_multiset_sha256": one(r"(?:^|\s)ids_sha256=([0-9a-f]{64})", "ids_sha256"),
+        "missing_ids": int(one(r"(?:^|\s)missing_ids=(\d+)", "missing_ids")),
+        "chain_starters": int(one(r"(?:^|\s)chains=(\d+)", "chains")),
+    }
+    try:
+        values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
+        if not values["groups_by_phase"]: raise ValueError("empty phase array")
+        for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
+            values[key] = int(values[key])
+    except ValueError as exc:
+        raise RuntimeError("malformed measurement: numeric aggregate") from exc
+    settings = one(r"(?:^|\s)settings=([A-Za-z0-9,]+)", "settings").split(",")
+    if len(settings) != 5: raise RuntimeError("partial effective settings")
+    if settings[0] not in ("On", "Off") or settings[1] not in ("On", "Off") or settings[4] not in ("On", "Off"):
+        raise RuntimeError("malformed effective setting")
+    if any(not item.isdigit() for item in settings[2:4]):
+        raise RuntimeError("malformed effective setting")
+    values.update(dict(zip(("engine_on", "request_body_access", "request_body_limit",
+                           "request_body_no_files_limit", "response_body_access"), settings)))
+    return instance, values
 
 
 def launch(argv):
     proc = subprocess.run(argv, cwd=ROOT, text=True, capture_output=True, check=False)
     if proc.returncode:
         raise RuntimeError("fixed load client unavailable")
-    match = re.search(r"load_instance=([^\s]+)", proc.stdout)
-    if not match:
-        raise RuntimeError("client omitted measured load-instance identity")
-    return match.group(1), fields(proc.stdout)
+    return fields(proc.stdout)
 
 
 def main():

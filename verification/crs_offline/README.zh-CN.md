@@ -225,3 +225,9 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 
 运行元数据 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`。测试使用合成回执和实际固定配置声明，只验证关联逻辑，不证明引擎加载或 CRS 兼容性；不会输出规则语料。
 运行 `python3 verification/crs_offline/actual_same_load.py` 可执行有界的真实仅加载演示：分别调用现有固定配置 Rust 与 native 客户端各一次，记录进程级加载实例标识及允许的汇总观测，并关联到固定声明。Rust 客户端报告现有的 29 次读取计数和根文件字节匹配结果；此适配器不暴露逐文件字节。Native 源文件读取收据及事务来源仍不可用。这是两次独立加载，并非同一次共享加载。报告仅输出汇总元数据和摘要。
+
+#### 保留实测字段与 T1050 修正
+
+此前 #768 实现关联了进程/加载身份，却只保留了每个客户端汇总数据的子集，因而无法审查完整阶段计数、ID 摘要、链总数及有效设置。`actual_same_load.fields()` 现在要求每项必需字段恰好出现一次且格式有效，并将完整观测保留在其原始加载实例上：完整阶段数组（包含 Rust/native 两种空格形式）、SHA-256 键、链计数及五项 Rust 有效设置。重复矛盾、格式错误或设置不完整均拒绝；不会从声明填补测量值。Native 读取回执及来源信息仍明确不可用，不会从汇总计数推断来源或一致性。
+
+运行精确格式合成 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'`；关联回归：`python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`。KAT 覆盖完整 Rust/native 客户端记录，以及缺失、格式错误、重复和矛盾字段的反例。§5.5 记录为 `verification/gaps/T1050-startup-aggregate-retention.md`。真实关联结果仅使用经审查的固定配置启动、仅加载客户端；不读取场景内容，也不执行事务。
