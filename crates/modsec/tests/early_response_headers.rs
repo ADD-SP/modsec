@@ -47,9 +47,18 @@ fn anchored_response_header_name_regex_reads_values_and_names() {
         "SecRule RESPONSE_HEADERS_NAMES:/^X-Note$/ \"@streq X-Note\" \"id:981398,phase:3,pass,log,setvar:TX.name=%{MATCHED_VAR}\"\n",
     )).unwrap();
     let headers = [
-        Header { name: b"X-Note", value: b"quince" },
-        Header { name: b"Content-Type", value: b"persimmon" },
-        Header { name: b"X-Note", value: b"lychee" },
+        Header {
+            name: b"X-Note",
+            value: b"quince",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"persimmon",
+        },
+        Header {
+            name: b"X-Note",
+            value: b"lychee",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     tx.process_request_headers().unwrap();
