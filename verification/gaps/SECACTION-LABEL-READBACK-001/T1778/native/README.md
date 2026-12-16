@@ -27,3 +27,14 @@ Native sources/licenses/advisories checked by public release archive hash, insta
 
 # 中文摘要
 本证据仅为参与设计者对未修改本地 v3.0.17 的公开 C++ API 实测，不是独立复验。245 个合成果实标签配置中 243 接受、2 拒绝；每种加载 API 972 个新事务。相同物理文件经路径加载与文本加载的原始输出完全一致。后声明的同阶段 nolog 抑制独立 SecAction 的保留消息及回调；log 允许消息；显式控制优先。缺省或展开为空的消息不产生事件，TX 写入和后续读取仍保留。其他阶段默认不影响本阶段。重复阶段默认及字面空 msg 拒绝，而重复 SecAction ID 实测接受，不扩展重复声明语义修复范围。作者提供的原始四行配置完整保留，其读规则同样继承 nolog，因此无事件不能单独证明条件匹配；矩阵另用显式 log 读取规则区分正负输入。历史原始制品无法访问，重构文件不冒充历史原件。命令、源程序、物理配置、版本、原始结果和局限全部保留；不包含可执行二进制。未测 Rust，不声称全量兼容、关闭 Gap、安全证明或验收通过。
+
+## Rust author-side before/after probe
+
+The source-only `rust_probe.rs`, manifest template and lockfile, raw stdout, and exact shared config are retained next to this README. I wrote this short public-API consumer; no Designer script or binary was executed. The input SHA-256 is `9a60a7e7accf41ad320549cd2d590ad32fe39faefc167f7fca264cfbb9b9dda0` in both checkout copies. Base `82edd4b630c730319e76670b4de60cd4304a8ea7` output contains the source event `973301|loquat-source|quince`; updated Rust `0f0c07ea92c550929286aff3df7aef73fa60c289` suppresses that event while preserving `973390|method-quince|` and `973391|uri-quince|`. Both return phase1 `Continue`. This is an author-side one-fixture observation, not independent verification or broad parity.
+
+Allowlisted environment: Linux 6.8.0-155-generic x86_64; rustc 1.100.1 (20ddd0171 2026-11-25); Cargo 1.100.0 (3acc79c0c 2026-11-05); stable debug build, offline dependency resolution, separate fresh `CARGO_TARGET_DIR`s. Reproduction from an extracted evidence directory: create a temporary crate from `rust-probe.Cargo.toml.template`, replace `REPLACE_WITH_CHECKOUT` with the respective checkout path, place `rust_probe.rs` at `src/main.rs`, use the preserved `rust-probe.Cargo.lock` as `Cargo.lock`, and run:
+
+    CARGO_TARGET_DIR=/tmp/t1778-before-probe-target cargo run --manifest-path /tmp/t1778-probe/Cargo.toml --offline -- <same fixture path>
+    CARGO_TARGET_DIR=/tmp/t1778-after-probe-target cargo run --manifest-path /tmp/t1778-probe/Cargo.toml --offline -- <same fixture path>
+
+The respective raw stdout captures include Cargo's compiler/run lines and the probe's unnormalized public observations. Baseline and updated-source config bytes are SHA-256 identical. Native paired results in the preceding section independently use their own two public C++ consumers; no claim that the Rust probe replicates the complete 245-file matrix.

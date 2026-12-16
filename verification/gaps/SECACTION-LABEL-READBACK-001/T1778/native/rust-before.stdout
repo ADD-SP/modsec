@@ -1,0 +1,7 @@
+   Compiling t1778-probe v0.1.0 (/tmp/t1778-probe)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running `/tmp/t1778-before-probe-target/debug/t1778-probe /tmp/t1778-before/verification/gaps/SECACTION-LABEL-READBACK-001/T1778/native/fixtures/default-after-nolog-p1-inherit-ordinary.conf`
+phase1=Continue
+973301|loquat-source|quince
+973390|method-quince|
+973391|uri-quince|

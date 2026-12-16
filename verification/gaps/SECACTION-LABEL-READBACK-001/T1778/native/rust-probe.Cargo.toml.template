@@ -1,0 +1,6 @@
+[package]
+name = "t1778-probe"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+modsec = { path = "REPLACE_WITH_CHECKOUT/crates/modsec" }
