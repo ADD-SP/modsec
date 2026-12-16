@@ -98,15 +98,20 @@ pub trait Variable: Send + Sync + fmt::Debug {
     /// Resolve values with optional observable collection keys. Existing scalar
     /// providers need only implement `resolve`; collection providers may override.
     /// A registered scalar can also be used by a direct matching rule's retained
-    /// ordinary `msg` and `logdata` via `%{NAME}`. That route accepts at most one unkeyed value;
-    /// missing/known-empty values render as empty bytes and provider failures
-    /// remain typed transaction errors. Ordinary non-chain TX assignments also
-    /// support a whole scalar RHS, such as `setvar:tx.fruit=%{NAME}`, with a
-    /// static destination. Resolution is lazy at each effective action slot,
-    /// using the current request and extension context. Returned bytes are data,
-    /// not another macro template; failure leaves the destination unchanged.
-    /// Provider collections, mixed RHS templates, relative assignments, dynamic
-    /// destinations and chain assignments are not supported by this prototype.
+    /// ordinary `msg` and `logdata` via `%{NAME}`. Bare selectors accept at
+    /// most one unkeyed value; retained logdata also supports a static keyed
+    /// selector. Ordinary non-chain TX assignments support a complete RHS such
+    /// as `setvar:tx.fruit=%{NAME}` and a static keyed selector such as
+    /// `%{NAME:key}`. A missing key or zero-valued bare selector yields empty
+    /// bytes. Multiple values, keyed values in a bare scalar, or ambiguous key
+    /// selection return typed transaction errors; a failed assignment leaves
+    /// its destination unchanged. Resolution is lazy at each effective action
+    /// slot, using the current request and extension context. Returned bytes are
+    /// data, not another macro template. Mixed RHS templates, relative or
+    /// dynamic destinations, and chain assignments are unsupported and rejected
+    /// during rule loading; retained registered-variable message expansion is
+    /// likewise limited to ordinary non-chain rules. This is Rust extension
+    /// behavior, not a claim of native provider parity.
     fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
         self.resolve(selector).map(|values| {
             values

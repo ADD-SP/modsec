@@ -11,12 +11,13 @@ The example fixture is deliberately byte-oriented: a collection yields `pear` an
 ```rust
 use modsec::{Engine, Observer, Request};
 use std::sync::{Arc, Mutex};
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 struct Writes(Arc<Mutex<Vec<(usize, Vec<u8>)>>>);
 impl Observer for Writes {
     fn on_chain_tx_assignment(&self, e: modsec::ChainTxAssignment<'_>) {
         self.0.lock().unwrap().push((e.member_position, e.value.to_vec()));
     }
+    fn on_phase(&self, _event: modsec::PhaseEvent) {}
 }
 let observer = Writes::default();
 let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,pass,nolog,chain\"\n", "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=pear\"\n"))?.with_phase_observer(observer.clone());
