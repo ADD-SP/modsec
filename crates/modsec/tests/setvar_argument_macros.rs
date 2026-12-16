@@ -585,7 +585,7 @@ fn automatic_query_and_explicit_host_form_aggregate_readback_survives_phases_and
             b"ARGS_GET:fruit",
             b"ARGS_POST:fruit",
         ] {
-            assert_eq!(tx.readback(selector).unwrap().is_some(), true);
+            assert!(tx.readback(selector).unwrap().is_some());
         }
         let values = tx.readback(b"ARGS:fruit").unwrap().unwrap();
         assert_eq!(
