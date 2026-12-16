@@ -195,19 +195,13 @@ fn registered_target_match_is_retained_for_macro_expansion_and_is_transaction_lo
 
     let mut second = rules.transaction(Request::new("GET"));
     assert!(second.messages().is_empty());
-    assert_eq!(
-        second.process_request_headers().unwrap(),
-        Outcome::Continue
-    );
+    assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(second.messages().len(), 1);
     assert_eq!(
         second.messages()[0].message.as_deref(),
         Some("fruit selected")
     );
-    assert_eq!(
-        second.messages()[0].logdata.as_deref(),
-        Some("FRUIT=plum")
-    );
+    assert_eq!(second.messages()[0].logdata.as_deref(), Some("FRUIT=plum"));
     let negative = Engine.load_with_config(
         "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:9986,phase:1,pass,log,msg:'not selected'\"\n",
         &config,
