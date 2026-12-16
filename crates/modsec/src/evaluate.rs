@@ -1791,10 +1791,14 @@ pub(super) fn request_headers(
                         ))
                         && !leaf_matched_contexts.is_empty()
                     {
-                        leaf_matched_contexts
+                        let effects: Vec<_> = leaf_matched_contexts
                             .iter()
                             .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                            .collect()
+                            .collect();
+                        // Candidate contexts already carry the native
+                        // evaluation order. Preserve it for TX side effects;
+                        // the singular match context is intentionally separate.
+                        effects
                     } else {
                         Vec::new()
                     };
@@ -1892,6 +1896,9 @@ pub(super) fn request_headers(
             state.update_highest_severity(severity);
         }
         if let Some(severity) = &rule.severity {
+            state.update_highest_severity(severity);
+        }
+        for severity in &rule.severity_updates {
             state.update_highest_severity(severity);
         }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
@@ -2141,6 +2148,33 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    // TX scalar assignments may consume the currently selected
+                    // GLOBAL member, as used by ordinary message/readback rules.
+                    if let Some(rest) = expression
+                        .get(..10)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
+                        .map(|_| &expression[10..])
+                        && let Some(separator) = rest.iter().position(|b| *b == b'=')
+                    {
+                        let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
+                        if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
+                            let name = std::str::from_utf8(name).map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            let value = state.expand_global_setvar_value(
+                                rhs,
+                                matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                                Some(request.method()),
+                                Some(request),
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                            )?;
+                            state.set_bytes(name, value)?;
+                            continue;
+                        }
+                    }
                     let observed_tx_deletion = if tx_regex_matches.is_empty() && !is_chain {
                         expression
                             .get(..11)
@@ -2467,10 +2501,52 @@ pub(super) fn request_headers(
                                         })
                                 )
                             {
-                                matched_values
-                                    .iter()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                                    .collect()
+                                {
+                                    let mut effects: Vec<_> = matched_values
+                                        .iter()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                        .collect();
+                                    // The native keyed request-header selector
+                                    // retains the normal first match, but TX
+                                    // writes replay candidates in reverse order.
+                                    let keyed_request_header = matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|selector| {
+                                                selector.split_once(':').is_some_and(|(family, key)| {
+                                                    family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
+                                                })
+                                            })
+                                    );
+                                    if keyed_request_header {
+                                        // Preserve selector/candidate interleaving across
+                                        // different header names. Native replay reverses
+                                        // duplicates within a key, not the flattened union.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] {
+                                                continue;
+                                            }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            let values: Vec<_> = indexes
+                                                .iter()
+                                                .map(|&i| effects[i].0)
+                                                .rev()
+                                                .collect();
+                                            for (&i, value) in indexes.iter().zip(values) {
+                                                effects[i].0 = value;
+                                                done[i] = true;
+                                            }
+                                        }
+                                    }
+                                    effects
+                                }
                             } else {
                                 Vec::new()
                             };
@@ -2649,11 +2725,25 @@ pub(super) fn request_headers(
                     );
                 }
                 RuleAction::InitGlobal { key } => {
-                    // Initcol changes the selector for following rules in this phase.
-                    // Keep the pending value too so a terminating action retains its
-                    // established commit behavior.
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => Vec::new(),
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    // Initcol changes the selector for following rules in this
+                    // phase. Retain pending state for terminating actions too.
+                    // Native v3.0.17 maps absent/empty macro expansion to the
+                    // empty GLOBAL namespace, unlike the IP initializer.
+                    let key = String::from_utf8(expanded)
+                        .map_err(|_| StateError::InvalidCollectionKey)?
+                        .to_ascii_lowercase();
                     *global_collection_key = Some(key.clone());
-                    pending_global_key = Some(key.clone());
+                    pending_global_key = Some(key);
                 }
                 RuleAction::InitResource { key } => {
                     let expanded =
@@ -3075,6 +3165,7 @@ mod tests {
                 version: None,
                 revision: None,
                 severity: None,
+                severity_updates: Vec::new(),
                 default_severity: None,
                 accuracy: None,
                 maturity: None,
@@ -3107,6 +3198,7 @@ mod tests {
                 version: None,
                 revision: None,
                 severity: None,
+                severity_updates: Vec::new(),
                 default_severity: None,
                 accuracy: None,
                 maturity: None,
@@ -3139,6 +3231,7 @@ mod tests {
                 version: None,
                 revision: None,
                 severity: None,
+                severity_updates: Vec::new(),
                 default_severity: None,
                 accuracy: None,
                 maturity: None,
@@ -3305,6 +3398,7 @@ mod tests {
             version: None,
             revision: None,
             severity: None,
+            severity_updates: Vec::new(),
             default_severity: None,
             accuracy: None,
             maturity: None,

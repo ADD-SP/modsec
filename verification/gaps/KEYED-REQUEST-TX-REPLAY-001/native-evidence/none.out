@@ -1,0 +1,126 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	15
+PHASE	two	1	1	1
+MESSAGE	two	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	two	71120	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Quince
+MESSAGE	two	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	two	71122	reader	n=TX:fruitv;v=Quince
+MESSAGE	two	71123	reader	n=TX:fruithits;v=2
+MESSAGE	two	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:x-PEAR-basket:Plum|REQUEST_HEADERS:X-Pear-Basket:Quince
+MESSAGE	two	71220	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Quince
+MESSAGE	two	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	two	71222	reader	n=TX:upperv;v=Quince
+MESSAGE	two	71223	reader	n=TX:upperhits;v=2
+MESSAGE	two	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:x-PEAR-basket:Plum|REQUEST_HEADERS:X-Pear-Basket:Quince
+MESSAGE	two	71999	complete	
+PHASE	two_reverse	1	1	1
+MESSAGE	two_reverse	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	two_reverse	71120	direct	n=REQUEST_HEADERS:x-PEAR-basket;v=Plum
+MESSAGE	two_reverse	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:x-PEAR-basket
+MESSAGE	two_reverse	71122	reader	n=TX:fruitv;v=Plum
+MESSAGE	two_reverse	71123	reader	n=TX:fruithits;v=2
+MESSAGE	two_reverse	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:x-PEAR-basket:Plum
+MESSAGE	two_reverse	71220	direct	n=REQUEST_HEADERS:x-PEAR-basket;v=Plum
+MESSAGE	two_reverse	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:x-PEAR-basket
+MESSAGE	two_reverse	71222	reader	n=TX:upperv;v=Plum
+MESSAGE	two_reverse	71223	reader	n=TX:upperhits;v=2
+MESSAGE	two_reverse	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:x-PEAR-basket:Plum
+MESSAGE	two_reverse	71999	complete	
+PHASE	three	1	1	1
+MESSAGE	three	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	three	71120	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Quince
+MESSAGE	three	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	three	71122	reader	n=TX:fruitv;v=Quince
+MESSAGE	three	71123	reader	n=TX:fruithits;v=3
+MESSAGE	three	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:X-pear-BASKET:Guava|REQUEST_HEADERS:x-PEAR-basket:Plum|REQUEST_HEADERS:X-Pear-Basket:Quince
+MESSAGE	three	71220	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Quince
+MESSAGE	three	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	three	71222	reader	n=TX:upperv;v=Quince
+MESSAGE	three	71223	reader	n=TX:upperhits;v=3
+MESSAGE	three	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:X-pear-BASKET:Guava|REQUEST_HEADERS:x-PEAR-basket:Plum|REQUEST_HEADERS:X-Pear-Basket:Quince
+MESSAGE	three	71999	complete	
+PHASE	three_reverse	1	1	1
+MESSAGE	three_reverse	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	three_reverse	71120	direct	n=REQUEST_HEADERS:X-pear-BASKET;v=Guava
+MESSAGE	three_reverse	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:X-pear-BASKET
+MESSAGE	three_reverse	71122	reader	n=TX:fruitv;v=Guava
+MESSAGE	three_reverse	71123	reader	n=TX:fruithits;v=3
+MESSAGE	three_reverse	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:x-PEAR-basket:Plum|REQUEST_HEADERS:X-pear-BASKET:Guava
+MESSAGE	three_reverse	71220	direct	n=REQUEST_HEADERS:X-pear-BASKET;v=Guava
+MESSAGE	three_reverse	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:X-pear-BASKET
+MESSAGE	three_reverse	71222	reader	n=TX:upperv;v=Guava
+MESSAGE	three_reverse	71223	reader	n=TX:upperhits;v=3
+MESSAGE	three_reverse	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:x-PEAR-basket:Plum|REQUEST_HEADERS:X-pear-BASKET:Guava
+MESSAGE	three_reverse	71999	complete	
+PHASE	three_mixed	1	1	1
+MESSAGE	three_mixed	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	three_mixed	71120	direct	n=REQUEST_HEADERS:x-PEAR-basket;v=Plum
+MESSAGE	three_mixed	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:x-PEAR-basket
+MESSAGE	three_mixed	71122	reader	n=TX:fruitv;v=Plum
+MESSAGE	three_mixed	71123	reader	n=TX:fruithits;v=3
+MESSAGE	three_mixed	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:X-pear-BASKET:Guava|REQUEST_HEADERS:x-PEAR-basket:Plum
+MESSAGE	three_mixed	71220	direct	n=REQUEST_HEADERS:x-PEAR-basket;v=Plum
+MESSAGE	three_mixed	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:x-PEAR-basket
+MESSAGE	three_mixed	71222	reader	n=TX:upperv;v=Plum
+MESSAGE	three_mixed	71223	reader	n=TX:upperhits;v=3
+MESSAGE	three_mixed	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:X-pear-BASKET:Guava|REQUEST_HEADERS:x-PEAR-basket:Plum
+MESSAGE	three_mixed	71999	complete	
+PHASE	repeat_same	1	1	1
+MESSAGE	repeat_same	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	repeat_same	71120	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Quince
+MESSAGE	repeat_same	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	repeat_same	71122	reader	n=TX:fruitv;v=Quince
+MESSAGE	repeat_same	71123	reader	n=TX:fruithits;v=3
+MESSAGE	repeat_same	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:X-Pear-Basket:Quince
+MESSAGE	repeat_same	71220	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Quince
+MESSAGE	repeat_same	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	repeat_same	71222	reader	n=TX:upperv;v=Quince
+MESSAGE	repeat_same	71223	reader	n=TX:upperhits;v=3
+MESSAGE	repeat_same	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:X-Pear-Basket:Quince|REQUEST_HEADERS:X-Pear-Basket:Quince
+MESSAGE	repeat_same	71999	complete	
+PHASE	single	1	1	1
+MESSAGE	single	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	single	71120	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Guava
+MESSAGE	single	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	single	71122	reader	n=TX:fruitv;v=Guava
+MESSAGE	single	71123	reader	n=TX:fruithits;v=1
+MESSAGE	single	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Guava
+MESSAGE	single	71220	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Guava
+MESSAGE	single	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	single	71222	reader	n=TX:upperv;v=Guava
+MESSAGE	single	71223	reader	n=TX:upperhits;v=1
+MESSAGE	single	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:Guava
+MESSAGE	single	71999	complete	
+PHASE	miss	1	1	1
+MESSAGE	miss	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	miss	71123	reader	n=TX:fruithits;v=0
+MESSAGE	miss	71124	reader	n=TX:fruittrace;v=Begin
+MESSAGE	miss	71223	reader	n=TX:upperhits;v=0
+MESSAGE	miss	71224	reader	n=TX:uppertrace;v=Begin
+MESSAGE	miss	71999	complete	
+PHASE	fresh	1	1	1
+MESSAGE	fresh	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	fresh	71120	direct	n=REQUEST_HEADERS:x-Pear-Basket;v=Lychee
+MESSAGE	fresh	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:x-Pear-Basket
+MESSAGE	fresh	71122	reader	n=TX:fruitv;v=Lychee
+MESSAGE	fresh	71123	reader	n=TX:fruithits;v=1
+MESSAGE	fresh	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:x-Pear-Basket:Lychee
+MESSAGE	fresh	71220	direct	n=REQUEST_HEADERS:x-Pear-Basket;v=Lychee
+MESSAGE	fresh	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:x-Pear-Basket
+MESSAGE	fresh	71222	reader	n=TX:upperv;v=Lychee
+MESSAGE	fresh	71223	reader	n=TX:upperhits;v=1
+MESSAGE	fresh	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:x-Pear-Basket:Lychee
+MESSAGE	fresh	71999	complete	
+PHASE	empty	1	1	1
+MESSAGE	empty	71000	method	n=REQUEST_METHOD;v=GET
+MESSAGE	empty	71120	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=
+MESSAGE	empty	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	empty	71122	reader	n=TX:fruitv;v=
+MESSAGE	empty	71123	reader	n=TX:fruithits;v=1
+MESSAGE	empty	71124	reader	n=TX:fruittrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:
+MESSAGE	empty	71220	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=
+MESSAGE	empty	71221	reader	n=TX:uppern;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	empty	71222	reader	n=TX:upperv;v=
+MESSAGE	empty	71223	reader	n=TX:upperhits;v=1
+MESSAGE	empty	71224	reader	n=TX:uppertrace;v=Begin|REQUEST_HEADERS:X-Pear-Basket:
+MESSAGE	empty	71999	complete	

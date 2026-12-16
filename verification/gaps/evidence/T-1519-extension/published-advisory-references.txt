@@ -1,0 +1,22 @@
+32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+161:  - Fix modsecurity-regression-test-secremoterules.txt URL in example
+181:  - Adjust reference to modsecurity::utils::string::VALID_HEX
+215:  - Do not assume ModSecurityIntervention argument to
+256:  - Add support to build libModSecurity v3 on Windows
+264:  - Deleted redundant code in 'ModSecurity::serverLog(...)'.
+290:  - Set the minimum security protocol version for SecRemoteRules
+291:    [Issue security/code-scanning/2 - @airween]
+378:  - Adjust parser activation rules in modsecurity.conf-recommended
+396:  - Add SecArgumentsLimit, 200007 to modsecurity.conf-recommended
+426:  - Add SecRequestBodyJsonDepthLimit to modsecurity.conf-recommended
+482:  - modsecurity.pc.in: add Libs.private
+490: - Fix: ModSecurity 3.x inspectFile operator does not pass
+530:   security numbers.
+572: - Regression: Sets MODSECURITY env var during the tests execution
+582: - Correct the usage of modsecurity::Phases::NUMBER_OF_PHASES
+698: - Use rvalue reference in ModSecurity::serverLog
+720: - Fix memory leak in modsecurity::utils::expandEnv()
