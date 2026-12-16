@@ -400,8 +400,16 @@ fn declaration_parse_error(
     error.parse_cause = Some(cause.clone());
     if let Some(origin) = origin {
         let physical = source_map::SourceMap::new(&origin.source);
-        let offset = origin.bytes.start.saturating_add(cause.offset);
-        error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+        if let Some(original) = physical
+            .logical_lines()
+            .iter()
+            .find(|candidate| candidate.start_byte() == origin.bytes.start)
+        {
+            error.diagnostic_range = original
+                .map_span(cause.offset..cause.offset, &physical)
+                .ok()
+                .map(Box::new);
+        }
     } else {
         error.diagnostic_range = logical.range(cause.offset..cause.offset).ok().map(Box::new);
     }
