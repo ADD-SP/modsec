@@ -278,7 +278,11 @@ mod terminal_tag_text_matrix {
         let mut count = 0;
         for row in manifest.lines() {
             let (input, _) = row.split_once('|').unwrap();
-            let case = std::path::Path::new(input).parent().unwrap().file_name().unwrap();
+            let case = std::path::Path::new(input)
+                .parent()
+                .unwrap()
+                .file_name()
+                .unwrap();
             let path = root.join("inputs").join(case).join("root.conf");
             Engine.load_file(&path).unwrap_or_else(|error| {
                 panic!("measured native-accepted fixture {case:?} failed: {error}")

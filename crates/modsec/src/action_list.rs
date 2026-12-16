@@ -204,7 +204,11 @@ pub(crate) fn parse_terminal_tag<'a>(
             if let Ok((label_start, label_end, prefix_len)) = actions::terminal_tag(suffix) {
                 let prefix_end = start + prefix_len;
                 let prefix = &candidate[..prefix_end];
-                let parsed_prefix = if prefix.is_empty() { Ok(Vec::new()) } else { parse(prefix) };
+                let parsed_prefix = if prefix.is_empty() {
+                    Ok(Vec::new())
+                } else {
+                    parse(prefix)
+                };
                 if let Ok(actions) = parsed_prefix {
                     let mut tag = suffix[label_start..label_end].to_owned();
                     tag.push('"');
