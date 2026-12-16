@@ -31,7 +31,7 @@ def same_load(profile: Path, inventory: dict[str, Any], run_id: str,
         producer, instance = row.get("producer"), row.get("load_instance")
         if (row.get("run_id") != run_id or row.get("root") != str(root) or
             row.get("declaration_sha256") != digest or
-            not isinstance(producer, str) or not producer or
+            producer not in {"rust", "native"} or
             not isinstance(instance, str) or not instance):
             raise ValueError("mixed run, root, declaration or missing instance")
         key = (producer, instance)

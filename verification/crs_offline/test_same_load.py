@@ -45,6 +45,13 @@ class SameLoadTests(unittest.TestCase):
         result = same_load(self.profile, self.inventory, "kat-run", rows + [other])
         self.assertEqual(len(result["instances"]), 3)
 
+    def test_rejects_unknown_producer_even_with_complete_pair(self):
+        rows = self.complete_receipts()
+        unknown = copy.deepcopy(rows[0])
+        unknown.update(producer="other", load_instance="other-instance")
+        with self.assertRaisesRegex(ValueError, "mixed run, root, declaration or missing instance"):
+            same_load(self.profile, self.inventory, "kat-run", rows + [unknown])
+
     def test_reject_duplicate_instance_receipt(self):
         with self.assertRaises(ValueError):
             same_load(self.profile, self.inventory, "kat-run", self.complete_receipts() * 2)
