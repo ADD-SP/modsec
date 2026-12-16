@@ -2,6 +2,9 @@
 import copy
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 import fixed_declaration as fd
@@ -49,6 +52,18 @@ class FixedDeclarationTests(unittest.TestCase):
         self.assertIn("unavailable", result["provenance"]["availability"])
         self.assertNotEqual(result["profile"]["sha256"], result["other_declarations"]["generated_root"]["sha256"])
         self.assertEqual(result["actual_load"], "not established")
+
+    def test_public_cli_rejects_selectable_paths(self):
+        # A caller must not redirect the production entry point to arbitrary files.
+        cli = Path(fd.__file__)
+        with tempfile.TemporaryDirectory() as directory:
+            mutant = Path(directory) / "profile.conf"
+            mutant.write_text("not the approved profile")
+            proc = subprocess.run(
+                [sys.executable, str(cli), "--profile", str(mutant)],
+                capture_output=True, text=True, check=False)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertNotIn('"sha256":', proc.stdout)
 
 
 if __name__ == "__main__":

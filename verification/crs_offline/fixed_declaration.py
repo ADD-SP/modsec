@@ -3,10 +3,10 @@
 
 This checks metadata only: it never opens included source files or implies reads.
 """
-import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 FIXED = Path(__file__).with_name("fixed-startup-profile.conf")
 EXPECTED_LENGTH = 2165
@@ -59,15 +59,14 @@ def verify(profile: Path, inventory: dict, generated: dict | None = None) -> dic
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inventory", type=Path, default=Path(__file__).with_name("initial-profile-manifest.json"))
-    parser.add_argument("--profile", type=Path, default=FIXED)
-    args = parser.parse_args()
+    if len(sys.argv) != 1:
+        raise SystemExit("fixed declaration verifier accepts no path arguments")
     try:
-        inv = json.loads(args.inventory.read_text())
-        result = verify(args.profile, inv)
+        inventory_path = Path(__file__).with_name("initial-profile-manifest.json")
+        inv = json.loads(inventory_path.read_text())
+        result = verify(FIXED, inv)
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
-        parser.error(str(error))
+        raise SystemExit(f"fixed declaration verification failed: {error}") from error
     print(json.dumps(result, indent=2))
 
 
