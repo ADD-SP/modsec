@@ -109,6 +109,22 @@ class ProjectionTests(unittest.TestCase):
         n["observation"]["stages"].append(dict(n["observation"]["stages"][0]))
         self.assertEqual(project_pair(n, r, d, ["status"])["mapping"]["reliability"], "unavailable_or_unreliable")
 
+    def test_repeated_labels_require_and_honor_declared_positions(self):
+        n, r, d = records()
+        n["observation"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
+        r["actual"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
+        self.assertFalse(project_pair(n, r, d, ["status"])["mapping"]["one_to_one"])
+        d["bindings"]["native"]["source_index"] = 0
+        d["bindings"]["rust"]["source_index"] = 0
+        out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
+        d["bindings"]["native"]["source_index"] = 1
+        out = project_pair(n, r, d, ["status"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "different")
+        d["bindings"]["native"]["source_index"] = 8
+        self.assertFalse(project_pair(n, r, d, ["status"])["mapping"]["one_to_one"])
+
     def test_orphan_mismatch_missing_and_unreliable(self):
         n, r, d = records()
         n["source_sha256"] = "orphan"
