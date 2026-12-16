@@ -10,6 +10,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_set>
+#include <unistd.h>
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rule_marker.h>
 #include <modsecurity/rule_with_actions.h>
@@ -206,7 +207,7 @@ int main(int argc, char **argv) {
       rules.m_requestBodyNoFilesLimit.m_value == 131072 &&
       rules.m_secResponseBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean;
   if (!ok) { std::cerr << "trusted profile accounting/settings KAT failed\n"; return 1; }
-  std::cout << "profile_loaded=" << loaded << " unique_nonmarkers=" << seen.size()
+  std::cout << "profile_loaded=" << loaded << " load_instance=native-pid-" << getpid() << " unique_nonmarkers=" << seen.size()
             << " chains=" << chains << " missing_ids=" << no_id
             << " marker_placements=" << markers << " groups_by_phase=";
   for (size_t i = 0; i < modsecurity::Phases::NUMBER_OF_PHASES; ++i)
