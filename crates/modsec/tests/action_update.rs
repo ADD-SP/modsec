@@ -25,6 +25,51 @@ fn empty_tx_assignment_continues_without_creating_a_member() {
 }
 
 #[test]
+fn conditional_empty_tx_assignment_miss_hit_and_nonempty_control() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:99910,phase:1,pass,nolog,setvar:TX.seed=pear\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99911,phase:1,pass,log,msg:'conditional-empty',setvar:TX.=apple\"\n",
+            "SecAction \"id:99912,phase:1,pass,log,msg:'following'\"\n",
+            "SecRule &TX:seed \"@eq 1\" \"id:99913,phase:1,pass,log,msg:'count-one'\"\n",
+            "SecRule TX:seed \"@streq pear\" \"id:99914,phase:1,pass,log,msg:'seed-readback'\"\n",
+            "SecRule TX:fruit \"@streq apple\" \"id:99915,phase:1,pass,log,msg:'fruit-readback'\"\n",
+        ))
+        .unwrap();
+
+    for (method, expected) in [
+        ("GET", [99912, 99913, 99914].as_slice()),
+        ("POST", [99911, 99912, 99913, 99914].as_slice()),
+    ] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            expected
+        );
+        assert_eq!(tx.tx_get("seed").unwrap(), Some(b"pear".as_slice()));
+        assert_eq!(tx.tx_get("fruit").unwrap(), None);
+    }
+
+    let nonempty = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:99920,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
+            "SecRule &TX:fruit \"@eq 1\" \"id:99921,phase:1,pass,log,msg:'count-one'\"\n",
+            "SecRule TX:fruit \"@streq apple\" \"id:99922,phase:1,pass,log,msg:'fruit-readback'\"\n",
+        ))
+        .unwrap();
+    let mut tx = nonempty.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [99921, 99922]
+    );
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"apple".as_slice()));
+}
+
+#[test]
 fn message_update_applies_in_declaration_order_and_only_when_original_is_absent() {
     let rules = Engine
         .load(concat!(
