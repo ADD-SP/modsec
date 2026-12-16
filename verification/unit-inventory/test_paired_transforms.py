@@ -86,13 +86,19 @@ class PairedTransformTests(unittest.TestCase):
                             for row in replayed_rows))
         self.assertEqual([row["actual_output_hex"] for row in replayed_rows],
                          [b"apple".hex(), b"pear".hex(), b"plum".hex(), b"kiwi".hex()])
-        # Feed the authentic replay response unchanged; its identity/provenance
-        # mismatch must remain unavailable, and a second producer is absent.
-        stream = {"side": "native", "producer": report_module.PRODUCERS["native"],
+        # replay_entry emits Rust-producer records: retain truthful attribution
+        # even though the detached digest makes their observations unusable.
+        # No native producer outcome is supplied or inferred here.
+        stream = {"side": "rust", "producer": report_module.PRODUCERS["rust"],
                   "source_sha256": digest, "rows": replayed_rows}
-        result = report_module.report(discovery, stream, None)
+        result = report_module.report(discovery, None, stream)
         self.assertTrue(all(row["status"] != "compared" for row in result["comparisons"]))
         self.assertTrue(all(row["status"] == "unavailable" for row in result["comparisons"]))
+        self.assertEqual(result["streams"]["rust"]["status"], "available")
+        self.assertTrue(all(not any(item.get("measurement_valid") for item in row["native"]) for row in result["comparisons"]))
+        self.assertTrue(all(row["rust"][0]["outcomes"][0]["actual_output_hex"] in
+                            {b"apple".hex(), b"pear".hex(), b"plum".hex(), b"kiwi".hex()}
+                            for row in result["comparisons"]))
 
     def test_actual_producer_projection_and_paired_report_vertical_kat(self):
         case = {"type": "tfn", "name": "lowercase", "input": "ApPlE", "output": "apple"}

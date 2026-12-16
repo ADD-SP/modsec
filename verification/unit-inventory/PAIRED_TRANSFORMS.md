@@ -46,6 +46,8 @@ fixture as `trusted_source_bytes` to `replay_entry`; that narrowly scoped option
 hashes those exact in-memory bytes without opening a path. The fixture digest is
 independently declared in discovery and the stream, while source, ordinal, and
 case identity are separately matched by the report. The adapter is an in-memory
-lowercase feeder, not a child process. Only the native-side measurement is
-available; the Rust sibling remains unavailable. This is a synthetic tool KAT,
+lowercase feeder, not a child process. The positive case contains an authenticated Rust replay measurement; the native
+sibling is absent and the paired comparison remains unavailable. The detached-digest
+negative case retains Rust producer attribution while its per-case observations are
+unavailable; no native measurement is supplied or inferred. This is a synthetic tool KAT,
 not a compatibility or suite claim.

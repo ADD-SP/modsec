@@ -31,5 +31,5 @@ CLI、库存脚本或官方夹具。这些固定 KAT 仅验证传输、期望及
 `trusted_source_bytes` 传给 `replay_entry`；此受限选项只对这些内存字节求哈希，
 不会打开路径。夹具摘要在 discovery 和 stream 中独立声明；report 另行核对
 source、ordinal 与 case 身份。adapter 是内存中的 lowercase feeder，不启动子进程。
-只有 native 侧测量可用；Rust 侧仍为 unavailable。这是合成工具 KAT，不代表兼容性
+正向用例包含经认证的 Rust replay 测量；native 兄弟侧缺失，因此配对比较仍不可用。摘要脱离的负向用例仍如实标记 Rust producer，但逐例观测不可用；未提供或推断 native 测量。这是合成工具 KAT，不代表兼容性
 或测试套件结论。
