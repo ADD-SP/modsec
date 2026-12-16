@@ -190,7 +190,8 @@ fn segmented_request_body_completion_reports_attachment() {
     segments.append(b"fruit=").unwrap();
     segments.append(b"pear").unwrap();
     let mut storage = RequestBodyBuffer::new();
-    tx.set_request_body_segments(&segments, &mut storage).unwrap();
+    tx.set_request_body_segments(&segments, &mut storage)
+        .unwrap();
     assert_eq!(tx.request_body(), Some(&b"fruit=pear"[..]));
     let observed = events.0.lock().unwrap();
     assert_eq!(observed.len(), 1);
