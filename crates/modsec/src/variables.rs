@@ -964,7 +964,22 @@ pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
             output.as_mut_ptr(),
         )
     };
-    (completed == 1 && output.iter().all(|index| *index < names.len())).then_some(output)
+    decode_collection_indices(completed, names.len(), output)
+}
+
+// Keep native status/shape validation separate from the foreign call so its
+// consumer contract can be tested without fabricating an FFI outcome.
+fn decode_collection_indices(
+    status: i32,
+    expected: usize,
+    output: Vec<usize>,
+) -> Option<Vec<usize>> {
+    (status == 1 && output.len() == expected && output.iter().all(|index| *index < expected))
+        .then_some(output)
+}
+
+fn header_order(completed: Option<Vec<usize>>, count: usize) -> Vec<usize> {
+    completed.unwrap_or_else(|| (0..count).collect())
 }
 
 fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {
@@ -975,7 +990,7 @@ fn headers<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
     // The supplied native header dictionary is an implementation-specific
     // unordered multimap. Project its physical iteration order onto indices;
     // names and values remain attached to their original host-owned headers.
-    let order = header_indices(headers).unwrap_or_else(|| (0..headers.len()).collect());
+    let order = header_order(header_indices(headers), headers.len());
     order
         .into_iter()
         .map(|index| {
@@ -992,7 +1007,7 @@ fn header_names<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
     // The native name collections share the same dictionary iteration order
     // as the corresponding header-value collection. Preserve that order for
     // candidate evaluation while retaining the caller's original name bytes.
-    let order = header_indices(headers).unwrap_or_else(|| (0..headers.len()).collect());
+    let order = header_order(header_indices(headers), headers.len());
     order
         .into_iter()
         .map(|index| {
@@ -1060,6 +1075,35 @@ fn count_value(count: usize) -> Value<'static> {
 mod tests {
     use super::*;
     use crate::ArgumentView;
+
+    #[test]
+    fn collection_result_decoder_and_header_fallback_contract() {
+        assert_eq!(decode_collection_indices(1, 0, vec![]), Some(vec![]));
+        assert_eq!(decode_collection_indices(0, 0, vec![]), None);
+        assert_eq!(decode_collection_indices(2, 2, vec![1, 0]), None);
+        assert_eq!(decode_collection_indices(1, 1, vec![0]), Some(vec![0]));
+        assert_eq!(
+            decode_collection_indices(1, 2, vec![1, 0]),
+            Some(vec![1, 0])
+        );
+        assert_eq!(decode_collection_indices(1, 1, vec![1]), None);
+        assert_eq!(decode_collection_indices(1, 2, vec![1]), None);
+
+        assert_eq!(header_order(Some(vec![1, 0]), 2), vec![1, 0]);
+        assert_eq!(header_order(None, 2), vec![0, 1]);
+        assert_eq!(header_order(None, 0), Vec::<usize>::new());
+    }
+
+    #[test]
+    fn native_collection_indices_accept_zero_and_empty_name_inputs() {
+        assert_eq!(collection_indices(&[]), Some(vec![]));
+        assert_eq!(collection_indices(&[b"" as &[u8]]), Some(vec![0]));
+        let names: [&[u8]; 3] = [b"X-Basket", b"x-basket", b"X-Peach"];
+        let order = collection_indices(&names).expect("ordinary native call completes");
+        let mut sorted = order.clone();
+        sorted.sort_unstable();
+        assert_eq!(sorted, vec![0, 1, 2]);
+    }
 
     #[test]
     fn headers_preserve_multiplicity_case_and_non_utf8_borrow() {
