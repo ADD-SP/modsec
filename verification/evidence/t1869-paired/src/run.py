@@ -1,11 +1,12 @@
 import json, subprocess
 from pathlib import Path
-base=Path('/tmp/t1869-evidence')
+base=Path(__file__).resolve().parents[1]
+build=Path(__import__('os').environ['T1869_BUILD_DIR'])
 rows=[]
 for case in json.loads((base/'manifest.json').read_text()):
     name=case['case']; row={'case':name}
-    for impl,exe in [('native','/tmp/t1869-build/native'),('before','/tmp/t1869-build/before/target/debug/examples/ancestry_evidence'),('after','/tmp/t1869-build/after/target/debug/examples/ancestry_evidence')]:
-        p=subprocess.run([exe,case['input'],case['method']],capture_output=True)
+    for impl,exe in [('native',build/'native'),('before',build/'before/target/debug/examples/ancestry_evidence'),('after',build/'after/target/debug/examples/ancestry_evidence')]:
+        p=subprocess.run([str(exe),str(base/case['input']),case['method']],capture_output=True)
         (base/'raw'/f'{name}.{impl}.stdout').write_bytes(p.stdout)
         (base/'raw'/f'{name}.{impl}.stderr').write_bytes(p.stderr)
         s=p.stdout.decode(); lines=s.splitlines(); accepted=(next(x for x in lines if x.startswith('LOAD ')) not in ('LOAD ERROR','LOAD -1'))

@@ -1,6 +1,7 @@
 from pathlib import Path
 import json, itertools, hashlib
-root=Path('/tmp/t1869-evidence/fixtures'); root.mkdir(parents=True,exist_ok=True)
+base=Path(__file__).resolve().parents[1]
+root=base/'fixtures'; root.mkdir(parents=True,exist_ok=True)
 ends={'eof':b'','lf':b'\n','crlf':b'\r\n'}
 manifest=[]
 prefix=b'''SecRuleEngine On
@@ -13,7 +14,7 @@ def terminal(label,ending=b'',continuation=b'\n',complete=False,unknown=False):
 def case(name,files):
     p=root/name;p.mkdir(exist_ok=True)
     for f,data in files.items():(p/f).write_bytes(data)
-    manifest.append({'case':name,'input':str(p/'root.conf'),'files':{f:{'hex':d.hex(),'sha256':hashlib.sha256(d).hexdigest()} for f,d in files.items()}})
+    manifest.append({'case':name,'input':str(Path('fixtures')/name/'root.conf'),'files':{f:{'hex':d.hex(),'sha256':hashlib.sha256(d).hexdigest()} for f,d in files.items()}})
 # Six earlier-Include controls for each continuation: EOF child is the newly regressed pair.
 for cont in ['lf','crlf']:
     for c,e in ends.items():
@@ -33,5 +34,5 @@ for cont in ['lf','crlf']:
         case(f'exact-{comment}-{cont}',{'root.conf':b'Include empty.conf\r\nInclude terminal.conf\n','empty.conf':b'# '+comment.encode()+b' comment\r\n','terminal.conf':b'SecRuleEngine On\n'+terminal('feijoa-95!',continuation=ends[cont]).replace(b'PUT',b'GET').replace(b'98103',b'76212').replace(b'setvar:tx.late=medlar,',b'')})
 for entry in manifest:
     entry['method']='GET' if entry['case'].startswith('exact-') else 'PUT'
-(root.parent/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+(base/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 print(len(manifest))

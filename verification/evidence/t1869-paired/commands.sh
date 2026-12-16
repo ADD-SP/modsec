@@ -1,17 +1,27 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
-# Run from a local checkout containing both recorded commits. No network.
-E=/tmp/t1869-evidence
-B=/tmp/t1869-build
-mkdir -p "$B"/{before,after} "$E/raw"
-git archive 68004842b952cd1e899bf5acdd670fe30ef3293b | tar -x -C "$B/before"
-git archive ebd2a4944cf974ecca9f1bed0858bc47e5c92e96 | tar -x -C "$B/after"
-python3 "$E/src/generate.py"
-c++ -std=c++17 "$E/src/native.cpp" $(pkg-config --cflags --libs modsecurity) -o "$B/native" > "$E/raw/native-build.stdout" 2> "$E/raw/native-build.stderr"
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
+BASE_SHA=68004842b952cd1e899bf5acdd670fe30ef3293b
+EXPECTED_HEAD=e5d5f7646585fd05264f712f79c1e8055876fc10
+EXPECTED_LIB_SHA=9ff6adf6b10809c35759356b17b7cc8c170ff6b39aa0caba0b7a00154de8eb11
+HEAD_SHA="$(git -C "$REPO" rev-parse HEAD)"
+[[ "$HEAD_SHA" == "$EXPECTED_HEAD" ]] || { echo "expected checkout $EXPECTED_HEAD, got $HEAD_SHA" >&2; exit 2; }
+[[ "$(git -C "$REPO" rev-parse "$BASE_SHA^{commit}")" == "$BASE_SHA" ]] || { echo "baseline commit unavailable" >&2; exit 2; }
+[[ "$(sha256sum "$REPO/crates/modsec/src/lib.rs" | cut -d' ' -f1)" == "$EXPECTED_LIB_SHA" ]] || { echo "current production source hash mismatch" >&2; exit 2; }
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/t1869-replay.XXXXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+B="$TMP/build"
+mkdir -p "$B/before" "$B/after" "$HERE/raw"
+git -C "$REPO" archive "$BASE_SHA" | tar -x -C "$B/before"
+# The after build is sourced from this exact clean checkout, verified above.
+git -C "$REPO" archive "$HEAD_SHA" | tar -x -C "$B/after"
+python3 "$HERE/src/generate.py"
+c++ -std=c++17 "$HERE/src/native.cpp" $(pkg-config --cflags --libs modsecurity) -o "$B/native" > "$HERE/raw/native-build.stdout" 2> "$HERE/raw/native-build.stderr"
 for rev in before after; do
  mkdir -p "$B/$rev/crates/modsec/examples"
- cp "$E/src/rust.rs" "$B/$rev/crates/modsec/examples/ancestry_evidence.rs"
- cargo build --manifest-path "$B/$rev/Cargo.toml" -p modsec --example ancestry_evidence --locked --offline > "$E/raw/rust-$rev-build.stdout" 2> "$E/raw/rust-$rev-build.stderr"
+ cp "$HERE/src/rust.rs" "$B/$rev/crates/modsec/examples/ancestry_evidence.rs"
+ cargo build --manifest-path "$B/$rev/Cargo.toml" -p modsec --example ancestry_evidence --locked --offline > "$HERE/raw/rust-$rev-build.stdout" 2> "$HERE/raw/rust-$rev-build.stderr"
 done
-python3 "$E/src/run.py" > "$E/raw/run-summary.stdout" 2> "$E/raw/run-summary.stderr"
-python3 "$E/src/validate.py"
+T1869_BUILD_DIR="$B" python3 "$HERE/src/run.py" > "$HERE/raw/run-summary.stdout" 2> "$HERE/raw/run-summary.stderr"
+python3 "$HERE/src/validate.py"

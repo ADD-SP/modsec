@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-b=Path('/tmp/t1869-evidence');rows=json.loads((b/'comparison.json').read_text())
+b=Path(__file__).resolve().parents[1];rows=json.loads((b/'comparison.json').read_text())
 for r in rows:
     reject=r['case'] in ['unknown-action','followed-declaration']
     for impl in ['native','before','after']:
