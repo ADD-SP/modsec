@@ -64,12 +64,31 @@ fn registered_scalar_is_collected_from_updated_message_template() {
     let mut config = EngineConfig::new();
     config.variables_mut().register("FRUIT", Fruit).unwrap();
     let rules = Engine.load_with_config(
-        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175205,phase:1,pass,log\"\nSecRuleUpdateActionById 175205 \"msg:'fruit=%{FRUIT}'\"",
+        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175205,phase:1,pass,log,setvar:'TX.fruit=plum'\"\nSecRuleUpdateActionById 175205 \"msg:'fruit=%{FRUIT},native=%{TX.fruit}'\"",
         &config,
     ).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit=pear"));
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("fruit=pear,native=plum")
+    );
+}
+
+#[test]
+fn explicit_declared_message_precedes_update_and_expands_native_macros() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175207,phase:1,pass,log,msg:'declared=%{REQUEST_METHOD}',setvar:'TX.fruit=plum'\"\nSecRuleUpdateActionById 175207 \"msg:'updated=%{FRUIT},native=%{TX.fruit}'\"",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("declared=GET")
+    );
 }
 
 #[derive(Debug)]
