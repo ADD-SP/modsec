@@ -4769,10 +4769,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
         segments: &RequestBodySegments<'_>,
         storage: &'r mut RequestBodyBuffer,
     ) -> Result<(), TransactionError> {
-        if self.request.request_body().is_some() {
-            return Err(TransactionError::RequestBodyUnavailable(
-                RequestBodyAttachError::AlreadyPresent,
-            ));
+        let attach_error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_headers_intervened
+            || self.mode == RuleEngineMode::Off
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = attach_error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
         }
         segments
             .finish_into(storage)
