@@ -2479,17 +2479,18 @@ pub(super) fn compile(
                     // request-name regexes historically remain ordinary literal
                     // selectors and must not become load errors as a side effect.
                     let has_regex_selector = targets.iter().any(|target| {
-                        target.variable.eq_ignore_ascii_case("RESPONSE_HEADERS")
-                            || target.variable.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
-                    }).then(|| targets.iter().any(|target| {
-                        matches!(
+                        if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "RESPONSE_HEADERS" | "RESPONSE_HEADERS_NAMES"
-                        ) && target.selector.is_some_and(|selector| {
-                            let selector = selector.trim_matches(['\'', '"']);
-                            selector.starts_with('/') && selector.ends_with('/')
-                        })
-                    })).unwrap_or(false);
+                        ) {
+                            target.selector.is_some_and(|selector| {
+                                let selector = selector.trim_matches(['\'', '"']);
+                                selector.starts_with('/') && selector.ends_with('/')
+                            })
+                        } else {
+                            false
+                        }
+                    });
                     let custom_excluded = targets
                         .iter()
                         .filter(|t| {
