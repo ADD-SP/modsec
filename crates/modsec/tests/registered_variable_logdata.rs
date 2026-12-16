@@ -190,3 +190,55 @@ fn unknown_and_malformed_macro_forms_are_not_silently_swallowed() {
         "{error:?}"
     );
 }
+
+#[test]
+fn named_count_multimatch_retains_each_registered_logdata_expansion() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecAction \"id:175207,phase:1,pass,nolog,setvar:tx.round=0\"\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175208,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
+            &config,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/basket?guava=green&guava=gold&guava=pink",
+    ));
+    tx.process_request_headers().unwrap();
+    let data: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|message| message.rule_id == 175208)
+        .map(|message| message.logdata.as_deref())
+        .collect();
+    assert_eq!(data, [
+        Some("round=1,fruit=pear"),
+        Some("round=2,fruit=pear"),
+        Some("round=3,fruit=pear"),
+    ]);
+
+    let mut broken = EngineConfig::new();
+    broken
+        .variables_mut()
+        .register("FRUIT", BrokenFruit)
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175209,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
+            &broken,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/basket?guava=green&guava=gold&guava=pink",
+    ));
+    let error = tx.process_request_headers().unwrap_err();
+    match error {
+        modsec::TransactionError::Variable(error) => {
+            assert!(error.source().unwrap().is::<FruitFailure>());
+        }
+        other => panic!("unexpected error: {other:?}"),
+    }
+    assert!(tx.messages().is_empty());
+}
