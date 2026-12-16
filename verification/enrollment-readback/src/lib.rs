@@ -127,7 +127,11 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
     let mut summary = FixedProfileSummary::default();
     for entry in rules.enrolled_rules() {
         summary.groups += 1;
-        if let Some(count) = summary.by_phase.get_mut(entry.phase as usize) { *count += 1; } else { summary.invalid_phase += 1; }
+        if let Some(count) = summary.by_phase.get_mut(entry.phase as usize) {
+            *count += 1;
+        } else {
+            summary.invalid_phase += 1;
+        }
         if let Some(id) = entry.declared_id {
             *summary.by_phase_id.entry((entry.phase, id)).or_default() += 1;
         } else {
@@ -138,7 +142,9 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
     let normalized = summary
         .by_phase_id
         .iter()
-        .flat_map(|((phase, id), count)| std::iter::repeat_with(move || format!("{phase}:{id}\n")).take(*count))
+        .flat_map(|((phase, id), count)| {
+            std::iter::repeat_with(move || format!("{phase}:{id}\n")).take(*count)
+        })
         .collect::<String>();
     summary.multiset_sha256 = sha256(normalized.as_bytes());
     if summary.multiset_sha256.is_none() {
