@@ -1,0 +1,4871 @@
+[
+  {
+    "fixture": "bare-eof.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "comments-eof.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        },
+        {
+          "phase1": [],
+          "phase2": []
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "comments.conf",
+    "native": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "eof-then-action-separate.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "interrupted-effects.conf",
+    "native": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "interrupted.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          976900,
+          1
+        ],
+        [
+          1,
+          976901,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          976900,
+          1
+        ],
+        [
+          1,
+          976901,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "literal-argument.conf",
+    "native": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "literal-method.conf",
+    "native": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "malformed-child.conf",
+    "native": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "nonchain.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-argument-child-after-action.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-argument-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-child-after-action.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-comments-child-after-action.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-comments-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-method-child-after-action.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-method-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-original-plus-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          976900,
+          1
+        ],
+        [
+          1,
+          976901,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          976900,
+          1
+        ],
+        [
+          1,
+          976901,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=976901 msg=[lemon] data=[a=]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-phase2-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-plain-child-after-action.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          3
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-plain-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          1
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-transform-child-after-action.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          3
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "open-transform-readback.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981105,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "ordinary-terminal.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]"
+          ],
+          "phase2": [
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "plain-completed.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "plain-lowercase-no-transform.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "plain-open-action.conf",
+    "native": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "transform-completed.conf",
+    "native": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": true,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981100 msg=[pear-starter] data=[]",
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": true,
+    "after_file_text_agree": true
+  },
+  {
+    "fixture": "transform-open-action.conf",
+    "native": {
+      "accepted": false,
+      "groups": [],
+      "transactions": []
+    },
+    "before": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "before_matches_native": false,
+    "before_file_text_agree": true,
+    "after": {
+      "accepted": true,
+      "groups": [
+        [
+          1,
+          981100,
+          2
+        ],
+        [
+          1,
+          981101,
+          1
+        ],
+        [
+          1,
+          981102,
+          1
+        ],
+        [
+          2,
+          981103,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        },
+        {
+          "phase1": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+          ],
+          "phase2": [
+            "message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+            "message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]",
+            "message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]"
+          ]
+        }
+      ]
+    },
+    "after_matches_native": false,
+    "after_file_text_agree": true
+  }
+]

@@ -220,7 +220,7 @@ fn response_header_collection_is_unavailable_before_response_phase() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule RESPONSE_HEADERS_COUNT \"@eq 1\" \"id:203,phase:1,deny,status:420\"\n",
+            "SecRule &RESPONSE_HEADERS \"@eq 1\" \"id:203,phase:1,deny,status:420\"\n",
             "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:204,phase:3,deny,status:421\"\n",
         ))
         .unwrap();
