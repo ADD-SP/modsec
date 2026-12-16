@@ -3864,6 +3864,11 @@ fn expand_registered_logdata(
         {
             output.extend(native(&input[pending..start])?);
             let canonical = selector.to_ascii_uppercase();
+            if canonical.contains(&b':') || canonical.contains(&b'.') {
+                return Err(TransactionError::Variable(crate::VariableError::new(
+                    crate::RegisteredLogdataShapeError,
+                )));
+            }
             if let Some(values) = provider
                 .try_resolve_borrowed_values_with_context(&canonical, request, context)
                 .map_err(TransactionError::Variable)?
