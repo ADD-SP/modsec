@@ -1,0 +1,26 @@
+version=ModSecurity v3.0.17 (Linux)
+load_raw=6
+tx=1 method=GET uri=/quince connection_raw=1 uri_raw=1 phase1_raw=1
+89802|seed-present|
+89803|seed-empty|
+89804|picked-present|picked=[]
+89805|picked-empty|
+events=4
+tx=2 method=POST uri=/quince connection_raw=1 uri_raw=1 phase1_raw=1
+89802|seed-present|
+89803|seed-empty|
+89804|picked-present|picked=[]
+89805|picked-empty|
+events=4
+tx=3 method=PATCH uri=/quince connection_raw=1 uri_raw=1 phase1_raw=1
+89802|seed-present|
+89803|seed-empty|
+89804|picked-present|picked=[]
+89805|picked-empty|
+events=4
+tx=4 method=GET uri=/quince connection_raw=1 uri_raw=1 phase1_raw=1
+89802|seed-present|
+89803|seed-empty|
+89804|picked-present|picked=[]
+89805|picked-empty|
+events=4
