@@ -61,6 +61,8 @@ pub struct FixedProfileSummary {
 pub struct AggregateComparison {
     pub available: bool,
     pub mismatch_count: usize,
+    pub differences: Vec<&'static str>,
+    pub unavailable_fields: Vec<&'static str>,
 }
 
 pub fn compare_aggregates(
@@ -71,6 +73,8 @@ pub fn compare_aggregates(
         return AggregateComparison {
             available: false,
             mismatch_count: 1,
+            differences: Vec::new(),
+            unavailable_fields: vec!["left", "right"],
         };
     };
     let complete = |value: &FixedProfileSummary| {
@@ -80,28 +84,78 @@ pub fn compare_aggregates(
             && value.request_body_limit.is_some()
             && value.request_body_no_files_limit.is_some()
             && value.response_body_access.is_some()
+            && value.by_phase.iter().sum::<usize>() + value.invalid_phase == value.groups
     };
     if !complete(left) || !complete(right) {
+        let mut unavailable_fields = Vec::new();
+        for (_side, value) in [("left", left), ("right", right)] {
+            for (name, present) in [
+                ("digest", value.multiset_sha256.is_some()),
+                ("engine_on", value.engine_on.is_some()),
+                ("request_body_access", value.request_body_access.is_some()),
+                ("request_body_limit", value.request_body_limit.is_some()),
+                (
+                    "request_body_no_files_limit",
+                    value.request_body_no_files_limit.is_some(),
+                ),
+                ("response_body_access", value.response_body_access.is_some()),
+            ] {
+                if !present {
+                    unavailable_fields.push(name);
+                }
+            }
+            if value.by_phase.iter().sum::<usize>() + value.invalid_phase != value.groups {
+                unavailable_fields.push("phase_coverage");
+            }
+        }
         return AggregateComparison {
             available: false,
             mismatch_count: 1,
+            differences: Vec::new(),
+            unavailable_fields,
         };
     }
-    let mut mismatches = usize::from(left.multiset_sha256 != right.multiset_sha256)
-        + usize::from(left.groups != right.groups)
-        + usize::from(left.by_phase_id != right.by_phase_id)
-        + usize::from(left.missing_ids != right.missing_ids)
-        + usize::from(left.chain_starters != right.chain_starters)
-        + usize::from(left.by_phase != right.by_phase)
-        + usize::from(left.invalid_phase != right.invalid_phase);
-    mismatches += usize::from(left.engine_on != right.engine_on)
-        + usize::from(left.request_body_access != right.request_body_access)
-        + usize::from(left.request_body_limit != right.request_body_limit)
-        + usize::from(left.request_body_no_files_limit != right.request_body_no_files_limit)
-        + usize::from(left.response_body_access != right.response_body_access);
+    let differences = [
+        ("digest", left.multiset_sha256 != right.multiset_sha256),
+        ("groups", left.groups != right.groups),
+        (
+            "phase_id_multiplicities",
+            left.by_phase_id != right.by_phase_id,
+        ),
+        ("missing_ids", left.missing_ids != right.missing_ids),
+        (
+            "chain_starters",
+            left.chain_starters != right.chain_starters,
+        ),
+        ("phase_counts", left.by_phase != right.by_phase),
+        ("invalid_phase", left.invalid_phase != right.invalid_phase),
+        ("engine_on", left.engine_on != right.engine_on),
+        (
+            "request_body_access",
+            left.request_body_access != right.request_body_access,
+        ),
+        (
+            "request_body_limit",
+            left.request_body_limit != right.request_body_limit,
+        ),
+        (
+            "request_body_no_files_limit",
+            left.request_body_no_files_limit != right.request_body_no_files_limit,
+        ),
+        (
+            "response_body_access",
+            left.response_body_access != right.response_body_access,
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(name, differs)| differs.then_some(name))
+    .collect::<Vec<_>>();
+    let mismatches = differences.len();
     AggregateComparison {
         available: true,
         mismatch_count: mismatches,
+        differences,
+        unavailable_fields: Vec::new(),
     }
 }
 
@@ -222,6 +276,7 @@ mod tests {
     fn aggregate_compare_requires_both_sides_and_counts_differences() {
         let a = FixedProfileSummary {
             groups: 2,
+            by_phase: [0, 2, 0, 0, 0, 0, 0],
             multiset_sha256: Some("digest".to_owned()),
             engine_on: Some(true),
             request_body_access: Some(true),
@@ -235,24 +290,39 @@ mod tests {
             compare_aggregates(Some(&a), Some(&b)),
             AggregateComparison {
                 available: true,
-                mismatch_count: 0
+                mismatch_count: 0,
+                differences: Vec::new(),
+                unavailable_fields: Vec::new(),
             }
         );
         b.multiset_sha256 = Some("different-digest".to_owned());
         assert_eq!(compare_aggregates(Some(&a), Some(&b)).mismatch_count, 1);
         b.multiset_sha256 = a.multiset_sha256.clone();
         b.groups = 3;
+        b.by_phase[1] = 3;
         b.missing_ids = 1;
-        assert_eq!(compare_aggregates(Some(&a), Some(&b)).mismatch_count, 2);
+        assert_eq!(compare_aggregates(Some(&a), Some(&b)).mismatch_count, 3);
         assert_eq!(
             compare_aggregates(None, Some(&b)),
             AggregateComparison {
                 available: false,
-                mismatch_count: 1
+                mismatch_count: 1,
+                differences: Vec::new(),
+                unavailable_fields: vec!["left", "right"],
             }
         );
         let mut unavailable = b.clone();
         unavailable.response_body_access = None;
         assert!(!compare_aggregates(Some(&a), Some(&unavailable)).available);
+        assert!(
+            compare_aggregates(Some(&a), Some(&b))
+                .differences
+                .contains(&"groups")
+        );
+        let mut incomplete = a.clone();
+        incomplete.by_phase[6] = 1;
+        assert_ne!(incomplete.by_phase.iter().sum::<usize>(), incomplete.groups);
+        incomplete.by_phase[6] = 0;
+        assert_eq!(incomplete.by_phase.iter().sum::<usize>(), incomplete.groups);
     }
 }
