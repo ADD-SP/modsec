@@ -79,6 +79,26 @@ fn log_controls_still_apply_to_sec_rule_targets_in_either_order() {
 }
 
 #[test]
+fn repeated_action_update_directives_preserve_sec_rule_declared_logging() {
+    for (id, declared_log, update_action, retained) in [
+        (42397, "log", "nolog", true),
+        (42398, "nolog", "log", false),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{declared_log}\"\nSecRuleUpdateActionById {id} \"msg:'fruit-first',{update_action}\"\nSecRuleUpdateActionById {id} \"msg:'fruit-last',{update_action}\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let event = tx.messages().iter().find(|message| message.rule_id == id);
+        assert_eq!(event.is_some(), retained);
+        if let Some(event) = event {
+            assert_eq!(event.message.as_deref(), Some("fruit-last"));
+        }
+    }
+}
+
+#[test]
 fn message_update_applies_in_declaration_order_and_only_when_original_is_absent() {
     let rules = Engine
         .load(concat!(

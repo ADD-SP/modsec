@@ -2720,6 +2720,10 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
+    let mut action_update_counts = std::collections::HashMap::new();
+    for (rule_id, ..) in &action_updates {
+        *action_update_counts.entry(*rule_id).or_insert(0usize) += 1;
+    }
     for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates
     {
@@ -2733,7 +2737,13 @@ pub(super) fn compile(
             // change SecAction event retention. Keep the update effective for
             // ordinary SecRule declarations only.
             let updates_sec_rule = rule.inventory_kind != Some(crate::EnrolledRuleKind::SecAction);
-            if updates_sec_rule && let Some(log) = log {
+            // Native v3.0.17 leaves the declared log setting alone when an
+            // ID has multiple action-update directives; a single directive
+            // can change ordinary SecRule retention.
+            if updates_sec_rule
+                && action_update_counts.get(&rule_id) == Some(&1)
+                && let Some(log) = log
+            {
                 rule.log = log;
             }
             if let Some(severity) = severity.as_ref() {
