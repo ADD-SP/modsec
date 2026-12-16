@@ -36,7 +36,7 @@ Exact head examples (AB = X-Fruit-Stand=apple then x-Fruit-Stand=pear):
 - Native later request value-family TX reader id4011 name REQUEST_HEADERS:X-Fruit-Stand and id4012 value apple.
   Head later name REQUEST_HEADERS:x-Fruit-Stand and value pear.
 This TX first-vs-last discrepancy already exists at base; it is not newly introduced by the spelling fix. Native retained direct message observes the first successful candidate while Rust setvar ultimately retains the last candidate for duplicate value-family targets. Do not fold this into a bare-name traversal or scalar-priority change.
-Names-family TX value agrees; TX name retains the direct-name casing mismatch.
+Names-family TX value and name readers agree with the direct native observation in this keyed fixture.
 Unique only_A: native and PR fix head id4000 data name=REQUEST_HEADERS_NAMES:X-Fruit-Stand; candidate and scalar also agree. The response equivalent agrees as well. The same direct-name agreement holds in duplicate AB and reversed BA sequences.
 BA reverses first direct candidate to pear / x-Fruit-Stand while interpolated scalar becomes apple / X-Fruit-Stand. Raw sources/outcomes retain reverse-values and empty-value cases too.
 
