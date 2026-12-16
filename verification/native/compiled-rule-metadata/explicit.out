@@ -1,0 +1,20 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1 ERROR ""
+TX 1 fresh count=0
+URI 1
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/tmp/fruit-measure/explicit.conf"] [line "2"] [id "184601"] [rev "r1"] [msg "apple"] [data "pear"] [severity "3"] [ver "v1"] [maturity "7"] [accuracy "8"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743348223.042157"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743348223.042157"]
+HEADERS 1
+TX 1 headers count=1
+REC id=184601 phase=1 msg="apple" data="pear" record_severity=3 rule_has_severity=1 rule_severity=3 maturity=7 accuracy=8 rev="r1" ver="v1" tags="plum",
+BODY 1
+TX 1 body count=1
+REC id=184601 phase=1 msg="apple" data="pear" record_severity=3 rule_has_severity=1 rule_severity=3 maturity=7 accuracy=8 rev="r1" ver="v1" tags="plum",
+TX 2 fresh count=0
+URI 1
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/tmp/fruit-measure/explicit.conf"] [line "2"] [id "184601"] [rev "r1"] [msg "apple"] [data "pear"] [severity "3"] [ver "v1"] [maturity "7"] [accuracy "8"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743348279.547488"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743348279.547488"]
+HEADERS 1
+TX 2 headers count=1
+REC id=184601 phase=1 msg="apple" data="pear" record_severity=3 rule_has_severity=1 rule_severity=3 maturity=7 accuracy=8 rev="r1" ver="v1" tags="plum",
+BODY 1
+TX 2 body count=1
+REC id=184601 phase=1 msg="apple" data="pear" record_severity=3 rule_has_severity=1 rule_severity=3 maturity=7 accuracy=8 rev="r1" ver="v1" tags="plum",
