@@ -116,6 +116,48 @@ pub(super) fn load_with_receipt(path: &Path, capture: bool) -> Result<LoadedSour
     })
 }
 
+/// Expand an in-memory root while reading ordinary included files from disk.
+/// The root identity is diagnostic/include-relative metadata only; its contents
+/// are never opened or written.
+pub(super) fn load_memory_root(path: &Path, text: &str) -> Result<LoadedSources, SourceError> {
+    let mut lines = Vec::new();
+    let mut reads = Vec::new();
+    let backing: std::sync::Arc<str> = std::sync::Arc::from(text);
+    let mut offset = 0;
+    let mut expanded = false;
+    for (index, physical) in text.split_inclusive('\n').enumerate() {
+        let line = physical.strip_suffix('\n').unwrap_or(physical).strip_suffix('\r')
+            .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+        let bytes = offset..offset + line.len();
+        offset += physical.len();
+        let trimmed = line.trim();
+        if trimmed.get(..7).is_some_and(|head| head.eq_ignore_ascii_case("Include"))
+            && (trimmed.len() == 7 || trimmed.as_bytes().get(7).is_some_and(u8::is_ascii_whitespace))
+        {
+            expanded = true;
+            let tokens = super::lexer::lex(line).ok();
+            let include = tokens.as_ref().and_then(|tokens| {
+                let borrowed: Vec<_> = tokens.iter().collect();
+                super::sec_lang::include_line(&borrowed).ok()
+            }).map(|value| value.trim_matches('"')).ok_or_else(|| SourceError::RuleAt {
+                path: path.to_owned(), source: super::LoadError::new(index + 1, "invalid Include directive syntax")
+            })?;
+            if include.is_empty() || include.contains(['[',']','{','}']) {
+                return Err(SourceError::RuleAt { path: path.to_owned(), source: super::LoadError::new(index + 1, "unsupported Include path") });
+            }
+            lines.push(SourceLine { text: String::new(), path: path.to_owned(), line: index + 1, bytes: bytes.clone(), source: backing.clone(), memory_reference: true });
+            let base = path.parent().unwrap_or_else(|| Path::new("."));
+            let child = Path::new(include);
+            let target = if child.is_absolute() { child.to_owned() } else { base.join(child) };
+            let mut stack = Vec::new();
+            expand(&target, &mut stack, &mut lines, &mut expanded, &mut None, &mut reads, false)?;
+        } else {
+            lines.push(SourceLine { text: line.to_owned(), path: path.to_owned(), line: index + 1, bytes, source: backing.clone(), memory_reference: true });
+        }
+    }
+    Ok(LoadedSources { lines, direct_source: (!expanded).then(|| text.to_owned()), reads })
+}
+
 fn expand(
     path: &Path,
     stack: &mut Vec<PathBuf>,
@@ -385,6 +427,19 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .map_or(0, |duration| duration.as_nanos());
         std::env::temp_dir().join(format!("modsec-sources-{}-{nonce}", std::process::id()))
+    }
+
+    #[test]
+    fn expands_in_memory_root_include_without_materializing_root() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("fruit.conf"), "SecComponentSignature \"pear-child\"\n").unwrap();
+        let root = dir.join("not-written.conf");
+        let loaded = load_memory_root(&root, "SecComponentSignature \"pear-root\"\nInclude fruit.conf\n").unwrap();
+        assert_eq!(loaded.iter().map(|line| line.text.as_str()).collect::<Vec<_>>(), ["SecComponentSignature \"pear-root\"", "", "SecComponentSignature \"pear-child\""]);
+        assert_eq!(loaded[2].path, fs::canonicalize(dir.join("fruit.conf")).unwrap());
+        assert!(!root.exists());
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
