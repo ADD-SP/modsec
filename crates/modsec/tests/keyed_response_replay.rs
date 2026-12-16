@@ -42,18 +42,20 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
         let expected = if reverse_physical { basket_first_trace[1] } else { basket_first_trace[0] };
         assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
         assert_eq!(tx.tx_get("trace").unwrap(), Some(expected.as_bytes()));
-        assert_eq!(tx.tx_get("label").unwrap(), Some(b"RESPONSE_HEADERS:X-Peach".as_slice()));
+        let final_name = if reverse_physical { "RESPONSE_HEADERS:x-pEACH" } else { "RESPONSE_HEADERS:X-Peach" };
+        assert_eq!(tx.tx_get("label").unwrap(), Some(final_name.as_bytes()));
         assert_eq!(tx.tx_get("val").unwrap(), Some(b"pear".as_slice()));
-        assert_candidate_message(&tx, "RESPONSE_HEADERS:X-Peach", "pear");
+        assert_candidate_message(&tx, final_name, "pear");
         assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("phase5-reader-4")));
 
         let tx = run_with_selector_order(headers, false, true);
         let expected = if reverse_physical { peach_first[1] } else { peach_first[0] };
         assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
         assert_eq!(tx.tx_get("trace").unwrap(), Some(expected.as_bytes()));
-        assert_eq!(tx.tx_get("label").unwrap(), Some(b"RESPONSE_HEADERS:X-Basket".as_slice()));
+        let final_name = if reverse_physical { "RESPONSE_HEADERS:x-bASKET" } else { "RESPONSE_HEADERS:X-Basket" };
+        assert_eq!(tx.tx_get("label").unwrap(), Some(final_name.as_bytes()));
         assert_eq!(tx.tx_get("val").unwrap(), Some(b"plum".as_slice()));
-        assert_candidate_message(&tx, "RESPONSE_HEADERS:X-Basket", "plum");
+        assert_candidate_message(&tx, final_name, "plum");
         assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("phase5-reader-4")));
     }
     let tx = run(&basket_first, true);
