@@ -16,7 +16,12 @@ Linux x86-64（指针及 `size_t` 均为 64 位）。构建脚本未固定编译
 交叉目标 ABI。可用 `cargo build -p modsec --locked` 重现普通构建，用
 `cargo metadata --no-deps --format-version 1` 和目标编译器/构建输出检查
 构建配置。这些命令会编译并链接辅助函数，但不会将私有入口作为 ABI
-测试调用。
+测试调用。本次检出中，`cargo build -p modsec --locked` 通过；
+`c++ -std=c++17 -fsyntax-only crates/modsec/header_index_order.cpp` 通过；
+使用 `rustc --edition=2024 --emit=metadata` 对声明的指针/`usize`/`i32`
+函数类型（并与 `std::ffi::c_int` 对照）进行不调用函数的类型检查，也已
+通过。编译器为 x86_64-unknown-linux-gnu 上的 rustc 1.100.1 和 Debian C++
+14.2.0。这些编译期检查不能证明运行时 ABI 兼容性。
 
 ## 调用契约与状态
 

@@ -19,7 +19,13 @@ compiler version or cross-target ABI. Reproduce the normal build with
 `cargo build -p modsec --locked`; inspect build configuration with
 `cargo metadata --no-deps --format-version 1` and the target compiler/build
 output. Those commands compile/link the helper but do not call its private
-entry point as an ABI test.
+entry point as an ABI test. On this checkout, `cargo build -p modsec --locked`
+passed; `c++ -std=c++17 -fsyntax-only crates/modsec/header_index_order.cpp`
+passed; and a no-call Rust signature type check using
+`rustc --edition=2024 --emit=metadata` passed for the pointer/`usize`/`i32`
+function type (also checked against `std::ffi::c_int`). These compile-only
+checks used rustc 1.100.1 and Debian C++ 14.2.0 on
+`x86_64-unknown-linux-gnu`. They do not establish runtime ABI compatibility.
 
 ## Call contract and status
 
