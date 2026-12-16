@@ -451,9 +451,18 @@ impl TransactionState {
                 rest = &after[end + 1..];
                 continue;
             }
-            if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
+            let has_rule_member = selector.len() > b"RULE:".len()
+                && (selector
+                    .get(..b"RULE:".len())
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"RULE:"))
+                    || selector
+                        .get(..b"RULE.".len())
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"RULE.")));
+            if selector.eq_ignore_ascii_case(b"RULE") || has_rule_member {
                 // Unknown members within the recognized RULE family have
-                // native's empty-value behavior. Do not relax unknown families.
+                // native's empty-value behavior. The family and delimiter are
+                // case-insensitive in retained logdata. Do not relax unknown
+                // families or empty selectors such as RULE: and RULE.
                 rest = &after[end + 1..];
                 continue;
             }
