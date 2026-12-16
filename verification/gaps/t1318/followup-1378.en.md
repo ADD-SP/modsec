@@ -12,7 +12,7 @@ g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/t1318/inbound-error-nativ
 cargo test -p modsec --test request_fields json_no_files_policy_failure_is_directly_consumable_without_host_intervention --locked -- --exact
 ```
 
-Native cases include pear exactly at cap (16 bytes), peach over cap (17 bytes; over.json), fresh pear, and unselected text/plain peach; earlier T-1318 evidence includes below-cap fig. Rust permanent regression exercises cap16 pear and peach; direct REQBODY_ERROR condition consumption in phase2 and 5; exact retained logdata; Continue host outcomes; and no parsed over-limit fields.
+Native cases include pear exactly at cap (16 bytes), peach and grape over cap (17 bytes), fresh pear, and unselected text/plain peach. The retained native client is rerun against the same rules with a cap-17 config: both 17-byte peach and grape are accepted with `error=0;message=`. Paired raw outputs are `reqbody-error-native.stdout` (cap 16) and `reqbody-error-native-cap17.stdout` (cap 17), with matching stderr files; earlier T-1318 evidence includes below-cap fig. Rust permanent regression exercises cap16 pear and peach; direct REQBODY_ERROR condition consumption in phase2 and 5; exact retained logdata; Continue host outcomes; and no parsed over-limit fields.
 
 ## Observation and fix
 
@@ -21,3 +21,5 @@ Native public message logdata for peach is `error=1;message=Request body excludi
 Before this fix Rust typed access and condition matching were true for over-cap peach, but retained logdata expanded the flag as `0`: the transaction macro path did not project REQBODY_ERROR. Rust now retains absent/false/true macro state and updates it from body inspection and final body error, independently of processor error status. Regression checks condition, exact logdata, phase 5, host Continue, no over-limit parsed field, and false pear control.
 
 Raw native output and stderr are reqbody-error-native.stdout/stderr. This is author verification, not independent review. No XML, multipart, response-body inspection, or total-limit failure is claimed.
+
+Cap boundary follow-up: `grape.json` is exactly 17 bytes (no trailing newline). The public native run confirms cap16 grape logs `error=1` plus the same no-files message and phase-5 `error=1`; cap17 peach and grape both log `error=0;message=`.

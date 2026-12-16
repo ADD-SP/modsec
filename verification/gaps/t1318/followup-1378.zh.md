@@ -12,7 +12,7 @@ g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/t1318/inbound-error-nativ
 cargo test -p modsec --test request_fields json_no_files_policy_failure_is_directly_consumable_without_host_intervention --locked -- --exact
 ```
 
-原版用例包括恰好达到上限的 pear（16字节）、超限 peach（17字节，over.json）、新事务 pear，以及未选择 JSON 的 text/plain peach；早期 T-1318 证据含上限内 fig。Rust 永久回归测试 cap16 下 pear/peach，阶段2和5直接消费 REQBODY_ERROR 条件，核对精确日志数据、Continue 宿主结果及超限字段未解析。
+原版用例包括恰好达到上限的 pear（16字节）、超限 peach 和 grape（均17字节）、新事务 pear，以及未选择 JSON 的 text/plain peach。保留的原版客户端使用 cap17 配置重跑：17字节 peach 和 grape 均被接受，日志为 `error=0;message=`。配对原始输出为 cap16 的 `reqbody-error-native.stdout` 和 cap17 的 `reqbody-error-native-cap17.stdout`，并有对应 stderr 文件；早期 T-1318 证据含上限内 fig。Rust 永久回归测试 cap16 下 pear/peach，阶段2和5直接消费 REQBODY_ERROR 条件，核对精确日志数据、Continue 宿主结果及超限字段未解析。
 
 ## 观察与修复
 
@@ -21,3 +21,5 @@ cargo test -p modsec --test request_fields json_no_files_policy_failure_is_direc
 修复前 Rust 类型化访问和条件匹配对超限 peach 为 true，但保留日志数据将标志展开为 `0`：事务宏路径未投影 REQBODY_ERROR。Rust 现在保留 absent/false/true 宏状态，并根据请求体检查及最终请求体错误更新，独立于处理器错误状态。回归核对条件、精确日志数据、阶段5、宿主 Continue、超限字段未解析及 pear false 控制。
 
 原版原始输出和 stderr 为 reqbody-error-native.stdout/stderr。本结果为作者验证，非独立审查。未声称覆盖 XML、多部分、响应体检查或总上限失败。
+
+上限边界补充：`grape.json` 精确为17字节（无尾随换行）。原版公共客户端确认 cap16 grape 输出 `error=1` 及相同非文件上限消息，阶段5为 `error=1`；cap17 peach 和 grape 均输出 `error=0;message=`。
