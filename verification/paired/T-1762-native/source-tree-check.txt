@@ -1,0 +1,2 @@
+Compared 487 archived C/C++/grammar/header files under src/ and headers/.
+Differences or missing files: 0

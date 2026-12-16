@@ -1,0 +1,105 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 ERROR ""
+TX 1 URI "/fruit?a=PeAr&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_BODY id=190 msg="plum" data="plum-data"
+TX 2 URI "/fruit?a=ApPlE&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=100 msg="apple" data=""
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="quince" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=100 msg="apple" data=""
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+HOST id=200 msg="lime" data="lime-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="quince" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="quince"
+RETAINED_BODY id=100 msg="apple" data=""
+RETAINED_BODY id=190 msg="plum" data="plum-data"
+RETAINED_BODY id=200 msg="lime" data="lime-data"
+TX 3 URI "/fruit?a=ApPlE&b=APPLE"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=100 msg="apple" data=""
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="quince" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=100 msg="apple" data=""
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+HOST id=200 msg="lime" data="lime-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="quince" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="quince"
+RETAINED_BODY id=100 msg="apple" data=""
+RETAINED_BODY id=190 msg="plum" data="plum-data"
+RETAINED_BODY id=200 msg="lime" data="lime-data"
+TX 4 URI "/fruit?a=banana&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_BODY id=190 msg="plum" data="plum-data"
+TX 5 URI "/fruit?empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_BODY id=190 msg="plum" data="plum-data"
+TX 6 URI "/fruit?a=PeAr&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_BODY id=190 msg="plum" data="plum-data"
+TX 7 URI "/fruit?a=ApPlE&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=100 msg="apple" data=""
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="quince" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=100 msg="apple" data=""
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+HOST id=200 msg="lime" data="lime-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="quince" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="quince"
+RETAINED_BODY id=100 msg="apple" data=""
+RETAINED_BODY id=190 msg="plum" data="plum-data"
+RETAINED_BODY id=200 msg="lime" data="lime-data"
+TX 8 URI "/fruit?a=pear&b=pear"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=190 msg="plum" data="plum-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=190 msg="plum" data="plum-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="PeAr" TX:hit="<absent>" TX:later="<absent>" TX:observed="plum" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_BODY id=190 msg="plum" data="plum-data"

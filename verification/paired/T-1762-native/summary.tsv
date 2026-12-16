@@ -1,0 +1,145 @@
+case	transaction	hit_headers	readback_body	later_body	unexpected_body	retained_body_ids
+independent	1	<absent>	<absent>	<absent>	<absent>	100,190
+independent	2	<absent>	<absent>	<absent>	<absent>	190
+independent	3	<absent>	<absent>	<absent>	<absent>	190
+independent	4	<absent>	<absent>	<absent>	<absent>	190
+independent	5	<absent>	<absent>	<absent>	<absent>	190
+independent	6	<absent>	<absent>	<absent>	<absent>	100,190
+independent	7	<absent>	<absent>	<absent>	<absent>	190
+independent	8	<absent>	<absent>	<absent>	<absent>	100,190
+minimal	1	<absent>	<absent>	<absent>	<absent>	
+minimal	2	<absent>	<absent>	<absent>	<absent>	
+minimal	3	<absent>	<absent>	<absent>	<absent>	
+minimal	4	<absent>	<absent>	<absent>	<absent>	
+minimal	5	<absent>	<absent>	<absent>	<absent>	
+minimal	6	<absent>	<absent>	<absent>	<absent>	
+minimal	7	<absent>	<absent>	<absent>	<absent>	
+minimal	8	quince	<absent>	<absent>	<absent>	100
+protected_count	1	<absent>	<absent>	<absent>	<absent>	
+protected_count	2	<absent>	<absent>	<absent>	<absent>	
+protected_count	3	<absent>	<absent>	<absent>	<absent>	
+protected_count	4	<absent>	<absent>	<absent>	<absent>	
+protected_count	5	<absent>	<absent>	<absent>	<absent>	
+protected_count	6	<absent>	<absent>	<absent>	<absent>	
+protected_count	7	<absent>	<absent>	<absent>	<absent>	
+protected_count	8	<absent>	<absent>	<absent>	<absent>	
+protected_tx	1	<absent>	<absent>	<absent>	<absent>	
+protected_tx	2	<absent>	<absent>	<absent>	<absent>	
+protected_tx	3	<absent>	<absent>	<absent>	<absent>	
+protected_tx	4	<absent>	<absent>	<absent>	<absent>	
+protected_tx	5	<absent>	<absent>	<absent>	<absent>	
+protected_tx	6	<absent>	<absent>	<absent>	<absent>	
+protected_tx	7	<absent>	<absent>	<absent>	<absent>	
+protected_tx	8	<absent>	<absent>	<absent>	<absent>	
+standalone	1	<absent>	<absent>	<absent>	<absent>	190
+standalone	2	<absent>	<absent>	<absent>	<absent>	190
+standalone	3	<absent>	<absent>	<absent>	<absent>	190
+standalone	4	<absent>	<absent>	<absent>	<absent>	190
+standalone	5	<absent>	<absent>	<absent>	<absent>	190
+standalone	6	<absent>	<absent>	<absent>	<absent>	190
+standalone	7	<absent>	<absent>	<absent>	<absent>	190
+standalone	8	<absent>	<absent>	<absent>	<absent>	190
+three_literal	1	<absent>	<absent>	<absent>	<absent>	190
+three_literal	2	quince	quince	<absent>	<absent>	100,190,200
+three_literal	3	<absent>	<absent>	<absent>	<absent>	190
+three_literal	4	<absent>	<absent>	<absent>	<absent>	190
+three_literal	5	<absent>	<absent>	<absent>	<absent>	190
+three_literal	6	<absent>	<absent>	<absent>	<absent>	190
+three_literal	7	quince	quince	<absent>	<absent>	100,190,200
+three_literal	8	<absent>	<absent>	<absent>	<absent>	190
+three_name	1	<absent>	<absent>	<absent>	<absent>	190
+three_name	2	quince	quince	<absent>	<absent>	100,190,200
+three_name	3	<absent>	<absent>	<absent>	<absent>	190
+three_name	4	<absent>	<absent>	<absent>	<absent>	190
+three_name	5	<absent>	<absent>	<absent>	<absent>	190
+three_name	6	<absent>	<absent>	<absent>	<absent>	190
+three_name	7	quince	quince	<absent>	<absent>	100,190,200
+three_name	8	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	1	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	2	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	3	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	4	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	5	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	6	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	7	<absent>	<absent>	<absent>	<absent>	190
+three_name_miss	8	<absent>	<absent>	<absent>	<absent>	190
+three_tx_name	1	<absent>	<absent>	<absent>	<absent>	190
+three_tx_name	2	quince	quince	<absent>	<absent>	100,190,200
+three_tx_name	3	quince	quince	<absent>	<absent>	100,190,200
+three_tx_name	4	<absent>	<absent>	<absent>	<absent>	190
+three_tx_name	5	<absent>	<absent>	<absent>	<absent>	190
+three_tx_name	6	<absent>	<absent>	<absent>	<absent>	190
+three_tx_name	7	quince	quince	<absent>	<absent>	100,190,200
+three_tx_name	8	<absent>	<absent>	<absent>	<absent>	190
+three_tx_value	1	<absent>	<absent>	<absent>	<absent>	190
+three_tx_value	2	quince	quince	<absent>	<absent>	100,190,200
+three_tx_value	3	quince	quince	<absent>	<absent>	100,190,200
+three_tx_value	4	<absent>	<absent>	<absent>	<absent>	190
+three_tx_value	5	<absent>	<absent>	<absent>	<absent>	190
+three_tx_value	6	<absent>	<absent>	<absent>	<absent>	190
+three_tx_value	7	quince	quince	<absent>	<absent>	100,190,200
+three_tx_value	8	<absent>	<absent>	<absent>	<absent>	190
+three_value	1	<absent>	<absent>	<absent>	<absent>	190
+three_value	2	quince	quince	<absent>	<absent>	100,190,200
+three_value	3	<absent>	<absent>	<absent>	<absent>	190
+three_value	4	<absent>	<absent>	<absent>	<absent>	190
+three_value	5	<absent>	<absent>	<absent>	<absent>	190
+three_value	6	<absent>	<absent>	<absent>	<absent>	190
+three_value	7	quince	quince	<absent>	<absent>	100,190,200
+three_value	8	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	1	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	2	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	3	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	4	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	5	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	6	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	7	<absent>	<absent>	<absent>	<absent>	190
+three_value_miss	8	<absent>	<absent>	<absent>	<absent>	190
+two_contains	1	quince	quince	<absent>	<absent>	100,190,200
+two_contains	2	<absent>	<absent>	<absent>	<absent>	190
+two_contains	3	<absent>	<absent>	<absent>	<absent>	190
+two_contains	4	<absent>	<absent>	<absent>	<absent>	190
+two_contains	5	<absent>	<absent>	<absent>	<absent>	190
+two_contains	6	quince	quince	<absent>	<absent>	100,190,200
+two_contains	7	<absent>	<absent>	<absent>	<absent>	190
+two_contains	8	quince	quince	<absent>	<absent>	100,190,200
+two_literal	1	quince	quince	<absent>	<absent>	100,190,200
+two_literal	2	<absent>	<absent>	<absent>	<absent>	190
+two_literal	3	<absent>	<absent>	<absent>	<absent>	190
+two_literal	4	<absent>	<absent>	<absent>	<absent>	190
+two_literal	5	<absent>	<absent>	<absent>	<absent>	190
+two_literal	6	quince	quince	<absent>	<absent>	100,190,200
+two_literal	7	<absent>	<absent>	<absent>	<absent>	190
+two_literal	8	quince	quince	<absent>	<absent>	100,190,200
+two_name	1	quince	quince	<absent>	<absent>	100,190,200
+two_name	2	<absent>	<absent>	<absent>	<absent>	190
+two_name	3	<absent>	<absent>	<absent>	<absent>	190
+two_name	4	<absent>	<absent>	<absent>	<absent>	190
+two_name	5	<absent>	<absent>	<absent>	<absent>	190
+two_name	6	quince	quince	<absent>	<absent>	100,190,200
+two_name	7	<absent>	<absent>	<absent>	<absent>	190
+two_name	8	quince	quince	<absent>	<absent>	100,190,200
+two_name_miss	1	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	2	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	3	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	4	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	5	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	6	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	7	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	8	<absent>	<absent>	<absent>	<absent>	190
+two_value	1	quince	quince	<absent>	<absent>	100,190,200
+two_value	2	<absent>	<absent>	<absent>	<absent>	190
+two_value	3	<absent>	<absent>	<absent>	<absent>	190
+two_value	4	<absent>	<absent>	<absent>	<absent>	190
+two_value	5	<absent>	<absent>	<absent>	<absent>	190
+two_value	6	quince	quince	<absent>	<absent>	100,190,200
+two_value	7	<absent>	<absent>	<absent>	<absent>	190
+two_value	8	quince	quince	<absent>	<absent>	100,190,200
+two_value_miss	1	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	2	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	3	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	4	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	5	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	6	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	7	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	8	<absent>	<absent>	<absent>	<absent>	190

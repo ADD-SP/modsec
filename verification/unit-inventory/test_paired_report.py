@@ -266,6 +266,25 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(absent["status"], "unavailable")
         self.assertIsNone(absent["actuals_equal"])
 
+    def test_missing_expectation_keeps_measured_empty_output_comparable(self):
+        discovery = {"cases": [{"category": "transformations", "source": "transformations/missing.json", "ordinal": 0,
+            "sha256": "missing-hash", "case": {"name": "identity", "input": "", "type": "tfn"}}]}
+        def stream(side):
+            row = {"id": "transformations:transformations/missing.json#0", "category": "transformations",
+                "source": "transformations/missing.json", "ordinal": 0, "input_hex": "",
+                "input_sha256": __import__("hashlib").sha256(b"").hexdigest(),
+                "conversion_evidence": "upstream_json2bin_v1", "expected_output_hex": None,
+                "expected_output_raw": None, "expected_output_state": "missing", "actual_output_hex": "",
+                "actual_equals_expected": None, "assertion": "not_asserted", "adapter_error": None}
+            return {"side": side, "producer": paired_report.PRODUCERS[side], "source_sha256": "missing-hash", "rows": [row]}
+        result = paired_report.report(discovery, stream("native"), stream("rust"))
+        pair = result["comparisons"][0]
+        self.assertEqual(pair["status"], "compared")
+        self.assertEqual(pair["native_actual"], "")
+        self.assertEqual(pair["rust_actual"], "")
+        self.assertTrue(pair["actuals_equal"])
+        self.assertEqual(pair["native"]["expected_assertion_valid"], True)
+
     def test_fruit_files_overlap_ordinals_and_reordered_rows_keep_source_identity(self):
         # Two files intentionally reuse ordinal zero; stream order is unrelated
         # to discovery order and must not become the join key.

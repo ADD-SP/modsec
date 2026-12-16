@@ -1,0 +1,19 @@
+case	transaction	hit_headers	readback_body	later_body	unexpected_body	retained_body_ids
+independent	2	<absent>	<absent>	<absent>	<absent>	190
+minimal	2	<absent>	<absent>	<absent>	<absent>	
+protected_count	2	<absent>	<absent>	<absent>	<absent>	
+protected_tx	2	<absent>	<absent>	<absent>	<absent>	
+standalone	2	<absent>	<absent>	<absent>	<absent>	190
+three_literal	2	quince	quince	<absent>	<absent>	100,190,200
+three_name	2	quince	quince	<absent>	<absent>	100,190,200
+three_name_miss	2	<absent>	<absent>	<absent>	<absent>	190
+three_tx_name	2	quince	quince	<absent>	<absent>	100,190,200
+three_tx_value	2	quince	quince	<absent>	<absent>	100,190,200
+three_value	2	quince	quince	<absent>	<absent>	100,190,200
+three_value_miss	2	<absent>	<absent>	<absent>	<absent>	190
+two_contains	2	<absent>	<absent>	<absent>	<absent>	190
+two_literal	2	<absent>	<absent>	<absent>	<absent>	190
+two_name	2	<absent>	<absent>	<absent>	<absent>	190
+two_name_miss	2	<absent>	<absent>	<absent>	<absent>	190
+two_value	2	<absent>	<absent>	<absent>	<absent>	190
+two_value_miss	2	<absent>	<absent>	<absent>	<absent>	190
