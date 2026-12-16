@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Header, Outcome, Request};
+use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
 fn response_header_count_alias_is_not_a_rule_target_or_update_target() {
@@ -230,7 +230,14 @@ fn named_target_updates_by_identity_tag_and_message_cover_ordinary_argument_fami
             let source = format!(
                 "SecRuleEngine On\n{update}\nSecRule {selector}:original|{selector}:original \"@streq fruit\" \"id:{id},phase:1,pass,nolog,tag:'fruit-tag',msg:'fruit-message',t:lowercase,setvar:TX.label=hit\"\n{update}\n"
             );
-            let rules = Engine.load(&source).unwrap();
+            let rules = Engine
+                .load_sources(&[ConfigSource::new("fruit.conf", &source)])
+                .unwrap();
+            assert_eq!(
+                rules.rule_origin(u64::from(id)).unwrap().line(),
+                3,
+                "{label}/{selector}"
+            );
             let added_args = [
                 Argument {
                     name: b"added",
