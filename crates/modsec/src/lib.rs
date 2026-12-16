@@ -2894,7 +2894,13 @@ impl Engine {
             let actions = parsed
                 .actions
                 .strip_prefix('"')
-                .map(|s| s.strip_suffix('"').unwrap_or(s))
+                .map(|s| {
+                    if parsed.actions_closed {
+                        s.strip_suffix('"').unwrap_or(s)
+                    } else {
+                        s
+                    }
+                })
                 .unwrap_or("");
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
