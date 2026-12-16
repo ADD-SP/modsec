@@ -1,0 +1,10 @@
+# RESPONSE-HEADERS-COUNT-RULE-001: response-header count rule spelling
+
+- Category: compatibility discrepancy (rule load acceptance).
+- Status: confirmed observation; reproduction source bundle still being located.
+- Scope: exact rule target spellings `RESPONSE_HEADERS_COUNT` and `&RESPONSE_HEADERS_COUNT`; does not concern the Rust host-only `Transaction::response_headers_count()` accessor or change rule semantics.
+- Native reference: public, unmodified ModSecurity v3.0.17. Independent paired run reported that both spellings are rejected during rule loading; the native scanner recognizes `RESPONSE_HEADERS` and rejects the `_COUNT` suffix. No rule-execution or cardinality parity is claimed.
+- Rust comparison: independently reported pre- and post-change builds at `8542d81c6971b4cd43e867de4ac31a9d497157fb` and `52045e470ed41e41be96a7417866b1ab90a43fad`. Both reject `&RESPONSE_HEADERS_COUNT` as an unsupported count target; both accept the bare spelling `RESPONSE_HEADERS_COUNT`, a pre-existing load-acceptance discrepancy. This PR does not modify that behavior.
+- Related host result on `52045e470ed41e41be96a7417866b1ab90a43fad`: the typed host accessor yields `None` when response headers are absent, `Some(0)` for an attached empty list, and entry counts `Some(1)`/`Some(3)` for the tested single and duplicate-plus-empty cases. The native rule interface has no equivalent optional host field. Related valid selectors `&RESPONSE_HEADERS`, keyed response-header selectors, names, and missing labels were reported matching at phases 3/4/5 in tested cases.
+- Evidence source: paired observation supplied by independent agent `agent-4038` in the task thread on 2026-12-16. Exact probe source, physical native/Rust files, commands, inputs, environment, and raw outputs have been requested and must be appended here when received. Until then this record is an observation, not a fully reproducible §5.3 report.
+- Limits: only the exact spellings and reported test matrix above; no claim about other selector names, arbitrary phase/timing behavior, or broader compatibility. Synthetic local data only; no network, live traffic, instrumentation, or identity data.

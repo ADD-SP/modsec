@@ -4526,8 +4526,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the number of attached response-header entries, including duplicate
     /// names and entries with empty values. `None` means headers have not been
     /// supplied; an attached empty slice returns `Some(0)`. This is a Rust host
-    /// readback and does not run a phase. Rule-facing `&RESPONSE_HEADERS_COUNT`
-    /// remains the separate native-compatible count target.
+    /// readback and does not run a phase. This host accessor is not a
+    /// rule-facing selector: public native ModSecurity v3.0.17 rejects both
+    /// `RESPONSE_HEADERS_COUNT` and `&RESPONSE_HEADERS_COUNT` in rules. The
+    /// Rust engine currently accepts the former bare spelling, so that load
+    /// behavior is a known compatibility difference, not a parity guarantee.
     ///
     /// ```
     /// use modsec::{Engine, Header, Request};
