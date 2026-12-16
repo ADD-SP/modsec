@@ -219,3 +219,123 @@ fn keyed_response_header_name_macro_is_retained_and_assignable_only_in_phase_thr
         Some(b"tx=X-FRUIT".as_slice())
     );
 }
+
+#[test]
+fn bare_header_name_macros_project_first_name_into_retained_text() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:63810,phase:1,pass,log,msg:'req=%{REQUEST_HEADERS_NAMES}',logdata:'req=%{REQUEST_HEADERS_NAMES}',setvar:TX.req=%{REQUEST_HEADERS_NAMES}\"\n",
+        "SecAction \"id:63811,phase:3,pass,log,msg:'res=%{RESPONSE_HEADERS_NAMES}',logdata:'res=%{RESPONSE_HEADERS_NAMES}',setvar:TX.res=%{RESPONSE_HEADERS_NAMES}\"\n",
+        "SecRule TX.req \"@streq X-First\" \"id:63812,phase:3,pass,logdata:'tx=%{TX.req}'\"\n",
+        "SecRule TX.res \"@streq Y-First\" \"id:63813,phase:3,pass,logdata:'tx=%{TX.res}'\"\n",
+    )).unwrap();
+    let req = [
+        Header {
+            name: b"X-First",
+            value: b"a",
+        },
+        Header {
+            name: b"X-Second",
+            value: b"b",
+        },
+        Header {
+            name: b"X-First",
+            value: b"c",
+        },
+    ];
+    let res = [
+        Header {
+            name: b"Y-First",
+            value: b"a",
+        },
+        Header {
+            name: b"Y-Second",
+            value: b"b",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_headers(&req)
+            .with_response_headers(&res),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages()[0].message.as_deref() == Some("req=X-First"));
+    assert_eq!(tx.message_logdata_bytes(0), Some(b"req=X-First".as_slice()));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("res=Y-First"))
+    );
+    assert!(tx.messages().iter().any(|_m| {
+        tx.message_logdata_bytes(
+            tx.messages()
+                .iter()
+                .position(|x| x.rule_id == 63813)
+                .unwrap(),
+        ) == Some(b"tx=Y-First".as_slice())
+    }));
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        absent
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("req="))
+    );
+    assert!(
+        absent
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("res="))
+    );
+
+    // Each transaction gets an independent snapshot. This asserts ordinary text
+    // interpolation only; it does not assert selector candidate ordering.
+    let reversed_req = [
+        Header {
+            name: b"X-Second",
+            value: b"b",
+        },
+        Header {
+            name: b"X-First",
+            value: b"a",
+        },
+    ];
+    let mut reversed = rules.transaction(Request::new("GET").with_headers(&reversed_req));
+    assert_eq!(
+        reversed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        reversed.messages()[0].message.as_deref(),
+        Some("req=X-Second")
+    );
+    assert_eq!(
+        reversed.message_logdata_bytes(0),
+        Some(b"req=X-Second".as_slice())
+    );
+
+    let fresh_req = [
+        Header {
+            name: b"X-Fresh",
+            value: b"one",
+        },
+        Header {
+            name: b"X-Later",
+            value: b"two",
+        },
+    ];
+    let mut fresh = rules.transaction(Request::new("GET").with_headers(&fresh_req));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.messages()[0].message.as_deref(), Some("req=X-Fresh"));
+    assert_eq!(
+        fresh.message_logdata_bytes(0),
+        Some(b"req=X-Fresh".as_slice())
+    );
+}
