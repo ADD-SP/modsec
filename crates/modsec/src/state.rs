@@ -1379,6 +1379,13 @@ impl TransactionState {
             // the flag above remains specific to TX target-name expansion.
             true,
         )?;
+        // The native rule evaluator accepts a literal empty TX member with a
+        // plain assignment as a no-op after resolving the assignment value.
+        // Keep this in rule-only context: public host APIs still reject empty
+        // names, and relative assignments retain their existing validation.
+        if allow_rule_hyphen && operator.is_none() && raw_name.eq_ignore_ascii_case(b"TX.") {
+            return Ok(());
+        }
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
             // prefix conversion: a numeric prefix is sufficient (unlike the
@@ -1812,6 +1819,10 @@ mod tests {
         assert_eq!(state.get("x").unwrap(), Some(b"1".as_slice()));
         assert!(matches!(
             state.apply_setvar("setvar:TX."),
+            Err(StateError::InvalidName(_))
+        ));
+        assert!(matches!(
+            state.apply_setvar("setvar:TX.=apple"),
             Err(StateError::InvalidName(_))
         ));
         assert!(matches!(

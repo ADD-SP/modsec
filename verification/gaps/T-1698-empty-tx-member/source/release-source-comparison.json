@@ -1,0 +1,47 @@
+[
+  {
+    "file": "src/actions/set_var.cc",
+    "sha256": "ddc694f418954539ae4b4b5bf387502ff360abf546fcfa5f43a20ef14ee831a6",
+    "matches_release_tar": true
+  },
+  {
+    "file": "src/actions/set_var.h",
+    "sha256": "bb993eaf6d07780852906d92da9945e39f8126ef3b7ec18dc1b4c73f82fc40c4",
+    "matches_release_tar": true
+  },
+  {
+    "file": "src/variables/tx.h",
+    "sha256": "c2c9b8df8e4cdb66c1ea2320c069549b59bf7ab633650b6b424f4f2a8f608181",
+    "matches_release_tar": true
+  },
+  {
+    "file": "src/collection/backend/in_memory-per_process.cc",
+    "sha256": "9f6ea97a08bb2e71287db9449cd51888606d11c3203b57ce807f758a97e39375",
+    "matches_release_tar": true
+  },
+  {
+    "file": "src/parser/seclang-parser.yy",
+    "sha256": "afc05b9ab032ffebd179b63048272061f723d13b144d4dea3d3ccfdc2820dcf2",
+    "matches_release_tar": true
+  },
+  {
+    "file": "src/parser/seclang-scanner.ll",
+    "sha256": "1ac56a2218c3bb93d6cd1a9d051a8eebd77149cf00132753c04ebad54f601f4e",
+    "matches_release_tar": true
+  },
+  {
+    "file": "LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "matches_release_tar": true
+  },
+  {
+    "file": "SECURITY.md",
+    "sha256": "9d09006024fce45fbbba99af30706621909747b651137028d069c5515673b17e",
+    "matches_release_tar": false
+  },
+  {
+    "file": "CHANGES",
+    "sha256": "18ee0117f63eabd164c684de5235d2eb5df5be03083b8d7bc71b7c11e45c864c",
+    "matches_release_tar": true
+  }
+]

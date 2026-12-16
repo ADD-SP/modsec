@@ -1,0 +1,3 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running `/tmp/t1698-target-fixed/debug/examples/t1698_pair /tmp/tx-named/t1698-named/fixtures/minimal-empty.conf /tmp/tx-named/t1698-named/fixtures/transactions.txt`
+Error: LoadError { line: 9, message: "unsupported variable", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
