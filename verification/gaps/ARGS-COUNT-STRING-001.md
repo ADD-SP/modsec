@@ -17,3 +17,7 @@ Rust before-state source is `git show 1853a6a^:crates/modsec/src/compile.rs`; th
 ## Impact and explicit limits
 
 This is a narrow predicate-loading compatibility increment. It does not imply support for regex, other string operators on newly enabled argument/response families, nonliteral keys, arbitrary collection families, new request-header or `TX` behavior, numeric operator widening, transformations/macros, mixed query+form semantics, or unmeasured phases/operands. Unknown-family and unsupported-name rejection controls remain. Native stderr contains normal logged-match warnings; it is preserved verbatim and is not an empty-stderr success criterion. No network, instrumentation, filtering, or interventions were used. The native matrix is participating evidence, not independent validation, and does not establish universal compatibility.
+
+## T-1579 follow-up
+
+Rust now also admits `@beginsWith`, `@endsWith`, `@containsWord`, `@strmatch`, and `@within` for the same exact plain-string count families; the request-header and TX branches are unchanged. A targeted Rust regression checks paired decimal `1` hit / `2` miss rules across ARGS, ARGS_NAMES, ARGS_GET, ARGS_POST, RESPONSE_HEADERS, and RESPONSE_HEADERS_NAMES. This follow-up's five added operators have not yet been independently replayed against native v3.0.17; the native results above apply only to the prior @streq/@contains increment and must not be treated as evidence for this widening.

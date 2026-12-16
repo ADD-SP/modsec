@@ -17,3 +17,7 @@ Rust 修复前源码为 `git show 1853a6a^:crates/modsec/src/compile.rs`；原�
 ## 影响与明确限制
 
 这是窄范围的谓词加载兼容性增量，不代表支持正则、新开放的参数/响应族上的其他字符串操作符、非字面键、任意集合族、请求头或 `TX` 新行为、数值操作符扩展、转换/宏、混合 query+form 语义或未测阶段/操作数。未知族及不支持名称的拒绝控制仍保留。原生 stderr 含正常的匹配日志警告，按原样保存；不得将 stderr 为空作为通过条件。未使用网络、插桩、过滤或干预。原生矩阵是参与式证据而非独立验证，不能证明普遍兼容性。
+
+## T-1579 后续测量
+
+Rust 现也为同一精确普通字符串计数族准入 `@beginsWith`、`@endsWith`、`@containsWord`、`@strmatch` 和 `@within`；请求头与 TX 分支未变。定向 Rust 回归在 ARGS、ARGS_NAMES、ARGS_GET、ARGS_POST、RESPONSE_HEADERS、RESPONSE_HEADERS_NAMES 上检查十进制 `1` 命中与 `2` 未命中的配对规则。此五个新增操作符尚未独立与原生 v3.0.17 回放；上文原生结果仅适用于先前的 @streq/@contains 增量，不可作为本次扩展的证据。

@@ -700,6 +700,62 @@ fn native_v3_count_string_matrix_matches_phase_one_rule_records() {
 }
 
 #[test]
+fn decimal_count_string_operator_family_admission_and_hits() {
+    let mut rules =
+        String::from("SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess Off\n");
+    let mut id = 230000;
+    for (family, phase) in [
+        ("ARGS", 1),
+        ("ARGS_NAMES", 1),
+        ("ARGS_GET", 1),
+        ("ARGS_POST", 2),
+        ("RESPONSE_HEADERS", 3),
+        ("RESPONSE_HEADERS_NAMES", 3),
+    ] {
+        for operator in [
+            "beginsWith",
+            "endsWith",
+            "containsWord",
+            "strmatch",
+            "within",
+        ] {
+            rules.push_str(&format!("SecRule &{family} \"@{operator} 1\" \"id:{id},phase:{phase},pass,log,msg:'fruit',logdata:'count'\"\n"));
+            id += 1;
+            rules.push_str(&format!("SecRule &{family} \"@{operator} 2\" \"id:{id},phase:{phase},pass,log,msg:'miss',logdata:'count'\"\n"));
+            id += 1;
+        }
+    }
+    let rules = Engine
+        .load(&rules)
+        .expect("measured count operators should compile");
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let response = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear")
+            .with_headers(&headers)
+            .with_response_headers(&response),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let hits = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
+    assert_eq!(hits, (230000..230030).step_by(2).collect::<Vec<_>>());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let hits = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
+    assert_eq!(
+        hits.len(),
+        25,
+        "phase 3 adds only its five positive response-label checks"
+    );
+    assert!(hits.iter().all(|id| id % 2 == 0));
+}
+
+#[test]
 fn regex_matches_decimal_request_and_tx_counts_after_transformations() {
     let empty = Request::new("GET");
     for (rule, request, expected) in [
