@@ -3849,12 +3849,26 @@ impl Engine {
                                 .position(logical.content_end_byte())
                                 .ok()
                                 .map(|position| position.line.saturating_sub(1));
-                            if let Some(prior) =
-                                terminal_index.and_then(|index| origins.get(..index))
-                            {
-                                for parent in prior.iter().rev().filter(|line| {
-                                    line.text.is_empty() && line.path != terminal.path
-                                }) {
+                            if let Some(index) = terminal_index {
+                                // Only include directives on this terminal
+                                // source's expansion ancestry contribute their
+                                // physical ending. Earlier unrelated Include
+                                // markers are not containing origins.
+                                let mut child_path = terminal.path.as_path();
+                                let mut cursor = index;
+                                while cursor > 0 {
+                                    let marker_index = (0..cursor).rev().find(|&candidate| {
+                                        let marker = &origins[candidate];
+                                        marker.text.is_empty()
+                                            && marker.path != child_path
+                                            && origins
+                                                .get(candidate + 1)
+                                                .is_some_and(|child| child.path == child_path)
+                                    });
+                                    let Some(marker_index) = marker_index else {
+                                        break;
+                                    };
+                                    let parent = &origins[marker_index];
                                     let end = parent.bytes.end;
                                     let after =
                                         end + usize::from(
@@ -3868,6 +3882,8 @@ impl Engine {
                                             ) == Some(&b'\n'),
                                         );
                                     suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                    child_path = parent.path.as_path();
+                                    cursor = marker_index;
                                 }
                             }
                             suffix
