@@ -47,12 +47,18 @@ fn completed_chain_retains_registered_message_and_keyed_logdata() {
     #[derive(Debug)]
     struct Labels;
     impl Variable for Labels {
-        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            None
+        }
         fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
             match selector {
-                b"FRUIT" => Some(vec![CustomVariableValue { key: None, value: b"pear".to_vec() }]),
+                b"FRUIT" => Some(vec![CustomVariableValue {
+                    key: None,
+                    value: b"pear".to_vec(),
+                }]),
                 b"FRUIT:KIND" => Some(vec![CustomVariableValue {
-                    key: Some(b"kind".to_vec()), value: b"pear".to_vec(),
+                    key: Some(b"kind".to_vec()),
+                    value: b"pear".to_vec(),
                 }]),
                 _ => None,
             }
