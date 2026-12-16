@@ -1949,8 +1949,11 @@ impl Engine {
 
     /// Compile an ordered collection of labeled units in a bounded rule subset.
     /// Each unit may contain one simple engine mode and ordinary `REQUEST_METHOD`
-    /// rules or `ARGS_GET:name` text equality rules. For the latter, use `@streq`
-    /// and the existing `trim`/`lowercase` transformations as needed. This is a
+    /// rules or `ARGS_GET:name` text equality rules. Rules must state `phase:1`.
+    /// A single `SecDefaultAction "phase:1,pass,log,..."` may provide `lowercase`
+    /// and `trim` transformations to rules across this candidate, including
+    /// rules before its declaration. Duplicate defaults and unsupported default
+    /// actions/transforms produce source-labeled typed errors. This is a
     /// single immutable compilation, not repeated mutation of a native RulesSet;
     /// it does not merge shared configuration or update an existing ruleset.
     /// The first explicit mode wins; rules compile once in input order and retain origins.
