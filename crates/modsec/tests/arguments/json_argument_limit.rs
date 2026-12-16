@@ -264,7 +264,7 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
 
 #[test]
 fn original_t1318_common_fixture_loads_without_running_phases() {
-    let rules = include_str!("../../../verification/gaps/t1318/common.conf");
+    let rules = include_str!("../../../../verification/gaps/t1318/common.conf");
     assert!(Engine.load(rules).is_ok());
 }
 

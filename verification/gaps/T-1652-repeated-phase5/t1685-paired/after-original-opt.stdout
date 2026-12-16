@@ -1,0 +1,31 @@
+load=accepted mode=opt
+case=hit method=GET body=apple
+p1=Ok(Continue) p2=Ok(Continue) p3=Ok(Continue)
+attach=Ok(())
+p4=Ok(Continue)
+ counter=<none> selected=<none> messages=0
+call=1 api=evaluate_logging result=Ok(Continue) counter=1 selected=<none> messages=1 [fruit apple|]
+call=2 api=evaluate_logging result=Ok(Continue) counter=2 selected=<none> messages=2 [fruit apple|] [fruit apple|]
+call=3 api=process_logging result=Ok(Continue) counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]
+call=4 api=process_logging result=Ok(Continue) counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]
+after-final-evaluation=Err(State(ConnectionPhaseOutOfOrder)) counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]
+case=fresh-miss method=POST body=pear
+p1=Ok(Continue) p2=Ok(Continue) p3=Ok(Continue)
+attach=Ok(())
+p4=Ok(Continue)
+ counter=<none> selected=<none> messages=0
+call=1 api=evaluate_logging result=Ok(Continue) counter=<none> selected=<none> messages=0
+call=2 api=evaluate_logging result=Ok(Continue) counter=<none> selected=<none> messages=0
+call=3 api=process_logging result=Ok(Continue) counter=<none> selected=<none> messages=0
+call=4 api=process_logging result=Ok(Continue) counter=<none> selected=<none> messages=0
+after-final-evaluation=Err(State(ConnectionPhaseOutOfOrder)) counter=<none> selected=<none> messages=0
+case=fresh-hit method=GET body=apple
+p1=Ok(Continue) p2=Ok(Continue) p3=Ok(Continue)
+attach=Ok(())
+p4=Ok(Continue)
+ counter=<none> selected=<none> messages=0
+call=1 api=evaluate_logging result=Ok(Continue) counter=1 selected=<none> messages=1 [fruit apple|]
+call=2 api=evaluate_logging result=Ok(Continue) counter=2 selected=<none> messages=2 [fruit apple|] [fruit apple|]
+call=3 api=process_logging result=Ok(Continue) counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]
+call=4 api=process_logging result=Ok(Continue) counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]
+after-final-evaluation=Err(State(ConnectionPhaseOutOfOrder)) counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]

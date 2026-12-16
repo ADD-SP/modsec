@@ -563,3 +563,117 @@ fn segmented_response_empty_and_absent_remain_distinct_and_duplicate_is_typed() 
     ));
     assert_eq!(retry_storage.as_slice(), b"preserve");
 }
+
+#[test]
+fn selected_absent_response_body_matches_phase_four_empty_but_stays_absent() {
+    use modsec::{HostStateObservation, Observer, PhaseCallObservation, PhaseEvent};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug, Default)]
+    struct Calls(Arc<Mutex<Vec<String>>>);
+    impl Observer for Calls {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_host_state(&self, event: HostStateObservation) {
+            self.0
+                .lock()
+                .unwrap()
+                .push(format!("HOST {:?}", event.state));
+        }
+        fn on_phase_call(&self, event: PhaseCallObservation) {
+            self.0
+                .lock()
+                .unwrap()
+                .push(format!("CALL {:?}", event.phase));
+        }
+    }
+
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecRule RESPONSE_BODY \"@rx ^$\" \"id:991206,phase:4,pass,log,msg:'empty4'\"\nSecAction \"id:991207,phase:5,pass,log,msg:'body=%{RESPONSE_BODY}'\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let observer = Calls::default();
+    let observed_rules = rules.clone().with_phase_observer(observer.clone());
+    for status in [200, 204] {
+        observer.0.lock().unwrap().clear();
+        let mut absent = observed_rules.transaction(
+            Request::new("GET")
+                .with_response_status(status)
+                .with_response_headers(&headers),
+        );
+        absent.process_response_headers().unwrap();
+        assert_eq!(absent.response_body(), None);
+        assert_eq!(absent.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(absent.response_body(), None);
+        assert_eq!(absent.retained_response_body(), None);
+        assert_eq!(absent.process_logging().unwrap(), Outcome::Continue);
+        let messages: Vec<_> = absent
+            .messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect();
+        assert_eq!(messages, ["empty4", "body="]);
+        let observations = observer.0.lock().unwrap();
+        assert!(
+            !observations
+                .iter()
+                .any(|line| line.contains("ResponseBodySubmitted"))
+        );
+        assert_eq!(
+            observations
+                .iter()
+                .filter(|line| line.starts_with("CALL"))
+                .count(),
+            3
+        );
+    }
+
+    let mut empty = observed_rules.transaction(
+        Request::new("GET")
+            .with_response_status(200)
+            .with_response_headers(&headers),
+    );
+    empty.process_response_headers().unwrap();
+    empty.submit_response_body(&[]).unwrap();
+    empty.process_response_body().unwrap();
+    assert_eq!(empty.response_body(), Some(&b""[..]));
+    empty.process_logging().unwrap();
+    let messages: Vec<_> = empty
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect();
+    assert_eq!(messages, ["empty4", "body="]);
+
+    // A missing or non-selected MIME type and disabled response access do not
+    // synthesize an empty phase-four body. Host absence remains unchanged.
+    let csv_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/csv",
+    }];
+    for (headers, access) in [
+        (Some(&csv_headers[..]), true),
+        (None, true),
+        (Some(&headers[..]), false),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecResponseBodyAccess {}\nSecResponseBodyMimeType text/plain\nSecRule RESPONSE_BODY \"@rx ^$\" \"id:991208,phase:4,pass,log,msg:'empty4'\"\n",
+            if access { "On" } else { "Off" }
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules
+            .transaction(Request::new("GET").with_response_headers(headers.unwrap_or_default()));
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        assert_eq!(tx.response_body(), None);
+        assert!(
+            !tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("empty4"))
+        );
+    }
+}

@@ -1,0 +1,4 @@
+HEAD is now at 8542d81c Merge pull request #867 from ADD-SP/kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-1679
+8542d81c6971b4cd43e867de4ac31a9d497157fb
+be7ed70c73605805d6d86be58c5ce584b653830b
+36 ordered first-three state/message projections agree; all four pre/post default stdout captures identical; Rust fourth final call stable. Native fourth is intentionally NOT compared as equivalent.

@@ -561,7 +561,7 @@ fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
         let first = if response_body {
             tx.process_response_body()
         } else {
-            tx.process_logging()
+            tx.evaluate_logging()
         };
         assert!(
             matches!(first, Err(modsec::TransactionError::Action(ref e)) if e.0 == "synthetic phase failure")
@@ -569,7 +569,7 @@ fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
         let second = if response_body {
             tx.process_response_body()
         } else {
-            tx.process_logging()
+            tx.evaluate_logging()
         };
         assert!(matches!(
             second,
@@ -591,20 +591,40 @@ fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
         );
         assert_eq!(got[0].transaction_id, tx.observer_transaction_id());
         assert_eq!(got[1].transaction_id, tx.observer_transaction_id());
+        drop(got);
+        if !response_body {
+            assert!(matches!(
+                tx.process_logging(),
+                Err(modsec::TransactionError::State(
+                    modsec::state::StateError::PreviousExecutionFailed
+                ))
+            ));
+            let got = events.typed.0.lock().unwrap();
+            assert_eq!(got.len(), 3);
+            assert_eq!(got[2].invocation, 3);
+            assert_eq!(
+                got[2].result,
+                PhaseCallResult::Error(modsec::PhaseCallFailure::State)
+            );
+        }
         let legacy = events.legacy.lock().unwrap();
-        assert_eq!(
-            legacy
-                .iter()
-                .map(|e| (e.phase, e.boundary))
-                .collect::<Vec<_>>(),
-            vec![
-                (phase, modsec::PhaseBoundary::Started),
-                (phase, modsec::PhaseBoundary::Finished),
-                (phase, modsec::PhaseBoundary::Started),
-                (phase, modsec::PhaseBoundary::Finished),
-            ]
-        );
+        let invocations = if response_body { 2 } else { 3 };
+        assert_eq!(legacy.len(), invocations * 2);
+        assert!(legacy.iter().enumerate().all(|(index, event)| {
+            (event.phase, event.boundary)
+                == (
+                    phase,
+                    if index % 2 == 0 {
+                        modsec::PhaseBoundary::Started
+                    } else {
+                        modsec::PhaseBoundary::Finished
+                    },
+                )
+        }));
         assert_eq!(legacy[1].result, Some(modsec::PhaseResult::Error));
         assert_eq!(legacy[3].result, Some(modsec::PhaseResult::Error));
+        if !response_body {
+            assert_eq!(legacy[5].result, Some(modsec::PhaseResult::Error));
+        }
     }
 }

@@ -1,0 +1,5 @@
++ cd /workspace
++ CARGO_TARGET_DIR=/tmp/t1685.bl7OwC/target-after
++ cargo run --locked -p modsec --example t1685_paired -- /tmp/pair/progress.conf /tmp/pair/inputs.tsv opt
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running `/tmp/t1685.bl7OwC/target-after/debug/examples/t1685_paired /tmp/pair/progress.conf /tmp/pair/inputs.tsv opt`

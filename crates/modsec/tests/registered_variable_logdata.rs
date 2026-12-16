@@ -425,6 +425,46 @@ fn keyed_projection_rejects_multiple_selected_values_with_typed_cause() {
     );
 }
 
+#[test]
+fn assignment_keyed_projection_matches_case_insensitively_and_rejects_duplicates() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register(
+            "FRUIT",
+            KeyedValues(vec![keyed_value(Some(b"pear"), b"guava")]),
+        )
+        .unwrap();
+    let rules = Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175209,phase:1,pass,setvar:tx.selected=%{FRUIT:PEAR}\"", &config).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("selected").unwrap(), Some(&b"guava"[..]));
+
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register(
+            "FRUIT",
+            KeyedValues(vec![
+                keyed_value(Some(b"pear"), b"guava"),
+                keyed_value(Some(b"PEAR"), b"mango"),
+            ]),
+        )
+        .unwrap();
+    let rules = Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175210,phase:1,pass,setvar:tx.selected=%{FRUIT:PEAR}\"", &config).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    let modsec::TransactionError::Variable(error) = error else {
+        panic!("unexpected error: {error:?}")
+    };
+    assert!(
+        error
+            .source()
+            .unwrap()
+            .is::<modsec::RegisteredLogdataShapeError>()
+    );
+}
+
 #[derive(Debug)]
 struct DotSelector;
 impl Variable for DotSelector {
@@ -603,7 +643,6 @@ mod assignment_prototype {
         let mut c = EngineConfig::new();
         c.variables_mut().register("FRUIT", Fruit).unwrap();
         for operand in [
-            "setvar:tx.fruit=%{FRUIT:pear}",
             "setvar:tx.fruit=prefix%{FRUIT}",
             "setvar:tx.fruit=+%{FRUIT}",
             "setvar:tx.%{FRUIT}=pear",
@@ -723,6 +762,62 @@ mod assignment_prototype {
                 .is::<modsec::RegisteredAssignmentShapeError>()
         );
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"apple".as_slice()));
+    }
+
+    #[test]
+    fn assignment_projects_one_static_collection_key_and_missing_key_is_empty() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", KeyedFruit).unwrap();
+        let rules = Engine.load_with_config(
+            "SecAction \"id:175263,phase:1,pass,setvar:tx.fruit=%{FRUIT:pear},setvar:tx.missing=%{FRUIT:apple}\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
+        assert_eq!(tx.tx_get("missing").unwrap(), Some(b"".as_slice()));
+    }
+
+    #[test]
+    fn assignment_key_matching_is_case_insensitive_and_duplicate_matches_fail() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", KeyedFruit).unwrap();
+        let rules = Engine
+            .load_with_config(
+                "SecAction \"id:175264,phase:1,pass,setvar:tx.fruit=%{FRUIT:PEAR}\"",
+                &c,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
+
+        let duplicate = KeyedValues(vec![
+            CustomVariableValue {
+                key: Some(b"pear".to_vec()),
+                value: b"plum".to_vec(),
+            },
+            CustomVariableValue {
+                key: Some(b"PEAR".to_vec()),
+                value: b"apple".to_vec(),
+            },
+        ]);
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", duplicate).unwrap();
+        let rules = Engine.load_with_config(
+            "SecAction \"id:175265,phase:1,pass,setvar:tx.fruit=old,setvar:tx.fruit=%{FRUIT:pear}\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        let modsec::TransactionError::Variable(error) = tx.process_request_headers().unwrap_err()
+        else {
+            panic!("expected typed selector shape error")
+        };
+        assert!(
+            error
+                .source()
+                .unwrap()
+                .is::<modsec::RegisteredLogdataShapeError>()
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"old".as_slice()));
     }
     #[test]
     fn header_candidate_replay_invokes_provider_for_each_match() {

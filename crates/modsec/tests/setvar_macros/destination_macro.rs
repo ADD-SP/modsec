@@ -122,7 +122,7 @@ fn current_rule_metadata_is_expanded_in_assignment_rhs_at_read_time() {
     // This is the exact physical fixture consumed by the paired v3.0.17 C++ client.
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/T1460-rule-metadata-rhs/rules.conf"
+            "../../../../verification/gaps/T1460-rule-metadata-rhs/rules.conf"
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));

@@ -95,7 +95,7 @@ fn logging_projection_counts_repeated_query_names_without_changing_args_count() 
 fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/ARGS-NAMES-LOG-001.rules"
+            "../../../../verification/gaps/ARGS-NAMES-LOG-001.rules"
         ))
         .unwrap();
 
