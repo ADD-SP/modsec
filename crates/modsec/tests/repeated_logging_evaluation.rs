@@ -55,7 +55,11 @@ fn repeated_logging_keeps_plural_projection_and_omits_empty_rule_events() {
     for expected_len in 1..=2 {
         assert_eq!(tx.evaluate_logging().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), expected_len);
-        assert!(tx.messages().iter().all(|message| message.message.as_deref() == Some("TX:fruit_pear")));
+        assert!(
+            tx.messages()
+                .iter()
+                .all(|message| message.message.as_deref() == Some("TX:fruit_pear"))
+        );
     }
     tx.process_logging().unwrap();
     assert_eq!(tx.messages().len(), 3);
