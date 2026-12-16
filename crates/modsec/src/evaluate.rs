@@ -299,8 +299,10 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-        for (member_position, (condition, member_transformations, member_multi_match, member_actions)) in
-            conditions(&rule.condition).into_iter().enumerate()
+        for (
+            member_position,
+            (condition, member_transformations, member_multi_match, member_actions),
+        ) in conditions(&rule.condition).enumerate()
         {
             let chain_member = member_actions.is_some();
             let member_capture = member_actions.map_or_else(
@@ -1767,7 +1769,11 @@ pub(super) fn request_headers(
                                 observer.on_chain_tx_assignment(event)
                             } else {
                                 observer.on_tx_assignment(crate::TxAssignment {
-                                    transaction_id, phase, rule_id: Some(member_id), name: &name, value,
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(member_id),
+                                    name: &name,
+                                    value,
                                 })
                             }
                         }));
