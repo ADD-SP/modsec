@@ -1,0 +1,8 @@
+[package]
+name = "t1648-p4-consumer"
+version = "0.0.0"
+edition = "2024"
+[features]
+replay = []
+[dependencies]
+modsec = { path = "/workspace/crates/modsec" }
