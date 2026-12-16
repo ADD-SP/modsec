@@ -4634,6 +4634,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// assert_eq!(media_type.len(), 1);
     /// assert_eq!(media_type[0].key, None);
     /// assert_eq!(media_type[0].bytes.as_ref(), b"text/plain");
+    /// let scalars = rules.transaction(
+    ///     Request::new("GET")
+    ///         .with_response_status(201)
+    ///         .with_response_protocol(&[0xff, b'2']),
+    /// );
+    /// assert_eq!(scalars.readback(b"RESPONSE_STATUS")?.unwrap()[0].bytes.as_ref(), b"201");
+    /// assert_eq!(scalars.readback(b"RESPONSE_PROTOCOL")?.unwrap()[0].bytes.as_ref(), &[0xff, b'2']);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn readback(
