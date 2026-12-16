@@ -473,3 +473,5 @@ python -m unittest discover -s . -p 'test_producer_conversion.py'
 ## Native retained-message observations
 
 Current native transcript conversion preserves each supplied `RETAIN` record, in order, as `stored_messages` with rule ID, transaction ID, phase and original message hex bytes. `actual_ordered_ids` remains the existing ID-only projection/judgment. Callback `log` records remain separately available as `callback_logs`; the converter makes no equivalence claim between callback and retained channels. Hex framing is validated, but empty bytes are preserved. This is transcript conversion evidence only; it does not authenticate a producer or establish undocumented Rust-side behavior. See `verification/gaps/CRS-RETAINED-BYTES-001.md`.
+
+The earlier broad discovery disclosed three failures outside this focused check. Their tested revision, test identities, command/environment limits and unknown causes are recorded as open verification issues in `verification/gaps/CRS-RETAINED-BYTES-001.md`; they are not suite credit and were not rerun during the scoped follow-up.
