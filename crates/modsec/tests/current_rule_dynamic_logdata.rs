@@ -1,4 +1,5 @@
 use modsec::{Engine, Outcome, Request};
+use std::fs;
 
 #[test]
 fn current_rule_logdata_expands_tx_for_ordinary_rules_and_preserves_controls() {
@@ -221,6 +222,60 @@ fn secaction_rule_logdata_assignment_is_empty_even_for_literal_declaration() {
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
         [976011, 976012]
     );
+}
+
+#[test]
+fn paired_native_fixture_matrix_loads_and_runs_through_later_phases() {
+    let fixture_dir = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/T1782/configs"
+    );
+    let entries = fs::read_dir(fixture_dir).unwrap();
+    let mut count = 0;
+    for entry in entries {
+        let path = entry.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap();
+        let expected_load = !path
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("11-");
+        let loaded = Engine.load(&text);
+        assert_eq!(loaded.is_ok(), expected_load, "{}", path.display());
+        let Ok(rules) = loaded else {
+            count += 1;
+            continue;
+        };
+        for uri in ["/apple", "/pear"] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+            let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+            assert!(
+                ids.contains(&9106) || ids.contains(&9107),
+                "{} {uri}: {ids:?}",
+                path.display()
+            );
+            assert!(
+                ids.contains(&9102) || ids.contains(&9103),
+                "{} {uri}: {ids:?}",
+                path.display()
+            );
+            if uri == "/apple"
+                && path
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("01-match")
+            {
+                assert!(ids.contains(&9105), "{}: {ids:?}", path.display());
+            }
+        }
+        count += 1;
+    }
+    assert_eq!(count, 480);
 }
 
 #[test]

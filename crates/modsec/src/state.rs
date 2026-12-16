@@ -1528,7 +1528,14 @@ impl TransactionState {
             } else if selector == b"rule.MSG" || selector == b"rule:MSG" {
                 // The lowercase family spelling is also accepted only with
                 // the lowercase member spelling above.
-            } else if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
+            } else if (selector
+                .get(..5)
+                .is_some_and(|family| family.eq_ignore_ascii_case(b"RULE:"))
+                || selector
+                    .get(..5)
+                    .is_some_and(|family| family.eq_ignore_ascii_case(b"RULE.")))
+                && selector.len() > b"RULE:".len()
+            {
                 // ModSecurity expands an unrecognized member of the RULE
                 // family as an empty value. Keep this scoped to that family:
                 // unknown macro families (and malformed references) remain

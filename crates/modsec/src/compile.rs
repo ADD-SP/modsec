@@ -1290,6 +1290,7 @@ pub(super) fn compile(
                         };
                         let normalized = format!("setvar:{raw}");
                         validate_global_assignment_rhs(raw, line, variables)?;
+                        validate_retained_text(raw, line, variables, true)?;
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -2065,6 +2066,7 @@ pub(super) fn compile(
                         }
                         let normalized = format!("setvar:{expression}");
                         validate_global_assignment_rhs(expression, line, variables)?;
+                        validate_retained_text(expression, line, variables, true)?;
                         if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
                             return Err(LoadError::new(
                                 line,
