@@ -31,12 +31,16 @@ fn plural_matched_names_expand_in_retained_message_and_logdata() {
 }
 
 #[test]
-fn plural_matched_names_are_empty_without_match_and_bad_macro_stays_error() {
+fn plural_matched_names_are_empty_without_match_and_unknown_macro_fails_at_load() {
     let miss = Engine.load("SecRuleEngine On\nSecRule TX:fruit_kiwi \"@streq pear\" \"id:93504,phase:1,pass,log,msg:'%{MATCHED_VARS_NAMES}'\"\n").unwrap();
     assert!(messages(&miss, b"/fruit").unwrap().is_empty());
-    let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:93506,phase:1,pass,nolog,setvar:TX.fruit_kiwi=pear\"\nSecRule TX:fruit_kiwi \"@streq pear\" \"id:93505,phase:1,pass,log,msg:'%{NOT_A_REAL_MACRO}'\"\n").unwrap();
-    // Existing unknown macro diagnostics are preserved at runtime.
-    assert!(messages(&invalid, b"/fruit").is_err());
+    let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:93506,phase:1,pass,nolog,setvar:TX.fruit_kiwi=pear\"\nSecRule TX:fruit_kiwi \"@streq pear\" \"id:93505,phase:1,pass,log,msg:'%{NOT_A_REAL_MACRO}'\"\n").unwrap_err();
+    assert_eq!(invalid.kind(), modsec::LoadErrorKind::Syntax);
+    assert!(
+        invalid
+            .to_string()
+            .contains("unknown retained-text macro family")
+    );
 }
 
 #[test]

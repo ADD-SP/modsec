@@ -1,0 +1,4 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running `target/debug/examples/t1954_probe`
+LOAD error line 2: unknown retained-text macro family `QUINCE_UNDEFINED`
