@@ -4,7 +4,7 @@
 - Status: implemented; follow-up regression for rejected unsupported metadata
 - Scope: opt-in `Engine::load_sources_composed` and configured variant; in-memory labeled units, phase-one `pass,log` defaults with lowercase/uppercase/trim/hexEncode, and ordinary phase-one rules. Includes and other repeated-load settings are explicitly out of scope.
 - Discovery SHA: `354922f8b8b6224642ef30e0e1cdb72a062b910b`
-- Fix SHA: pending follow-up checkpoint
+- Fix SHA: `63599950434a1a1ad447012ee84aa3c3c4006040` (metadata-loss fix; see follow-up finding below)
 - Pre-change behavior: ordinary `load_sources` combined the units and rejected duplicate default actions. The existing constrained method-unit composition route was separate.
 
 ## Evidence and tests
