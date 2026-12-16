@@ -138,10 +138,19 @@ fn whole_request_collection_count_is_numeric_and_preserves_multiplicity() {
             rule_id: 104
         }
     );
-    assert!(
-        Engine
-            .load("SecRuleEngine On\nSecRule &ARGS \"@streq 2\" \"id:105,phase:1,deny\"\n")
-            .is_err()
+    assert_eq!(
+        run(r#"SecRule &ARGS "@streq 2" "id:105,phase:1,deny""#, req()),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 105
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule &ARGS "@streq 1" "id:106,phase:1,deny""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue
     );
 }
 
@@ -691,6 +700,194 @@ fn native_v3_count_string_matrix_matches_phase_one_rule_records() {
 }
 
 #[test]
+fn decimal_count_string_operator_family_admission_and_hits() {
+    let mut rules =
+        String::from("SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess Off\n");
+    let mut id = 230000;
+    for (family, phase) in [
+        ("ARGS", 1),
+        ("ARGS_NAMES", 1),
+        ("ARGS_GET", 1),
+        ("ARGS_POST", 2),
+        ("RESPONSE_HEADERS", 3),
+        ("RESPONSE_HEADERS_NAMES", 3),
+    ] {
+        for operator in [
+            "beginsWith",
+            "endsWith",
+            "containsWord",
+            "strmatch",
+            "within",
+        ] {
+            rules.push_str(&format!("SecRule &{family} \"@{operator} 1\" \"id:{id},phase:{phase},pass,log,msg:'fruit',logdata:'count'\"\n"));
+            id += 1;
+            rules.push_str(&format!("SecRule &{family} \"@{operator} 2\" \"id:{id},phase:{phase},pass,log,msg:'miss',logdata:'count'\"\n"));
+            id += 1;
+        }
+    }
+    let rules = Engine
+        .load(&rules)
+        .expect("measured count operators should compile");
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let response = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear")
+            .with_headers(&headers)
+            .with_response_headers(&response),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let hits = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
+    assert_eq!(hits, (230000..230030).step_by(2).collect::<Vec<_>>());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let hits = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
+    assert_eq!(
+        hits.len(),
+        25,
+        "phase 3 adds only its five positive response-label checks"
+    );
+    assert!(hits.iter().all(|id| id % 2 == 0));
+}
+
+#[test]
+fn t1579_native_five_operator_physical_matrix_replays_on_rust() {
+    let transactions =
+        include_str!("../../../verification/gaps/evidence/t1579-native-five/transactions.tsv");
+    let expected =
+        include_str!("../../../verification/gaps/evidence/t1579-native-five/native-expected.tsv");
+    let configs = [
+        (
+            "get",
+            include_str!("../../../verification/gaps/evidence/t1579-native-five/args-get.conf"),
+        ),
+        (
+            "post",
+            include_str!("../../../verification/gaps/evidence/t1579-native-five/args-post.conf"),
+        ),
+        (
+            "response",
+            include_str!("../../../verification/gaps/evidence/t1579-native-five/response.conf"),
+        ),
+    ];
+    let expected = expected
+        .lines()
+        .skip(1)
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            let mut fields = line.split('\t');
+            let mode = fields.next().unwrap();
+            let case = fields.next().unwrap();
+            let ids = fields
+                .next()
+                .unwrap()
+                .split(',')
+                .filter_map(|id| id.parse::<u64>().ok())
+                .collect::<Vec<_>>();
+            ((mode, case), ids)
+        })
+        .collect::<std::collections::HashMap<_, _>>();
+    for (mode, config) in configs {
+        let rules = Engine
+            .load(config)
+            .unwrap_or_else(|error| panic!("{mode} fixture load: {error}"));
+        for row in transactions.lines().skip(1).filter(|line| !line.is_empty()) {
+            let mut fields = row.split('\t');
+            let case = fields.next().unwrap();
+            let uri = fields.next().unwrap();
+            let body = fields.next().unwrap();
+            let response_fields = fields.next().unwrap();
+            let request_headers = if mode == "post" {
+                vec![Header {
+                    name: b"Content-Type",
+                    value: b"application/x-www-form-urlencoded",
+                }]
+            } else {
+                vec![]
+            };
+            let response_headers = if mode == "response" && !response_fields.is_empty() {
+                response_fields
+                    .split('&')
+                    .map(|field| {
+                        let (name, value) = field.split_once('=').unwrap();
+                        Header {
+                            name: name.as_bytes(),
+                            value: value.as_bytes(),
+                        }
+                    })
+                    .collect::<Vec<_>>()
+            } else {
+                vec![]
+            };
+            let mut request = Request::with_uri(
+                if mode == "post" { b"POST" } else { b"GET" },
+                if mode == "get" {
+                    uri.as_bytes()
+                } else {
+                    b"/fruit"
+                },
+            )
+            .with_headers(&request_headers)
+            .with_response_headers(&response_headers);
+            if mode == "post" {
+                request = request.with_request_body(body.as_bytes());
+            }
+            let mut tx = rules.transaction(request);
+            tx.process_request_headers().unwrap();
+            if mode != "get" {
+                tx.process_request_body().unwrap();
+            }
+            if mode == "response" {
+                tx.process_response_headers().unwrap();
+            }
+            let ids = tx
+                .messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>();
+            assert_eq!(
+                ids,
+                expected[&(mode, case)],
+                "native ordered matches: {mode}/{case}"
+            );
+            assert!(
+                tx.messages()
+                    .iter()
+                    .all(|message| message.message.as_deref() == Some("pear")
+                        && message.logdata.as_deref() == Some("plum")),
+                "native marker/data: {mode}/{case}"
+            );
+        }
+    }
+}
+
+#[test]
+fn t1579_native_minimal_distinguishing_counts_and_decimal_text_replay() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/evidence/t1579-native-five/minimal.conf"
+        ))
+        .unwrap();
+    for (uri, expected) in [
+        (b"/fruit".as_slice(), vec![]),
+        (b"/fruit?fruit=apple", vec![(1590001, "1"), (1590002, "1"), (1590003, "1"), (1590004, "1"), (1590005, "1")]),
+        (b"/fruit?fruit=apple&fruit=pear", vec![]),
+        (b"/fruit?fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple", vec![(1590001, "10"), (1590003, "10"), (1590004, "10")]),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        tx.process_request_headers().unwrap();
+        let actual = tx.messages().iter().map(|m| (m.rule_id, m.logdata.as_deref().unwrap_or_default().to_owned())).collect::<Vec<_>>();
+        let expected = expected.into_iter().map(|(id, value)| (id, value.to_owned())).collect::<Vec<_>>();
+        assert_eq!(actual, expected, "native minimal count input {uri:?}");
+    }
+}
+
+#[test]
 fn regex_matches_decimal_request_and_tx_counts_after_transformations() {
     let empty = Request::new("GET");
     for (rule, request, expected) in [
@@ -777,5 +974,134 @@ fn negated_count_regex_inverts_matches_once_for_request_and_tx_counts() {
             ),
             should_deny
         );
+    }
+}
+
+#[test]
+fn t1558_native_physical_configs_and_transactions_replay_on_rust() {
+    const ROOT: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/evidence/t1558-native/"
+    );
+    let cases = include_str!("../../../verification/gaps/evidence/t1558-native/transactions.tsv");
+    let expected =
+        include_str!("../../../verification/gaps/evidence/t1558-native/native-expected.tsv");
+    for config in ["args-get.conf", "args-post.conf", "response.conf"] {
+        let source = std::fs::read_to_string(format!("{ROOT}{config}")).unwrap();
+        let rules = Engine.load(&source).unwrap();
+        let mode = match config {
+            "args-get.conf" => "get",
+            "args-post.conf" => "post",
+            _ => "response",
+        };
+        for row in cases.lines().skip(1) {
+            let fields = row.split('\t').collect::<Vec<_>>();
+            assert_eq!(fields.len(), 4, "preserve empty TSV fields: {row:?}");
+            let (case, uri, body, response) = (fields[0], fields[1], fields[2], fields[3]);
+            let response_headers = response
+                .split('&')
+                .filter(|field| !field.is_empty())
+                .map(|field| {
+                    let (name, value) = field.split_once('=').unwrap_or((field, ""));
+                    Header {
+                        name: name.as_bytes(),
+                        value: value.as_bytes(),
+                    }
+                })
+                .collect::<Vec<_>>();
+            let mut request = if mode == "post" {
+                Request::with_uri(b"POST", b"/fruit").with_request_body(body.as_bytes())
+            } else {
+                Request::with_uri(b"GET", uri.as_bytes())
+            };
+            if mode == "post" {
+                request = request.with_headers(&[Header {
+                    name: b"Content-Type",
+                    value: b"application/x-www-form-urlencoded",
+                }]);
+            }
+            if mode == "response" {
+                request = request
+                    .with_response_headers(&response_headers)
+                    .with_response_status(200)
+                    .with_response_protocol(b"HTTP/1.1");
+            }
+            let mut tx = rules.transaction(request);
+            tx.process_request_headers().unwrap();
+            tx.process_request_body().unwrap();
+            if mode == "response" {
+                tx.process_response_headers().unwrap();
+            }
+            let actual = tx
+                .messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>();
+            assert!(
+                tx.messages().iter().all(|message| {
+                    message.message.as_deref() == Some("pear")
+                        && message.logdata.as_deref() == Some("plum")
+                }),
+                "pass/log readback {mode}/{case}"
+            );
+            let count_selector = b"ARGS".as_slice();
+            let expected_count = match case {
+                "single" | "empty-value" | "other-name" => 1,
+                "repeat" => 2,
+                "ten" => 10,
+                _ => 0,
+            };
+            assert_eq!(
+                tx.readback(count_selector)
+                    .unwrap()
+                    .map_or(0, |values| values.len()),
+                expected_count,
+                "collection readback {mode}/{case}"
+            );
+            if mode == "response" {
+                let expected_headers = response_headers
+                    .iter()
+                    .map(|header| (header.name, header.value))
+                    .collect::<Vec<_>>();
+                let actual_headers = tx.readback(b"RESPONSE_HEADERS").unwrap().unwrap();
+                let actual_names = tx.readback(b"RESPONSE_HEADERS_NAMES").unwrap().unwrap();
+                assert_eq!(
+                    actual_headers.len(),
+                    expected_headers.len(),
+                    "response count {case}"
+                );
+                assert_eq!(
+                    actual_headers
+                        .iter()
+                        .map(|v| (v.key.unwrap(), v.bytes.as_ref()))
+                        .collect::<Vec<_>>(),
+                    expected_headers,
+                    "response header values, names, order and duplicates {case}"
+                );
+                assert_eq!(
+                    actual_names
+                        .iter()
+                        .map(|v| v.bytes.as_ref())
+                        .collect::<Vec<_>>(),
+                    expected_headers
+                        .iter()
+                        .map(|(name, _)| *name)
+                        .collect::<Vec<_>>(),
+                    "response header names, order and duplicates {case}"
+                );
+            }
+            let key = format!("{mode}\t{case}\t");
+            let expected_ids = expected
+                .lines()
+                .find(|line| line.starts_with(&key))
+                .unwrap()
+                .split('\t')
+                .nth(2)
+                .unwrap()
+                .split(',')
+                .filter_map(|id| id.parse::<u64>().ok())
+                .collect::<Vec<_>>();
+            assert_eq!(actual, expected_ids, "Rust replay {mode}/{case}");
+        }
     }
 }

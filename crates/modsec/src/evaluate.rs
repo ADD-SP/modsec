@@ -366,6 +366,7 @@ pub(super) fn request_headers(
                         .as_deref()
                         .unwrap_or(parameter.as_bytes());
                     let mut matched_context = None;
+                    let mut keyed_request_context_selector = None;
                     let prior_match_context = matched.clone();
                     let mut any = false;
                     let mut has_candidate = false;
@@ -1112,13 +1113,24 @@ pub(super) fn request_headers(
                                                 .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                                             || selector
                                                 .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"));
+                                    let ordinary_keyed_request_value =
+                                        selector.split_once(':').is_some_and(|(family, key)| {
+                                            family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                && !key.is_empty()
+                                        });
                                     if effective_match
                                         && (matched_context.is_none()
+                                            || (ordinary_keyed_request_value
+                                                && keyed_request_context_selector
+                                                    .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
                                             || (unkeyed_header_collection && !chain_member))
                                     {
                                         matched_context =
                                             Some((candidate.to_vec(), matched_name.clone()));
+                                        if ordinary_keyed_request_value {
+                                            keyed_request_context_selector = Some(selector_index);
+                                        }
                                     }
                                     if effective_match {
                                         leaf_matched_contexts
@@ -1433,6 +1445,27 @@ pub(super) fn request_headers(
                         usize::from(rule.severity.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:logdata") {
                         usize::from(rule.logdata.is_some())
+                    } else if selector
+                        .get(..6)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
+                        && selector
+                            .as_bytes()
+                            .get(6)
+                            .is_some_and(|separator| *separator == b':' || *separator == b'.')
+                    {
+                        let name = selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or("", |(_, name)| name);
+                        usize::from(
+                            global_binding
+                                .get_for(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        )
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_borrowed_values_with_context(
@@ -1982,7 +2015,13 @@ pub(super) fn request_headers(
                 };
             Some(crate::RuleMessage {
                 rule_id: rule.id,
-                message: expand_message(&rule.message)?,
+                message: expand_message(
+                    &rule
+                        .action_update_message
+                        .as_ref()
+                        .or(rule.message.as_ref())
+                        .cloned(),
+                )?,
                 // Keep the starter's metadata available when a chained
                 // terminal rule carries no replacement; ordinary rules
                 // re-project this template after their actions below.
@@ -2608,13 +2647,10 @@ pub(super) fn request_headers(
                                                     name.eq_ignore_ascii_case(key).then_some(i)
                                                 })
                                                 .collect();
-                                            let values: Vec<_> = indexes
-                                                .iter()
-                                                .map(|&i| effects[i].0)
-                                                .rev()
-                                                .collect();
-                                            for (&i, value) in indexes.iter().zip(values) {
-                                                effects[i].0 = value;
+                                            let candidates: Vec<_> =
+                                                indexes.iter().map(|&i| effects[i]).rev().collect();
+                                            for (&i, candidate) in indexes.iter().zip(candidates) {
+                                                effects[i] = candidate;
                                                 done[i] = true;
                                             }
                                         }
@@ -2809,13 +2845,18 @@ pub(super) fn request_headers(
                         Err(StateError::MissingVariable(_)) => Vec::new(),
                         Err(error) => return Err(TransactionError::State(error)),
                     };
-                    // Native v3.0.17 maps an absent/empty macro expansion to
-                    // the empty GLOBAL namespace (unlike the IP initializer).
-                    pending_global_key = Some(
-                        String::from_utf8(expanded)
-                            .map_err(|_| StateError::InvalidCollectionKey)?
-                            .to_ascii_lowercase(),
-                    );
+                    // Initcol changes the selector for following rules in this
+                    // phase. Retain pending state for terminating actions too.
+                    // Native v3.0.17 maps absent/empty macro expansion to the
+                    // empty GLOBAL namespace, unlike the IP initializer.
+                    let key = String::from_utf8(expanded)
+                        .map_err(|_| StateError::InvalidCollectionKey)?
+                        .to_ascii_lowercase();
+                    // Keep this rule's current GLOBAL binding for the rest of
+                    // its action list. The new key becomes active only after
+                    // the matched rule completes; same-action GLOBAL writes
+                    // therefore use the previously selected namespace.
+                    pending_global_key = Some(key);
                 }
                 RuleAction::InitResource { key } => {
                     let expanded =
@@ -2947,7 +2988,11 @@ pub(super) fn request_headers(
         let mut retained_message_bytes = None;
         let mut retained_tags_bytes = None;
         let retained_message = if let Some(message) = message_record {
-            let mut message = if let Some(template) = &rule.message {
+            let mut message = if let Some(template) = rule
+                .action_update_message
+                .as_ref()
+                .or(rule.message.as_ref())
+            {
                 let with_body_error = template
                     .replace(
                         "%{REQBODY_ERROR_MSG}",
@@ -2980,7 +3025,11 @@ pub(super) fn request_headers(
             } else {
                 message
             };
-            if let Some(template) = &rule.logdata {
+            if let Some(template) = rule
+                .action_update_logdata
+                .as_ref()
+                .or(rule.logdata.as_ref())
+            {
                 let with_body_error = template
                     .replace(
                         "%{REQBODY_ERROR_MSG}",
@@ -3232,7 +3281,9 @@ mod tests {
                 multi_match: false,
                 log: true,
                 message: None,
+                action_update_message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
@@ -3265,7 +3316,9 @@ mod tests {
                 multi_match: false,
                 log: true,
                 message: None,
+                action_update_message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
@@ -3298,7 +3351,9 @@ mod tests {
                 multi_match: false,
                 log: true,
                 message: None,
+                action_update_message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
@@ -3465,7 +3520,9 @@ mod tests {
             multi_match: false,
             log: true,
             message: None,
+            action_update_message: None,
             logdata: None,
+            action_update_logdata: None,
             tags: Vec::new(),
             version: None,
             revision: None,

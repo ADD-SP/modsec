@@ -1,0 +1,23 @@
+4ca085bbcdda6c8e2551c454ab5b623a7e7639a2
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c7ae4368000419e3384890db98195a310d2c7012be837a2153dd7e16a1cd79f7  /tmp/t1586-after/inputs.tsv
+881a4c03ae909708462c54a8bf15495d36010d5204f2b745bc73f3c192c8e381  /tmp/t1586-after/legacy.tsv
+5bffda16c6c30ff32ced02fb93ed672c00e26be891f0f2433015a76f370c2114  /tmp/t1586-after/ab-lowercase.conf
+82ab1bf08ea037e9fd02cc243afa314e745631fecd62e765c35bcdea3c74bca1  /tmp/t1586-after/ab-match-lowercase.conf
+5a7ae39979aaf909b495a5f89bd7cb5a66d352bd523dc1347b3c6598e39b73ab  /tmp/t1586-after/ab-match-none.conf
+fb397c82c123e2ab3359bcd28820fa518ab5a33de93f53fa3e7dafcf36aa1777  /tmp/t1586-after/ab-none.conf
+6761ab19dd181b3c978d1197aa6b4b05572102c4891a6ada31b44e19ced03531  /tmp/t1586-after/ba-lowercase.conf
+10ded4e5f953d668a51fef4cc949ceb700bc589a621e6c5fa11d9c5bdb4cd0fb  /tmp/t1586-after/ba-match-lowercase.conf
+72cc56c39561545b6aa8d7df53bafb01a774a19e42fa8e725a7d5b9612105e42  /tmp/t1586-after/ba-match-none.conf
+113298ea5c046ad4842b79bdb30a1b509a2049d47b2e5eb550fc7d9112795ee5  /tmp/t1586-after/ba-none.conf
+eb66de5b9ad8dbc10836fa679b6945d46cb44b2745f1691a7bcc66d9f1c708f2  /tmp/t1586-after/legacy-ab.conf
+461bacad7b76912d49531719c99dba83bf34234d91c095063dfadb579cf896a1  /tmp/t1586-after/legacy-ba.conf
+7437b532bdaca3dc6985fc8b359f975a7affe316836a6cd405f9ff5af9afb1fe  /tmp/t1586-after/single-lowercase.conf
+6c480e176621019ffaee711a35a461660fe12cf3d7ea153a4ba5ec217255ed64  /tmp/t1586-after/single-none.conf

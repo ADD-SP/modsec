@@ -1,0 +1,11 @@
+get 8 transactions: exact ordered hit/miss IDs and message/data validated
+post 8 transactions: exact ordered hit/miss IDs and message/data validated
+response 8 transactions: exact ordered hit/miss IDs and message/data validated
+get raw readback and server log IDs/unique transaction associations validated
+post raw readback and server log IDs/unique transaction associations validated
+response raw readback and server log IDs/unique transaction associations validated
+get public MATCHED_VAR decimal logdata 0/1/2/10 validated
+post public MATCHED_VAR decimal logdata 0/1/2/10 validated
+response public MATCHED_VAR decimal logdata 0/1/2/10 validated
+all 70 mode/family/operator groups have measured hits AND misses
+minimal five-rule reproduction validated; containsWord 1 matches decimal 10

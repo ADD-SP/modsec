@@ -144,3 +144,223 @@ fn shared_native_physical_fixtures_match_order_and_caller_selected_location() {
         Err(SourceError::Io { .. })
     ));
 }
+
+#[test]
+fn multiple_roots_expand_in_order_with_independent_bases_and_origins() {
+    use modsec::EngineConfig;
+    let dir = scratch();
+    for base in ["first", "second"] {
+        fs::create_dir_all(dir.join(base)).unwrap();
+    }
+    for (base, signature) in [("first", "pear/1"), ("second", "mango/2")] {
+        fs::write(dir.join(base).join("fruit.conf"), format!(
+            "SecComponentSignature \"{signature}\"\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:{},phase:1,pass,msg:'{base}'\"\n",
+            if base == "first" { 41001 } else { 41002 }
+        )).unwrap();
+    }
+    let first = dir.join("first/root.conf");
+    let second = dir.join("second/root.conf");
+    let roots = [
+        ("SecRuleEngine On\nInclude fruit.conf\n", first.clone()),
+        ("Include fruit.conf\n", second.clone()),
+    ];
+    let set = Engine.load_with_sources_and_includes(&roots).unwrap();
+    assert_eq!(set.component_signatures(), &["pear/1\"", "mango/2\""]);
+    assert_eq!(
+        set.rule_origin(41001).unwrap().path(),
+        dir.join("first/fruit.conf")
+    );
+    assert_eq!(set.rule_origin(41001).unwrap().line(), 2);
+    assert_eq!(
+        set.rule_origin(41002).unwrap().path(),
+        dir.join("second/fruit.conf")
+    );
+    assert_eq!(set.rule_origin(41002).unwrap().line(), 2);
+    let mut tx = set.transaction(Request::new("PEAR"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [41001, 41002]
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter_map(|message| message.message.as_deref())
+            .collect::<Vec<_>>(),
+        ["first", "second"]
+    );
+
+    let reversed = [
+        (roots[1].0, roots[1].1.clone()),
+        (roots[0].0, roots[0].1.clone()),
+    ];
+    let set = Engine.load_with_sources_and_includes(&reversed).unwrap();
+    assert_eq!(set.component_signatures(), &["mango/2\"", "pear/1\""]);
+    assert!(
+        Engine
+            .load_with_sources_and_includes(&[])
+            .unwrap()
+            .component_signatures()
+            .is_empty()
+    );
+    assert_eq!(
+        Engine
+            .load_with_sources_and_includes(&[roots[0].clone()])
+            .unwrap()
+            .component_signatures(),
+        &["pear/1\""]
+    );
+
+    // Configured API remains the same combined-stream compiler.
+    let config = EngineConfig::default();
+    assert!(
+        Engine
+            .load_with_sources_and_includes_and_config(&roots, &config)
+            .is_ok()
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn memory_root_receipt_captures_actual_ordered_reads_only_when_requested() {
+    use modsec::Engine;
+    let dir = scratch().join("receipt");
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    fs::write(dir.join("fruit.conf"), "SecRuleEngine On\n").unwrap();
+    fs::write(dir.join("nested/empty.conf"), "").unwrap();
+    fs::write(dir.join("nested/container.conf"), "Include empty.conf\n").unwrap();
+    let source = "Include fruit.conf\nInclude nested/container.conf\nInclude fruit.conf\n";
+    let root = dir.join("memory.conf");
+    let (rules, reads) = Engine
+        .load_with_source_and_includes_with_receipt(source, &root)
+        .unwrap();
+    assert_eq!(reads.len(), 4);
+    assert_eq!(reads[0].bytes, b"SecRuleEngine On\n");
+    assert_eq!(reads[1].bytes, b"Include empty.conf\n");
+    assert_eq!(reads[2].bytes, b"");
+    assert_eq!(reads[3].bytes, b"SecRuleEngine On\n");
+    assert_eq!(reads[0].ancestry, Vec::<std::path::PathBuf>::new());
+    assert_eq!(
+        reads[0].resolved_path,
+        fs::canonicalize(dir.join("fruit.conf")).unwrap()
+    );
+    assert_eq!(
+        reads[2].ancestry,
+        vec![fs::canonicalize(dir.join("nested/container.conf")).unwrap()]
+    );
+    assert_eq!(reads[3].resolved_path, reads[0].resolved_path);
+    assert!(rules.component_signatures().is_empty());
+    assert!(!root.exists());
+
+    // The capture switch does not change normal selected-marker behavior.
+    let marker = "SecComponentSignature \"pear/7\"\n";
+    fs::write(dir.join("fruit.conf"), marker).unwrap();
+    let source = "Include fruit.conf\n";
+    let ordinary = Engine.load_with_source_and_includes(source, &root).unwrap();
+    let (captured, receipt) = Engine
+        .load_with_source_and_includes_with_receipt(source, &root)
+        .unwrap();
+    assert_eq!(
+        ordinary.component_signatures(),
+        captured.component_signatures()
+    );
+    assert_eq!(receipt[0].bytes, marker.as_bytes());
+
+    // Receipts retain the bytes consumed before a later filesystem mutation.
+    fs::write(
+        dir.join("fruit.conf"),
+        "SecComponentSignature \"apple/1\"\n",
+    )
+    .unwrap();
+    assert_eq!(receipt[0].bytes, marker.as_bytes());
+
+    use modsec::{EngineConfig, Operator, OperatorError};
+    #[derive(Debug)]
+    struct Always;
+    impl Operator for Always {
+        fn evaluate(&self, _value: &[u8], _parameter: &[u8]) -> Result<bool, OperatorError> {
+            Ok(true)
+        }
+    }
+    let mut configured = EngineConfig::default();
+    configured
+        .operators_mut()
+        .register("always", Always)
+        .unwrap();
+    fs::write(
+        dir.join("fruit.conf"),
+        "SecRule REQUEST_METHOD \"@always\" \"id:43001,phase:1,pass,msg:'configured fruit'\"\n",
+    )
+    .unwrap();
+    let configured_source = "Include fruit.conf\n";
+    let (configured_rules, configured_reads) = Engine
+        .load_with_source_and_includes_with_config_and_receipt(
+            configured_source,
+            &root,
+            &configured,
+        )
+        .unwrap();
+    assert_eq!(
+        configured_reads[0].bytes,
+        fs::read(dir.join("fruit.conf")).unwrap()
+    );
+    let mut transaction = configured_rules.transaction(modsec::Request::new("anything"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(transaction.messages()[0].rule_id, 43001);
+
+    // A later failing include must not expose partial receipts.
+    let failed = Engine.load_with_source_and_includes_with_receipt(
+        "Include fruit.conf\nInclude absent.conf\n",
+        &root,
+    );
+    assert!(matches!(failed, Err(SourceError::Io { .. })));
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn receipt_and_ordinary_loaders_preserve_nested_physical_failure_origin() {
+    use modsec::{EngineConfig, LoadErrorKind};
+    let dir = scratch();
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    let root = dir.join("memory.conf");
+    let child = dir.join("nested/child.conf");
+    // Keep the failing rule's physical line distinct from its flattened line.
+    let child_bytes = "# fruit child\nSecRule REQUEST_METHOD \"@fruit-no-such-operator\" \"id:43111,phase:1,pass\"\n";
+    fs::write(&child, child_bytes).unwrap();
+    fs::write(
+        dir.join("nested/container.conf"),
+        "# container\nInclude child.conf\n",
+    )
+    .unwrap();
+    let root_bytes = "# root\nInclude nested/container.conf\n";
+    for config in [None, Some(EngineConfig::default())] {
+        let ordinary = match &config {
+            Some(config) => {
+                Engine.load_with_source_and_includes_and_config(root_bytes, &root, config)
+            }
+            None => Engine.load_with_source_and_includes(root_bytes, &root),
+        }
+        .unwrap_err();
+        let captured = match &config {
+            Some(config) => Engine
+                .load_with_source_and_includes_with_config_and_receipt(root_bytes, &root, config)
+                .map(|v| v.0),
+            None => Engine
+                .load_with_source_and_includes_with_receipt(root_bytes, &root)
+                .map(|v| v.0),
+        }
+        .unwrap_err();
+        for error in [ordinary, captured] {
+            match error {
+                SourceError::RuleAt { path, source } => {
+                    assert_eq!(path, child);
+                    assert_eq!(source.line(), 2);
+                    assert_eq!(source.kind(), LoadErrorKind::Unsupported);
+                }
+                other => panic!("unexpected diagnostic: {other}"),
+            }
+        }
+    }
+    assert_eq!(fs::read(&child).unwrap(), child_bytes.as_bytes());
+    fs::remove_dir_all(dir).unwrap();
+}

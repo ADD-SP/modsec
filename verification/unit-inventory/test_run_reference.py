@@ -29,6 +29,20 @@ def framed(lines, verdicts):
                    for request, (verdict, payload) in zip(requests, verdicts)).encode("ascii")
 
 class ReportTests(unittest.TestCase):
+    def test_partial_native_batch_keeps_correlated_siblings_and_raw_bytes(self):
+        cases = [{"type": "op", "name": name, "ret": 1} for name in ("A", "B", "C")]
+        for index, response in enumerate((
+                lambda lines: framed(lines[:2], [("MATCH", ""), ("NO_MATCH", "")]),
+                lambda lines: framed(lines, [("MATCH", ""), ("NO_MATCH", ""), ("MATCH", "")])[:-2] + b"\xff")):
+            rows = replay([("synthetic", cases, "operators")], response)
+            self.assertEqual([row["status"] for row in rows], ["pass", "fail", "unreliable-not-run"])
+            self.assertEqual(rows[0]["actual"], "")
+            self.assertEqual(rows[1]["actual"], "")
+            unavailable = rows[2]["raw_observation"]
+            if index:
+                self.assertEqual(bytes.fromhex(unavailable["batch_bytes_hex"])[-1:], b"\xff")
+            self.assertNotIn("comparison", rows[2])
+
     def test_snapshot_binds_multiple_sparse_original_positions(self):
         raw = b'[{"type":"op","name":"skip"},{"type":"op","name":"fruit","param":"pear","ret":1},{"type":"op","name":"fruit","param":"apple","ret":0}]'
         cases = json.loads(raw)

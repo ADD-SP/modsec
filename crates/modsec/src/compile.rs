@@ -5,6 +5,22 @@ use crate::{
     StringOperator,
 };
 
+fn is_plain_string_count_family(selector: &str) -> bool {
+    let family = selector.split(':').next().unwrap_or("");
+    [
+        "ARGS",
+        "ARGS_NAMES",
+        "ARGS_GET",
+        "ARGS_GET_NAMES",
+        "ARGS_POST",
+        "ARGS_POST_NAMES",
+        "RESPONSE_HEADERS",
+        "RESPONSE_HEADERS_NAMES",
+    ]
+    .iter()
+    .any(|name| family.eq_ignore_ascii_case(name))
+}
+
 /// Reject malformed GLOBAL initcol macro syntax observed to fail at native
 /// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
 fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
@@ -362,6 +378,7 @@ pub(super) fn compile(
     let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
+    let mut explicit_logdata_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -444,7 +461,9 @@ pub(super) fn compile(
                     multi_match: false,
                     log: false,
                     message: None,
+                    action_update_message: None,
                     logdata: None,
+                    action_update_logdata: None,
                     tags: Vec::new(),
                     version: None,
                     revision: None,
@@ -763,6 +782,7 @@ pub(super) fn compile(
                 let mut message = None;
                 let mut severity = None;
                 let mut updated_tags = Vec::new();
+                let mut logdata = None;
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -789,6 +809,12 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if entry.name.eq_ignore_ascii_case("logdata") {
+                        let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
+                        logdata = Some(value.to_owned());
                     } else if entry.name.eq_ignore_ascii_case("t") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
@@ -820,6 +846,7 @@ pub(super) fn compile(
                     message,
                     severity,
                     updated_tags,
+                    logdata,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -1174,7 +1201,9 @@ pub(super) fn compile(
                     multi_match: false,
                     log,
                     message,
+                    action_update_message: None,
                     logdata,
+                    action_update_logdata: None,
                     tags,
                     version,
                     revision,
@@ -1275,7 +1304,10 @@ pub(super) fn compile(
                     .or_else(|| variable.strip_prefix("&tx:"));
                 // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
-                    let family = selector.split(':').next().unwrap_or("");
+                    let family = selector
+                        .split_once(':')
+                        .or_else(|| selector.split_once('.'))
+                        .map_or(*selector, |(family, _)| family);
                     [
                         "ARGS",
                         "ARGS_NAMES",
@@ -1296,6 +1328,7 @@ pub(super) fn compile(
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
+                        "GLOBAL",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -1591,6 +1624,9 @@ pub(super) fn compile(
                         }
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
+                        if value == Some("") {
+                            return Err(LoadError::new(line, "msg requires a non-empty value"));
+                        }
                         if let Some(text) = value {
                             validate_retained_text(text, line)?;
                         }
@@ -1949,14 +1985,26 @@ pub(super) fn compile(
                     let count_operator = match operator {
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::String(
-                            crate::StringOperator::Streq
-                            | crate::StringOperator::Contains
-                            | crate::StringOperator::ContainsWord
+                            crate::StringOperator::ContainsWord
                             | crate::StringOperator::Strmatch
                             | crate::StringOperator::Within
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if family.starts_with("REQUEST_HEADERS") => operator,
+                        MethodOperator::String(
+                            crate::StringOperator::Streq | crate::StringOperator::Contains,
+                        ) if family.starts_with("REQUEST_HEADERS")
+                            || is_plain_string_count_family(family) =>
+                        {
+                            operator
+                        }
+                        MethodOperator::String(
+                            crate::StringOperator::ContainsWord
+                            | crate::StringOperator::Strmatch
+                            | crate::StringOperator::Within
+                            | crate::StringOperator::BeginsWith
+                            | crate::StringOperator::EndsWith,
+                        ) if is_plain_string_count_family(family) => operator,
                         MethodOperator::Regex { global: false, .. }
                             if family.starts_with("REQUEST_HEADERS") =>
                         {
@@ -2071,8 +2119,10 @@ pub(super) fn compile(
                             .iter()
                             .filter(|t| !t.excluded && t.variable.eq_ignore_ascii_case(&family))
                             .collect::<Vec<_>>();
-                        if custom_excluded.len() != 1
-                            || positive.len() != 1
+                        // A custom collection has one positive provider target;
+                        // any number of named exclusions for that same family
+                        // compose as a union of keys to omit.
+                        if positive.len() != 1
                             || targets
                                 .iter()
                                 .any(|t| !t.variable.eq_ignore_ascii_case(&family))
@@ -2457,6 +2507,9 @@ pub(super) fn compile(
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
+                if logdata.is_some() {
+                    explicit_logdata_ids.insert(id);
+                }
                 // Default tags are applied after all declarations are known,
                 // so a later declaration also affects earlier rules in phase.
                 let effective_tags = tags;
@@ -2479,7 +2532,9 @@ pub(super) fn compile(
                             inherited_default.and_then(|default| default.1.message.clone())
                         })
                     }),
+                    action_update_message: None,
                     logdata,
+                    action_update_logdata: None,
                     tags: effective_tags,
                     version,
                     revision,
@@ -2506,7 +2561,8 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags) in action_updates
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in
+        action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
@@ -2521,12 +2577,20 @@ pub(super) fn compile(
             if let Some(message) = message
                 && !explicit_message_ids.contains(&rule_id)
             {
-                rule.message = Some(message);
+                rule.action_update_message = Some(message);
             }
             if let Some(severity) = severity
                 && !explicit_severity_ids.contains(&rule_id)
             {
                 rule.severity = Some(severity);
+            }
+            if let Some(logdata) = logdata {
+                // Action-update logdata is a runtime overlay: declaration-time
+                // values retain precedence, while an omitted value is supplied
+                // by the last matching update.
+                if !explicit_logdata_ids.contains(&rule_id) {
+                    rule.action_update_logdata = Some(logdata);
+                }
             }
         }
     }

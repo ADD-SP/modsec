@@ -61,7 +61,7 @@
 //! # Typed response-header call completions
 //!
 //! ```
-//! use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, PhaseEvent, Request};
+//! use modsec::{Engine, Header, Observer, PhaseCall, PhaseCallObservation, PhaseCallResult, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
 //! struct Calls(Arc<Mutex<Vec<PhaseCallObservation>>>);
@@ -85,6 +85,7 @@
 //! assert_eq!(observations[0].transaction_id, first.observer_transaction_id());
 //! assert_ne!(observations[0].transaction_id, observations[1].transaction_id);
 //! assert_eq!(observations[2].invocation, 2);
+//! assert!(observations.iter().all(|event| event.phase == PhaseCall::ResponseHeaders));
 //! ```
 //!
 //! # Per-rule outcomes
@@ -159,6 +160,21 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+
+fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) -> SourceError {
+    match lines.get(error.line.saturating_sub(1)) {
+        Some(line) => SourceError::RuleAt {
+            path: line.path.clone(),
+            source: LoadError {
+                line: line.line,
+                diagnostic_range: physical_diagnostic_range(&error, line),
+                parse_cause: error.parse_cause,
+                ..error
+            },
+        },
+        None => SourceError::Rule(error),
+    }
+}
 pub mod clock;
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -315,7 +331,39 @@ pub struct LoadError {
     kind: LoadErrorKind,
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
+    web_app_id_cause: Option<WebAppIdError>,
 }
+/// Typed reason a `SecWebAppId` operand was rejected.
+///
+/// The associated [`LoadError::diagnostic_range`] identifies the rejected
+/// operand in UTF-8 bytes; an unclosed quote is reported at physical EOF.
+///
+/// ```
+/// use modsec::{Engine, WebAppIdError};
+/// use std::error::Error;
+/// let error = Engine.load("SecWebAppId \"\"").unwrap_err();
+/// assert_eq!(error.web_app_id_cause(), Some(WebAppIdError::EmptyQuotedValue));
+/// assert_eq!(Error::source(&error).unwrap().downcast_ref::<WebAppIdError>(),
+///            Some(&WebAppIdError::EmptyQuotedValue));
+/// assert_eq!(error.diagnostic_range().unwrap().start.column, 13);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WebAppIdError {
+    /// The unquoted value is empty.
+    EmptyValue,
+    /// A double-quoted operand has no closing quote.
+    UnclosedQuote,
+    /// A double-quoted operand contains no label bytes.
+    EmptyQuotedValue,
+    /// Unexpected non-comment text follows a quoted operand.
+    TrailingOperand,
+}
+impl fmt::Display for WebAppIdError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "invalid SecWebAppId operand: {self:?}")
+    }
+}
+impl Error for WebAppIdError {}
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadErrorKind {
@@ -333,6 +381,7 @@ impl LoadError {
             kind: LoadErrorKind::Syntax,
             diagnostic_range: None,
             parse_cause: None,
+            web_app_id_cause: None,
         }
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -353,6 +402,7 @@ impl LoadError {
             kind: LoadErrorKind::Syntax,
             diagnostic_range: None,
             parse_cause: None,
+            web_app_id_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -370,6 +420,10 @@ impl LoadError {
     pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
         self.diagnostic_range.as_deref()
     }
+    /// Typed reason when a `SecWebAppId` operand was rejected.
+    pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
+        self.web_app_id_cause
+    }
 }
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -386,7 +440,34 @@ impl Error for LoadError {
                     .as_ref()
                     .map(|e| e as &(dyn Error + 'static))
             })
+            .or_else(|| {
+                self.web_app_id_cause
+                    .as_ref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
     }
+}
+
+fn physical_diagnostic_range(
+    error: &LoadError,
+    line: &sources::SourceLine,
+) -> Option<Box<source_map::SourceRange>> {
+    if error.web_app_id_cause.is_none() {
+        return error.diagnostic_range.clone();
+    }
+    let range = error.diagnostic_range.as_deref()?;
+    let start = line
+        .bytes
+        .start
+        .checked_add(range.start.column.checked_sub(1)?)?;
+    let end = line
+        .bytes
+        .start
+        .checked_add(range.end.column.checked_sub(1)?)?;
+    source_map::SourceMap::new(&line.source)
+        .range(start..end)
+        .ok()
+        .map(Box::new)
 }
 
 fn declaration_parse_error(
@@ -775,10 +856,23 @@ pub struct ExtensionValuesObservation<'a> {
 pub struct PhaseCallObservation {
     /// Process-local transaction correlation token.
     pub transaction_id: u64,
+    /// Public phase API that produced this invocation.
+    pub phase: PhaseCall,
     /// Invocation ordinal for calls to this phase in this transaction, starting at one.
     pub invocation: u64,
     /// Typed return classification (never includes error text or input bytes).
     pub result: PhaseCallResult,
+}
+
+/// Public typed phase-call entry points reported by [`Observer::on_phase_call`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseCall {
+    /// `Transaction::process_response_headers` (phase 3).
+    ResponseHeaders,
+    /// `Transaction::process_response_body` (phase 4).
+    ResponseBody,
+    /// `Transaction::process_logging` (phase 5).
+    Logging,
 }
 
 /// Return classification for a public response-header phase invocation.
@@ -1236,7 +1330,12 @@ struct Rule {
     multi_match: bool,
     log: bool,
     message: Option<String>,
+    /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
+    action_update_message: Option<String>,
     logdata: Option<String>,
+    /// Runtime event data supplied by SecRuleUpdateActionById when no
+    /// declaration-time logdata is present. This is not RULE:logdata metadata.
+    action_update_logdata: Option<String>,
     tags: Vec<String>,
     version: Option<String>,
     revision: Option<String>,
@@ -2248,21 +2347,121 @@ impl Engine {
             &config.transformations,
             None,
         )
-        .map_err(|error| {
-            let line = lines.get(error.line.saturating_sub(1));
-            match line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError {
-                        line: line.line,
-                        diagnostic_range: error.diagnostic_range,
-                        parse_cause: error.parse_cause,
-                        ..error
-                    },
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+        .map_err(|error| map_expanded_source_error(error, &lines))
+    }
+
+    /// Load one memory root with local Includes and return only successfully
+    /// consumed disk-file read occurrences. The root itself is never opened and
+    /// is not represented as a disk receipt. Ordinary loading captures nothing.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-memory-receipt-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::write(dir.join("fruit.conf"), "SecRuleEngine On\n")?;
+    /// let (rules, reads) = Engine.load_with_source_and_includes_with_receipt("Include fruit.conf\n", dir.join("memory.conf"))?;
+    /// assert_eq!(reads.len(), 1);
+    /// assert_eq!(reads[0].bytes, b"SecRuleEngine On\n");
+    /// fs::remove_dir_all(dir)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source_and_includes_with_receipt(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_with_source_and_includes_with_config_and_receipt(
+            source,
+            path,
+            &EngineConfig::default(),
+        )
+    }
+
+    /// Configured form of [`Engine::load_with_source_and_includes_with_receipt`].
+    pub fn load_with_source_and_includes_with_config_and_receipt(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        let loaded = sources::load_memory_root_with_receipt(path.as_ref(), source, true)?;
+        let reads = loaded.reads;
+        let lines = loaded.lines;
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let rules = self
+            .load_impl(
+                &expanded,
+                Some(&lines),
+                &config.operators,
+                &config.variables,
+                &config.actions,
+                &config.transformations,
+                None,
+            )
+            .map_err(|error| map_expanded_source_error(error, &lines))?;
+        Ok((rules, reads))
+    }
+
+    /// Compile ordered caller-owned memory roots, expanding each root's ordinary
+    /// local `Include` relative to that root's own source path. Root contents are
+    /// never opened; only explicitly included children are read. The resulting
+    /// roots and children form one ordered rules stream (declarations therefore
+    /// have the same combined-stream semantics as a single expanded source).
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-roots-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::create_dir_all(dir.join("a"))?;
+    /// fs::create_dir_all(dir.join("b"))?;
+    /// fs::write(dir.join("a/fruit.conf"), "SecRuleEngine On\n")?;
+    /// fs::write(dir.join("b/fruit.conf"), "# second root child\n")?;
+    /// let roots = [("Include \"fruit.conf\"\n", dir.join("a/root.conf")),
+    ///              ("# pear root\nInclude \"fruit.conf\"\n", dir.join("b/root.conf"))];
+    /// let rules = Engine.load_with_sources_and_includes(&roots)?;
+    /// let _ = rules;
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_sources_and_includes(
+        &self,
+        roots: &[(&str, std::path::PathBuf)],
+    ) -> Result<RuleSet, SourceError> {
+        self.load_with_sources_and_includes_and_config(roots, &EngineConfig::default())
+    }
+
+    /// Configured variant of [`Engine::load_with_sources_and_includes`].
+    pub fn load_with_sources_and_includes_and_config(
+        &self,
+        roots: &[(&str, std::path::PathBuf)],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut lines = Vec::new();
+        for (source, path) in roots {
+            lines.extend(sources::load_memory_root(path, source)?.lines);
+        }
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load_impl(
+            &expanded,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+            None,
+        )
+        .map_err(|error| map_expanded_source_error(error, &lines))
     }
 
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
@@ -2516,22 +2715,44 @@ impl Engine {
                     }
                     "SecWebAppId" => {
                         let value = directive.body.trim();
+                        let reject = |cause, span: std::ops::Range<usize>| {
+                            let mut error = LoadError::new(line, "invalid SecWebAppId value");
+                            error.web_app_id_cause = Some(cause);
+                            error.diagnostic_range =
+                                logical.map_span(span, &source_map).ok().map(Box::new);
+                            error
+                        };
+                        let body_start = directive.body.as_ptr() as usize - text.as_ptr() as usize;
+                        let trim_start = directive.body.len() - directive.body.trim_start().len();
+                        let operand_start = body_start + trim_start;
                         // v3.0.17's effective WEBAPPID value retains the closing
                         // quote, despite accepting the opening quote as syntax.
                         // Preserve that observed behavior; the opening quote is
                         // not included in the configured value.
                         let value = if value.starts_with('"') {
-                            let quoted = value
-                                .strip_prefix('"')
-                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
-                            let end = quoted
-                                .find('"')
-                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            let quoted = value.strip_prefix('"').ok_or_else(|| {
+                                reject(WebAppIdError::UnclosedQuote, operand_start..text.len())
+                            })?;
+                            let end = quoted.find('"').ok_or_else(|| {
+                                reject(WebAppIdError::UnclosedQuote, text.len()..text.len())
+                            })?;
                             // A trailing configuration comment is outside the literal;
                             // a hash within it remains part of the configured bytes.
                             let suffix = quoted[end + 1..].trim();
                             if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
-                                return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                                let cause = if end == 0 {
+                                    WebAppIdError::EmptyQuotedValue
+                                } else {
+                                    WebAppIdError::TrailingOperand
+                                };
+                                let suffix_offset =
+                                    quoted[end + 1..].len() - quoted[end + 1..].trim_start().len();
+                                let range = if end == 0 {
+                                    operand_start..(operand_start + 2).min(text.len())
+                                } else {
+                                    operand_start + end + 2 + suffix_offset..text.len()
+                                };
+                                return Err(reject(cause, range));
                             }
                             if directive
                                 .separator
@@ -2555,7 +2776,10 @@ impl Engine {
                                 value
                             }
                         } else if value.is_empty() {
-                            return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                            return Err(reject(
+                                WebAppIdError::EmptyValue,
+                                operand_start..operand_start,
+                            ));
                         } else {
                             value
                         };
@@ -3283,11 +3507,9 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
-                            // Included lines are mapped from parser-relative byte offsets
-                            // to their original physical file above. Cross-file mappings
-                            // remain unavailable rather than implying a false range.
-                            diagnostic_range: error.diagnostic_range,
+                            diagnostic_range: physical_diagnostic_range(&error, line),
                             parse_cause: error.parse_cause,
+                            web_app_id_cause: error.web_app_id_cause,
                             ..error
                         },
                     },
@@ -4320,13 +4542,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// executing a phase or changing transaction state. Collection values keep
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
-    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, and `REQUEST_HEADERS[:name]`.
+    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
+    /// and `RESPONSE_HEADERS[:name]` / `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
-    /// A supported but absent selector returns `None`; a present empty collection
-    /// returns `Some(vec![])`.
+    /// A supported but unavailable selector returns `None`; an available empty
+    /// collection returns `Some(vec![])`. Response headers are available only
+    /// after response headers have been attached; this readback does not run a
+    /// phase. Header values and names retain caller-provided bytes and order.
     ///
     /// ```
     /// use modsec::{Argument, Engine, Request};
@@ -4335,6 +4560,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
     /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// let headers = [modsec::Header { name: b"X-Fruit", value: b"pear" }];
+    /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    /// assert_eq!(tx.readback(b"RESPONSE_HEADERS:x-fruit")?.unwrap()[0].bytes.as_ref(), b"pear");
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn readback(
@@ -4366,6 +4594,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             b"ARGS_GET",
             b"ARGS_POST",
             b"REQUEST_HEADERS",
+            b"RESPONSE_HEADERS",
+            b"RESPONSE_HEADERS_NAMES",
             b"UNIQUE_ID",
         ]
         .iter()
@@ -4377,6 +4607,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         let is_post = upper == b"ARGS_POST" || upper.starts_with(b"ARGS_POST:");
         let is_args = upper == b"ARGS" || upper.starts_with(b"ARGS:");
+        let is_response = upper == b"RESPONSE_HEADERS" || upper.starts_with(b"RESPONSE_HEADERS:");
+        let is_response_name =
+            upper == b"RESPONSE_HEADERS_NAMES" || upper.starts_with(b"RESPONSE_HEADERS_NAMES:");
         let name = selector
             .iter()
             .position(|byte| *byte == b':')
@@ -4440,6 +4673,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 query = Some(Vec::new());
             }
             query
+        } else if is_response || is_response_name {
+            let Some(headers) = self.request.response_headers() else {
+                return Ok(None);
+            };
+            let selected = headers
+                .iter()
+                .filter(|header| name.is_none_or(|name| header.name.eq_ignore_ascii_case(name)))
+                .map(|header| VariableValue {
+                    key: Some(header.name),
+                    bytes: std::borrow::Cow::Borrowed(if is_response_name {
+                        header.name
+                    } else {
+                        header.value
+                    }),
+                })
+                .collect();
+            return Ok(Some(selected));
         } else {
             RequestVariables::resolve(&self.request, selector)
         };
@@ -5181,6 +5431,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             };
             let event = PhaseCallObservation {
                 transaction_id: self.observer_transaction_id,
+                phase: PhaseCall::ResponseHeaders,
                 invocation: self.response_headers_call_count,
                 result: classification,
             };
@@ -5196,7 +5447,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let result = self.process_response_body_inner();
         self.response_body_phase_entered = true;
         self.observe_result(4, &result);
-        self.observe_phase_call(self.response_body_call_count, &result);
+        self.observe_phase_call(
+            PhaseCall::ResponseBody,
+            self.response_body_call_count,
+            &result,
+        );
         result
     }
 
@@ -5295,11 +5550,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.observe_phase_number(5, PhaseBoundary::Started, None);
         let result = self.process_logging_inner();
         self.observe_result(5, &result);
-        self.observe_phase_call(self.logging_call_count, &result);
+        self.observe_phase_call(PhaseCall::Logging, self.logging_call_count, &result);
         result
     }
 
-    fn observe_phase_call(&self, invocation: u64, result: &Result<Outcome, TransactionError>) {
+    fn observe_phase_call(
+        &self,
+        phase: PhaseCall,
+        invocation: u64,
+        result: &Result<Outcome, TransactionError>,
+    ) {
         let Some(observer) = &self.ruleset.phase_observer else {
             return;
         };
@@ -5339,6 +5599,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let event = PhaseCallObservation {
             transaction_id: self.observer_transaction_id,
+            phase,
             invocation,
             result: classification,
         };
@@ -7258,4 +7519,34 @@ enum ParsedArgumentOrigin {
     Form,
     Json,
     Xml,
+}
+
+#[cfg(test)]
+mod empty_literal_message_tests {
+    use super::{Engine, LoadErrorKind};
+
+    #[test]
+    fn rejects_empty_literal_message_metadata_for_rule_and_action() {
+        for source in [
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:993201,phase:1,pass,log,msg:''\"",
+            "SecRuleEngine On\nSecAction \"id:993202,phase:1,pass,msg:''\"",
+        ] {
+            let error = Engine.load(source).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Syntax, "{source}: {error}");
+        }
+    }
+
+    #[test]
+    fn nonempty_and_interpolated_message_forms_remain_loadable() {
+        for (id, message) in [
+            (992803, "msg:pear"),
+            (992804, "msg:'pear'"),
+            (992805, "msg:'%{REQUEST_METHOD}'"),
+            (992806, "msg:'prefix-%{REQUEST_METHOD}'"),
+        ] {
+            let source =
+                format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{message}\"");
+            assert!(Engine.load(&source).is_ok(), "{source}");
+        }
+    }
 }

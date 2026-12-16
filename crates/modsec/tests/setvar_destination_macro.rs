@@ -164,3 +164,42 @@ fn assignment_rhs_metadata_missing_nolog_nomatch_and_fresh_controls() {
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(fresh.tx_get("without").unwrap(), Some(b"|".as_slice()));
 }
+
+#[test]
+fn rule_message_readback_projects_missing_tx_as_empty_without_losing_presence() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99851,phase:1,pass,nolog,msg:'fruit-%{TX.absent}',setvar:TX.read=%{RULE:msg}\"\n",
+        "SecRule TX:read \"@streq fruit-\" \"id:99852,phase:1,pass,nolog,setvar:TX.marker=present\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:99853,phase:1,pass,nolog,msg:'%{TX.absent}',setvar:TX.empty=%{RULE:msg}\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:99855,phase:1,pass,nolog,setvar:TX.undeclared=%{RULE:msg}\"\n",
+    )).unwrap();
+
+    let mut missing_tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    assert_eq!(
+        missing_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        missing_tx.tx_get("read").unwrap(),
+        Some(b"fruit-".as_slice())
+    );
+    assert_eq!(
+        missing_tx.tx_get("marker").unwrap(),
+        Some(b"present".as_slice())
+    );
+
+    let mut empty = rules.transaction(Request::with_uri(b"POST", b"/fruit"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(empty.tx_get("empty").unwrap(), Some(b"".as_slice()));
+
+    let mut undeclared = rules.transaction(Request::with_uri(b"PUT", b"/fruit"));
+    assert_eq!(
+        undeclared.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        undeclared.tx_get("undeclared").unwrap(),
+        Some(b"".as_slice())
+    );
+}

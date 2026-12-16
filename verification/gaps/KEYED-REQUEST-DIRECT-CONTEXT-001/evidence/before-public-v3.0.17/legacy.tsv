@@ -1,0 +1,6 @@
+both-unique	X-Fruit-A	apple	X-Fruit-B	apple
+only-a	X-Fruit-A	apple	X-Fruit-B	pear
+only-b	X-Fruit-A	pear	X-Fruit-B	apple
+both-interleaved	X-Fruit-A	pear	X-Fruit-B	apple	X-Fruit-A	apple	X-Fruit-B	pear
+both-interleaved-reverse	X-Fruit-B	pear	X-Fruit-A	apple	X-Fruit-B	apple	X-Fruit-A	pear
+fresh
