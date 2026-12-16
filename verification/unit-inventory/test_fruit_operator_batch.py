@@ -92,10 +92,15 @@ class MeasuredFruitBatchKat(unittest.TestCase):
                                  [("transformations/b.json", 0)])
                 self.assertEqual(rows[1]["observation_status"],
                                  "observed" if side == "native" else "unsupported_operation")
-                self.assertIsNone(rows[1]["actual_equals_expected"] if side == "native" else rows[1]["actual_output_hex"])
+                self.assertEqual(rows[1]["actual_output_hex"], "506c556d" if side == "native" else None)
+                self.assertEqual(rows[1]["observation_reason"],
+                                 None if side == "native" else "unsupported_transformation")
+                self.assertTrue(rows[1]["raw_observation"])
+                self.assertEqual(rows[1]["adapter_error"],
+                                 None if side == "native" else "unsupported_transformation")
                 self.assertEqual(rows[2]["expected_output_state"], "missing")
-                self.assertEqual(rows[2]["assertion"], "not_assertable")
-                self.assertEqual(rows[3]["expected_output_state"], "declared")
+                self.assertEqual(rows[2]["assertion"], "not_asserted")
+                self.assertEqual(rows[3]["expected_output_state"], "assertable")
                 self.assertEqual(rows[3]["actual_output_hex"], "")
                 self.assertEqual(rows[4]["assertion"], "fail")
                 self.assertEqual(rows[5]["assertion"], "pass")

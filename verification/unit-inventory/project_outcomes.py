@@ -176,7 +176,7 @@ def project(discovery, outcomes, bindings=None):
                                and side.get("id") == f"transformations:{key[1]}#{key[2]}")
                 raw_present = "output" in source_case
                 if not raw_present:
-                    expectation_valid = expected_state == "not_asserted" and expected_bytes is None and expected_raw is None
+                    expectation_valid = expected_state == "missing" and expected_bytes is None and expected_raw is None
                     expected_verdict = "not_asserted"
                 elif not isinstance(source_case.get("output"), str):
                     expectation_valid = (expected_state == "invalid_expected_output" and
