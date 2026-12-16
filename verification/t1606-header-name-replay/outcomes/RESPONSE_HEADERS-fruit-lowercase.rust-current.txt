@@ -1,0 +1,135 @@
+LOAD accepted
+CASE aba
+INPUT Apricot=pear;Guava=mango;aPRICOT=fig Apricot=pear;Guava=mango;aPRICOT=fig
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=RESPONSE_HEADERS_NAMES:Guava:guava" DATA "direct=RESPONSE_HEADERS_NAMES:Guava:guava"
+LOG 86102 MSG "copied h=3 t=seed/RESPONSE_HEADERS_NAMES:Apricot:apricot/RESPONSE_HEADERS_NAMES:aPRICOT:apricot/RESPONSE_HEADERS_NAMES:Guava:guava n=RESPONSE_HEADERS_NAMES:Guava v=guava" DATA "copied h=3 t=seed/RESPONSE_HEADERS_NAMES:Apricot:apricot/RESPONSE_HEADERS_NAMES:aPRICOT:apricot/RESPONSE_HEADERS_NAMES:Guava:guava n=RESPONSE_HEADERS_NAMES:Guava v=guava"
+TX hits Some("3")
+TX trace Some("seed/RESPONSE_HEADERS_NAMES:Apricot:apricot/RESPONSE_HEADERS_NAMES:aPRICOT:apricot/RESPONSE_HEADERS_NAMES:Guava:guava")
+TX label Some("RESPONSE_HEADERS_NAMES:Guava")
+TX val Some("guava")
+HOST_REQUEST [Header { name: [65, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }, Header { name: [71, 117, 97, 118, 97], value: [109, 97, 110, 103, 111] }, Header { name: [97, 80, 82, 73, 67, 79, 84], value: [102, 105, 103] }]
+HOST_RESPONSE Some([Header { name: [65, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }, Header { name: [71, 117, 97, 118, 97], value: [109, 97, 110, 103, 111] }, Header { name: [97, 80, 82, 73, 67, 79, 84], value: [102, 105, 103] }])
+HOST_UNCHANGED true true
+CASE reverse
+INPUT Guava=pear;Apricot=mango;gUAVA=fig Guava=pear;Apricot=mango;gUAVA=fig
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=RESPONSE_HEADERS_NAMES:Apricot:apricot" DATA "direct=RESPONSE_HEADERS_NAMES:Apricot:apricot"
+LOG 86102 MSG "copied h=3 t=seed/RESPONSE_HEADERS_NAMES:Guava:guava/RESPONSE_HEADERS_NAMES:gUAVA:guava/RESPONSE_HEADERS_NAMES:Apricot:apricot n=RESPONSE_HEADERS_NAMES:Apricot v=apricot" DATA "copied h=3 t=seed/RESPONSE_HEADERS_NAMES:Guava:guava/RESPONSE_HEADERS_NAMES:gUAVA:guava/RESPONSE_HEADERS_NAMES:Apricot:apricot n=RESPONSE_HEADERS_NAMES:Apricot v=apricot"
+TX hits Some("3")
+TX trace Some("seed/RESPONSE_HEADERS_NAMES:Guava:guava/RESPONSE_HEADERS_NAMES:gUAVA:guava/RESPONSE_HEADERS_NAMES:Apricot:apricot")
+TX label Some("RESPONSE_HEADERS_NAMES:Apricot")
+TX val Some("apricot")
+HOST_REQUEST [Header { name: [71, 117, 97, 118, 97], value: [112, 101, 97, 114] }, Header { name: [65, 112, 114, 105, 99, 111, 116], value: [109, 97, 110, 103, 111] }, Header { name: [103, 85, 65, 86, 65], value: [102, 105, 103] }]
+HOST_RESPONSE Some([Header { name: [71, 117, 97, 118, 97], value: [112, 101, 97, 114] }, Header { name: [65, 112, 114, 105, 99, 111, 116], value: [109, 97, 110, 103, 111] }, Header { name: [103, 85, 65, 86, 65], value: [102, 105, 103] }])
+HOST_UNCHANGED true true
+CASE unique
+INPUT apricot=pear;guava=mango apricot=pear;guava=mango
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=RESPONSE_HEADERS_NAMES:guava:guava" DATA "direct=RESPONSE_HEADERS_NAMES:guava:guava"
+LOG 86102 MSG "copied h=2 t=seed/RESPONSE_HEADERS_NAMES:apricot:apricot/RESPONSE_HEADERS_NAMES:guava:guava n=RESPONSE_HEADERS_NAMES:guava v=guava" DATA "copied h=2 t=seed/RESPONSE_HEADERS_NAMES:apricot:apricot/RESPONSE_HEADERS_NAMES:guava:guava n=RESPONSE_HEADERS_NAMES:guava v=guava"
+TX hits Some("2")
+TX trace Some("seed/RESPONSE_HEADERS_NAMES:apricot:apricot/RESPONSE_HEADERS_NAMES:guava:guava")
+TX label Some("RESPONSE_HEADERS_NAMES:guava")
+TX val Some("guava")
+HOST_REQUEST [Header { name: [97, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }, Header { name: [103, 117, 97, 118, 97], value: [109, 97, 110, 103, 111] }]
+HOST_RESPONSE Some([Header { name: [97, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }, Header { name: [103, 117, 97, 118, 97], value: [109, 97, 110, 103, 111] }])
+HOST_UNCHANGED true true
+CASE empty
+INPUT - -
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86102 MSG "copied h=0 t=seed n=none v=none" DATA "copied h=0 t=seed n=none v=none"
+TX hits Some("0")
+TX trace Some("seed")
+TX label Some("none")
+TX val Some("none")
+HOST_REQUEST []
+HOST_RESPONSE Some([])
+HOST_UNCHANGED true true
+CASE single
+INPUT apricot=pear apricot=pear
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=RESPONSE_HEADERS_NAMES:apricot:apricot" DATA "direct=RESPONSE_HEADERS_NAMES:apricot:apricot"
+LOG 86102 MSG "copied h=1 t=seed/RESPONSE_HEADERS_NAMES:apricot:apricot n=RESPONSE_HEADERS_NAMES:apricot v=apricot" DATA "copied h=1 t=seed/RESPONSE_HEADERS_NAMES:apricot:apricot n=RESPONSE_HEADERS_NAMES:apricot v=apricot"
+TX hits Some("1")
+TX trace Some("seed/RESPONSE_HEADERS_NAMES:apricot:apricot")
+TX label Some("RESPONSE_HEADERS_NAMES:apricot")
+TX val Some("apricot")
+HOST_REQUEST [Header { name: [97, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }]
+HOST_RESPONSE Some([Header { name: [97, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }])
+HOST_UNCHANGED true true
+CASE miss
+INPUT Mango=pear;Lychee=fig Mango=pear;Lychee=fig
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86102 MSG "copied h=0 t=seed n=none v=none" DATA "copied h=0 t=seed n=none v=none"
+TX hits Some("0")
+TX trace Some("seed")
+TX label Some("none")
+TX val Some("none")
+HOST_REQUEST [Header { name: [77, 97, 110, 103, 111], value: [112, 101, 97, 114] }, Header { name: [76, 121, 99, 104, 101, 101], value: [102, 105, 103] }]
+HOST_RESPONSE Some([Header { name: [77, 97, 110, 103, 111], value: [112, 101, 97, 114] }, Header { name: [76, 121, 99, 104, 101, 101], value: [102, 105, 103] }])
+HOST_UNCHANGED true true
+CASE partial
+INPUT apricot=pear;Mango=fig;guava=mango apricot=pear;Mango=fig;guava=mango
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=RESPONSE_HEADERS_NAMES:guava:guava" DATA "direct=RESPONSE_HEADERS_NAMES:guava:guava"
+LOG 86102 MSG "copied h=2 t=seed/RESPONSE_HEADERS_NAMES:apricot:apricot/RESPONSE_HEADERS_NAMES:guava:guava n=RESPONSE_HEADERS_NAMES:guava v=guava" DATA "copied h=2 t=seed/RESPONSE_HEADERS_NAMES:apricot:apricot/RESPONSE_HEADERS_NAMES:guava:guava n=RESPONSE_HEADERS_NAMES:guava v=guava"
+TX hits Some("2")
+TX trace Some("seed/RESPONSE_HEADERS_NAMES:apricot:apricot/RESPONSE_HEADERS_NAMES:guava:guava")
+TX label Some("RESPONSE_HEADERS_NAMES:guava")
+TX val Some("guava")
+HOST_REQUEST [Header { name: [97, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }, Header { name: [77, 97, 110, 103, 111], value: [102, 105, 103] }, Header { name: [103, 117, 97, 118, 97], value: [109, 97, 110, 103, 111] }]
+HOST_RESPONSE Some([Header { name: [97, 112, 114, 105, 99, 111, 116], value: [112, 101, 97, 114] }, Header { name: [77, 97, 110, 103, 111], value: [102, 105, 103] }, Header { name: [103, 117, 97, 118, 97], value: [109, 97, 110, 103, 111] }])
+HOST_UNCHANGED true true
+CASE fresh
+INPUT guava=fig guava=fig
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=RESPONSE_HEADERS_NAMES:guava:guava" DATA "direct=RESPONSE_HEADERS_NAMES:guava:guava"
+LOG 86102 MSG "copied h=1 t=seed/RESPONSE_HEADERS_NAMES:guava:guava n=RESPONSE_HEADERS_NAMES:guava v=guava" DATA "copied h=1 t=seed/RESPONSE_HEADERS_NAMES:guava:guava n=RESPONSE_HEADERS_NAMES:guava v=guava"
+TX hits Some("1")
+TX trace Some("seed/RESPONSE_HEADERS_NAMES:guava:guava")
+TX label Some("RESPONSE_HEADERS_NAMES:guava")
+TX val Some("guava")
+HOST_REQUEST [Header { name: [103, 117, 97, 118, 97], value: [102, 105, 103] }]
+HOST_RESPONSE Some([Header { name: [103, 117, 97, 118, 97], value: [102, 105, 103] }])
+HOST_UNCHANGED true true

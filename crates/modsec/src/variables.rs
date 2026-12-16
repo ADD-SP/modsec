@@ -342,9 +342,14 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"REQUEST_HEADERS_NAMES") {
                 return Some(
-                    header_names(request.headers())
-                        .into_iter()
-                        .filter(|name| name.bytes.eq_ignore_ascii_case(key))
+                    request
+                        .headers()
+                        .iter()
+                        .filter(|header| header.name.eq_ignore_ascii_case(key))
+                        .map(|header| Value {
+                            key: Some(header.name),
+                            bytes: Cow::Borrowed(header.name),
+                        })
                         .collect(),
                 );
             }
@@ -353,9 +358,13 @@ impl RequestVariables {
                     request
                         .response_headers()
                         .map(|headers| {
-                            header_names(headers)
-                                .into_iter()
-                                .filter(|name| name.bytes.eq_ignore_ascii_case(key))
+                            headers
+                                .iter()
+                                .filter(|header| header.name.eq_ignore_ascii_case(key))
+                                .map(|header| Value {
+                                    key: Some(header.name),
+                                    bytes: Cow::Borrowed(header.name),
+                                })
                                 .collect()
                         })
                         .unwrap_or_default(),
