@@ -16,7 +16,7 @@ fn ordinary_tx_literal_colon_control_remains_accepted() {
 }
 
 #[test]
-fn whole_argument_quoted_assignment_control_remains_accepted() {
+fn whole_argument_quoted_assignment_keeps_existing_rust_acceptance() {
     let source =
         "SecRuleEngine On\nSecAction \"id:999002,phase:1,pass,log,setvar:'TX.label=lychee'\"\n";
     assert!(Engine.load(source).is_ok());
