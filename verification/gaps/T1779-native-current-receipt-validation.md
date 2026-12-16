@@ -1,0 +1,9 @@
+# T1779 — validate current native lifecycle receipts without losing callback observations
+
+- **Category/status:** verification-tool framing/retention defect; repaired in PR #903.
+- **Found:** independent review comment #6371145574 on `ecb709eeae613b6c9cb9c2b849a3cc52d9b21926`.
+- **Failure:** current native transcript conversion accepted duplicate BIND/HEADERS/request receipts, failed to correlate request and bound outcomes or logging return values, accepted unavailable mandatory lifecycle calls, and discarded non-null callback messages after parsing them. No engine defect is alleged.
+- **Expected:** each required observation is unique, chronological, associated with its transaction, internally consistent, and preserved in returned rows. Callback log messages remain distinct from retained RuleMessage IDs.
+- **Regression/KAT:** `verification/crs_offline/test_producer_conversion.py` uses fresh hand-built fruit-label transcripts based on current `native_runner.cpp` output and asserts preservation of phase results and callback message bytes. Negative controls cover duplicate BIND, unavailable CONNECTION, conflicting request/header result, conflicting LOGGING result, conflicting engine state and wrong transaction association. Legacy projection and Rust transcript controls remain in the same test target.
+- **Reproduction:** `cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`; `python3 -m py_compile verification/crs_offline/producer_conversion.py verification/crs_offline/test_producer_conversion.py`.
+- **Impact/limits:** invalidated verdicts are limited to current native transcript conversion accepting those malformed synthetic receipts or omitting callback observations. Re-run only those synthetic converter KATs. No original suites, scenarios, engine parity, or CRS results are asserted.

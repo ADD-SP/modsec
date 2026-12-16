@@ -138,8 +138,12 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
     boundaries: dict[int, tuple[str, int]] = {}
     request_results: dict[int, int] = {}
     engine_states: dict[int, tuple[str, str]] = {}
+    bound_states: dict[int, tuple[str, int, str]] = {}
+    phase_results: dict[int, dict[str, int | None]] = {}
+    callback_logs: list[dict[str, Any]] = []
     retained: dict[int, list[tuple[int, int]]] = {}
     seen_logging: set[int] = set()
+    logging_results: dict[int,int] = {}
     stage_ends: list[tuple[int, int]] = []
     for line in lines[2:]:
         f = line.split("\t")
@@ -154,11 +158,16 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                 engine_states[n]=(f[2], f[5])
             elif f[0] == "BIND" and len(f) == 7:
                 n=int(f[1]); state=int(f[5])
-                if f[2:4] != ["initial", "native.getRuleEngineState"] or not f[4] or state not in (0,1,2): raise ValueError()
+                if (n in bound_states or f[2:4] != ["initial", "native.getRuleEngineState"] or
+                        not f[4] or state not in (0,1,2) or f[6] != {0:"Disabled",1:"Enabled",2:"DetectionOnly"}[state]): raise ValueError()
+                bound_states[n]=(f[4],state,f[6])
             elif f[0] == "PHASE" and len(f) == 6:
                 n=int(f[1]); phase=f[4]; value=f[5]
                 if f[2] != "native.m_id" or phase not in phases or not value: raise ValueError()
-                calls.setdefault(n, []).append((phase, f[3], value))
+                seq=calls.setdefault(n, [])
+                if any(item[0] == phase for item in seq): raise ValueError()
+                seq.append((phase, f[3], value))
+                phase_results.setdefault(n,{})[phase]=None if value == "unavailable" else int(value)
             elif f[0] == "BOUND" and len(f) in (6,8):
                 n=int(f[1]); phase=f[2]
                 if phase not in {"HEADERS", "LOGGING"} or f[3] != "native.m_id" or not f[4]: raise ValueError()
@@ -167,11 +176,14 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                     if len(extras)!=2 or not extras[0].startswith("intervention=") or not extras[1].startswith("status="): raise ValueError()
                     disrupted=int(extras[0][13:]); status=int(extras[1][7:])
                     if disrupted not in (0,1) or status < 0 or (not disrupted and status): raise ValueError()
+                    if n in boundaries: raise ValueError()
                     boundaries[n]=(f[4],result)
                 else:
                     if extras: raise ValueError()
                     if n in seen_logging: raise ValueError()
-                    seen_logging.add(n)
+                    if n not in phase_results or phase_results[n].get("LOGGING") is None: raise ValueError()
+                    if n in seen_logging: raise ValueError()
+                    seen_logging.add(n); logging_results[n]=result
             elif f[0] == "RETAIN" and len(f)==8:
                 n=int(f[1]); rid=int(f[5]); phase=int(f[6])
                 if f[2:5] != ["LOGGING", "native.RuleMessage.m_transaction.m_id", f[4]] or rid < 0 or phase < 0: raise ValueError()
@@ -190,7 +202,10 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                 n=len(stage_ends)+1
                 result=int(f[1]); disrupted=int(f[2][13:]); status=int(f[3][7:])
                 if disrupted not in (0,1) or status<0 or (not disrupted and status): raise ValueError()
-                if f[0]=="request": request_results[n]=result
+                if result < 0: raise ValueError()
+                if f[0]=="request":
+                    if n in request_results: raise ValueError()
+                    request_results[n]=result
             elif f[0] == "stage" and len(f)==3 and f[2].startswith("result="):
                 n=int(f[1]); result=int(f[2][7:])
                 if n != len(stage_ends)+1 or result < 0: raise ValueError()
@@ -200,18 +215,25 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                 # they are validated, never mistaken for retained messages.
                 if f[1] != "null":
                     if len(f)!=5 or not f[2].startswith("phase=") or not f[3].startswith("tx=") or not f[4].startswith("bytes="): raise ValueError()
-                    int(f[1]); int(f[2][6:]);
-                    if len(f[4][6:])%2 or any(c not in "0123456789abcdef" for c in f[4][6:]): raise ValueError()
+                    rid=int(f[1]); phase=int(f[2][6:]); txid=f[3][3:]; raw=f[4][6:]
+                    if rid < 0 or phase < 0 or not txid or len(raw)%2 or any(c not in "0123456789abcdef" for c in raw): raise ValueError()
+                    callback_logs.append({"rule_id":rid,"phase":phase,"transaction_id":txid,"message_hex":raw})
             else: raise ValueError()
         except (ValueError, IndexError) as exc:
             raise ValueError("malformed native current transcript record") from exc
     count=len(stage_ends)
-    if count==0 or set(txids)!=set(range(1,count+1)) or set(engine_states)!=set(txids) or set(boundaries)!=set(txids) or set(ids)!=set(txids) or set(calls)!=set(txids) or set(seen_logging)!=set(txids):
+    if count==0 or set(txids)!=set(range(1,count+1)) or set(engine_states)!=set(txids) or set(bound_states)!=set(txids) or set(boundaries)!=set(txids) or set(ids)!=set(txids) or set(calls)!=set(txids) or set(seen_logging)!=set(txids):
         raise ValueError("native current transcript has incomplete stage receipts")
     output=[]
     for n in range(1,count+1):
         ident=txids[n]; sequence=calls[n]
-        if any(x[1]!=ident for x in sequence) or boundaries[n][0]!=ident: raise ValueError("native stage receipts have mixed transaction IDs")
+        if (any(x[1]!=ident for x in sequence) or boundaries[n][0]!=ident or
+                bound_states[n][0]!=ident or engine_states[n][1] != bound_states[n][2]): raise ValueError("native stage receipts have mixed transaction IDs")
+        if any(v is None for p,v in phase_results.get(n,{}).items() if p in {"CONNECTION","URI","REQUEST_HEADERS","LOGGING"}): raise ValueError("mandatory native phase was not called")
+        if phase_results[n].get("LOGGING") is None or logging_results.get(n) != phase_results[n]["LOGGING"]: raise ValueError("native logging receipts disagree")
+        if request_results.get(n) != boundaries[n][1]: raise ValueError("native request and bound results disagree")
+        callbacks = [x for x in callback_logs if x["transaction_id"] == ident]
+        if any(x["transaction_id"] not in txids.values() for x in callback_logs): raise ValueError("native callback has unknown transaction ID")
         actual=[]
         for phase, _id, value in sequence:
             if value != "unavailable":
@@ -229,7 +251,8 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         if any(x[1] != ident for x in retained.get(n, [])): raise ValueError("native retained message has a mixed transaction ID")
         output.append({**_identity(source,n-1,"native"), "logging_completed": True,
                        "native_stage_boundary": True,"stored_channel_observed":True,
-                       "actual_ordered_ids":ids[n],"status":"complete"})
+                       "actual_ordered_ids":ids[n],"phase_results":phase_results[n],
+                       "callback_logs":callbacks,"status":"complete"})
     return output
 
 

@@ -73,11 +73,22 @@ class ProducerConversionTests(unittest.TestCase):
     def test_native_current_emissions_and_association_rejections(self):
         rows=convert_native(native_current([[41], []]), SOURCE)
         self.assertEqual([r["actual_ordered_ids"] for r in rows], [[41], []])
+        callback = native_current([[41]]).replace("load\t0\n", "load\t0\nlog\t41\tphase=1\ttx=fruit1\tbytes=6672756974\n")
+        row = convert_native(callback, SOURCE)[0]
+        self.assertEqual(row["callback_logs"], [{"rule_id":41,"phase":1,"transaction_id":"fruit1","message_hex":"6672756974"}])
+        self.assertEqual(row["phase_results"]["LOGGING"], 0)
         good=native_current([[41]])
-        for bad in (good.replace("native.m_id\tfruit1\tREQUEST_HEADERS", "native.m_id\twrong\tREQUEST_HEADERS"),
+        for bad in (good.replace("PHASE\t1\tnative.m_id\tfruit1\tCONNECTION\t0", "PHASE\t1\tnative.m_id\tfruit1\tCONNECTION\tunavailable"),
+                    good.replace("BOUND\t1\tHEADERS\tnative.m_id\tfruit1\t0", "BOUND\t1\tHEADERS\tnative.m_id\tfruit1\t9"),
+                    good.replace("BOUND\t1\tLOGGING\tnative.m_id\tfruit1\t0", "BOUND\t1\tLOGGING\tnative.m_id\tfruit1\t9"),
+                    good.replace("BIND\t1\tinitial", "BIND\t1\tinitial")+good[good.index("BIND\t1\tinitial"):good.index("BIND\t1\tinitial")+good[good.index("BIND\t1\tinitial"):].index("\n")+1],
+                    good.replace("native.getRuleEngineState\t1\tEnabled", "native.getRuleEngineState\t0\tDisabled"),
+                    good.replace("request\t0\tintervention", "request\t3\tintervention"),
+                    good.replace("native.m_id\tfruit1\tREQUEST_HEADERS", "native.m_id\twrong\tREQUEST_HEADERS"),
                     good.replace("PHASE\t1\tnative.m_id\tfruit1\tURI\t0\n", ""),
                     good.replace("stage\t1\tresult=0\n", "stage\t1\tresult=0\n") + "stage\t1\tresult=0\n",
-                    good.replace("RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\tfruit1\t41", "RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\twrong\t41")):
+                    good.replace("RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\tfruit1\t41", "RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\twrong\t41"),
+                    good.replace("BIND\t1\tinitial", "BIND\t1\tinitial", 1)+good[good.index("BIND\t1\tinitial"):good.index("BIND\t1\tinitial")+good[good.index("BIND\t1\tinitial"):].index("\n")]):
             with self.assertRaises(ValueError): convert_native(bad, SOURCE)
 
     def test_rejects_truncated_or_malformed_native_and_rust_framing(self):
