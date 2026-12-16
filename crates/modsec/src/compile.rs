@@ -288,6 +288,27 @@ fn validate_retained_text(
     Ok(())
 }
 
+/// Assignment RHS preserves the engine's runtime handling of bare variable
+/// names, while dotted/colon-qualified families are admitted at load time.
+fn validate_assignment_macro_families(
+    value: &str,
+    line: usize,
+    variables: &crate::VariableRegistry,
+) -> Result<(), LoadError> {
+    let mut rest = value;
+    while let Some(start) = rest.find("%{") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find('}') else { break };
+        let selector = &after[..end];
+        if selector.contains(['.', ':']) {
+            let macro_text = &rest[start..start + end + 3];
+            validate_retained_text(macro_text, line, variables, true)?;
+        }
+        rest = &after[end + 1..];
+    }
+    Ok(())
+}
+
 pub(super) enum Statement {
     /// A physically empty source line. Unlike comments, this is significant to
     /// v3.0.17's omitted-action chain grammar boundary.
@@ -1290,7 +1311,7 @@ pub(super) fn compile(
                         };
                         let normalized = format!("setvar:{raw}");
                         validate_global_assignment_rhs(raw, line, variables)?;
-                        validate_retained_text(raw, line, variables, true)?;
+                        validate_assignment_macro_families(raw, line, variables)?;
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -2066,7 +2087,7 @@ pub(super) fn compile(
                         }
                         let normalized = format!("setvar:{expression}");
                         validate_global_assignment_rhs(expression, line, variables)?;
-                        validate_retained_text(expression, line, variables, true)?;
+                        validate_assignment_macro_families(expression, line, variables)?;
                         if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
                             return Err(LoadError::new(
                                 line,
