@@ -1,0 +1,1 @@
+PASS: 27 count snapshots; all four count selectors copied to TX and read back exactly; 9 callback/retained sequences equal

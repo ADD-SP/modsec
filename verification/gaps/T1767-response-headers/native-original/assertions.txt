@@ -1,0 +1,1 @@
+PASS: 27 phase snapshots; exact total/named values/names counts and ordered collection messages; 9 complete callback/retention equality checks; all 62 public operation returns = 1; current and older phase TX copies exact

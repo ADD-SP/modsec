@@ -1,0 +1,11 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 3.79s
+     Running tests/early_response_headers.rs (target/debug/build/modsec/a4146c7dbed18c86/out/early_response_headers-a4146c7dbed18c86)
+
+running 3 tests
+test attached_headers_are_available_to_phases_one_and_two_only_after_attachment ... ok
+test attached_collection_counts_follow_attachment_time_without_retroactivity ... ok
+test preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
