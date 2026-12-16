@@ -269,6 +269,35 @@ fn log_and_logdata_updates_apply_when_the_target_uses_defaults() {
 }
 
 #[test]
+fn secaction_log_updates_override_inherited_phase_default_in_update_order() {
+    for (id, updates, expected) in [
+        (42410, ["log", "nolog"], false),
+        (42411, ["nolog", "log"], true),
+    ] {
+        for update_first in [true, false] {
+            let update_text = updates
+                .iter()
+                .map(|action| format!("SecRuleUpdateActionById {id} \"{action}\"\n"))
+                .collect::<String>();
+            let declaration = format!("SecAction \"id:{id},phase:1,pass,msg:'fruit'\"\n");
+            let source = if update_first {
+                format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,nolog\"\n{update_text}{declaration}")
+            } else {
+                format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,nolog\"\n{declaration}{update_text}")
+            };
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().any(|message| message.rule_id == id),
+                expected,
+                "rule {id}, update_first={update_first}"
+            );
+        }
+    }
+}
+
+#[test]
 fn repeated_action_update_directives_preserve_sec_rule_declared_logging() {
     for (id, declared_log, update_action, retained) in [
         (42397, "log", "nolog", true),
