@@ -1237,7 +1237,7 @@ pub(super) fn compile(
                                 &actions,
                                 &terminal_physical_ending,
                             )
-                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            .map_err(|_| LoadError::new(line, "invalid action list"))?
                             {
                                 Some((parsed, message)) => {
                                     terminal_message = Some(message);

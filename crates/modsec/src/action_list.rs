@@ -236,12 +236,11 @@ msg:'piña";
         );
         assert_eq!(message, "🥝李\"");
         for label in ["pear!", "pear?", "pear;", "pear-"] {
-            assert!(parse_terminal_message(
-                &format!("id:1,phase:1,pass,msg:'{label}"),
-                "\n",
-            )
-            .unwrap()
-            .is_some());
+            assert!(
+                parse_terminal_message(&format!("id:1,phase:1,pass,msg:'{label}"), "\n",)
+                    .unwrap()
+                    .is_some()
+            );
         }
         for other in [
             "id:1,phase:1,pass,msg:'ordinary label",
