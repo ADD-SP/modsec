@@ -2119,8 +2119,10 @@ pub(super) fn compile(
                             .iter()
                             .filter(|t| !t.excluded && t.variable.eq_ignore_ascii_case(&family))
                             .collect::<Vec<_>>();
-                        if custom_excluded.len() != 1
-                            || positive.len() != 1
+                        // A custom collection has one positive provider target;
+                        // any number of named exclusions for that same family
+                        // compose as a union of keys to omit.
+                        if positive.len() != 1
                             || targets
                                 .iter()
                                 .any(|t| !t.variable.eq_ignore_ascii_case(&family))
