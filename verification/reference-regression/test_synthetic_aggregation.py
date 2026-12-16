@@ -40,6 +40,31 @@ class SyntheticAggregationTests(unittest.TestCase):
         self.assertEqual(summary["measured_actual_field_count"], 2)
         self.assertFalse(equal["official_compatibility_claim"])
 
+    def test_distinct_declared_occurrences_flow_through_projection_and_summary(self):
+        # source_index is an explicit occurrence identity, not list order. The
+        # declared target is still selected by its unique stage/transaction.
+        n = SyntheticPosition("fruit/apple", "a" * 64, 0, "request_headers", "tx-1", 0,
+            (("status", "apple"),), stages=(("request_body", "tx-1", (("status", "ignored"),)),))
+        r = SyntheticPosition("fruit/apple", "a" * 64, 0, "request_headers", "tx-1", 1,
+            (("status", "apple"),), stages=(("response_headers", "tx-1", (("status", "ignored"),)),))
+        result = compare_position(self.receipt, self.declaration(n, r), n, r, ["status"])
+        self.assertEqual(result["actual_fields"][0]["disposition"], "equal")
+        self.assertEqual(result["mapping"]["identity"]["stage"], "request_headers")
+        self.assertEqual(summarize([result])["actual_comparison_count"], 1)
+        changed = self.position("r", "banana", source_index=1)
+        diff = compare_position(self.receipt, self.declaration(n, changed), n, changed, ["status"])
+        self.assertEqual(diff["actual_fields"][0]["disposition"], "different")
+
+    def test_source_index_is_not_guessed_and_assertion_is_not_measurement(self):
+        n, r = self.position("n", "apple"), self.position("r", "apple", source_index=1)
+        d = self.declaration(n, r)
+        d["bindings"]["rust"]["source_index"] = 0
+        with self.assertRaisesRegex(ValueError, "binding_mismatch"):
+            compare_position(self.receipt, d, n, r, ["status"])
+        result = compare_position(self.receipt, self.declaration(n, r), n, r, ["status"])
+        self.assertIsNone(result["native"]["assertion"])
+        self.assertEqual(result["actual_fields"][0]["native"], "apple")
+
     def test_identity_and_binding_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "identity_mismatch"):
             n = self.position("n", "apple")
@@ -107,10 +132,14 @@ class SyntheticAggregationTests(unittest.TestCase):
         del d["bindings"]["rust"]
         with self.assertRaisesRegex(ValueError, "binding_mismatch"):
             compare_position(self.receipt, d, n, r, ["status"])
-        absent = SyntheticPosition(n.path, n.digest, n.ordinal, n.stage, n.transaction, 1,
-                                   n.fields)
-        with self.assertRaisesRegex(ValueError, "source_index_missing"):
-            compare_position(self.receipt, self.declaration(absent, r), absent, r, ["status"])
+        invalid_index = SyntheticPosition(n.path, n.digest, n.ordinal, n.stage, n.transaction, -1,
+                                           n.fields)
+        with self.assertRaisesRegex(ValueError, "invalid_source_index"):
+            compare_position(self.receipt, self.declaration(invalid_index, r), invalid_index, r, ["status"])
+        absent_stage = SyntheticPosition(n.path, n.digest, n.ordinal, "response_body", n.transaction, 1,
+                                         n.fields, stages=(("request_body", n.transaction, n.fields),))
+        with self.assertRaisesRegex(ValueError, "stage_binding_mismatch"):
+            compare_position(self.receipt, self.declaration(absent_stage, r), absent_stage, r, ["status"])
 
 
 if __name__ == "__main__":
