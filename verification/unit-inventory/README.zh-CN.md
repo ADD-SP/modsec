@@ -55,4 +55,4 @@ KAT 局限：`fruit_kat.py` 在少量合成 UTF-8 输入上覆盖 `contains`、`
 # 旧版配对 smoke 传输说明
 
 `run_paired_smoke.py` 使用现有原生四列 UNIT 响应（请求 ID、回显输入十六进制、判定、负载）。构造测量行前校验顺序身份、摘要、请求回显、精确字段数及空操作符负载。无效传输记录为适配器故障；只有有效但不相等的观测才是行为差异。本次有限修复不改 `fruit_operator_batch.py`、生产者或 #643。
-`test_paired_transforms.py` 还通过显式的内存 lowercase feeder，将实际 `replay_entry` 结果送入 `paired_report.report`。合成来源声明独立提供摘要和位置身份，不伪称执行来源。KAT 区分可断言、缺省、无效及错误预期，同时保留实测字节与相等性。运行 `python3 -m unittest verification/unit-inventory/test_paired_transforms.py verification/unit-inventory/test_paired_report.py`。此组合 KAT 不使用子进程或外部夹具。
+`test_paired_transforms.py` 使用显式内存 lowercase feeder 调用 `replay_entry`，随后不改写来源证据地把结果传给 `paired_report.report`。由于声明的夹具没有可读取来源，replay 返回 `source_sha256=None`，报告必须拒绝将其作为可比较记录；不伪造另一侧 producer。此负向组合 KAT 并未证明经过认证的观测到报告链接。运行 `python3 -m unittest verification/unit-inventory/test_paired_transforms.py verification/unit-inventory/test_paired_report.py`。不使用子进程或外部夹具。
