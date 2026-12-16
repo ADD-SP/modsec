@@ -15,3 +15,19 @@ The permanent load regressions require typed physical load failure for the extra
 ## Limits / 局限
 
 Evidence is for the stated ordinary TX literal, colon, and whole-assignment quoted single-equals controls only. It does not establish semantics for macros, arbitrary byte values, other variable families, runtime behavior, or every quoting form. The whole-assignment quoted single-equals control measured here is accepted by the native implementation; the same wrapper with an extra equals is rejected. / 证据仅覆盖所述普通 TX 字面量以及冒号/单等号控制；不推断宏、任意字节值、其他变量族、运行时行为或所有引号写法的语义。特别是，上述官方实现实测拒绝所测试的带引号形式。
+
+## Literal physical-fixture reconciliation (2026-12-16)
+
+To remove ambiguity about SecAction's outer quoting, five distinct complete files are preserved in `TX-ASSIGNMENT-EXTRA-EQUALS-001/`; `SHA256SUMS` records their exact byte digests. Each file is independently passed by path to the unmodified public native probe (no edits or instrumentation). Native results:
+
+| file | result |
+|---|---|
+| `ordinary-extra-equals.conf` (`setvar:TX.label=lychee=rambutan`) | `-1`, `Expecting an action, got: =rambutan` |
+| `quoted-action-colon.conf` (`setvar:TX.label=lychee:rambutan`) | `1` |
+| `whole-quoted-simple.conf` (`setvar:'TX.label=lychee'`) | `1` |
+| `argument-value-quoted.conf` (`setvar:TX.label='TX.label=lychee'`) | `-1`, `Expecting an action, got: =lychee'` |
+| `whole-quoted-extra.conf` (`setvar:'TX.label=lychee=rambutan'`) | `-1`, `Expecting an action, got: =rambutan'` |
+
+Command: `c++ -std=c++17 -Wall -Wextra -Werror native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/native`; then `/tmp/native "$PWD/<fixture>.conf"` for each file. `pkg-config --modversion modsecurity` = `3.0.17`. These results supersede any statement that whole-argument-quoted simple assignment is rejected. The earlier historical raw generator cannot be reconstructed from the presently available repository files; its ambiguous `fixture value=...` row is not evidence for the physical source line. The independent #839 public result agrees on acceptance of the whole-quoted control.
+
+Limit: this turn's physical native executions are confirmed; a corresponding Rust executable that opens and loads these exact files was not run. Existing Rust regression tests exercise the equivalent grammar strings via public `Engine.load`, not file-path I/O. No claim of byte-identical dual-client run is made here.
