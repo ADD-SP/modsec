@@ -218,3 +218,9 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 收据会使观测不能用于规则 ID 或断言。未声明 load identity 的旧阶段仍可报告，但绑定
 状态明确为不可用。有效测量和配置声明存在性是不同证据；缺失、明确未设置、未知及
 实测为 false 不得混为一谈。
+
+### 固定配置的同次加载元数据关联
+
+`same_load.py` 提供 `same_load(profile, inventory, run_id, receipts)`，仅将不可变固定声明与外部采集的逐实现加载回执进行报告关联。回执须包含运行标识、规范源根目录、固定声明 SHA-256、实现方、实测加载实例 ID 和观测。同一配置字节的不同实例仍分别记录。`native_read_receipts` 仅可填写真实回执；缺失时明确为 `unavailable`，不会从清单伪造。除非另行实测，有效设置和来源信息仍不可用。本工具不关联事务、不证明源文件读取，也不声称多次加载是同一次加载。仅接受固定配置（2165 字节，SHA-256 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`）。
+
+运行元数据 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`。测试使用合成回执和实际固定配置声明，只验证关联逻辑，不证明引擎加载或 CRS 兼容性；不会输出规则语料。

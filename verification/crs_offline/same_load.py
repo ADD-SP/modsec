@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Bind fixed startup declaration to caller-supplied measured load receipts.
+
+This reporting helper never launches an engine or infers reads from declarations.
+"""
+from __future__ import annotations
+import hashlib
+from pathlib import Path
+from typing import Any
+from fixed_declaration import FIXED, verify
+
+def same_load(profile: Path, inventory: dict[str, Any], run_id: str,
+              receipts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Join observations only where exact run, fixed root/digest and instance agree.
+
+    A receipt must carry producer, run_id, load_instance, declaration digest,
+    observed settings, observations and native read receipts. Empty/missing native
+    read receipts remain explicitly unavailable; declaration entries are not reads.
+    """
+    if not isinstance(run_id, str) or not run_id or not isinstance(receipts, list):
+        raise ValueError("run identity and receipt list required")
+    declaration = verify(profile, inventory)
+    root = Path(inventory["source_root"]).resolve(strict=True)
+    expected_root = Path(inventory["source_root"])
+    if not expected_root.is_absolute() or str(root) != str(expected_root):
+        raise ValueError("source root must be existing canonical absolute path")
+    digest = declaration["profile"]["sha256"]
+    instances: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in receipts:
+        if not isinstance(row, dict): raise ValueError("malformed receipt")
+        producer, instance = row.get("producer"), row.get("load_instance")
+        if (row.get("run_id") != run_id or row.get("root") != str(root) or
+            row.get("declaration_sha256") != digest or
+            not isinstance(producer, str) or not producer or
+            not isinstance(instance, str) or not instance):
+            raise ValueError("mixed run, root, declaration or missing instance")
+        key = (producer, instance)
+        if key in instances: raise ValueError("duplicate load instance receipt")
+        observations = row.get("observations")
+        if not isinstance(observations, list): raise ValueError("partial observations")
+        native_reads = row.get("native_read_receipts")
+        if native_reads is not None and (not isinstance(native_reads, list) or
+              any(not isinstance(x, dict) for x in native_reads)):
+            raise ValueError("invalid read receipts")
+        instances[key] = {"load_instance": instance, "observations": observations,
+            "native_source_reads": native_reads if native_reads else "unavailable",
+            "effective_settings": row.get("effective_settings", "unavailable"),
+            "read_receipts": native_reads or "unavailable"}
+    return {"schema":"crs-fixed-same-load-v1", "declaration":declaration,
+            "run_id":run_id, "source_root":str(root), "instances":instances,
+            "join_limit":"observations joined only to their producer load instance; no transaction attribution"}
