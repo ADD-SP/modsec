@@ -67,6 +67,16 @@ class ReceiptAdmissionTests(unittest.TestCase):
         native.append(copy.deepcopy(native[0]))
         self.assertFalse(admit(inv, native, rust, decl)[0].paired)
 
+    def test_missing_or_malformed_tests_position_blocks_entire_inventory(self):
+        inv, native, rust, decl = self.setup_case()
+        inv["files"].append({"path": "missing-tests.json"})
+        receipts = admit(inv, native, rust, decl)
+        self.assertEqual(len(receipts), 3)
+        self.assertEqual(receipts[-1].receipt.file_position, 1)
+        self.assertEqual(receipts[-1].receipt.case_position, -1)
+        self.assertEqual(receipts[-1].reason, "incomplete_inventory")
+        self.assertTrue(all(not r.paired and not r.inventory_complete for r in receipts))
+
 
 if __name__ == "__main__":
     unittest.main()

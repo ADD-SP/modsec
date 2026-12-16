@@ -32,6 +32,7 @@ class Admission:
     rust_positions: tuple[int, ...]
     paired: bool
     reason: str
+    inventory_complete: bool
 
 
 def _digest(value: Any) -> bool:
@@ -71,10 +72,17 @@ def admit(inventory: dict, native_rows: list, rust_rows: list,
     if not isinstance(files, list):
         return ()
     positions = []
+    inventory_complete = True
     per_source = {}
     for fi, file in enumerate(files):
         tests = file.get("tests") if isinstance(file, dict) else None
         if not isinstance(tests, list):
+            # Preserve the absent/unknown position explicitly. The sentinel is
+            # never paired, and its presence makes the whole inventory unusable.
+            inventory_complete = False
+            positions.append({"file_position": fi, "case_position": -1,
+                "identity": (None, None, None), "valid": False, "occurrence": 0,
+                "test": {}, "incomplete": True})
             continue
         for ci, test in enumerate(tests):
             ident = test.get("identity") if isinstance(test, dict) else None
@@ -117,9 +125,11 @@ def admit(inventory: dict, native_rows: list, rust_rows: list,
         # receipt alone does not attest its truth or prove producer dispatch.
         binding_key = "|".join((path, digest, str(ordinal))) if isinstance(path, str) and isinstance(digest, str) and type(ordinal) is int else None
         scope = pairs.get(binding_key) if isinstance(pairs, dict) and binding_key else None
-        reliable = (p["valid"] and key_counts[key] == 1 and len(np) == len(rp) == 1
+        reliable = (inventory_complete and not p.get("incomplete", False)
+                    and p["valid"] and key_counts[key] == 1 and len(np) == len(rp) == 1
                     and _trusted_binding_shape(scope, path, digest, ordinal))
         reason = ("admitted_identity_only" if reliable else
+                  "incomplete_inventory" if not inventory_complete else
                   "invalid_or_missing_identity" if not p["valid"] else
                   "duplicate_identity" if key_counts[key] != 1 else
                   "incomplete_or_duplicate_rows" if len(np) != 1 or len(rp) != 1 else
@@ -140,5 +150,5 @@ def admit(inventory: dict, native_rows: list, rust_rows: list,
                 ordinal if type(ordinal) is int else None),
             "declared" if p["valid"] else "unknown_or_invalid",
             tuple(sorted(declared_fields.items()))),
-            np, rp, reliable, reason))
+            np, rp, reliable, reason, inventory_complete))
     return tuple(result)
