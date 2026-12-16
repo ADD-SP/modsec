@@ -99,10 +99,8 @@ impl<'a> SourceMap<'a> {
         let mut origins = Vec::new();
         let mut first = 0;
         let mut continuing = false;
-        let mut record_end = 0;
         for (n, part) in self.source.split_inclusive('\n').enumerate() {
             let start = self.starts[n];
-            record_end = start + part.len();
             let physical = part
                 .strip_suffix('\n')
                 .unwrap_or(part)
@@ -135,7 +133,7 @@ impl<'a> SourceMap<'a> {
                     text: std::mem::take(&mut text),
                     origins: std::mem::take(&mut origins),
                     eof_origin,
-                    record_end,
+                    record_end: start + part.len(),
                     start: first,
                 });
                 continuing = false;
