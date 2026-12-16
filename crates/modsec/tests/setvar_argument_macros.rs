@@ -168,6 +168,47 @@ fn combined_keyed_assignment_prefers_form_and_is_available_to_later_predicate() 
 }
 
 #[test]
+fn retained_logdata_combined_key_matches_form_preferred_reference_and_keeps_json_members() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecAction \"id:91309,phase:2,pass,log,msg:'%{ARGS:fruit}',logdata:'%{ARGS:fruit}',setvar:TX.fruit=%{ARGS:fruit}\"\n",
+            "SecAction \"id:91310,phase:5,pass,log,msg:'%{ARGS:fruit};%{ARGS:json.fruit}',logdata:'%{ARGS:fruit};%{ARGS:json.fruit}'\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for (query, body, expected) in [
+        (b"/?fruit=plum".as_slice(), b"fruit=pear".as_slice(), "pear"),
+        (b"/?fruit=pear".as_slice(), b"fruit=plum".as_slice(), "plum"),
+        (b"/".as_slice(), b"fruit=pear".as_slice(), "pear"),
+        (b"/?fruit=plum".as_slice(), b"".as_slice(), "plum"),
+        (b"/".as_slice(), b"other=pear".as_slice(), ""),
+        (b"/".as_slice(), b"".as_slice(), ""),
+    ] {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", query)
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(expected.as_bytes()));
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        let later = format!("{expected};");
+        assert_eq!(tx.messages()[1].message.as_deref(), Some(later.as_str()));
+        assert_eq!(tx.messages()[1].logdata.as_deref(), Some(later.as_str()));
+    }
+}
+
+#[test]
 fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local() {
     let rules = Engine
         .load(concat!(

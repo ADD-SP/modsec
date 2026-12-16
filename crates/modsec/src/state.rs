@@ -480,10 +480,28 @@ impl TransactionState {
                         String::from_utf8_lossy(selector).into_owned(),
                     ));
                 }
-                if let Some(values) = crate::variables::RequestVariables::resolve(request, selector)
-                    && let Some(value) = values.first()
-                {
-                    staged.extend_from_slice(&value.bytes);
+                let name = &selector[5..];
+                let value = request
+                    .form_arguments()
+                    .unwrap_or(&[])
+                    .iter()
+                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                    .or_else(|| {
+                        request
+                            .query_arguments()
+                            .unwrap_or(&[])
+                            .iter()
+                            .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                    })
+                    .or_else(|| {
+                        request
+                            .json_arguments()
+                            .unwrap_or(&[])
+                            .iter()
+                            .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                    });
+                if let Some(value) = value {
+                    staged.extend_from_slice(value.value);
                 }
             } else if let Some(member) = selector
                 .get(..3)
