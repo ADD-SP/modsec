@@ -1648,7 +1648,7 @@ pub(super) fn compile(
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref())
                     .or_else(|| {
-                        (requested_phase.is_none() && parent.is_none())
+                        (effective_log_phase == Some(1))
                             .then(|| future_phase_defaults[0].as_ref())
                             .flatten()
                     });
