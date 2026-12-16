@@ -758,7 +758,8 @@ impl TransactionState {
             // member. Values are copied as bytes; no UTF-8 conversion occurs
             // until the public, string-valued RuleMessage projection.
             if let Some((family, member)) = reference.split_once(':')
-                && (family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                && (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
                     || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                     || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
             {
@@ -766,21 +767,27 @@ impl TransactionState {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
                 let header = request.and_then(|request| {
-                    if family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES") {
+                    if family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                        || family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                    {
                         request
                             .headers()
                             .iter()
+                            .rev()
                             .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
                     } else {
                         request.response_headers().and_then(|headers| {
                             headers
                                 .iter()
+                                .rev()
                                 .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
                         })
                     }
                 });
                 if let Some(header) = header {
-                    if family.eq_ignore_ascii_case("RESPONSE_HEADERS") {
+                    if family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                        || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                    {
                         output.extend_from_slice(header.value);
                     } else {
                         output.extend_from_slice(header.name);
