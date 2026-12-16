@@ -163,7 +163,11 @@ def adapt_native_batch(record, manifest):
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
             "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 and lifecycle and intervention_status_valid and stage_bindings_valid else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
-            "assertion": record.get("http_assertion"), "observation": {"stages": projected},
+            # Native run_batch assertion verdict is independent of raw stage
+            # measurements; preserve the producer's complete fields verbatim.
+            "assertion": record.get("http_assertion"),
+            "expected_assertions": record.get("expected_assertions"),
+            "assertions": record.get("assertions"), "observation": {"stages": projected},
             "actual": {"stages": projected}}
 
 
