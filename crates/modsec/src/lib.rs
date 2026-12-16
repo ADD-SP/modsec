@@ -61,7 +61,7 @@
 //! # Typed response-header call completions
 //!
 //! ```
-//! use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, PhaseEvent, Request};
+//! use modsec::{Engine, Header, Observer, PhaseCall, PhaseCallObservation, PhaseCallResult, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
 //! struct Calls(Arc<Mutex<Vec<PhaseCallObservation>>>);
@@ -85,6 +85,7 @@
 //! assert_eq!(observations[0].transaction_id, first.observer_transaction_id());
 //! assert_ne!(observations[0].transaction_id, observations[1].transaction_id);
 //! assert_eq!(observations[2].invocation, 2);
+//! assert!(observations.iter().all(|event| event.phase == PhaseCall::ResponseHeaders));
 //! ```
 //!
 //! # Per-rule outcomes
@@ -840,10 +841,23 @@ pub struct ExtensionValuesObservation<'a> {
 pub struct PhaseCallObservation {
     /// Process-local transaction correlation token.
     pub transaction_id: u64,
+    /// Public phase API that produced this invocation.
+    pub phase: PhaseCall,
     /// Invocation ordinal for calls to this phase in this transaction, starting at one.
     pub invocation: u64,
     /// Typed return classification (never includes error text or input bytes).
     pub result: PhaseCallResult,
+}
+
+/// Public typed phase-call entry points reported by [`Observer::on_phase_call`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseCall {
+    /// `Transaction::process_response_headers` (phase 3).
+    ResponseHeaders,
+    /// `Transaction::process_response_body` (phase 4).
+    ResponseBody,
+    /// `Transaction::process_logging` (phase 5).
+    Logging,
 }
 
 /// Return classification for a public response-header phase invocation.
@@ -5432,6 +5446,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             };
             let event = PhaseCallObservation {
                 transaction_id: self.observer_transaction_id,
+                phase: PhaseCall::ResponseHeaders,
                 invocation: self.response_headers_call_count,
                 result: classification,
             };
@@ -5447,7 +5462,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let result = self.process_response_body_inner();
         self.response_body_phase_entered = true;
         self.observe_result(4, &result);
-        self.observe_phase_call(self.response_body_call_count, &result);
+        self.observe_phase_call(
+            PhaseCall::ResponseBody,
+            self.response_body_call_count,
+            &result,
+        );
         result
     }
 
@@ -5546,11 +5565,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.observe_phase_number(5, PhaseBoundary::Started, None);
         let result = self.process_logging_inner();
         self.observe_result(5, &result);
-        self.observe_phase_call(self.logging_call_count, &result);
+        self.observe_phase_call(PhaseCall::Logging, self.logging_call_count, &result);
         result
     }
 
-    fn observe_phase_call(&self, invocation: u64, result: &Result<Outcome, TransactionError>) {
+    fn observe_phase_call(
+        &self,
+        phase: PhaseCall,
+        invocation: u64,
+        result: &Result<Outcome, TransactionError>,
+    ) {
         let Some(observer) = &self.ruleset.phase_observer else {
             return;
         };
@@ -5590,6 +5614,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let event = PhaseCallObservation {
             transaction_id: self.observer_transaction_id,
+            phase,
             invocation,
             result: classification,
         };
