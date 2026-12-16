@@ -49,3 +49,4 @@ engine behavior from verification-adapter faults.
 - [MEMORY-INCLUDE-ORIGIN-001](MEMORY-INCLUDE-ORIGIN-001.md) — explicit caller-identified in-memory root with ordinary local Include; bounded participant-native and Rust physical-fixture observations.
 
 - [MEMORY-INCLUDE-ORIGIN-001.zh-CN](MEMORY-INCLUDE-ORIGIN-001.zh-CN.md) — 显式来源的内存根配置及普通本地 Include；有限的参与者原生和 Rust 物理夹具观察。
+- [TX-ASSIGNMENT-EXTRA-EQUALS-001](TX-ASSIGNMENT-EXTRA-EQUALS-001.md) — public v3.0.17 rejects an extra unquoted equals in ordinary TX literal RHS; Rust typed load rejection and colon controls recorded.
