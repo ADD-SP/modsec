@@ -191,24 +191,34 @@ fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98642,phase:1,pass,log,msg:'{label}\"{ending}"
         );
         for rules in [
-            Engine.load(&source).expect("punctuation terminal label in memory"),
+            Engine
+                .load(&source)
+                .expect("punctuation terminal label in memory"),
             {
                 let fixture = Fixture::new();
                 let path = fixture.0.join("rules.conf");
                 fs::write(&path, &source).unwrap();
-                Engine.load_file(&path).expect("punctuation terminal label in file")
+                Engine
+                    .load_file(&path)
+                    .expect("punctuation terminal label in file")
             },
         ] {
             let mut hit = rules.transaction(Request::new("GET"));
             hit.process_request_headers().unwrap();
             assert_eq!(hit.messages().len(), 1);
-            assert_eq!(hit.messages()[0].message.as_deref(), Some(&format!("{label}\"{ending}")[..]));
+            assert_eq!(
+                hit.messages()[0].message.as_deref(),
+                Some(&format!("{label}\"{ending}")[..])
+            );
             let mut miss = rules.transaction(Request::new("POST"));
             miss.process_request_headers().unwrap();
             assert!(miss.messages().is_empty());
             let mut fresh = rules.transaction(Request::new("GET"));
             fresh.process_request_headers().unwrap();
-            assert_eq!(fresh.messages()[0].message.as_deref(), Some(&format!("{label}\"{ending}")[..]));
+            assert_eq!(
+                fresh.messages()[0].message.as_deref(),
+                Some(&format!("{label}\"{ending}")[..])
+            );
         }
     }
 }
@@ -217,15 +227,18 @@ fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_
 fn terminal_message_recovery_does_not_apply_with_a_final_newline_or_following_rule() {
     let terminal = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'kiwi\"";
     for ending in ["", "\n", "\r\n"] {
-        let rules = Engine.load(&format!("{terminal}{ending}"))
+        let rules = Engine
+            .load(&format!("{terminal}{ending}"))
             .expect("terminal message recovery accepts exact physical EOF suffix");
         let mut matched = rules.transaction(Request::new("GET"));
         matched.process_request_headers().unwrap();
-        assert_eq!(matched.messages()[0].message.as_deref(), Some(&format!("kiwi\"{ending}")[..]));
+        assert_eq!(
+            matched.messages()[0].message.as_deref(),
+            Some(&format!("kiwi\"{ending}")[..])
+        );
     }
-    let followed_by_declaration = format!(
-        "{terminal}\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98643,phase:1,pass,log\""
-    );
+    let followed_by_declaration =
+        format!("{terminal}\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98643,phase:1,pass,log\"");
     assert!(Engine.load(&followed_by_declaration).is_err());
 
     let complete = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98642,phase:1,pass,log,msg:'pear'\"";
