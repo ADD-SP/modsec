@@ -250,3 +250,40 @@ fn native_measured_shared_rule_files_match_fruit_readback_sequences() {
         );
     }
 }
+
+#[test]
+fn native_measured_malformed_controls_reject_but_missing_macro_is_valid() {
+    for source in [
+        include_str!(
+            "../../../verification/gaps/T-1542-GLOBAL-SELECT/native/empty-declaration.conf"
+        ),
+        include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/native/omitted-equals.conf"),
+        include_str!(
+            "../../../verification/gaps/T-1542-GLOBAL-SELECT/native/unterminated-macro.conf"
+        ),
+        include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/native/empty-macro.conf"),
+        include_str!(
+            "../../../verification/gaps/T-1542-GLOBAL-SELECT/native/missing-rhs-name.conf"
+        ),
+        include_str!(
+            "../../../verification/gaps/T-1542-GLOBAL-SELECT/native/initial-empty-assignment.conf"
+        ),
+    ] {
+        assert!(
+            Engine.load(source).is_err(),
+            "unexpectedly accepted: {source}"
+        );
+    }
+
+    let accepted = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T-1542-GLOBAL-SELECT/native/unsupported-macro.conf"
+        ))
+        .unwrap();
+    for method in
+        include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/methods.txt").lines()
+    {
+        let mut tx = accepted.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+}
