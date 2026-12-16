@@ -38,6 +38,29 @@ fn explicit_evaluations_then_final_logging_run_real_rules_three_times() {
 }
 
 #[test]
+fn repeated_logging_observes_updated_tx_action_and_control_state() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:168507,phase:5,pass,nolog,setvar:TX.fruit=pear\"\n",
+            "SecRuleUpdateActionById 168507 \"setvar:TX.fruit=apple\"\n",
+            "SecRule TX.fruit \"@streq apple\" \"id:168508,phase:5,pass,nolog,setvar:TX.updated=+1\"\n",
+            "SecRule TX.fruit \"@streq pear\" \"id:168509,phase:5,pass,nolog,setvar:TX.control=+1\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    for expected in 1..=2 {
+        assert_eq!(tx.evaluate_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"apple"[..]));
+        assert_eq!(tx.tx_get("updated").unwrap(), Some(expected.to_string().as_bytes()));
+        assert_eq!(tx.tx_get("control").unwrap(), None);
+    }
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("updated").unwrap(), Some(&b"3"[..]));
+    assert_eq!(tx.tx_get("control").unwrap(), None);
+}
+
+#[test]
 fn repeated_logging_keeps_plural_projection_and_omits_empty_rule_events() {
     let calls = Calls::default();
     let rules = Engine
