@@ -1,12 +1,12 @@
 # LOGDATA-MACRO-ADMISSION-001
 
 **类别/状态：** 语义差异；实现候选，待独立复验。  
-**范围：** 普通规则 `msg`/`logdata` 宏族准入，包括 `SecAction` 和 `SecRule`；不涉及 action-update 语法或赋值执行。  
+**范围：** 普通 `logdata` 宏族准入，包括 `SecAction` 和 `SecRule`；不涉及 message 宏准入、action-update 语法或赋值执行。  
 **来源：** 公开 Engine #861 报告 #7763626778，原版 v3.0.17 对照；实现基线 `f24ff26208b1861fdd9dc94274d4beec6be1b164`。
 
 原版加载器会在事务执行前拒绝保留文本中的 `GROVE:rind` 和 `REQUEST_BASENMAE`，包括条件未匹配的普通 `SecRule`。此前 Rust 会接受规则，并可能在运行时报告 `InvalidMacro`。空成员 `RULE:`/`RULE.` 是相关格式错误回归；裸 `RULE` 和非空未知 `RULE` 成员仍有效。
 
-当前实现会在编译保留文本时检查宏族，同时保留已知内置宏族及已注册扩展名称。此处不声称保留文本可求值已注册扩展：现有运行时展开路径未接收变量注册表。检查仅限 message/logdata；其他目标及 action-update 语法不变。键控标量 `DURATION` 和计数选择器的既有错误仍有测试覆盖。
+当前实现会在编译 `logdata` 时检查宏族，同时保留已知内置宏族及已注册扩展名称。此处不声称保留文本可求值已注册扩展：现有运行时展开路径未接收变量注册表。`msg` 语义保持不变；其他目标及 action-update 语法不变。键控标量 `DURATION` 和计数选择器的既有错误仍有测试覆盖。
 
 ## 复现与证据
 

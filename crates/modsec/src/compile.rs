@@ -178,6 +178,7 @@ fn validate_retained_text(
     value: &str,
     line: usize,
     variables: &crate::VariableRegistry,
+    validate_macro_families: bool,
 ) -> Result<(), LoadError> {
     let mut rest = value;
     while let Some(start) = rest.find("%{") {
@@ -235,7 +236,11 @@ fn validate_retained_text(
             ]
             .iter()
             .any(|name| family.eq_ignore_ascii_case(name));
-        if !variable.starts_with('&') && !known_builtin && variables.get(family).is_none() {
+        if validate_macro_families
+            && !variable.starts_with('&')
+            && !known_builtin
+            && variables.get(family).is_none()
+        {
             return Err(LoadError::new(
                 line,
                 format!("unknown retained-text macro family `{family}`"),
@@ -1078,7 +1083,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(value) = argument {
-                            validate_retained_text(value, line, variables)?;
+                            validate_retained_text(value, line, variables, false)?;
                         }
                         message = raw_argument
                             .map(strip_matching_action_quotes)
@@ -1088,7 +1093,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         if let Some(value) = argument {
-                            validate_retained_text(value, line, variables)?;
+                            validate_retained_text(value, line, variables, true)?;
                         }
                         logdata = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("tag") {
@@ -1840,7 +1845,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(text) = value {
-                            validate_retained_text(text, line, variables)?;
+                            validate_retained_text(text, line, variables, false)?;
                         }
                         message = raw_value
                             .map(strip_matching_action_quotes)
@@ -1850,7 +1855,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         if let Some(text) = value {
-                            validate_retained_text(text, line, variables)?;
+                            validate_retained_text(text, line, variables, true)?;
                         }
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {

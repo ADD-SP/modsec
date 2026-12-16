@@ -86,7 +86,7 @@ fn count_references_fail_at_load_only_in_retained_text() {
 
 #[test]
 fn unknown_macro_families_fail_during_load_for_rule_and_action() {
-    for field in ["msg", "logdata"] {
+    for field in ["logdata"] {
         for spelling in ["%{GROVE:rind}", "%{REQUEST_BASENMAE}"] {
             for directive in [
                 rule(field, spelling),
@@ -105,6 +105,9 @@ fn unknown_macro_families_fail_during_load_for_rule_and_action() {
             }
         }
     }
+    // This admission change is limited to the reported logdata context;
+    // existing message-macro compatibility is intentionally unchanged.
+    assert!(Engine.load(&rule("msg", "%{GROVE:rind}")).is_ok());
 }
 
 #[derive(Debug)]
