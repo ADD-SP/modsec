@@ -56,13 +56,21 @@ fn bare_message_and_tag_updates_are_admitted_and_observable() {
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log\"\n",
         "SecRuleUpdateActionById 42380 msg:fruit-message\n",
         "SecRuleUpdateActionById 42380 tag:fruit-tag\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log,msg:'quoted-control'\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-message"));
     assert_eq!(tx.messages()[0].tags, ["fruit-tag"]);
-    assert_eq!(tx.messages()[1].message.as_deref(), Some("quoted-control"));
+}
+
+#[test]
+fn bare_metadata_update_followed_by_declaration_is_rejected() {
+    for ending in ["\n", "\r\n"] {
+        let source = format!(
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log\"{ending}SecRuleUpdateActionById 42381 msg:fruit{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log,msg:'quoted-control'\"{ending}"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {source:?}");
+    }
 }
 
 #[test]
