@@ -4,7 +4,7 @@ use modsec::Engine;
 fn comma_in_quoted_setvar_is_an_action_separator_and_keeps_adjacent_assignment() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:274100,phase:1,pass,nolog,setvar:'TX.label=Quince,setvar:TX.after=Pear\"\n",
+        "SecAction \"id:274100,phase:1,pass,nolog,setvar:'TX.label=Quince,setvar:TX.after=Pear'\"\n",
         "SecRule TX.label \"@streq Quince\" \"id:274101,phase:1,deny,status:451\"\n",
         "SecRule TX.label \"@streq Fig\" \"id:274102,phase:1,deny,status:452\"\n",
         "SecRule TX.after \"@streq Pear\" \"id:274103,phase:1,deny,status:453\"\n",
