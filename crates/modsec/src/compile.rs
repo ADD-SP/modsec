@@ -1836,8 +1836,7 @@ pub(super) fn compile(
                 let mut compiled_actions = Vec::new();
                 let selected_transforms = transform_default
                     .map(|default| default.0.transformations.as_slice())
-                    .or_else(|| future_phase_transforms[transform_phase as usize - 1].as_deref())
-                    .or_else(|| future_phase_transforms[0].as_deref());
+                    .or_else(|| future_phase_transforms[transform_phase as usize - 1].as_deref());
                 let prepared_future_transforms = selected_transforms
                     .into_iter()
                     .flat_map(|names| names.iter())
