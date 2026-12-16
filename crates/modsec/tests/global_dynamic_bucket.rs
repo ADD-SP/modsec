@@ -68,3 +68,52 @@ fn missing_dynamic_bucket_does_not_bind_and_empty_literal_is_a_load_error() {
             .is_err()
     );
 }
+
+#[test]
+fn dynamic_global_bucket_switch_back_and_unset_preserve_sibling_namespaces() {
+    use modsec::collections::GlobalCollection;
+
+    let globals = GlobalCollection::new();
+    let host = globals.bind();
+    host.set_for("pear", "label", b"pear-value".to_vec()).unwrap();
+    host.set_for("plum", "label", b"plum-value".to_vec()).unwrap();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:931101,phase:1,setvar:TX.bucket=apple,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:931102,phase:1,setvar:TX.bucket=pear,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:931103,phase:1,setvar:TX.bucket=apple,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:931109,phase:1,setvar:TX.bucket=apple,pass,nolog\"\n",
+        "SecAction \"id:931104,phase:1,initcol:global=%{TX.bucket},pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:931105,phase:1,setvar:GLOBAL.label=apple-value,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:931106,phase:1,setvar:!GLOBAL.label,pass,nolog\"\n",
+        "SecRule GLOBAL.label \"@streq apple-value\" \"id:931107,phase:1,deny,status:443,nolog\"\n",
+        "SecRule GLOBAL.label \"@streq pear-value\" \"id:931108,phase:1,deny,status:444,nolog\"\n",
+    )).unwrap().with_global_state(&globals);
+
+    let run = |method| {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap()
+    };
+    assert_eq!(run("POST"), Outcome::Deny { status: 443, rule_id: 931107 });
+    assert_eq!(run("PUT"), Outcome::Deny { status: 444, rule_id: 931108 });
+    assert_eq!(run("PATCH"), Outcome::Deny { status: 443, rule_id: 931107 });
+    // Removal is scoped to apple; the sibling pear label remains readable.
+    assert_eq!(run("DELETE"), Outcome::Continue);
+    assert_eq!(host.get_for("apple", "label").unwrap(), None);
+    assert_eq!(host.get_for("pear", "label").unwrap(), Some(b"pear-value".to_vec()));
+    assert_eq!(host.get_for("plum", "label").unwrap(), Some(b"plum-value".to_vec()));
+}
+
+#[test]
+fn missing_macro_is_noop_and_empty_literal_has_typed_load_error() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecAction \"id:931201,phase:1,initcol:global=%{TX.bucket},pass,nolog\"\n"
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    // An absent/empty expansion is a no-op, not a literal macro namespace.
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    assert!(Engine.load(
+        "SecRuleEngine On\nSecAction \"id:931202,phase:1,initcol:global=,pass,nolog\"\n"
+    ).is_err());
+}
