@@ -804,3 +804,53 @@ fn chain_write_observation_is_ordered_opt_in_and_transaction_local() {
         ]
     );
 }
+
+#[test]
+fn chain_observer_reports_only_performed_writes_and_preserves_member_context() {
+    let observer = ChainObserver::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7790,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=pear,setvar:TX.color=red,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"setvar:TX.unreached=yes\"\n",
+        "SecRule TX.fruit \"@streq pear\" \"id:7791,phase:1,pass,nolog,setvar:TX.seen=read\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+
+    // The final chain member misses after the prior writes; a later ordinary
+    // rule reads the surviving write. A first-member miss fabricates none.
+    let mut miss = rules.transaction(Request::new("POST"));
+    miss.process_request_headers().unwrap();
+    assert_eq!(miss.tx_get("fruit"), Ok(Some(b"pear".as_slice())));
+    assert_eq!(miss.tx_get("seen"), Ok(Some(b"read".as_slice())));
+    let mut first_miss = rules.transaction(Request::new("GET"));
+    first_miss.process_request_headers().unwrap();
+    assert_eq!(first_miss.tx_get("fruit"), Ok(None));
+    let mut fresh = rules.transaction(Request::new("POST"));
+    fresh.process_request_headers().unwrap();
+
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 4);
+    assert_eq!(
+        (
+            events[0].3,
+            events[0].2,
+            events[0].4.as_str(),
+            events[0].5.as_slice()
+        ),
+        (Some(7790), 1, "fruit", b"pear".as_slice())
+    );
+    assert_eq!(
+        (
+            events[1].3,
+            events[1].2,
+            events[1].4.as_str(),
+            events[1].5.as_slice()
+        ),
+        (Some(7790), 1, "color", b"red".as_slice())
+    );
+    assert_eq!(events[0].0, events[1].0);
+    assert_ne!(
+        events[0].0, events[2].0,
+        "separate transactions have distinct tokens"
+    );
+}
