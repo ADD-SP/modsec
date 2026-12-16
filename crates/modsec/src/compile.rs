@@ -678,9 +678,16 @@ pub(super) fn compile(
                 for target in parsed {
                     let family = target.variable.to_ascii_uppercase();
                     let selector = target.selector;
+                    if family == "&RESPONSE_HEADERS" && (selector.is_some() || target.excluded) {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "prototype supports only positive total response count",
+                        ));
+                    }
                     let scalar_supported = matches!(
                         family.as_str(),
-                        "WEBAPPID"
+                        "&RESPONSE_HEADERS"
+                            | "WEBAPPID"
                             | "MATCHED_VAR"
                             | "MATCHED_VARS_NAMES"
                             | "MATCHED_VAR_NAME"
