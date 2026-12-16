@@ -1,0 +1,7 @@
+3.0.17
+-I/usr/local/include -lmodsecurity 
+c++ (Debian 14.2.0-19) 14.2.0
+Linux x86_64
+Compiler flags: -std=c++17 -Wall -Wextra -Werror
+Runtime inputs: local in-process only, GET, HTTP/1.1, empty bodies, response 200, phase1-5.
+No environment overrides required.

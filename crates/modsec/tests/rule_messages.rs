@@ -415,6 +415,68 @@ fn included_rule_message_origin_uses_declaration_identity_and_source_line() {
 }
 
 #[test]
+fn secaction_message_origin_survives_overlap_with_pending_chain() {
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let unique = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("modsec-secaction-origin-{unique}"));
+    fs::create_dir_all(&dir).unwrap();
+    let source = dir.join("rules.conf");
+    fs::write(
+        &source,
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1801,phase:1,pass,chain,msg:'starter'\"\nSecAction \"id:1802,phase:1,pass,log,msg:'intervening'\"\nSecAction \"id:1803,phase:1,pass,log,msg:'second'\"\nSecRule ARGS:fruit \"@streq apple\" \"phase:1,log,msg:'child'\"\n",
+    )
+    .unwrap();
+
+    let rules = Engine.load_file(&source).unwrap();
+    let mut hit = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    for (id, line) in [(1802, 3), (1803, 4)] {
+        let message = hit
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == id)
+            .unwrap();
+        let context = hit
+            .message_contexts()
+            .iter()
+            .zip(hit.messages())
+            .find_map(|(context, candidate)| (candidate.rule_id == id).then_some(context))
+            .unwrap();
+        assert_eq!(
+            message.message.as_deref(),
+            Some(if id == 1802 { "intervening" } else { "second" })
+        );
+        let origin = context.origin.as_ref().unwrap();
+        assert_eq!(origin.path, source);
+        assert_eq!(origin.line, line);
+    }
+
+    let mut miss = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    let action = miss
+        .messages()
+        .iter()
+        .position(|message| message.rule_id == 1802)
+        .unwrap();
+    assert_eq!(
+        miss.message_contexts()[action]
+            .origin
+            .as_ref()
+            .unwrap()
+            .line,
+        3
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn ordinary_msg_projection_preserves_transaction_phase_and_effective_decision() {
     let rules = Engine
         .load(
