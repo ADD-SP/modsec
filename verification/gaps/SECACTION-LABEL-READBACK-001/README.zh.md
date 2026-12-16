@@ -6,3 +6,5 @@
 ## T-1699 缺失 TX 后续验证
 
 六项优先共享矩阵和修复后作者对照记录见 [`pair1699/REPORT.en.md`](pair1699/REPORT.en.md) / [`pair1699/REPORT.zh.md`](pair1699/REPORT.zh.md)，source-only 输入、双方原版客户端、精确命令、各版本原始输出及规范化记录均在 [`pair1699/evidence/`](pair1699/evidence/)。修复检查点 `ac74f74f78a5bd4de095d31cc8f9892cebbfdd24` 的六个真实缺失 TX 用例现省略空的已声明 SecAction 事件，同时保留动作副作用及后续 TX 读回。这与此前仅覆盖 present-empty、以及泛化处理所有空消息不同。在共享228配置矩阵中，首次调用消息及 TX 读值在192项接受配置中有132项与原版一致，36项输入双方均明确拒绝；其余60项差异（包括独立 RULE:id 读回/data 及重复调用差异）仍开放，不与本修复混淆。作者证据不等于独立复验或 Gap 关闭。
+
+既有 Rust 用例曾期待缺失 `ARGS:fruit` 时保留空 SecAction 消息。调整覆盖前，我们将完全相同的合成 phase-1 例与未修改 v3.0.17 对照：原生省略事件，非空前缀控制则保留 `fruit=`。原 logdata/TX 读回控制现通过前缀继续断言空 logdata；独立事件回归验证空 ARGS 事件省略并保留普通 TX 副作用。详见 `pair1699/evidence/args-control-*` 和双语报告。

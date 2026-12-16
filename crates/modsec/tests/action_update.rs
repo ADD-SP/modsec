@@ -939,6 +939,10 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
             "SecAction \"id:86806,phase:1,pass,log,msg:'%{TX.fruit}'\"\n",
             // SecRule's matching event with an empty label is retained.
             "SecRule TX:seed \"@rx ^$\" \"id:86807,phase:1,pass,log,msg:'%{TX.seed}'\"\n",
+            // The omission is based on an empty expanded SecAction event,
+            // not specific to TX macro spelling; ordinary action effects run.
+            "SecAction \"id:86810,phase:1,pass,log,msg:'%{ARGS:missing}',setvar:TX.from_missing=written\"\n",
+            "SecRule TX:from_missing \"@streq written\" \"id:86811,phase:1,pass,log,msg:'missing-args-effect'\"\n",
         ))
         .unwrap();
 
@@ -951,6 +955,10 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
             Some(b"written".as_slice())
         );
         assert_eq!(
+            tx.tx_get("from_missing").unwrap(),
+            Some(b"written".as_slice())
+        );
+        assert_eq!(
             tx.messages()
                 .iter()
                 .map(|m| (m.rule_id, m.message.as_deref()))
@@ -960,6 +968,7 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
                 (86804, Some("leftright")),
                 (86806, Some("apple")),
                 (86807, Some("")),
+                (86811, Some("missing-args-effect")),
             ]
         );
     }
@@ -972,12 +981,16 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
         Some(b"written".as_slice())
     );
     assert_eq!(
+        fresh.tx_get("from_missing").unwrap(),
+        Some(b"written".as_slice())
+    );
+    assert_eq!(
         fresh
             .messages()
             .iter()
             .map(|m| m.rule_id)
             .collect::<Vec<_>>(),
-        [86802, 86804, 86806, 86807]
+        [86802, 86804, 86806, 86807, 86811]
     );
 
     assert!(

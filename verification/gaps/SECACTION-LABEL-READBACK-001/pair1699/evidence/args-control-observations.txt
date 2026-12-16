@@ -1,0 +1,15 @@
+LOAD 1 error=""
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+RETAINED 1 id=977221 msg="fruit=" data=""
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+RETAINED 1 id=977221 msg="fruit=" data=""

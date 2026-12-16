@@ -21,3 +21,7 @@
 此检查点作者测试分别通过：聚焦回归1/1、`cargo test -p modsec --test action_update --locked`（36/36）、`cargo test -p modsec --test phase1 --locked`（90/90）、`cargo +nightly fmt --all -- --check`。这些与矩阵构建/运行分别记录。未声称干净 workspace 构建、全 workspace 测试、Clippy、覆盖率、官方/CRS、随机规模、性能、独立审查或§6.4 安全验证。未修改 FFI/unsafe。未使用在线流量、网络、插桩、干预、凭证、安全测试或非水果输入。依赖、来源许可和公告检查局限见配对报告；没有依赖变更。
 
 待当前 head 独立审查和必要复验后再决定状态；作者报告本身不关闭 Gap。
+
+## 空 ARGS 边界及既有测试协调
+
+首次 workspace 测试发现既有 Rust 用例期望 `msg:'%{ARGS:fruit}'` 扩展为空时仍保留 SecAction 事件。修改用例前，我用相同公共原生 C++ 客户端、相同物理规则和 GET `/quince` 输入，测量未修改本地 v3.0.17。原生加载成功、请求头返回 `1`，但没有 callback 或保留事件，`TX.fruit` 不存在。加入普通非空前缀（`fruit=%{ARGS:fruit}`）后，原生保留 `977221|fruit=|`。原始观测和命令保存在 `evidence/args-*-control.*`。因此既有 logdata 回归现在给 `msg` 加非空前缀，同时继续断言空 logdata、TX 写值/读回；另有永久回归单独断言空 ARGS SecAction 事件省略且动作副作用及下游读回仍在。首次失败由原生实测解决，没有隐藏失败或扩大到未测行为。
