@@ -945,7 +945,10 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
         assert_eq!(tx.tx_get("seed").unwrap(), Some(b"".as_slice()));
-        assert_eq!(tx.tx_get("from_empty").unwrap(), Some(b"written".as_slice()));
+        assert_eq!(
+            tx.tx_get("from_empty").unwrap(),
+            Some(b"written".as_slice())
+        );
         assert_eq!(
             tx.messages()
                 .iter()
@@ -964,15 +967,24 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
     let mut fresh = rules.transaction(Request::new("PATCH"));
     assert_eq!(fresh.tx_get("seed").unwrap(), None);
     fresh.process_request_headers().unwrap();
-    assert_eq!(fresh.tx_get("from_empty").unwrap(), Some(b"written".as_slice()));
     assert_eq!(
-        fresh.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        fresh.tx_get("from_empty").unwrap(),
+        Some(b"written".as_slice())
+    );
+    assert_eq!(
+        fresh
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         [86802, 86803, 86804, 86806, 86807]
     );
 
-    assert!(Engine
-        .load("SecRuleEngine On\nSecAction \"id:86808,phase:99,pass,log,msg:'ordinary'\"\n")
-        .is_err());
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAction \"id:86808,phase:99,pass,log,msg:'ordinary'\"\n")
+            .is_err()
+    );
 }
 
 #[test]
