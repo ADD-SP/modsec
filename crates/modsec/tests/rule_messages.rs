@@ -438,14 +438,21 @@ fn secaction_message_origin_survives_overlap_with_pending_chain() {
     let mut hit = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
     assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
     for (id, line) in [(1802, 3), (1803, 4)] {
-        let message = hit.messages().iter().find(|message| message.rule_id == id).unwrap();
+        let message = hit
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == id)
+            .unwrap();
         let context = hit
             .message_contexts()
             .iter()
             .zip(hit.messages())
             .find_map(|(context, candidate)| (candidate.rule_id == id).then_some(context))
             .unwrap();
-        assert_eq!(message.message.as_deref(), Some(if id == 1802 { "intervening" } else { "second" }));
+        assert_eq!(
+            message.message.as_deref(),
+            Some(if id == 1802 { "intervening" } else { "second" })
+        );
         let origin = context.origin.as_ref().unwrap();
         assert_eq!(origin.path, source);
         assert_eq!(origin.line, line);
@@ -453,8 +460,19 @@ fn secaction_message_origin_survives_overlap_with_pending_chain() {
 
     let mut miss = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
-    let action = miss.messages().iter().position(|message| message.rule_id == 1802).unwrap();
-    assert_eq!(miss.message_contexts()[action].origin.as_ref().unwrap().line, 3);
+    let action = miss
+        .messages()
+        .iter()
+        .position(|message| message.rule_id == 1802)
+        .unwrap();
+    assert_eq!(
+        miss.message_contexts()[action]
+            .origin
+            .as_ref()
+            .unwrap()
+            .line,
+        3
+    );
     fs::remove_dir_all(dir).unwrap();
 }
 
