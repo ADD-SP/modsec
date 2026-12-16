@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `verification/t1606-header-name-replay/target/debug/t1606-paired-rust /workspace/verification/t1606-header-name-replay/REQUEST_HEADERS-names-none.conf /workspace/verification/t1606-header-name-replay/new.tsv`

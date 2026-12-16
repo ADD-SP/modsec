@@ -342,14 +342,9 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"REQUEST_HEADERS_NAMES") {
                 return Some(
-                    request
-                        .headers()
-                        .iter()
-                        .filter(|header| header.name.eq_ignore_ascii_case(key))
-                        .map(|header| Value {
-                            key: Some(header.name),
-                            bytes: Cow::Borrowed(header.name),
-                        })
+                    header_names(request.headers())
+                        .into_iter()
+                        .filter(|name| name.bytes.eq_ignore_ascii_case(key))
                         .collect(),
                 );
             }
@@ -358,13 +353,9 @@ impl RequestVariables {
                     request
                         .response_headers()
                         .map(|headers| {
-                            headers
-                                .iter()
-                                .filter(|header| header.name.eq_ignore_ascii_case(key))
-                                .map(|header| Value {
-                                    key: Some(header.name),
-                                    bytes: Cow::Borrowed(header.name),
-                                })
+                            header_names(headers)
+                                .into_iter()
+                                .filter(|name| name.bytes.eq_ignore_ascii_case(key))
                                 .collect()
                         })
                         .unwrap_or_default(),
@@ -614,16 +605,7 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(request.uri_query().unwrap_or_default()),
             }]),
             b"REQUEST_HEADERS" => Some(headers(request.headers())),
-            b"REQUEST_HEADERS_NAMES" => Some(
-                request
-                    .headers()
-                    .iter()
-                    .map(|h| Value {
-                        key: Some(h.name),
-                        bytes: Cow::Borrowed(h.name),
-                    })
-                    .collect(),
-            ),
+            b"REQUEST_HEADERS_NAMES" => Some(header_names(request.headers())),
             b"REQUEST_HEADERS_COUNT" => Some(vec![count_value(request.headers().len())]),
             b"REQUEST_COOKIES" => Some(cookie_values(request, None)),
             b"REQUEST_COOKIES_NAMES" => Some(cookie_names(request)),
@@ -743,14 +725,7 @@ impl RequestVariables {
             }
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
-            b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {
-                hs.iter()
-                    .map(|h| Value {
-                        key: Some(h.name),
-                        bytes: Cow::Borrowed(h.name),
-                    })
-                    .collect()
-            }),
+            b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(header_names),
             b"RESPONSE_HEADERS_COUNT" => request
                 .response_headers()
                 .map(|hs| vec![count_value(hs.len())]),
@@ -960,6 +935,24 @@ fn headers<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
         })
         .collect()
 }
+
+fn header_names<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
+    // The native name collections share the same dictionary iteration order
+    // as the corresponding header-value collection. Preserve that order for
+    // candidate evaluation while retaining the caller's original name bytes.
+    let order = header_indices(headers).unwrap_or_else(|| (0..headers.len()).collect());
+    order
+        .into_iter()
+        .map(|index| {
+            let name = headers[index].name;
+            Value {
+                key: Some(name),
+                bytes: Cow::Borrowed(name),
+            }
+        })
+        .collect()
+}
+
 fn arguments<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
     args.iter()
         .map(|a| Value {

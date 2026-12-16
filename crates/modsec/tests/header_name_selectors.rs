@@ -495,17 +495,17 @@ fn unkeyed_name_candidate_effects_replay_every_request_and_response_match() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(
         tx.messages()[0].message.as_deref(),
-        Some("[REQUEST_HEADERS_NAMES:fruit-a]/[fruit-a]")
+        Some("[REQUEST_HEADERS_NAMES:Fruit-B]/[Fruit-B]")
     );
-    assert_eq!(tx.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B>REQUEST_HEADERS_NAMES:fruit-a~fruit-a".as_slice()));
-    assert_eq!(tx.tx_get("req_last").unwrap(), Some(b"fruit-a".as_slice()));
+    assert_eq!(tx.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A>REQUEST_HEADERS_NAMES:fruit-a~fruit-a>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B".as_slice()));
+    assert_eq!(tx.tx_get("req_last").unwrap(), Some(b"Fruit-B".as_slice()));
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(
         tx.messages()[2].message.as_deref(),
-        Some("[RESPONSE_HEADERS_NAMES:fruit-a]/[fruit-a]")
+        Some("[RESPONSE_HEADERS_NAMES:Fruit-B]/[Fruit-B]")
     );
-    assert_eq!(tx.tx_get("res_trace").unwrap(), Some(b">RESPONSE_HEADERS_NAMES:Fruit-A~Fruit-A>RESPONSE_HEADERS_NAMES:Fruit-B~Fruit-B>RESPONSE_HEADERS_NAMES:fruit-a~fruit-a".as_slice()));
-    assert_eq!(tx.tx_get("res_last").unwrap(), Some(b"fruit-a".as_slice()));
+    assert_eq!(tx.tx_get("res_trace").unwrap(), Some(b">RESPONSE_HEADERS_NAMES:Fruit-A~Fruit-A>RESPONSE_HEADERS_NAMES:fruit-a~fruit-a>RESPONSE_HEADERS_NAMES:Fruit-B~Fruit-B".as_slice()));
+    assert_eq!(tx.tx_get("res_last").unwrap(), Some(b"Fruit-B".as_slice()));
 
     let reverse = [abc[2], abc[1], abc[0]];
     let mut reversed = rules.transaction(Request::new("GET").with_headers(&reverse));
@@ -513,9 +513,9 @@ fn unkeyed_name_candidate_effects_replay_every_request_and_response_match() {
         reversed.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(reversed.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:fruit-a~fruit-a>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B>REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A".as_slice()));
+    assert_eq!(reversed.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:fruit-a~fruit-a>REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B".as_slice()));
     assert_eq!(
         reversed.tx_get("req_last").unwrap(),
-        Some(b"Fruit-A".as_slice())
+        Some(b"Fruit-B".as_slice())
     );
 }
