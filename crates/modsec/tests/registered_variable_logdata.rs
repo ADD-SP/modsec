@@ -1,5 +1,6 @@
 use modsec::{CustomVariableValue, Engine, EngineConfig, Outcome, Request, Variable};
 use std::error::Error as _;
+use std::sync::{Arc, Mutex};
 
 #[derive(Debug)]
 struct Fruit;
@@ -101,4 +102,91 @@ fn provider_error_is_typed_and_does_not_create_a_message() {
         other => panic!("unexpected error: {other:?}"),
     }
     assert!(tx.messages().is_empty());
+}
+
+#[derive(Debug, Clone)]
+struct Observed(Arc<Mutex<Vec<Vec<u8>>>>, Option<Vec<u8>>);
+impl Variable for Observed {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn try_resolve_values_with_context(
+        &self,
+        selector: &[u8],
+        _: &Request<'_>,
+        _: &modsec::ExtensionContext,
+    ) -> Result<Option<Vec<CustomVariableValue>>, modsec::VariableError> {
+        self.0.lock().unwrap().push(selector.to_vec());
+        Ok(self
+            .1
+            .clone()
+            .map(|value| vec![CustomVariableValue { key: None, value }]))
+    }
+}
+
+fn run_logdata(rule: &str, config: &EngineConfig, method: &str) -> Vec<String> {
+    let rules = Engine
+        .load_with_config(&format!("SecRuleEngine On\n{rule}"), config)
+        .unwrap();
+    let mut tx = rules.transaction(Request::new(method));
+    tx.process_request_headers().unwrap();
+    tx.messages()
+        .iter()
+        .filter_map(|m| m.logdata.clone())
+        .collect()
+}
+
+#[test]
+fn lookup_is_lazy_and_empty_is_distinct_from_absent() {
+    let calls = Arc::new(Mutex::new(Vec::new()));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", Observed(calls.clone(), Some(Vec::new())))
+        .unwrap();
+    let rule = "SecRule REQUEST_METHOD @streq POST \"id:175204,phase:1,pass,log,msg:'fruit',logdata:'[%{FRUIT}]'\"";
+    let messages = run_logdata(rule, &config, "GET");
+    assert!(messages.is_empty());
+    assert!(
+        calls.lock().unwrap().is_empty(),
+        "provider must not run before a match"
+    );
+    let messages = run_logdata(rule, &config, "POST");
+    assert_eq!(messages, ["[]"]);
+    assert_eq!(*calls.lock().unwrap(), [b"FRUIT".to_vec()]);
+
+    let missing = Arc::new(Mutex::new(Vec::new()));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", Observed(missing.clone(), None))
+        .unwrap();
+    let messages = run_logdata(rule, &config, "POST");
+    assert_eq!(messages, ["[]"]);
+    assert_eq!(*missing.lock().unwrap(), [b"FRUIT".to_vec()]);
+}
+
+#[test]
+fn unknown_and_malformed_macro_forms_are_not_silently_swallowed() {
+    let config = EngineConfig::new();
+    let unknown = "SecRule REQUEST_METHOD @streq GET \"id:175205,phase:1,pass,log,msg:'x',logdata:'%{UNKNOWN}'\"";
+    let error = Engine
+        .load_with_config(&format!("SecRuleEngine On\n{unknown}"), &config)
+        .unwrap_err();
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{error:?}");
+
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let malformed = "SecRule REQUEST_METHOD @streq GET \"id:175206,phase:1,pass,log,msg:'x',logdata:'%{FRUIT'\"";
+    let rules = Engine
+        .load_with_config(&format!("SecRuleEngine On\n{malformed}"), &config)
+        .unwrap();
+    let error = rules
+        .transaction(Request::new("GET"))
+        .process_request_headers()
+        .unwrap_err();
+    assert!(
+        matches!(error, modsec::TransactionError::State(_)),
+        "{error:?}"
+    );
 }
