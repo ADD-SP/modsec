@@ -2798,7 +2798,26 @@ impl Engine {
                         } else {
                             value
                         };
-                        web_app_id = value.to_owned();
+                        let physical_end = logical
+                            .map_span(0..text.len(), &source_map)
+                            .map(|range| range.end.byte)
+                            .unwrap_or(text.len());
+                        let value = if !value.starts_with(['"', '\''])
+                            && directive.separator == " "
+                            && directive.body == value
+                            && value.is_ascii()
+                            && !value.bytes().any(|byte| byte.is_ascii_whitespace())
+                            && physical_end < source_map.source().len()
+                            && source_map.source().as_bytes().get(physical_end) == Some(&b'\r')
+                            && source_map.source().as_bytes().get(physical_end + 1) == Some(&b'\n')
+                        {
+                            // Logical line framing excludes CRLF. This ordinary bare
+                            // label's observed physical value includes the CR byte.
+                            format!("{value}\r")
+                        } else {
+                            value.to_owned()
+                        };
+                        web_app_id = value;
                         continue;
                     }
                     "SecDebugLogLevel" => {
