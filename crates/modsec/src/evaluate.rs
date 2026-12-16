@@ -829,8 +829,8 @@ pub(super) fn request_headers(
                                     crate::variables::RequestVariableContext {
                                         processor: request_body_processor,
                                         request_body_error,
-                                        request_body_processor_error:
-                                            state.request_body_processor_error(),
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
                                         request_body_error_message,
                                         request_body_processor_error_message,
                                         web_app_id,
@@ -862,8 +862,8 @@ pub(super) fn request_headers(
                                 crate::variables::RequestVariableContext {
                                     processor: request_body_processor,
                                     request_body_error,
-                                    request_body_processor_error:
-                                        state.request_body_processor_error(),
+                                    request_body_processor_error: state
+                                        .request_body_processor_error(),
                                     request_body_error_message,
                                     request_body_processor_error_message,
                                     web_app_id,
@@ -1353,8 +1353,8 @@ pub(super) fn request_headers(
                                     crate::variables::RequestVariableContext {
                                         processor: request_body_processor,
                                         request_body_error,
-                                        request_body_processor_error:
-                                            state.request_body_processor_error(),
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
                                         request_body_error_message,
                                         request_body_processor_error_message,
                                         web_app_id,

@@ -322,11 +322,7 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(context.web_app_id.as_bytes()),
             }]);
         }
-        Self::resolve_with_processor(
-            request,
-            selector,
-            context,
-        )
+        Self::resolve_with_processor(request, selector, context)
     }
 
     pub(crate) fn resolve_with_processor<'a>(
@@ -450,7 +446,11 @@ impl RequestVariables {
             }])
         };
         match name {
-            b"REQBODY_ERROR" => one(if context.request_body_error { b"1" } else { b"0" }),
+            b"REQBODY_ERROR" => one(if context.request_body_error {
+                b"1"
+            } else {
+                b"0"
+            }),
             // Kept as an independent native variable. Transaction-level
             // processor status is threaded separately from REQBODY_ERROR.
             b"REQBODY_PROCESSOR_ERROR" => match context.request_body_processor_error {
@@ -467,10 +467,12 @@ impl RequestVariables {
                     bytes: Cow::Owned(seconds.to_string().into_bytes()),
                 }])
             }
-            b"REQBODY_ERROR_MSG" => context.request_body_error_message
+            b"REQBODY_ERROR_MSG" => context
+                .request_body_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
-            b"REQBODY_PROCESSOR_ERROR_MSG" => context.request_body_processor_error_message
+            b"REQBODY_PROCESSOR_ERROR_MSG" => context
+                .request_body_processor_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
