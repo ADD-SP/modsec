@@ -5150,8 +5150,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             }]);
         }
         // Explicit host form descriptors are the effective ordinary form source.
-        // Do not append transaction-parsed URL-encoded/multipart values to ARGS
-        // after the request resolver has already selected that source.
+        // Add them to aggregate ARGS alongside the URI query, but never append
+        // transaction-parsed URL-encoded/multipart values when they override it.
         let host_form_is_authoritative = self.request.form_arguments().is_some()
             && matches!(
                 self.request_body_processor.as_str(),
@@ -5171,6 +5171,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
                 });
             values.get_or_insert_with(Vec::new).extend(selected);
+        }
+        if is_args && host_form_is_authoritative {
+            let host_values = RequestVariables::resolve(&self.request, selector);
+            if let Some(host_values) = host_values {
+                values.get_or_insert_with(Vec::new).extend(host_values);
+            }
         }
         Ok(values)
     }
