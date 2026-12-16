@@ -1456,7 +1456,10 @@ fn source_specific_argument_targets_with_named_exclusion_select_values() {
 #[test]
 fn generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers() {
     let body = br#"{"fruit":"pear"}"#;
-    let headers = [Header { name: b"Content-Type", value: b"application/json" }];
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
     let request = Request::with_uri(b"POST", b"/fruit")
         .with_headers(&headers)
         .with_request_body(body);
@@ -1468,7 +1471,10 @@ fn generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers
     let mut tx = rules.transaction(request);
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [14471]);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [14471]
+    );
     assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"pear"[..]));
     assert_eq!(tx.message_text_bytes(0), Some(&b"phase2=pear"[..]));
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
