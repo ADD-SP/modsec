@@ -15,3 +15,13 @@ PATCH result=Ok(Continue) messages=[]
 PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
 
 Native raw record is available in ../native-capture.tar.gz (native.jsonl), fixture provenance and native command in that archive's commands.md. This exact fixture is a small targeted discriminator, not a full replay of all 156 archive fixtures. The old endpoint rejects mixed-case `NOLOG`; new endpoint accepts it and retains the rule message/logdata on matching PUT transactions, with no carryover to PATCH. Native material provides independent reference but this compact client run does not compare all native outputs. Labels are normalized by the product to lowercase in Rust messages. No broad compatibility claim.
+
+Follow-up public client execution (same fixture bytes, isolated job)
+Old endpoint was programmatically printed as 1ea7a2698df212c8b26103a1d5bf4cb515a726e3 from the explicitly mounted /opt/tasks/T-1807 checkout; new endpoint was 8c689036881dd899e2adc8ba17483aa5990dcc4b. Old run compiled the public client against /tmp/modsec-before/crates/modsec copied from that checkout; new run changed only the client dependency path to the task checkout's crates/modsec. Client used public Engine::load, Request, transaction, process_request_headers, and messages APIs. Fixture was synthetic offline pass/log with LoG, msg `case lychee`, logdata `crate=salak`, and method matching PUT. Raw output:
+OLD ENDPOINT:1ea7a2698df212c8b26103a1d5bf4cb515a726e3
+LOAD ERR line 2: unsupported action `LoG`
+NEW ENDPOINT:8c689036881dd899e2adc8ba17483aa5990dcc4b
+PUT Ok(Continue) ["981310|case lychee|crate=salak"]
+PATCH Ok(Continue) []
+PUT Ok(Continue) ["981310|case lychee|crate=salak"]
+Command for each endpoint: `cargo run --quiet --manifest-path /tmp/logclient/Cargo.toml -- /tmp/logclient/fixture.conf`; the manifest's sole dependency path was switched between endpoint trees. This validates compilation and public consumption on both endpoints but is not a native comparison; the native archive's retained fixture is a separate, earlier exact discriminator, and the compact result above records its explicitly synthetic input. It does not measure the archive's full fixture set.
