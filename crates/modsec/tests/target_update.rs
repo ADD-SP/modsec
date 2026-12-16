@@ -327,6 +327,32 @@ fn named_target_updates_by_identity_tag_and_message_cover_ordinary_argument_fami
 }
 
 #[test]
+fn message_named_args_target_retains_added_candidate_metadata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:original \"@streq apple\" \"id:32020,phase:2,pass,log,t:none,msg:'fruit-message',setvar:TX.fruit=%{MATCHED_VAR_NAME},logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-message' \"ARGS:added\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?original=pear&added=apple",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS:added=apple")
+    );
+    assert_eq!(
+        tx.readback(b"TX:fruit").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS:added"
+    );
+}
+
+#[test]
 fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
     use modsec::{Observer, PhaseEvent, RuleObservation};
     use std::sync::{Arc, Mutex};
