@@ -6644,6 +6644,54 @@ mod body_declaration_case_tests {
     }
 }
 
+#[cfg(test)]
+mod processor_error_message_state_tests {
+    use super::{Engine, Header, Request};
+
+    fn assert_state(body: &'static [u8], is_parse_error: bool) {
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\nSecRequestBodyAccess On\n",
+                "SecAction \"id:991901,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            ))
+            .unwrap();
+        let request = Request::with_uri(b"POST", b"/fruit")
+            .with_headers(&[Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            }])
+            .with_request_body(body);
+        let mut transaction = rules.transaction(request);
+        transaction.process_request_headers().unwrap();
+        transaction.process_request_body().unwrap();
+        if is_parse_error {
+            let expected = "JSON parsing error: parse error: premature EOF\n";
+            assert_eq!(transaction.request_body_processor_error(), Some(true));
+            assert_eq!(
+                transaction.request_body_processor_error_message.as_deref(),
+                Some(expected)
+            );
+            assert_eq!(
+                transaction.request_body_error_message.as_deref(),
+                Some(expected)
+            );
+        } else {
+            assert_eq!(transaction.request_body_processor_error(), Some(false));
+            assert!(transaction.request_body_processor_error_message.is_none());
+            assert!(transaction.request_body_error_message.is_none());
+        }
+    }
+
+    #[test]
+    fn processor_message_state_is_absent_on_success_and_published_on_eof_error() {
+        for body in [br#"{"fruit":"pear"}"#.as_slice(), b""] {
+            assert_state(body, false);
+        }
+
+        assert_state(br#"{"fruit":"#, true);
+    }
+}
+
 // Retained argument provenance is independent of later processor controls.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ParsedArgumentOrigin {
