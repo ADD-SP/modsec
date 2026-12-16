@@ -1,0 +1,1446 @@
+CASE fixture=action__LOG.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `LOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `LOG`
+CASE fixture=action__LOG.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__LOG.conf", source: LoadError { line: 2, message: "unsupported action `LOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__LOG.conf: line 2: unsupported action `LOG`
+CASE fixture=action__LOG.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__LOG.conf", source: LoadError { line: 2, message: "unsupported action `LOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__LOG.conf: line 2: unsupported action `LOG`
+CASE fixture=action__NOLOG.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `NOLOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `NOLOG`
+CASE fixture=action__NOLOG.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__NOLOG.conf", source: LoadError { line: 2, message: "unsupported action `NOLOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__NOLOG.conf: line 2: unsupported action `NOLOG`
+CASE fixture=action__NOLOG.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__NOLOG.conf", source: LoadError { line: 2, message: "unsupported action `NOLOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__NOLOG.conf: line 2: unsupported action `NOLOG`
+CASE fixture=action__data_bare.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_bare.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_bare.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: logdata requires a non-empty value
+CASE fixture=action__data_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__data_empty.conf", source: LoadError { line: 2, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__data_empty.conf: line 2: logdata requires a non-empty value
+CASE fixture=action__data_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__data_empty.conf", source: LoadError { line: 2, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__data_empty.conf: line 2: logdata requires a non-empty value
+CASE fixture=action__data_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__data_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__labels.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__labels.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__labels.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__labels_reverse.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__labels_reverse.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__labels_reverse.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__leading_log_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=action__leading_log_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=action__leading_log_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=action__leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: invalid action list
+CASE fixture=action__log_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__log_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__log_empty.conf: line 2: invalid action list
+CASE fixture=action__log_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__log_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__log_empty.conf: line 2: invalid action list
+CASE fixture=action__log_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_quoted_empty.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_quoted_empty.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_quoted_empty.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_space_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_space_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_space_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_suffix_space.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_suffix_space.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_suffix_space.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_then_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_then_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__log_then_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__mixed_log.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `LoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `LoG`
+CASE fixture=action__mixed_log.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__mixed_log.conf", source: LoadError { line: 2, message: "unsupported action `LoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__mixed_log.conf: line 2: unsupported action `LoG`
+CASE fixture=action__mixed_log.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__mixed_log.conf", source: LoadError { line: 2, message: "unsupported action `LoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__mixed_log.conf: line 2: unsupported action `LoG`
+CASE fixture=action__mixed_nolog.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `NoLoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `NoLoG`
+CASE fixture=action__mixed_nolog.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__mixed_nolog.conf", source: LoadError { line: 2, message: "unsupported action `NoLoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__mixed_nolog.conf: line 2: unsupported action `NoLoG`
+CASE fixture=action__mixed_nolog.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__mixed_nolog.conf", source: LoadError { line: 2, message: "unsupported action `NoLoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__mixed_nolog.conf: line 2: unsupported action `NoLoG`
+CASE fixture=action__msg_bare.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__msg_bare.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__msg_bare.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__msg_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: msg requires a non-empty value
+CASE fixture=action__msg_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__msg_empty.conf", source: LoadError { line: 2, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__msg_empty.conf: line 2: msg requires a non-empty value
+CASE fixture=action__msg_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__msg_empty.conf", source: LoadError { line: 2, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__msg_empty.conf: line 2: msg requires a non-empty value
+CASE fixture=action__msg_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=action__msg_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=action__msg_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=action__msg_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__msg_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__msg_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: invalid action list
+CASE fixture=action__nolog_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/action__nolog_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/action__nolog_empty.conf: line 2: invalid action list
+CASE fixture=action__nolog_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/action__nolog_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/action__nolog_empty.conf: line 2: invalid action list
+CASE fixture=action__nolog_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_quoted_empty.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_quoted_empty.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_quoted_empty.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_space_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_space_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_space_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_suffix_space.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_suffix_space.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_suffix_space.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_then_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_then_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__nolog_then_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__order_off.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__order_off.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__order_off.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__order_on.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__order_on.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__order_on.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=action__space_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__space_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__space_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__space_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__space_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__space_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__tab_leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__tab_leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__tab_leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__tab_leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__tab_leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__tab_leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__trailing_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__trailing_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__trailing_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__trailing_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__trailing_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=action__trailing_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__LOG.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__LOG.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__LOG.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__LOG.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__LOG.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__LOG.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__LOG.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__NOLOG.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__NOLOG.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__NOLOG.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__NOLOG.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__NOLOG.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__NOLOG.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__NOLOG.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__data_bare.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 17
+CASE fixture=default__data_bare.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__data_bare.conf", source: LoadError { line: 2, message: "unsupported default action at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__data_bare.conf: line 2: unsupported default action at byte 17
+CASE fixture=default__data_bare.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__data_bare.conf", source: LoadError { line: 2, message: "unsupported default action at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__data_bare.conf: line 2: unsupported default action at byte 17
+CASE fixture=default__data_empty.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("")
+CASE fixture=default__data_empty.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("")
+CASE fixture=default__data_empty.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("")
+CASE fixture=default__data_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("feijoa")
+CASE fixture=default__data_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("feijoa")
+CASE fixture=default__data_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("feijoa")
+CASE fixture=default__data_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__data_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__data_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__labels.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__labels.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__labels.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__labels_reverse.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__labels_reverse.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__labels_reverse.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__leading_log_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=default__leading_log_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=default__leading_log_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=default__leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__log_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "malformed action list at byte 17", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: malformed action list at byte 17
+CASE fixture=default__log_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__log_empty.conf", source: LoadError { line: 2, message: "malformed action list at byte 17", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__log_empty.conf: line 2: malformed action list at byte 17
+CASE fixture=default__log_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__log_empty.conf", source: LoadError { line: 2, message: "malformed action list at byte 17", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__log_empty.conf: line 2: malformed action list at byte 17
+CASE fixture=default__log_label.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__log_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__log_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__log_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__log_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__log_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_quoted_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__log_quoted_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__log_quoted_empty.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__log_quoted_empty.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_quoted_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__log_quoted_empty.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__log_quoted_empty.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_space_label.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__log_space_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__log_space_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__log_space_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_space_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__log_space_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__log_space_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_suffix_space.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__log_suffix_space.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__log_suffix_space.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__log_suffix_space.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_suffix_space.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__log_suffix_space.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__log_suffix_space.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__log_then_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__log_then_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__log_then_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__mixed_log.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__mixed_log.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__mixed_log.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__mixed_log.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__mixed_log.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__mixed_log.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__mixed_log.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__mixed_nolog.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__mixed_nolog.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__mixed_nolog.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__mixed_nolog.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__mixed_nolog.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__mixed_nolog.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__mixed_nolog.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__msg_bare.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 17
+CASE fixture=default__msg_bare.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__msg_bare.conf", source: LoadError { line: 2, message: "unsupported default action at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__msg_bare.conf: line 2: unsupported default action at byte 17
+CASE fixture=default__msg_bare.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__msg_bare.conf", source: LoadError { line: 2, message: "unsupported default action at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__msg_bare.conf: line 2: unsupported default action at byte 17
+CASE fixture=default__msg_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "msg requires a non-empty value at byte 17", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: msg requires a non-empty value at byte 17
+CASE fixture=default__msg_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__msg_empty.conf", source: LoadError { line: 2, message: "msg requires a non-empty value at byte 17", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__msg_empty.conf: line 2: msg requires a non-empty value at byte 17
+CASE fixture=default__msg_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__msg_empty.conf", source: LoadError { line: 2, message: "msg requires a non-empty value at byte 17", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__msg_empty.conf: line 2: msg requires a non-empty value at byte 17
+CASE fixture=default__msg_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=default__msg_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=default__msg_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=default__msg_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__msg_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__msg_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__nolog_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "malformed action list at byte 19", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: malformed action list at byte 19
+CASE fixture=default__nolog_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__nolog_empty.conf", source: LoadError { line: 2, message: "malformed action list at byte 19", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__nolog_empty.conf: line 2: malformed action list at byte 19
+CASE fixture=default__nolog_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__nolog_empty.conf", source: LoadError { line: 2, message: "malformed action list at byte 19", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__nolog_empty.conf: line 2: malformed action list at byte 19
+CASE fixture=default__nolog_label.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__nolog_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__nolog_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__nolog_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__nolog_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_quoted_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_quoted_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__nolog_quoted_empty.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__nolog_quoted_empty.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_quoted_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__nolog_quoted_empty.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__nolog_quoted_empty.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_space_label.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_space_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__nolog_space_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__nolog_space_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_space_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__nolog_space_label.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__nolog_space_label.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_suffix_space.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_suffix_space.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/default__nolog_suffix_space.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/default__nolog_suffix_space.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_suffix_space.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/default__nolog_suffix_space.conf", source: LoadError { line: 2, message: "unsupported default action at byte 13", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/default__nolog_suffix_space.conf: line 2: unsupported default action at byte 13
+CASE fixture=default__nolog_then_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__nolog_then_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__nolog_then_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__order_off.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__order_off.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__order_off.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__order_on.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__order_on.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__order_on.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=default__space_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__space_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__space_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__space_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__space_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__space_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__tab_leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__tab_leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__tab_leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__tab_leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__tab_leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__tab_leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__trailing_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__trailing_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__trailing_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=default__trailing_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__trailing_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=default__trailing_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__LOG.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `LOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `LOG`
+CASE fixture=rule__LOG.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__LOG.conf", source: LoadError { line: 2, message: "unsupported action `LOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__LOG.conf: line 2: unsupported action `LOG`
+CASE fixture=rule__LOG.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__LOG.conf", source: LoadError { line: 2, message: "unsupported action `LOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__LOG.conf: line 2: unsupported action `LOG`
+CASE fixture=rule__NOLOG.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `NOLOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `NOLOG`
+CASE fixture=rule__NOLOG.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__NOLOG.conf", source: LoadError { line: 2, message: "unsupported action `NOLOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__NOLOG.conf: line 2: unsupported action `NOLOG`
+CASE fixture=rule__NOLOG.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__NOLOG.conf", source: LoadError { line: 2, message: "unsupported action `NOLOG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__NOLOG.conf: line 2: unsupported action `NOLOG`
+CASE fixture=rule__data_bare.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__data_bare.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__data_bare.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__data_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: logdata requires a non-empty value
+CASE fixture=rule__data_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__data_empty.conf", source: LoadError { line: 2, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__data_empty.conf: line 2: logdata requires a non-empty value
+CASE fixture=rule__data_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__data_empty.conf", source: LoadError { line: 2, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__data_empty.conf: line 2: logdata requires a non-empty value
+CASE fixture=rule__data_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("feijoa")
+CASE fixture=rule__data_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("feijoa")
+CASE fixture=rule__data_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=Some("feijoa")
+CASE fixture=rule__data_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__data_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__data_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__labels.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__labels.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__labels.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__labels_reverse.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__labels_reverse.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__labels_reverse.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__leading_log_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=rule__leading_log_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=rule__leading_log_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=rule__leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: invalid action list
+CASE fixture=rule__log_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__log_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__log_empty.conf: line 2: invalid action list
+CASE fixture=rule__log_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__log_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__log_empty.conf: line 2: invalid action list
+CASE fixture=rule__log_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_quoted_empty.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_quoted_empty.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_quoted_empty.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_space_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_space_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_space_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_suffix_space.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_suffix_space.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_suffix_space.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__log_then_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__log_then_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__log_then_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__mixed_log.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `LoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `LoG`
+CASE fixture=rule__mixed_log.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__mixed_log.conf", source: LoadError { line: 2, message: "unsupported action `LoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__mixed_log.conf: line 2: unsupported action `LoG`
+CASE fixture=rule__mixed_log.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__mixed_log.conf", source: LoadError { line: 2, message: "unsupported action `LoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__mixed_log.conf: line 2: unsupported action `LoG`
+CASE fixture=rule__mixed_nolog.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "unsupported action `NoLoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: unsupported action `NoLoG`
+CASE fixture=rule__mixed_nolog.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__mixed_nolog.conf", source: LoadError { line: 2, message: "unsupported action `NoLoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__mixed_nolog.conf: line 2: unsupported action `NoLoG`
+CASE fixture=rule__mixed_nolog.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__mixed_nolog.conf", source: LoadError { line: 2, message: "unsupported action `NoLoG`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__mixed_nolog.conf: line 2: unsupported action `NoLoG`
+CASE fixture=rule__msg_bare.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__msg_bare.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__msg_bare.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__msg_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: msg requires a non-empty value
+CASE fixture=rule__msg_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__msg_empty.conf", source: LoadError { line: 2, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__msg_empty.conf: line 2: msg requires a non-empty value
+CASE fixture=rule__msg_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__msg_empty.conf", source: LoadError { line: 2, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__msg_empty.conf: line 2: msg requires a non-empty value
+CASE fixture=rule__msg_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=rule__msg_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=rule__msg_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=None
+CASE fixture=rule__msg_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__msg_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__msg_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_empty.conf api=text
+LOAD reject debug=LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 2: invalid action list
+CASE fixture=rule__nolog_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/rule__nolog_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/rule__nolog_empty.conf: line 2: invalid action list
+CASE fixture=rule__nolog_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/rule__nolog_empty.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/rule__nolog_empty.conf: line 2: invalid action list
+CASE fixture=rule__nolog_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_quoted_empty.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_quoted_empty.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_quoted_empty.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_space_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_space_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_space_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_suffix_space.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_suffix_space.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_suffix_space.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__nolog_then_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__nolog_then_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__nolog_then_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__order_off.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__order_off.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__order_off.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__order_on.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__order_on.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__order_on.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("feijoa") data=Some("guava")
+CASE fixture=rule__space_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__space_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__space_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__space_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__space_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__space_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__tab_leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__tab_leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__tab_leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__tab_leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__tab_leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__tab_leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__trailing_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__trailing_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__trailing_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=None data=None
+CASE fixture=rule__trailing_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__trailing_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=rule__trailing_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=0
+CASE fixture=update__LOG.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__LOG.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__LOG.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__NOLOG.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__NOLOG.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__NOLOG.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__data_bare.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: logdata requires a non-empty value
+CASE fixture=update__data_bare.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__data_bare.conf", source: LoadError { line: 3, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__data_bare.conf: line 3: logdata requires a non-empty value
+CASE fixture=update__data_bare.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__data_bare.conf", source: LoadError { line: 3, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__data_bare.conf: line 3: logdata requires a non-empty value
+CASE fixture=update__data_empty.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: logdata requires a non-empty value
+CASE fixture=update__data_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__data_empty.conf", source: LoadError { line: 3, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__data_empty.conf: line 3: logdata requires a non-empty value
+CASE fixture=update__data_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__data_empty.conf", source: LoadError { line: 3, message: "logdata requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__data_empty.conf: line 3: logdata requires a non-empty value
+CASE fixture=update__data_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("feijoa")
+CASE fixture=update__data_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("feijoa")
+CASE fixture=update__data_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("feijoa")
+CASE fixture=update__data_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("feijoa")
+CASE fixture=update__data_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("feijoa")
+CASE fixture=update__data_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("feijoa")
+CASE fixture=update__labels.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__labels.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__labels.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__labels_reverse.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__labels_reverse.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__labels_reverse.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_log_label.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_log_label.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_log_label.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__log_empty.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "invalid action list at byte 4", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: invalid action list at byte 4
+CASE fixture=update__log_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__log_empty.conf", source: LoadError { line: 3, message: "invalid action list at byte 4", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__log_empty.conf: line 3: invalid action list at byte 4
+CASE fixture=update__log_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__log_empty.conf", source: LoadError { line: 3, message: "invalid action list at byte 4", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__log_empty.conf: line 3: invalid action list at byte 4
+CASE fixture=update__log_label.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: log takes no argument
+CASE fixture=update__log_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__log_label.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__log_label.conf: line 3: log takes no argument
+CASE fixture=update__log_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__log_label.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__log_label.conf: line 3: log takes no argument
+CASE fixture=update__log_quoted_empty.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: log takes no argument
+CASE fixture=update__log_quoted_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__log_quoted_empty.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__log_quoted_empty.conf: line 3: log takes no argument
+CASE fixture=update__log_quoted_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__log_quoted_empty.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__log_quoted_empty.conf: line 3: log takes no argument
+CASE fixture=update__log_space_label.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: log takes no argument
+CASE fixture=update__log_space_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__log_space_label.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__log_space_label.conf: line 3: log takes no argument
+CASE fixture=update__log_space_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__log_space_label.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__log_space_label.conf: line 3: log takes no argument
+CASE fixture=update__log_suffix_space.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: log takes no argument
+CASE fixture=update__log_suffix_space.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__log_suffix_space.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__log_suffix_space.conf: line 3: log takes no argument
+CASE fixture=update__log_suffix_space.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__log_suffix_space.conf", source: LoadError { line: 3, message: "log takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__log_suffix_space.conf: line 3: log takes no argument
+CASE fixture=update__log_then_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__log_then_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__log_then_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__mixed_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__mixed_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__mixed_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__mixed_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__mixed_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__mixed_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__msg_bare.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: msg requires a non-empty value
+CASE fixture=update__msg_bare.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__msg_bare.conf", source: LoadError { line: 3, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__msg_bare.conf: line 3: msg requires a non-empty value
+CASE fixture=update__msg_bare.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__msg_bare.conf", source: LoadError { line: 3, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__msg_bare.conf: line 3: msg requires a non-empty value
+CASE fixture=update__msg_empty.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: msg requires a non-empty value
+CASE fixture=update__msg_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__msg_empty.conf", source: LoadError { line: 3, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__msg_empty.conf: line 3: msg requires a non-empty value
+CASE fixture=update__msg_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__msg_empty.conf", source: LoadError { line: 3, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__msg_empty.conf: line 3: msg requires a non-empty value
+CASE fixture=update__msg_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__msg_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__msg_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__msg_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__msg_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__msg_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__nolog_empty.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "invalid action list at byte 6", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: invalid action list at byte 6
+CASE fixture=update__nolog_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__nolog_empty.conf", source: LoadError { line: 3, message: "invalid action list at byte 6", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__nolog_empty.conf: line 3: invalid action list at byte 6
+CASE fixture=update__nolog_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__nolog_empty.conf", source: LoadError { line: 3, message: "invalid action list at byte 6", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__nolog_empty.conf: line 3: invalid action list at byte 6
+CASE fixture=update__nolog_label.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: nolog takes no argument
+CASE fixture=update__nolog_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__nolog_label.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__nolog_label.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__nolog_label.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__nolog_label.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_quoted_empty.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: nolog takes no argument
+CASE fixture=update__nolog_quoted_empty.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__nolog_quoted_empty.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__nolog_quoted_empty.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_quoted_empty.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__nolog_quoted_empty.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__nolog_quoted_empty.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_space_label.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: nolog takes no argument
+CASE fixture=update__nolog_space_label.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__nolog_space_label.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__nolog_space_label.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_space_label.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__nolog_space_label.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__nolog_space_label.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_suffix_space.conf api=text
+LOAD reject debug=LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } display=line 3: nolog takes no argument
+CASE fixture=update__nolog_suffix_space.conf api=named
+LOAD reject debug=RuleAt { path: "/tmp/flag-evidence/fixtures/update__nolog_suffix_space.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/flag-evidence/fixtures/update__nolog_suffix_space.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_suffix_space.conf api=file
+LOAD reject debug=RuleAt { path: "/tmp/t1787/fixtures/update__nolog_suffix_space.conf", source: LoadError { line: 3, message: "nolog takes no argument", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/t1787/fixtures/update__nolog_suffix_space.conf: line 3: nolog takes no argument
+CASE fixture=update__nolog_then_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__nolog_then_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__nolog_then_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__order_off.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__order_off.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__order_off.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__order_on.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__order_on.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__order_on.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=Some("guava")
+CASE fixture=update__space_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__space_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__space_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__space_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__space_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__space_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__tab_leading_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__tab_leading_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__tab_leading_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__tab_leading_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__tab_leading_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__tab_leading_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__trailing_log.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__trailing_log.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__trailing_log.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__trailing_nolog.conf api=text
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__trailing_nolog.conf api=named
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None
+CASE fixture=update__trailing_nolog.conf api=file
+LOAD accept
+TX headers=Ok(Continue) messages=1
+MESSAGE id=978101 message=Some("guava") data=None

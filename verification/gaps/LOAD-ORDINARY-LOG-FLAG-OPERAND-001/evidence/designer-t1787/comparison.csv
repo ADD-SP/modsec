@@ -1,0 +1,157 @@
+fixture,native_accept,before_accept,after_accept,native_messages,before_messages,after_messages,load_changed,before_load_diff,after_load_diff,before_messages_diff,after_messages_diff
+action__LOG.conf,True,False,False,[],[],[],False,True,True,False,False
+action__NOLOG.conf,True,False,False,[],[],[],False,True,True,False,False
+action__data_bare.conf,False,True,True,[],[],[],False,True,True,False,False
+action__data_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+action__data_log.conf,True,True,True,[],[],[],False,False,False,False,False
+action__data_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+action__labels.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+action__labels_reverse.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+action__leading_log.conf,True,True,True,[],[],[],False,False,False,False,False
+action__leading_log_label.conf,True,True,True,"[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]",False,False,False,False,False
+action__leading_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+action__log.conf,True,True,True,[],[],[],False,False,False,False,False
+action__log_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+action__log_label.conf,False,True,False,[],[],[],True,True,False,False,False
+action__log_quoted_empty.conf,False,True,False,[],[],[],True,True,False,False,False
+action__log_space_label.conf,False,True,False,[],[],[],True,True,False,False,False
+action__log_suffix_space.conf,False,True,False,[],[],[],True,True,False,False,False
+action__log_then_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+action__mixed_log.conf,True,False,False,[],[],[],False,True,True,False,False
+action__mixed_nolog.conf,True,False,False,[],[],[],False,True,True,False,False
+action__msg_bare.conf,False,True,True,[],[],[],False,True,True,False,False
+action__msg_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+action__msg_log.conf,True,True,True,"[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]",False,False,False,False,False
+action__msg_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+action__nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+action__nolog_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+action__nolog_label.conf,False,True,False,[],[],[],True,True,False,False,False
+action__nolog_quoted_empty.conf,False,True,False,[],[],[],True,True,False,False,False
+action__nolog_space_label.conf,False,True,False,[],[],[],True,True,False,False,False
+action__nolog_suffix_space.conf,False,True,False,[],[],[],True,True,False,False,False
+action__nolog_then_log.conf,True,True,True,[],[],[],False,False,False,False,False
+action__order_off.conf,True,True,True,[],[],[],False,False,False,False,False
+action__order_on.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+action__space_log.conf,False,True,True,[],[],[],False,True,True,False,False
+action__space_nolog.conf,False,True,True,[],[],[],False,True,True,False,False
+action__tab_leading_log.conf,True,True,True,[],[],[],False,False,False,False,False
+action__tab_leading_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+action__trailing_log.conf,False,True,True,[],[],[],False,True,True,False,False
+action__trailing_nolog.conf,False,True,True,[],[],[],False,True,True,False,False
+default__LOG.conf,True,False,False,"[[978101, '', '']]",[],[],False,True,True,False,False
+default__NOLOG.conf,True,False,False,[],[],[],False,True,True,False,False
+default__data_bare.conf,False,False,False,[],[],[],False,False,False,False,False
+default__data_empty.conf,False,True,True,[],"[[978101, '', '']]","[[978101, '', '']]",False,True,True,False,False
+default__data_log.conf,True,True,True,"[[978101, '', 'feijoa']]","[[978101, '', 'feijoa']]","[[978101, '', 'feijoa']]",False,False,False,False,False
+default__data_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+default__labels.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+default__labels_reverse.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+default__leading_log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+default__leading_log_label.conf,True,True,True,"[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]",False,False,False,False,False
+default__leading_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+default__log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+default__log_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+default__log_label.conf,False,False,False,[],[],[],False,False,False,False,False
+default__log_quoted_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+default__log_space_label.conf,False,False,False,[],[],[],False,False,False,False,False
+default__log_suffix_space.conf,False,False,False,[],[],[],False,False,False,False,False
+default__log_then_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+default__mixed_log.conf,True,False,False,"[[978101, '', '']]",[],[],False,True,True,False,False
+default__mixed_nolog.conf,True,False,False,[],[],[],False,True,True,False,False
+default__msg_bare.conf,False,False,False,[],[],[],False,False,False,False,False
+default__msg_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+default__msg_log.conf,True,True,True,"[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]",False,False,False,False,False
+default__msg_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+default__nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+default__nolog_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+default__nolog_label.conf,False,False,False,[],[],[],False,False,False,False,False
+default__nolog_quoted_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+default__nolog_space_label.conf,False,False,False,[],[],[],False,False,False,False,False
+default__nolog_suffix_space.conf,False,False,False,[],[],[],False,False,False,False,False
+default__nolog_then_log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+default__order_off.conf,True,True,True,[],[],[],False,False,False,False,False
+default__order_on.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+default__space_log.conf,False,True,True,[],"[[978101, '', '']]","[[978101, '', '']]",False,True,True,False,False
+default__space_nolog.conf,False,True,True,[],[],[],False,True,True,False,False
+default__tab_leading_log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+default__tab_leading_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+default__trailing_log.conf,False,True,True,[],"[[978101, '', '']]","[[978101, '', '']]",False,True,True,False,False
+default__trailing_nolog.conf,False,True,True,[],[],[],False,True,True,False,False
+rule__LOG.conf,True,False,False,"[[978101, '', '']]",[],[],False,True,True,False,False
+rule__NOLOG.conf,True,False,False,[],[],[],False,True,True,False,False
+rule__data_bare.conf,False,True,True,[],"[[978101, '', '']]","[[978101, '', '']]",False,True,True,False,False
+rule__data_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+rule__data_log.conf,True,True,True,"[[978101, '', 'feijoa']]","[[978101, '', 'feijoa']]","[[978101, '', 'feijoa']]",False,False,False,False,False
+rule__data_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+rule__labels.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+rule__labels_reverse.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+rule__leading_log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+rule__leading_log_label.conf,True,True,True,"[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]",False,False,False,False,False
+rule__leading_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+rule__log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+rule__log_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+rule__log_label.conf,False,True,False,[],"[[978101, '', '']]",[],True,True,False,False,False
+rule__log_quoted_empty.conf,False,True,False,[],"[[978101, '', '']]",[],True,True,False,False,False
+rule__log_space_label.conf,False,True,False,[],"[[978101, '', '']]",[],True,True,False,False,False
+rule__log_suffix_space.conf,False,True,False,[],"[[978101, '', '']]",[],True,True,False,False,False
+rule__log_then_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+rule__mixed_log.conf,True,False,False,"[[978101, '', '']]",[],[],False,True,True,False,False
+rule__mixed_nolog.conf,True,False,False,[],[],[],False,True,True,False,False
+rule__msg_bare.conf,False,True,True,[],"[[978101, '', '']]","[[978101, '', '']]",False,True,True,False,False
+rule__msg_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+rule__msg_log.conf,True,True,True,"[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]","[[978101, 'feijoa', '']]",False,False,False,False,False
+rule__msg_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+rule__nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+rule__nolog_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+rule__nolog_label.conf,False,True,False,[],[],[],True,True,False,False,False
+rule__nolog_quoted_empty.conf,False,True,False,[],[],[],True,True,False,False,False
+rule__nolog_space_label.conf,False,True,False,[],[],[],True,True,False,False,False
+rule__nolog_suffix_space.conf,False,True,False,[],[],[],True,True,False,False,False
+rule__nolog_then_log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+rule__order_off.conf,True,True,True,[],[],[],False,False,False,False,False
+rule__order_on.conf,True,True,True,"[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]","[[978101, 'feijoa', 'guava']]",False,False,False,False,False
+rule__space_log.conf,False,True,True,[],"[[978101, '', '']]","[[978101, '', '']]",False,True,True,False,False
+rule__space_nolog.conf,False,True,True,[],[],[],False,True,True,False,False
+rule__tab_leading_log.conf,True,True,True,"[[978101, '', '']]","[[978101, '', '']]","[[978101, '', '']]",False,False,False,False,False
+rule__tab_leading_nolog.conf,True,True,True,[],[],[],False,False,False,False,False
+rule__trailing_log.conf,False,True,True,[],"[[978101, '', '']]","[[978101, '', '']]",False,True,True,False,False
+rule__trailing_nolog.conf,False,True,True,[],[],[],False,True,True,False,False
+update__LOG.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__NOLOG.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__data_bare.conf,False,False,False,[],[],[],False,False,False,False,False
+update__data_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+update__data_log.conf,True,True,True,"[[978101, 'guava', 'feijoa']]","[[978101, 'guava', 'feijoa']]","[[978101, 'guava', 'feijoa']]",False,False,False,False,False
+update__data_nolog.conf,True,True,True,"[[978101, 'guava', 'feijoa']]","[[978101, 'guava', 'feijoa']]","[[978101, 'guava', 'feijoa']]",False,False,False,False,False
+update__labels.conf,True,True,True,"[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]",False,False,False,False,False
+update__labels_reverse.conf,True,True,True,"[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]",False,False,False,False,False
+update__leading_log.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__leading_log_label.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__leading_nolog.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__log.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__log_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+update__log_label.conf,False,False,False,[],[],[],False,False,False,False,False
+update__log_quoted_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+update__log_space_label.conf,False,False,False,[],[],[],False,False,False,False,False
+update__log_suffix_space.conf,False,False,False,[],[],[],False,False,False,False,False
+update__log_then_nolog.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__mixed_log.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__mixed_nolog.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__msg_bare.conf,False,False,False,[],[],[],False,False,False,False,False
+update__msg_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+update__msg_log.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__msg_nolog.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__nolog.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__nolog_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+update__nolog_label.conf,False,False,False,[],[],[],False,False,False,False,False
+update__nolog_quoted_empty.conf,False,False,False,[],[],[],False,False,False,False,False
+update__nolog_space_label.conf,False,False,False,[],[],[],False,False,False,False,False
+update__nolog_suffix_space.conf,False,False,False,[],[],[],False,False,False,False,False
+update__nolog_then_log.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__order_off.conf,True,True,True,"[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]",False,False,False,False,False
+update__order_on.conf,True,True,True,"[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]","[[978101, 'guava', 'guava']]",False,False,False,False,False
+update__space_log.conf,False,True,True,[],"[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,True,True,False,False
+update__space_nolog.conf,False,True,True,[],"[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,True,True,False,False
+update__tab_leading_log.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__tab_leading_nolog.conf,True,True,True,"[[978101, 'guava', '']]","[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,False,False,False,False
+update__trailing_log.conf,False,True,True,[],"[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,True,True,False,False
+update__trailing_nolog.conf,False,True,True,[],"[[978101, 'guava', '']]","[[978101, 'guava', '']]",False,True,True,False,False

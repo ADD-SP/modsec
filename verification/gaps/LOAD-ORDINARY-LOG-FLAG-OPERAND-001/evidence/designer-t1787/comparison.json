@@ -1,0 +1,3194 @@
+[
+  {
+    "fixture": "action__LOG.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__NOLOG.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__data_bare.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__data_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__data_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__data_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__labels.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__labels_reverse.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__leading_log_label.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__log_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__log_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__log_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__log_space_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__log_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__log_then_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__mixed_log.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__mixed_nolog.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__msg_bare.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__msg_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__msg_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__msg_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__nolog_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__nolog_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__nolog_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__nolog_space_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__nolog_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__nolog_then_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__order_off.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__order_on.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__space_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__space_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__tab_leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__tab_leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__trailing_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "action__trailing_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__LOG.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__NOLOG.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__data_bare.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__data_empty.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__data_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        "feijoa"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        "feijoa"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        "feijoa"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__data_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__labels.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__labels_reverse.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__leading_log_label.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__log_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__log_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__log_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__log_space_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__log_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__log_then_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__mixed_log.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__mixed_nolog.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__msg_bare.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__msg_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__msg_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__msg_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__nolog_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__nolog_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__nolog_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__nolog_space_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__nolog_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__nolog_then_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__order_off.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__order_on.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__space_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__space_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__tab_leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__tab_leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__trailing_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "default__trailing_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__LOG.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__NOLOG.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__data_bare.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__data_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__data_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        "feijoa"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        "feijoa"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        "feijoa"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__data_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__labels.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__labels_reverse.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__leading_log_label.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__log_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__log_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__log_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__log_space_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__log_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__log_then_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__mixed_log.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__mixed_nolog.conf",
+    "native_accept": true,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__msg_bare.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__msg_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__msg_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__msg_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__nolog_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__nolog_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__nolog_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__nolog_space_label.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__nolog_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": true,
+    "before_load_diff": true,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__nolog_then_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__order_off.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__order_on.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "feijoa",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__space_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__space_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__tab_leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__tab_leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__trailing_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "rule__trailing_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__LOG.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__NOLOG.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__data_bare.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__data_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__data_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        "feijoa"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        "feijoa"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        "feijoa"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__data_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        "feijoa"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        "feijoa"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        "feijoa"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__labels.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__labels_reverse.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__leading_log_label.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__log_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__log_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__log_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__log_space_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__log_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__log_then_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__mixed_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__mixed_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__msg_bare.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__msg_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__msg_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__msg_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__nolog_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__nolog_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__nolog_quoted_empty.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__nolog_space_label.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__nolog_suffix_space.conf",
+    "native_accept": false,
+    "before_accept": false,
+    "after_accept": false,
+    "native_messages": [],
+    "before_messages": [],
+    "after_messages": [],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__nolog_then_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__order_off.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__order_on.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        "guava"
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__space_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__space_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__tab_leading_log.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__tab_leading_nolog.conf",
+    "native_accept": true,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": false,
+    "after_load_diff": false,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__trailing_log.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  },
+  {
+    "fixture": "update__trailing_nolog.conf",
+    "native_accept": false,
+    "before_accept": true,
+    "after_accept": true,
+    "native_messages": [],
+    "before_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "after_messages": [
+      [
+        978101,
+        "guava",
+        ""
+      ]
+    ],
+    "load_changed": false,
+    "before_load_diff": true,
+    "after_load_diff": true,
+    "before_messages_diff": false,
+    "after_messages_diff": false
+  }
+]

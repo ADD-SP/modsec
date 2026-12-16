@@ -1124,9 +1124,15 @@ pub(super) fn compile(
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
                     } else if action == "log" {
+                        if raw_argument.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
                         log = true;
                         explicit_log = true;
                     } else if action == "nolog" {
+                        if raw_argument.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
                         log = false;
                         explicit_log = true;
                     } else if action == "auditlog" {
@@ -1913,9 +1919,15 @@ pub(super) fn compile(
                         }
                         skip_after = Some(marker.to_owned());
                     } else if action == "log" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
                         log = true;
                         explicit_log = true;
                     } else if action == "nolog" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
                         log = false;
                         explicit_log = true;
                     } else if action == "auditlog" {

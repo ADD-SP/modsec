@@ -1,0 +1,19 @@
+# Starting from repository containing both commits, in an isolated temporary directory.
+# Review flag_observe.rs; no teammate scripts or binaries are executed.
+mkdir -p /tmp/t1787/before-tree /tmp/t1787/after-tree
+git archive f43926d137cc85782bb01aafac6f14892c96fc0b | tar -x -C /tmp/t1787/before-tree
+git archive de8859d4d9c3f018406dacc7116128de4d152cc3 | tar -x -C /tmp/t1787/after-tree
+# Restore artifact data at /tmp/t1787; use /tmp/flag-evidence -> /tmp/t1787
+# to retain native observation paths; do not regenerate fixtures.
+(cd /tmp/flag-evidence && sha256sum -c fixtures.sha256)
+for tree in before after; do
+  mkdir -p /tmp/t1787/$tree-tree/crates/modsec/examples
+  cp /tmp/t1787/flag_observe.rs /tmp/t1787/$tree-tree/crates/modsec/examples/flag_observe.rs
+  CARGO_TARGET_DIR=/tmp/t1787/target-$tree cargo build --offline --locked --manifest-path /tmp/t1787/$tree-tree/Cargo.toml -p modsec --example flag_observe > /tmp/t1787/$tree-build.stdout 2> /tmp/t1787/$tree-build.stderr
+  /tmp/t1787/target-$tree/debug/examples/flag_observe /tmp/flag-evidence/fixtures > /tmp/t1787/rust-$tree.raw 2> /tmp/t1787/rust-$tree.stderr
+done
+(cd /tmp/flag-evidence && sha256sum -c fixtures.sha256)
+python3 /tmp/t1787/compare.py > /tmp/t1787/comparison-summary.txt
+# Native was NOT rerun. native.raw, native.stderr and observations.json are
+# unchanged retained public v3.0.17 observations from the earlier artifact.
+# Original native reproduction is commands.txt and native.cpp; review before compiling.
