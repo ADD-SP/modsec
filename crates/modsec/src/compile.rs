@@ -461,6 +461,7 @@ pub(super) fn compile(
                     multi_match: false,
                     log: false,
                     message: None,
+                    action_update_message: None,
                     logdata: None,
                     action_update_logdata: None,
                     tags: Vec::new(),
@@ -1200,6 +1201,7 @@ pub(super) fn compile(
                     multi_match: false,
                     log,
                     message,
+                    action_update_message: None,
                     logdata,
                     action_update_logdata: None,
                     tags,
@@ -2518,6 +2520,7 @@ pub(super) fn compile(
                             inherited_default.and_then(|default| default.1.message.clone())
                         })
                     }),
+                    action_update_message: None,
                     logdata,
                     action_update_logdata: None,
                     tags: effective_tags,
@@ -2562,7 +2565,7 @@ pub(super) fn compile(
             if let Some(message) = message
                 && !explicit_message_ids.contains(&rule_id)
             {
-                rule.message = Some(message);
+                rule.action_update_message = Some(message);
             }
             if let Some(severity) = severity
                 && !explicit_severity_ids.contains(&rule_id)

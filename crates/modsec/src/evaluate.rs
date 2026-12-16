@@ -1940,7 +1940,13 @@ pub(super) fn request_headers(
                 };
             Some(crate::RuleMessage {
                 rule_id: rule.id,
-                message: expand_message(&rule.message)?,
+                message: expand_message(
+                    &rule
+                        .action_update_message
+                        .as_ref()
+                        .or(rule.message.as_ref())
+                        .cloned(),
+                )?,
                 // Keep the starter's metadata available when a chained
                 // terminal rule carries no replacement; ordinary rules
                 // re-project this template after their actions below.
@@ -2872,7 +2878,11 @@ pub(super) fn request_headers(
         let mut retained_message_bytes = None;
         let mut retained_tags_bytes = None;
         let retained_message = if let Some(message) = message_record {
-            let mut message = if let Some(template) = &rule.message {
+            let mut message = if let Some(template) = rule
+                .action_update_message
+                .as_ref()
+                .or(rule.message.as_ref())
+            {
                 let with_body_error = template
                     .replace(
                         "%{REQBODY_ERROR_MSG}",
@@ -3161,6 +3171,7 @@ mod tests {
                 multi_match: false,
                 log: true,
                 message: None,
+                action_update_message: None,
                 logdata: None,
                 action_update_logdata: None,
                 tags: Vec::new(),
@@ -3195,6 +3206,7 @@ mod tests {
                 multi_match: false,
                 log: true,
                 message: None,
+                action_update_message: None,
                 logdata: None,
                 action_update_logdata: None,
                 tags: Vec::new(),
@@ -3229,6 +3241,7 @@ mod tests {
                 multi_match: false,
                 log: true,
                 message: None,
+                action_update_message: None,
                 logdata: None,
                 action_update_logdata: None,
                 tags: Vec::new(),
@@ -3397,6 +3410,7 @@ mod tests {
             multi_match: false,
             log: true,
             message: None,
+            action_update_message: None,
             logdata: None,
             action_update_logdata: None,
             tags: Vec::new(),

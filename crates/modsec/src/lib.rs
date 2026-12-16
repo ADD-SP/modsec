@@ -1236,6 +1236,8 @@ struct Rule {
     multi_match: bool,
     log: bool,
     message: Option<String>,
+    /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
+    action_update_message: Option<String>,
     logdata: Option<String>,
     /// Runtime event data supplied by SecRuleUpdateActionById when no
     /// declaration-time logdata is present. This is not RULE:logdata metadata.
