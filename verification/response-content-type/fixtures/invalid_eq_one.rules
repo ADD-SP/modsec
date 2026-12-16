@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule &RESPONSE_CONTENT_TYPE:fruit "@eq 1" "id:869901,phase:1,pass,log,msg:'suffix-fruit'"
+SecRule REQUEST_METHOD "@streq GET" "id:869902,phase:5,pass,log,msg:'later-label-plum'"
