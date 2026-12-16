@@ -57,7 +57,6 @@ fn plural_name_message_and_rule_message_readback_share_current_match() {
     assert_eq!(got[1].1.as_deref(), Some("readback-label"));
 }
 
-
 #[test]
 fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
     // Keep the ordinary local TX-label reference in this same file: its
@@ -68,7 +67,10 @@ fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
         "SecRule TX:/^fruit_/ \"@streq pear\" \"id:93521,phase:1,pass,log,msg:'ordinary=%{MATCHED_VARS_NAMES}|%{MATCHED_VAR_NAME}',logdata:'ordinary-data=%{MATCHED_VARS_NAMES}'\"\n",
     )).unwrap();
     let got = messages(&ordinary, b"/fruit").unwrap();
-    assert_eq!(got[0].1.as_deref(), Some("ordinary=TX:fruit_kiwi|TX:fruit_kiwi"));
+    assert_eq!(
+        got[0].1.as_deref(),
+        Some("ordinary=TX:fruit_kiwi|TX:fruit_kiwi")
+    );
     assert_eq!(got[0].2.as_deref(), Some("ordinary-data=TX:fruit_kiwi"));
 
     let updated = Engine.load(concat!(
@@ -81,10 +83,20 @@ fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
         "SecRuleUpdateActionById 93525 \"msg:'miss=%{MATCHED_VARS_NAMES}'\"\n",
     )).unwrap();
     let got = messages(&updated, b"/fruit").unwrap();
-    assert_eq!(got[0].1.as_deref(), Some("updated=TX:fruit_kiwi|TX:fruit_kiwi"));
+    assert_eq!(
+        got[0].1.as_deref(),
+        Some("updated=TX:fruit_kiwi|TX:fruit_kiwi")
+    );
     assert_eq!(got[0].2.as_deref(), Some("updated-data=TX:fruit_kiwi"));
     assert_eq!(got[1].1.as_deref(), Some("copy=TX:fruit_nectarine"));
-    assert_eq!(got.len(), 2, "missed rule and its updated message are not retained");
+    assert_eq!(
+        got.len(),
+        2,
+        "missed rule and its updated message are not retained"
+    );
     let fresh = messages(&updated, b"/fresh").unwrap();
-    assert_eq!(fresh, got, "fresh transactions evaluate only their own seeded TX labels");
+    assert_eq!(
+        fresh, got,
+        "fresh transactions evaluate only their own seeded TX labels"
+    );
 }
