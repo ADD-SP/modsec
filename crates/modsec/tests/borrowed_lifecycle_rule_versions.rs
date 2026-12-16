@@ -20,13 +20,25 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
     let uri = b"/bytes?raw=%ff";
     let request_body = [0xff, 0x00, b'R'];
     let response_body = [0xfe, 0x00, b'S'];
-    let request_headers: [Header<'_>; 1] = [Header {
-        name: b"X-Raw",
-        value: &[0xfd, 0, b'Q'],
-    }];
-    let response_headers: [Header<'_>; 1] = [Header {
-        name: b"X-Response",
-        value: &[0xfc, 0, b'P'],
+    let request_header_name = b"X-Fruit-Raw".to_vec();
+    let request_header_value = [0xfd, 0, b'Q'].to_vec();
+    let fruit_name = b"X-Fruit".to_vec();
+    let fruit_value = b"pear".to_vec();
+    let request_headers: Vec<Header<'_>> = vec![
+        Header {
+            name: &request_header_name,
+            value: &request_header_value,
+        },
+        Header {
+            name: &fruit_name,
+            value: &fruit_value,
+        },
+    ];
+    let response_header_name = b"X-Fruit-Response".to_vec();
+    let response_header_value = [0xfc, 0, b'P'].to_vec();
+    let response_headers: Vec<Header<'_>> = vec![Header {
+        name: &response_header_name,
+        value: &response_header_value,
     }];
     let request = Request::with_uri(method, uri)
         .with_headers(&request_headers)
@@ -57,6 +69,12 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
         let request_headers_ptr = request_headers.as_ptr() as usize;
         let response_body_ptr = response_body.as_ptr() as usize;
         let response_headers_ptr = response_headers.as_ptr() as usize;
+        let request_header_name_ptr = request_header_name.as_ptr() as usize;
+        let request_header_value_ptr = request_header_value.as_ptr() as usize;
+        let fruit_name_ptr = request_headers[1].name.as_ptr() as usize;
+        let fruit_value_ptr = request_headers[1].value.as_ptr() as usize;
+        let response_header_name_ptr = response_header_name.as_ptr() as usize;
+        let response_header_value_ptr = response_header_value.as_ptr() as usize;
 
         let worker = scope.spawn(move || {
             assert_eq!(
@@ -76,15 +94,41 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
                 response_body_ptr
             );
             assert_eq!(old_tx.request_body().unwrap(), &request_body);
-            assert_eq!(old_tx.request_headers()[0].name, request_headers[0].name);
-            assert_eq!(old_tx.request_headers()[0].value, request_headers[0].value);
+            assert_eq!(
+                old_tx.request_headers()[0].name.as_ptr() as usize,
+                request_header_name_ptr
+            );
+            assert_eq!(
+                old_tx.request_headers()[0].value.as_ptr() as usize,
+                request_header_value_ptr
+            );
+            assert_eq!(old_tx.request_headers()[0].name, b"X-Fruit-Raw");
+            assert_eq!(old_tx.request_headers()[0].value, &[0xfd, 0, b'Q']);
+            assert_eq!(
+                old_tx.request_headers()[1].name.as_ptr() as usize,
+                fruit_name_ptr
+            );
+            assert_eq!(
+                old_tx.request_headers()[1].value.as_ptr() as usize,
+                fruit_value_ptr
+            );
+            assert_eq!(old_tx.request_headers()[1].name, b"X-Fruit");
+            assert_eq!(old_tx.request_headers()[1].value, b"pear");
+            assert_eq!(
+                old_tx.response_headers().unwrap()[0].name.as_ptr() as usize,
+                response_header_name_ptr
+            );
+            assert_eq!(
+                old_tx.response_headers().unwrap()[0].value.as_ptr() as usize,
+                response_header_value_ptr
+            );
             assert_eq!(
                 old_tx.response_headers().unwrap()[0].value,
-                response_headers[0].value
+                &[0xfc, 0, b'P']
             );
             assert_eq!(
                 old_tx.response_headers().unwrap()[0].name,
-                response_headers[0].name
+                b"X-Fruit-Response"
             );
             assert_eq!(old_tx.response_body().unwrap(), &response_body);
             assert_eq!(
