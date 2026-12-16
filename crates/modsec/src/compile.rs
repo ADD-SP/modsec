@@ -1111,7 +1111,10 @@ pub(super) fn compile(
                         if !raw.starts_with(['\'', '"'])
                             && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
                         {
-                            return Err(LoadError::new(line, "unquoted equals in ordinary TX setvar literal value"));
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
                         }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
@@ -1831,7 +1834,10 @@ pub(super) fn compile(
                         if !raw_value.unwrap_or("").starts_with(['\'', '"'])
                             && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
                         {
-                            return Err(LoadError::new(line, "unquoted equals in ordinary TX setvar literal value"));
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
                         }
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
