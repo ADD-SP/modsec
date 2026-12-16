@@ -9,4 +9,4 @@ SecWebAppId fruit-orchard
 SecRule WEBAPPID "@streq fruit-orchard" "id:10001,phase:1,pass"
 ```
 
-当前加载器会明确拒绝空值或带引号的标识，不会静默忽略格式错误的指令。
+加载器会明确拒绝空标签、未闭合的双引号及多余操作数，不会静默忽略格式错误的指令。`LoadError::web_app_id_cause()` 返回强类型的 `WebAppIdError`；`Error::source()` 也会提供相同原因，无需解析显示文本。`diagnostic_range()` 返回原始物理源文件中的 UTF-8 字节位置；未闭合引号使用 EOF 点位置。

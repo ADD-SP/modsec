@@ -1,6 +1,102 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn rejected_webappid_operands_have_typed_causes_and_physical_ranges() {
+    use modsec::WebAppIdError;
+    use std::error::Error;
+
+    for (input, cause, operand) in [
+        (
+            "# poire é\r\nSecWebAppId \"\"",
+            WebAppIdError::EmptyQuotedValue,
+            "\"\"",
+        ),
+        (
+            "# poire é\r\nSecWebAppId \"Apple",
+            WebAppIdError::UnclosedQuote,
+            "\"Apple",
+        ),
+        (
+            "# poire é\r\nSecWebAppId \"Apple\" Pear",
+            WebAppIdError::TrailingOperand,
+            "Pear",
+        ),
+    ] {
+        let error = Engine.load(input).unwrap_err();
+        assert_eq!(error.web_app_id_cause(), Some(cause));
+        let source = Error::source(&error).expect("typed cause is chained");
+        assert_eq!(source.downcast_ref::<WebAppIdError>(), Some(&cause));
+        let start = input.rfind(operand).unwrap();
+        let range = error.diagnostic_range().expect("physical range");
+        let expected = if cause == WebAppIdError::UnclosedQuote {
+            input.len()..input.len()
+        } else {
+            start..start + operand.len()
+        };
+        assert_eq!(range.start.byte, expected.start);
+        assert_eq!(range.end.byte, expected.end);
+        assert_eq!(range.start.line, 2);
+        assert_eq!(
+            range.start.column,
+            expected.start - input.rfind('\n').unwrap()
+        );
+    }
+}
+
+#[test]
+fn webappid_ranges_survive_file_and_include_expansion() {
+    use modsec::WebAppIdError;
+    use std::{
+        error::Error,
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let dir = std::env::temp_dir().join(format!(
+        "webappid-range-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    let child = dir.join("child.conf");
+    let text = "# poire é\r\nSecWebAppId \"Apple\" Pear";
+    fs::write(&child, text).unwrap();
+    let file_error = Engine.load_file(&child).unwrap_err();
+    let file_error = Error::source(&file_error).unwrap();
+    let load_error = file_error.downcast_ref::<modsec::LoadError>().unwrap();
+    assert_eq!(
+        load_error.web_app_id_cause(),
+        Some(WebAppIdError::TrailingOperand)
+    );
+    assert_eq!(
+        load_error.diagnostic_range().unwrap().start.byte,
+        text.find("Pear").unwrap()
+    );
+
+    let root = dir.join("root.conf");
+    let parent = format!(
+        "# orchard é\r\nInclude {}\r\n",
+        child.file_name().unwrap().to_string_lossy()
+    );
+    let error = Engine
+        .load_with_source_and_includes(&parent, &root)
+        .unwrap_err();
+    let load_error = Error::source(&error).unwrap();
+    let load_error = load_error.downcast_ref::<modsec::LoadError>().unwrap();
+    assert_eq!(
+        load_error.web_app_id_cause(),
+        Some(WebAppIdError::TrailingOperand)
+    );
+    assert_eq!(
+        load_error.diagnostic_range().unwrap().start.byte,
+        text.find("Pear").unwrap()
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn webappid_bare_label_accepts_leading_whitespace_and_blank_lines() {
     for source in [
         "  SecWebAppId mango\n",
