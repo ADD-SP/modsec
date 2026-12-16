@@ -1433,6 +1433,27 @@ pub(super) fn request_headers(
                         usize::from(rule.severity.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:logdata") {
                         usize::from(rule.logdata.is_some())
+                    } else if selector
+                        .get(..6)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
+                        && selector
+                            .as_bytes()
+                            .get(6)
+                            .is_some_and(|separator| *separator == b':' || *separator == b'.')
+                    {
+                        let name = selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or("", |(_, name)| name);
+                        usize::from(
+                            global_binding
+                                .get_for(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        )
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_borrowed_values_with_context(
@@ -2714,13 +2735,15 @@ pub(super) fn request_headers(
                         Err(StateError::MissingVariable(_)) => Vec::new(),
                         Err(error) => return Err(TransactionError::State(error)),
                     };
-                    // Native v3.0.17 maps an absent/empty macro expansion to
-                    // the empty GLOBAL namespace (unlike the IP initializer).
-                    pending_global_key = Some(
-                        String::from_utf8(expanded)
-                            .map_err(|_| StateError::InvalidCollectionKey)?
-                            .to_ascii_lowercase(),
-                    );
+                    // Initcol changes the selector for following rules in this
+                    // phase. Retain pending state for terminating actions too.
+                    // Native v3.0.17 maps absent/empty macro expansion to the
+                    // empty GLOBAL namespace, unlike the IP initializer.
+                    let key = String::from_utf8(expanded)
+                        .map_err(|_| StateError::InvalidCollectionKey)?
+                        .to_ascii_lowercase();
+                    *global_collection_key = Some(key.clone());
+                    pending_global_key = Some(key);
                 }
                 RuleAction::InitResource { key } => {
                     let expanded =
