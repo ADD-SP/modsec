@@ -229,3 +229,46 @@ fn absent_debug_destination_keeps_default_silence() {
     tx.process_request_headers().unwrap();
     assert_eq!(tx.messages().len(), 1);
 }
+
+#[test]
+fn level_four_records_phase_two_ordinary_evaluation_only() {
+    let directory = temp_path("debug-phase-two");
+    fs::create_dir(&directory).unwrap();
+    let path = directory.join("debug.log");
+    let source = format!(
+        "SecDebugLogLevel 4\nSecDebugLog {}\nSecRuleEngine On\nSecRule ARGS_GET:fruit \"@streq apple\" \"id:731201,phase:2,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:731202,phase:2,pass,nolog\"\n",
+        path.display()
+    );
+    let rules = Engine.load(&source).unwrap();
+    for (method, fruit) in [("POST", "apple"), ("GET", "pear"), ("POST", "apple")] {
+        let args = [modsec::Argument {
+            name: b"fruit",
+            value: fruit.as_bytes(),
+        }];
+        let request = Request::new(method).with_argument_sources(Some(&args), None);
+        let mut tx = rules.transaction(request);
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+    }
+    let output = fs::read_to_string(&path).unwrap();
+    let records = output
+        .lines()
+        .filter(|line| line.contains("rule_evaluated:phase:2:"))
+        .collect::<Vec<_>>();
+    assert_eq!(records.len(), 6);
+    assert!(records[0].ends_with("rule:731201:matched:true"));
+    assert!(records[1].ends_with("rule:731202:matched:true"));
+    assert!(records[2].ends_with("rule:731201:matched:false"));
+    assert!(records[3].ends_with("rule:731202:matched:false"));
+    assert!(records[4].ends_with("rule:731201:matched:true"));
+    assert!(records[5].ends_with("rule:731202:matched:true"));
+    assert_ne!(
+        records[0].split_whitespace().next(),
+        records[2].split_whitespace().next()
+    );
+    assert_ne!(
+        records[2].split_whitespace().next(),
+        records[4].split_whitespace().next()
+    );
+    fs::remove_dir_all(directory).unwrap();
+}

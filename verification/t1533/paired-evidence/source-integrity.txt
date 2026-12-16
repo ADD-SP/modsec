@@ -1,0 +1,4 @@
+MATCH archive/source src/parser/seclang-scanner.ll
+MATCH archive/source src/parser/seclang-parser.yy
+MATCH archive/source src/actions/msg.cc
+MATCH archive/source src/actions/tag.cc

@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecDebugLogLevel 0
+SecDebugLog @DEBUG_PATH@
+SecRule ARGS_GET:fruit "@streq apple" "id:731201,phase:2,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:731202,phase:2,pass,nolog"

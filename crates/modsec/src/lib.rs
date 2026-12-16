@@ -3176,12 +3176,20 @@ impl Engine {
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
-                let update = statement::parse_action_update(text).map_err(|cause| {
+                let update = statement::parse_action_update_with_boundary(
+                    text,
+                    logical.reaches_source_eof(source_map.source()),
+                )
+                .map_err(|cause| {
                     declaration_parse_error(line, text, cause, &source_map, source_line)
                 })?;
+                let mut actions = update.actions.trim_matches('"').to_owned();
+                if !update.actions.starts_with('"') {
+                    actions.push_str(logical.terminal_ending(source_map.source()));
+                }
                 statements.push(compile::Statement::ActionUpdate {
                     rule_id: update.rule_id,
-                    actions: update.actions.trim_matches('"').to_owned(),
+                    actions,
                     line,
                 });
                 continue;
@@ -5908,6 +5916,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self.generated_unique_id.as_ref().map_or(request, |id| {
             request.with_effective_unique_id(id.as_bytes())
         });
+        let mut rule_outcomes = (phase == 2 && self.ruleset.debug_log.is_some()).then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -5944,11 +5953,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
-            None,
+            rule_outcomes.as_mut(),
         );
         self.enrich_message_context_origins(first_new_message);
+        let mut debug_write_error = None;
+        if let Some(outcomes) = rule_outcomes {
+            for (rule_id, matched) in outcomes {
+                if let Err(error) = self.write_debug_event(&format!(
+                    "rule_evaluated:phase:{phase}:rule:{rule_id}:matched:{matched}"
+                )) {
+                    debug_write_error = Some(error);
+                    break;
+                }
+            }
+        }
         match evaluated {
             Ok(outcome) => {
+                if let Some(error) = debug_write_error {
+                    self.processing_failed = true;
+                    return Err(error);
+                }
                 if phase != 2 && phase < 4 {
                     self.observe_phase_number(
                         phase,

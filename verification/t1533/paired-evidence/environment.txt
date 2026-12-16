@@ -1,0 +1,21 @@
+ea8edae322c816ce685e2eb65a50f2a05f28753a
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Linux d6be0455d11b 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+CARGO_BUILD_JOBS=2
+CARGO_HOME=/usr/local/cargo
+CARGO_PROFILE_TEST_DEBUG=0
+LD_LIBRARY_PATH=/usr/local/lib
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+RUSTC_WRAPPER=sccache
+RUSTUP_AUTO_INSTALL=0
+RUSTUP_HOME=/usr/local/rustup
+RUST_TEST_THREADS=2
+RUST_VERSION=1.100.1

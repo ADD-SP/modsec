@@ -133,6 +133,7 @@ impl<'a> SourceMap<'a> {
                     text: std::mem::take(&mut text),
                     origins: std::mem::take(&mut origins),
                     eof_origin,
+                    record_end: start + part.len(),
                     start: first,
                 });
                 continuing = false;
@@ -146,6 +147,7 @@ impl<'a> SourceMap<'a> {
                 text,
                 origins,
                 eof_origin: eof,
+                record_end: eof,
                 start: if continuing { first } else { eof },
             });
         }
@@ -190,8 +192,49 @@ impl<'a> SourceMap<'a> {
         if let Some(record) = pending {
             out.push(record);
         }
-        out
+        // Native v3.0.17's bare metadata operand is a single free-text field:
+        // when another bare action-update directive immediately follows, its
+        // physical bytes are part of that operand, not another directive.
+        // Keep this narrowly within the generated statement stream; quoted
+        // operands and other declaration kinds retain their normal boundaries.
+        let mut merged: Vec<LogicalLine> = Vec::with_capacity(out.len());
+        for line in out {
+            let joins_update = merged.last().is_some_and(|previous| {
+                bare_action_update(previous.text()) && bare_action_update(line.text())
+            });
+            if joins_update {
+                let previous = merged.last_mut().expect("checked above");
+                let gap_start = previous.origins.last().map_or(previous.start, |v| v + 1);
+                previous.text.push_str(&self.source[gap_start..line.start]);
+                previous.origins.extend(gap_start..line.start);
+                previous.text.push_str(&line.text);
+                previous.origins.extend(line.origins);
+                previous.eof_origin = line.eof_origin;
+                previous.record_end = line.record_end;
+            } else {
+                merged.push(line);
+            }
+        }
+        merged
     }
+}
+
+fn bare_action_update(text: &str) -> bool {
+    let Some((name, rest)) = text.split_once(char::is_whitespace) else {
+        return false;
+    };
+    if !name.eq_ignore_ascii_case("SecRuleUpdateActionById") {
+        return false;
+    }
+    let mut fields = rest.split_whitespace();
+    let _id = fields.next();
+    fields.next().is_some_and(|action| {
+        ["msg:", "tag:"].iter().any(|prefix| {
+            action
+                .get(..prefix.len())
+                .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+        })
+    })
 }
 
 fn signature_quote_open(text: &str) -> bool {
@@ -222,6 +265,7 @@ pub struct LogicalLine {
     text: String,
     origins: Vec<usize>,
     eof_origin: usize,
+    record_end: usize,
     start: usize,
 }
 impl LogicalLine {
@@ -231,10 +275,19 @@ impl LogicalLine {
     pub fn start_byte(&self) -> usize {
         self.start
     }
-    /// Whether the source bytes represented by this logical line end at the
-    /// actual end of the document (rather than at a physical line boundary).
+    /// Whether represented source bytes end at the actual document boundary.
     pub fn ends_at_source_eof(&self, source_len: usize) -> bool {
         self.eof_origin == source_len
+    }
+    /// Whether this logical record reaches the end of its physical source.
+    pub(crate) fn reaches_source_eof(&self, source: &str) -> bool {
+        self.record_end == source.len()
+    }
+    /// Return the physical record terminator when this logical record ends at
+    /// its physical boundary (including a final LF or CRLF).
+    pub(crate) fn terminal_ending<'s>(&self, source: &'s str) -> &'s str {
+        let content_end = self.origins.last().map_or(self.start, |offset| offset + 1);
+        source.get(content_end..self.record_end).unwrap_or("")
     }
     /// Byte offset immediately after this logical line's source content.
     pub fn content_end_byte(&self) -> usize {

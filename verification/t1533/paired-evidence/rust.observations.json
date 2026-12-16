@@ -1,0 +1,3380 @@
+[
+  {
+    "path": "fixtures/bare-absent-msg-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/bare-absent-msg-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/bare-absent-msg-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/bare-absent-tag-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/bare-absent-tag-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/bare-absent-tag-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/bare-before-declaration-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-before-declaration-crlf.conf\", source: LoadError { line: 2, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 58, line: 2, column: 41 }, end: Position { byte: 58, line: 2, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-before-declaration-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-before-declaration-lf.conf\", source: LoadError { line: 2, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 57, line: 2, column: 41 }, end: Position { byte: 57, line: 2, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-before-declaration-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-before-declaration-noeol.conf\", source: LoadError { line: 2, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 57, line: 2, column: 41 }, end: Position { byte: 57, line: 2, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-declared-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-declared-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 146, line: 3, column: 41 }, end: Position { byte: 146, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-declared-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-declared-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-declared-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-declared-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-empty-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-empty-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 123, line: 3, column: 41 }, end: Position { byte: 123, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-empty-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-empty-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-empty-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-empty-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-absent-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-absent-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 122, line: 3, column: 40 }, end: Position { byte: 122, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-absent-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-absent-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-absent-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-absent-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-msg-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-msg-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 122, line: 3, column: 40 }, end: Position { byte: 122, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-msg-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-msg-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-msg-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-msg-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-tag-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-tag-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 122, line: 3, column: 40 }, end: Position { byte: 122, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-tag-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-tag-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/bare-repeated-tag-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/bare-repeated-tag-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }"
+  },
+  {
+    "path": "fixtures/baseline-declared-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/baseline-declared-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/baseline-declared-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/baseline-empty-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/baseline-empty-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/baseline-empty-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/missing-eof-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/missing-eof-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 83, line: 3, column: 1 }, end: Position { byte: 83, line: 3, column: 1 } }), parse_cause: Some(ParseError { offset: 0 }) } }"
+  },
+  {
+    "path": "fixtures/missing-eof-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/missing-eof-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 81, line: 3, column: 1 }, end: Position { byte: 81, line: 3, column: 1 } }), parse_cause: Some(ParseError { offset: 0 }) } }"
+  },
+  {
+    "path": "fixtures/missing-eof-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/missing-eof-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 81, line: 3, column: 1 }, end: Position { byte: 81, line: 3, column: 1 } }), parse_cause: Some(ParseError { offset: 0 }) } }"
+  },
+  {
+    "path": "fixtures/missing-followed-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/missing-followed-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 112, line: 3, column: 30 }, end: Position { byte: 112, line: 3, column: 30 } }), parse_cause: Some(ParseError { offset: 29 }) } }"
+  },
+  {
+    "path": "fixtures/missing-followed-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/missing-followed-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 110, line: 3, column: 30 }, end: Position { byte: 110, line: 3, column: 30 } }), parse_cause: Some(ParseError { offset: 29 }) } }"
+  },
+  {
+    "path": "fixtures/missing-followed-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/missing-followed-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 110, line: 3, column: 30 }, end: Position { byte: 110, line: 3, column: 30 } }), parse_cause: Some(ParseError { offset: 29 }) } }"
+  },
+  {
+    "path": "fixtures/quoted-before-declaration-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-before-declaration-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-before-declaration-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-declared-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-declared-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-declared-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-empty-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-empty-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-empty-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-repeated-absent-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-repeated-absent-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/quoted-repeated-absent-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": [
+              "date",
+              "date"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-bare-followed-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-msg-declared-bare-followed-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 146, line: 3, column: 41 }, end: Position { byte: 146, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-msg-declared-bare-followed-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-msg-declared-bare-followed-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-msg-declared-bare-followed-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-msg-declared-bare-followed-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-msg-declared-bare-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-bare-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-bare-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-quoted-followed-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-quoted-followed-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-quoted-followed-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-quoted-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-quoted-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-declared-quoted-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-bare-followed-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-msg-empty-bare-followed-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 123, line: 3, column: 41 }, end: Position { byte: 123, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-msg-empty-bare-followed-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-msg-empty-bare-followed-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-msg-empty-bare-followed-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-msg-empty-bare-followed-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-msg-empty-bare-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry\r\n",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry\r\n",
+            "data": "",
+            "tags": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-bare-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry\n",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry\n",
+            "data": "",
+            "tags": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-bare-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-quoted-followed-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-quoted-followed-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-quoted-followed-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-quoted-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-quoted-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-msg-empty-quoted-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "cherry",
+            "data": "",
+            "tags": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-bare-followed-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-tag-declared-bare-followed-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 146, line: 3, column: 41 }, end: Position { byte: 146, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-tag-declared-bare-followed-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-tag-declared-bare-followed-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-tag-declared-bare-followed-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-tag-declared-bare-followed-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-tag-declared-bare-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry\r\n"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry\r\n"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-bare-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry\n"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry\n"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-bare-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-quoted-followed-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-quoted-followed-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-quoted-followed-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-quoted-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-quoted-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-declared-quoted-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "apple",
+            "data": "",
+            "tags": [
+              "plum",
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-bare-followed-crlf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-tag-empty-bare-followed-crlf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 123, line: 3, column: 41 }, end: Position { byte: 123, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-tag-empty-bare-followed-lf.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-tag-empty-bare-followed-lf.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-tag-empty-bare-followed-noeol.conf",
+    "accepted": false,
+    "transactions": [],
+    "error": "RuleAt { path: \"/tmp/paired805/fixtures/single-tag-empty-bare-followed-noeol.conf\", source: LoadError { line: 3, message: \"invalid declaration syntax\", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }"
+  },
+  {
+    "path": "fixtures/single-tag-empty-bare-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry\r\n"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry\r\n"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-bare-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry\n"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry\n"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-bare-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-quoted-followed-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-quoted-followed-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-quoted-followed-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 2,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          },
+          {
+            "id": 42381,
+            "message": "banana",
+            "data": "",
+            "tags": [
+              "pear"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-quoted-terminal-crlf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-quoted-terminal-lf.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "fixtures/single-tag-empty-quoted-terminal-noeol.conf",
+    "accepted": true,
+    "transactions": [
+      {
+        "marker": "positive",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      },
+      {
+        "marker": "miss",
+        "method": "POST",
+        "outcome": "Ok(Continue)",
+        "message_count": 0,
+        "messages": []
+      },
+      {
+        "marker": "fresh",
+        "method": "GET",
+        "outcome": "Ok(Continue)",
+        "message_count": 1,
+        "messages": [
+          {
+            "id": 42380,
+            "message": "",
+            "data": "",
+            "tags": [
+              "cherry"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

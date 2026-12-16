@@ -1,0 +1,7 @@
+LOAD accepted
+CALL tx=1 phase=1 result=Ok(Continue)
+CALL tx=1 phase=2 result=Ok(Continue) retained=0
+CALL tx=2 phase=1 result=Ok(Continue)
+CALL tx=2 phase=2 result=Ok(Continue) retained=0
+CALL tx=3 phase=1 result=Ok(Continue)
+CALL tx=3 phase=2 result=Ok(Continue) retained=0
