@@ -1,0 +1,15 @@
+load=ok
+transaction=GET headers=Ok(Continue)
+144523|apple|
+144524|melon|lime
+transaction=POST headers=Ok(Continue)
+144522|plum|data-pear
+144523|apple|
+144524|melon|lime
+transaction=GET headers=Ok(Continue)
+144523|apple|
+144524|melon|lime
+transaction=POST headers=Ok(Continue)
+144522|plum|data-pear
+144523|apple|
+144524|melon|lime

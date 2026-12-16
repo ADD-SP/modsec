@@ -58,3 +58,24 @@ fn rule_message_absent_is_not_a_candidate_and_selector_case_is_insensitive() {
         }
     );
 }
+
+#[test]
+fn dynamic_rule_message_predicate_uses_current_tx_metadata() {
+    let source = include_str!("../../../verification/gaps/RULE-MSG-DIRECT-001/fruit.conf");
+    let rules = Engine.load(source).unwrap();
+    for method in ["GET", "POST", "GET", "POST"] {
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/fruit"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect();
+        let expected: &[u64] = if method == "POST" {
+            &[144520, 144521, 144522, 144523, 144524]
+        } else {
+            &[144521, 144523, 144524]
+        };
+        assert_eq!(ids, expected, "fresh {method} transaction");
+    }
+}
