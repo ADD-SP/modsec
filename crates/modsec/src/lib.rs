@@ -3545,40 +3545,44 @@ impl Engine {
                         start.path == terminal.path
                             && std::sync::Arc::ptr_eq(&start.source, &terminal.source)
                     });
-                    starts_in_same_file.then(|| terminal_suffix(&terminal.source, terminal.bytes.end)).flatten().map(|mut suffix| {
-                        // Include expansion retains an empty origin record for
-                        // each directive. Native's terminal scanner observes
-                        // that directive's physical line ending after the
-                        // included document's own terminal bytes.
-                        if suffix.is_empty() {
-                            let terminal_index = source_map
-                                .position(logical.content_end_byte())
-                                .ok()
-                                .map(|position| position.line.saturating_sub(1));
-                            if let Some(parent) = terminal_index
-                                .and_then(|index| origins.get(..index))
-                                .and_then(|prior| {
-                                    prior.iter().rev().find(|line| {
-                                        line.text.is_empty() && line.path != terminal.path
+                    starts_in_same_file
+                        .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
+                        .flatten()
+                        .map(|mut suffix| {
+                            // Include expansion retains an empty origin record for
+                            // each directive. Native's terminal scanner observes
+                            // that directive's physical line ending after the
+                            // included document's own terminal bytes.
+                            if suffix.is_empty() {
+                                let terminal_index = source_map
+                                    .position(logical.content_end_byte())
+                                    .ok()
+                                    .map(|position| position.line.saturating_sub(1));
+                                if let Some(parent) = terminal_index
+                                    .and_then(|index| origins.get(..index))
+                                    .and_then(|prior| {
+                                        prior.iter().rev().find(|line| {
+                                            line.text.is_empty() && line.path != terminal.path
+                                        })
                                     })
-                                })
-                            {
-                                let end = parent.bytes.end;
-                                let after =
-                                    end + usize::from(
-                                        parent.source.as_bytes().get(end) == Some(&b'\r'),
-                                    ) + usize::from(
-                                        parent.source.as_bytes().get(
-                                            end + usize::from(
-                                                parent.source.as_bytes().get(end) == Some(&b'\r'),
-                                            ),
-                                        ) == Some(&b'\n'),
-                                    );
-                                suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                {
+                                    let end = parent.bytes.end;
+                                    let after =
+                                        end + usize::from(
+                                            parent.source.as_bytes().get(end) == Some(&b'\r'),
+                                        ) + usize::from(
+                                            parent.source.as_bytes().get(
+                                                end + usize::from(
+                                                    parent.source.as_bytes().get(end)
+                                                        == Some(&b'\r'),
+                                                ),
+                                            ) == Some(&b'\n'),
+                                        );
+                                    suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                }
                             }
-                        }
-                        suffix
-                    })
+                            suffix
+                        })
                 })
             } else {
                 terminal_suffix(source, logical.content_end_byte())
