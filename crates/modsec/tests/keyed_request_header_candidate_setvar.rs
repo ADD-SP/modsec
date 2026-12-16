@@ -135,13 +135,31 @@ fn keyed_header_replay_composes_with_expanded_global_setvar_and_binding() {
         .unwrap()
         .with_global_state(&globals);
     let headers = [
-        Header { name: b"X-Fruit", value: b"apple" },
-        Header { name: b"x-fruit", value: b"pear" },
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"x-fruit",
+            value: b"pear",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 454, rule_id: 92354 });
-    assert_eq!(tx.tx_get("trace").unwrap(), Some(b"start>REQUEST_HEADERS:x-fruit~pear>REQUEST_HEADERS:X-Fruit~apple".as_slice()));
-    assert_eq!(globals.bind().get_for("fruit", "label").unwrap().as_deref(), Some(b"apple".as_slice()));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 454,
+            rule_id: 92354
+        }
+    );
+    assert_eq!(
+        tx.tx_get("trace").unwrap(),
+        Some(b"start>REQUEST_HEADERS:x-fruit~pear>REQUEST_HEADERS:X-Fruit~apple".as_slice())
+    );
+    assert_eq!(
+        globals.bind().get_for("fruit", "label").unwrap().as_deref(),
+        Some(b"apple".as_slice())
+    );
 }
 
 #[test]
