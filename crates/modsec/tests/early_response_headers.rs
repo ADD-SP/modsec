@@ -1,0 +1,70 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+#[test]
+fn attached_headers_are_available_to_phases_one_and_two_only_after_attachment() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:X-Fruit \"@streq pear\" \"id:981301,phase:1,pass,setvar:TX.early=seen\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES:X-Fruit \"@streq X-Fruit\" \"id:981302,phase:2,pass,setvar:TX.late=seen\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("early").unwrap(), None);
+    tx.attach_response_headers(&headers).unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("early").unwrap(), None);
+    assert_eq!(tx.tx_get("late").unwrap(), Some(b"seen".as_slice()));
+    let values = tx.readback(b"RESPONSE_HEADERS:x-fruit").unwrap().unwrap();
+    assert_eq!(values.len(), 2);
+    assert_eq!(values[0].bytes.as_ref(), b"apple");
+    assert_eq!(values[1].bytes.as_ref(), b"pear");
+    let names = tx.readback(b"RESPONSE_HEADERS_NAMES").unwrap().unwrap();
+    assert_eq!(names.len(), 3);
+    assert_eq!(tx.response_headers_count(), Some(3));
+}
+
+#[test]
+fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981311,phase:1,pass,setvar:TX.count=two\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES:X-Note \"@streq X-Note\" \"id:981312,phase:1,pass,setvar:TX.name=present\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Note",
+            value: b"green",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("count").unwrap(), Some(b"two".as_slice()));
+    assert_eq!(tx.tx_get("name").unwrap(), Some(b"present".as_slice()));
+    let empty_rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut empty = empty_rules.transaction(Request::new("GET").with_response_headers(&[]));
+    empty.process_request_headers().unwrap();
+    assert_eq!(empty.readback(b"RESPONSE_HEADERS").unwrap(), Some(vec![]));
+    assert_eq!(empty.response_headers_count(), Some(0));
+}

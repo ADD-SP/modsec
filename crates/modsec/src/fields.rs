@@ -493,10 +493,12 @@ impl<'a> Request<'a> {
         self
     }
 
-    /// Hide response headers and protocol until the response-header phase.
-    pub(crate) fn without_response_headers_and_protocol(mut self) -> Self {
-        self.response_headers = None;
+    /// Hide response metadata except for host-attached headers, which native
+    /// phase 1/2 collection lookup can observe once the host has attached them.
+    pub(crate) fn without_response_status_protocol_and_body(mut self) -> Self {
+        self.response_status = None;
         self.response_protocol = None;
+        self.response_body = None;
         self
     }
 
