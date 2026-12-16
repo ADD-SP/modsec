@@ -10,6 +10,8 @@ It creates only the five ordinary synthetic cases declared by `fruit_batch_ledge
 
 `test_decoder_to_paired_ledger_rejects_repeated_first_frame` uses a synthetic three-operator batch and injects the first valid wire frame three times. It exercises the real native frame decoder, native projection, and paired ledger: only row zero is measured; rows one and two retain correlation errors/raw frames and remain unavailable. This complements the projection unit KAT without arbitrary corpus execution.
 
+`test_decoder_to_paired_ledger_retains_missing_count_and_truncation` uses only two synthetic operator requests and injects empty/missing-count and unterminated output. Each request remains represented as unavailable, raw received bytes are retained when present, and the paired ledger counts zero measurements. A decoder batch error is never converted into a verdict.
+
 Before and after the native producer call, admitted source files are re-read and checked against saved bytes/digests and the discovery inventory. The negative KAT mutates and removes a source and confirms neither is accepted as a measurement.
 
 The producer path also accepts sparse per-file projections: selected cases carry source ordinals rather than compacted request indices. `test_sparse_operator_projection_keeps_original_file_ordinals` places an unsupported JSON row between two synthetic operators and runs both component producers, checking the original ordinals and effective inputs. The older legacy indexed pipeline remains positional and is not retrofitted by this bounded increment.
