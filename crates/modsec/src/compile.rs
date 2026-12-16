@@ -428,6 +428,7 @@ pub(super) fn compile(
                     version: None,
                     revision: None,
                     severity: None,
+                    severity_updates: Vec::new(),
                     default_severity: None,
                     accuracy: None,
                     maturity: None,
@@ -1156,6 +1157,7 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    severity_updates: Vec::new(),
                     default_severity: phase_defaults[(phase.clamp(1, 5) as usize) - 1]
                         .as_ref()
                         .and_then(|d| d.1.severity.clone()),
@@ -2433,6 +2435,7 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    severity_updates: Vec::new(),
                     default_severity: inherited_default.and_then(|d| d.1.severity.clone()),
                     accuracy,
                     maturity,
@@ -2462,6 +2465,9 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            if let Some(severity) = severity.as_ref() {
+                rule.severity_updates.push(severity.clone());
+            }
             rule.tags.extend(tags);
             if let Some(message) = message
                 && !explicit_message_ids.contains(&rule_id)
