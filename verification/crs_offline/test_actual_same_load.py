@@ -41,6 +41,29 @@ class ActualLoadFieldTests(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(RuntimeError):
                 fields(output)
 
+    def test_rejects_valid_plus_malformed_duplicates_in_both_formats(self):
+        rust = ("load_instance=r engine_on=Some(true) groups=1 groups_by_phase=[1] "
+                "invalid_phase=0 id_multiset_sha256=" + "d" * 64 +
+                " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
+                "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "
+                "response_body_access=Some(false)")
+        native = ("load_instance=n unique_nonmarkers=1 groups_by_phase=1,2,3 "
+                  "invalid_phase=0 ids_sha256=" + "e" * 64 +
+                  " missing_ids=0 chains=0 settings=On,Off,1,1,On")
+        malformed = (
+            rust + " groups=bogus",
+            rust + " groups_by_phase=[x]",
+            rust + " id_multiset_sha256=bad",
+            rust + " request_body_limit=Some(nope)",
+            native + " unique_nonmarkers=bogus",
+            native + " groups_by_phase=1,x",
+            native + " ids_sha256=bad",
+            native + " settings=On,Off,bad,1,On",
+        )
+        for output in malformed:
+            with self.subTest(output=output), self.assertRaises(RuntimeError):
+                fields(output)
+
 
 if __name__ == "__main__":
     unittest.main()

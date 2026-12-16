@@ -15,7 +15,13 @@ HERE = Path(__file__).resolve().parent
 
 def fields(output):
     """Parse a complete known client record, retaining all observed aggregates."""
-    def one(pattern, name):
+    def one(pattern, name, keys=None):
+        # Count field labels independently of value validity: a good copy must
+        # not hide a malformed second occurrence from the value regex.
+        keys = keys or (name,)
+        labels = re.findall(r"(?<!\S)(?:" + "|".join(map(re.escape, keys)) + r")=", output)
+        if len(labels) != 1:
+            raise RuntimeError("client omitted or duplicated required measurement: " + name)
         found = re.findall(pattern, output)
         if len(found) != 1:
             raise RuntimeError("client omitted or contradicted required measurement: " + name)
