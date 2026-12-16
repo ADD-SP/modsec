@@ -1,0 +1,8 @@
+/fruit?a=PeAr&empty=
+/fruit?a=guava&empty=
+/fruit?empty=
+/fruit
+/fruit?a=&empty=
+/fruit?a=PeAr&empty=
+/fruit?a=guava&empty=
+/fruit
