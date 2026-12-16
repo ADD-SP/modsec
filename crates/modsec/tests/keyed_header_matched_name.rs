@@ -54,6 +54,9 @@ fn response_keyed_header_reports_physical_name_and_candidate_bytes() {
             );
         }
     }
+    let (outcome, messages) = response_run(&[]);
+    assert_eq!(outcome, Outcome::Continue);
+    assert!(messages.is_empty());
 }
 
 #[test]
@@ -76,6 +79,27 @@ fn duplicate_keyed_headers_choose_the_first_matching_candidate_in_input_order() 
         assert_eq!(
             tx.messages()[0].logdata.as_deref(),
             Some("REQUEST_HEADERS:X-Fruit-Stand=apple")
+        );
+    }
+}
+
+#[test]
+fn duplicate_response_header_matching_value_retains_its_own_spelling() {
+    let upper_miss = Header {
+        name: b"X-Fruit-Stand",
+        value: b"pear",
+    };
+    let lower_match = Header {
+        name: b"x-fruit-stand",
+        value: b"apple",
+    };
+    for headers in [[upper_miss, lower_match], [lower_match, upper_miss]] {
+        let (outcome, messages) = response_run(&headers);
+        assert_eq!(outcome, Outcome::Continue);
+        assert_eq!(messages.len(), 1);
+        assert_eq!(
+            messages[0].logdata.as_deref(),
+            Some("RESPONSE_HEADERS:x-fruit-stand=apple")
         );
     }
 }
