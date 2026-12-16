@@ -2506,9 +2506,9 @@ pub(super) fn request_headers(
                                         .iter()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice()))
                                         .collect();
-                                    // The native keyed request-header selector
-                                    // retains the normal first match, but TX
-                                    // writes replay candidates in reverse order.
+                                    // Native keyed request-header TX replay
+                                    // reverses the complete candidate effect:
+                                    // name and value remain associated.
                                     let keyed_request_header = matches!(rule.condition,
                                         RuleCondition::RequestVariables { ref selectors, .. }
                                             if selectors.iter().all(|selector| {
@@ -2534,13 +2534,10 @@ pub(super) fn request_headers(
                                                     name.eq_ignore_ascii_case(key).then_some(i)
                                                 })
                                                 .collect();
-                                            let values: Vec<_> = indexes
-                                                .iter()
-                                                .map(|&i| effects[i].0)
-                                                .rev()
-                                                .collect();
-                                            for (&i, value) in indexes.iter().zip(values) {
-                                                effects[i].0 = value;
+                                            let candidates: Vec<_> =
+                                                indexes.iter().map(|&i| effects[i]).rev().collect();
+                                            for (&i, candidate) in indexes.iter().zip(candidates) {
+                                                effects[i] = candidate;
                                                 done[i] = true;
                                             }
                                         }
