@@ -27,7 +27,10 @@ fn initcol_global_binding_takes_effect_after_the_current_action_list() {
             .filter_map(|message| message.message.as_deref())
             .collect();
         assert_eq!(messages, ["bound-value"]);
-        assert_eq!(host.get_for("fruit", "label").unwrap(), Some(b"Tamarind".to_vec()));
+        assert_eq!(
+            host.get_for("fruit", "label").unwrap(),
+            Some(b"Tamarind".to_vec())
+        );
         assert_eq!(host.get_for("", "label").unwrap(), Some(b"seed".to_vec()));
     }
 }
