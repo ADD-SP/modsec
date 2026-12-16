@@ -1,0 +1,25 @@
+load=accepted
+case=upper input="upper\t0\tX-Label=KIWI"
+snapshot=upper:0 tx=1 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=upper:1 tx=1 messages=1
+record=upper:1:0 associated=true phase=1 id=197111 message=RuleMessage { rule_id: 197111, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/transformed.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=upper:2 tx=1 messages=1
+record=upper:2:0 associated=true phase=1 id=197111 message=RuleMessage { rule_id: 197111, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/transformed.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=upper:3 tx=1 messages=1
+record=upper:3:0 associated=true phase=1 id=197111 message=RuleMessage { rule_id: 197111, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/transformed.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=upper:4 tx=1 messages=1
+record=upper:4:0 associated=true phase=1 id=197111 message=RuleMessage { rule_id: 197111, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/transformed.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=upper:5 tx=1 messages=1
+record=upper:5:0 associated=true phase=1 id=197111 message=RuleMessage { rule_id: 197111, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/transformed.conf", line: 3 }) } reason=None
+out_of_range_reason=None

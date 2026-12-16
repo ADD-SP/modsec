@@ -205,6 +205,51 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
     }
 }
 
+fn header_streq_reason(
+    rule: &Rule,
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+) -> Option<crate::MatchReason> {
+    let mut leaves = conditions(&rule.condition);
+    let (leaf, transformations, _, _) = leaves.next()?;
+    if leaves.next().is_some() || matched_values.len() != 1 {
+        return None;
+    }
+    let transformations = transformations.unwrap_or(&rule.transformations);
+    let RuleCondition::RequestVariables {
+        selectors,
+        operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+        parameter,
+        negated: false,
+        ..
+    } = leaf
+    else {
+        return None;
+    };
+    if !transformations.is_empty() || selectors.len() != 1 || parameter.contains("%{") {
+        return None;
+    }
+    let selector = selectors[0].as_bytes();
+    let colon = selector.iter().position(|byte| *byte == b':')?;
+    let (family, rest) = selector.split_at(colon);
+    let key = rest.get(1..)?;
+    if !family.eq_ignore_ascii_case(b"REQUEST_HEADERS") || key.is_empty() {
+        return None;
+    }
+    let (matched, matched_name) = &matched_values[0];
+    let separator = matched_name.iter().position(|byte| *byte == b':')?;
+    if !matched_name[..separator].eq_ignore_ascii_case(b"REQUEST_HEADERS")
+        || !matched_name[separator + 1..].eq_ignore_ascii_case(key)
+        || matched.as_slice() != parameter.as_bytes()
+    {
+        return None;
+    }
+    Some(crate::MatchReason::RequestHeaderEquals {
+        matched_name: matched_name.clone(),
+        matched: matched.clone(),
+        expected: parameter.as_bytes().to_vec(),
+    })
+}
+
 fn ordinary_debug_rule(rule: &Rule) -> bool {
     !rule.chain
         && !rule.continuation_member
@@ -3452,7 +3497,10 @@ pub(super) fn request_headers(
                     1
                 };
                 for _ in 0..repeat_count {
-                    message_match_reasons.push(method_streq_reason(rule, request.method()));
+                    message_match_reasons.push(
+                        method_streq_reason(rule, request.method())
+                            .or_else(|| header_streq_reason(rule, matched_values)),
+                    );
                     messages.push(message.clone());
                     message_logdata_bytes.push(retained_logdata_bytes.clone());
                     message_text_bytes.push(retained_message_bytes.clone());
