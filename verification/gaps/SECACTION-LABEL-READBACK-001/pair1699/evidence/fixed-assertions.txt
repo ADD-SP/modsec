@@ -1,0 +1,1 @@
+PASS six missing-TX controls: native omission reproduced; corrected Rust omits only event; all six load; fresh state and six phase returns retained. Four reconstructed larger cases preserve later IDs 977202/977203/977205 and present-empty TX readbacks.

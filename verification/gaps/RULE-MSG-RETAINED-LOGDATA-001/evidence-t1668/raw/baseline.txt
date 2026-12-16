@@ -1,0 +1,372 @@
+commit f24ff26208b1861fdd9dc94274d4beec6be1b164
+Merge: e5a6ab3b e3f702d8
+Author: kon-swarm[bot] <368422889+kon-swarm[bot]@users.noreply.github.com>
+Date:   Wed Dec 16 07:57:39 2026 +0000
+
+    Merge pull request #861 from ADD-SP/kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-1664
+    
+    Expand unknown RULE members as empty in retained logdata
+
+ crates/modsec/src/state.rs                         |   20 +
+ .../modsec/tests/current_rule_dynamic_logdata.rs   |   53 +
+ verification/gaps/evidence/T1664/README.md         |   34 +
+ verification/gaps/evidence/T1664/build.sh          |   14 +
+ .../gaps/evidence/T1664/clients/native.cpp         |   25 +
+ verification/gaps/evidence/T1664/clients/rust.rs   |   16 +
+ verification/gaps/evidence/T1664/comparison.json   |  186 +
+ verification/gaps/evidence/T1664/environment.sh    |    4 +
+ .../evidence/T1664/fixtures/action-assignment.conf |    3 +
+ .../fixtures/action-assignment_extra_equals.conf   |    3 +
+ .../gaps/evidence/T1664/fixtures/action-case.conf  |    3 +
+ .../gaps/evidence/T1664/fixtures/action-colon.conf |    3 +
+ .../gaps/evidence/T1664/fixtures/action-dot.conf   |    3 +
+ .../gaps/evidence/T1664/fixtures/action-empty.conf |    3 +
+ .../evidence/T1664/fixtures/action-empty_dot.conf  |    3 +
+ .../T1664/fixtures/action-empty_macro.conf         |    3 +
+ .../evidence/T1664/fixtures/action-literal.conf    |    3 +
+ .../evidence/T1664/fixtures/action-method.conf     |    3 +
+ .../gaps/evidence/T1664/fixtures/action-msg.conf   |    3 +
+ .../evidence/T1664/fixtures/action-omitted.conf    |    3 +
+ .../evidence/T1664/fixtures/action-original.conf   |    3 +
+ .../gaps/evidence/T1664/fixtures/action-rev.conf   |    3 +
+ .../T1664/fixtures/action-unclosed_empty.conf      |    3 +
+ .../T1664/fixtures/action-unclosed_method.conf     |    3 +
+ .../T1664/fixtures/action-unclosed_omitted.conf    |    3 +
+ .../T1664/fixtures/action-unclosed_unknown.conf    |    3 +
+ .../T1664/fixtures/action-unclosed_wrong.conf      |    3 +
+ .../evidence/T1664/fixtures/action-unknown.conf    |    3 +
+ .../gaps/evidence/T1664/fixtures/action-upper.conf |    3 +
+ .../T1664/fixtures/action-wrong_context.conf       |    3 +
+ .../T1664/fixtures/action-wrong_family.conf        |    3 +
+ .../gaps/evidence/T1664/fixtures/input.txt         |    4 +
+ .../evidence/T1664/fixtures/rule-assignment.conf   |    3 +
+ .../fixtures/rule-assignment_extra_equals.conf     |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-case.conf    |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-colon.conf   |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-dot.conf     |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-empty.conf   |    3 +
+ .../evidence/T1664/fixtures/rule-empty_dot.conf    |    3 +
+ .../evidence/T1664/fixtures/rule-empty_macro.conf  |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-literal.conf |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-method.conf  |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-msg.conf     |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-omitted.conf |    3 +
+ .../evidence/T1664/fixtures/rule-original.conf     |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-rev.conf     |    3 +
+ .../T1664/fixtures/rule-unclosed_empty.conf        |    3 +
+ .../T1664/fixtures/rule-unclosed_method.conf       |    3 +
+ .../T1664/fixtures/rule-unclosed_omitted.conf      |    3 +
+ .../T1664/fixtures/rule-unclosed_unknown.conf      |    3 +
+ .../T1664/fixtures/rule-unclosed_wrong.conf        |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-unknown.conf |    3 +
+ .../gaps/evidence/T1664/fixtures/rule-upper.conf   |    3 +
+ .../T1664/fixtures/rule-wrong_context.conf         |    3 +
+ .../evidence/T1664/fixtures/rule-wrong_family.conf |    3 +
+ verification/gaps/evidence/T1664/generate.py       |   20 +
+ .../gaps/evidence/T1664/locks/client-post.lock     |  339 ++
+ .../gaps/evidence/T1664/locks/client-pre.lock      |  339 ++
+ .../gaps/evidence/T1664/locks/project.lock         |  360 ++
+ verification/gaps/evidence/T1664/normalized.json   | 5340 ++++++++++++++++++++
+ verification/gaps/evidence/T1664/raw/build-a51.log |   82 +
+ .../gaps/evidence/T1664/raw/build-locked.log       |    4 +
+ verification/gaps/evidence/T1664/raw/build.log     |   82 +
+ .../gaps/evidence/T1664/raw/cargo-config.toml      |    2 +
+ .../gaps/evidence/T1664/raw/cargo-metadata.json    |    1 +
+ .../gaps/evidence/T1664/raw/clone-post.log         |    3 +
+ verification/gaps/evidence/T1664/raw/clone-pre.log |    3 +
+ verification/gaps/evidence/T1664/raw/commands.log  |  138 +
+ .../gaps/evidence/T1664/raw/dependencies.txt       |   44 +
+ .../gaps/evidence/T1664/raw/environment.txt        |   80 +
+ .../gaps/evidence/T1664/raw/exit-status.txt        |  138 +
+ .../gaps/evidence/T1664/raw/fixtures-unchanged.txt |   47 +
+ .../gaps/evidence/T1664/raw/fixtures.sha256        |   47 +
+ .../gaps/evidence/T1664/raw/native-LICENSE.txt     |  201 +
+ .../gaps/evidence/T1664/raw/native-SECURITY.md     |    9 +
+ .../evidence/T1664/raw/native-source-check.txt     |    2 +
+ .../T1664/raw/native/action-assignment.err         |    8 +
+ .../T1664/raw/native/action-assignment.out         |   14 +
+ .../raw/native/action-assignment_extra_equals.err  |    0
+ .../raw/native/action-assignment_extra_equals.out  |    3 +
+ .../gaps/evidence/T1664/raw/native/action-case.err |    8 +
+ .../gaps/evidence/T1664/raw/native/action-case.out |   14 +
+ .../evidence/T1664/raw/native/action-colon.err     |    8 +
+ .../evidence/T1664/raw/native/action-colon.out     |   14 +
+ .../gaps/evidence/T1664/raw/native/action-dot.err  |    8 +
+ .../gaps/evidence/T1664/raw/native/action-dot.out  |   14 +
+ .../evidence/T1664/raw/native/action-empty.err     |    0
+ .../evidence/T1664/raw/native/action-empty.out     |    3 +
+ .../evidence/T1664/raw/native/action-empty_dot.err |    0
+ .../evidence/T1664/raw/native/action-empty_dot.out |    3 +
+ .../T1664/raw/native/action-empty_macro.err        |    8 +
+ .../T1664/raw/native/action-empty_macro.out        |   14 +
+ .../evidence/T1664/raw/native/action-literal.err   |    8 +
+ .../evidence/T1664/raw/native/action-literal.out   |   14 +
+ .../evidence/T1664/raw/native/action-method.err    |    8 +
+ .../evidence/T1664/raw/native/action-method.out    |   14 +
+ .../gaps/evidence/T1664/raw/native/action-msg.err  |    8 +
+ .../gaps/evidence/T1664/raw/native/action-msg.out  |   14 +
+ .../evidence/T1664/raw/native/action-omitted.err   |    8 +
+ .../evidence/T1664/raw/native/action-omitted.out   |   14 +
+ .../evidence/T1664/raw/native/action-original.err  |    8 +
+ .../evidence/T1664/raw/native/action-original.out  |   14 +
+ .../gaps/evidence/T1664/raw/native/action-rev.err  |    8 +
+ .../gaps/evidence/T1664/raw/native/action-rev.out  |   14 +
+ .../T1664/raw/native/action-unclosed_empty.err     |    0
+ .../T1664/raw/native/action-unclosed_empty.out     |    3 +
+ .../T1664/raw/native/action-unclosed_method.err    |    0
+ .../T1664/raw/native/action-unclosed_method.out    |    3 +
+ .../T1664/raw/native/action-unclosed_omitted.err   |    0
+ .../T1664/raw/native/action-unclosed_omitted.out   |    3 +
+ .../T1664/raw/native/action-unclosed_unknown.err   |    0
+ .../T1664/raw/native/action-unclosed_unknown.out   |    3 +
+ .../T1664/raw/native/action-unclosed_wrong.err     |    0
+ .../T1664/raw/native/action-unclosed_wrong.out     |    3 +
+ .../evidence/T1664/raw/native/action-unknown.err   |    8 +
+ .../evidence/T1664/raw/native/action-unknown.out   |   14 +
+ .../evidence/T1664/raw/native/action-upper.err     |    8 +
+ .../evidence/T1664/raw/native/action-upper.out     |   14 +
+ .../T1664/raw/native/action-wrong_context.err      |    0
+ .../T1664/raw/native/action-wrong_context.out      |    3 +
+ .../T1664/raw/native/action-wrong_family.err       |    0
+ .../T1664/raw/native/action-wrong_family.out       |    3 +
+ .../evidence/T1664/raw/native/rule-assignment.err  |    6 +
+ .../evidence/T1664/raw/native/rule-assignment.out  |   12 +
+ .../raw/native/rule-assignment_extra_equals.err    |    0
+ .../raw/native/rule-assignment_extra_equals.out    |    3 +
+ .../gaps/evidence/T1664/raw/native/rule-case.err   |    6 +
+ .../gaps/evidence/T1664/raw/native/rule-case.out   |   12 +
+ .../gaps/evidence/T1664/raw/native/rule-colon.err  |    6 +
+ .../gaps/evidence/T1664/raw/native/rule-colon.out  |   12 +
+ .../gaps/evidence/T1664/raw/native/rule-dot.err    |    6 +
+ .../gaps/evidence/T1664/raw/native/rule-dot.out    |   12 +
+ .../gaps/evidence/T1664/raw/native/rule-empty.err  |    0
+ .../gaps/evidence/T1664/raw/native/rule-empty.out  |    3 +
+ .../evidence/T1664/raw/native/rule-empty_dot.err   |    0
+ .../evidence/T1664/raw/native/rule-empty_dot.out   |    3 +
+ .../evidence/T1664/raw/native/rule-empty_macro.err |    6 +
+ .../evidence/T1664/raw/native/rule-empty_macro.out |   12 +
+ .../evidence/T1664/raw/native/rule-literal.err     |    6 +
+ .../evidence/T1664/raw/native/rule-literal.out     |   12 +
+ .../gaps/evidence/T1664/raw/native/rule-method.err |    6 +
+ .../gaps/evidence/T1664/raw/native/rule-method.out |   12 +
+ .../gaps/evidence/T1664/raw/native/rule-msg.err    |    6 +
+ .../gaps/evidence/T1664/raw/native/rule-msg.out    |   12 +
+ .../evidence/T1664/raw/native/rule-omitted.err     |    6 +
+ .../evidence/T1664/raw/native/rule-omitted.out     |   12 +
+ .../evidence/T1664/raw/native/rule-original.err    |    6 +
+ .../evidence/T1664/raw/native/rule-original.out    |   12 +
+ .../gaps/evidence/T1664/raw/native/rule-rev.err    |    6 +
+ .../gaps/evidence/T1664/raw/native/rule-rev.out    |   12 +
+ .../T1664/raw/native/rule-unclosed_empty.err       |    0
+ .../T1664/raw/native/rule-unclosed_empty.out       |    3 +
+ .../T1664/raw/native/rule-unclosed_method.err      |    0
+ .../T1664/raw/native/rule-unclosed_method.out      |    3 +
+ .../T1664/raw/native/rule-unclosed_omitted.err     |    0
+ .../T1664/raw/native/rule-unclosed_omitted.out     |    3 +
+ .../T1664/raw/native/rule-unclosed_unknown.err     |    0
+ .../T1664/raw/native/rule-unclosed_unknown.out     |    3 +
+ .../T1664/raw/native/rule-unclosed_wrong.err       |    0
+ .../T1664/raw/native/rule-unclosed_wrong.out       |    3 +
+ .../evidence/T1664/raw/native/rule-unknown.err     |    6 +
+ .../evidence/T1664/raw/native/rule-unknown.out     |   12 +
+ .../gaps/evidence/T1664/raw/native/rule-upper.err  |    6 +
+ .../gaps/evidence/T1664/raw/native/rule-upper.out  |   12 +
+ .../T1664/raw/native/rule-wrong_context.err        |    0
+ .../T1664/raw/native/rule-wrong_context.out        |    3 +
+ .../T1664/raw/native/rule-wrong_family.err         |    0
+ .../T1664/raw/native/rule-wrong_family.out         |    3 +
+ .../evidence/T1664/raw/post/action-assignment.err  |    0
+ .../evidence/T1664/raw/post/action-assignment.out  |   13 +
+ .../raw/post/action-assignment_extra_equals.err    |    0
+ .../raw/post/action-assignment_extra_equals.out    |   13 +
+ .../gaps/evidence/T1664/raw/post/action-case.err   |    0
+ .../gaps/evidence/T1664/raw/post/action-case.out   |   13 +
+ .../gaps/evidence/T1664/raw/post/action-colon.err  |    0
+ .../gaps/evidence/T1664/raw/post/action-colon.out  |   13 +
+ .../gaps/evidence/T1664/raw/post/action-dot.err    |    0
+ .../gaps/evidence/T1664/raw/post/action-dot.out    |   13 +
+ .../gaps/evidence/T1664/raw/post/action-empty.err  |    0
+ .../gaps/evidence/T1664/raw/post/action-empty.out  |    5 +
+ .../evidence/T1664/raw/post/action-empty_dot.err   |    0
+ .../evidence/T1664/raw/post/action-empty_dot.out   |    5 +
+ .../evidence/T1664/raw/post/action-empty_macro.err |    0
+ .../evidence/T1664/raw/post/action-empty_macro.out |    5 +
+ .../evidence/T1664/raw/post/action-literal.err     |    0
+ .../evidence/T1664/raw/post/action-literal.out     |   13 +
+ .../gaps/evidence/T1664/raw/post/action-method.err |    0
+ .../gaps/evidence/T1664/raw/post/action-method.out |   13 +
+ .../gaps/evidence/T1664/raw/post/action-msg.err    |    0
+ .../gaps/evidence/T1664/raw/post/action-msg.out    |   13 +
+ .../evidence/T1664/raw/post/action-omitted.err     |    0
+ .../evidence/T1664/raw/post/action-omitted.out     |   13 +
+ .../evidence/T1664/raw/post/action-original.err    |    0
+ .../evidence/T1664/raw/post/action-original.out    |   13 +
+ .../gaps/evidence/T1664/raw/post/action-rev.err    |    0
+ .../gaps/evidence/T1664/raw/post/action-rev.out    |   13 +
+ .../T1664/raw/post/action-unclosed_empty.err       |    0
+ .../T1664/raw/post/action-unclosed_empty.out       |    5 +
+ .../T1664/raw/post/action-unclosed_method.err      |    0
+ .../T1664/raw/post/action-unclosed_method.out      |    5 +
+ .../T1664/raw/post/action-unclosed_omitted.err     |    0
+ .../T1664/raw/post/action-unclosed_omitted.out     |    5 +
+ .../T1664/raw/post/action-unclosed_unknown.err     |    0
+ .../T1664/raw/post/action-unclosed_unknown.out     |    5 +
+ .../T1664/raw/post/action-unclosed_wrong.err       |    0
+ .../T1664/raw/post/action-unclosed_wrong.out       |    5 +
+ .../evidence/T1664/raw/post/action-unknown.err     |    0
+ .../evidence/T1664/raw/post/action-unknown.out     |   13 +
+ .../gaps/evidence/T1664/raw/post/action-upper.err  |    0
+ .../gaps/evidence/T1664/raw/post/action-upper.out  |   13 +
+ .../T1664/raw/post/action-wrong_context.err        |    0
+ .../T1664/raw/post/action-wrong_context.out        |    5 +
+ .../T1664/raw/post/action-wrong_family.err         |    0
+ .../T1664/raw/post/action-wrong_family.out         |    5 +
+ .../evidence/T1664/raw/post/rule-assignment.err    |    0
+ .../evidence/T1664/raw/post/rule-assignment.out    |   11 +
+ .../raw/post/rule-assignment_extra_equals.err      |    0
+ .../raw/post/rule-assignment_extra_equals.out      |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-case.err     |    0
+ .../gaps/evidence/T1664/raw/post/rule-case.out     |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-colon.err    |    0
+ .../gaps/evidence/T1664/raw/post/rule-colon.out    |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-dot.err      |    0
+ .../gaps/evidence/T1664/raw/post/rule-dot.out      |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-empty.err    |    0
+ .../gaps/evidence/T1664/raw/post/rule-empty.out    |    7 +
+ .../evidence/T1664/raw/post/rule-empty_dot.err     |    0
+ .../evidence/T1664/raw/post/rule-empty_dot.out     |    7 +
+ .../evidence/T1664/raw/post/rule-empty_macro.err   |    0
+ .../evidence/T1664/raw/post/rule-empty_macro.out   |    7 +
+ .../gaps/evidence/T1664/raw/post/rule-literal.err  |    0
+ .../gaps/evidence/T1664/raw/post/rule-literal.out  |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-method.err   |    0
+ .../gaps/evidence/T1664/raw/post/rule-method.out   |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-msg.err      |    0
+ .../gaps/evidence/T1664/raw/post/rule-msg.out      |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-omitted.err  |    0
+ .../gaps/evidence/T1664/raw/post/rule-omitted.out  |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-original.err |    0
+ .../gaps/evidence/T1664/raw/post/rule-original.out |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-rev.err      |    0
+ .../gaps/evidence/T1664/raw/post/rule-rev.out      |   11 +
+ .../T1664/raw/post/rule-unclosed_empty.err         |    0
+ .../T1664/raw/post/rule-unclosed_empty.out         |    7 +
+ .../T1664/raw/post/rule-unclosed_method.err        |    0
+ .../T1664/raw/post/rule-unclosed_method.out        |    7 +
+ .../T1664/raw/post/rule-unclosed_omitted.err       |    0
+ .../T1664/raw/post/rule-unclosed_omitted.out       |    7 +
+ .../T1664/raw/post/rule-unclosed_unknown.err       |    0
+ .../T1664/raw/post/rule-unclosed_unknown.out       |    7 +
+ .../T1664/raw/post/rule-unclosed_wrong.err         |    0
+ .../T1664/raw/post/rule-unclosed_wrong.out         |    7 +
+ .../gaps/evidence/T1664/raw/post/rule-unknown.err  |    0
+ .../gaps/evidence/T1664/raw/post/rule-unknown.out  |   11 +
+ .../gaps/evidence/T1664/raw/post/rule-upper.err    |    0
+ .../gaps/evidence/T1664/raw/post/rule-upper.out    |   11 +
+ .../evidence/T1664/raw/post/rule-wrong_context.err |    0
+ .../evidence/T1664/raw/post/rule-wrong_context.out |    7 +
+ .../evidence/T1664/raw/post/rule-wrong_family.err  |    0
+ .../evidence/T1664/raw/post/rule-wrong_family.out  |    7 +
+ .../evidence/T1664/raw/pre/action-assignment.err   |    0
+ .../evidence/T1664/raw/pre/action-assignment.out   |    5 +
+ .../raw/pre/action-assignment_extra_equals.err     |    0
+ .../raw/pre/action-assignment_extra_equals.out     |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-case.err    |    0
+ .../gaps/evidence/T1664/raw/pre/action-case.out    |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-colon.err   |    0
+ .../gaps/evidence/T1664/raw/pre/action-colon.out   |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-dot.err     |    0
+ .../gaps/evidence/T1664/raw/pre/action-dot.out     |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-empty.err   |    0
+ .../gaps/evidence/T1664/raw/pre/action-empty.out   |    5 +
+ .../evidence/T1664/raw/pre/action-empty_dot.err    |    0
+ .../evidence/T1664/raw/pre/action-empty_dot.out    |    5 +
+ .../evidence/T1664/raw/pre/action-empty_macro.err  |    0
+ .../evidence/T1664/raw/pre/action-empty_macro.out  |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-literal.err |    0
+ .../gaps/evidence/T1664/raw/pre/action-literal.out |   13 +
+ .../gaps/evidence/T1664/raw/pre/action-method.err  |    0
+ .../gaps/evidence/T1664/raw/pre/action-method.out  |   13 +
+ .../gaps/evidence/T1664/raw/pre/action-msg.err     |    0
+ .../gaps/evidence/T1664/raw/pre/action-msg.out     |   13 +
+ .../gaps/evidence/T1664/raw/pre/action-omitted.err |    0
+ .../gaps/evidence/T1664/raw/pre/action-omitted.out |    5 +
+ .../evidence/T1664/raw/pre/action-original.err     |    0
+ .../evidence/T1664/raw/pre/action-original.out     |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-rev.err     |    0
+ .../gaps/evidence/T1664/raw/pre/action-rev.out     |   13 +
+ .../T1664/raw/pre/action-unclosed_empty.err        |    0
+ .../T1664/raw/pre/action-unclosed_empty.out        |    5 +
+ .../T1664/raw/pre/action-unclosed_method.err       |    0
+ .../T1664/raw/pre/action-unclosed_method.out       |    5 +
+ .../T1664/raw/pre/action-unclosed_omitted.err      |    0
+ .../T1664/raw/pre/action-unclosed_omitted.out      |    5 +
+ .../T1664/raw/pre/action-unclosed_unknown.err      |    0
+ .../T1664/raw/pre/action-unclosed_unknown.out      |    5 +
+ .../T1664/raw/pre/action-unclosed_wrong.err        |    0
+ .../T1664/raw/pre/action-unclosed_wrong.out        |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-unknown.err |    0
+ .../gaps/evidence/T1664/raw/pre/action-unknown.out |    5 +
+ .../gaps/evidence/T1664/raw/pre/action-upper.err   |    0
+ .../gaps/evidence/T1664/raw/pre/action-upper.out   |    5 +
+ .../T1664/raw/pre/action-wrong_context.err         |    0
+ .../T1664/raw/pre/action-wrong_context.out         |    5 +
+ .../evidence/T1664/raw/pre/action-wrong_family.err |    0
+ .../evidence/T1664/raw/pre/action-wrong_family.out |    5 +
+ .../evidence/T1664/raw/pre/rule-assignment.err     |    0
+ .../evidence/T1664/raw/pre/rule-assignment.out     |    7 +
+ .../T1664/raw/pre/rule-assignment_extra_equals.err |    0
+ .../T1664/raw/pre/rule-assignment_extra_equals.out |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-case.err      |    0
+ .../gaps/evidence/T1664/raw/pre/rule-case.out      |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-colon.err     |    0
+ .../gaps/evidence/T1664/raw/pre/rule-colon.out     |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-dot.err       |    0
+ .../gaps/evidence/T1664/raw/pre/rule-dot.out       |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-empty.err     |    0
+ .../gaps/evidence/T1664/raw/pre/rule-empty.out     |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-empty_dot.err |    0
+ .../gaps/evidence/T1664/raw/pre/rule-empty_dot.out |    7 +
+ .../evidence/T1664/raw/pre/rule-empty_macro.err    |    0
+ .../evidence/T1664/raw/pre/rule-empty_macro.out    |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-literal.err   |    0
+ .../gaps/evidence/T1664/raw/pre/rule-literal.out   |   11 +
+ .../gaps/evidence/T1664/raw/pre/rule-method.err    |    0
+ .../gaps/evidence/T1664/raw/pre/rule-method.out    |   11 +
+ .../gaps/evidence/T1664/raw/pre/rule-msg.err       |    0
+ .../gaps/evidence/T1664/raw/pre/rule-msg.out       |   11 +
+ .../gaps/evidence/T1664/raw/pre/rule-omitted.err   |    0
+ .../gaps/evidence/T1664/raw/pre/rule-omitted.out   |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-original.err  |    0
+ .../gaps/evidence/T1664/raw/pre/rule-original.out  |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-rev.err       |    0
+ .../gaps/evidence/T1664/raw/pre/rule-rev.out       |   11 +
+ .../evidence/T1664/raw/pre/rule-unclosed_empty.err |    0
+ .../evidence/T1664/raw/pre/rule-unclosed_empty.out |    7 +
+ .../T1664/raw/pre/rule-unclosed_method.err         |    0
+ .../T1664/raw/pre/rule-unclosed_method.out         |    7 +
+ .../T1664/raw/pre/rule-unclosed_omitted.err        |    0
+ .../T1664/raw/pre/rule-unclosed_omitted.out        |    7 +
+ .../T1664/raw/pre/rule-unclosed_unknown.err        |    0
+ .../T1664/raw/pre/rule-unclosed_unknown.out        |    7 +
+ .../evidence/T1664/raw/pre/rule-unclosed_wrong.err |    0
+ .../evidence/T1664/raw/pre/rule-unclosed_wrong.out |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-unknown.err   |    0
+ .../gaps/evidence/T1664/raw/pre/rule-unknown.out   |    7 +
+ .../gaps/evidence/T1664/raw/pre/rule-upper.err     |    0
+ .../gaps/evidence/T1664/raw/pre/rule-upper.out     |    7 +
+ .../evidence/T1664/raw/pre/rule-wrong_context.err  |    0
+ .../evidence/T1664/raw/pre/rule-wrong_context.out  |    7 +
+ .../evidence/T1664/raw/pre/rule-wrong_family.err   |    0
+ .../evidence/T1664/raw/pre/rule-wrong_family.out   |    7 +
+ verification/gaps/evidence/T1664/run.sh            |   18 +
+ verification/gaps/evidence/T1664/summarize.py      |   32 +
+ verification/gaps/evidence/T1664/summary.tsv       |   47 +
+ 355 files changed, 9208 insertions(+)
+f24ff262 Merge pull request #861 from ADD-SP/kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-1664
+e3f702d8 Merge commit 'refs/kon-export/9b46467c2e3c454087ff470d2ad69298' of /tmp/tmp.c60QMBLY2K into kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-1664
+d12b428e Correct paired RULE evidence run records
+e543052e Preserve paired RULE logdata evidence
+a51e4695 Match retained unknown RULE member forms
+ea8b04e5 Reject empty RULE selectors in logdata expansion
+61919906 Expand unknown RULE members as empty in retained logdata

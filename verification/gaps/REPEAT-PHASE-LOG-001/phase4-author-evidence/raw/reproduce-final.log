@@ -1,0 +1,4 @@
+PASS: 2 physical fixtures x 4 schedules x 3 fresh transactions x 3 clients/revisions = 72 measured rows
+PASS: all single calls match; all head opt-in repeat calls match native ordered retained labels, snapshots and body
+PASS: parent fallback and head default stay once-only; full original miss demonstrates phase-4 entry even without body hit
+PASS: hit/fresh match at every schedule; one and only one final phase-5 reader per transaction

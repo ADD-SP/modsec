@@ -1,0 +1,175 @@
+VERSION ModSecurity v3.0.17 (Linux)
+SCALAR_LOAD -1 Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 87. Expecting a variable, got:  :  _COUNT "@eq 3" "id:168699,phase:3,pass,log,msg:'fruit-scalar'"
+LOAD 60 
+CASE absent
+HOST new entries=0
+URI 1
+P1 1
+P2 1
+HOST attached entries=0
+P3 1
+HOST p3 entries=0
+P4 1
+HOST p4 entries=0
+P5 1
+HOST p5 entries=0
+MESSAGE fruit-p3-total-0
+MESSAGE fruit-p3-key-0
+MESSAGE fruit-p3-missing-0
+MESSAGE fruit-p3-names-0
+MESSAGE fruit-p4-total-0
+MESSAGE fruit-p4-key-0
+MESSAGE fruit-p4-missing-0
+MESSAGE fruit-p4-names-0
+MESSAGE fruit-p5-total-0
+MESSAGE fruit-p5-key-0
+MESSAGE fruit-p5-missing-0
+MESSAGE fruit-p5-names-0
+CASE empty
+HOST new entries=0
+URI 1
+P1 1
+P2 1
+HOST attached entries=0
+P3 1
+HOST p3 entries=0
+P4 1
+HOST p4 entries=0
+P5 1
+HOST p5 entries=0
+MESSAGE fruit-p3-total-0
+MESSAGE fruit-p3-key-0
+MESSAGE fruit-p3-missing-0
+MESSAGE fruit-p3-names-0
+MESSAGE fruit-p4-total-0
+MESSAGE fruit-p4-key-0
+MESSAGE fruit-p4-missing-0
+MESSAGE fruit-p4-names-0
+MESSAGE fruit-p5-total-0
+MESSAGE fruit-p5-key-0
+MESSAGE fruit-p5-missing-0
+MESSAGE fruit-p5-names-0
+CASE single
+HOST new entries=0
+URI 1
+P1 1
+P2 1
+HOST attached entries=1 [X-Fruit=pear]
+ENTRY attached 582d4672756974 70656172
+P3 1
+HOST p3 entries=1 [X-Fruit=pear]
+ENTRY p3 582d4672756974 70656172
+P4 1
+HOST p4 entries=1 [X-Fruit=pear]
+ENTRY p4 582d4672756974 70656172
+P5 1
+HOST p5 entries=1 [X-Fruit=pear]
+ENTRY p5 582d4672756974 70656172
+MESSAGE fruit-p3-total-1
+MESSAGE fruit-p3-key-1
+MESSAGE fruit-p3-missing-0
+MESSAGE fruit-p3-names-1
+MESSAGE fruit-p4-total-1
+MESSAGE fruit-p4-key-1
+MESSAGE fruit-p4-missing-0
+MESSAGE fruit-p4-names-1
+MESSAGE fruit-p5-total-1
+MESSAGE fruit-p5-key-1
+MESSAGE fruit-p5-missing-0
+MESSAGE fruit-p5-names-1
+CASE multi
+HOST new entries=0
+URI 1
+P1 1
+P2 1
+HOST attached entries=3 [X-Fruit=pear] [x-fruit=] [X-Fruit=plum]
+ENTRY attached 582d4672756974 70656172
+ENTRY attached 782d6672756974 
+ENTRY attached 582d4672756974 706c756d
+P3 1
+HOST p3 entries=3 [X-Fruit=pear] [x-fruit=] [X-Fruit=plum]
+ENTRY p3 582d4672756974 70656172
+ENTRY p3 782d6672756974 
+ENTRY p3 582d4672756974 706c756d
+P4 1
+HOST p4 entries=3 [X-Fruit=pear] [x-fruit=] [X-Fruit=plum]
+ENTRY p4 582d4672756974 70656172
+ENTRY p4 782d6672756974 
+ENTRY p4 582d4672756974 706c756d
+P5 1
+HOST p5 entries=3 [X-Fruit=pear] [x-fruit=] [X-Fruit=plum]
+ENTRY p5 582d4672756974 70656172
+ENTRY p5 782d6672756974 
+ENTRY p5 582d4672756974 706c756d
+MESSAGE fruit-p3-total-3
+MESSAGE fruit-p3-key-3
+MESSAGE fruit-p3-missing-0
+MESSAGE fruit-p3-names-3
+MESSAGE fruit-p4-total-3
+MESSAGE fruit-p4-key-3
+MESSAGE fruit-p4-missing-0
+MESSAGE fruit-p4-names-3
+MESSAGE fruit-p5-total-3
+MESSAGE fruit-p5-key-3
+MESSAGE fruit-p5-missing-0
+MESSAGE fruit-p5-names-3
+CASE keyed
+HOST new entries=0
+URI 1
+P1 1
+P2 1
+HOST attached entries=3 [X-Fruit=pear] [x-fruit=] [X-Other=apple]
+ENTRY attached 582d4672756974 70656172
+ENTRY attached 782d6672756974 
+ENTRY attached 582d4f74686572 6170706c65
+P3 1
+HOST p3 entries=3 [X-Fruit=pear] [x-fruit=] [X-Other=apple]
+ENTRY p3 582d4672756974 70656172
+ENTRY p3 782d6672756974 
+ENTRY p3 582d4f74686572 6170706c65
+P4 1
+HOST p4 entries=3 [X-Fruit=pear] [x-fruit=] [X-Other=apple]
+ENTRY p4 582d4672756974 70656172
+ENTRY p4 782d6672756974 
+ENTRY p4 582d4f74686572 6170706c65
+P5 1
+HOST p5 entries=3 [X-Fruit=pear] [x-fruit=] [X-Other=apple]
+ENTRY p5 582d4672756974 70656172
+ENTRY p5 782d6672756974 
+ENTRY p5 582d4f74686572 6170706c65
+MESSAGE fruit-p3-total-3
+MESSAGE fruit-p3-key-2
+MESSAGE fruit-p3-missing-0
+MESSAGE fruit-p3-names-3
+MESSAGE fruit-p4-total-3
+MESSAGE fruit-p4-key-2
+MESSAGE fruit-p4-missing-0
+MESSAGE fruit-p4-names-3
+MESSAGE fruit-p5-total-3
+MESSAGE fruit-p5-key-2
+MESSAGE fruit-p5-missing-0
+MESSAGE fruit-p5-names-3
+CASE fresh
+HOST new entries=0
+URI 1
+P1 1
+P2 1
+HOST attached entries=0
+P3 1
+HOST p3 entries=0
+P4 1
+HOST p4 entries=0
+P5 1
+HOST p5 entries=0
+MESSAGE fruit-p3-total-0
+MESSAGE fruit-p3-key-0
+MESSAGE fruit-p3-missing-0
+MESSAGE fruit-p3-names-0
+MESSAGE fruit-p4-total-0
+MESSAGE fruit-p4-key-0
+MESSAGE fruit-p4-missing-0
+MESSAGE fruit-p4-names-0
+MESSAGE fruit-p5-total-0
+MESSAGE fruit-p5-key-0
+MESSAGE fruit-p5-missing-0
+MESSAGE fruit-p5-names-0

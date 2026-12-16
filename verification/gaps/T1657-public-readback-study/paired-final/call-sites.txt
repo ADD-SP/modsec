@@ -1,0 +1,25 @@
+/tmp/t1674-exact/crates/modsec/examples/t1674_pair.rs:18:  let sub=tx.submit_response_body(&body)?;
+/tmp/t1674-exact/crates/modsec/src/lib.rs:1770:            response_body_submission_selected: false,
+/tmp/t1674-exact/crates/modsec/src/lib.rs:3699:    response_body_submission_selected: bool,
+/tmp/t1674-exact/crates/modsec/src/lib.rs:4029:    /// let result = tx.submit_response_body(&body)?;
+/tmp/t1674-exact/crates/modsec/src/lib.rs:4036:    pub fn submit_response_body(
+/tmp/t1674-exact/crates/modsec/src/lib.rs:4050:        let selected = self.response_body_is_selected();
+/tmp/t1674-exact/crates/modsec/src/lib.rs:4076:        self.response_body_submission_selected = selected && self.ruleset.response_body_access;
+/tmp/t1674-exact/crates/modsec/src/lib.rs:4090:    fn response_body_is_selected(&self) -> bool {
+/tmp/t1674-exact/crates/modsec/src/lib.rs:5575:            || (self.response_body_submitted && !self.response_body_submission_selected)
+/tmp/t1674-exact/crates/modsec/examples/response_body_submission.rs:50:        let submission = tx.submit_response_body(body)?;
+/tmp/t1674-exact/crates/modsec/examples/response_body_macro_replay.rs:45:            Some(format!("{:?}", tx.submit_response_body(body)?))
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:124:    let submitted = transaction.submit_response_body(&original).unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:164:        let result = transaction.submit_response_body(body).unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:182:    let result = transaction.submit_response_body(b"banana").unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:201:    let result = transaction.submit_response_body(b"banana").unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:222:        too_early.submit_response_body(b"pear"),
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:230:            .submit_response_body(b"banana")
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:236:        first.submit_response_body(b"pear"),
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:241:        first.submit_response_body(b"pear"),
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:268:    let result = transaction.submit_response_body(b"pear").unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:299:    explicitly_empty.submit_response_body(b"").unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:346:        let result = transaction.submit_response_body(body).unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:385:    submitted.submit_response_body(body).unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:424:        tx.submit_response_body(body).unwrap();
+/tmp/t1674-exact/crates/modsec/tests/response_body_submission.rs:455:    tx.submit_response_body(b"pear").unwrap();

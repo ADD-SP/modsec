@@ -402,6 +402,31 @@ fn malformed_global_assignment_macro_remains_a_typed_transaction_error() {
 }
 
 #[test]
+fn malformed_macro_names_in_global_assignment_are_typed_load_errors() {
+    for reference in ["%{TX.}", "%{UNRECOGNIZED.quince}"] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:217122,phase:1,initcol:global=fruit,pass,nolog\"\nSecAction \"id:217123,phase:1,pass,nolog,setvar:GLOBAL.copy={reference}\"\n"
+        );
+        let error = Engine.load(&source).unwrap_err();
+        assert!(error.to_string().contains("GLOBAL assignment macro"));
+        assert_eq!(error.line(), 3);
+    }
+
+    // A supported built-in macro in the same assignment context remains
+    // accepted, and unrelated macro contexts are not newly validated.
+    assert!(
+        Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:217124,phase:1,initcol:global=fruit,pass,nolog\"\n",
+                "SecAction \"id:217125,phase:1,pass,nolog,setvar:GLOBAL.copy=%{REQUEST_METHOD}\"\n",
+                "SecAction \"id:217126,phase:1,pass,nolog,msg:'%{UNRECOGNIZED.quince}'\"\n",
+            ))
+            .is_ok()
+    );
+}
+
+#[test]
 fn ordinary_setvar_unset_deletes_only_the_bound_global_member() {
     use modsec::collections::GlobalCollection;
     let state = GlobalCollection::new();

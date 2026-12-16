@@ -1,0 +1,5 @@
+load=ok
+tx=0 method=GET headers=Err(State(InvalidMacro("RULE:guava:plum")))
+tx=1 method=PATCH headers=Err(State(InvalidMacro("RULE:guava:plum")))
+tx=2 method=GET headers=Err(State(InvalidMacro("RULE:guava:plum")))
+tx=3 method=PATCH headers=Err(State(InvalidMacro("RULE:guava:plum")))

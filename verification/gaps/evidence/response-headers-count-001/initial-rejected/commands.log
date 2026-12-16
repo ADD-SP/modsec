@@ -1,0 +1,80 @@
++ date -u
+Wed Dec 16 08:12:37 UTC 2026
++ git -C /workspace rev-parse HEAD
+52045e470ed41e41be96a7417866b1ab90a43fad
++ git -C /workspace merge-base --is-ancestor 8542d81c6971b4cd43e867de4ac31a9d497157fb 52045e470ed41e41be96a7417866b1ab90a43fad
++ git -C /workspace show -s --format=fuller 8542d81c6971b4cd43e867de4ac31a9d497157fb 52045e470ed41e41be96a7417866b1ab90a43fad
+commit 8542d81c6971b4cd43e867de4ac31a9d497157fb
+Merge: f0e7bd50 1e673fd3
+
+    Merge pull request #867 from ADD-SP/kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-1679
+    
+    Generate SecWebAppId quoted boundary recognition
+
+commit 52045e470ed41e41be96a7417866b1ab90a43fad
+
+    Add typed response header count readback
++ uname -a
+Linux 569ca6f6d51e 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
++ rustc -Vv
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
++ cargo -V
+cargo 1.100.1 (3acc79c0c 2026-11-05)
++ g++ --version
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ pkg-config --modversion --cflags --libs modsecurity
+3.0.17
++ sha256sum /opt/modsecurity-v3.0.17.tar.gz /tmp/t1686/pre/Cargo.lock /tmp/t1686/post/Cargo.lock
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/t1686/pre/Cargo.lock
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/t1686/post/Cargo.lock
++ sort
++ grep -E '^(CARGO|RUST|CC=|CXX=|PKG_CONFIG|LD_|LANG=|LC_)'
++ env
+CARGO_BUILD_JOBS=2
+CARGO_HOME=/usr/local/cargo
+CARGO_PROFILE_TEST_DEBUG=0
+LD_LIBRARY_PATH=/usr/local/lib
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+RUSTC_WRAPPER=sccache
+RUSTUP_AUTO_INSTALL=0
+RUSTUP_HOME=/usr/local/rustup
+RUST_TEST_THREADS=2
+RUST_VERSION=1.100.1
+++ pkg-config --cflags --libs modsecurity
++ g++ -std=c++17 native.cpp -I/usr/local/include -lmodsecurity -o /tmp/t1686/native
++ echo NATIVE_BUILD=0
+NATIVE_BUILD=0
++ /tmp/t1686/native
++ echo NATIVE_RUN=2
+NATIVE_RUN=2
++ for variant in pre post
++ root=/tmp/t1686/pre
++ cp paired.rs /tmp/t1686/pre/crates/modsec/examples/t1686_paired.rs
++ '[' pre = post ']'
++ sed -i s/typed=TYPED/typed=UNAVAILABLE_AT_BASE/ /tmp/t1686/pre/crates/modsec/examples/t1686_paired.rs
++ cp /tmp/t1686/pre/crates/modsec/examples/t1686_paired.rs pre.rs
++ CARGO_TARGET_DIR=/tmp/t1686/target-pre
++ cargo run --locked --manifest-path /tmp/t1686/pre/Cargo.toml -p modsec --example t1686_paired
++ echo RUST_pre=1
+RUST_pre=1
++ for variant in pre post
++ root=/tmp/t1686/post
++ cp paired.rs /tmp/t1686/post/crates/modsec/examples/t1686_paired.rs
++ '[' post = post ']'
++ sed -i 's/println!("HOST {stage} typed=TYPED");/println!("HOST {stage} typed={:?}",t.response_headers_count());/' /tmp/t1686/post/crates/modsec/examples/t1686_paired.rs
++ cp /tmp/t1686/post/crates/modsec/examples/t1686_paired.rs post.rs
++ CARGO_TARGET_DIR=/tmp/t1686/target-post
++ cargo run --locked --manifest-path /tmp/t1686/post/Cargo.toml -p modsec --example t1686_paired
++ echo RUST_post=1
+RUST_post=1

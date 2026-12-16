@@ -1,0 +1,58 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 error=""
+TX 0 CONNECTION 1
+URI 1
+CALL 0 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order present "peach"
+TXVAR readback present "|||peach"
+CALL 1 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+RETAINED 2 id=94000 msg="pear-init" data=""
+RETAINED 3 id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order present "peach"
+TXVAR readback present "|||peach"
+TX 1 CONNECTION 1
+URI 1
+CALL 0 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order present "peach"
+TXVAR readback present "|||peach"
+CALL 1 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+RETAINED 2 id=94000 msg="pear-init" data=""
+RETAINED 3 id=94002 msg="pear-after" data="effect=;meta=;id=;order=peach;label="
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order present "peach"
+TXVAR readback present "|||peach"

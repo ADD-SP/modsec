@@ -1,0 +1,10 @@
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+ crates/modsec/src/lib.rs                         |  5 ++-
+ crates/modsec/tests/debug_log_response_phases.rs | 49 ++++++++++++++++++++++++
+ 2 files changed, 53 insertions(+), 1 deletion(-)
+100644 blob 39a16d2d0034d38fe110a52fea2298c2d79a974e	Cargo.lock
+100644 blob 82c4e3b6cefc1e90fbd9cb64b675ae6321647c5c	crates/modsec/src/lib.rs
+100644 blob 39a16d2d0034d38fe110a52fea2298c2d79a974e	Cargo.lock
+100644 blob efc9fdbc33ac69a42ae2a866ba8fe178baeb0269	crates/modsec/src/lib.rs

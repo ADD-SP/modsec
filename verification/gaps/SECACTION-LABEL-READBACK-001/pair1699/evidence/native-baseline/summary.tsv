@@ -1,0 +1,223 @@
+case	status	first_call_target	first_call_effect	first_call_meta	first_call_sourceid	first_call_label
+absent-bare-action-none	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-bare-action-constant	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-bare-action-bare	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-bare-action-wrapped	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-bare-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-bare-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-bare-match-bare	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-bare-match-wrapped	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-bare-miss-none	accepted	omitted	absent 	absent 	absent 	absent 
+absent-bare-miss-constant	accepted	omitted	absent 	absent 	absent 	absent 
+absent-bare-miss-bare	accepted	omitted	absent 	absent 	absent 	absent 
+absent-bare-miss-wrapped	accepted	omitted	absent 	absent 	absent 	absent 
+absent-prefix-action-none	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-prefix-action-constant	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-prefix-action-bare	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-prefix-action-wrapped	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-prefix-match-none	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	absent 
+absent-prefix-match-constant	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	absent 
+absent-prefix-match-bare	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	absent 
+absent-prefix-match-wrapped	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	absent 
+absent-prefix-miss-none	accepted	omitted	absent 	absent 	absent 	absent 
+absent-prefix-miss-constant	accepted	omitted	absent 	absent 	absent 	absent 
+absent-prefix-miss-bare	accepted	omitted	absent 	absent 	absent 	absent 
+absent-prefix-miss-wrapped	accepted	omitted	absent 	absent 	absent 	absent 
+absent-suffix-action-none	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-suffix-action-constant	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-suffix-action-bare	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-suffix-action-wrapped	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	absent 
+absent-suffix-match-none	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	absent 
+absent-suffix-match-constant	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	absent 
+absent-suffix-match-bare	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	absent 
+absent-suffix-match-wrapped	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	absent 
+absent-suffix-miss-none	accepted	omitted	absent 	absent 	absent 	absent 
+absent-suffix-miss-constant	accepted	omitted	absent 	absent 	absent 	absent 
+absent-suffix-miss-bare	accepted	omitted	absent 	absent 	absent 	absent 
+absent-suffix-miss-wrapped	accepted	omitted	absent 	absent 	absent 	absent 
+absent-repeat-action-none	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-repeat-action-constant	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-repeat-action-bare	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-repeat-action-wrapped	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-repeat-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-repeat-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-repeat-match-bare	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-repeat-match-wrapped	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-repeat-miss-none	accepted	omitted	absent 	absent 	absent 	absent 
+absent-repeat-miss-constant	accepted	omitted	absent 	absent 	absent 	absent 
+absent-repeat-miss-bare	accepted	omitted	absent 	absent 	absent 	absent 
+absent-repeat-miss-wrapped	accepted	omitted	absent 	absent 	absent 	absent 
+absent-mixed-action-none	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-mixed-action-constant	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-mixed-action-bare	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-mixed-action-wrapped	accepted	omitted	present "plum"	present ""	present ""	absent 
+absent-mixed-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-mixed-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-mixed-match-bare	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-mixed-match-wrapped	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+absent-mixed-miss-none	accepted	omitted	absent 	absent 	absent 	absent 
+absent-mixed-miss-constant	accepted	omitted	absent 	absent 	absent 	absent 
+absent-mixed-miss-bare	accepted	omitted	absent 	absent 	absent 	absent 
+absent-mixed-miss-wrapped	accepted	omitted	absent 	absent 	absent 	absent 
+absent-literalempty-action-none	rejected	-	-	-	-	-
+absent-literalempty-action-constant	rejected	-	-	-	-	-
+absent-literalempty-action-bare	rejected	-	-	-	-	-
+absent-literalempty-action-wrapped	rejected	-	-	-	-	-
+absent-literalempty-match-none	rejected	-	-	-	-	-
+absent-literalempty-match-constant	rejected	-	-	-	-	-
+absent-literalempty-match-bare	rejected	-	-	-	-	-
+absent-literalempty-match-wrapped	rejected	-	-	-	-	-
+absent-literalempty-miss-none	rejected	-	-	-	-	-
+absent-literalempty-miss-constant	rejected	-	-	-	-	-
+absent-literalempty-miss-bare	rejected	-	-	-	-	-
+absent-literalempty-miss-wrapped	rejected	-	-	-	-	-
+empty-bare-action-none	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-bare-action-constant	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-bare-action-bare	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-bare-action-wrapped	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-bare-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-bare-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-bare-match-bare	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-bare-match-wrapped	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-bare-miss-none	accepted	omitted	absent 	absent 	absent 	present ""
+empty-bare-miss-constant	accepted	omitted	absent 	absent 	absent 	present ""
+empty-bare-miss-bare	accepted	omitted	absent 	absent 	absent 	present ""
+empty-bare-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present ""
+empty-prefix-action-none	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-prefix-action-constant	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-prefix-action-bare	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-prefix-action-wrapped	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-prefix-match-none	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	present ""
+empty-prefix-match-constant	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	present ""
+empty-prefix-match-bare	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	present ""
+empty-prefix-match-wrapped	accepted	msg="pear-" data="src=;id=;label="	present "plum"	present "pear-"	present "94001"	present ""
+empty-prefix-miss-none	accepted	omitted	absent 	absent 	absent 	present ""
+empty-prefix-miss-constant	accepted	omitted	absent 	absent 	absent 	present ""
+empty-prefix-miss-bare	accepted	omitted	absent 	absent 	absent 	present ""
+empty-prefix-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present ""
+empty-suffix-action-none	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-suffix-action-constant	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-suffix-action-bare	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-suffix-action-wrapped	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present ""	present ""	present ""
+empty-suffix-match-none	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	present ""
+empty-suffix-match-constant	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	present ""
+empty-suffix-match-bare	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	present ""
+empty-suffix-match-wrapped	accepted	msg="-pear" data="src=;id=;label="	present "plum"	present "-pear"	present "94001"	present ""
+empty-suffix-miss-none	accepted	omitted	absent 	absent 	absent 	present ""
+empty-suffix-miss-constant	accepted	omitted	absent 	absent 	absent 	present ""
+empty-suffix-miss-bare	accepted	omitted	absent 	absent 	absent 	present ""
+empty-suffix-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present ""
+empty-repeat-action-none	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-repeat-action-constant	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-repeat-action-bare	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-repeat-action-wrapped	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-repeat-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-repeat-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-repeat-match-bare	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-repeat-match-wrapped	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-repeat-miss-none	accepted	omitted	absent 	absent 	absent 	present ""
+empty-repeat-miss-constant	accepted	omitted	absent 	absent 	absent 	present ""
+empty-repeat-miss-bare	accepted	omitted	absent 	absent 	absent 	present ""
+empty-repeat-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present ""
+empty-mixed-action-none	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-mixed-action-constant	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-mixed-action-bare	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-mixed-action-wrapped	accepted	omitted	present "plum"	present ""	present ""	present ""
+empty-mixed-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-mixed-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-mixed-match-bare	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-mixed-match-wrapped	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+empty-mixed-miss-none	accepted	omitted	absent 	absent 	absent 	present ""
+empty-mixed-miss-constant	accepted	omitted	absent 	absent 	absent 	present ""
+empty-mixed-miss-bare	accepted	omitted	absent 	absent 	absent 	present ""
+empty-mixed-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present ""
+empty-literalempty-action-none	rejected	-	-	-	-	-
+empty-literalempty-action-constant	rejected	-	-	-	-	-
+empty-literalempty-action-bare	rejected	-	-	-	-	-
+empty-literalempty-action-wrapped	rejected	-	-	-	-	-
+empty-literalempty-match-none	rejected	-	-	-	-	-
+empty-literalempty-match-constant	rejected	-	-	-	-	-
+empty-literalempty-match-bare	rejected	-	-	-	-	-
+empty-literalempty-match-wrapped	rejected	-	-	-	-	-
+empty-literalempty-miss-none	rejected	-	-	-	-	-
+empty-literalempty-miss-constant	rejected	-	-	-	-	-
+empty-literalempty-miss-bare	rejected	-	-	-	-	-
+empty-literalempty-miss-wrapped	rejected	-	-	-	-	-
+apple-bare-action-none	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-bare-action-constant	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-bare-action-bare	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-bare-action-wrapped	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-bare-match-none	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-bare-match-constant	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-bare-match-bare	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-bare-match-wrapped	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-bare-miss-none	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-bare-miss-constant	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-bare-miss-bare	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-bare-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-prefix-action-none	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-prefix-action-constant	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-prefix-action-bare	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-prefix-action-wrapped	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-prefix-match-none	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present "pear-apple"	present "94001"	present "apple"
+apple-prefix-match-constant	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present "pear-apple"	present "94001"	present "apple"
+apple-prefix-match-bare	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present "pear-apple"	present "94001"	present "apple"
+apple-prefix-match-wrapped	accepted	msg="pear-apple" data="src=;id=;label=apple"	present "plum"	present "pear-apple"	present "94001"	present "apple"
+apple-prefix-miss-none	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-prefix-miss-constant	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-prefix-miss-bare	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-prefix-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-suffix-action-none	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-suffix-action-constant	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-suffix-action-bare	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-suffix-action-wrapped	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-suffix-match-none	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present "apple-pear"	present "94001"	present "apple"
+apple-suffix-match-constant	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present "apple-pear"	present "94001"	present "apple"
+apple-suffix-match-bare	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present "apple-pear"	present "94001"	present "apple"
+apple-suffix-match-wrapped	accepted	msg="apple-pear" data="src=;id=;label=apple"	present "plum"	present "apple-pear"	present "94001"	present "apple"
+apple-suffix-miss-none	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-suffix-miss-constant	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-suffix-miss-bare	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-suffix-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-repeat-action-none	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-repeat-action-constant	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-repeat-action-bare	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-repeat-action-wrapped	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-repeat-match-none	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present "appleapple"	present "94001"	present "apple"
+apple-repeat-match-constant	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present "appleapple"	present "94001"	present "apple"
+apple-repeat-match-bare	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present "appleapple"	present "94001"	present "apple"
+apple-repeat-match-wrapped	accepted	msg="appleapple" data="src=;id=;label=apple"	present "plum"	present "appleapple"	present "94001"	present "apple"
+apple-repeat-miss-none	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-repeat-miss-constant	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-repeat-miss-bare	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-repeat-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-mixed-action-none	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-mixed-action-constant	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-mixed-action-bare	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-mixed-action-wrapped	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present ""	present ""	present "apple"
+apple-mixed-match-none	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-mixed-match-constant	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-mixed-match-bare	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-mixed-match-wrapped	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+apple-mixed-miss-none	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-mixed-miss-constant	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-mixed-miss-bare	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-mixed-miss-wrapped	accepted	omitted	absent 	absent 	absent 	present "apple"
+apple-literalempty-action-none	rejected	-	-	-	-	-
+apple-literalempty-action-constant	rejected	-	-	-	-	-
+apple-literalempty-action-bare	rejected	-	-	-	-	-
+apple-literalempty-action-wrapped	rejected	-	-	-	-	-
+apple-literalempty-match-none	rejected	-	-	-	-	-
+apple-literalempty-match-constant	rejected	-	-	-	-	-
+apple-literalempty-match-bare	rejected	-	-	-	-	-
+apple-literalempty-match-wrapped	rejected	-	-	-	-	-
+apple-literalempty-miss-none	rejected	-	-	-	-	-
+apple-literalempty-miss-constant	rejected	-	-	-	-	-
+apple-literalempty-miss-bare	rejected	-	-	-	-	-
+apple-literalempty-miss-wrapped	rejected	-	-	-	-	-
+lifecycle-absent-bare-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+lifecycle-absent-bare-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	absent 
+lifecycle-empty-bare-match-none	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+lifecycle-empty-bare-match-constant	accepted	msg="" data="src=;id=;label="	present "plum"	present ""	present "94001"	present ""
+lifecycle-apple-bare-match-none	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"
+lifecycle-apple-bare-match-constant	accepted	msg="apple" data="src=;id=;label=apple"	present "plum"	present "apple"	present "94001"	present "apple"

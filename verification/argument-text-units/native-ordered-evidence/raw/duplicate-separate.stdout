@@ -1,0 +1,16 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=fixtures/on.conf rc=0 mode=1 error=
+load=fixtures/default.conf rc=0 mode=1 error=
+load=fixtures/default.conf rc=0 mode=1 error=
+load=fixtures/after.conf rc=4 mode=1 error=
+  retained=1200 native_phase_index=2 origin=fixtures/after.conf
+  retained=1201 native_phase_index=2 origin=fixtures/after.conf
+  retained=1202 native_phase_index=2 origin=fixtures/after.conf
+  retained=1203 native_phase_index=2 origin=fixtures/after.conf
+tx=0 method=PEAR uri=/fruit?fruit=PEAR connection=1 uri_rc=1 headers_rc=1 messages=2
+  id=1200 origin=fixtures/after.conf phase=1 message=fruit-1200 data=pear reference=v0,4t:lowercase,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `REQUEST_METHOD' (Value: `PEAR' )
+  id=1202 origin=fixtures/after.conf phase=1 message=fruit-1202 data=pear reference=v18,4t:lowercase,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `PEAR' )
+tx=1 method=PLUM uri=/fruit?fruit=PLUM connection=1 uri_rc=1 headers_rc=1 messages=0
+tx=2 method=PEAR uri=/fruit?fruit=PEAR connection=1 uri_rc=1 headers_rc=1 messages=2
+  id=1200 origin=fixtures/after.conf phase=1 message=fruit-1200 data=pear reference=v0,4t:lowercase,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `REQUEST_METHOD' (Value: `PEAR' )
+  id=1202 origin=fixtures/after.conf phase=1 message=fruit-1202 data=pear reference=v18,4t:lowercase,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `PEAR' )

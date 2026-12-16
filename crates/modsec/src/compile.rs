@@ -5,9 +5,10 @@ use crate::{
     StringOperator,
 };
 
-/// The native action lexer treats an unquoted second equals sign as the start
-/// of another action. Keep this check scoped to literal ordinary TX values;
-/// macro-expanded values are parsed by a different runtime grammar.
+/// The native action lexer treats a second equals sign in an ordinary TX
+/// assignment as an action delimiter, including when the value is quoted.
+/// Keep this check scoped to ordinary TX values; equals signs in macros do not
+/// make the surrounding assignment syntax valid.
 fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
     let Some(tail) = expression
         .get(..10)
@@ -20,10 +21,7 @@ fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
         return false;
     };
     let value = &tail[separator + 1..];
-    !value.windows(2).any(|window| window == b"%{")
-        && value.contains(&b'=')
-        && !value.contains(&b'\'')
-        && !value.contains(&b'"')
+    value.contains(&b'=')
 }
 
 /// Remove only a matching pair of action-level delimiters. Apostrophes in an
@@ -49,6 +47,7 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "ARGS_POST_NAMES",
         "RESPONSE_HEADERS",
         "RESPONSE_HEADERS_NAMES",
+        "RESPONSE_CONTENT_TYPE",
     ]
     .iter()
     .any(|name| family.eq_ignore_ascii_case(name))
@@ -95,6 +94,60 @@ fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadErro
     Ok(())
 }
 
+/// Validate references in ordinary GLOBAL assignment values at load time,
+/// matching native action compilation without changing other macro contexts.
+fn validate_global_assignment_rhs(
+    expression: &str,
+    line: usize,
+    variables: &crate::VariableRegistry,
+) -> Result<(), LoadError> {
+    let Some((destination, value)) = expression.split_once('=') else {
+        return Ok(());
+    };
+    if !(destination
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("GLOBAL."))
+        || destination
+            .get(..7)
+            .is_some_and(|p| p.eq_ignore_ascii_case("GLOBAL:")))
+    {
+        return Ok(());
+    }
+    let mut remaining = value;
+    while let Some(start) = remaining.find("%{") {
+        let after = &remaining[start + 2..];
+        let Some(end) = after.find('}') else {
+            return Err(LoadError::new(line, "unterminated GLOBAL assignment macro"));
+        };
+        let reference = &after[..end];
+        let family = reference.split(['.', ':']).next().unwrap_or("");
+        let known = family.eq_ignore_ascii_case("GLOBAL")
+            || family.eq_ignore_ascii_case("TX")
+            || crate::variables::supports_name(family)
+            || variables.get(family).is_some()
+            || [
+                "MATCHED_VAR",
+                "MATCHED_VAR_NAME",
+                "REQUEST_METHOD",
+                "UNIQUE_ID",
+                "WEBAPPID",
+                "HIGHEST_SEVERITY",
+                "INBOUND_DATA_ERROR",
+                "REQBODY_ERROR",
+            ]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name));
+        if !known || (family.eq_ignore_ascii_case("TX") && reference.len() <= family.len() + 1) {
+            return Err(LoadError::new(
+                line,
+                format!("unknown or malformed GLOBAL assignment macro `%{{{reference}}}`"),
+            ));
+        }
+        remaining = &after[end + 1..];
+    }
+    Ok(())
+}
+
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
 fn parse_stoi_prefix(value: &str) -> Option<i32> {
@@ -121,7 +174,12 @@ fn parse_stoi_prefix(value: &str) -> Option<i32> {
 ///
 /// DURATION is an unkeyed scalar; the native v3.0.17 compiler rejects the
 /// keyed spellings while accepting other macros and literal text.
-fn validate_retained_text(value: &str, line: usize) -> Result<(), LoadError> {
+fn validate_retained_text(
+    value: &str,
+    line: usize,
+    variables: &crate::VariableRegistry,
+    validate_macro_families: bool,
+) -> Result<(), LoadError> {
     let mut rest = value;
     while let Some(start) = rest.find("%{") {
         let after_open = &rest[start + 2..];
@@ -129,6 +187,65 @@ fn validate_retained_text(value: &str, line: usize) -> Result<(), LoadError> {
             break;
         };
         let variable = &after_open[..end];
+        // RULE is a recognized macro family only when it names a member or
+        // is the bare scalar. The delimiters introduce a mandatory member;
+        // native rejects either empty spelling while compiling retained text.
+        if variable.eq_ignore_ascii_case("RULE:") || variable.eq_ignore_ascii_case("RULE.") {
+            return Err(LoadError::new(line, "RULE macro member cannot be empty"));
+        }
+        // Native compiles retained-text macro references when loading, rather
+        // than deferring unknown variable families until a matching rule runs.
+        // Keep this deliberately scoped to msg/logdata and preserve registered
+        // variable extensions; runtime resolution remains governed by its own
+        // provider contract.
+        let family = variable.split(['.', ':']).next().unwrap_or("");
+        let known_builtin = crate::variables::supports_name(family)
+            || [
+                "ARGS",
+                "ARGS_COMBINED_SIZE",
+                "ARGS_NAMES",
+                "ARGS_GET",
+                "ARGS_POST",
+                "REQUEST_BODY",
+                "RESPONSE_BODY",
+                "REQUEST_LINE",
+                "REQUEST_METHOD",
+                "REQUEST_PROTOCOL",
+                "REQUEST_URI",
+                "REQUEST_URI_RAW",
+                "QUERY_STRING",
+                "REMOTE_ADDR",
+                "REMOTE_PORT",
+                "SERVER_ADDR",
+                "SERVER_PORT",
+                "MATCHED_VAR",
+                "MATCHED_VAR_NAME",
+                "TX",
+                "RULE",
+                "GLOBAL",
+                "IP",
+                "SESSION",
+                "USER",
+                "RESOURCE",
+                "DURATION",
+                "HIGHEST_SEVERITY",
+                "INBOUND_DATA_ERROR",
+                "REQBODY_ERROR",
+                "WEBAPPID",
+                "UNIQUE_ID",
+            ]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name));
+        if validate_macro_families
+            && !variable.starts_with('&')
+            && !known_builtin
+            && variables.get(family).is_none()
+        {
+            return Err(LoadError::new(
+                line,
+                format!("unknown retained-text macro family `{family}`"),
+            ));
+        }
         // Count selectors are SecRule variable selectors, not scalar macro
         // references. The native v3.0.17 retained-text parser rejects this
         // spelling during rule loading (rather than failing on a transaction).
@@ -982,7 +1099,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(value) = argument {
-                            validate_retained_text(value, line)?;
+                            validate_retained_text(value, line, variables, false)?;
                         }
                         message = raw_argument
                             .map(strip_matching_action_quotes)
@@ -992,7 +1109,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         if let Some(value) = argument {
-                            validate_retained_text(value, line)?;
+                            validate_retained_text(value, line, variables, true)?;
                         }
                         logdata = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("tag") {
@@ -1157,6 +1274,7 @@ pub(super) fn compile(
                             raw
                         };
                         let normalized = format!("setvar:{raw}");
+                        validate_global_assignment_rhs(raw, line, variables)?;
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -1428,6 +1546,7 @@ pub(super) fn compile(
                         "RESPONSE_HEADERS",
                         "REQUEST_HEADERS_NAMES",
                         "RESPONSE_HEADERS_NAMES",
+                        "RESPONSE_CONTENT_TYPE",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "MULTIPART_NAME",
@@ -1443,6 +1562,20 @@ pub(super) fn compile(
                             .iter()
                             .any(|name| selector.eq_ignore_ascii_case(name))
                 });
+                if let Some(selector) = variable.strip_prefix('&')
+                    && selector
+                        .split_once(':')
+                        .or_else(|| selector.split_once('.'))
+                        .is_some_and(|(family, _)| {
+                            family.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE")
+                        })
+                    && !selector.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE")
+                {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "typed RESPONSE_CONTENT_TYPE count selectors are unsupported",
+                    ));
+                }
                 // SecRule's simple TX target accepts both public spellings.
                 // Normalize only this selector boundary; setvar expressions
                 // retain their distinct literal/dynamic parsing semantics.
@@ -1734,7 +1867,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(text) = value {
-                            validate_retained_text(text, line)?;
+                            validate_retained_text(text, line, variables, false)?;
                         }
                         message = raw_value
                             .map(strip_matching_action_quotes)
@@ -1744,7 +1877,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         if let Some(text) = value {
-                            validate_retained_text(text, line)?;
+                            validate_retained_text(text, line, variables, true)?;
                         }
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
@@ -1904,6 +2037,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
+                        validate_global_assignment_rhs(expression, line, variables)?;
                         if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
                             return Err(LoadError::new(
                                 line,
@@ -2141,7 +2275,7 @@ pub(super) fn compile(
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "request header count supports numeric and ordinary string operators",
+                                "collection count supports numeric and ordinary string operators",
                             ));
                         }
                     };

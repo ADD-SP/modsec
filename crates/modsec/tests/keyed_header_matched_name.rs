@@ -257,3 +257,185 @@ fn direct_keyed_union_retains_first_match_of_final_selector_group() {
         }
     }
 }
+
+#[test]
+fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() {
+    let a = Header {
+        name: b"X-Fruit-A",
+        value: b"apple",
+    };
+    let b = Header {
+        name: b"X-Fruit-B",
+        value: b"banana",
+    };
+    let b_miss = Header {
+        name: b"X-Fruit-B",
+        value: b"pear",
+    };
+    for (targets, selected, selected_value, plural_names, plural_values) in [
+        (
+            "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B",
+            "REQUEST_HEADERS:X-Fruit-B",
+            "banana",
+            "REQUEST_HEADERS:X-Fruit-A",
+            "apple",
+        ),
+        (
+            "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
+            "REQUEST_HEADERS:X-Fruit-A",
+            "apple",
+            "REQUEST_HEADERS:X-Fruit-B",
+            "banana",
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {targets} \"@rx ^(apple|banana)$\" \"id:14658,phase:1,pass,log,msg:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}|%{{MATCHED_VARS_NAMES}}=%{{MATCHED_VARS}}',logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}|%{{MATCHED_VARS_NAMES}}=%{{MATCHED_VARS}}',setvar:TX.copy=%{{MATCHED_VARS_NAMES}}\"\nSecAction \"id:14659,phase:1,pass,log,msg:'copy=%{{TX.copy}}'\"\n"
+            ))
+            .unwrap();
+        // Both targets match. Direct context follows candidate evaluation;
+        // plural metadata follows the collection projection and may differ
+        // from the scalar context. A later rule has no direct context, while
+        // the explicitly copied TX value survives.
+        for both in [[a, b], [b, a]] {
+            let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 2);
+            let expected = format!("{selected}={selected_value}|{plural_names}={plural_values}");
+            assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
+            let copied = format!("copy={plural_names}");
+            assert_eq!(tx.messages()[1].message.as_deref(), Some(copied.as_str()));
+        }
+
+        // With only A matching, both projections identify A.
+        let one_hit = [a, b_miss];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&one_hit));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2);
+        let only_a = "REQUEST_HEADERS:X-Fruit-A";
+        let expected = format!("{only_a}=apple|{only_a}=apple");
+        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
+        let copied_a = format!("copy={only_a}");
+        assert_eq!(tx.messages()[1].message.as_deref(), Some(copied_a.as_str()));
+
+        // Only B is a hit: the plural projection skips the first declared
+        // target when it has no successful candidate.
+        let a_miss = Header {
+            name: b"X-Fruit-A",
+            value: b"pear",
+        };
+        let only_b = [a_miss, b];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&only_b));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2);
+        let expected = "REQUEST_HEADERS:X-Fruit-B=banana|REQUEST_HEADERS:X-Fruit-B=banana";
+        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+        assert_eq!(
+            tx.messages()[1].message.as_deref(),
+            Some("copy=REQUEST_HEADERS:X-Fruit-B")
+        );
+    }
+}
+
+#[test]
+fn keyed_union_plural_value_and_name_projection_are_independent_of_scalar_match() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Kiwi|REQUEST_HEADERS:X-Fruit-Papaya|REQUEST_HEADERS:X-Fruit-Mango \"@rx .+\" \"id:14660,phase:1,pass,log,msg:'%{MATCHED_VAR_NAME}|%{MATCHED_VARS_NAMES}|%{MATCHED_VAR}|%{MATCHED_VARS}',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VARS_NAMES}|%{MATCHED_VAR}|%{MATCHED_VARS}',setvar:TX.copy_name=%{MATCHED_VARS_NAMES},setvar:TX.copy_value=%{MATCHED_VARS}\"\nSecAction \"id:14661,phase:1,pass,log,msg:'copy=%{TX.copy_name}|%{TX.copy_value}'\"\n",
+        )
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit-Kiwi",
+            value: b"kiwi",
+        },
+        Header {
+            name: b"X-Fruit-Papaya",
+            value: b"papaya",
+        },
+        Header {
+            name: b"X-Fruit-Mango",
+            value: b"mango",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    let expected = "REQUEST_HEADERS:X-Fruit-Mango|REQUEST_HEADERS:X-Fruit-Kiwi|mango|kiwi";
+    assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+    assert_eq!(
+        tx.messages()[1].message.as_deref(),
+        Some("copy=REQUEST_HEADERS:X-Fruit-Kiwi|kiwi")
+    );
+}
+
+#[test]
+fn native_three_label_fixture_matches_public_plural_readback_controls() {
+    const CONFIG: &str =
+        include_str!("../../../verification/gaps/T1576-native/target-order-matrix/triple-abc.conf");
+    let rules = Engine.load(CONFIG).unwrap();
+    for reverse in [false, true] {
+        for mode in ["both", "only-kiwi", "only-papaya", "miss", "absent", "both"] {
+            let fruits = [
+                (b"X-Kiwi".as_slice(), b"kiwi".as_slice()),
+                (b"X-Papaya".as_slice(), b"papaya".as_slice()),
+                (b"X-Mango".as_slice(), b"mango".as_slice()),
+            ];
+            let headers: Vec<_> = if mode == "absent" {
+                Vec::new()
+            } else {
+                let mut selected: Vec<_> = fruits
+                    .iter()
+                    .map(|(name, value)| {
+                        let value = match mode {
+                            "both" => *value,
+                            "only-kiwi" if *name == b"X-Kiwi" => *value,
+                            "only-papaya" if *name == b"X-Papaya" => *value,
+                            _ => b"pear",
+                        };
+                        Header { name, value }
+                    })
+                    .collect();
+                if reverse {
+                    selected.reverse();
+                }
+                selected
+            };
+            let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            if mode == "both" {
+                assert_eq!(tx.messages().len(), 2);
+                let first = "sn=REQUEST_HEADERS:X-Mango;pn=REQUEST_HEADERS:X-Kiwi;sv=mango;pv=kiwi";
+                let second = "sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Mango;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=mango;copy_pv=kiwi";
+                assert_eq!(tx.messages()[0].message.as_deref(), Some(first));
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some(first));
+                assert_eq!(tx.messages()[1].message.as_deref(), Some(second));
+                assert_eq!(tx.messages()[1].logdata.as_deref(), Some(second));
+            } else if mode == "only-kiwi" || mode == "only-papaya" {
+                assert_eq!(tx.messages().len(), 2);
+                let (name, value) = if mode == "only-kiwi" {
+                    ("REQUEST_HEADERS:X-Kiwi", "kiwi")
+                } else {
+                    ("REQUEST_HEADERS:X-Papaya", "papaya")
+                };
+                let first = format!("sn={name};pn={name};sv={value};pv={value}");
+                let second = format!(
+                    "sn=;pn=;sv=;pv=;copy_sn={name};copy_pn={name};copy_sv={value};copy_pv={value}"
+                );
+                assert_eq!(tx.messages()[0].message.as_deref(), Some(first.as_str()));
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some(first.as_str()));
+                assert_eq!(tx.messages()[1].message.as_deref(), Some(second.as_str()));
+                assert_eq!(tx.messages()[1].logdata.as_deref(), Some(second.as_str()));
+            } else {
+                assert_eq!(tx.messages().len(), 1);
+                let empty = "sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=";
+                assert_eq!(tx.messages()[0].message.as_deref(), Some(empty));
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some(empty));
+            }
+        }
+    }
+}

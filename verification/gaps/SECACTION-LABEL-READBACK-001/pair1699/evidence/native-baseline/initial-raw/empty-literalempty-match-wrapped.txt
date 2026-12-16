@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 error="Rules error. File: fixtures/empty-literalempty-match-wrapped.conf. Line: 5. Column: 7. syntax error, unexpected DIRECTIVE "

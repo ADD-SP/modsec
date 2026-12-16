@@ -1,0 +1,4 @@
+   Compiling t1664-client-pre v0.0.0 (/tmp/t1664-study/client-pre)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.69s
+   Compiling t1664-client-post v0.0.0 (/tmp/t1664-study/client-post)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.12s

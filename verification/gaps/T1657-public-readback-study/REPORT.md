@@ -1,5 +1,15 @@
 # T-1657 participating-design measurement (not independent signoff)
 
+## Follow-up paired comparison (2026-12-16)
+
+The author-side post-fix comparison, independent of this earlier participating
+measurement but not independent signoff, is preserved in `paired-final/REPORT.md`
+with raw logs, source clients, shared input/configuration, environment and commands.
+It compares native v3.0.17 against both the exact required checkpoint and task
+base, and after-fix engine SHA `d51ba29276193bb79e4a5955993bed7b2937893d`.
+The report records the 54-case observations and their limitations. This does not
+replace independent review or independent verification.
+
 Subject: `5afd092228d45e5870e82b0a757746abb2679a0a` in `/workspace`.
 Date: 2026-12-16 UTC. No repository edits, commits, PR writes, instrumentation,
 network transactions, intervention calls, or production libmodsecurity dependency.

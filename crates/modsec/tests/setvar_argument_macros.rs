@@ -173,7 +173,7 @@ fn retained_logdata_combined_key_matches_form_preferred_reference_and_keeps_json
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRequestBodyAccess On\n",
-            "SecAction \"id:91309,phase:2,pass,log,msg:'%{ARGS:fruit}',logdata:'%{ARGS:fruit}',setvar:TX.fruit=%{ARGS:fruit}\"\n",
+            "SecAction \"id:91309,phase:2,pass,log,msg:'fruit=%{ARGS:fruit}',logdata:'%{ARGS:fruit}',setvar:TX.fruit=%{ARGS:fruit}\"\n",
             "SecAction \"id:91310,phase:5,pass,log,msg:'%{ARGS:fruit};%{ARGS:json.fruit}',logdata:'%{ARGS:fruit};%{ARGS:json.fruit}'\"\n",
         ))
         .unwrap();
@@ -196,7 +196,10 @@ fn retained_logdata_combined_key_matches_form_preferred_reference_and_keeps_json
         );
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         tx.process_request_body().unwrap();
-        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+        assert_eq!(
+            tx.messages()[0].message.as_deref(),
+            Some(format!("fruit={expected}").as_str())
+        );
         assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(expected.as_bytes()));
         tx.process_response_headers().unwrap();

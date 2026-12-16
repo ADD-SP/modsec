@@ -1,0 +1,4405 @@
+{
+  "original": {
+    "native": [
+      {
+        "schedule": "single",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "single",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "single",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=2;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=2;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=2;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=2;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=3;hits=3;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ],
+          [
+            "p4_3",
+            7
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p4_3",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=3;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            3
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p4_3",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=3;hits=3;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ],
+          [
+            "p4_3",
+            7
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p4_3",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      }
+    ],
+    "head": [
+      {
+        "schedule": "single",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "single",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "single",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=2;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "2",
+          "hits": "2"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "2",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=2;hits=2;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "2",
+          "hits": "2"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=3;hits=3;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ],
+          [
+            "p4_3",
+            7
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "3",
+          "hits": "3"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=3;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            3
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "3",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=2"
+          ],
+          [
+            164843,
+            "pear twice",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=3;hits=3;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            5
+          ],
+          [
+            "p4_3",
+            7
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "3",
+          "hits": "3"
+        },
+        "body": "pear"
+      }
+    ],
+    "parent": [
+      {
+        "schedule": "single",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "single",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "single",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=0;body=apple"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ],
+          [
+            "p4_3",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "0"
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164842,
+            "plum call",
+            "calls=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "calls=1;hits=1;body=pear"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            2
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": "1",
+          "hits": "1"
+        },
+        "body": "pear"
+      }
+    ]
+  },
+  "reduced": {
+    "native": [
+      {
+        "schedule": "single",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "single",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "single",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=2"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=2"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=2"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=2"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=3"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            3
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p4_3",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ],
+          [
+            "p4_3",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p4_3",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=3"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            3
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "1"
+          ],
+          [
+            "p2",
+            "1"
+          ],
+          [
+            "p3",
+            "1"
+          ],
+          [
+            "p4_1",
+            "1"
+          ],
+          [
+            "p4_2",
+            "1"
+          ],
+          [
+            "p4_3",
+            "1"
+          ],
+          [
+            "p5",
+            "1"
+          ]
+        ],
+        "direct_tx": {},
+        "body": "pear"
+      }
+    ],
+    "head": [
+      {
+        "schedule": "single",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "single",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "single",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=2"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "2"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=2"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "2"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=3"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            3
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "3"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ],
+          [
+            "p4_3",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=2"
+          ],
+          [
+            164841,
+            "pear hit",
+            "hits=3"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=3"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            2
+          ],
+          [
+            "p4_3",
+            3
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "3"
+        },
+        "body": "pear"
+      }
+    ],
+    "parent": [
+      {
+        "schedule": "single",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "single",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "single",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "ordinary_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_twice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "hit",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ],
+          [
+            "p4_3",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "miss",
+        "messages": [
+          [
+            164851,
+            "fruit reader",
+            "hits="
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            0
+          ],
+          [
+            "p4_2",
+            0
+          ],
+          [
+            "p4_3",
+            0
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": null
+        },
+        "body": "apple"
+      },
+      {
+        "schedule": "optin_thrice",
+        "transaction": "fresh",
+        "messages": [
+          [
+            164841,
+            "pear hit",
+            "hits=1"
+          ],
+          [
+            164851,
+            "fruit reader",
+            "hits=1"
+          ]
+        ],
+        "snapshots": [
+          [
+            "p4_1",
+            1
+          ],
+          [
+            "p4_2",
+            1
+          ],
+          [
+            "p4_3",
+            1
+          ]
+        ],
+        "returns": [
+          [
+            "p1",
+            "Continue"
+          ],
+          [
+            "p2",
+            "Continue"
+          ],
+          [
+            "p3",
+            "Continue"
+          ],
+          [
+            "p4_1",
+            "Continue"
+          ],
+          [
+            "p4_2",
+            "Continue"
+          ],
+          [
+            "p4_3",
+            "Continue"
+          ],
+          [
+            "p5",
+            "Continue"
+          ]
+        ],
+        "direct_tx": {
+          "calls": null,
+          "hits": "1"
+        },
+        "body": "pear"
+      }
+    ]
+  }
+}

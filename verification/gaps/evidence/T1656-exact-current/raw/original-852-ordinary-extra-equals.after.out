@@ -1,0 +1,3 @@
+load=rejected
+error=line 2: unquoted equals in ordinary TX setvar literal value
+typed=LoadError { line: 2, message: "unquoted equals in ordinary TX setvar literal value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

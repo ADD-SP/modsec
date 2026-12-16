@@ -1,0 +1,54 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 10
+TX 1 input=apple
+URI tx=1 result=1
+HOST tx=1 phase=1 rule=836101 msg=apple p1
+CALL tx=1 phase=1 result=1
+HOST tx=1 phase=2 rule=836201 msg=apple p2
+CALL tx=1 phase=2 result=1
+HOST tx=1 phase=3 rule=836301 msg=apple p3
+CALL tx=1 phase=3 n=1 result=1 retained=3
+HOST tx=1 phase=4 rule=836401 msg=apple p4
+CALL tx=1 phase=4 n=1 result=1 retained=4
+RETAIN tx=1 rule=836101 msg=apple p1
+RETAIN tx=1 rule=836201 msg=apple p2
+RETAIN tx=1 rule=836301 msg=apple p3
+RETAIN tx=1 rule=836401 msg=apple p4
+TX 2 input=pear
+URI tx=2 result=1
+HOST tx=2 phase=1 rule=836101 msg=apple p1
+CALL tx=2 phase=1 result=1
+HOST tx=2 phase=2 rule=836201 msg=apple p2
+CALL tx=2 phase=2 result=1
+HOST tx=2 phase=3 rule=836302 msg=pear p3
+CALL tx=2 phase=3 n=1 result=1 retained=3
+HOST tx=2 phase=4 rule=836402 msg=pear p4
+CALL tx=2 phase=4 n=1 result=1 retained=4
+RETAIN tx=2 rule=836101 msg=apple p1
+RETAIN tx=2 rule=836201 msg=apple p2
+RETAIN tx=2 rule=836302 msg=pear p3
+RETAIN tx=2 rule=836402 msg=pear p4
+TX 3 input=absent
+URI tx=3 result=1
+HOST tx=3 phase=1 rule=836101 msg=apple p1
+CALL tx=3 phase=1 result=1
+HOST tx=3 phase=2 rule=836201 msg=apple p2
+CALL tx=3 phase=2 result=1
+CALL tx=3 phase=3 n=1 result=1 retained=2
+CALL tx=3 phase=4 n=1 result=1 retained=2
+RETAIN tx=3 rule=836101 msg=apple p1
+RETAIN tx=3 rule=836201 msg=apple p2
+TX 4 input=apple
+URI tx=4 result=1
+HOST tx=4 phase=1 rule=836101 msg=apple p1
+CALL tx=4 phase=1 result=1
+HOST tx=4 phase=2 rule=836201 msg=apple p2
+CALL tx=4 phase=2 result=1
+HOST tx=4 phase=3 rule=836301 msg=apple p3
+CALL tx=4 phase=3 n=1 result=1 retained=3
+HOST tx=4 phase=4 rule=836401 msg=apple p4
+CALL tx=4 phase=4 n=1 result=1 retained=4
+RETAIN tx=4 rule=836101 msg=apple p1
+RETAIN tx=4 rule=836201 msg=apple p2
+RETAIN tx=4 rule=836301 msg=apple p3
+RETAIN tx=4 rule=836401 msg=apple p4

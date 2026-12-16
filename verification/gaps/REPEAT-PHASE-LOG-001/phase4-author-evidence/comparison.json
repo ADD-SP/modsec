@@ -1,0 +1,1365 @@
+[
+  {
+    "fixture": "original",
+    "schedule": "single",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "single",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=0;body=apple"
+      ]
+    ],
+    "head_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=0;body=apple"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=0;body=apple"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "single",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "ordinary_twice",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=2;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": false
+  },
+  {
+    "fixture": "original",
+    "schedule": "ordinary_twice",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=0;body=apple"
+      ]
+    ],
+    "head_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=0;body=apple"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=0;body=apple"
+      ]
+    ],
+    "native_head_equal": false
+  },
+  {
+    "fixture": "original",
+    "schedule": "ordinary_twice",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=2;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": false
+  },
+  {
+    "fixture": "original",
+    "schedule": "optin_twice",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=2;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=2;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "optin_twice",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=0;body=apple"
+      ]
+    ],
+    "head_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=0;body=apple"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=0;body=apple"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "optin_twice",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=2;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=2;hits=2;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "optin_thrice",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=3;hits=3;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=3;hits=3;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "optin_thrice",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=3;hits=0;body=apple"
+      ]
+    ],
+    "head_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=3;hits=0;body=apple"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=0;body=apple"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "original",
+    "schedule": "optin_thrice",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=3;hits=3;body=pear"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=2"
+      ],
+      [
+        164843,
+        "pear twice",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=3;hits=3;body=pear"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164842,
+        "plum call",
+        "calls=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "calls=1;hits=1;body=pear"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "single",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "single",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "head_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "parent_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "single",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "ordinary_twice",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=2"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": false
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "ordinary_twice",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "head_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "parent_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "ordinary_twice",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=2"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": false
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "optin_twice",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=2"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=2"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "optin_twice",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "head_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "parent_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "optin_twice",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=2"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=2"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "optin_thrice",
+    "transaction": "hit",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=3"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=3"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "optin_thrice",
+    "transaction": "miss",
+    "native_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "head_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "parent_messages": [
+      [
+        164851,
+        "fruit reader",
+        "hits="
+      ]
+    ],
+    "native_head_equal": true
+  },
+  {
+    "fixture": "reduced",
+    "schedule": "optin_thrice",
+    "transaction": "fresh",
+    "native_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=3"
+      ]
+    ],
+    "head_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=2"
+      ],
+      [
+        164841,
+        "pear hit",
+        "hits=3"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=3"
+      ]
+    ],
+    "parent_messages": [
+      [
+        164841,
+        "pear hit",
+        "hits=1"
+      ],
+      [
+        164851,
+        "fruit reader",
+        "hits=1"
+      ]
+    ],
+    "native_head_equal": true
+  }
+]

@@ -66,25 +66,29 @@ configuration directives. Other ctl controls are rejected explicitly.
 ## Loader architecture and parser-generator evaluation
 
 The public text path is `Engine::load(&str) -> Result<RuleSet, LoadError>`;
-`load_file(path)` first expands local includes and retains each expanded line's
-source path/line for diagnostics, then enters the same compiler. In
-`load_impl`, `SourceMap` joins backslash continuations into logical lines and
-maps them to original source locations. Each line is lexed by generated Logos
-`Token::lexer` into borrowed `Lexeme`s (text plus byte span). The main PEG
-grammar in `lib.rs` consumes token slices for selected bootstrap forms such as
-`SecRuleEngine`, `Include`, `SecAction`, `SecRule`, and `SecRuleRemoveById`.
-This is not the whole statement route: other directive and SecRule shape
-recognition uses the generated string PEG grammar in `statement.rs`; target
-lists and comma-separated action payloads are separately parsed by the PEG
-grammars in `target_list.rs` and `action_list.rs`. These are syntax recognizers,
-not semantic acceptance: compiler dispatch validates directive names,
-variables, operators, action names/arguments, registries and configuration,
-then builds the owned immutable `RuleSet`. No handwritten syntax-parser
-fallback silently accepts unsupported input.
+`load_file(path)` first expands local includes and retains source locations,
+then enters the compiler. `SourceMap` joins backslash continuations into
+logical statements and maps offsets to physical source. **Not every logical
+statement is Logos-lexed.** The generated Logos lexer in `lexer.rs` produces
+borrowed `Lexeme`s (text and byte spans) for the token-slice PEG entry points
+in `lib.rs`; these recognize selected forms including `SecRuleEngine`,
+`Include`, `SecAction`, `SecRule`, and `SecRuleRemoveById`. The main statement
+route instead invokes the generated PEG grammar in `statement.rs` directly on
+source strings. PEG's terminals match characters (scannerless with respect to
+the Logos token stream); this is not a second Logos lexing pass. Separate PEG
+grammars recognize target-list syntax (`target_list.rs`) and action-list
+syntax (`action_list.rs`). Syntax recognition is distinct from semantic
+lowering: compiler dispatch checks supported directives, variables, operators,
+action names/arguments, registries and configuration, then constructs the
+owned immutable `RuleSet`. `Engine::load` does not perform filesystem Include
+expansion. Include expansion is source framing/preprocessing in `sources.rs`
+for `load_file` and explicitly selected include-aware source APIs; it is not a
+grammar semantic action. Unsupported syntax/features are rejected rather than
+silently accepted.
 
 Include handling is explicit source preprocessing on `load_file` and the opt-in
 `load_with_source(s)_and_includes` APIs: `sources.rs` recognizes Include lines
-using Logos plus the token-slice PEG, expands local paths relative to the
+using the Logos/token-slice route, expands local paths relative to the
 containing file (or each memory root's supplied base), then sends the expanded
 source to the ordinary compiler. Multiple memory roots form one ordered combined
 stream; they do not claim repeated native load semantics. `Engine::load` and
@@ -93,15 +97,22 @@ mapping/continuation normalization and Include expansion are distinct from
 generator parsing; Include is not a grammar-driven filesystem action during
 rule compilation.
 
-Logos was chosen for generated lexing with borrowed source slices and spans.
-PEG was selected over evaluated LALRPOP 0.23.2 because these parsers need both
-token-slice matching (the bootstrap route) and compact inline span-producing
-recognizers over strings (statement, target and action payloads); PEG's
-procedural grammar keeps these distinct jobs in library modules without a
-separate parser build script. LALRPOP can also generate a parser, but its
-grammar/build integration was not justified for this small, staged grammar.
-No comparative performance claim is made. Generators do not imply broad
-SecLang support.
+Generator choices are separate for the two jobs. Logos is the selected lexer
+generator: the current lexer needs borrowed source slices/spans and is used on
+the limited token-slice/include path. No evidence here establishes that other
+Rust lexer generators cannot meet those requirements. PEG is the selected
+parser generator: its current token-slice entry points coexist with direct
+string-input PEG grammars for statements, targets and actions. LALRPOP was
+evaluated as a parser alternative, but this codebase's existing scannerless
+string grammars and token-slice entry points led to PEG; this is a project-fit
+choice, not a claim that LALRPOP is incapable. The PEG macros generate parser
+code during compilation; the project does not use a separate parser build
+script. Neither generator implies broad SecLang support, and no comparative
+performance claim is made. At this revision, bounded handling includes
+recovery for an unterminated message only in the terminal action field and
+`SecWebAppId` recognition/operand validation; these do not provide general
+grammar recovery or imply full directive coverage. See the implementations in `action_list.rs`,
+`statement.rs`, and `lib.rs` at this revision.
 
 Reproduce a representative public path with
 `cargo run --locked -p modsec --example three_transactions`: it calls
@@ -114,15 +125,16 @@ ordering, cycles and missing matches.
 
 ## Dependencies and verification
 
-Logos and `peg` are direct library dependencies; their helper/code-generation
-crates are locked transitively in `Cargo.lock`. There are no separate project
-build- or dev-dependencies. The dependency-age evidence checked every locked
-registry crate against crates.io `created_at` metadata and archive checksums;
-all direct and transitive versions exceed 336 hours. The report and raw
-metadata are retained as this PR's dependency evidence. `deny.toml` intentionally
-allows Apache-2.0, MIT, and Unicode-3.0 only, rejects duplicate versions and
-wildcard requirements, and allows only crates.io sources. `cargo audit` found
-no known advisories at the recorded database revision. These are point-in-time
+Logos and `peg` are direct parser/lexer dependencies; their helper/code-
+generation crates are locked transitively in `Cargo.lock`. The crate also has
+a `cc` build-dependency for compiling its bundled native source; see
+`crates/modsec/Cargo.toml` and `crates/modsec/build.rs`. `Cargo.lock` fixes
+versions for reproducible workspace commands. Dependency-age, advisory and
+license assessments are point-in-time evidence and should be checked against
+the exact revision and current metadata; this README does not assert that a
+particular audit command has run for every revision. `deny.toml` configures
+license/source policy for cargo-deny; configuration is not itself a verification
+result. These are point-in-time
 checks, not a guarantee of future security.
 
 Verification commands: `cargo test --workspace --locked`,
@@ -234,25 +246,32 @@ b"/example"))` 在事务生命周期内借用请求字节；`process_request_hea
 
 公开文本加载路径为 `Engine::load(&str) -> Result<RuleSet, LoadError>`；
 `load_file(path)` 先展开本地 Include 并保留展开行的源文件/行号，再进入同一编译器。
-`load_impl` 中的 `SourceMap` 将反斜杠续行合并为逻辑行，并映射回原始位置。每行由
-生成的 Logos `Token::lexer` 词法化为借用的 `Lexeme`（文本及字节跨度）。`lib.rs` 主 PEG
-语法对 token 切片识别部分引导形式，如 `SecRuleEngine`、`Include`、`SecAction`、
-`SecRule` 和 `SecRuleRemoveById`。其并非唯一语句路径：其他指令及 SecRule 形态由
-`statement.rs` 的生成式字符串 PEG 语法识别；目标列表和逗号分隔动作载荷则分别由
-`target_list.rs` 与 `action_list.rs` 的 PEG 语法解析。这些都只识别语法，不等于语义接受：
-编译器分派会验证指令名、变量、操作符、动作名/参数、注册表及配置，再构建自有的不可变
-`RuleSet`。没有手写语法解析回退来静默接受不支持输入。
+`SourceMap` 将反斜杠续行合并为逻辑语句，并映射回物理源码。**并非每条逻辑语句都会经
+Logos 词法分析。** `lexer.rs` 中生成的 Logos 词法器仅用于 `lib.rs` 的部分 token-slice PEG
+入口，生成带借用文本和字节跨度的 `Lexeme`，识别包括 `SecRuleEngine`、`Include`、
+`SecAction`、`SecRule` 和 `SecRuleRemoveById` 在内的选定形式。主要语句路径则由
+`statement.rs` 的生成式 PEG 直接处理源码字符串；PEG 终结符按字符匹配（相对于 Logos
+token 流属于 scannerless），并非再次经过 Logos 词法分析。目标列表与动作列表另由
+`target_list.rs` 和 `action_list.rs` 中的 PEG 语法识别。语法识别不等于语义降低/接受：
+编译器分派还会检查支持的指令、变量、操作符、动作名/参数、注册表和配置，随后构建自有的
+不可变 `RuleSet`。`Engine::load` 不做文件系统 Include 展开；`load_file` 及显式选择的
+include-aware 源 API 由 `sources.rs` 进行源框架/预处理，Include 不是语法语义动作。
+不支持的语法或功能会被拒绝，不会静默接受。
 
 Include 仅在 `load_file` 及显式选择的 `load_with_source(s)_and_includes` 源预处理中处理：`sources.rs` 用 Logos 与 token-slice PEG
 识别 Include 行，按包含文件（或每个内存根指定基准）相对路径展开，再将展开文本送入普通编译器。多个内存根合并为单个有序流，不声称等同于多次原生加载。`Engine::load` 和 `load_sources`
 不会读取或展开 Include。因此 SourceMap/续行规范化与 Include 展开均不同于生成器语法解析；
 Include 不是规则编译期间触发文件系统操作的语义动作。
 
-选择 Logos 是因为它能生成词法分析器并提供借用源码切片和跨度。PEG 相比评估过的
-LALRPOP 0.23.2，既可匹配引导路径的 token 切片，也能紧凑地生成字符串输入上的语句、
-目标及动作跨度识别器；其过程式语法无需独立 parser 构建脚本。LALRPOP 同样能生成解析器，
-但对这个小型分阶段语法，尚无充分理由引入其文法/构建集成。不声称性能优越；生成器不
-代表支持完整 SecLang。
+词法器和解析器分别选型。当前选用 Logos 生成词法器，以满足借用源码切片/跨度需求；它用于
+有限的 token-slice/Include 路径。本文没有证据说明其他 Rust 词法器生成器无法满足要求。
+当前选用 PEG 生成解析器：项目同时有 token-slice 入口及直接处理字符串的语句、目标、动作
+语法。曾评估 LALRPOP；结合现有 scannerless 字符串语法与 token-slice 入口，选择了 PEG。
+这是项目适配判断，不表示 LALRPOP 无法实现。PEG 宏在编译时生成解析器代码，项目未使用
+单独的 parser 构建脚本。生成器不意味着支持完整 SecLang，也不声称性能优越。在本修订中，
+有限处理包括仅针对终止动作字段未闭合消息的恢复，以及 `SecWebAppId` 识别/操作数校验；
+这不提供通用文法恢复，也不意味着完整指令覆盖。参见本版本 `action_list.rs`、`statement.rs`
+和 `lib.rs` 实现。
 
 使用 `cargo run --locked -p modsec --example three_transactions` 复现公开调用路径：示例
 调用 `Engine.load(source)`，为每个方法创建 `RuleSet::transaction(Request::with_uri(...))`，
@@ -262,12 +281,11 @@ GET Continue。§2.1 集成测试也断言这些结果。文件预处理路径�
 
 ### 依赖与验证
 
-Logos 0.14.4 与 `peg` 0.8.4 是库的直接依赖；相关辅助/代码生成 crate 由
-`Cargo.lock` 固定。本切片没有额外项目构建或开发依赖。依赖年龄证据逐一检查锁文件内
-所有注册表 crate 的 crates.io `created_at` 元数据和归档校验和，直接及传递版本均超过
-336 小时；报告及原始元数据作为本 PR 的依赖证据保存。`deny.toml` 有意仅允许
-Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅允许 crates.io 来源。
-记录的 RustSec 数据库版本未发现已知公告。这是特定时间的检查，不保证未来安全。
+Logos 与 `peg` 是直接的词法器/解析器依赖；辅助及代码生成 crate 由 `Cargo.lock` 固定。
+crate 另有 `cc` 构建依赖，用于编译捆绑的本机源码；参见 `crates/modsec/Cargo.toml` 和
+`crates/modsec/build.rs`。锁文件固定可复现工作区命令所用版本。依赖年龄、公告和许可证
+评估均为特定版本/时间的证据；须针对确切修订和当前元数据检查。本文不声称每个修订均运行
+了特定审计命令。`deny.toml` 配置 cargo-deny 的许可证/来源策略；配置本身不代表验证结果。
 
 验证命令：`cargo test --workspace --locked`、
 `cargo run --locked -p modsec --example three_transactions`、
