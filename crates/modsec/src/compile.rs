@@ -95,6 +95,60 @@ fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadErro
     Ok(())
 }
 
+/// Validate references in ordinary GLOBAL assignment values at load time,
+/// matching native action compilation without changing other macro contexts.
+fn validate_global_assignment_rhs(
+    expression: &str,
+    line: usize,
+    variables: &crate::VariableRegistry,
+) -> Result<(), LoadError> {
+    let Some((destination, value)) = expression.split_once('=') else {
+        return Ok(());
+    };
+    if !(destination
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("GLOBAL."))
+        || destination
+            .get(..7)
+            .is_some_and(|p| p.eq_ignore_ascii_case("GLOBAL:")))
+    {
+        return Ok(());
+    }
+    let mut remaining = value;
+    while let Some(start) = remaining.find("%{") {
+        let after = &remaining[start + 2..];
+        let Some(end) = after.find('}') else {
+            return Err(LoadError::new(line, "unterminated GLOBAL assignment macro"));
+        };
+        let reference = &after[..end];
+        let family = reference.split(['.', ':']).next().unwrap_or("");
+        let known = family.eq_ignore_ascii_case("GLOBAL")
+            || family.eq_ignore_ascii_case("TX")
+            || crate::variables::supports_name(family)
+            || variables.get(family).is_some()
+            || [
+                "MATCHED_VAR",
+                "MATCHED_VAR_NAME",
+                "REQUEST_METHOD",
+                "UNIQUE_ID",
+                "WEBAPPID",
+                "HIGHEST_SEVERITY",
+                "INBOUND_DATA_ERROR",
+                "REQBODY_ERROR",
+            ]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name));
+        if !known || (family.eq_ignore_ascii_case("TX") && reference.len() <= family.len() + 1) {
+            return Err(LoadError::new(
+                line,
+                format!("unknown or malformed GLOBAL assignment macro `%{{{reference}}}`"),
+            ));
+        }
+        remaining = &after[end + 1..];
+    }
+    Ok(())
+}
+
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
 fn parse_stoi_prefix(value: &str) -> Option<i32> {
@@ -1128,6 +1182,7 @@ pub(super) fn compile(
                         };
                         let raw = strip_matching_action_quotes(raw);
                         let normalized = format!("setvar:{raw}");
+                        validate_global_assignment_rhs(raw, line, variables)?;
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -1862,6 +1917,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
+                        validate_global_assignment_rhs(expression, line, variables)?;
                         if !raw_value.unwrap_or("").starts_with(['\'', '"'])
                             && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
                         {
