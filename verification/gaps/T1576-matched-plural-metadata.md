@@ -29,6 +29,16 @@ cargo test -p modsec --test matched_vars_names_message
 
 Inputs use only synthetic fruit TX assignments, pass/log and ordinary readbacks; no policy, filters, intervention, external requests, instrumentation, or adversarial/security test. Native report artifact SHA-256: `abe5957e2f5abf7a9062f2395a265969f4dd16876351645f410895d9fc0e289b`. It is participating measurement, not independent verification.
 
+## Combined keyed-target interaction / 带键目标组合交互
+
+An added public Rust API regression combines two named keyed request-header targets (`X-Fruit-A|X-Fruit-B`) with plural retained-metadata expansion. When both headers are `apple`, direct `%{MATCHED_VAR_NAME}`, plural `%{MATCHED_VARS_NAMES}`, and `%{MATCHED_VARS}` are observed as `REQUEST_HEADERS:X-Fruit-B`, `REQUEST_HEADERS:X-Fruit-B`, and `apple`; reversing target order produces `X-Fruit-A` for both names. Both `msg` and `logdata` retain the triple. A later same-phase `SecAction` and `SecRule TX:copy` read the copied plural name. With only A matching (B=`pear`), both target orders read A and `apple`; the nonmatching B is excluded. Test: `keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders` in `crates/modsec/tests/keyed_header_matched_name.rs`.
+
+Command: `cargo test -p modsec --test keyed_header_matched_name --locked`. Synthetic headers, pass/log, TX copy and readback only. This is a Rust public API observation only: the existing native C++ consumer/configs above use explicit TX selectors, not keyed header unions; no native-equivalence claim is made for this combination. This does not assert a general selection/order rule. Direct and plural macros identify the same header only in this measured fixture, not necessarily universally.
+
+新增 Rust 公开 API 回归将两个带名称的请求头目标（`X-Fruit-A|X-Fruit-B`）与保留元数据复数宏展开组合。两个头均为 `apple` 时，直接宏、复数名称宏和值宏观测为 `REQUEST_HEADERS:X-Fruit-B`、`REQUEST_HEADERS:X-Fruit-B`、`apple`；反转目标顺序后名称均为 `X-Fruit-A`。msg 与 logdata 均保留此三元组。后续同阶段 SecAction 和 SecRule TX:copy 读取复制的复数名称。仅 A 命中（B=`pear`）时，两种目标顺序均读取 A 和 `apple`，排除未命中的 B。测试：`crates/modsec/tests/keyed_header_matched_name.rs` 中的 `keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders`。
+
+命令：`cargo test -p modsec --test keyed_header_matched_name --locked`。仅合成请求头、pass/log、TX 复制和读回。此处仅测 Rust 公开 API：上文原版 C++ consumer/config 使用显式 TX 选择器，没有测试带键请求头并集；不声称此组合与原生等价。本测试不推导通用选择或顺序规则。直接宏和复数宏只在此测量夹具指向相同头，不主张二者普遍相同。
+
 ## Limits / 限制
 
 No claim about header order, general selection, replay, responses, chains, other phases, keyed access, or universal macro context. No change to direct-vs-plural selection semantics. The native evidence is a paired reference measurement, not an independent post-fix Rust-versus-native run. The focused Rust tests verify the public behavior and error path; they do not establish full v3.0.17 compatibility.

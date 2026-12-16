@@ -257,3 +257,64 @@ fn direct_keyed_union_retains_first_match_of_final_selector_group() {
         }
     }
 }
+
+#[test]
+fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() {
+    let a = Header {
+        name: b"X-Fruit-A",
+        value: b"apple",
+    };
+    let b = Header {
+        name: b"X-Fruit-B",
+        value: b"apple",
+    };
+    let b_miss = Header {
+        name: b"X-Fruit-B",
+        value: b"pear",
+    };
+    for (targets, selected, plural_names, plural_values) in [
+        (
+            "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B",
+            "REQUEST_HEADERS:X-Fruit-B",
+            "REQUEST_HEADERS:X-Fruit-B",
+            "apple",
+        ),
+        (
+            "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
+            "REQUEST_HEADERS:X-Fruit-A",
+            "REQUEST_HEADERS:X-Fruit-A",
+            "apple",
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {targets} \"@streq apple\" \"id:14658,phase:1,pass,log,msg:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',setvar:TX.copy=%{{MATCHED_VARS_NAMES}}\"\nSecAction \"id:14659,phase:1,pass,log,msg:'copy=%{{TX.copy}}'\"\n"
+            ))
+            .unwrap();
+        // Both request targets match. Direct and plural readbacks represent
+        // the selected candidate; a later rule has no direct match context,
+        // while the explicitly copied TX value survives.
+        let both = [a, b];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2);
+        let expected = format!("{selected}|{plural_names}|{plural_values}");
+        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
+        let copied = format!("copy={plural_names}");
+        assert_eq!(tx.messages()[1].message.as_deref(), Some(copied.as_str()));
+
+        // Only A is a hit: the selected direct/plural context now identifies
+        // A regardless of target order, and excludes the non-matching B.
+        let one_hit = [a, b_miss];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&one_hit));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2);
+        let only_a = "REQUEST_HEADERS:X-Fruit-A";
+        let expected = format!("{only_a}|{only_a}|apple");
+        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
+        let copied_a = format!("copy={only_a}");
+        assert_eq!(tx.messages()[1].message.as_deref(), Some(copied_a.as_str()));
+    }
+}
