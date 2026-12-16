@@ -292,9 +292,9 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
             ))
             .unwrap();
         // Both targets match. Direct context follows candidate evaluation;
-        // Plural metadata follows declaration order, not the scalar context
-        // selected by the final candidate. A later rule has no direct context.
-        // while the explicitly copied TX value survives.
+        // plural metadata follows the collection projection and may differ
+        // from the scalar context. A later rule has no direct context, while
+        // the explicitly copied TX value survives.
         for both in [[a, b], [b, a]] {
             let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
