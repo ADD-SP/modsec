@@ -360,6 +360,24 @@ fn composed_defaults_do_not_shift_rule_message_origin_lines() {
 }
 
 #[test]
+fn composed_default_does_not_change_rules_before_its_declaration() {
+    let units = [
+        ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
+        ConfigSource::new(
+            "fruit.conf",
+            "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:996061,phase:1,pass,log,msg:'before'\"\nSecDefaultAction \"phase:1,pass,log,t:trim\"\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:996062,phase:1,pass,log,msg:'after'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new(" PEAR "));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let contexts = tx.message_contexts();
+    assert_eq!(contexts.len(), 2);
+    assert_eq!(contexts[0].origin.as_ref().unwrap().line, 1);
+    assert_eq!(contexts[1].origin.as_ref().unwrap().line, 3);
+}
+
+#[test]
 fn unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics() {
     for sources in [
         vec![ConfigSource::new(
