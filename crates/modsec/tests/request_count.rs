@@ -788,3 +788,79 @@ fn negated_count_regex_inverts_matches_once_for_request_and_tx_counts() {
         );
     }
 }
+
+#[test]
+fn t1558_native_physical_configs_and_transactions_replay_on_rust() {
+    const ROOT: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/evidence/t1558-native/"
+    );
+    let cases = include_str!("../../../verification/gaps/evidence/t1558-native/transactions.tsv");
+    let expected =
+        include_str!("../../../verification/gaps/evidence/t1558-native/native-expected.tsv");
+    for config in ["args-get.conf", "args-post.conf", "response.conf"] {
+        let source = std::fs::read_to_string(format!("{ROOT}{config}")).unwrap();
+        let rules = Engine.load(&source).unwrap();
+        let mode = match config {
+            "args-get.conf" => "get",
+            "args-post.conf" => "post",
+            _ => "response",
+        };
+        for row in cases.lines().skip(1) {
+            let fields = row.split('\t').collect::<Vec<_>>();
+            assert_eq!(fields.len(), 4, "preserve empty TSV fields: {row:?}");
+            let (case, uri, body, response) = (fields[0], fields[1], fields[2], fields[3]);
+            let response_headers = response
+                .split('&')
+                .filter(|field| !field.is_empty())
+                .map(|field| {
+                    let (name, value) = field.split_once('=').unwrap_or((field, ""));
+                    Header {
+                        name: name.as_bytes(),
+                        value: value.as_bytes(),
+                    }
+                })
+                .collect::<Vec<_>>();
+            let mut request = if mode == "post" {
+                Request::with_uri(b"POST", b"/fruit").with_request_body(body.as_bytes())
+            } else {
+                Request::with_uri(b"GET", uri.as_bytes())
+            };
+            if mode == "post" {
+                request = request.with_headers(&[Header {
+                    name: b"Content-Type",
+                    value: b"application/x-www-form-urlencoded",
+                }]);
+            }
+            if mode == "response" {
+                request = request
+                    .with_response_headers(&response_headers)
+                    .with_response_status(200)
+                    .with_response_protocol(b"HTTP/1.1");
+            }
+            let mut tx = rules.transaction(request);
+            tx.process_request_headers().unwrap();
+            tx.process_request_body().unwrap();
+            if mode == "response" {
+                tx.process_response_headers().unwrap();
+            }
+            let actual = tx
+                .messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>();
+            let key = format!("{mode}\t{case}\t");
+            let expected_ids = expected
+                .lines()
+                .find(|line| line.starts_with(&key))
+                .unwrap()
+                .split('\t')
+                .nth(2)
+                .unwrap()
+                .split(',')
+                .filter_map(|id| id.parse::<u64>().ok())
+                .collect::<Vec<_>>();
+            assert_eq!(actual, expected_ids, "Rust replay {mode}/{case}");
+        }
+    }
+}
