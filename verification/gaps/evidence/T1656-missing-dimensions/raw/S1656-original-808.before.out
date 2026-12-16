@@ -1,0 +1,57 @@
+load=accepted
+case=hit
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+transaction=Ok(())
+message=987100:known GET|
+message=987101:direct RESPONSE_HEADERS:X-Harvest=lychee|metadata RESPONSE_HEADERS:X-Harvest=lychee
+message=987102:phase3 count=1 trace=start/RESPONSE_HEADERS:X-Harvest=lychee label=RESPONSE_HEADERS:X-Harvest fruit=lychee|
+message=987105:phase5 count=1 trace=start/RESPONSE_HEADERS:X-Harvest=lychee label=RESPONSE_HEADERS:X-Harvest fruit=lychee|
+message=987111:count one|
+message=987121:read lychee label=RESPONSE_HEADERS:X-Harvest|
+message=995200:readback trace=[start/RESPONSE_HEADERS:X-Harvest=lychee] label=[RESPONSE_HEADERS:X-Harvest] seed=[] count=[1] fruit=[lychee]|trace=[start/RESPONSE_HEADERS:X-Harvest=lychee]
+tx=trace:start/RESPONSE_HEADERS:X-Harvest=lychee
+tx=label:RESPONSE_HEADERS:X-Harvest
+tx=seed:<absent>
+tx=count:1
+tx=fruit:lychee
+case=miss
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+transaction=Ok(())
+message=987100:known GET|
+message=987102:phase3 count=0 trace=start label=none fruit=none|
+message=987105:phase5 count=0 trace=start label=none fruit=none|
+message=987110:count zero|
+message=995200:readback trace=[start] label=[none] seed=[] count=[0] fruit=[none]|trace=[start]
+message=995210:readback exact trace start|
+tx=trace:start
+tx=label:none
+tx=seed:<absent>
+tx=count:0
+tx=fruit:none
+case=fresh
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+transaction=Ok(())
+message=987100:known GET|
+message=987101:direct RESPONSE_HEADERS:X-Harvest=lychee|metadata RESPONSE_HEADERS:X-Harvest=lychee
+message=987102:phase3 count=1 trace=start/RESPONSE_HEADERS:X-Harvest=lychee label=RESPONSE_HEADERS:X-Harvest fruit=lychee|
+message=987105:phase5 count=1 trace=start/RESPONSE_HEADERS:X-Harvest=lychee label=RESPONSE_HEADERS:X-Harvest fruit=lychee|
+message=987111:count one|
+message=987121:read lychee label=RESPONSE_HEADERS:X-Harvest|
+message=995200:readback trace=[start/RESPONSE_HEADERS:X-Harvest=lychee] label=[RESPONSE_HEADERS:X-Harvest] seed=[] count=[1] fruit=[lychee]|trace=[start/RESPONSE_HEADERS:X-Harvest=lychee]
+tx=trace:start/RESPONSE_HEADERS:X-Harvest=lychee
+tx=label:RESPONSE_HEADERS:X-Harvest
+tx=seed:<absent>
+tx=count:1
+tx=fruit:lychee
