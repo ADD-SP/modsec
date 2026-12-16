@@ -1,0 +1,34 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD 1 ERROR ""
+INPUT tx=1 method=GET uri=/peach fruit=peach
+CONNECT 1
+URI 1
+PHASE tx=1 phase=1 rc=1 retained=0
+PHASE tx=1 phase=2 rc=1 retained=0
+PHASE tx=1 phase=3 rc=1 retained=0
+PHASE tx=1 phase=4 rc=1 retained=0
+PHASE tx=1 phase=5 rc=1 retained=0
+INPUT tx=2 method=POST uri=/melon fruit=melon
+CONNECT 1
+URI 1
+PHASE tx=2 phase=1 rc=1 retained=0
+PHASE tx=2 phase=2 rc=1 retained=0
+PHASE tx=2 phase=3 rc=1 retained=0
+PHASE tx=2 phase=4 rc=1 retained=0
+PHASE tx=2 phase=5 rc=1 retained=0
+INPUT tx=3 method=GET uri=/peach fruit=peach
+CONNECT 1
+URI 1
+PHASE tx=3 phase=1 rc=1 retained=0
+PHASE tx=3 phase=2 rc=1 retained=0
+PHASE tx=3 phase=3 rc=1 retained=0
+PHASE tx=3 phase=4 rc=1 retained=0
+PHASE tx=3 phase=5 rc=1 retained=0
+INPUT tx=4 method=POST uri=/melon fruit=melon
+CONNECT 1
+URI 1
+PHASE tx=4 phase=1 rc=1 retained=0
+PHASE tx=4 phase=2 rc=1 retained=0
+PHASE tx=4 phase=3 rc=1 retained=0
+PHASE tx=4 phase=4 rc=1 retained=0
+PHASE tx=4 phase=5 rc=1 retained=0

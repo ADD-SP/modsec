@@ -1452,7 +1452,11 @@ pub(super) fn compile(
                         }
                     }
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                // A standalone SecAction may omit id entirely. Zero is only
+                // the private sentinel for an absent ID; explicit zero remains
+                // invalid below and must never be exposed as a rule identity.
+                let id_was_explicit = id.is_some();
+                let id = id.unwrap_or(0);
                 // Native SecAction rules default to request headers (phase 1), independent
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
@@ -1472,7 +1476,7 @@ pub(super) fn compile(
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
                 // populated and checked only for conditional SecRule entries.
-                if id == 0 || !(0..=5).contains(&phase) {
+                if !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 // Retained SecAction messages have the declaration's source
@@ -1513,7 +1517,7 @@ pub(super) fn compile(
                     maturity,
                     audit_logging,
                     inventory_kind: Some(crate::EnrolledRuleKind::SecAction),
-                    inventory_declared_id: Some(id),
+                    inventory_declared_id: id_was_explicit.then_some(id),
                     inventory_chained: false,
                 });
             }

@@ -4329,13 +4329,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .zip(&mut self.message_contexts[first_new..])
         {
-            context.origin =
-                self.ruleset
-                    .rule_origin(message.rule_id)
-                    .map(|origin| RuleMessageOrigin {
-                        path: origin.path().to_path_buf(),
-                        line: origin.line(),
-                    });
+            context.origin = (message.rule_id != 0)
+                .then(|| self.ruleset.rule_origin(message.rule_id))
+                .flatten()
+                .map(|origin| RuleMessageOrigin {
+                    path: origin.path().to_path_buf(),
+                    line: origin.line(),
+                });
         }
     }
 

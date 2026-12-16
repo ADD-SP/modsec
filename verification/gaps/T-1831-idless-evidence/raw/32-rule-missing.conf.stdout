@@ -1,0 +1,2 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: configs/32-rule-missing.conf. Line: 3. Column: 70. Expecting an action, got:  id,phase:1,pass,log,msg:'apple'\""

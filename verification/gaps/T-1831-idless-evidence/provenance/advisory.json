@@ -1,0 +1,1036 @@
+[
+  {
+    "ghsa_id": "GHSA-qf32-9h56-9jp3",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-qf32-9h56-9jp3",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qf32-9h56-9jp3",
+    "summary": "libModSecurity v3: AnchoredSetVariable::resolve() is quadratic in the size of the collection, many cookies cost seconds of CPU per request",
+    "description": "> Tracking: `ANT-2026-OUOX89OF` (Anthropic OSS Scanner, scan `modsecurity-20261028-004`, v3/master commit `effb6c0fa031`)\r\n>\r\n> * **Status**: fixed in 3.0.18 by PR #3749.\r\n> * **Credit**: finding by Anthropic's OSS Scanner; finder credit to tomsommer, who found the same defect independently; the fix was written independently by MeGunes as a performance improvement (PR #3749).\r\n> * **AI disclosure**: found, reproduced and written up by Anthropic's OSS Scanner; this advisory text was prepared with help of Claude Code, Opus 5.5.\r\n\r\n## Summary\r\n\r\n> Discovered by Anthropic's OSS Scanner, as vulnerability **ANT-2026-OUOX89OF** (scan `modsecurity-20261028-004`, commit `effb6c0fa031`).\r\n\r\nWhen a rule targets a whole collection, libModSecurity v3 copies its values into the result list one at a time, each at the front, so a collection of n values costs n²/2 pointer moves for every such rule. The number of cookies in a request is not limited by any ModSecurity setting, and two header bytes (`a;`) make one cookie. One bodiless 32 KB `GET` request with four `Cookie` lines of `a;a;a;…` (16 000 cookies) costs about 4.9 s of CPU under `modsecurity.conf-recommended` with CRS v4.30.0 at paranoia level 1, no rule matches, and the request is answered 200. A request of the same size with ordinary cookies costs 0.016 s. The defect is in every v3 release since 3.0.0-rc1. ModSecurity v2 is not affected.\r\n\r\n## Details\r\n\r\n`AnchoredSetVariable::resolve()` (`src/anchored_set_variable.cc`, 3.0.17):\r\n\r\n```cpp\r\nvoid AnchoredSetVariable::resolve(\r\n    std::vector<const VariableValue *> *l,\r\n    const variables::KeyExclusions &ke) const {\r\n    for (const auto& x : *this) {\r\n        if (!ke.toOmit(x.first)) {\r\n            l->insert(l->begin(), new VariableValue(x.second));\r\n```\r\n\r\nEvery `insert(begin())` shifts the whole vector. The overload without exclusions and both `resolveRegularExpression()` overloads do the same. The pattern dates from 5bef19aa4d0f (2015-11-04), which replaced a `std::list`, where a front insert is constant time, with a `std::vector`.\r\n\r\n`RuleWithOperator::evaluate()` creates an empty vector for each target of each rule and has the variable fill it (`src/rule_with_operator.cc:256-260`); for a target that names a whole collection such as `REQUEST_COOKIES` this is the function above (`src/variables/variable.h:84`). Every request collection held in an `AnchoredSetVariable` is affected (`ARGS`, `ARGS_NAMES`, `REQUEST_HEADERS`, `REQUEST_HEADERS_NAMES`, `FILES`, …), but the cookie collections are the cheapest to fill:\r\n\r\n- `Transaction::addRequestHeader()` splits every `Cookie` header at `;` (`src/transaction.cc:510`) and stores one value in `REQUEST_COOKIES_NAMES` and one in `REQUEST_COOKIES` for each piece with a non-empty name (`:559`, `:563`). Both are multimaps: 16 000 cookies named `a` are 16 000 values each. Repeated `Cookie` lines add up.\r\n- `ARGS` stops at `SecArgumentsLimit` (`src/transaction.cc:287`, 1000 in the recommended configuration). Nothing comparable exists for cookies; only the request header size that the web server accepts bounds their number.\r\n- In CRS v4.30.0 at PL1, 91 rules resolve both cookie collections for such a request, 182 calls. With n = 16 000, one call moves 128 million pointers.\r\n\r\n## PoC\r\n\r\n`modsecurity.conf-recommended` with `SecRuleEngine On`, CRS v4.30.0 at PL1. One request, with `Cookie` lines of 7999 bytes each (under the 8 KB per line that nginx and Apache httpd accept by default):\r\n\r\n```sh\r\nc=$(python3 -c 'print(\";\".join([\"a\"] * 4000))')    # 4000 cookies, 7999 bytes\r\ncurl -s -o /dev/null -w '%{http_code}\\n' \\\r\n     -H \"Cookie: $c\" -H \"Cookie: $c\" -H \"Cookie: $c\" -H \"Cookie: $c\" http://target/\r\n```\r\n\r\nCPU time of the transaction, measured through a small connector linked against libModSecurity 3.0.17 (from `msc_new_transaction()` to `msc_transaction_cleanup()`, rule loading excluded):\r\n\r\n| `Cookie` lines | content of a line | cookies | CPU | CPU with the fix | status |\r\n|---|---|---|---|---|---|\r\n| 4 | `a=xxxx…x` | 4 | 0.016 s | 0.016 s | 200 |\r\n| 1 | `a;a;a;…;a` | 4 000 | 0.61 s | 0.45 s | 200 |\r\n| 2 | `a;a;a;…;a` | 8 000 | 1.6 s | 0.95 s | 200 |\r\n| 4 | `a;a;a;…;a` | 16 000 | 4.9 s | 1.9 s | 200 |\r\n| 8 | `a;a;a;…;a` | 32 000 | 16.2 s | 3.9 s | 200 |\r\n| 16 | `a;a;a;…;a` | 64 000 | 57 s | 7.9 s | 200 |\r\n\r\nEach doubling of the cookies multiplies the CPU time by 2.6 to 3.5 before the fix and by 2.0 to 2.1 with it. Distinct cookie names behave the same (8000 cookies with distinct three-letter names: 1.8 s, 1.2 s with the fix).\r\n\r\n## Impact\r\n\r\nA remote, unauthenticated client keeps the worker that processes its request busy for about 5 s of CPU with one 32 KB request that no rule blocks; sending an HTTP request is the only precondition, and no setting of the recommended configuration applies (`SecArgumentsLimit` and the request body limits do not concern headers). The library runs synchronously inside the web server worker that calls it, so where that worker is an event loop, as in nginx, all of its connections wait for that time. One such request every 5 s, about 6.5 KB/s, keeps a worker busy. Where the front end accepts a larger header block, the quadratic part dominates: 64 KB of `Cookie` lines take 16 s and 128 KB take 57 s.\r\n\r\nThe effect is CPU time only: no memory corruption, no crash, no information disclosure.\r\n\r\n## Patches\r\n\r\nFixed in 3.0.18 by PR #3749 (commit 67271fd235ce): `resolve()` and `resolveRegularExpression()` collect the values first and insert them into the result once, in the same order as before.\r\n\r\nThe fix removes the quadratic part. What remains is linear: every rule that names the cookie collections still runs its transformations and operator on each cookie, about 1.9 s of CPU for 16 000 cookies (32 KB) under CRS PL1. The number of cookies is still bounded only by the request header size the web server accepts.\r\n\r\n## Workarounds\r\n\r\nUpgrade to 3.0.18. Until then, a smaller request header limit in the web server reduces the cost (for nginx `large_client_header_buffers`, for Apache httpd `LimitRequestFieldSize` / `LimitRequestFields`), but at the nginx default of four 8 KB lines a single request still costs about 5 s of CPU.\r\n",
+    "severity": "high",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-qf32-9h56-9jp3",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:17:47Z",
+    "published_at": "2026-12-14T13:17:47Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": "<= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-407"
+    ],
+    "credits": [
+      {
+        "login": "tomsommer",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "tomsommer",
+          "id": 149171,
+          "node_id": "MDQ6VXNlcjE0OTE3MQ==",
+          "avatar_url": "https://avatars.githubusercontent.com/u/149171?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/tomsommer",
+          "html_url": "https://github.com/tomsommer",
+          "followers_url": "https://api.github.com/users/tomsommer/followers",
+          "following_url": "https://api.github.com/users/tomsommer/following{/other_user}",
+          "gists_url": "https://api.github.com/users/tomsommer/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/tomsommer/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/tomsommer/subscriptions",
+          "organizations_url": "https://api.github.com/users/tomsommer/orgs",
+          "repos_url": "https://api.github.com/users/tomsommer/repos",
+          "events_url": "https://api.github.com/users/tomsommer/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/tomsommer/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 1,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    }
+  },
+  {
+    "ghsa_id": "GHSA-q75x-f9fj-wfrh",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-q75x-f9fj-wfrh",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q75x-f9fj-wfrh",
+    "summary": "mod_security2: @rx with a macro pattern and capture crashes the Apache child on a match that ends before it starts",
+    "description": "### Summary\n\n> Discovered by Anthropic's OSS Scanner, as vulnerability **ANT-2026-1HZI87KE** (scan `modsecurity-v2-20261027-004`, commit `41721c1b1714`). Please keep this line in the fix commit message: `Discovered by Anthropic's OSS Scanner, as vulnerability ANT-2026-1HZI87KE.`\n\nA remote, unauthenticated client can crash the Apache child that handles its request with one small request, when the server has a rule that puts client-controlled data into an `@rx` pattern through a `%{...}` macro and also uses the `capture` action. `@rx` copies the whole match with the length `end - start` and does not check its sign; `\\K` inside a lookahead can make the PCRE library report a match that starts after its end, and the length -1 becomes `SIZE_MAX`. With a threaded MPM, every other request in flight in that child is lost as well. The result is denial of service, not a controlled memory write. Releases since v2.9.8 are affected.\n\n### Details\n\nThe capture loop of `msre_op_rx_execute()` (`apache2/re_operators.c:1264`) copies each match:\n\n```c\n        for(i = 0; i < rc; i++) {\n            …\n            s->value = apr_pstrmemdup(msr->mp,\n                    target + ovector[2 * i], ovector[2 * i + 1] - ovector[2 * i]);\n            if (s->value == NULL) return -1;\n\n            s->value_len = (ovector[2 * i + 1] - ovector[2 * i]);\n```\n\n`ovector` is an `int` array, and the third parameter of `apr_pstrmemdup()` is an unsigned `apr_size_t`. The code assumes that a match never ends before it starts. Neither PCRE library guarantees that for the whole match: `\\K` sets the reported start of the match to the current position, and inside a lookahead the position is rewound afterwards. The legacy PCRE library (`--with-pcre`) accepts a plain `\\K` in a lookahead, such as `a(?=b\\K)`. PCRE2 rejects that when the pattern is compiled (since 10.38), but not a `\\K` reached through a subroutine call. In `(?=(?1))a|(ab\\K)` against `ab`, the lookahead calls group 1, which consumes `ab` and runs `\\K` at offset 2; the lookahead rewinds to offset 0, and `a` ends the match at offset 1. PCRE2 10.42 returns `ovector = {2, 1}`, with and without JIT; PCRE 8.39 gives the same for this pattern. `msc_regexec_ex()` (`apache2/msc_pcre.c:274`) passes the pair on unchanged.\n\nThe length `1 - 2 = -1` is converted to `SIZE_MAX`: `apr_pstrmemdup()` allocates `n + 1 = 0` bytes and calls `memcpy(res, target + 2, SIZE_MAX)`. On a libapr built with `_FORTIFY_SOURCE` (as in Ubuntu), the copy is stopped with \"buffer overflow detected\" and the child aborts; without fortification it runs until it faults. A larger gap, such as `(?=(?1))a|(abc\\K)` against `abc`, makes the pool allocation fail, and the child aborts with \"Memory allocation failed, aborting process\".\n\nThe request value reaches the pattern compiler as regex syntax: `msre_op_rx_param_init()` defers compilation when the parameter contains `%{` (`apache2/re_operators.c:1047`), and `msre_op_rx_execute()` expands the macros and compiles the result for each value (`apache2/re_operators.c:1138-1150`). Since `2105ed0639f7` (\"Do not escape special chars in regex pattern with macro\", #2357), first released in v2.9.8, the expanded value is no longer escaped; this is intended, so that a macro can hold a pattern.\n\nWe checked the upstream PCRE2 releases 10.42 to 10.49 and PCRE 8.39: PCRE 8.39 and PCRE2 10.42 to 10.46 report such a match, while PCRE2 10.47 and later fail it with an error, so `@rx` does not crash with them. Distribution packages may carry backported changes.\n\n### Proof of concept\n\n`modsecurity.conf-recommended` with `SecRuleEngine On`, ModSecurity v2 built against PCRE2 10.42, and the rule\n\n```\nSecRule ARGS:password \"@rx %{ARGS.username}\" \"id:1001,phase:2,deny,status:403,t:none,capture,logdata:'%{TX.0}'\"\n```\n\n(refuse a password that contains the user name).\n\n1. A urlencoded POST with the body `username=(?=(?1))a|(ab)&password=ab` is denied with 403, and `TX.0` is `a`.\n2. The body `username=(?=(?1))a|(ab\\K)&password=ab` gets no response. The error log has `*** buffer overflow detected ***: terminated` and `AH00052: child pid N exit signal Abort (6)`; gdb shows the abort in `apr_pstrmemdup()`, called from `msre_op_rx_execute()`.\n\n### Impact\n\nA remote, unauthenticated client terminates the Apache child that processes its request, with one small request that can be repeated. With a threaded MPM every request in flight in that process is lost; the parent starts a replacement. The length is always close to `SIZE_MAX`, so the copy is either refused (fortified libapr, or the allocation fails) or runs into unmapped memory: the outcome is denial of service, not a controlled write.\n\nThe precondition is a rule that uses `@rx` with a `%{...}` macro whose value the client controls (an argument, header, cookie, or a `TX` or collection variable filled from them) and that also has the `capture` action, on a build whose PCRE library reports such a match (the legacy PCRE library, or PCRE2 10.46 and earlier). Neither `modsecurity.conf-recommended` nor the OWASP CRS contains such a rule.\n\n### Patches\n\nFixed in v2.9.16. The PCRE wrapper `msc_regexec_ex()` no longer returns a match that starts after its end: it reports an empty match where the match ends. Where the library reports such a match, `@rx` still matches, with an empty `TX.0`; with PCRE2 10.47 and later the match fails with an error, before and after the fix. For consistency, the operators that read match offsets from the same wrapper (`@verifyCC`, `@verifyCPF`, `@verifySSN`, `@gsbLookup`) get the same guarantee; their patterns are not built from request data.\n\n### Workarounds\n\nDo not put request data into `@rx` patterns through macros, or remove the `capture` action from such rules. On PCRE2 builds, linking against PCRE2 10.47 or later also avoids the crash; on `--with-pcre` builds no library version does.\n",
+    "severity": "high",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-q75x-f9fj-wfrh",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:18:15Z",
+    "published_at": "2026-12-14T13:18:15Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 2.9.8, <= 2.9.15",
+        "patched_versions": "2.9.16",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-130",
+        "name": "Improper Handling of Length Parameter Inconsistency"
+      },
+      {
+        "cwe_id": "CWE-195",
+        "name": "Signed to Unsigned Conversion Error"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-130",
+      "CWE-195"
+    ],
+    "credits": [
+
+    ],
+    "credits_detailed": [
+
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    }
+  },
+  {
+    "ghsa_id": "GHSA-67wx-88wj-22fj",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-67wx-88wj-22fj",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-67wx-88wj-22fj",
+    "summary": "libModSecurity v3: @rxGlobal loops for ever, or takes quadratic time, on zero-length and \\K matches",
+    "description": "### Summary\n\n> Discovered by Anthropic's OSS Scanner, as vulnerability **ANT-2026-ZGRX1AXO** (scan `modsecurity-20261028-004`, commit `effb6c0fa031`). Please keep this line in the fix commit message: `Discovered by Anthropic's OSS Scanner, as vulnerability ANT-2026-ZGRX1AXO.`\n\n`@rxGlobal` searches the same zero-length match again and again when the pattern can match the empty string after the point where a scan starts (a bare lookahead, `$`, `\\b`, `\\s*$`). A remote, unauthenticated client can tie up a worker for 5 to 29 seconds of CPU with one request body of about 128 KB, and the cost grows with the square of the input size. With `\\K` before a part that can be empty (for example `id=\\K\\d*`), a request as small as `GET /?id=` never returns: memory grows until the process aborts on `std::bad_alloc` or is killed. A `\\K` inside a lookaround can make the loop endless too, also on a non-empty match. When the pattern comes from the request through a `%{...}` macro, the client can choose such a pattern itself. `SecPcreMatchLimit` bounds none of these cases. The bug dates from v3.0.5, where `@rxGlobal` was added.\n\n### Details\n\n`Regex::searchGlobal()` in `src/utils/regex.cc` is the only matcher behind `@rxGlobal`. It calls `pcre2_match()` unanchored from `startOffset` and then decides where the next call starts (`src/utils/regex.cc:313`):\n\n```cpp\nif (i == 0) {\n    if (len > 0) {\n        // normal case; next call to pcre_exec should start after the end of the last full match string\n        startOffset = end;\n        prev_match_zero_length = false;\n    } else {\n        if ( startOffset == s.length()) {\n            // zero-length match at end of string; force end of while-loop\n            startOffset++;\n        } else {\n            // zero-length match mid-string; adjust next match attempt\n            prev_match_zero_length = true;\n        }\n    }\n}\n```\n\nThe zero-length branch never moves `startOffset` to the match, and its end-of-string test looks at `startOffset`, not at the match. Both are right only if a zero-length match always lies at `startOffset`, but an unanchored search returns the first match at any later position too. After a zero-length match, the next call is a retry at the same offset with `PCRE2_NOTEMPTY_ATSTART | PCRE2_ANCHORED`; when it fails, the loop steps one character forward.\n\n- **Quadratic time.** `(?=(\\d{16}))` against `xxx1234567890123456`: the scans from offsets 0, 1, 2 and 3 all walk to offset 3 and return the same empty match, and each one appends another copy of it to the captures. For a value with `k` bytes before the match that is about `k²/2` steps, and `k + 1` copies of the match.\n- **Endless loop with `\\K`.** `id=\\K\\d*` against `/?id=`: `id=` matches at offsets 2 to 5, `\\K` moves the reported start to 5, and `\\d*` matches nothing. The retries at offsets 0 and 1 fail and the scan steps on, but the anchored retry at offset 2 succeeds, because `id=` does begin there and `PCRE2_NOTEMPTY_ATSTART` only rejects an empty match located at the start offset, while this one is at 5. The branch above then runs again with the same offset and the same flag, for ever, and each round appends one capture.\n- **Endless loop with a match that ends before it starts.** `\\K` inside a lookahead can make the library report a match whose start lies after its end: `(?=(?1))|(a\\K)` against `a` gives the pair `{1, 0}`. `len = end - start` then wraps around to a huge value, the \"normal case\" sets `startOffset = end`, which is the offset the scan started from, and the loop never moves on.\n- **Endless loop with a non-empty match.** `\\K` inside a lookbehind can make the library report the same non-empty match again from a later offset: `(?<=(?&k))(?(DEFINE)(?<k>\\Ka))` against `aaa` returns `{0, 1}` again from offset 1, and `startOffset = end` does not move.\n\nWhich library accepts these patterns: the legacy PCRE library (`--with-pcre`) and PCRE2 before 10.38 accept `\\K` in a lookaround directly (`(?=a\\K)`); PCRE2 10.38 to 10.46 reject that when the pattern is compiled, but not a `\\K` reached through a subroutine call, as in the examples; PCRE2 10.47 and later fail the search with an error, so the rule takes the regex-error path and does not loop. (These are upstream releases; distribution packages may carry backported changes.) A rule author does not write such a pattern by accident, but when the `@rxGlobal` parameter is built from request data through a macro, the client supplies it.\n\nPath from the request: `RulesSet::evaluate()` → `RuleWithOperator::evaluate()` → `RxGlobal::evaluate()` → `re->searchGlobal(input, captures, match_limit)` (`src/operators/rx_global.cc:80`). `searchGlobal()` has no other caller. `SecPcreMatchLimit` is passed to every `pcre2_match()` call, but each call is cheap and succeeds; the cost is in the number of calls, so the limit is never reached and `TX:MSC_PCRE_LIMITS_EXCEEDED` is not set.\n\n`searchGlobal()` was added with the operator in `2672db103e51` (\"Add support for new operator rxGlobal\") and first released in v3.0.5.\n\nModSecurity v2 has no `@rxGlobal` operator.\n\n### Proof of concept\n\n`modsecurity.conf-recommended` with `SecRuleEngine On` and one of these rules:\n\n1. `SecRule ARGS \"@rxGlobal (?=(\\d{16}))\" \"id:1000,phase:2,pass,nolog\"`. A urlencoded body `a=<value>`, where the value is 128,000 bytes of `x` followed by `1234567890123456`, costs about 5 s of CPU; with the number at the start, 0.002 s. Other patterns against 128,000 `x` bytes: `$` 18 s, `\\s*$` 23 s, `\\b` 29 s. The same rules with `@rx` take 0.003 s.\n2. `SecRule REQUEST_URI \"@rxGlobal id=\\K\\d*\" \"id:1001,phase:1,pass,capture\"`. `GET /?id=5` sets `TX.0` to `5` and passes. `GET /?id=` never returns from `msc_process_request_headers()`; with the address space capped at 2 GB, the process aborts after about 3 seconds on an uncaught `std::bad_alloc`, with 33,554,432 entries in the capture vector.\n3. `SecRule ARGS:x \"@rxGlobal %{ARGS.p}\" \"id:1002,phase:2,pass,capture\"`, linked against PCRE2 10.42. `GET /?p=(%3F%3D(%3F1))%7C(a%5CK)&x=a` never returns; the process grows by about 3.7 GB in 8 seconds.\n\n### Impact\n\nA remote, unauthenticated client can hold a worker on a deployment that has a local `@rxGlobal` rule whose pattern can match the empty string after the start of a scan: a bare lookahead, `$`, `\\b`, or anything whose non-assertion part is optional, such as `\\s*$`. One request body inside `SecRequestBodyNoFilesLimit` (131,072 bytes) costs 5 to 29 seconds of CPU, depending on the pattern. If the pattern has `\\K` before a part that can be empty, a request of a few bytes pins the worker and consumes memory until the process aborts or is killed; with a threaded connector this takes down every request the process is serving. If the `@rxGlobal` parameter contains a macro whose value the client controls, the client can supply such a pattern itself, and, depending on the PCRE library (see above), also patterns such as the one of case 3.\n\nNeither `modsecurity.conf-recommended` nor the OWASP CRS uses `@rxGlobal`, so only deployments with locally written `@rxGlobal` rules are affected. No memory is corrupted.\n\n### Patches\n\nFixed in v3.0.18. `@rxGlobal` now continues from a zero-length match where it was found, retries there at most once for a non-empty match, and then steps forward, so every search makes progress. A match that `\\K` makes start after its end is taken as an empty match where it ends, a non-empty match that ends where the scan started moves the scan on by one character, and a match found again from a later offset is not stored twice.\n\nBehaviour change: a pattern that matches the empty string after the start of the value now yields one set of captures per match, as documented, instead of one per rescan. Rules that count `TX` entries set by `@rxGlobal`, or read `TX` entries past the first match, can see fewer entries. The rule reference in the log lists one `o<offset>,<length>` entry per match, so fewer entries than before for such patterns. `@rx` now stores an empty `TX.0` for a match that starts after its end, at the position where the match ends (log reference `o1,0` instead of `o2,-1`); before, it stored the rest of the value from the match start (for example `c` for `(?=(?1))a|(ab\\K)` against `abc`).\n\n### Workarounds\n\nAvoid `@rxGlobal` patterns that can match the empty string, for example by requiring at least one character after a `\\K` or a lookahead (`id=\\K\\d+` instead of `id=\\K\\d*`), or use `@rx` where one match is enough. Do not build `@rxGlobal` parameters from request data through macros.\n",
+    "severity": "high",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-67wx-88wj-22fj",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:17:42Z",
+    "published_at": "2026-12-14T13:17:42Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 3.0.5, <= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      },
+      {
+        "cwe_id": "CWE-835",
+        "name": "Loop with Unreachable Exit Condition"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-407",
+      "CWE-835"
+    ],
+    "credits": [
+
+    ],
+    "credits_detailed": [
+
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    }
+  },
+  {
+    "ghsa_id": "GHSA-c6wv-j462-v962",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-c6wv-j462-v962",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-c6wv-j462-v962",
+    "summary": "mod_security2: requests httpd fails before inspection reach a local ErrorDocument uninspected",
+    "description": "### Summary\n\n> Discovered by Anthropic's OSS Scanner, as vulnerability **ANT-2026-HBBXSRCH** (scan `modsecurity-v2-20261027-004`, commit `41721c1b1714`). Please keep this line in the fix commit message: `Discovered by Anthropic's OSS Scanner, as vulnerability ANT-2026-HBBXSRCH.`\n\nWhen Apache httpd fails a request before ModSecurity v2 has inspected it and serves a local `ErrorDocument` for the error, the handler behind that error document receives the client's request, but ModSecurity does not inspect it. If httpd fails the request before the fixups hook (for example a 404 for `%2F` in the path), phase 2 is skipped: no phase 2 rule runs, including the rule with which the OWASP CRS blocks (949110). If httpd fails it while it reads the request (for example a 400 for an HTTP/1.1 request without `Host`), ModSecurity creates no transaction at all: no rule runs and nothing is logged. A remote, unauthenticated client can so deliver any payload in the URL, query string, headers, cookies or body to the error handler. This needs a local `ErrorDocument` whose handler reads the request (CGI, PHP, a proxied URL); static error pages are not affected. The test dates from 2.5.0.\n\n### Details\n\nBoth request hooks of `mod_security2` start with the same test (`apache2/mod_security2.c:862` in `hook_request_early()`, which creates the transaction and runs phase 1 from `post_read_request`, and `apache2/mod_security2.c:918` in `hook_request_late()`, which reads the body and runs phase 2 from `fixups`):\n\n```c\n    /* This function needs to run only once per transaction\n     * (i.e. subrequests and redirects are excluded).\n     */\n    if ((r->main != NULL)||(r->prev != NULL)) {\n        return DECLINED;\n    }\n```\n\n`r->prev != NULL` is taken to mean that the request this one was redirected from has already been through the hook. That is not true when httpd fails the client's request before the hook and redirects internally to a local `ErrorDocument`: the redirected request is then the only one the hook is called for, and the hook declines it.\n\n- Before the fixups hook: httpd answers `%2F` in the path with 404 (`AllowEncodedSlashes Off` is the default), an invalid escape such as `%zz` with 400, and a `Require all denied` location with 403, all before the fixups hook. Phase 1 has run; `hook_request_late()` is then called only for the error document and returns at line 918. The transaction is intact (`ARGS`, `REQUEST_HEADERS` and `REQUEST_COOKIES` hold what the client sent), but phase 2 never runs for it. The request body is not dropped: the error handler reads it, and no body processor has seen it.\n- While the request is read: httpd refuses an HTTP/1.1 request without `Host` (400) or with an unknown `Expect` value (417) in `ap_read_request()`, before the `post_read_request` hooks. `hook_request_early()` is called only for the error document and returns at line 862, so no transaction is created. No rule of any phase runs, and there is no audit log entry, although 400 is a relevant status under the recommended `SecAuditLogRelevantStatus`.\n\nThe test in `hook_request_late()` was introduced in `72f81493380b` (\"Do not process subrequests in phase 2\", 2007) and first released in 2.5.0.\n\n### Proof of concept\n\nApache httpd with `mod_cgi`, ModSecurity v2 and this configuration, where `/cgi-bin/echo.cgi` prints `REQUEST_URI` and `REDIRECT_QUERY_STRING`:\n\n```\nSecRuleEngine On\nSecRequestBodyAccess On\nErrorDocument 404 /cgi-bin/echo.cgi\nErrorDocument 400 /cgi-bin/echo.cgi\nSecRule ARGS:a \"@streq attack\" \"phase:2,deny,status:403,log,id:1001\"\nSecRule REQUEST_LINE \"@contains attack\" \"phase:1,deny,status:403,log,id:1002\"\n```\n\n1. `GET /no/such?a=attack` is denied with 403 by rule 1002 (phase 1). With rule 1002 removed it is denied with 403 by rule 1001 (phase 2).\n2. With rule 1002 removed, `GET /no%2Fsuch?a=attack` gets 404 from `echo.cgi`, which prints `a=attack`. Rule 1001 is not evaluated, and the debug log shows phases 1 and 5 only.\n3. `GET /?a=attack HTTP/1.1` sent without a `Host` header gets 400 from `echo.cgi`, which prints the request line. Rule 1002 is not evaluated, and ModSecurity logs nothing for the request.\n\nWith `modsecurity.conf-recommended` and CRS 4 at paranoia level 1, `GET /no/such/page?q=%27%20UNION%20SELECT%20password%20FROM%20users--%20-` is denied with 403 (942100, 949110), while the same request with `%2F` instead of `/` reaches the 404 handler with the payload and logs no rule.\n\n### Impact\n\nThe precondition is a site setting: a local `ErrorDocument` with a handler that reads the request (CGI, PHP, a proxied backend) for a status the client can provoke before ModSecurity runs. For 404 that takes only `%2F` in the path. With that setting, a remote, unauthenticated client gets any payload to that handler without phase 2 inspection, and through the 400/417 cases without any inspection or record. The gain is limited to the handler behind the error document, which must itself be vulnerable to what it reads: an error page that echoes, logs or searches for the requested URL, a header or a cookie receives the XSS and SQL injection payloads the operator believes blocked, and where the error document is the application's front controller (`ErrorDocument 404 /index.php`), that handler is the application. Other URLs of the site cannot be reached this way. A local `ErrorDocument 403` already receives the request data of every request a rule blocks, by design, and a local `ErrorDocument 413` or `ErrorDocument 408` can read the part of the request body that ModSecurity did not inspect because it refused the body for its size (`SecRequestBodyLimit`) or stopped reading it after a timeout; this fix does not change these cases. The new cases are the statuses httpd raises itself before ModSecurity runs (404, 400, 417).\n\n### Patches\n\nFixed in v2.9.16. A request that httpd fails before ModSecurity has seen it is now inspected when it is redirected to a local `ErrorDocument`: phases 1 and 2 run against the client's request, and a phase 5 audit log entry is written. Behaviour change: when a rule denies such a request, the error document is not served; httpd sends its built-in page for its own status (for example 400 or 404) instead of the rule's status. Rules that inspect requests without a `Host` header or with a malformed request line (for example in the OWASP CRS) can now match these requests.\n\nNotes on the fix: the rules of such a request run with the configuration of the client's request, not with that of the error document's location: the server configuration when httpd failed it before its location walk (a request refused while it was read, an invalid or `%2F` path), the configuration of the client's URL when access control failed it. When httpd refuses a request while reading it for an invalid `Content-Length` or an unknown `Transfer-Encoding`, it drops its input: ModSecurity inspects whatever can still be read (nothing on a plain connection, the rest of the TLS record over TLS), and that is all the handler of the error document can read too. With the OWASP CRS in blocking mode, such requests and HTTP/1.1 requests without `Host` (rules 920280, 920160, 920450) are now denied, and the client gets httpd's built-in error page instead of the local error document.\n\n### Workarounds\n\nServe static pages, not CGI, PHP or proxied URLs, for the `ErrorDocument` of 400, 404 and 417 (and of 403, if access control can raise it). After the upgrade, do the same for 403, 408 and 413 if their handler must not see the data of a request ModSecurity refused. For the `%2F` case alone, `AllowEncodedSlashes NoDecode` makes httpd pass the request on, so phase 2 runs; it does not help for the other cases.\n\n",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-c6wv-j462-v962",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T16:23:01Z",
+    "published_at": "2026-12-14T16:23:01Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 2.5.0, <= 2.9.15",
+        "patched_versions": "2.9.16",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
+        "score": 5.8
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-424",
+        "name": "Improper Protection of Alternate Path"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-424"
+    ],
+    "credits": [
+
+    ],
+    "credits_detailed": [
+
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
+      "score": 5.8
+    }
+  },
+  {
+    "ghsa_id": "GHSA-686g-x7hq-qvqf",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-686g-x7hq-qvqf",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-686g-x7hq-qvqf",
+    "summary": "XML request bodies with entity declarations leak memory when SecParseXmlIntoArgs is enabled",
+    "description": "### Summary\n\n> Discovered by Anthropic's OSS Scanner, as vulnerabilities **ANT-2026-HMFWB9WC** (ModSecurity v2, scan `modsecurity-v2-20261027-004`, commit `41721c1b1714`) and **ANT-2026-ZW52FQVA** (libModSecurity v3). Please keep the matching line in each fix commit message: `Discovered by Anthropic's OSS Scanner, as vulnerability ANT-2026-HMFWB9WC.` (v2) and `Discovered by Anthropic's OSS Scanner, as vulnerability ANT-2026-ZW52FQVA.` (v3).\n\nWhen `SecParseXmlIntoArgs` is `On` or `OnlyArgs`, an XML request body whose DOCTYPE declares an internal general entity (`<!ENTITY a \"\">`) leaks memory in the server process. With libxml2 older than 2.13.0 every such body leaks; with libxml2 2.13.0 and later such a body leaks when the ARGS parser is stopped because the body has more elements than `SecArgumentsLimit`, or, with `OnlyArgs`, when the body is not well-formed. The second XML parser that fills `ARGS` is a SAX parser, but libxml2 still creates a document to keep the entity declarations in, and ModSecurity frees the parser without that document. A remote, unauthenticated client can grow an Apache worker by up to about 2.5 MB per request (about 20 times the bytes sent), memory that is returned only when the process exits. `SecParseXmlIntoArgs` is off by default and is not set by `modsecurity.conf-recommended` or by the OWASP CRS. ModSecurity v2 is affected since 2.9.9, libModSecurity v3 since 3.0.15.\n\n### Details\n\nModSecurity v2: `xml_complete()` (`apache2/msc_xml.c:332-347`) finishes the ARGS parser `parsing_ctx_arg` and then calls `xmlFreeParserCtxt()` and sets the pointer to NULL, on the success and on the error path, without calling `xmlFreeDoc()` on `parsing_ctx_arg->myDoc` first:\n\n```c\n            if (xmlParseChunk(msr->xml->parsing_ctx_arg, NULL, 0, 1) != 0) {\n                ...\n                xmlFreeParserCtxt(msr->xml->parsing_ctx_arg);\n                msr->xml->parsing_ctx_arg = NULL;\n                return -1;\n            }\n            xmlFreeParserCtxt(msr->xml->parsing_ctx_arg);\n            msr->xml->parsing_ctx_arg = NULL;\n```\n\nEven in SAX mode libxml2 creates `ctxt->myDoc` (a \"SAX compatibility mode document\") when the DTD declares an internal general entity (`xmlParseEntityDecl()` calls `xmlNewDoc()`), and `xmlFreeParserCtxt()` does not free it. Before 2.13.0, libxml2 removes that document only at the end of `xmlParseDocument()`, not at the end of a push parse (`xmlParseChunk()` with `terminate`), which is what ModSecurity uses. From 2.13.0 the push parser removes it too, but only when the parse reaches its end: not after a well-formedness error (`xmlParseChunk()` returns before that step), and not after ModSecurity stops the parser with `xmlStopParser()` when the number of arguments reaches `SecArgumentsLimit`.\n\nlibModSecurity v3: the same ARGS parser frees its context in `XML::freeArgsParserCtx()` (`src/request_body_processor/xml.cc:178-186`), which `XML::complete()` and the destructor call; it calls `xmlFreeParserCtxt()` without freeing `myDoc` either. The v3 parser was added in 3.0.15.\n\n### Proof of concept\n\nModSecurity v2 linked with libxml2 2.9.14, with Apache httpd (prefork, a single child), `modsecurity.conf-recommended` with `SecRuleEngine On` (its rule 200000 selects the XML processor for `application/xml`), and:\n\n```\nSecParseXmlIntoArgs On\n```\n\nPOST this 72-byte body as `Content-Type: application/xml`:\n\n```xml\n<!DOCTYPE order [<!ENTITY a \"\">]><order><comment>hello</comment></order>\n```\n\nEvery request is answered with 200. Under valgrind (`httpd -X`) each one leaves one libxml2 document of 12,818 bytes \"definitely lost\", allocated by `xmlNewDoc()` from `xmlParseEntityDecl()` from `xml_complete()`. The loss grows with the number of declarations: with 7000 declarations `<!ENTITY eN \"\">` (a 124,948-byte body, under the default `SecRequestBodyNoFilesLimit`), 100 requests grow the worker's resident size by about 250 MB; the same body with 7000 comments of the same length instead of the declarations grows it by about 140 kB. With `SecParseXmlIntoArgs Off` there is no loss. With libxml2 2.15.4 the same body does not leak, but a body with the same declaration and more elements than `SecArgumentsLimit` (for example `SecArgumentsLimit 1` and `<order><a>1</a><b>2</b><c>3</c></order>`) leaks one document per request, and with `OnlyArgs` so does a body with a mismatched end tag. With 2000 declarations (a 34,940-byte body) one such request leaks about 476 kB (measured with libModSecurity v3 and libxml2 2.15.4). `OnlyArgs` leaks like `On`, and so does a phase 1 `ctl:parseXmlIntoArgs=On`.\n\n### Impact\n\nOnly servers where `SecParseXmlIntoArgs` is `On` or `OnlyArgs` (in the configuration or through `ctl:parseXmlIntoArgs`) are affected. With libxml2 older than 2.13.0 every body with such a declaration leaks; with later libxml2 the client has to exceed `SecArgumentsLimit` (1000 by default in v2, and in the v3 `modsecurity.conf-recommended`) or, with `OnlyArgs`, send a malformed body, which it can always do. On those, a remote, unauthenticated client that can POST `application/xml`, `text/xml` or `application/soap+xml` makes the process that serves the request grow with every request. No single request exhausts the process; the effect is cumulative. The memory comes from `malloc()`, not from a request pool, so it is released only when the process exits. With Apache's `MaxConnectionsPerChild 0` workers are not recycled; at the measured rate about 400 requests (50 MB of traffic) occupy 1 GB in a process that serves every virtual host of the server. Each request stays below the body limits and produces a single argument, so no limit stops it, and blocking does not help: a body that a phase 2 rule denies has already been parsed and leaks the same amount. For libModSecurity v3 the memory is lost in the process of the connector (for example an nginx worker).\n\n### Patches\n\nFixed in ModSecurity v2.9.16 and libModSecurity v3.0.18: the document of the ARGS parser is freed before the parser context.\n\n### Workarounds\n\nSet `SecParseXmlIntoArgs Off` (the default), and do not enable it with `ctl:parseXmlIntoArgs`. Rules on `XML:/*` keep working.\n",
+    "severity": "high",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-686g-x7hq-qvqf",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:19:03Z",
+    "published_at": "2026-12-14T13:19:02Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 2.9.9, <= 2.9.15",
+        "patched_versions": "2.9.16",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 3.0.15, <= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-401",
+        "name": "Missing Release of Memory after Effective Lifetime"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-401"
+    ],
+    "credits": [
+
+    ],
+    "credits_detailed": [
+
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    }
+  },
+  {
+    "ghsa_id": "GHSA-2h3m-xwfc-8qw3",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-2h3m-xwfc-8qw3",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2h3m-xwfc-8qw3",
+    "summary": "Phase 4 rules are skipped when the response body is not inspected",
+    "description": "### Summary\n\n`Transaction::processResponseBody()` returns before `RulesSet::evaluate(ResponseBodyPhase)` when `SecResponseBodyAccess` is not On, or when the response Content-Type is not in `SecResponseBodyMimeType`. Every `phase:4` rule is then skipped for that response, including rules that never read the body: rules on `RESPONSE_HEADERS`, `RESPONSE_STATUS` or `TX`, and outbound anomaly enforcement such as CRS rule 959100, which blocks on scores accumulated in phase 3. Nothing in the logs above debug level 4/5 shows the skip.\n\n### Details\n\n[src/transaction.cc#L1117-L1157](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L1117-L1157): both \"body is not eligible\" conditions `return true;` ahead of the phase 4 evaluation. Phase 3 (`processResponseHeaders()`) has no such gate, so outbound scores are still accumulated; they are just never enforced.\n\nA client can often pick the route. With the recommended `SecResponseBodyMimeType text/plain text/html text/xml`, a JSON or binary response, or one without a Content-Type, skips phase 4; so does any response on a site that does not set `SecResponseBodyAccess On`. Endpoints that let the client choose the format (format parameters, content negotiation, downloads that echo a stored type) put the choice in the client's hands.\n\n2.x runs phase 4 in both cases. When `output_filter_should_run()` decides not to buffer, the filter sets `of_skipping` and stays attached: \"We do not want to observe this response body but we need to remain attached to observe when it is completed so that we can run the RESPONSE_BODY phase.\" (`apache2/apache2_io.c`). The MIME route exists in every v3 release; the `SecResponseBodyAccess` route since 3.0.3.\n\nThe request side has the same pattern: `SecRequestBodyAccess Off` skips phase 2. That is public as #2465 and is fixed in the same release (PR #3659); this advisory is the phase 4 counterpart.\n\n### Reproduction\n\n```\nSecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecRule RESPONSE_HEADERS:Content-Type \"@contains json\" \"id:1,phase:4,deny,status:403\"\n```\n\nA response with `Content-Type: application/json` passes with 200; the rule never runs. The same happens with `SecResponseBodyAccess Off` and any phase 4 rule, or with `SecAction \"id:1,phase:3,pass,setvar:tx.outbound_score=5\"` plus `SecRule TX:outbound_score \"@ge 5\" \"id:2,phase:4,deny,status:403\"` and no `SecResponseBodyAccess` line.\n\n### Impact\n\nOutbound decisions that do not depend on the body are silently not enforced for the affected responses: blocking or logging by `phase:4` rules on headers, status or transaction variables, including CRS outbound anomaly blocking. The loss is limited to what those rules would have blocked or logged. No memory or availability impact.\n\n### Fix\n\n`processResponseBody()` now always evaluates phase 4 when the engine is enabled. `SecResponseBodyAccess` and `SecResponseBodyMimeType` only decide whether the buffered body is exposed through `RESPONSE_BODY`, `RESPONSE_CONTENT_LENGTH` and `OUTBOUND_DATA_ERROR`. Those variables stay empty when the body is not eligible, including the case where it was buffered anyway, so a body limit cannot trigger a phase 4 rule for a body that is configured not to be inspected.\n\nThis is a behaviour change, matching 2.x. Phase 4 now runs for every response when `SecResponseBodyAccess` is Off or not set, or when the Content-Type is not listed, so phase 4 rules such as outbound anomaly blocking fire for responses they never saw before. In connectors that stream the body, such as nginx, the headers and earlier chunks have already been sent by then, so a phase 4 deny ends in a truncated response rather than a clean 403.\n",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-2h3m-xwfc-8qw3",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:17:57Z",
+    "published_at": "2026-12-14T13:17:56Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 3.0.0, <= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
+        "score": 5.8
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-670",
+        "name": "Always-Incorrect Control Flow Implementation"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-670"
+    ],
+    "credits": [
+      {
+        "login": "tomsommer",
+        "type": "reporter"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "tomsommer",
+          "id": 149171,
+          "node_id": "MDQ6VXNlcjE0OTE3MQ==",
+          "avatar_url": "https://avatars.githubusercontent.com/u/149171?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/tomsommer",
+          "html_url": "https://github.com/tomsommer",
+          "followers_url": "https://api.github.com/users/tomsommer/followers",
+          "following_url": "https://api.github.com/users/tomsommer/following{/other_user}",
+          "gists_url": "https://api.github.com/users/tomsommer/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/tomsommer/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/tomsommer/subscriptions",
+          "organizations_url": "https://api.github.com/users/tomsommer/orgs",
+          "repos_url": "https://api.github.com/users/tomsommer/repos",
+          "events_url": "https://api.github.com/users/tomsommer/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/tomsommer/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
+      "score": 5.8
+    }
+  },
+  {
+    "ghsa_id": "GHSA-chwp-3pfw-qxhq",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-chwp-3pfw-qxhq",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-chwp-3pfw-qxhq",
+    "summary": "Request and response bodies are buffered without bound when access or the engine is off or no body limit is set",
+    "description": "### Summary\n\nAlso discovered independently by Anthropic's OSS Scanner, as vulnerability ANT-2026-VFSZ30SR.\n\n`Transaction::appendResponseBody()` copies every response chunk the connector passes in into the transaction's in-memory buffer, whether or not response body access is enabled, and an unset `SecResponseBodyLimit` means no limit at all. A configuration without `SecResponseBodyLimit` and without `SecResponseBodyMimeType` (the library defaults, and common when response inspection is switched off) therefore keeps the complete body of every response in worker memory until the transaction ends. A remote client that requests large responses concurrently can exhaust the worker's memory.\n\nThe same copy also happens in three other cases where the body is never inspected: with the rule engine off (`SecRuleEngine Off` or `ctl:ruleEngine=Off`), after `SecResponseBodyMimeTypesClear`, and, on the request side, with request body access disabled. `Transaction::appendRequestBody()` also has no default limit. On both sides, when `SecRequestBodyLimit` or `SecResponseBodyLimit` is set without the matching limit action, a body over the limit is neither rejected nor cut off cleanly.\n\n### Details\n\n[src/transaction.cc#L1178-L1231](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L1178-L1231): the only conditions that stop the copy are a non-empty `SecResponseBodyMimeType` set that does not contain the response type, and a non-zero limit that the chunk would exceed. `m_secResponseBodyAccess` is not consulted. `m_responseBodyLimit` stays 0 when the directive is absent, and 0 is treated as unlimited.\n\n`processResponseBody()` checks `SecResponseBodyAccess` only after the whole body has been buffered ([src/transaction.cc#L1125-L1128](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L1125-L1128)), so turning access Off stops the use of the buffer, not its growth. The buffer is freed only in `~Transaction`. Memory use is response size times concurrent transactions, with no engine-side bound.\n\nThe other response paths:\n\n- **Rule engine off.** `processResponseBody()` returns when the engine is off for the transaction ([src/transaction.cc#L1120-L1123](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L1120-L1123)), but `appendResponseBody()` does not check the engine state, so with `SecRuleEngine Off` or `ctl:ruleEngine=Off` and `SecResponseBodyAccess On` the body is buffered and never inspected.\n- **`SecResponseBodyMimeTypesClear`.** `appendResponseBody()` skips a type only when the MIME set is non-empty ([src/transaction.cc#L1184](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L1184)), while `processResponseBody()` tests whether the set was configured ([src/transaction.cc#L1133-L1134](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L1133-L1134)). After `SecResponseBodyMimeTypesClear` the set is empty but configured, so every response is buffered and none is inspected.\n- **Unset `SecResponseBodyLimitAction`.** With `SecResponseBodyLimit` set and no action, the action stays `PropertyNotSetBodyLimitAction`, which is neither `ProcessPartial` nor `Reject`. The chunk that crosses the limit is dropped without an intervention ([src/transaction.cc#L1196-L1225](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L1196-L1225)), and a later chunk that still fits is appended behind the gap, as on the request side below. Phase 4 then inspects a body with a hole in it.\n\nThe request side, [src/transaction.cc#L929-L972](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L929-L972), has the same shape:\n\n- An unset `SecRequestBodyLimit` leaves `m_requestBodyLimit` at 0, which is treated as unlimited ([src/transaction.cc#L936-L937](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L936-L937)).\n- The body is buffered with the rule engine off, and with request body access disabled (`SecRequestBodyAccess Off` or `ctl:requestBodyAccess=Off`), although `processRequestBody()` returns without evaluating phase 2 in both cases ([src/transaction.cc#L677-L680](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L677-L680), [#L827-L843](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L827-L843)).\n- With `SecRequestBodyLimit` set and `SecRequestBodyLimitAction` not set, the chunk that crosses the limit is dropped without an intervention ([src/transaction.cc#L950-L966](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/transaction.cc#L950-L966)), and a later chunk that still fits is appended behind the gap. Phase 2 then inspects a body with a hole in it, and the request is not rejected.\n\n2.x behaves differently on all of these points:\n- Its filters do not buffer at all unless the engine is on and body access is enabled.\n- An unset `SecResponseBodyLimit` defaults to 524288 bytes (`RESPONSE_BODY_DEFAULT_LIMIT`), and an unset `SecRequestBodyLimit` to 134217728 bytes (`REQUEST_BODY_DEFAULT_LIMIT`).\n- An unset limit action means Reject on both sides (`apache2/apache2_config.c`).\n\nPart of this is public: issue #2425 reports that the body is still buffered and written to audit log part E with `SecResponseBodyAccess Off`, and open PR #3664 skips the copy for an explicit `Off`. It leaves the \"not set\" case and the other paths above unchanged and adds no default limit, so the unbounded buffering described here remains with that PR.\n\n### Reproduction\n\n```\nSecRuleEngine On\nSecResponseBodyAccess Off\nSecResponseBodyLimitAction Reject\nSecResponseBodyLimit 5\n```\n\nIn the regression suite this returns 403 for an 8-byte response, and so does the same configuration without the `SecResponseBodyAccess` line: the body is buffered and measured although access is not enabled. Without the two limit lines nothing stops the copy, so by the code above a connector's worker holds every response body in full until the transaction ends. The memory growth was not measured through a connector.\n\nThe other paths show the same way in the regression suite:\n- `SecResponseBodyAccess On` plus `SecResponseBodyMimeTypesClear` with the two limit lines gives a 403 for a `text/html` response that phase 4 never inspects.\n- With `SecRequestBodyLimit 10` and no `SecRequestBodyLimitAction`, a request body appended in the chunks `12345678`, `abcdef` and `XY` reaches phase 2 as `12345678XY`.\n\n### Impact\n\nRemote, unauthenticated denial of service through memory exhaustion of the web server worker (OOM kill drops all its connections). It affects configurations that set neither `SecResponseBodyLimit` nor `SecResponseBodyMimeType`, which includes configurations that turn response inspection off. It also affects configurations that turn the rule engine off or clear the MIME list without setting a limit. The recommended configuration (`modsecurity.conf-recommended`) sets a limit and a MIME list and is bounded, but still buffers needlessly when access is turned off.\n\nOn the request side, connectors usually bound the body themselves (nginx rejects bodies over `client_max_body_size`, 1 MB by default), so the unbounded buffering matters where that limit is raised. Configurations that set `SecRequestBodyLimit` without `SecRequestBodyLimitAction` do not reject request bodies over the limit, unlike 2.x. Phase 2 sees only part of such a body, with a gap, while the backend receives all of it. The same happens to response bodies when `SecResponseBodyLimit` is set without `SecResponseBodyLimitAction`: content in the dropped chunk reaches the client without passing the phase 4 rules, such as data leakage rules.\n\n### Fix\n\nSix commits:\n\n1. `appendResponseBody()` stores nothing unless `SecResponseBodyAccess` is On. This includes the \"not set\" case, where `processResponseBody()` already never inspects the body. The response limit therefore only applies when access is On, as in 2.x, and the four response cases in `config-body_limits.json` now set `SecResponseBodyAccess On`.\n2. When `SecResponseBodyLimit` is not set, a default of 524288 bytes applies (the 2.x default and the value in `modsecurity.conf-recommended`). An explicit `SecResponseBodyLimit 0` still means unlimited.\n3. The regression runner can append a body in repeated chunks (`\"body_repeat\"`), so cases can exceed the 512 KB default.\n4. On the response side:\n   - An unset `SecResponseBodyLimitAction` means Reject, as in 2.x.\n   - At the limit, the buffer keeps the bytes up to the limit and nothing after them, whatever the action.\n   - `appendResponseBody()` also returns early when the rule engine is off for the transaction, and uses the same MIME test as `processResponseBody()`.\n5. On the request side:\n   - An unset `SecRequestBodyLimit` means 134217728 bytes, and an unset `SecRequestBodyLimitAction` means Reject, both as in 2.x.\n   - The same rule of keeping nothing past the limit applies.\n   - `appendRequestBody()` and `requestBodyFromFile()` return early when the rule engine is off or request body access is disabled, following `processRequestBody()`: `ctl:requestBodyAccess` wins when set, otherwise only an explicit `SecRequestBodyAccess Off` disables access.\n6. `processRequestBody()` checks request body access before the body processors, so with access disabled nothing is parsed and `REQBODY_ERROR` is 0. 2.x does not parse the body without request body access either.\n\nBehaviour changes:\n- With the engine On and `SecResponseBodyAccess On`, response bodies over 512 KB get a 403 when no limit action is set, or with only `SecResponseBodyLimitAction Reject`, and request bodies over 128 MB get a 403 when no request limit is set.\n- With `SecResponseBodyAccess` Off or not set, `SecResponseBodyLimit` and `SecResponseBodyLimitAction` no longer apply: a response over the limit is no longer rejected.\n- When a body is not buffered, audit log parts C and E stay empty.\n- With request body access disabled, the body processors no longer run: ARGS_POST, FILES and the MULTIPART_* variables are no longer filled for phases 3 to 5, and `REQBODY_ERROR` is 0.\n\n",
+    "severity": "high",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-chwp-3pfw-qxhq",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:17:37Z",
+    "published_at": "2026-12-14T13:17:37Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 3.0.0, <= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-770",
+        "name": "Allocation of Resources Without Limits or Throttling"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-770"
+    ],
+    "credits": [
+      {
+        "login": "tomsommer",
+        "type": "reporter"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "tomsommer",
+          "id": 149171,
+          "node_id": "MDQ6VXNlcjE0OTE3MQ==",
+          "avatar_url": "https://avatars.githubusercontent.com/u/149171?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/tomsommer",
+          "html_url": "https://github.com/tomsommer",
+          "followers_url": "https://api.github.com/users/tomsommer/followers",
+          "following_url": "https://api.github.com/users/tomsommer/following{/other_user}",
+          "gists_url": "https://api.github.com/users/tomsommer/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/tomsommer/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/tomsommer/subscriptions",
+          "organizations_url": "https://api.github.com/users/tomsommer/orgs",
+          "repos_url": "https://api.github.com/users/tomsommer/repos",
+          "events_url": "https://api.github.com/users/tomsommer/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/tomsommer/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 3,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    }
+  },
+  {
+    "ghsa_id": "GHSA-77pg-9cpm-6q99",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-77pg-9cpm-6q99",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-77pg-9cpm-6q99",
+    "summary": "`@geoLookup` crashes the worker when a legacy GeoIP City record has a region code without a name",
+    "description": "### Summary\n\nWith the legacy GeoIP backend (libGeoIP, `WITH_GEOIP`) and a City-edition database loaded through `SecGeoLookupDb`, `@geoLookup` builds a `std::string` from the return value of `GeoIP_region_name_by_code()` without checking it for NULL. libGeoIP returns NULL for every country/region pair that is not in its compiled-in table. libstdc++ then throws `std::logic_error` (\"basic_string: construction from null is not valid\"), nothing on the rule evaluation path catches it, and the web server worker aborts. With libc++ the NULL pointer is dereferenced.\n\n### Details\n\n`Utils::GeoLookup::lookup()`, legacy GeoIP branch ([src/utils/geo_lookup.cc#L269-L273](https://github.com/owasp-modsecurity/ModSecurity/blob/61a7d1c9ec6fe3daeb51ad93d3ce2bd9d2192e64/src/utils/geo_lookup.cc#L269-L273)):\n\n```cpp\nif (gir->country_code && gir->region) {\n    trans->m_variableGeo.set(\"REGION\",\n        std::string(GeoIP_region_name_by_code(gir->country_code,\n            gir->region)), 0);\n}\n```\n\nThe guard checks the inputs, not the returned pointer. libGeoIP's region table uses FIPS 10-4 codes for most countries, so any record that carries another code returns NULL. For example, with libGeoIP 1.6.12 `GeoIP_region_name_by_code(\"DK\", \"17\")` returns \"Hovedstaden\", but `GeoIP_region_name_by_code(\"DK\", \"84\")` (the ISO 3166-2 code of the same region) returns NULL. The lookup key is the operator input, normally `REMOTE_ADDR` or a forwarded-for header, so a client whose address (or claimed address) maps to such a record triggers it on every request. The `GeoIPRecord` from `GeoIP_record_by_name()` also leaks on the throwing path.\n\nThe MaxMind backend (`WITH_MAXMIND`) is not affected. Country-edition legacy databases have no region and are not affected either. Every v3 release has this code, at first in `src/operators/geo_lookup.cc` (3.0.0) and in `src/utils/geo_lookup.cc` since 3.0.1.\n\n### Reproduction\n\nThe fix PR adds a 32-byte City Rev1 test database, `test/test-cases/data/geo/GeoIPCity-unknown-region.dat`, in which every IPv4 address maps to one DK record with region code `--`, which no libGeoIP region table can name, and a case at the end of `test/test-cases/regression/variable-GEO.json`:\n\n```\nSecRuleEngine On\nSecGeoLookupDb test-cases/data/geo/GeoIPCity-unknown-region.dat\nSecRule REMOTE_ADDR \"@geoLookup\" \"id:1,phase:1,pass\"\nSecRule GEO:REGION \"@streq --\" \"id:2,phase:1,deny,status:403,chain\"\nSecRule GEO:CITY \"@streq Testby\"\n```\n\nBefore the fix, in a build with legacy GeoIP support (with or without MaxMind), the regression binary aborts with `terminate called after throwing an instance of 'std::logic_error' what(): basic_string: construction from null is not valid`. After the fix, the case passes: `GEO:REGION` holds the raw region code and the other GEO fields are set.\n\n### Impact\n\nRemote, unauthenticated denial of service: each such request terminates the worker process and drops the connections it serves. It needs a build with legacy GeoIP support (`WITH_GEOIP`, alone or together with `WITH_MAXMIND`), a City-edition legacy database, a rule using `@geoLookup`, and a looked-up address that maps to a record whose region code libGeoIP cannot name. There is no memory corruption or disclosure.\n\n### Fix\n\nWhen `GeoIP_region_name_by_code()` returns no name, `GEO:REGION` is set to the raw region code instead, as 2.x does, so region rules keep a value to match against. The other GEO fields are still populated and the record is freed on every path. After the change no `std::string` in the function is built from an unchecked C string. The regression case uses a hand-made database whose region code (`--`) no libGeoIP region table can name.\n",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-77pg-9cpm-6q99",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:17:54Z",
+    "published_at": "2026-12-14T13:17:54Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 3.0.0, <= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 5.9
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-476",
+        "name": "NULL Pointer Dereference"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-476"
+    ],
+    "credits": [
+      {
+        "login": "tomsommer",
+        "type": "reporter"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "tomsommer",
+          "id": 149171,
+          "node_id": "MDQ6VXNlcjE0OTE3MQ==",
+          "avatar_url": "https://avatars.githubusercontent.com/u/149171?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/tomsommer",
+          "html_url": "https://github.com/tomsommer",
+          "followers_url": "https://api.github.com/users/tomsommer/followers",
+          "following_url": "https://api.github.com/users/tomsommer/following{/other_user}",
+          "gists_url": "https://api.github.com/users/tomsommer/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/tomsommer/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/tomsommer/subscriptions",
+          "organizations_url": "https://api.github.com/users/tomsommer/orgs",
+          "repos_url": "https://api.github.com/users/tomsommer/repos",
+          "events_url": "https://api.github.com/users/tomsommer/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/tomsommer/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 5.9
+    }
+  },
+  {
+    "ghsa_id": "GHSA-w9w4-g8f2-6x2w",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-w9w4-g8f2-6x2w",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w9w4-g8f2-6x2w",
+    "summary": "libModSecurity v3: on builds without libxml2 or YAJL, XML and JSON request bodies pass uninspected",
+    "description": "### Summary\n\n> Discovered by Anthropic's OSS Scanner, as vulnerability **ANT-2026-DX5X0HJB** (scan `modsecurity-20261028-004`, commit `effb6c0fa031`). Please keep this line in the fix commit message: `Discovered by Anthropic's OSS Scanner, as vulnerability ANT-2026-DX5X0HJB.`\n\nOn a libModSecurity v3 built without libxml2, a request body with an XML content type passes uninspected: `ctl:requestBodyProcessor=XML` is accepted, the body is never parsed, and `REQBODY_ERROR` is reported as `0`. The `XML` variable stays empty, so rules on `XML:/*` (among them the OWASP CRS SQL injection, XSS and RCE rules) have nothing to inspect, and rule 200002 of `modsecurity.conf-recommended`, which rejects a body that could not be parsed, does not fire either. A remote client can get a payload past the recommended configuration plus the CRS by sending it as XML. The same holds for JSON bodies on a build without YAJL. Builds with both libraries, the default, are not affected.\n\n### Details\n\nlibxml2 is an optional dependency (`README.md`: \"libXML2 (optional) is used for parsing XML requests\"). When `configure` does not find it, or is run with `--without-libxml`, it prints a notice and builds without XML support. The Windows CMake build has a `WITH_LIBXML2` option for the same purpose. YAJL is described as mandatory, but `configure` treats it the same way, and `--without-yajl` builds a library without JSON support.\n\nRules 200000 and 200001 of `modsecurity.conf-recommended` select the XML and JSON body processors with `ctl:requestBodyProcessor`. The action is accepted and sets `REQBODY_PROCESSOR` on every build. The OWASP CRS selects the JSON processor for more content types (`application/*+json`, `application/x-amz-json-1.x`). In `Transaction::processRequestBody()`, however, the branch that parses an XML body existed only when libxml2 was compiled in, and the JSON branch only with YAJL. Without the library, the request was handled as if no body processor had been selected: an XML or JSON content type fell through to the last branch, which sets `REQBODY_ERROR` and `REQBODY_PROCESSOR_ERROR` to `0`. That branch also reset the `REQBODY_ERROR` of a body over `SecRequestBodyNoFilesLimit` to `0`, so the limit was not enforced on such bodies either. The configuration loads without a message, and nothing in the logs shows that the body was not inspected. Other optional features (`SecRuleScript` without Lua, `@fuzzyHash` without ssdeep, `@geoLookup` without GeoIP or MaxMind) are refused when the rules are loaded.\n\nThe fix keeps the XML and JSON branches on every build. When the library is not compiled in, the branch reports a body processor error: `REQBODY_ERROR` and `REQBODY_PROCESSOR_ERROR` are set to `1`, and `REQBODY_ERROR_MSG` and `REQBODY_PROCESSOR_ERROR_MSG` to `XML parsing error: XML support was not enabled` or `JSON parsing error: JSON support was not enabled` (the prefix of the XML, JSON and multipart parse errors, then the text ModSecurity v2 uses for JSON without YAJL). Rule 200002 of `modsecurity.conf-recommended` then rejects the request with 400 and logs the reason; the protection depends on that rule (or another rule on `REQBODY_ERROR`), as it does for a body that cannot be parsed, and the CRS has no such rule of its own. An empty body gets the result a build with the library gives: an empty XML body is an error, an empty JSON body is not. A body over `SecRequestBodyNoFilesLimit` keeps the limit's error. A build with both libraries compiles to the same code as before.\n\nBehaviour change: on a build without libxml2 (or YAJL), every XML (or non-empty JSON) request body now sets `REQBODY_ERROR`. With `SecRuleEngine On`, rule 200002 rejects it with 400; with the shipped `SecRuleEngine DetectionOnly`, it is logged. With the CRS this includes the JSON content types the CRS selects. A deployment that builds without YAJL on purpose and wants JSON bodies to pass uninspected can decide so with a rule: replace rule 200002 in `modsecurity.conf` with the chain below, which lets only this error through (use `XML parsing error: XML support was not enabled` on a build without libxml2), and remove the chain once the build has the library:\n\n```\nSecRule REQBODY_ERROR \"!@eq 0\" \\\n    \"id:200002,phase:2,t:none,log,deny,status:400,msg:'Failed to parse request body.',logdata:'%{reqbody_error_msg}',severity:2,chain\"\n    SecRule REQBODY_ERROR_MSG \"!@streq JSON parsing error: JSON support was not enabled\" \"t:none\"\n```\n\nThe error stays set, so other rules on `REQBODY_ERROR` still see it, and a body over `SecRequestBodyNoFilesLimit` is still rejected. Do not remove rule 200002 for JSON requests with `ctl:ruleRemoveById` instead: that also stops it from enforcing `SecRequestBodyNoFilesLimit` on those bodies.\n\n### Proof of concept\n\nTwo builds of the same tree, one with the default `configure` and one with `--without-libxml`, with `modsecurity.conf-recommended`, `SecRuleEngine On` and the OWASP CRS v4.30.0 at its defaults. `POST /orders` with `Content-Type: application/xml`:\n\n| body | default build | without libxml2, before | without libxml2, fixed |\n|---|---|---|---|\n| `<order><note>' UNION SELECT password FROM users-- -</note></order>` | 403 (CRS 942xxx on `XML:/*`, 949110) | **200** | 400 (rule 200002) |\n| `<order><note>' UNION SELECT password FROM users-- -` (not well-formed) | 400 (rule 200002) | **200** | 400 (rule 200002) |\n\nWith `--without-yajl` and `Content-Type: application/json`, `{\"order\":{\"note\":\"' UNION SELECT password FROM users-- -\"}}` gets 403 on the default build, no intervention before the fix, and 400 after it. The regression test `test/test-cases/regression/request-body-parser-without-library.json` of the fix has the same expected results on builds with and without libxml2 (one case runs only with libxml2); on a build without libxml2, 5 of its cases fail before the fix. (The regression runner needs YAJL, so the JSON case was checked through the C API.)\n\n### Impact\n\nA remote, unauthenticated client gets a request body past the rules, including the recommended configuration and the OWASP CRS, by sending it with an XML (or JSON) content type, on a libModSecurity built without libxml2 (or without YAJL). On such a build, `SecRequestBodyNoFilesLimit` is not enforced on these bodies either. Rules that also inspect `REQUEST_BODY` still see the raw bytes, and the application must parse the body and be vulnerable to the payload. There is no memory-safety effect. The JSON case affects every libModSecurity 3.x release, the XML case every release since 3.0.1, when building without libxml2 became possible.\n\n### Workarounds\n\nBuild libModSecurity with libxml2 and YAJL; the `configure` summary lists both as found. Until the upgrade, a build without one of them can refuse the bodies it cannot parse, with a rule after the CRS includes:\n\n```\nSecRule REQBODY_PROCESSOR \"@rx ^(?:XML|JSON)$\" \\\n    \"id:1000,phase:2,deny,status:415,msg:'Request body type not supported by this build'\"\n```\n\nKeep only `XML` on a build without libxml2, or only `JSON` on a build without YAJL. Matching on `REQBODY_PROCESSOR` covers every content type for which a rule selects the processor, including those the CRS adds. The rule also refuses such a content type when the request has no body.\n\n### Patches\n\nFixed in libModSecurity v3.0.18.\n\n",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-w9w4-g8f2-6x2w",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:18:04Z",
+    "published_at": "2026-12-14T13:18:04Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": "<= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
+        "score": 5.8
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-636",
+        "name": "Not Failing Securely"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-636"
+    ],
+    "credits": [
+
+    ],
+    "credits_detailed": [
+
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:L/A:N",
+      "score": 5.8
+    }
+  },
+  {
+    "ghsa_id": "GHSA-j26w-g42c-6wqm",
+    "cve_id": null,
+    "url": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories/GHSA-j26w-g42c-6wqm",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-j26w-g42c-6wqm",
+    "summary": "libModSecurity v3: data race in whoAmI() frees the version string while a JSON audit record is copying it, on multi-threaded connectors",
+    "description": "### Summary\n\n> Discovered by Anthropic's OSS Scanner, as vulnerability **ANT-2026-HN76FYGC** (scan `modsecurity-20261028-004`, commit `effb6c0fa031`). Please keep this line in the fix commit message: `Discovered by Anthropic's OSS Scanner, as vulnerability ANT-2026-HN76FYGC.`\n\nIn libModSecurity v3, `ModSecurity::whoAmI()` filled its cached version string on first use, without a lock, and its only request-time caller inside the library is the JSON audit log writer. In a connector that runs transactions of one `ModSecurity` instance on several threads, the first two audit records written at the same moment race on that string: one thread frees the buffer that the other is copying into its record. The record then holds a NUL byte or freed heap data in place of `\"modsecurity\":\"ModSecurity v3.x.y (…)\"` and is not valid JSON. With three or more threads, the same buffer can be freed twice, which aborts the host process. Releases from v3.0.1 to v3.0.17 are affected.\n\n### Details\n\n`whoAmI()` (`src/modsecurity.cc`) assigned `m_whoami` when it found it empty. The constructor left it empty, and `Transaction::toJSON()` calls `whoAmI()` for audit log part H, so the assignment ran at request time on the engine object that all transactions share. When two threads both found the member empty, the second move-assignment (with libstdc++) handed the first thread's buffer to its own temporary, which cleared and freed it while the first thread's `yajl_gen_string()` was still reading it.\n\nThe fix builds the string in the constructor, before the object can be shared, and `whoAmI()` only returns it. The string, the API and the ABI do not change.\n\n### Affected configurations\n\nAll of these are needed:\n\n- a connector or embedding application that runs transactions of one `ModSecurity` instance on several threads at the same time, as `examples/multithread` does;\n- JSON audit records: `SecAuditLogFormat JSON` (not the default) or `SecAuditLogType HTTPS`, which always sends JSON;\n- audit log part `H` (in the built-in default parts and in the recommended `SecAuditLogParts ABIJDEFHZ`);\n- the connector does not call `msc_who_am_i()` / `whoAmI()` before it serves traffic.\n\nThe window is open once per `ModSecurity` instance, for its first logged transactions after a start or reload. A connector that handles all transactions of an instance on one thread is not affected.\n\n### Impact\n\nA remote client whose requests get logged can make a damaged audit record by chance, but cannot choose the moment, does not control the bytes and does not see them. The damaged record is not valid JSON and may carry a few bytes of allocator data (including a heap address) into the audit log. With three or more threads, the same buffer can also be freed twice: in our tests with four threads, the host process aborted with `double free or corruption` in about one of ten batches of 2000 engine starts. A crash is limited to the start-up window of each `ModSecurity` instance, and the client cannot trigger it at will.\n\n### Workarounds\n\nCall `msc_who_am_i()` (C) or `ModSecurity::whoAmI()` (C++) once right after creating the `ModSecurity` instance, before any transaction runs. Every later call then only reads the string.\n\n### Patches\n\nFixed in libModSecurity v3.0.18.\n",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "airween",
+      "id": 238977,
+      "node_id": "MDQ6VXNlcjIzODk3Nw==",
+      "avatar_url": "https://avatars.githubusercontent.com/u/238977?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/airween",
+      "html_url": "https://github.com/airween",
+      "followers_url": "https://api.github.com/users/airween/followers",
+      "following_url": "https://api.github.com/users/airween/following{/other_user}",
+      "gists_url": "https://api.github.com/users/airween/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/airween/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/airween/subscriptions",
+      "organizations_url": "https://api.github.com/users/airween/orgs",
+      "repos_url": "https://api.github.com/users/airween/repos",
+      "events_url": "https://api.github.com/users/airween/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/airween/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-j26w-g42c-6wqm",
+        "type": "GHSA"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-12-14T13:17:52Z",
+    "published_at": "2026-12-14T13:17:52Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "other",
+          "name": "owasp-modsecurity/ModSecurity"
+        },
+        "vulnerable_version_range": ">= 3.0.1, <= 3.0.17",
+        "patched_versions": "3.0.18",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:H",
+        "score": 6.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-362",
+        "name": "Concurrent Execution using Shared Resource with Improper Synchronization"
+      },
+      {
+        "cwe_id": "CWE-416",
+        "name": "Use After Free"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-362",
+      "CWE-416"
+    ],
+    "credits": [
+
+    ],
+    "credits_detailed": [
+
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:H",
+      "score": 6.5
+    }
+  }
+]

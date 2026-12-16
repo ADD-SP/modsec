@@ -243,10 +243,12 @@ fn secaction_omitted_phase_schedules_in_headers_and_keeps_phase_default_effects(
             .load("SecRuleEngine On\nSecAction \"id:83022,setvar:TX.fruit=apple\"\n")
             .is_ok()
     );
+    // Native v3.0.17 accepts an ID-less SecAction with omitted phase; its
+    // effective phase is the request-header phase (see GAP-0131 evidence).
     assert!(
         Engine
             .load("SecRuleEngine On\nSecAction \"setvar:TX.fruit=apple\"\n")
-            .is_err()
+            .is_ok()
     );
 }
 
