@@ -4614,6 +4614,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let headers = [modsec::Header { name: b"X-Fruit", value: b"pear" }];
     /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     /// assert_eq!(tx.readback(b"RESPONSE_HEADERS:x-fruit")?.unwrap()[0].bytes.as_ref(), b"pear");
+    /// let content_type = [modsec::Header { name: b"Content-Type", value: b"text/plain; charset=utf-8" }];
+    /// let tx = rules.transaction(Request::new("GET").with_response_headers(&content_type));
+    /// let media_type = tx.readback(b"RESPONSE_CONTENT_TYPE")?.unwrap();
+    /// assert_eq!(media_type.len(), 1);
+    /// assert_eq!(media_type[0].key, None);
+    /// assert_eq!(media_type[0].bytes.as_ref(), b"text/plain");
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn readback(

@@ -71,3 +71,24 @@ fn response_content_type_preserves_value_whitespace_and_empty_field() {
         b" text/plain "
     );
 }
+
+#[test]
+fn non_static_borrowed_response_headers_can_move_with_transaction_to_scoped_thread() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let value = String::from("text/plain; charset=utf-8");
+    let headers = [Header {
+        name: b"Content-Type",
+        value: value.as_bytes(),
+    }];
+    let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                let values = tx.readback(b"RESPONSE_CONTENT_TYPE").unwrap().unwrap();
+                assert_eq!(values[0].bytes.as_ref(), b"text/plain");
+                assert!(matches!(values[0].bytes, std::borrow::Cow::Borrowed(_)));
+            })
+            .join()
+            .unwrap();
+    });
+}
