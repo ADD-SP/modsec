@@ -25,7 +25,10 @@ fn exposes_media_type_token_from_preloaded_headers_in_early_phases() {
     let mut tx = early.transaction(Request::new("GET").with_response_headers(&headers));
     assert_eq!(
         tx.process_request_headers().unwrap(),
-        Outcome::Deny { status: 465, rule_id: 53716 }
+        Outcome::Deny {
+            status: 465,
+            rule_id: 53716
+        }
     );
     assert_eq!(tx.tx_get("p1").unwrap(), Some(b"text/html".as_slice()));
 
@@ -76,9 +79,18 @@ fn response_content_type_attached_after_phase_one_is_not_retroactive() {
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-    let headers = [Header { name: b"Content-Type", value: b"text/pear" }];
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/pear",
+    }];
     tx.attach_response_headers(&headers).unwrap();
-    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Deny { status: 469, rule_id: 53723 });
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 469,
+            rule_id: 53723
+        }
+    );
 }
 
 #[test]
@@ -266,7 +278,13 @@ fn response_content_type_projection_and_assignment_are_phase_scoped() {
         value: b"text/pear",
     }];
     let mut tx = early.transaction(Request::new("GET").with_response_headers(&headers));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 463, rule_id: 53714 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 463,
+            rule_id: 53714
+        }
+    );
 }
 
 #[test]

@@ -319,9 +319,16 @@ impl<'a> Request<'a> {
     /// Attach response headers in caller order, preserving duplicate fields.
     pub fn with_response_headers(mut self, headers: &'a [Header<'a>]) -> Self {
         self.response_headers = Some(headers);
-        self.response_content_type = headers.iter()
+        self.response_content_type = headers
+            .iter()
             .rfind(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-            .map(|header| header.value.split(|byte| *byte == b';').next().unwrap_or_default());
+            .map(|header| {
+                header
+                    .value
+                    .split(|byte| *byte == b';')
+                    .next()
+                    .unwrap_or_default()
+            });
         self
     }
 
