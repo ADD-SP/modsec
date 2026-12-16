@@ -181,3 +181,75 @@ SecRule REQUEST_METHOD "@streq %{MATCHED_VAR}" "setvar:TX.chain_operand=matched"
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("chain_operand").unwrap(), Some(&b"matched"[..]));
 }
+
+#[test]
+fn chain_operand_uses_latest_transformed_link_and_is_chain_local() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule ARGS:a "@streq apple" "id:911024,phase:1,pass,t:none,t:lowercase,chain"
+SecRule ARGS:b "@streq pear" "t:none,t:lowercase,chain"
+SecRule ARGS:c "@streq %{MATCHED_VAR}" "setvar:TX.chain=matched"
+SecRule ARGS:later "@streq %{MATCHED_VAR}" "id:911025,phase:1,pass,setvar:TX.later=matched"
+"#,
+        )
+        .unwrap();
+
+    // Both successful links transform their candidate. The third operand is
+    // compared with the latest value (pear), not the starter value (apple).
+    let mut latest = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?a=ApPlE&b=PeAr&c=pear&later=pear",
+    ));
+    assert!(latest.process_request_headers().is_err());
+    assert_eq!(latest.tx_get("chain").unwrap(), Some(&b"matched"[..]));
+
+    let mut starter_only = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?a=ApPlE&b=PeAr&c=apple&later=pear",
+    ));
+    assert!(starter_only.process_request_headers().is_err());
+    assert_eq!(starter_only.tx_get("chain").unwrap(), None);
+
+    // A failed continuation does not evaluate the third member or leak its
+    // match context into the next independent rule, and a fresh request stays
+    // independent of the preceding successful transaction.
+    let mut failed_link = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?a=ApPlE&b=APPLE&c=pear&later=pear",
+    ));
+    assert!(failed_link.process_request_headers().is_err());
+    assert_eq!(failed_link.tx_get("chain").unwrap(), None);
+
+    let mut fresh = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?a=ApPlE&b=PeAr&c=pear&later=pear",
+    ));
+    assert!(fresh.process_request_headers().is_err());
+    assert_eq!(fresh.tx_get("chain").unwrap(), Some(&b"matched"[..]));
+}
+
+#[test]
+fn chain_matched_name_operand_uses_latest_candidate_name() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule ARGS:a "@streq apple" "id:911026,phase:1,pass,t:none,t:lowercase,chain"
+SecRule ARGS:b "@streq pear" "t:none,t:lowercase,chain"
+SecRule ARGS:c "@streq %{MATCHED_VAR_NAME}" "setvar:TX.chain=matched"
+"#,
+        )
+        .unwrap();
+    let mut latest =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?a=ApPlE&b=PeAr&c=ARGS:b"));
+    assert_eq!(latest.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(latest.tx_get("chain").unwrap(), Some(&b"matched"[..]));
+
+    let mut starter =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?a=ApPlE&b=PeAr&c=ARGS:a"));
+    assert_eq!(
+        starter.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(starter.tx_get("chain").unwrap(), None);
+}
