@@ -2233,7 +2233,19 @@ pub(super) fn request_headers(
                     } else {
                         action.try_execute_with_view(context, action_request, phase)
                     }
-                    .map_err(crate::ActionFailure::into_transaction_error)?;
+                    .map_err(|error| {
+                        if let Some(observer) = observer {
+                            let event = crate::ActionFailureObservation {
+                                transaction_id,
+                                phase: phase as u8,
+                                rule_id: rule.id,
+                            };
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_action_failure(event)
+                            }));
+                        }
+                        crate::ActionFailure::into_transaction_error(error)
+                    })?;
                 }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.

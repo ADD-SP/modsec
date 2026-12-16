@@ -786,6 +786,35 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a typed custom Action failure at its ordinary top-level rule boundary.
+    /// Called synchronously once before the original typed error is returned; callback
+    /// panics are contained. This is opt-in and does not replace rule or phase events.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionFailure, ActionRegistry, Engine, Observer, Request};
+    /// #[derive(Debug)] struct Broken;
+    /// impl Action for Broken {
+    ///     fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> { Ok(()) }
+    ///     fn supports_arguments(&self) -> bool { true }
+    ///     fn try_execute_with_argument_and_view(&self, _: &mut ActionContext<'_>, _: &str,
+    ///         _: Option<&Request<'_>>, _: modsec::defaults::Phase) -> Result<(), ActionFailure> {
+    ///         Err(ActionFailure::new(std::io::Error::other("fruit action failed")))
+    ///     }
+    /// }
+    /// #[derive(Debug, Default)] struct Trace(std::sync::Mutex<Vec<u64>>);
+    /// impl Observer for Trace {
+    ///     fn on_phase(&self, _: modsec::PhaseEvent) {}
+    ///     fn on_action_failure(&self, e: modsec::ActionFailureObservation) { self.0.lock().unwrap().push(e.rule_id); }
+    /// }
+    /// let mut actions = ActionRegistry::new(); actions.register("broken", Broken)?;
+    /// let rules = Engine.load_with_actions("SecRuleEngine On\nSecAction \"id:9003,phase:1,pass,broken:pear\"", &actions)?;
+    /// let trace = Trace::default();
+    /// let rules = rules.with_phase_observer(trace);
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// assert!(tx.process_request_headers().is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_action_failure(&self, _event: ActionFailureObservation) {}
     /// Observe a matched redirect action as a host-only destination request.
     /// The path is borrowed for this synchronous callback; no response is sent.
     fn on_redirect(&self, _event: RedirectObservation<'_>) {}
@@ -1034,6 +1063,17 @@ pub struct RuleObservation {
     pub phase: u8,
     /// Existing rule result payload.
     pub rule: RuleEvent,
+}
+
+/// Attribution for a typed custom Action failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActionFailureObservation {
+    /// Process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Top-level ordinary rule whose custom action failed.
+    pub rule_id: RuleId,
 }
 
 /// A matched redirect action associated with its source rule and transaction.
