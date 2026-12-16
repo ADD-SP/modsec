@@ -43,14 +43,18 @@ peg::parser! {
         // unbalanced ones) are value bytes in v3.0.17, not quote delimiters.
         // A balanced single-quoted argument is consumed by `quoted()` first.
         rule setvar_bare() = (!("," / "\"") [_])+
-        rule setvar_item() -> (usize, usize) = ws() start:position!() setvar_name() ":" (quoted() / setvar_bare()) end:position!() ws() { (start,end) }
+        // v3.0.17's action-list scanner treats commas as delimiters even
+        // inside a quoted setvar argument. Do not let the generic quoted
+        // value rule shield them; a comma terminates this item.
+        rule setvar_quoted() = "'" (!("," / "'" / "\\") [_] / "\\" [_])* "'" / "\"" (!("," / "\"" / "\\") [_] / "\\" [_])* "\""
+        rule setvar_item() -> (usize, usize) = ws() start:position!() setvar_name() ":" (setvar_quoted() / setvar_bare()) end:position!() ws() { (start,end) }
         rule ordinary_item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
     }
 }
 
-/// Parse ordered, repeated actions. Commas inside quoted arguments are data.
+/// Parse ordered, repeated actions. Commas delimit actions, including in setvar.
 pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
     let spans = actions::list(source).map_err(|e| {
         let offset = e.location.offset.min(source.len());
@@ -141,16 +145,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_order_repeats_colons_and_quoted_commas() {
+    fn setvar_quoted_comma_remains_an_action_delimiter() {
         let input = r#"id:900990, phase:2, setvar:'tx.foo=one,two', msg:'a:b "quoted" value', log, id:901120"#;
-        let parsed = parse(input).unwrap();
-        assert_eq!(
-            parsed.iter().map(|e| e.name).collect::<Vec<_>>(),
-            ["id", "phase", "setvar", "msg", "log", "id"]
-        );
-        assert_eq!(parsed[2].argument, Some("'tx.foo=one,two'"));
-        assert_eq!(parsed[4].argument, None);
-        assert_eq!(&input[parsed[5].span.clone()], "id:901120");
+        assert!(parse(input).is_err());
     }
 
     #[test]
