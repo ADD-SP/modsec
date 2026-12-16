@@ -2575,3 +2575,90 @@ fn keyed_header_macros_choose_last_duplicate_without_changing_collections() {
         Some(b"[pear]".as_slice())
     );
 }
+
+#[test]
+fn keyed_header_macro_duplicate_priority_tracks_input_order_and_empty_cases() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52740,phase:1,pass,log,msg:'req=%{REQUEST_HEADERS:X-Fruit};name=%{REQUEST_HEADERS_NAMES:X-Fruit}',logdata:'[%{REQUEST_HEADERS:X-Fruit}]',setvar:TX.value=%{REQUEST_HEADERS:X-Fruit}\"\n",
+        "SecRule TX:value \"@rx ^.*$\" \"id:52741,phase:1,pass,logdata:'later=[%{TX.value}]'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52742,phase:3,pass,log,msg:'resp=%{RESPONSE_HEADERS:X-Fruit};name=%{RESPONSE_HEADERS_NAMES:X-Fruit}',logdata:'[%{RESPONSE_HEADERS:X-Fruit}]'\"\n",
+    )).unwrap();
+    let cases: &[(&[Header<'_>], &str, &str)] = &[
+        (
+            &[
+                Header {
+                    name: b"X-Fruit",
+                    value: b"\xffapple",
+                },
+                Header {
+                    name: b"x-fruit",
+                    value: b"pear",
+                },
+            ],
+            "pear",
+            "x-fruit",
+        ),
+        (
+            &[
+                Header {
+                    name: b"x-fruit",
+                    value: b"pear",
+                },
+                Header {
+                    name: b"X-Fruit",
+                    value: b"\xffapple",
+                },
+            ],
+            "\u{fffd}apple",
+            "X-Fruit",
+        ),
+        (
+            &[Header {
+                name: b"X-Fruit",
+                value: b"",
+            }],
+            "",
+            "X-Fruit",
+        ),
+        (&[], "", ""),
+    ];
+    for (headers, expected_value, expected_name) in cases {
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_headers(headers)
+                .with_response_headers(headers),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let first = tx.messages().iter().find(|m| m.rule_id == 52740).unwrap();
+        assert_eq!(
+            first.message.as_deref(),
+            Some(format!("req={expected_value};name={expected_name}").as_str())
+        );
+        let expected_logdata = if *expected_name == "X-Fruit" && *expected_value == "�apple" {
+            b"[\xffapple]".to_vec()
+        } else {
+            format!("[{expected_value}]").into_bytes()
+        };
+        assert_eq!(
+            tx.message_logdata_bytes(
+                tx.messages()
+                    .iter()
+                    .position(|m| m.rule_id == 52740)
+                    .unwrap()
+            ),
+            Some(expected_logdata.as_slice())
+        );
+        let later = tx.messages().iter().find(|m| m.rule_id == 52741).unwrap();
+        assert_eq!(
+            later.logdata.as_deref(),
+            Some(format!("later=[{expected_value}]").as_str())
+        );
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        let response = tx.messages().iter().find(|m| m.rule_id == 52742).unwrap();
+        assert_eq!(
+            response.message.as_deref(),
+            Some(format!("resp={expected_value};name={expected_name}").as_str())
+        );
+    }
+}
