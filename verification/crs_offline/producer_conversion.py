@@ -150,21 +150,27 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         try:
             if f[0] == "TX" and len(f) == 5:
                 n = int(f[1]); ident = f[3]
-                if n < 1 or n in txids or f[2] != "native.m_id" or not ident or not f[4] or len(f[4]) % 2 or any(c not in "0123456789abcdef" for c in f[4]): raise ValueError()
+                if n != len(stage_ends) + 1 or n in txids or n in calls or f[2] != "native.m_id" or not ident or not f[4] or len(f[4]) % 2 or any(c not in "0123456789abcdef" for c in f[4]): raise ValueError()
                 txids[n] = ident
             elif f[0] == "ENGINE_STATE" and len(f) == 6:
                 n=int(f[1]); state=int(f[4]); names={0:"Disabled",1:"Enabled",2:"DetectionOnly"}
-                if n in engine_states or f[2:4] != ["initial", "native.getRuleEngineState"] or state not in names or f[5] != names[state]: raise ValueError()
+                if n != len(stage_ends) + 1 or n not in txids or n in engine_states or n in calls or f[2:4] != ["initial", "native.getRuleEngineState"] or state not in names or f[5] != names[state]: raise ValueError()
                 engine_states[n]=(f[2], f[5])
             elif f[0] == "BIND" and len(f) == 7:
                 n=int(f[1]); state=int(f[5])
-                if (n in bound_states or f[2:4] != ["initial", "native.getRuleEngineState"] or
+                if (n != len(stage_ends) + 1 or n not in engine_states or n in bound_states or n in calls or f[2:4] != ["initial", "native.getRuleEngineState"] or
                         not f[4] or state not in (0,1,2) or f[6] != {0:"Disabled",1:"Enabled",2:"DetectionOnly"}[state]): raise ValueError()
                 bound_states[n]=(f[4],state,f[6])
             elif f[0] == "PHASE" and len(f) == 6:
                 n=int(f[1]); phase=f[4]; value=f[5]
                 if f[2] != "native.m_id" or phase not in phases or not value: raise ValueError()
                 seq=calls.setdefault(n, [])
+                # Preserve the producer's actual phase chronology at parse time;
+                # validating a sorted projection later would accept time-shifted
+                # observations and records emitted after a stage had ended.
+                phase_order = {name: i for i, name in enumerate(phases)}
+                if n != len(stage_ends) + 1 or (seq and phase_order[phase] <= phase_order[seq[-1][0]]):
+                    raise ValueError()
                 if any(item[0] == phase for item in seq): raise ValueError()
                 seq.append((phase, f[3], value))
                 phase_results.setdefault(n,{})[phase]=None if value == "unavailable" else int(value)
@@ -173,6 +179,7 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                 if phase not in {"HEADERS", "LOGGING"} or f[3] != "native.m_id" or not f[4]: raise ValueError()
                 result=int(f[5]); extras=f[6:]
                 if phase == "HEADERS":
+                    if n != len(stage_ends) + 1 or "LOGGING" not in phase_results.get(n, {}): raise ValueError()
                     if len(extras)!=2 or not extras[0].startswith("intervention=") or not extras[1].startswith("status="): raise ValueError()
                     disrupted=int(extras[0][13:]); status=int(extras[1][7:])
                     if disrupted not in (0,1) or status < 0 or (not disrupted and status): raise ValueError()
@@ -186,12 +193,14 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                     seen_logging.add(n); logging_results[n]=result
             elif f[0] == "RETAIN" and len(f)==8:
                 n=int(f[1]); rid=int(f[5]); phase=int(f[6])
+                if n != len(stage_ends) + 1 or n not in seen_logging:
+                    raise ValueError()
                 if f[2:5] != ["LOGGING", "native.RuleMessage.m_transaction.m_id", f[4]] or rid < 0 or phase < 0: raise ValueError()
                 if len(f[7])%2 or any(c not in "0123456789abcdef" for c in f[7]): raise ValueError()
                 retained.setdefault(n, []).append((rid,f[4]))
             elif f[0] == "logging" and len(f)==4:
                 n=int(f[1]); result=int(f[2])
-                if n in ids or f[3] != "stored_channel=observed" or result < 0: raise ValueError()
+                if n != len(stage_ends) + 1 or n in ids or n not in seen_logging or f[3] != "stored_channel=observed" or result < 0: raise ValueError()
                 ids[n]=[]
             elif f[0] == "rule" and len(f)==3 and f[2].startswith("phase="):
                 rid=int(f[1]); phase=int(f[2][6:]);
@@ -208,7 +217,8 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                     request_results[n]=result
             elif f[0] == "stage" and len(f)==3 and f[2].startswith("result="):
                 n=int(f[1]); result=int(f[2][7:])
-                if n != len(stage_ends)+1 or result < 0: raise ValueError()
+                if (n != len(stage_ends)+1 or result < 0 or n not in ids or
+                        n not in boundaries or n not in seen_logging): raise ValueError()
                 stage_ends.append((n,result))
             elif f[0] == "log" and len(f)>=2:
                 # Callback messages are a distinct, semantically preserved channel;
@@ -252,6 +262,10 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         output.append({**_identity(source,n-1,"native"), "logging_completed": True,
                        "native_stage_boundary": True,"stored_channel_observed":True,
                        "actual_ordered_ids":ids[n],"phase_results":phase_results[n],
+                       # Retain observed startup facts as their own channel; a
+                       # later supplied load receipt must agree with these.
+                       "startup_observations": [["ENGINE_STATE", engine_states[n][1]],
+                                                ["BOUND_ENGINE_STATE", bound_states[n][2]]],
                        "callback_logs":callbacks,"status":"complete"})
     return output
 

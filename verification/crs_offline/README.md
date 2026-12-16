@@ -448,3 +448,7 @@ Run deterministic hand-built controls with:
 ```sh
 cd verification/crs_offline && python -m unittest test_paired_report
 ```
+
+### Stage linkage and startup evidence (PR #913)
+
+Current native PHASE/TX/BOUND/RETAIN conversion preserves observed startup state separately from any caller-supplied effective-load receipt. Pairing requires those startup facts to agree; contradiction withholds comparison and assertions. The two-stage end-to-end synthetic KAT includes repeated IDs and a receipt mutation. Older transcript shapes only establish their emitted fields and do not manufacture startup provenance. Historic records depending on ambiguous or shifted stage association are unverified for the affected stage; no historic run was rerun or reclassified. See `verification/gaps/T1050-stage-receipt-linkage.md`. These are offline adapter controls, not producer/engine or suite results.

@@ -36,6 +36,7 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
                        "stored_channel_observed": stage.get("stored_channel_observed") is True,
                        "callback_observation": replay.get("callback_observation"),
                        "transaction_association": stage.get("transaction_association", replay.get("transaction_association")),
+                       "startup_observations": stage.get("startup_observations"),
                        "host_status": stage.get("native_result"), "actual_ordered_ids": ids,
                        "raw_output": replay.get("native_output"), "raw_stderr": replay.get("native_stderr"),
                        "process_returncode": replay.get("native_returncode"),
@@ -58,6 +59,7 @@ def rust_observations(identity: dict[str, Any], assessment: dict[str, Any]) -> l
                        "stored_channel_observed": record.get("stored_channel_observed") is True,
                        "actual_ordered_ids": record.get("actual_ordered_ids"),
                        "transaction_association": record.get("transaction_association", assessment.get("transaction_association")),
+                       "startup_observations": record.get("startup_observations"),
                        "raw_output": assessment.get("raw_output")})
     return result
 
@@ -135,11 +137,13 @@ def _load_binding_status(stage: dict[str, Any], record: dict[str, Any]) -> str:
     producer = record.get("producer")
     expected = identity.get(producer)
     startup = association.get("startup_observations")
+    observed_startup = record.get("startup_observations")
     actual = {"load_instance": association.get("load_instance"),
               "profile_identity": profile}
     if not isinstance(expected, dict):
         return "unavailable"
-    if (actual != expected or not isinstance(startup, list) or not startup):
+    if (actual != expected or not isinstance(startup, list) or not startup or
+            not isinstance(observed_startup, list) or startup != observed_startup):
         return "mismatch"
     return "valid"
 
