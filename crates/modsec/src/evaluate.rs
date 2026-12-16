@@ -1760,30 +1760,10 @@ pub(super) fn request_headers(
                         ))
                         && !leaf_matched_contexts.is_empty()
                     {
-                        {
-                            let mut contexts = leaf_matched_contexts.iter().collect::<Vec<_>>();
-                            // ModSecurity's keyed response-header query exposes
-                            // matching duplicate fields to ordinary TX actions in
-                            // reverse input order. Keep this projection local to
-                            // candidate effects; truth and MATCHED_VAR remain the
-                            // normal forward evaluation result.
-                            let keyed_response_header = matches!(condition,
-                                RuleCondition::RequestVariables { selectors, .. }
-                                    if selectors.iter().all(|selector| {
-                                        selector.as_bytes().get(..17).is_some_and(|prefix| {
-                                            prefix[..16].eq_ignore_ascii_case(b"RESPONSE_HEADERS")
-                                                && prefix[16] == b':'
-                                        })
-                                    })
-                            );
-                            if keyed_response_header {
-                                contexts.reverse();
-                            }
-                            contexts
-                                .into_iter()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                                .collect()
-                        }
+                        leaf_matched_contexts
+                            .iter()
+                            .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                            .collect()
                     } else {
                         Vec::new()
                     };
