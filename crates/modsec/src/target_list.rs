@@ -45,12 +45,7 @@ peg::parser! {
 /// Parse pipe- or comma-separated targets, preserving order, exclusions, selectors, and spans.
 pub fn parse(source: &str) -> Result<Vec<Target<'_>>, ParseError> {
     let ranges = targets::list(source).map_err(|e| {
-        let offset = source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1);
+        let offset = e.location.offset.min(source.len());
         ParseError { offset }
     })?;
     ranges
@@ -511,5 +506,15 @@ mod tests {
         for malformed in ["REQUEST_METHOD,", ",ARGS", "ARGS,,TX"] {
             assert!(parse(malformed).is_err(), "accepted {malformed:?}");
         }
+    }
+
+    #[test]
+    fn syntax_error_offsets_are_utf8_bytes_and_multiline_aware() {
+        let source = "msg:'piña";
+        assert_eq!(parse("ARGS:'piña").unwrap_err().offset, "ARGS:'piña".len());
+        assert_eq!(parse("msg:'pear").unwrap_err().offset, "msg:'pear".len());
+        let source = "
+msg:'piña";
+        assert_eq!(parse(source).unwrap_err().offset, source.len());
     }
 }

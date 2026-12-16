@@ -208,12 +208,7 @@ peg::parser! {
 pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     let (start, keyword_end, body, end) =
         statement::declaration(source).map_err(|e| ParseError {
-            offset: source
-                .split_inclusive('\n')
-                .take(e.location.line.saturating_sub(1))
-                .map(str::len)
-                .sum::<usize>()
-                + e.location.column.saturating_sub(1),
+            offset: e.location.offset.min(source.len()),
         })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
@@ -417,12 +412,7 @@ pub(crate) fn parse_remove_by_msg_selector(source: &str) -> Result<&str, ParseEr
 /// Parse one generated-lexer logical line as a `SecAction` statement.
 pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
     let (start, end) = statement::sec_action(source).map_err(|e| ParseError {
-        offset: source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1),
+        offset: e.location.offset.min(source.len()),
     })?;
     Ok(SecAction {
         actions: &source[start..end],
@@ -433,12 +423,7 @@ pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
 /// Parse one generated-lexer logical line as a `SecRule` statement.
 pub fn parse(source: &str) -> Result<SecRule<'_>, ParseError> {
     let (ts, te, os, oe, as_, ae) = statement::sec_rule(source).map_err(|e| ParseError {
-        offset: source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1),
+        offset: e.location.offset.min(source.len()),
     })?;
     Ok(SecRule {
         targets: source[ts..te].trim().trim_matches('"'),
