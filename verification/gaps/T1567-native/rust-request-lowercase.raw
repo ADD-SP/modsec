@@ -1,0 +1,246 @@
+LOAD accepted
+CASE interleaved
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Pear"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE interleaved-reverse
+INPUT "X-Basket" "Pear"
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Apple"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE minimum
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE unique
+INPUT "X-Apple" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Pear" "Pear"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE empty
+P1 Err(State(MissingVariable("MATCHED_VAR_NAME")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE one-group
+INPUT "X-Basket" "Apple"
+INPUT "X-Basket" "Peach"
+INPUT "X-Basket" "Pear"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE noncontiguous
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Req" "Plum"
+INPUT "X-Basket" "Pear"
+INPUT "X-Peach" "Apricot"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE longer
+INPUT "X-Apple" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Req" "Pear"
+INPUT "X-Basket" "Plum"
+INPUT "X-Peach" "Apricot"
+INPUT "X-Apple" "Cherry"
+INPUT "X-Req" "Mango"
+INPUT "X-Basket" "Orange"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE spelling
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "x-basket" "Pear"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE empty-value
+INPUT "X-Basket" ""
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Pear"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE fresh-after
+P1 Err(State(MissingVariable("MATCHED_VAR_NAME")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE unique-reverse
+INPUT "X-Pear" "Pear"
+INPUT "X-Peach" "Peach"
+INPUT "X-Apple" "Apple"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE noncontiguous-reverse
+INPUT "X-Peach" "Apricot"
+INPUT "X-Basket" "Pear"
+INPUT "X-Req" "Plum"
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Apple"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None
+CASE longer-reverse
+INPUT "X-Basket" "Orange"
+INPUT "X-Req" "Mango"
+INPUT "X-Apple" "Cherry"
+INPUT "X-Peach" "Apricot"
+INPUT "X-Basket" "Plum"
+INPUT "X-Req" "Pear"
+INPUT "X-Peach" "Peach"
+INPUT "X-Apple" "Apple"
+P1 Err(State(InvalidMacro("MATCHED_VARS_NAMES")))
+P2 Ok(Continue)
+P3 Err(State(PreviousExecutionFailed))
+P4 Err(State(PreviousExecutionFailed))
+P5 Err(State(PreviousExecutionFailed))
+TX hits None
+TX trace Some("START")
+TX label None
+TX val None
+TX saved None
+TX savedname None
+TX name None
+TX value None

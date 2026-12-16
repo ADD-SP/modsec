@@ -26,4 +26,10 @@ fn main() {
         .file(source.join("libinjection_xss.c"))
         .file("detector_abi.c")
         .compile("libinjection");
+
+    cc::Build::new()
+        .cpp(true)
+        .std("c++17")
+        .file("header_index_order.cpp")
+        .compile("header_index_order");
 }

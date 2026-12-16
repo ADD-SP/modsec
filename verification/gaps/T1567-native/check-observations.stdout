@@ -1,0 +1,1 @@
+PASS observation structure + named row expectations: 97 transactions, 485 phase calls on each side; 36 matching original rows, 5 order discrepancies, 48 InvalidMacro and 8 MissingVariable runtime failures.

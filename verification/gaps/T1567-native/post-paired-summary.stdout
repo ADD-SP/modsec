@@ -1,0 +1,10 @@
+total 97 stages equal 41 logs equal 41
+request-none.raw rows 14 stage-equal 0 log-equal 0
+request-lowercase.raw rows 14 stage-equal 0 log-equal 0
+response-none.raw rows 14 stage-equal 0 log-equal 0
+response-lowercase.raw rows 14 stage-equal 0 log-equal 0
+original-response.conf.raw rows 10 stage-equal 10 log-equal 10
+original-lower.conf.raw rows 10 stage-equal 10 log-equal 10
+original-request.conf.raw rows 10 stage-equal 10 log-equal 10
+original-request-lower.conf.raw rows 10 stage-equal 10 log-equal 10
+original-minimal.raw rows 1 stage-equal 1 log-equal 1
