@@ -769,3 +769,38 @@ fn opt_in_observes_successful_chain_writes_before_later_miss_only() {
         (1, 1, Some(7771), "fruit", b"apple".as_slice())
     );
 }
+
+#[test]
+fn chain_write_observation_is_ordered_opt_in_and_transaction_local() {
+    let observer = ChainObserver::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7781,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=apple,setvar:TX.color=green,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq NEVER\" \"setvar:TX.fruit=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7782,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=plum\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7783,phase:1,pass,nolog\"\n"
+    )).unwrap().with_phase_observer(observer.clone());
+    for method in ["POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        if method == "POST" {
+            assert_eq!(tx.tx_get("fruit"), Ok(Some(b"apple".as_slice())));
+            assert_eq!(tx.tx_get("color"), Ok(Some(b"green".as_slice())));
+        } else {
+            assert_eq!(tx.tx_get("fruit"), Ok(None));
+        }
+    }
+    let events = observer.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .map(|e| (e.1, e.2, e.3, e.4.as_str(), e.5.as_slice()))
+            .collect::<Vec<_>>(),
+        vec![
+            (1, 1, Some(7781), "fruit", b"apple".as_slice()),
+            (1, 1, Some(7781), "color", b"green".as_slice()),
+        ]
+    );
+}
