@@ -660,7 +660,7 @@ mod tests {
         }
 
         let input = "SecRule \"🍎\" \"@streq GET\" \"id:1,phase:1,pass\" trailing";
-        let error = parse(&input).expect_err("trailing token must fail");
+        let error = parse(input).expect_err("trailing token must fail");
         assert!(error.offset > input.find("🍎").unwrap() + "🍎".len());
         assert!(error.offset <= input.len());
         assert!(input.is_char_boundary(error.offset));
