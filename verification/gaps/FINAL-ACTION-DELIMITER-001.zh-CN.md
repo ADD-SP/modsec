@@ -37,3 +37,14 @@ Rust 保留了明确边界：同一格式若在末尾附加 LF 仍拒绝。原�
 仍要求生成的 `SecRule` 解析结果确认外层动作分隔符完整。lowering 单独根据原始源字节和最后的来源记录判断最终语句是否到达真实文档 EOF；不把附加分隔符、逻辑行边界或 Include 边界当成 EOF。仅在该边界，动作列表解析才会解释未闭合的最后单引号 `msg` 标签，并将测得的字面双引号后缀交给正常规则消息消费者。生成的动作语法未改变；格式错误列表、末尾换行和后续声明均不进入该路径。
 
 本结果不证明任意未闭合引号、其他动作、Include、续行或未闭合消息后跟声明的行为。未运行宽泛语法或安全探测。独立当前 head 审查与验证解决剩余范围前，`FINAL-ACTION-DELIMITER-001` 保持 OPEN。
+
+## 物理行尾后续修复（PR #818，参与式证据）
+
+先前关于终止 LF/CRLF 仍被拒绝的描述仅对应早期检查点。在 `ad54ad3883aefaed7f13abef04568e9f271184b1` 上，补充的原生公开 v3.0.17 测量仅新增 `pear!#1` 的七个物理输入；原生全部接受，Rust 接受五个，差异是内存和文件模式下的终止 LF 与 CRLF 两项。原生保留 `pear!#1"` 及精确物理行尾。报告：`930755ff-4adc-4e8c-9c2e-1317d101ed02`；完整客户端、输入、运行脚本、清单和输出：`f5ea04a1-6b63-42a8-b5a0-d1eb1827425d`。最小输入：
+
+```apache
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:98642,phase:1,pass,log,msg:'pear!#1"
+```
+
+永久 Rust 回归保留此精确输入，并测试内存/文件加载、EOF/LF/CRLF、匹配/不匹配/新鲜 GET、保留消息字节、闭合消息及后续声明控制。PR #818 当前作者 head `3fa55ee9a74e5f155923a811d9fb1f45e70f2022` 的修复依据内容结束位置来源信息恢复终止物理后缀，只允许空、LF 或 CRLF；不会把逻辑 EOF 当作文档 EOF，也不会接纳后续声明。等价代码版本 `2043a347750621631f4ccebeef7683a90c4b25c0` 的 `cargo test --workspace --locked`、`cargo clippy -p modsec --all-targets --locked -- -D warnings` 和 7 项聚焦集成测试通过。`cargo +nightly fmt --all -- --check` 仍因未改动的 `action_list.rs`、`compile.rs` 格式问题失败；本次触及的回归文件已格式化。参与式测量不等于独立审查或验证。范围仍仅限普通终止消息文本，不声称所有标点或 SecLang 等价；等待独立当前 head 审查与验证前，Gap 保持 OPEN。
