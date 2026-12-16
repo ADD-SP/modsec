@@ -357,8 +357,7 @@ impl TransactionState {
             None,
             request_method,
             Some(request),
-            true,
-            false,
+            (true, false),
             None,
         )
     }
@@ -377,8 +376,7 @@ impl TransactionState {
             matched,
             request_method,
             Some(request),
-            true,
-            true,
+            (true, true),
             None,
         )
     }
@@ -398,8 +396,7 @@ impl TransactionState {
             matched,
             request_method,
             Some(request),
-            true,
-            true,
+            (true, true),
             Some((global, scope)),
         )
     }
@@ -420,8 +417,7 @@ impl TransactionState {
             matched,
             request_method,
             Some(request),
-            true,
-            true,
+            (true, true),
             Some((global, scope)),
         )
     }
@@ -585,8 +581,7 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            false,
-            false,
+            (false, false),
             None,
         )
     }
@@ -641,8 +636,7 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            false,
-            true,
+            (false, true),
             Some((global, scope)),
         )
     }
@@ -653,10 +647,10 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        missing_tx_is_empty: bool,
-        missing_matched_is_empty: bool,
+        missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
     ) -> Result<Vec<u8>, StateError> {
+        let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
         while let Some(start) = remaining.windows(2).position(|w| w == b"%{") {
@@ -1435,8 +1429,7 @@ impl TransactionState {
                         matched,
                         request_method,
                         request,
-                        true,
-                        missing_tx_is_empty,
+                        (true, missing_tx_is_empty),
                         None,
                     )?
                 } else {
