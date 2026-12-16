@@ -6882,7 +6882,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             // merely the host's retained response bytes. When phase four was
             // omitted or did not select/retain a body, expose the measured
             // empty rule-facing value to phase-five selectors and expansions.
-            request.with_response_body(&[])
+            request.with_unavailable_response_body()
         } else {
             request
         };
