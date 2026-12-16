@@ -1,0 +1,10 @@
+two	X-Pear-Basket	Quince	x-PEAR-basket	Plum
+two_reverse	x-PEAR-basket	Plum	X-Pear-Basket	Quince
+three	X-Pear-Basket	Quince	x-PEAR-basket	Plum	X-pear-BASKET	Guava
+three_reverse	X-pear-BASKET	Guava	x-PEAR-basket	Plum	X-Pear-Basket	Quince
+three_mixed	x-PEAR-basket	Plum	X-pear-BASKET	Guava	X-Pear-Basket	Quince
+repeat_same	X-Pear-Basket	Quince	X-Pear-Basket	Quince	X-Pear-Basket	Quince
+single	X-Pear-Basket	Guava
+miss	X-Melon	Papaya
+fresh	x-Pear-Basket	Lychee
+empty	X-Pear-Basket	

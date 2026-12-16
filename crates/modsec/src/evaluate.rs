@@ -1770,10 +1770,14 @@ pub(super) fn request_headers(
                         ))
                         && !leaf_matched_contexts.is_empty()
                     {
-                        leaf_matched_contexts
+                        let effects: Vec<_> = leaf_matched_contexts
                             .iter()
                             .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                            .collect()
+                            .collect();
+                        // Candidate contexts already carry the native
+                        // evaluation order. Preserve it for TX side effects;
+                        // the singular match context is intentionally separate.
+                        effects
                     } else {
                         Vec::new()
                     };
@@ -2449,10 +2453,52 @@ pub(super) fn request_headers(
                                         })
                                 )
                             {
-                                matched_values
-                                    .iter()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                                    .collect()
+                                {
+                                    let mut effects: Vec<_> = matched_values
+                                        .iter()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                        .collect();
+                                    // The native keyed request-header selector
+                                    // retains the normal first match, but TX
+                                    // writes replay candidates in reverse order.
+                                    let keyed_request_header = matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|selector| {
+                                                selector.split_once(':').is_some_and(|(family, key)| {
+                                                    family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
+                                                })
+                                            })
+                                    );
+                                    if keyed_request_header {
+                                        // Preserve selector/candidate interleaving across
+                                        // different header names. Native replay reverses
+                                        // duplicates within a key, not the flattened union.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] {
+                                                continue;
+                                            }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            let values: Vec<_> = indexes
+                                                .iter()
+                                                .map(|&i| effects[i].0)
+                                                .rev()
+                                                .collect();
+                                            for (&i, value) in indexes.iter().zip(values) {
+                                                effects[i].0 = value;
+                                                done[i] = true;
+                                            }
+                                        }
+                                    }
+                                    effects
+                                }
                             } else {
                                 Vec::new()
                             };
