@@ -132,6 +132,7 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
             "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975984,phase:1,pass,nolog,logdata:'%{TX.missing}',setvar:TX.copy=%{RULE.logdata}\"\n",
             "SecRule &TX:copy \"@eq 1\" \"id:975985,phase:1,pass,log,msg:'copy-present'\"\n",
             "SecRule TX:copy \"@streq ''\" \"id:975986,phase:1,pass,log,msg:'copy-empty'\"\n",
+            "SecRule TX:copy \"@rx ^$\" \"id:975987,phase:1,pass,log,msg:'copy-is-empty'\"\n",
         ))
         .unwrap();
 
@@ -142,25 +143,29 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
             .iter()
             .map(|message| message.rule_id)
             .collect::<Vec<_>>(),
-        [975985]
+        [975985, 975987]
     );
 }
 
 #[test]
-fn dotted_rule_logdata_assignment_keeps_missing_match_strict() {
+fn secaction_missing_match_logdata_assignment_continues() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:975987,phase:1,pass,nolog,logdata:'%{MATCHED_VAR}',setvar:TX.copy=%{RULE.logdata}\"\n",
+            "SecRule &TX:copy \"@eq 1\" \"id:975988,phase:1,pass,log,msg:'copy-present'\"\n",
+            "SecRule TX:copy \"@rx ^$\" \"id:975989,phase:1,pass,log,msg:'copy-empty'\"\n",
         ))
         .unwrap();
 
     let mut tx = rules.transaction(Request::new("GET"));
-    let error = tx.process_request_headers().unwrap_err();
-    assert!(
-        error
-            .to_string()
-            .contains("missing TX variable `MATCHED_VAR`")
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [975988, 975989]
     );
 }
 

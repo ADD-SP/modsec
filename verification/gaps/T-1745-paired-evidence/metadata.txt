@@ -1,0 +1,6 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Linux 6.8.0-155-generic x86_64
+eb2212d7cb3381b229becab2b18a5de501148d6a
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/paired/before/Cargo.lock
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/paired/after/Cargo.lock
