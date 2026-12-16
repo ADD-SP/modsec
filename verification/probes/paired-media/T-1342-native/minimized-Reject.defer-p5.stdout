@@ -1,0 +1,14 @@
+version=ModSecurity v3.0.17 (Linux) mode=defer-p5
+load=0 errors=
+case=minimized mime=text/plain host_len=6 host="banana"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+stage=p5 rc=1 managed_len=0 managed="" messages=0
+ poll=p5 active=1 status=403 disruptive=1 log="Response body limit is marked to reject the request"
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="banana"

@@ -6,6 +6,8 @@ All input is borrowed; the caller must keep each slice and its header fields ali
 
 For piecewise host input, `ResponseBodyBuilder` provides caller-owned byte accumulation. Append pieces (including empty pieces), then attach its slice once before phase 4. This is whole-body accumulation, not incremental rule evaluation or bounded streaming: the complete bytes are retained by the caller and borrowed by the transaction. Configure response-body MIME/access/limit behavior as usual; enforcement occurs when phase 4 runs, after attachment. The existing `attach_response_body` single-entry and phase guards still apply.
 
+Hosts that need a size-limit result at the moment a complete response body is supplied can instead call `submit_response_body` after successful response-header processing. It returns an immediate optional intervention status without running phase four. `response_body()` remains the host's original borrowed bytes; `retained_response_body()` reports the engine view. This is additive: do not call both body APIs for one transaction. See [synchronous response-body submission](response-body-submission.md) for MIME, limit, and later-phase behavior.
+
 ```rust
 use modsec::{Engine, Request};
 let rules = Engine.load("SecRuleEngine On")?;

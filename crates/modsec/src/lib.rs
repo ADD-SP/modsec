@@ -1483,6 +1483,8 @@ impl RuleSet {
             response_body_call_count: 0,
             response_body_phase_entered: false,
             response_body_snapshot: None,
+            response_body_submitted: false,
+            response_body_submission_selected: false,
             logging_processed: false,
             logging_call_count: 0,
             processing_failed: false,
@@ -3135,6 +3137,8 @@ pub struct Transaction<'s, 'r> {
     response_body_phase_entered: bool,
     /// Bounded response body retained for the logging phase.
     response_body_snapshot: Option<&'r [u8]>,
+    response_body_submitted: bool,
+    response_body_submission_selected: bool,
     logging_processed: bool,
     logging_call_count: u64,
     processing_failed: bool,
@@ -3202,6 +3206,17 @@ impl fmt::Display for ResponseAttachmentError {
     }
 }
 impl Error for ResponseAttachmentError {}
+
+/// Result of synchronously submitting one complete borrowed response body.
+/// `intervention_status` is a status requested by the engine for the host to
+/// return; it is not the host's actual response status or a phase-four result.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ResponseBodySubmission {
+    /// Engine intervention requested at submission, if any.
+    pub intervention_status: Option<u16>,
+    /// Number of submitted bytes retained for phase-four inspection.
+    pub retained_len: usize,
+}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
@@ -3392,6 +3407,121 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         self.request = self.request.with_response_body(body);
         Ok(())
+    }
+
+    /// Submit one complete response body after response headers have been processed.
+    ///
+    /// Unlike [`attach_response_body`](Self::attach_response_body), this method
+    /// synchronously applies response access, MIME selection, and the configured
+    /// body limit. It does not run phase four. The returned intervention status is
+    /// the engine's requested host action, not the actual HTTP status and not a
+    /// later phase result. `response_body()` remains the caller's borrowed input;
+    /// [`retained_response_body`](Self::retained_response_body) exposes the view
+    /// the engine will inspect. The input remains borrowed, never modified or copied.
+    ///
+    /// Call exactly once after successful response-header processing and before
+    /// phase four. Existing attachment callers keep their previous behavior.
+    ///
+    /// ```
+    /// use modsec::{Engine, Header, Outcome, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\nSecResponseBodyAccess On\n",
+    ///     "SecResponseBodyMimeType text/plain\nSecResponseBodyLimit 5\n",
+    ///     "SecResponseBodyLimitAction Reject\n",
+    /// ))?;
+    /// let headers = [Header { name: b"Content-Type", value: b"text/plain" }];
+    /// let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    /// assert_eq!(tx.process_response_headers()?, Outcome::Continue);
+    /// let body = *b"banana";
+    /// let result = tx.submit_response_body(&body)?;
+    /// assert_eq!(result.intervention_status, Some(403));
+    /// assert_eq!(tx.response_body(), Some(&body[..]));
+    /// assert_eq!(tx.retained_response_body(), Some(&b""[..]));
+    /// assert_eq!(tx.process_response_body()?, Outcome::Continue);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn submit_response_body(
+        &mut self,
+        body: &'r [u8],
+    ) -> Result<ResponseBodySubmission, ResponseAttachmentError> {
+        if !self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_body().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_body(body);
+        let selected = self.response_body_is_selected();
+        // A cleared list followed by explicit MIME entries has distinct native
+        // response-limit behavior: body-size enforcement applies across media,
+        // while phase-four inspection remains disabled by the clear directive.
+        let limit_applies = selected
+            || (self.ruleset.response_body_mime_types_cleared
+                && !self.ruleset.response_body_mime_types.is_empty());
+        let exceeds =
+            self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
+        let rejected = limit_applies
+            && self.ruleset.response_body_access
+            && exceeds
+            && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
+            && self.mode == RuleEngineMode::On;
+        let retained_len = if !limit_applies || !self.ruleset.response_body_access || rejected {
+            0
+        } else if exceeds
+            && self.ruleset.response_body_limit_action
+                == request_body::BodyLimitAction::ProcessPartial
+        {
+            self.ruleset.response_body_limit
+        } else {
+            body.len()
+        };
+        self.response_body_snapshot = Some(&body[..retained_len]);
+        self.response_body_submitted = true;
+        self.response_body_submission_selected = selected && self.ruleset.response_body_access;
+        Ok(ResponseBodySubmission {
+            intervention_status: rejected.then_some(403),
+            retained_len,
+        })
+    }
+
+    /// Borrow the engine-retained response body view after submission or phase four.
+    /// This is distinct from [`response_body`](Self::response_body), which always
+    /// reports the original host-supplied borrowed input.
+    pub fn retained_response_body(&self) -> Option<&'r [u8]> {
+        self.response_body_snapshot
+    }
+
+    fn response_body_is_selected(&self) -> bool {
+        if self.ruleset.response_body_mime_types_cleared {
+            return false;
+        }
+        if !self.ruleset.response_body_mime_filter_enabled {
+            return true;
+        }
+        let content_type = self
+            .request
+            .response_headers()
+            .unwrap_or_default()
+            .iter()
+            .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+            .map(|header| {
+                header
+                    .value
+                    .split(|byte| *byte == b';')
+                    .next()
+                    .unwrap_or_default()
+                    .trim_ascii()
+            });
+        content_type.is_some_and(|value| {
+            let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
+            self.ruleset
+                .response_body_mime_types
+                .iter()
+                .any(|mime| mime.as_bytes() == normalized)
+        })
     }
     /// Elapsed process CPU seconds since this transaction was created.
     ///
@@ -4739,12 +4869,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
-        let body = self.request.response_body().unwrap_or_default();
+        let host_body = self.request.response_body().unwrap_or_default();
+        let body = if self.response_body_submitted {
+            self.response_body_snapshot.unwrap_or_default()
+        } else {
+            host_body
+        };
         let exceeds =
             self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
-        // Native SecResponseBodyLimitAction Reject rejects oversized responses independently
-        // of whether phase-four inspection is enabled or the MIME type is selected.
-        if exceeds
+        // The legacy attachment path decides Reject here, during explicit phase four.
+        // The additive submission path made its independent decision before entering P4.
+        if !self.response_body_submitted
+            && exceeds
             && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
             && self.mode == RuleEngineMode::On
         {
@@ -4755,7 +4891,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.response_body_snapshot = Some(&body[..0]);
             return Ok(Outcome::ResponseBodyRejected { status: 403 });
         }
-        if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
+        if !self.ruleset.response_body_access
+            || (!self.response_body_submitted && self.ruleset.response_body_mime_types_cleared)
+            || (self.response_body_submitted && !self.response_body_submission_selected)
+        {
             return Ok(Outcome::Continue);
         }
         if self.ruleset.response_body_mime_filter_enabled {
@@ -4792,16 +4931,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             body.len()
         };
-        self.response_body_snapshot = self
-            .request
-            .response_body()
-            .map(|body| &body[..retained_len]);
+        self.response_body_snapshot = if self.response_body_submitted {
+            Some(&body[..retained_len])
+        } else {
+            self.request
+                .response_body()
+                .map(|body| &body[..retained_len])
+        };
         let request = if exceeds
             && self.ruleset.response_body_limit_action
                 == request_body::BodyLimitAction::ProcessPartial
         {
             self.request
                 .with_response_body(&body[..self.ruleset.response_body_limit])
+        } else if self.response_body_submitted {
+            self.request.with_response_body(&body[..retained_len])
         } else {
             self.request
         };
