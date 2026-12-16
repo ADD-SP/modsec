@@ -88,7 +88,8 @@ class ProducerConversionTests(unittest.TestCase):
                     good.replace("PHASE\t1\tnative.m_id\tfruit1\tURI\t0\n", ""),
                     good.replace("stage\t1\tresult=0\n", "stage\t1\tresult=0\n") + "stage\t1\tresult=0\n",
                     good.replace("RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\tfruit1\t41", "RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\twrong\t41"),
-                    good.replace("BIND\t1\tinitial", "BIND\t1\tinitial", 1)+good[good.index("BIND\t1\tinitial"):good.index("BIND\t1\tinitial")+good[good.index("BIND\t1\tinitial"):].index("\n")]):
+                    good + good[good.index("BOUND\t1\tHEADERS"):good.index("BOUND\t1\tHEADERS")+good[good.index("BOUND\t1\tHEADERS"):].index("\n")+1],
+                    good + good[good.index("request\t0"):good.index("request\t0")+good[good.index("request\t0"):].index("\n")+1]):
             with self.assertRaises(ValueError): convert_native(bad, SOURCE)
 
     def test_rejects_truncated_or_malformed_native_and_rust_framing(self):
