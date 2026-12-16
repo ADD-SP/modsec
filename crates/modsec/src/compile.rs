@@ -3517,12 +3517,10 @@ pub(super) fn compile(
                 let Some(end) = after.find('}') else { break };
                 let selector = &after[..end];
                 if let Some(provider) = variables.get(selector) {
-                    if matches!(rule.condition, RuleCondition::All(_)) {
-                        return Err(LoadError::new(
-                            1,
-                            "registered message/logdata macros do not support chains",
-                        ));
-                    }
+                    // Chain lowering has already selected the retained starter
+                    // template using native inheritance precedence. Keep its
+                    // provider bound to that template; execution expands it
+                    // only after the whole chain succeeds.
                     rule.logdata_variables
                         .insert(selector.to_ascii_uppercase(), provider);
                 } else if let Some((base, _)) = selector.split_once([':', '.'])
