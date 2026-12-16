@@ -344,6 +344,22 @@ fn ordinary_sources_still_reject_duplicate_defaults_and_composed_units_are_reusa
 }
 
 #[test]
+fn composed_defaults_do_not_shift_rule_message_origin_lines() {
+    let units = [
+        ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
+        ConfigSource::new(
+            "fruit.conf",
+            "# source heading\nSecDefaultAction \"phase:1,pass,log,t:trim\"\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:996060,phase:1,pass,log,msg:'fruit'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new("PEAR"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.message_contexts()[0].origin.as_ref().unwrap().path, std::path::Path::new("fruit.conf"));
+    assert_eq!(tx.message_contexts()[0].origin.as_ref().unwrap().line, 3);
+}
+
+#[test]
 fn unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics() {
     for sources in [
         vec![ConfigSource::new(
