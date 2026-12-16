@@ -257,7 +257,7 @@ fn composed_routes_reject_default_metadata_instead_of_dropping_it() {
         "SecDefaultAction \"phase:1,pass,log,msg:'inherited label'\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:995031\"\n",
     );
-    let combined = Engine.load(&joined).unwrap();
+    let combined = Engine.load(joined).unwrap();
     let mut tx = combined.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     assert!(
