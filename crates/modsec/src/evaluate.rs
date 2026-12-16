@@ -2875,7 +2875,11 @@ pub(super) fn request_headers(
         let mut retained_message_bytes = None;
         let mut retained_tags_bytes = None;
         let retained_message = if let Some(message) = message_record {
-            let mut message = if let Some(template) = &rule.message {
+            let mut message = if let Some(template) = rule
+                .action_update_message
+                .as_ref()
+                .or(rule.message.as_ref())
+            {
                 let with_body_error = template
                     .replace(
                         "%{REQBODY_ERROR_MSG}",
