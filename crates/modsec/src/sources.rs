@@ -126,36 +126,83 @@ pub(super) fn load_memory_root(path: &Path, text: &str) -> Result<LoadedSources,
     let mut offset = 0;
     let mut expanded = false;
     for (index, physical) in text.split_inclusive('\n').enumerate() {
-        let line = physical.strip_suffix('\n').unwrap_or(physical).strip_suffix('\r')
+        let line = physical
+            .strip_suffix('\n')
+            .unwrap_or(physical)
+            .strip_suffix('\r')
             .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
         let bytes = offset..offset + line.len();
         offset += physical.len();
         let trimmed = line.trim();
-        if trimmed.get(..7).is_some_and(|head| head.eq_ignore_ascii_case("Include"))
-            && (trimmed.len() == 7 || trimmed.as_bytes().get(7).is_some_and(u8::is_ascii_whitespace))
+        if trimmed
+            .get(..7)
+            .is_some_and(|head| head.eq_ignore_ascii_case("Include"))
+            && (trimmed.len() == 7
+                || trimmed
+                    .as_bytes()
+                    .get(7)
+                    .is_some_and(u8::is_ascii_whitespace))
         {
             expanded = true;
             let tokens = super::lexer::lex(line).ok();
-            let include = tokens.as_ref().and_then(|tokens| {
-                let borrowed: Vec<_> = tokens.iter().collect();
-                super::sec_lang::include_line(&borrowed).ok()
-            }).map(|value| value.trim_matches('"')).ok_or_else(|| SourceError::RuleAt {
-                path: path.to_owned(), source: super::LoadError::new(index + 1, "invalid Include directive syntax")
-            })?;
-            if include.is_empty() || include.contains(['[',']','{','}']) {
-                return Err(SourceError::RuleAt { path: path.to_owned(), source: super::LoadError::new(index + 1, "unsupported Include path") });
+            let include = tokens
+                .as_ref()
+                .and_then(|tokens| {
+                    let borrowed: Vec<_> = tokens.iter().collect();
+                    super::sec_lang::include_line(&borrowed).ok()
+                })
+                .map(|value| value.trim_matches('"'))
+                .ok_or_else(|| SourceError::RuleAt {
+                    path: path.to_owned(),
+                    source: super::LoadError::new(index + 1, "invalid Include directive syntax"),
+                })?;
+            if include.is_empty() || include.contains(['[', ']', '{', '}']) {
+                return Err(SourceError::RuleAt {
+                    path: path.to_owned(),
+                    source: super::LoadError::new(index + 1, "unsupported Include path"),
+                });
             }
-            lines.push(SourceLine { text: String::new(), path: path.to_owned(), line: index + 1, bytes: bytes.clone(), source: backing.clone(), memory_reference: true });
+            lines.push(SourceLine {
+                text: String::new(),
+                path: path.to_owned(),
+                line: index + 1,
+                bytes: bytes.clone(),
+                source: backing.clone(),
+                memory_reference: true,
+            });
             let base = path.parent().unwrap_or_else(|| Path::new("."));
             let child = Path::new(include);
-            let target = if child.is_absolute() { child.to_owned() } else { base.join(child) };
+            let target = if child.is_absolute() {
+                child.to_owned()
+            } else {
+                base.join(child)
+            };
             let mut stack = Vec::new();
-            expand(&target, &mut stack, &mut lines, &mut expanded, &mut None, &mut reads, false)?;
+            expand(
+                &target,
+                &mut stack,
+                &mut lines,
+                &mut expanded,
+                &mut None,
+                &mut reads,
+                false,
+            )?;
         } else {
-            lines.push(SourceLine { text: line.to_owned(), path: path.to_owned(), line: index + 1, bytes, source: backing.clone(), memory_reference: true });
+            lines.push(SourceLine {
+                text: line.to_owned(),
+                path: path.to_owned(),
+                line: index + 1,
+                bytes,
+                source: backing.clone(),
+                memory_reference: true,
+            });
         }
     }
-    Ok(LoadedSources { lines, direct_source: (!expanded).then(|| text.to_owned()), reads })
+    Ok(LoadedSources {
+        lines,
+        direct_source: (!expanded).then(|| text.to_owned()),
+        reads,
+    })
 }
 
 fn expand(
@@ -433,11 +480,32 @@ mod tests {
     fn expands_in_memory_root_include_without_materializing_root() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("fruit.conf"), "SecComponentSignature \"pear-child\"\n").unwrap();
+        fs::write(
+            dir.join("fruit.conf"),
+            "SecComponentSignature \"pear-child\"\n",
+        )
+        .unwrap();
         let root = dir.join("not-written.conf");
-        let loaded = load_memory_root(&root, "SecComponentSignature \"pear-root\"\nInclude fruit.conf\n").unwrap();
-        assert_eq!(loaded.iter().map(|line| line.text.as_str()).collect::<Vec<_>>(), ["SecComponentSignature \"pear-root\"", "", "SecComponentSignature \"pear-child\""]);
-        assert_eq!(loaded[2].path, fs::canonicalize(dir.join("fruit.conf")).unwrap());
+        let loaded = load_memory_root(
+            &root,
+            "SecComponentSignature \"pear-root\"\nInclude fruit.conf\n",
+        )
+        .unwrap();
+        assert_eq!(
+            loaded
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "SecComponentSignature \"pear-root\"",
+                "",
+                "SecComponentSignature \"pear-child\""
+            ]
+        );
+        assert_eq!(
+            loaded[2].path,
+            fs::canonicalize(dir.join("fruit.conf")).unwrap()
+        );
         assert!(!root.exists());
         fs::remove_dir_all(dir).unwrap();
     }
@@ -447,11 +515,17 @@ mod tests {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
         let root = dir.join("virtual.conf");
-        let missing = match load_memory_root(&root, "Include absent.conf\n") { Err(error) => error, Ok(_) => panic!("missing child unexpectedly loaded") };
+        let missing = match load_memory_root(&root, "Include absent.conf\n") {
+            Err(error) => error,
+            Ok(_) => panic!("missing child unexpectedly loaded"),
+        };
         assert!(matches!(missing, SourceError::Io { path, .. } if path == dir.join("absent.conf")));
         fs::write(dir.join("bad.conf"), "not-a-rule\n").unwrap();
         let loaded = load_memory_root(&root, "Include bad.conf\n").unwrap();
-        assert_eq!(loaded[1].path, fs::canonicalize(dir.join("bad.conf")).unwrap());
+        assert_eq!(
+            loaded[1].path,
+            fs::canonicalize(dir.join("bad.conf")).unwrap()
+        );
         assert_eq!(loaded[1].line, 1);
         fs::remove_dir_all(dir).unwrap();
     }
