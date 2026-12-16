@@ -1,0 +1,1 @@
+PASS: 42 accepted fixtures, 756 successful header-stage transactions; fresh state, seed writes, selected write/read/delete, value counts, all sibling controls checked.
