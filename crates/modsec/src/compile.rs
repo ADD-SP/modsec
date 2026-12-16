@@ -768,7 +768,11 @@ pub(super) fn compile(
                         }
                     } else if entry.name.eq_ignore_ascii_case("tag") {
                         updated_tags.push(
-                            entry.argument.unwrap_or("").trim_matches(['\'', '"']).to_owned(),
+                            entry
+                                .argument
+                                .unwrap_or("")
+                                .trim_matches(['\'', '"'])
+                                .to_owned(),
                         );
                     } else {
                         return Err(LoadError::new(
@@ -2438,7 +2442,8 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags) in action_updates {
+    for (rule_id, transformations, reset_transformations, message, severity, tags) in action_updates
+    {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
             updated.clear();
