@@ -247,8 +247,8 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
 }
 
 /// Return the name/value pair exposed by the plural collection projection
-/// for retained metadata. The native projection is dictionary iteration order,
-/// independently of target declaration order and the final scalar match.
+/// for retained metadata. The native projection uses the first resolved dictionary entry,
+/// independently of the final scalar match.
 fn plural_metadata_match(
     rule: &Rule,
     matched_values: &[(Vec<u8>, Vec<u8>)],
