@@ -1,5 +1,47 @@
 # T-1533 / #805 paired public-API measurement — participating design
 
+## Current-head addendum (2026-12-16)
+
+The historical paired run below used Rust revision `ea8edae...` and is not
+current-head evidence for its six repeated-bare cases. On PR head
+`c1821bb5bc615a594367cec4730f92ce6f8be77c`, `cargo test --locked -p modsec
+--test action_update` ran 23 tests successfully. In particular,
+`repeated_bare_metadata_updates_preserve_native_single_operand_bytes` loads
+each of the six committed physical fixtures (msg/tag × LF/CRLF/no-final-EOL),
+executes a matching GET, and asserts the full observed metadata bytes. The
+native observations in `native.observations.json` and `native.raw` show native
+acceptance and the same literal-continuation metadata for these files. The
+current Rust result therefore agrees with those six native observations; the
+old statement below that Rust rejects them is superseded. The separate ordinary
+following-declaration controls remain rejected by both engines, as tested by
+`bare_metadata_update_followed_by_declaration_is_rejected`.
+
+Current-head validation commands: `cargo test --locked -p modsec --test
+action_update` (23 passed), `cargo test --locked --workspace` (passed),
+`cargo clippy --locked --workspace --all-targets -- -D warnings` (passed), and
+`cargo +nightly fmt --all -- --check` (passed). These are author checks, not
+independent review. The six repeated cases are independently tested by the
+current-head reviewer receipt recorded on PR #805.
+
+### 当前提交补充记录（2026-12-16）
+
+下方历史配对运行使用 Rust 提交 `ea8edae...`，不能作为六个重复裸操作数用例的
+当前提交证据。在 PR 提交
+`c1821bb5bc615a594367cec4730f92ce6f8be77c` 上，
+`cargo test --locked -p modsec --test action_update` 实际运行并通过 23 项测试。
+其中 `repeated_bare_metadata_updates_preserve_native_single_operand_bytes` 加载
+六个已提交物理夹具（msg/tag × LF/CRLF/无末尾换行），执行匹配的 GET，并断言完整
+可观察元数据字节。`native.observations.json` 与 `native.raw` 记录原版接受这些文件并
+观察到相同字面续接元数据。因此当前 Rust 测试结果与六项原版观察一致；下文称 Rust
+拒绝它们的旧结论已被此补充记录取代。独立的“后续普通声明”对照仍由两端拒绝，
+并由 `bare_metadata_update_followed_by_declaration_is_rejected` 测试。
+
+当前提交验证命令：`cargo test --locked -p modsec --test action_update`（23 项通过）、
+`cargo test --locked --workspace`（通过）、`cargo clippy --locked --workspace
+--all-targets -- -D warnings`（通过）、`cargo +nightly fmt --all -- --check`
+（通过）。以上为作者自测，不替代独立审查；当前提交六项重复用例另有 PR #805
+上的独立审查收据。
+
 ## English
 
 Measured Rust revision: ea8edae322c816ce685e2eb65a50f2a05f28753a.
