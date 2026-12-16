@@ -1131,13 +1131,13 @@ pub(super) fn compile(
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
-                    } else if action == "log" {
+                    } else if action.eq_ignore_ascii_case("log") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
                         explicit_log = true;
-                    } else if action == "nolog" {
+                    } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
@@ -1921,13 +1921,13 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skipAfter marker"));
                         }
                         skip_after = Some(marker.to_owned());
-                    } else if action == "log" {
+                    } else if action.eq_ignore_ascii_case("log") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
                         explicit_log = true;
-                    } else if action == "nolog" {
+                    } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
