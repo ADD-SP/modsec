@@ -222,7 +222,7 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         except (ValueError, IndexError) as exc:
             raise ValueError("malformed native current transcript record") from exc
     count=len(stage_ends)
-    if count==0 or set(txids)!=set(range(1,count+1)) or set(engine_states)!=set(txids) or set(bound_states)!=set(txids) or set(boundaries)!=set(txids) or set(ids)!=set(txids) or set(calls)!=set(txids) or set(seen_logging)!=set(txids):
+    if count==0 or set(txids)!=set(range(1,count+1)) or set(engine_states)!=set(txids) or set(bound_states)!=set(txids) or set(boundaries)!=set(txids) or set(request_results)!=set(txids) or set(ids)!=set(txids) or set(calls)!=set(txids) or set(seen_logging)!=set(txids):
         raise ValueError("native current transcript has incomplete stage receipts")
     output=[]
     for n in range(1,count+1):
