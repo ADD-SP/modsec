@@ -23,3 +23,18 @@
 - **永久公开回归：** `crates/modsec/tests/late_default.rs` 覆盖合并普通 `Engine::load`、分单元普通 `load_sources`、组合来源、lowercase 后匹配 `KiWi`、`late` 消息、未匹配 `plum`、本地 `t:none`、显式 phase-2 不泄漏以及缺少默认时原有失败。现有组合单元测试覆盖多标签顺序及规则前后的默认声明。原生夹具字节保存在 `native/original-minimal/`。
 - **§6.4 范围：** 生产变更位于安全 Rust `crates/modsec/src/compile.rs`；没有新增或修改 unsafe 函数/方法/块/impl、FFI 调用、安全不变量、依赖或可达 unsafe 路径。新增测试和文档同样为安全代码。本变更不直接或间接影响任何 §6.4 对象。
 - **作者检查：** 初始 T-1876 检出上的实现前回归失败：合并及分单元组合编译均报 `missing phase and pass or deny`。在检查点 `fd21e21c587bbca90b25a28572e1bd6c72a66a46`，`cargo test -p modsec --test late_default --test implicit_phase_default_transform` 通过（5 + 4 个测试），格式化后 `cargo +nightly fmt --all -- --check` 通过。其他必要命令结果记录在 PR 检查清单。
+
+## 作者验证清单
+
+Rust 实现版本 `a06564d9649abab700845534c56dcac3086eceef` 基于分配的 #934 后检出；以下运行后没有再改动源码或依赖。
+
+- `RUSTFLAGS='-D warnings' cargo build --locked -p modsec`：通过。
+- `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --lib`：269 项通过。
+- `cargo test --locked -p modsec --test late_default --test implicit_phase_default_transform --test ordinary_transformations --test method_units --test default_action_crs --test default_action_setvar`：所选目标全部通过；包括 5 项 late-default、4 项 #934 隐式阶段、6 项普通转换、22 项方法单元、default-action CRS 用例（2 项因夹具缺失而忽略）及 9 项 setvar。
+- `cargo test --locked -p modsec --test phase1`：93 项通过（§2.1 范围）。
+- `cargo test --workspace --locked`：通过，含文档测试。因缺少固定 §A 夹具，14 项明确依赖 CRS/上游配置夹具的测试仍被忽略；作者运行保存于 `/tmp/t1876-workspace.log`，具体忽略项见日志。这是范围遗漏，不是失败报告。
+- `cargo clippy --workspace --all-targets --locked -- -D warnings`：通过。
+- `cargo +nightly fmt --all -- --check`：应用 `cargo +nightly fmt --all` 修正初次格式差异后通过。
+- `cargo audit`（cargo-audit 0.23.0；加载 1,651 条 advisories；扫描 Cargo.lock 中 43 个 crate 依赖）：退出码 0，无输出发现。`cargo deny check licenses sources`（cargo-deny 0.22.1）：通过。`Cargo.toml`、crate 清单和 `Cargo.lock` 均未改变；未新增/升级依赖，因此无需新增依赖的发布时长准入检查。
+
+以上均为作者检查，不能替代修复后的独立原生对照/审查。本地任务不声称已运行完整 CRS 套件、覆盖率、随机对照或 Safety Agent 报告。

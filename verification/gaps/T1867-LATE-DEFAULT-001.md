@@ -23,3 +23,18 @@
 - **Permanent public regressions:** `crates/modsec/tests/late_default.rs` checks combined ordinary `Engine::load`, split ordinary `load_sources`, composed sources, matching `KiWi` after lowercase, message `late`, nonmatching `plum`, local `t:none`, explicit phase-2 non-leakage, and retained missing-default failure. Existing composed-unit tests cover multi-label order and declarations before/after rules. Native fixture bytes are retained under `native/original-minimal/`.
 - **§6.4 scope:** production change is safe Rust in `crates/modsec/src/compile.rs`; it introduces or modifies no unsafe function/method/block/impl, FFI call, unsafe invariant, dependency, or unsafe-reachable path. The added tests and docs are also safe. No §6.4 object is directly or indirectly affected by this change.
 - **Author checks:** failing regression reproduced before implementation on the initial T-1876 checkout: focused test failed with `missing phase and pass or deny` for combined and split composed compilation. At checkpoint `fd21e21c587bbca90b25a28572e1bd6c72a66a46`, `cargo test -p modsec --test late_default --test implicit_phase_default_transform` passed (5 + 4 tests), and `cargo +nightly fmt --all -- --check` passed after formatting. Remaining required command outcomes are recorded in the PR ledger.
+
+## Author verification ledger
+
+Rust implementation revision `a06564d9649abab700845534c56dcac3086eceef` is based on the assigned checkout after #934; no source or dependency edits occurred after the recorded runs.
+
+- `RUSTFLAGS='-D warnings' cargo build --locked -p modsec` — passed.
+- `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --lib` — 269 passed.
+- `cargo test --locked -p modsec --test late_default --test implicit_phase_default_transform --test ordinary_transformations --test method_units --test default_action_crs --test default_action_setvar` — all selected targets passed; included 5 late-default cases, 4 #934 implicit-phase cases, 6 ordinary-transformation cases, 22 method-unit cases, default-action CRS cases (2 fixture-dependent ignored), and 9 setvar cases.
+- `cargo test --locked -p modsec --test phase1` — 93 passed (§2.1 scope).
+- `cargo test --workspace --locked` — passed, including doctests. Fourteen explicitly fixture-dependent CRS/upstream-config tests remained ignored because their pinned §A fixtures are unavailable; the exact ignored tests are listed in `/tmp/t1876-workspace.log` from the author run. This is a scope omission, not a reported failure.
+- `cargo clippy --workspace --all-targets --locked -- -D warnings` — passed.
+- `cargo +nightly fmt --all -- --check` — passed after applying `cargo +nightly fmt --all` to the initial formatting differences.
+- `cargo audit` (cargo-audit 0.23.0; advisory DB loaded 1,651 entries; Cargo.lock scan 43 crate dependencies) — exit 0, no findings printed. `cargo deny check licenses sources` (cargo-deny 0.22.1) — passed. `Cargo.toml`, crate manifest, and `Cargo.lock` are unchanged; no dependency was added/upgraded, so no new release-age admission check applies.
+
+These are author checks only, not the required independent post-fix native comparison/review. No full CRS suite, coverage, randomized comparison, or Safety Agent report is claimed for this local task.
