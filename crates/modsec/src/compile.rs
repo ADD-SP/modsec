@@ -607,7 +607,10 @@ pub(super) fn compile(
                 component_signatures.push(format!("{value}\""));
             }
             Statement::DefaultAction { body, line } => {
-                continuation = None;
+                // SecDefaultAction is an ordinary configuration directive,
+                // not a chain member. Native v3.0.17 permits it between a
+                // starter and its continuation; retain the pending parent
+                // while applying this declaration in source order.
                 let (default, metadata) =
                     crate::defaults::lower_with_metadata(&body).map_err(|e| {
                         if e.unsupported {
