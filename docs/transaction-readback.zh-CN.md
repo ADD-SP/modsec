@@ -1,6 +1,10 @@
 # 事务只读回读
 
-`Transaction::readback` 同步读取显式选择的 `TX`、`ARGS`、`ARGS_GET`、`ARGS_POST` 或 `REQUEST_HEADERS`，不会运行阶段或修改事务。不支持的选择器返回 `TransactionReadError`；来源不存在时返回 `None`，来源存在但没有匹配项时返回 `Some(vec![])`。按名称查询但没有匹配键也返回 `Some(vec![])`。值保留字节、集合顺序和重复项；键保留原始字节。名称采用 ASCII 不区分大小写匹配。
+`Transaction::readback` 同步读取显式选择的 `TX`、`ARGS`、`ARGS_GET`、`ARGS_POST`、`REQUEST_HEADERS`、`RESPONSE_HEADERS` 或 `RESPONSE_HEADERS_NAMES`，不会运行阶段或修改事务。不支持的选择器返回 `TransactionReadError`；来源缺失或尚不可用时返回 `None`，可用但无匹配项时返回 `Some(vec![])`。值保留原始字节、顺序和重复项；键保留原始字节。名称采用 ASCII 不区分大小写匹配。
+
+响应头附加到事务后即可读取响应头集合，即使尚未执行 phase 3；读取本身不会执行或发布该阶段。`RESPONSE_HEADERS` 返回原始值，并以原始名称作为条目 key；`RESPONSE_HEADERS_NAMES` 返回原始名称作为值和 key。空值、重复字段及原始字节均保留。此宿主 API 表示调用方提供的集合，不定义 evaluator 候选顺序；keyed/unkeyed evaluator 顺序未更改，并与 #808 keyed 及 T1567 unkeyed 行为区分。
+
+T-1558 原版 native count/value 观测见 `verification/gaps/evidence/t1558-native/`；使用普通 `pass,log` 规则和 native 公共集合读取器，并不存在等价的 native Rust-host API。README 记录源码、版本、命令及限制。数据仅为合成水果标签，不涉及干预或流量。
 
 URI 查询解析由正常的请求头阶段处理执行，而不是由回读触发。该阶段之后，`ARGS_GET` 和合并的 `ARGS` 会提供已解析的 URI 查询参数（包括空值和重复项）。阶段执行前，回读不会解析 URI；显式由宿主提供的参数来源仍可读取。显式宿主查询参数优先于 URI 解析。`ARGS_POST` 和合并的 `ARGS` 仅在请求体阶段处理受支持的正文后才包含正文参数；回读不会触发解析。事务生命周期内继续借用宿主请求。标量 TX 便捷读取 `tx_get` 保持不变。
 
