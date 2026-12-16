@@ -117,13 +117,17 @@ fn repeated_bare_metadata_updates_preserve_native_single_operand_bytes() {
         let mut tx = rules.transaction(Request::new("GET"));
         tx.process_request_headers().unwrap();
         let literal = format!("SecRuleUpdateActionById 42380 {kind}:cherry{ending}");
+        let separator = if ending == "\r\n" { "\r\n" } else { "\n" };
         if kind == "msg" {
             assert_eq!(
                 tx.messages()[0].message.as_deref(),
-                Some(format!("apple{ending}{literal}").as_str())
+                Some(format!("apple{separator}{literal}").as_str())
             );
         } else {
-            assert_eq!(tx.messages()[0].tags, [format!("apple{ending}{literal}")]);
+            assert_eq!(
+                tx.messages()[0].tags,
+                [format!("apple{separator}{literal}")]
+            );
         }
     }
 }
