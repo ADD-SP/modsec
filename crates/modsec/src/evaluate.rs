@@ -1940,7 +1940,13 @@ pub(super) fn request_headers(
                 };
             Some(crate::RuleMessage {
                 rule_id: rule.id,
-                message: expand_message(&rule.message)?,
+                message: expand_message(
+                    &rule
+                        .action_update_message
+                        .as_ref()
+                        .or(rule.message.as_ref())
+                        .cloned(),
+                )?,
                 // Keep the starter's metadata available when a chained
                 // terminal rule carries no replacement; ordinary rules
                 // re-project this template after their actions below.
