@@ -5035,30 +5035,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
             if name_pattern.as_ref().is_some_and(Option::is_none) {
                 return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
             }
-            let name_matches = |candidate: &[u8]| {
-                name.is_none_or(|name| {
-                    if name_pattern.is_some() {
-                        name_pattern
-                            .as_ref()
-                            .and_then(Option::as_ref)
-                            .is_some_and(|regex| regex.is_match(candidate).unwrap_or(false))
-                    } else {
-                        candidate.eq_ignore_ascii_case(name)
-                    }
-                })
-            };
-            let selected = headers
-                .iter()
-                .filter(|header| name_matches(header.name))
-                .map(|header| VariableValue {
-                    key: Some(header.name),
-                    bytes: std::borrow::Cow::Borrowed(if is_response_name {
-                        header.name
-                    } else {
-                        header.value
-                    }),
-                })
-                .collect();
+            let mut selected = Vec::new();
+            for header in headers {
+                let matches = match (name, name_pattern.as_ref()) {
+                    (None, _) => true,
+                    (Some(_), Some(Some(regex))) => regex.is_match(header.name).map_err(|_| {
+                        TransactionReadError::UnsupportedSelector(selector.to_vec())
+                    })?,
+                    (Some(name), _) => header.name.eq_ignore_ascii_case(name),
+                };
+                if matches {
+                    selected.push(VariableValue {
+                        key: Some(header.name),
+                        bytes: std::borrow::Cow::Borrowed(if is_response_name {
+                            header.name
+                        } else {
+                            header.value
+                        }),
+                    });
+                }
+            }
             return Ok(Some(selected));
         } else {
             RequestVariables::resolve(&self.request, selector)
