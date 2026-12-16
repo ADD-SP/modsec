@@ -142,7 +142,14 @@ def _native_rows(discovery, bindings):
             if verdict is not None and type(verdict) is not bool:
                 measured = False
                 verdict = None
-            evidence = base64.b64encode((raw.get("raw_observation") or "").encode("ascii", "replace")).decode("ascii")
+            observation = raw.get("raw_observation")
+            if isinstance(observation, dict):
+                evidence_bytes = json.dumps(observation, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            elif isinstance(observation, str):
+                evidence_bytes = observation.encode("utf-8", "surrogateescape")
+            else:
+                evidence_bytes = b""
+            evidence = base64.b64encode(evidence_bytes).decode("ascii")
             if not measured and not unsupported:
                 rows.append({**common, "observation": None,
                              "adapter_error": raw.get("error") or raw.get("status") or "missing_observation",
