@@ -1,5 +1,19 @@
 use modsec::{Engine, Outcome, Request};
 
+#[test]
+fn webappid_bare_label_accepts_leading_whitespace_and_blank_lines() {
+    for source in [
+        "  SecWebAppId mango\n",
+        "\n\nSecWebAppId mango\n",
+        "SecWebAppId mango\n",
+        "SecWebAppId \"apple\"\n",
+        "SecWebAppId pear\n",
+        " SecWebAppId mango\n",
+    ] {
+        assert!(Engine.load(source).is_ok(), "source bytes: {source:?}");
+    }
+}
+
 fn outcome(rules: &modsec::RuleSet) -> Outcome {
     rules
         .transaction(Request::with_uri(b"GET", b"/"))
@@ -106,6 +120,57 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
         Engine
             .load("SecWebAppId \"Apple\nSecRuleEngine On")
             .is_err()
+    );
+}
+
+#[test]
+fn quoted_webappid_readback_tracks_ascii_separator_spacing() {
+    for (spaces, expected, expected_len, is_set) in [
+        (1, "Apple\"", 6, true),
+        (2, "Apple", 5, true),
+        (3, "Apple", 5, true),
+        (4, "Apple", 5, true),
+        (5, "", 0, false),
+    ] {
+        let path = format!(
+            "{}/../../verification/gaps/webappid-spacing/fixtures/{spaces}.conf",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let rules = Engine.load_file(&path).unwrap();
+        let value = rules.web_app_id();
+        println!(
+            "{spaces} errors=0 set={set} bytes={} value={}",
+            value.len(),
+            value.replace('"', "<DQ>"),
+            set = u8::from(is_set),
+        );
+        assert_eq!(value.as_bytes(), expected.as_bytes(), "spaces={spaces}");
+        assert_eq!(value.len(), expected_len, "spaces={spaces}");
+    }
+    assert_eq!(
+        Engine.load("SecWebAppId Apple").unwrap().web_app_id(),
+        "Apple"
+    );
+    assert_eq!(
+        Engine.load("SecWebAppId\t\"Apple\"").unwrap().web_app_id(),
+        "Apple\""
+    );
+    assert!(Engine.load("SecWebAppId  \"\"").is_err());
+
+    // Indentation precedes the directive keyword, not its separating whitespace.
+    assert_eq!(
+        Engine
+            .load("    SecWebAppId \"Apple\"")
+            .unwrap()
+            .web_app_id(),
+        "Apple\""
+    );
+    assert_eq!(
+        Engine
+            .load("    SecWebAppId  \"Apple\"")
+            .unwrap()
+            .web_app_id(),
+        "Apple"
     );
 }
 

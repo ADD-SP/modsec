@@ -197,7 +197,7 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
             }
             ("t", Some(v)) => {
                 let name = unquote(v);
-                if name == "none" {
+                if name.eq_ignore_ascii_case("none") {
                     return Err(unsupported_err(
                         a.span.start,
                         "`t:none` is not valid in SecDefaultAction",
@@ -245,7 +245,7 @@ pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAct
         match (a.name, a.argument) {
             ("t", Some(v)) => {
                 let name = unquote(v);
-                if name == "none" {
+                if name.eq_ignore_ascii_case("none") {
                     result.transformations.clear();
                 } else {
                     result.transformations.push(name.to_owned());

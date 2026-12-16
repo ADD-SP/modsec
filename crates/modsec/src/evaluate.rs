@@ -885,7 +885,7 @@ pub(super) fn request_headers(
                                 } else {
                                     vec![
                                         apply_rule_transformations(
-                                            &value.bytes,
+                                            &combined_size_match_bytes(selector, &value.bytes),
                                             transformations,
                                             unicode_map,
                                         )?
@@ -2808,6 +2808,28 @@ pub(super) fn request_headers(
         }
     }
     Ok(Outcome::Continue)
+}
+
+fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow::Cow<'a, [u8]> {
+    if !selector.eq_ignore_ascii_case("ARGS_COMBINED_SIZE")
+        || bytes.is_empty()
+        || !bytes.iter().all(u8::is_ascii_digit)
+    {
+        return std::borrow::Cow::Borrowed(bytes);
+    }
+
+    if bytes == b"0" {
+        // Keep the pre-existing zero behavior. The paired evidence establishes
+        // nonzero spelling only; zero-valued source provenance is unresolved.
+        return std::borrow::Cow::Borrowed(&[]);
+    }
+
+    {
+        let mut projected = Vec::with_capacity(bytes.len() + 7);
+        projected.extend_from_slice(bytes);
+        projected.extend_from_slice(b".000000");
+        std::borrow::Cow::Owned(projected)
+    }
 }
 
 #[cfg(test)]

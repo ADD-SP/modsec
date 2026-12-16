@@ -1875,6 +1875,9 @@ pub(super) fn compile(
                         MethodOperator::String(
                             crate::StringOperator::Streq
                             | crate::StringOperator::Contains
+                            | crate::StringOperator::ContainsWord
+                            | crate::StringOperator::Strmatch
+                            | crate::StringOperator::Within
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if family.starts_with("REQUEST_HEADERS") => operator,
@@ -1886,7 +1889,7 @@ pub(super) fn compile(
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "request header count supports numeric operators, @streq, @contains, @beginsWith, and @endsWith",
+                                "request header count supports numeric and ordinary string operators",
                             ));
                         }
                     };
@@ -1931,6 +1934,9 @@ pub(super) fn compile(
                             | MethodOperator::String(
                                 crate::StringOperator::Streq
                                     | crate::StringOperator::Contains
+                                    | crate::StringOperator::ContainsWord
+                                    | crate::StringOperator::Strmatch
+                                    | crate::StringOperator::Within
                                     | crate::StringOperator::BeginsWith
                                     | crate::StringOperator::EndsWith,
                             )
@@ -2094,6 +2100,7 @@ pub(super) fn compile(
                                     | "REQBODY_PROCESSOR"
                                     | "REQBODY_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
+                                    | "INBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"
                                     | "REQBODY_PROCESSOR_ERROR_MSG"
                                     | "RESPONSE_STATUS"

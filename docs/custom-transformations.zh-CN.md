@@ -19,7 +19,7 @@ let rules = Engine.load_with_config(
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-名称仅可使用 ASCII 字母、数字和下划线，且不带 `t:`；无效名称和重复注册会报错。内置名称始终解析为内置转换，不可覆盖。未知名称在加载规则时失败。转换按源顺序执行；`t:none` 会重置此前转换。运行时错误会作为 `TransactionError::Transformation` 返回并停止求值。普通规则支持自定义转换，包括规则链的转换策略。`multiMatch` 会将已准备的序列用于候选轮次。默认动作中的转换会在可解析时受支持：加载时准备，并随继承的规则转换策略执行；这不代表完整 ModSecurity 兼容性。参见[默认动作指南](../default-actions.md)。
+名称仅可使用 ASCII 字母、数字和下划线，且不带 `t:`。注册和查找遵循 SecLang 的 ASCII 大小写不敏感规则；仅大小写不同的重复名称也会冲突。内置名称（包括重置名 `none`）均按大小写不敏感方式保留，不可覆盖。空名称或未知名称在准备/加载规则时失败。`TransformationRegistry::prepare("NoNe")` 返回内置重置计划，不改变输入字节。在动作列表中，`t:none` 会在其位置清除此前累积的转换；更新动作仍遵循既有的重置层语义。转换按源顺序执行；`t:none` 会重置此前转换。运行时错误会作为 `TransactionError::Transformation` 返回并停止求值。普通规则支持自定义转换，包括规则链的转换策略。`multiMatch` 会将已准备的序列用于候选轮次。默认动作中的转换会在可解析时受支持：加载时准备，并随继承的规则转换策略执行；这不代表完整 ModSecurity 兼容性。参见[默认动作指南](../default-actions.md)。
 
 ## 保留类型化错误
 

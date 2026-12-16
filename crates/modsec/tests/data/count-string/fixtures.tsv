@@ -1,0 +1,16 @@
+name	count	value	set	rhs
+count-0	0	plum	plum	0
+count-1	1	plum	plum	1
+count-2	2	plum	plum	2
+count-10	10	plum	plum	10
+label-5	1	Plum	-	1
+label-6	1	PLUM	-	1
+label-7	1	plum pear	-	1
+label-8	1	pear-plum	-	1
+label-9	1	plum1	-	1
+label-10	1	plum_pear	-	1
+label-11	1	pear	-	1
+isolated-missing	0	plum	-	0
+repeat-present	2	pear	plum	2
+isolated-missing-again	0	plum	-	0
+

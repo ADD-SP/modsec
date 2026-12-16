@@ -11,12 +11,36 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let engine = Engine.load(&rules)?;
     // Same ordered fresh transactions and inputs as the paired native client.
     let cases: [(&str, &[u8], &[u8]); 6] = [
-        ("below", b"application/json", br#"{"fruit":"fig"}"#),
-        ("equal", b"application/json", br#"{"fruit":"pear"}"#),
-        ("over", b"application/json", br#"{"fruit":"peach"}"#),
-        ("fresh_equal", b"application/json", br#"{"fruit":"pear"}"#),
-        ("plain_over", b"text/plain", br#"{"fruit":"peach"}"#),
-        ("fresh_below", b"application/json", br#"{"fruit":"fig"}"#),
+        (
+            "below",
+            b"application/json",
+            include_bytes!("../../../verification/gaps/t1318/below.json"),
+        ),
+        (
+            "equal",
+            b"application/json",
+            include_bytes!("../../../verification/gaps/t1318/equal.json"),
+        ),
+        (
+            "over",
+            b"application/json",
+            include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
+        ),
+        (
+            "fresh_equal",
+            b"application/json",
+            include_bytes!("../../../verification/gaps/t1318/equal.json"),
+        ),
+        (
+            "plain_over",
+            b"text/plain",
+            include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
+        ),
+        (
+            "fresh_below",
+            b"application/json",
+            include_bytes!("../../../verification/gaps/t1318/below.json"),
+        ),
     ];
     for (name, content_type, body) in cases {
         let headers = [Header {

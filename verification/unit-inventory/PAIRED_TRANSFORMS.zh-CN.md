@@ -20,3 +20,7 @@ python3 -m unittest -v test_paired_transforms
 原生测试模块仅作为库导入，其 runner 的 `main` 受入口保护。此测试不运行参考实现
 CLI、库存脚本或官方夹具。这些固定 KAT 仅验证传输、期望及字节比较记录，不代表
 兼容性结论、更广泛的转换覆盖或安全测试。
+
+固定操作集仅为合成水果文本上的 `lowercase`、`none`、`trim` 和 `length`。
+`paired_report()` 返回内存报告；`write_report(PATH)` 仅写入显式指定的路径。
+默认不写入报告。这仍是有限的生产器 KAT，不代表语料覆盖。
