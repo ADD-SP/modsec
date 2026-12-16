@@ -463,6 +463,26 @@ fn target_update_adds_an_effective_target_to_an_earlier_rule() {
 }
 
 #[test]
+fn target_update_accepts_bare_scalar_operand_and_keeps_following_rule() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS:color \"@streq blue\" \"id:19031,phase:1,pass,log,msg:'base'\"\n",
+            "SecRuleUpdateTargetById 19031 REQUEST_METHOD\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:19032,phase:1,deny,status:419\""
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 19032
+        }
+    );
+}
+
+#[test]
 fn target_update_rebuilds_compiled_candidates_for_exclusion_rules() {
     let rules = Engine
         .load(
