@@ -167,6 +167,32 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
 }
 
 #[test]
+fn registered_target_match_is_retained_for_macro_expansion_and_is_transaction_local() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    let rules = Engine.load_with_config(concat!(
+        "SecRuleEngine On\n",
+        "SecRule FRUIT \"@streq plum\" \"id:9985,phase:1,pass,log,msg:'fruit selected',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+    ), &config).unwrap();
+
+    let mut selected = rules.transaction(Request::new("GET"));
+    assert_eq!(selected.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(selected.messages().len(), 1);
+    assert_eq!(selected.messages()[0].message.as_deref(), Some("fruit selected"));
+    assert_eq!(selected.messages()[0].logdata.as_deref(), Some("FRUIT=plum"));
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    let negative = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:9986,phase:1,pass,log,msg:'not selected'\"\n",
+        &config,
+    ).unwrap();
+    let mut not_selected = negative.transaction(Request::new("GET"));
+    assert_eq!(not_selected.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(not_selected.messages().is_empty());
+}
+
+#[test]
 fn loaded_custom_collection_rule_accepts_named_exclusion() {
     let mut config = EngineConfig::new();
     config
