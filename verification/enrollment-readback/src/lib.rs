@@ -23,6 +23,12 @@ pub struct EnrollmentSummary {
     pub by_phase: [usize; 6],
     pub chains: usize,
     pub missing_ids: usize,
+    /// Total members in retained groups, including standalone groups.
+    pub members: usize,
+    /// Retained chain starters grouped by their actual member extent.
+    pub chain_members: BTreeMap<usize, usize>,
+    /// Retained non-chain groups (including standalone rules/actions).
+    pub standalone_groups: usize,
 }
 
 /// Load configuration with the public engine API and retain aggregate compiler metadata.
@@ -35,6 +41,12 @@ pub fn summarize(source: &str) -> Result<(RuleSet, EnrollmentSummary), modsec::L
         }
         summary.chains += usize::from(entry.kind == EnrolledRuleKind::SecRule && entry.chained);
         summary.missing_ids += usize::from(entry.declared_id.is_none());
+        summary.members += entry.member_count;
+        if entry.chain_starter {
+            *summary.chain_members.entry(entry.member_count).or_default() += 1;
+        } else {
+            summary.standalone_groups += 1;
+        }
     }
     Ok((rules, summary))
 }
@@ -300,6 +312,9 @@ mod tests {
         assert_eq!(summary.by_phase[1], 1);
         assert_eq!(summary.by_phase[2], 2);
         assert_eq!(summary.chains, 1);
+        assert_eq!(summary.members, 4);
+        assert_eq!(summary.chain_members.get(&2), Some(&1));
+        assert_eq!(summary.standalone_groups, 2);
         assert_eq!(summary.missing_ids, 0);
         assert_eq!(rules.arguments_limit(), 77);
         assert_eq!(rules.argument_separator(), b';');

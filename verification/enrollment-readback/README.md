@@ -15,6 +15,8 @@ The library interface (`summarize`) accepts a trusted in-memory text, loads it u
 
 The empty input retains zero groups, chains, and missing IDs; its effective argument limit is 1000, separator is `&`, and response-body access is off. The fruit input retains one phase-1 and two phase-2 groups, one chain, and zero missing IDs. Its effective settings are engine On, argument limit 77, separator `;`, request-body access Off, and response-body access On.
 
+The fruit KAT also reports retained member totals and chain extent buckets from public compiled enrollment metadata: four members total, one two-member chain, and two standalone groups. Empty input yields zero for each. This increment updates only the Rust producer; native child-link accounting and end-to-end comparison remain unintegrated.
+
 ## Fixed CRS load-only mode
 
 `cargo run -p enrollment-readback --locked -- fixed-crs-load-only` verifies the checked-in `verification/crs_offline/fixed-startup-profile.conf` identity (2165 bytes, SHA-256 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`) before invoking the public `Engine::load_file_with_receipt` API on that one fixed path. The trusted root retains the setup and 27 ordered Includes from `/opt/owasp-crs-4.31.0`, followed by the five fixed startup settings with response-body access last. Exactly 29 successful source-read receipts are required, and the receipt for the root must contain the bytes whose identity was checked. No caller-selected path or stage execution is supported.
