@@ -1,0 +1,21 @@
+Primary /workspace revision: a09488ffe0153d7484e77bfb760b746310c759e0
+All writing below was under /tmp; no primary repository edits or source instrumentation.
+Initial run:
+  /tmp/phase2-measure-src/run.sh /workspace > /tmp/phase2-measure-run.log 2>&1
+C++ compilation passed; locked cargo library build passed (14.95 s).
+Initial rustc public-client compile failed E0463 because this Cargo uses target/debug/build/<crate>/<hash>/out rather than target/debug/deps.
+Adapter-only fix before ANY fixture execution:
+  r=$(cat /tmp/phase2-measure-src/last-run-path.txt)
+  args=()
+  while IFS= read -r d; do args+=(-L "dependency=$d"); done < <(find "$r/target/debug" -type d \( -name out -o -name deps \))
+  rustc --edition=2024 /tmp/phase2-measure-src/rust.rs --extern modsec="$r/target/debug/libmodsec.rlib" "${args[@]}" -o "$r/rust" > "$r/client-build-fixed.log" 2>&1
+  python3 /tmp/phase2-measure-src/execute.py /tmp/phase2-measure-src "$r"
+  python3 /tmp/phase2-measure-src/normalize.py /tmp/phase2-measure-src "$r"
+All six executions (ordinary/labels/zero x native/rust) then completed with exit=0 in this single scratch directory, no repeated behavioral runs.
+Final run.sh incorporates that same search-path fix and normalization for clean reproduction.
+Native invocation each case: "$r/native" "$r/<case>.conf" "$r/private-debug.log"
+Rust invocation each case: "$r/rust" "$r/<case>.conf"
+Each client received the SAME unchanged physical case.conf; debug file recreated mode 0600 before each client.
+Build result: C++ client PASS; cargo build -p modsec --locked PASS; corrected Rust public client compilation PASS.
+Behavior comparison: normalize.py PASS (all three cases).
+Tests / Clippy / formatting: not run in this measurement assignment; no engine or repo changes. This is not independent verification or a review/merge decision.
