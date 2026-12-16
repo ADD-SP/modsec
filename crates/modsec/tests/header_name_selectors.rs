@@ -616,3 +616,43 @@ fn empty_names_and_moved_borrowed_transaction_remain_safe_with_shared_rules() {
             .any(|m| m.message.as_deref() == Some("name=X-Fruit"))
     );
 }
+
+#[test]
+fn shared_rules_resolve_distinct_borrowed_header_backings_concurrently() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS_NAMES \"@rx .*\" \"id:63843,phase:1,pass,log,msg:'name=%{MATCHED_VAR}'\"\n")
+        .unwrap();
+
+    let workers = [
+        (b"X-Fruit-A".as_slice(), b"apple".as_slice()),
+        (b"X-Fruit-B".as_slice(), b"pear".as_slice()),
+        (b"X-Fruit-C".as_slice(), b"plum".as_slice()),
+    ];
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = workers
+            .iter()
+            .map(|(name, value)| {
+                let rules = &rules;
+                scope.spawn(move || {
+                    let headers = [
+                        Header { name: b"".as_slice(), value: b"".as_slice() },
+                        Header { name, value },
+                    ];
+                    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+                    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                    let messages: Vec<_> = tx.messages().iter()
+                        .filter(|message| message.rule_id == 63843)
+                        .filter_map(|message| message.message.as_deref())
+                        .collect();
+                    assert!(messages.iter().any(|message| message.as_bytes().ends_with(name)));
+                    // Empty msg fields are omitted by log projection; successful
+                    // processing still exercises the empty-name FFI input.
+                    assert_eq!(messages.len(), 1);
+                })
+            })
+            .collect();
+        for handle in handles {
+            handle.join().unwrap();
+        }
+    });
+}

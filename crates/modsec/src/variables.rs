@@ -928,12 +928,27 @@ unsafe extern "C" {
     ) -> i32;
 }
 
+// Empty borrowed slices may expose a non-dereferenceable sentinel pointer. The
+// C++ ABI accepts a pointer/length pair, but provide a real static address for
+// zero-length names rather than relying on the representation of `&[]`.
+static EMPTY_HEADER_NAME: u8 = 0;
+
 fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {
-    let names: Vec<*const u8> = headers.iter().map(|header| header.name.as_ptr()).collect();
+    let names: Vec<*const u8> = headers
+        .iter()
+        .map(|header| {
+            if header.name.is_empty() {
+                &EMPTY_HEADER_NAME as *const u8
+            } else {
+                header.name.as_ptr()
+            }
+        })
+        .collect();
     let lengths: Vec<usize> = headers.iter().map(|header| header.name.len()).collect();
     let mut output = vec![0; headers.len()];
-    // SAFETY: each name pointer and length comes from a live borrowed header
-    // slice, the three arrays remain alive for the call, and output has exactly
+    // SAFETY: nonempty names point into live borrowed headers; zero-length
+    // names use a live static byte. Lengths match each pointer, the three arrays
+    // remain alive for the call, and output has exactly
     // `count` writable elements. The C++ helper copies names and does not retain
     // any pointer. It catches exceptions and reports failure as zero.
     let completed = unsafe {
