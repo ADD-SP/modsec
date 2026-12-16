@@ -5429,18 +5429,40 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let Some(headers) = self.request.response_headers() else {
                 return Ok(None);
             };
-            let selected = headers
-                .iter()
-                .filter(|header| name.is_none_or(|name| header.name.eq_ignore_ascii_case(name)))
-                .map(|header| VariableValue {
-                    key: Some(header.name),
-                    bytes: std::borrow::Cow::Borrowed(if is_response_name {
-                        header.name
-                    } else {
-                        header.value
-                    }),
-                })
-                .collect();
+            // Response collection selectors accept the same slash-delimited
+            // name patterns as rule evaluation. Compile once per readback and
+            // apply it to header names (not values); exact selectors retain
+            // their historical ASCII-case-insensitive comparison.
+            let name_pattern = name
+                .filter(|name| name.starts_with(b"/") && name.ends_with(b"/") && name.len() >= 2)
+                .map(|name| {
+                    std::str::from_utf8(&name[1..name.len() - 1])
+                        .ok()
+                        .and_then(|pattern| crate::regex::Regex::new(pattern).ok())
+                });
+            if name_pattern.as_ref().is_some_and(Option::is_none) {
+                return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
+            }
+            let mut selected = Vec::new();
+            for header in headers {
+                let matches = match (name, name_pattern.as_ref()) {
+                    (None, _) => true,
+                    (Some(_), Some(Some(regex))) => regex.is_match(header.name).map_err(|_| {
+                        TransactionReadError::UnsupportedSelector(selector.to_vec())
+                    })?,
+                    (Some(name), _) => header.name.eq_ignore_ascii_case(name),
+                };
+                if matches {
+                    selected.push(VariableValue {
+                        key: Some(header.name),
+                        bytes: std::borrow::Cow::Borrowed(if is_response_name {
+                            header.name
+                        } else {
+                            header.value
+                        }),
+                    });
+                }
+            }
             return Ok(Some(selected));
         } else {
             RequestVariables::resolve(&self.request, selector)
