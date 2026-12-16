@@ -1257,6 +1257,7 @@ pub(super) fn compile(
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
+                        "GLOBAL",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
