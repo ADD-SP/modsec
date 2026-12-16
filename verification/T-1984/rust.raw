@@ -1,0 +1,6 @@
+   Compiling t1984-client v0.1.0 (/tmp/t1984-client)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running `/tmp/t1984-client/target/debug/t1984-client`
+load=ok source_bytes=360
+method=GET outcome=Continue hit=Some([84, 88, 58, 102, 114, 117, 105, 116, 95, 114, 101, 113, 117, 101, 115, 116]) apple=Some([97, 112, 112, 108, 101]) pear=Some([112, 101, 97, 114]) messages=[RuleMessage { rule_id: 198402, message: Some("fruit-method-hit"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue hit=None apple=Some([97, 112, 112, 108, 101]) pear=Some([112, 101, 97, 114]) messages=[]
