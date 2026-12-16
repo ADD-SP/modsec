@@ -463,3 +463,59 @@ fn native_study_shared_rules_reproduce_paired_header_case() {
         Some("later=[RESPONSE_HEADERS_NAMES:fruit-pear]/[fruit-pear]")
     );
 }
+
+#[test]
+fn unkeyed_name_candidate_effects_replay_every_request_and_response_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS_NAMES \"@rx (?i)^fruit-\" \"id:63830,phase:1,pass,log,msg:'[%{MATCHED_VAR_NAME}]/[%{MATCHED_VAR}]',setvar:'TX.req_trace=%{TX.req_trace}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}',setvar:TX.req_last=%{MATCHED_VAR}\"\n",
+        "SecAction \"id:63831,phase:1,pass,log,msg:'[%{TX.req_trace}]'\"\n",
+        "SecRule RESPONSE_HEADERS_NAMES \"@rx (?i)^fruit-\" \"id:63832,phase:3,pass,log,msg:'[%{MATCHED_VAR_NAME}]/[%{MATCHED_VAR}]',setvar:'TX.res_trace=%{TX.res_trace}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}',setvar:TX.res_last=%{MATCHED_VAR}\"\n",
+        "SecAction \"id:63833,phase:3,pass,log,msg:'[%{TX.res_trace}]'\"\n",
+    )).unwrap();
+    let abc = [
+        Header {
+            name: b"Fruit-A",
+            value: b"not-the-label",
+        },
+        Header {
+            name: b"Fruit-B",
+            value: b"also-not-the-label",
+        },
+        Header {
+            name: b"fruit-a",
+            value: b"still-not-the-label",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_headers(&abc)
+            .with_response_headers(&abc),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("[REQUEST_HEADERS_NAMES:fruit-a]/[fruit-a]")
+    );
+    assert_eq!(tx.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B>REQUEST_HEADERS_NAMES:fruit-a~fruit-a".as_slice()));
+    assert_eq!(tx.tx_get("req_last").unwrap(), Some(b"fruit-a".as_slice()));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()[2].message.as_deref(),
+        Some("[RESPONSE_HEADERS_NAMES:fruit-a]/[fruit-a]")
+    );
+    assert_eq!(tx.tx_get("res_trace").unwrap(), Some(b">RESPONSE_HEADERS_NAMES:Fruit-A~Fruit-A>RESPONSE_HEADERS_NAMES:Fruit-B~Fruit-B>RESPONSE_HEADERS_NAMES:fruit-a~fruit-a".as_slice()));
+    assert_eq!(tx.tx_get("res_last").unwrap(), Some(b"fruit-a".as_slice()));
+
+    let reverse = [abc[2], abc[1], abc[0]];
+    let mut reversed = rules.transaction(Request::new("GET").with_headers(&reverse));
+    assert_eq!(
+        reversed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(reversed.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:fruit-a~fruit-a>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B>REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A".as_slice()));
+    assert_eq!(
+        reversed.tx_get("req_last").unwrap(),
+        Some(b"Fruit-A".as_slice())
+    );
+}
