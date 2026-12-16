@@ -913,13 +913,14 @@ unsafe extern "C" {
     /// For nonzero `count`, `names` and `lengths` must each point to readable
     /// arrays of `count` elements, and `output` must point to `count` writable
     /// `usize` elements. Each `names[i]` must point to at least `lengths[i]`
-    /// readable bytes for the duration of the call. All pointers must be
-    /// properly aligned for their respective element types. The input arrays
-    /// and pointed-to bytes must remain live and unmodified during the call.
-    /// `output` may be written during the call and its contents must be
-    /// ignored unless the function returns `1`. The implementation is
-    /// synchronous, retains no input pointer, and accesses no elements when
-    /// `count` is zero.
+    /// readable bytes for the duration of the call; each name pointer must be
+    /// non-null even when its length is zero. All array pointers must be
+    /// properly aligned. Input arrays and pointed-to bytes must remain live
+    /// and unmodified during the call, and the writable output array must not
+    /// overlap any input array or name bytes. `output` may be written during
+    /// the call and its contents must be ignored unless the function returns
+    /// `1`. The implementation is synchronous, retains no input pointer, and
+    /// accesses no elements when `count` is zero.
     fn modsec_header_indices(
         names: *const *const u8,
         lengths: *const usize,
@@ -929,8 +930,8 @@ unsafe extern "C" {
 }
 
 // Empty borrowed slices may expose a non-dereferenceable sentinel pointer. The
-// C++ ABI accepts a pointer/length pair, but provide a real static address for
-// zero-length names rather than relying on the representation of `&[]`.
+// C++ helper requires a valid non-null pointer even for a zero-length name, so
+// use a real static address rather than relying on the representation of `&[]`.
 static EMPTY_HEADER_NAME: u8 = 0;
 
 pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
@@ -946,11 +947,15 @@ pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
         .collect();
     let lengths: Vec<usize> = names.iter().map(|name| name.len()).collect();
     let mut output = vec![0; names.len()];
-    // SAFETY: nonempty names point into live borrowed headers; zero-length
-    // names use a live static byte. Lengths match each pointer, the three arrays
-    // remain alive for the call, and output has exactly
-    // `count` writable elements. The C++ helper copies names and does not retain
-    // any pointer. It catches exceptions and reports failure as zero.
+    // SAFETY: for every legal caller, each nonempty name slice points to
+    // readable bytes for its recorded length and remains alive and unchanged
+    // through this synchronous call. Current callers supply either borrowed
+    // header-name bytes or owned matched-name bytes retained in
+    // `matched_values`; both remain live for the call. Empty names use a live
+    // static byte. The pointer and length vectors each have `count` entries,
+    // and `output` has `count` writable entries. The C++ helper copies each
+    // name before returning and retains no Rust pointers; on failure its output
+    // is ignored, and it reports exceptions as failure.
     let completed = unsafe {
         modsec_header_indices(
             pointers.as_ptr(),
