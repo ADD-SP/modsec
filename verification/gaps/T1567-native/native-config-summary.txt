@@ -1,0 +1,29 @@
+ModSecurity - v3.0.16-70-g19257539 for Linux
+   + libInjection                                  ....v4.0.0
+   + Mbed TLS                                      ....v4.1.0
+   + SecLang tests                                 ....f73c730
+   + GeoIP/MaxMind                                 ....found 
+      * (MaxMind) v1.12.2
+         -lmaxminddb , -I/usr/include/x86_64-linux-gnu 
+      * (GeoIP) v1.6.12
+         -lGeoIP , -I/usr/include/ 
+   + LibCURL                                       ....found v8.14.1
+      -lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 
+   + YAJL                                          ....found v2.1.0
+      -lyajl ,  -DWITH_YAJL -I/usr/include
+   + LMDB                                          ....disabled
+   + LibXML2                                       ....found v2.9.14
+      -lxml2 , -I/usr/include/libxml2 
+   + SSDEEP                                        ....found vunknown
+      /usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include
+   + LUA                                           ....found v5.4.7
+      -llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 
+   + PCRE2                                          ....found v10.46
+      -lpcre2-8 , 
+   + Test Utilities                                ....enabled
+   + Assertions                                    ....disabled
+   + SecDebugLog                                   ....enabled
+   + afl fuzzer                                    ....disabled
+   + library examples                              ....enabled
+   + Building parser                               ....disabled
+   + Treating pm operations as critical section    ....disabled

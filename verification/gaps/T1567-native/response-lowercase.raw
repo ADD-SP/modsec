@@ -1,0 +1,175 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 ERROR 
+CASE interleaved
+CONNECTION 1 URI 1
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Pear"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=RESPONSE_HEADERS:X-Peach;retained-value=peach;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=apple;interpolated=Apple"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+CASE interleaved-reverse
+CONNECTION 1 URI 1
+INPUT "X-Basket" "Pear"
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Apple"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=RESPONSE_HEADERS:X-Peach;retained-value=peach;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=pear;interpolated=Pear"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Pear"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Pear"
+CASE minimum
+CONNECTION 1 URI 1
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=RESPONSE_HEADERS:X-Peach;retained-value=peach;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=apple;interpolated=Apple"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+CASE unique
+CONNECTION 1 URI 1
+INPUT "X-Apple" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Pear" "Pear"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Apple:apple|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Pear:pear;copied-name=RESPONSE_HEADERS:X-Pear;copied-value=pear;retained-name=RESPONSE_HEADERS:X-Pear;retained-value=pear;replay-name=RESPONSE_HEADERS:X-Apple;replay-value=apple;interpolated=Apple"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Apple:apple|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Pear:pear;copied-name=RESPONSE_HEADERS:X-Pear;copied-value=pear;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Apple:apple|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Pear:pear;copied-name=RESPONSE_HEADERS:X-Pear;copied-value=pear;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+CASE empty
+CONNECTION 1 URI 1
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7102 MSG "after-match" DATA "trace=START;copied-name=;copied-value=;retained-name=;retained-value=;replay-name=;replay-value=;interpolated="
+LOG 7104 MSG "after-miss" DATA "trace=START;copied-name=;copied-value=;retained-name=;retained-value=;replay-name=;replay-value=;interpolated="
+CASE one-group
+CONNECTION 1 URI 1
+INPUT "X-Basket" "Apple"
+INPUT "X-Basket" "Peach"
+INPUT "X-Basket" "Pear"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:peach|RESPONSE_HEADERS:X-Basket:pear;copied-name=RESPONSE_HEADERS:X-Basket;copied-value=pear;retained-name=RESPONSE_HEADERS:X-Basket;retained-value=pear;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=apple;interpolated=Apple"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:peach|RESPONSE_HEADERS:X-Basket:pear;copied-name=RESPONSE_HEADERS:X-Basket;copied-value=pear;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:peach|RESPONSE_HEADERS:X-Basket:pear;copied-name=RESPONSE_HEADERS:X-Basket;copied-value=pear;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+CASE noncontiguous
+CONNECTION 1 URI 1
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Req" "Plum"
+INPUT "X-Basket" "Pear"
+INPUT "X-Peach" "Apricot"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Req:plum;copied-name=RESPONSE_HEADERS:X-Req;copied-value=plum;retained-name=RESPONSE_HEADERS:X-Req;retained-value=plum;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=apple;interpolated=Apple"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Req:plum;copied-name=RESPONSE_HEADERS:X-Req;copied-value=plum;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Req:plum;copied-name=RESPONSE_HEADERS:X-Req;copied-value=plum;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+CASE longer
+CONNECTION 1 URI 1
+INPUT "X-Apple" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "X-Req" "Pear"
+INPUT "X-Basket" "Plum"
+INPUT "X-Peach" "Apricot"
+INPUT "X-Apple" "Cherry"
+INPUT "X-Req" "Mango"
+INPUT "X-Basket" "Orange"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Apple:apple|RESPONSE_HEADERS:X-Apple:cherry|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Basket:plum|RESPONSE_HEADERS:X-Basket:orange|RESPONSE_HEADERS:X-Req:pear|RESPONSE_HEADERS:X-Req:mango;copied-name=RESPONSE_HEADERS:X-Req;copied-value=mango;retained-name=RESPONSE_HEADERS:X-Req;retained-value=mango;replay-name=RESPONSE_HEADERS:X-Apple;replay-value=apple;interpolated=Apple"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Apple:apple|RESPONSE_HEADERS:X-Apple:cherry|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Basket:plum|RESPONSE_HEADERS:X-Basket:orange|RESPONSE_HEADERS:X-Req:pear|RESPONSE_HEADERS:X-Req:mango;copied-name=RESPONSE_HEADERS:X-Req;copied-value=mango;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Apple:apple|RESPONSE_HEADERS:X-Apple:cherry|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Basket:plum|RESPONSE_HEADERS:X-Basket:orange|RESPONSE_HEADERS:X-Req:pear|RESPONSE_HEADERS:X-Req:mango;copied-name=RESPONSE_HEADERS:X-Req;copied-value=mango;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+CASE spelling
+CONNECTION 1 URI 1
+INPUT "X-Basket" "Apple"
+INPUT "X-Peach" "Peach"
+INPUT "x-basket" "Pear"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:x-basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=RESPONSE_HEADERS:X-Peach;retained-value=peach;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=apple;interpolated=Apple"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:x-basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:x-basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apple"
+CASE empty-value
+CONNECTION 1 URI 1
+INPUT "X-Basket" ""
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Pear"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=RESPONSE_HEADERS:X-Peach;retained-value=peach;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=;interpolated="
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated="
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Peach:peach;copied-name=RESPONSE_HEADERS:X-Peach;copied-value=peach;retained-name=;retained-value=;replay-name=;replay-value=;interpolated="
+CASE fresh-after
+CONNECTION 1 URI 1
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7102 MSG "after-match" DATA "trace=START;copied-name=;copied-value=;retained-name=;retained-value=;replay-name=;replay-value=;interpolated="
+LOG 7104 MSG "after-miss" DATA "trace=START;copied-name=;copied-value=;retained-name=;retained-value=;replay-name=;replay-value=;interpolated="
+CASE unique-reverse
+CONNECTION 1 URI 1
+INPUT "X-Pear" "Pear"
+INPUT "X-Peach" "Peach"
+INPUT "X-Apple" "Apple"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Pear:pear|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Apple:apple;copied-name=RESPONSE_HEADERS:X-Apple;copied-value=apple;retained-name=RESPONSE_HEADERS:X-Apple;retained-value=apple;replay-name=RESPONSE_HEADERS:X-Pear;replay-value=pear;interpolated=Pear"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Pear:pear|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Apple:apple;copied-name=RESPONSE_HEADERS:X-Apple;copied-value=apple;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Pear"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Pear:pear|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Apple:apple;copied-name=RESPONSE_HEADERS:X-Apple;copied-value=apple;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Pear"
+CASE noncontiguous-reverse
+CONNECTION 1 URI 1
+INPUT "X-Peach" "Apricot"
+INPUT "X-Basket" "Pear"
+INPUT "X-Req" "Plum"
+INPUT "X-Peach" "Peach"
+INPUT "X-Basket" "Apple"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Req:plum;copied-name=RESPONSE_HEADERS:X-Req;copied-value=plum;retained-name=RESPONSE_HEADERS:X-Req;retained-value=plum;replay-name=RESPONSE_HEADERS:X-Peach;replay-value=apricot;interpolated=Apricot"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Req:plum;copied-name=RESPONSE_HEADERS:X-Req;copied-value=plum;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apricot"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Basket:pear|RESPONSE_HEADERS:X-Basket:apple|RESPONSE_HEADERS:X-Req:plum;copied-name=RESPONSE_HEADERS:X-Req;copied-value=plum;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Apricot"
+CASE longer-reverse
+CONNECTION 1 URI 1
+INPUT "X-Basket" "Orange"
+INPUT "X-Req" "Mango"
+INPUT "X-Apple" "Cherry"
+INPUT "X-Peach" "Apricot"
+INPUT "X-Basket" "Plum"
+INPUT "X-Req" "Pear"
+INPUT "X-Peach" "Peach"
+INPUT "X-Apple" "Apple"
+REQUEST 1
+REQUEST_BODY 1
+RESPONSE 1
+RESPONSE_BODY 1 LOGGING 1
+LOG 7101 MSG "matched" DATA "trace=START|RESPONSE_HEADERS:X-Basket:orange|RESPONSE_HEADERS:X-Basket:plum|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Req:mango|RESPONSE_HEADERS:X-Req:pear|RESPONSE_HEADERS:X-Apple:cherry|RESPONSE_HEADERS:X-Apple:apple;copied-name=RESPONSE_HEADERS:X-Apple;copied-value=apple;retained-name=RESPONSE_HEADERS:X-Apple;retained-value=apple;replay-name=RESPONSE_HEADERS:X-Basket;replay-value=orange;interpolated=Orange"
+LOG 7102 MSG "after-match" DATA "trace=START|RESPONSE_HEADERS:X-Basket:orange|RESPONSE_HEADERS:X-Basket:plum|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Req:mango|RESPONSE_HEADERS:X-Req:pear|RESPONSE_HEADERS:X-Apple:cherry|RESPONSE_HEADERS:X-Apple:apple;copied-name=RESPONSE_HEADERS:X-Apple;copied-value=apple;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Orange"
+LOG 7104 MSG "after-miss" DATA "trace=START|RESPONSE_HEADERS:X-Basket:orange|RESPONSE_HEADERS:X-Basket:plum|RESPONSE_HEADERS:X-Peach:apricot|RESPONSE_HEADERS:X-Peach:peach|RESPONSE_HEADERS:X-Req:mango|RESPONSE_HEADERS:X-Req:pear|RESPONSE_HEADERS:X-Apple:cherry|RESPONSE_HEADERS:X-Apple:apple;copied-name=RESPONSE_HEADERS:X-Apple;copied-value=apple;retained-name=;retained-value=;replay-name=;replay-value=;interpolated=Orange"
