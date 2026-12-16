@@ -1,0 +1,46 @@
+load accepted
+case query uri=/fruit?apple=pear&plum=peach body=
+phase1 Ok(Continue)
+retained p1 1
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+retained reread-p2 2
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+phase1 Ok(Continue)
+retained p1 0
+phase2 Ok(Continue)
+retained p2 0
+retained reread-p2 0
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+phase1 Ok(Continue)
+retained p1 1
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+retained reread-p2 2
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+phase1 Ok(Continue)
+retained p1 1
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+phase2 Ok(Continue)
+retained p2 2
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+retained reread-p2 2
+message 10810 |ARGS_GET_NAMES:apple p1 @streq apple| |fruit-observation|
+message 10820 |ARGS_GET_NAMES:apple p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+phase1 Ok(Continue)
+retained p1 0
+phase2 Ok(Continue)
+retained p2 0
+retained reread-p2 0

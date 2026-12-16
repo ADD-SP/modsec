@@ -1,0 +1,82 @@
+version ModSecurity v3.0.17 (Linux)
+load 14 
+case query uri=/fruit?apple=pear&plum=peach body=
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "configs/04.conf"] [line "3"] [id "10410"] [rev ""] [msg "&ARGS_POST p1 @eq 0"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572980.088196"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572980.088196"]
+1
+retained p1 1
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "configs/04.conf"] [line "10"] [id "10420"] [rev ""] [msg "&ARGS_POST p2 @eq 0"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572980.088196"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572980.088196"]
+1
+retained p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|
+retained reread-p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|
+case form uri=/fruit body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "configs/04.conf"] [line "3"] [id "10410"] [rev ""] [msg "&ARGS_POST p1 @eq 0"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572938.931547"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572938.931547"]
+1
+retained p1 1
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_POST' (Value: `2' ) [file "configs/04.conf"] [line "12"] [id "10422"] [rev ""] [msg "&ARGS_POST p2 @eq 2"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572938.931547"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572938.931547"]
+1
+retained p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+retained reread-p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "configs/04.conf"] [line "3"] [id "10410"] [rev ""] [msg "&ARGS_POST p1 @eq 0"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.142451"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.142451"]
+1
+retained p1 1
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_POST' (Value: `2' ) [file "configs/04.conf"] [line "12"] [id "10422"] [rev ""] [msg "&ARGS_POST p2 @eq 2"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.142451"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.142451"]
+1
+retained p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+retained reread-p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10422 |&ARGS_POST p2 @eq 2| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "configs/04.conf"] [line "3"] [id "10410"] [rev ""] [msg "&ARGS_POST p1 @eq 0"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973857297.322949"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973857297.322949"]
+1
+retained p1 1
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST' (Value: `3' ) [file "configs/04.conf"] [line "13"] [id "10423"] [rev ""] [msg "&ARGS_POST p2 @eq 3"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973857297.322949"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973857297.322949"]
+1
+retained p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10423 |&ARGS_POST p2 @eq 3| |fruit-observation|
+retained reread-p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10423 |&ARGS_POST p2 @eq 3| |fruit-observation|
+case empty uri=/fruit body=
+connection 1
+uri 1
+phase1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "configs/04.conf"] [line "3"] [id "10410"] [rev ""] [msg "&ARGS_POST p1 @eq 0"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.528572"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.528572"]
+1
+retained p1 1
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "configs/04.conf"] [line "10"] [id "10420"] [rev ""] [msg "&ARGS_POST p2 @eq 0"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.528572"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572921.528572"]
+1
+retained p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|
+retained reread-p2 2
+message 10410 |&ARGS_POST p1 @eq 0| |fruit-observation|
+message 10420 |&ARGS_POST p2 @eq 0| |fruit-observation|

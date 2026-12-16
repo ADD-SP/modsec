@@ -1,0 +1,56 @@
+version ModSecurity v3.0.17 (Linux)
+load 6 
+case query uri=/fruit?apple=pear&plum=peach body=
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 1
+retained p2 0
+retained reread-p2 0
+case form uri=/fruit body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_POST_NAMES:apple' (Value: `apple' ) [file "configs/09.conf"] [line "6"] [id "10920"] [rev ""] [msg "ARGS_POST_NAMES:apple p2 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973857291.755364"] [ref "v89,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973857291.755364"]
+1
+retained p2 1
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+retained reread-p2 1
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case both uri=/fruit?apple=pear&plum=peach body=apple=pear&plum=peach
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_POST_NAMES:apple' (Value: `apple' ) [file "configs/09.conf"] [line "6"] [id "10920"] [rev ""] [msg "ARGS_POST_NAMES:apple p2 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572966.084426"] [ref "v111,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572966.084426"]
+1
+retained p2 1
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+retained reread-p2 1
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case repeated uri=/fruit?apple=pear&apple=plum&peach=pear body=apple=pear&apple=plum&peach=pear
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_POST_NAMES:apple' (Value: `apple' ) [file "configs/09.conf"] [line "6"] [id "10920"] [rev ""] [msg "ARGS_POST_NAMES:apple p2 @streq apple"] [data "fruit-observation"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572935.025010"] [ref "v133,5v122,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179738572935.025010"]
+1
+retained p2 1
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+retained reread-p2 1
+message 10920 |ARGS_POST_NAMES:apple p2 @streq apple| |fruit-observation|
+case empty uri=/fruit body=
+connection 1
+uri 1
+phase1 1
+retained p1 0
+append 1
+phase2 1
+retained p2 0
+retained reread-p2 0

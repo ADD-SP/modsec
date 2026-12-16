@@ -1,0 +1,1 @@
+load rejected LoadError { line: 3, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None } line 3: unsupported count target

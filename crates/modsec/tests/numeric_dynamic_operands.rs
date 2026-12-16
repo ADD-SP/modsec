@@ -1,4 +1,74 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, LoadErrorKind, Outcome, Request};
+
+#[test]
+fn query_and_form_name_count_targets_are_admitted_and_count_name_values() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule &ARGS_GET_NAMES \"@eq 2\" \"id:913050,phase:1,deny,status:452\"\nSecRule &ARGS_POST_NAMES \"@eq 2\" \"id:913051,phase:2,deny,status:453\"\n",
+        )
+        .unwrap();
+
+    let mut query = rules.transaction(Request::with_uri(b"POST", b"/x?fruit=pear&fruit=plum"));
+    assert_eq!(
+        query.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 452,
+            rule_id: 913050
+        }
+    );
+    assert_eq!(query.process_request_body().unwrap(), Outcome::Continue);
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut form = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear&fruit=plum"),
+    );
+    assert_eq!(form.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        form.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 913051
+        }
+    );
+}
+
+#[test]
+fn source_name_counts_match_empty_and_invalid_operator_remains_typed_unsupported() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule &ARGS_GET_NAMES \"@eq 0\" \"id:913052,phase:1,deny,status:455\"\nSecRule &ARGS_POST_NAMES \"@eq 0\" \"id:913053,phase:2,deny,status:456\"\n",
+        )
+        .unwrap();
+    let mut empty = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        empty.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 455,
+            rule_id: 913052
+        }
+    );
+    assert_eq!(
+        empty.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 456,
+            rule_id: 913053
+        }
+    );
+
+    let unsupported = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule &ARGS_GET_NAMES "@unknownString 0" "id:913054,phase:1,pass"
+"#,
+        )
+        .unwrap_err();
+    assert_eq!(unsupported.kind(), LoadErrorKind::Unsupported);
+}
 
 #[test]
 fn request_numeric_operand_reads_current_tx_value_and_preserves_missing_behavior() {
