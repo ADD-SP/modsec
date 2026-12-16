@@ -208,6 +208,7 @@ int main(int argc, char **argv) {
   size_t chains = 0, no_id = 0, markers = 0;
   size_t retained_members_v1 = 0, standalone_groups_v1 = 0;
   std::map<size_t, size_t> extent_histogram_v1;
+  bool invalid_child_chain = false;
   for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
     const auto* group = rules.m_rulesSetPhases.at(phase);
     for (size_t i = 0; i < group->size(); ++i) {
@@ -225,10 +226,19 @@ int main(int argc, char **argv) {
       if (actions->m_chainedRuleChild) {
         ++chains;
         auto child = actions->m_chainedRuleChild;
+        std::unordered_set<const modsecurity::Rule*> child_seen;
         while (child) {
+          if (!child_seen.insert(child.get()).second) {
+            invalid_child_chain = true;
+            break;
+          }
           ++extent;
           auto* child_actions = dynamic_cast<modsecurity::RuleWithActions*>(child.get());
-          child = child_actions ? child_actions->m_chainedRuleChild : nullptr;
+          if (!child_actions) {
+            invalid_child_chain = true;
+            break;
+          }
+          child = child_actions->m_chainedRuleChild;
         }
       } else {
         ++standalone_groups_v1;
@@ -248,7 +258,7 @@ int main(int argc, char **argv) {
   std::string hash;
   for (unsigned char byte : digest) { hash += hex[byte >> 4]; hash += hex[byte & 15]; }
   const size_t phase_total = std::accumulate(phase_counts.begin(), phase_counts.end(), size_t{0});
-  const bool ok = loaded >= 0 && no_id == 0 && phase_total + invalid_phase == seen.size() &&
+  const bool ok = loaded >= 0 && no_id == 0 && !invalid_child_chain && !seen.empty() && phase_total + invalid_phase == seen.size() &&
       rules.m_secRuleEngine == modsecurity::RulesSetProperties::EnabledRuleEngine &&
       rules.m_secRequestBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean &&
       rules.m_requestBodyLimit.m_value == 13107200 &&

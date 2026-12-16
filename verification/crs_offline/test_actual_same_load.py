@@ -93,7 +93,7 @@ class ActualLoadFieldTests(unittest.TestCase):
                 fields(output)
 
     def test_rust_effective_body_limits_require_bounded_decimal_values(self):
-        valid = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=0 groups_by_phase=[0] "
+        valid = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=1 groups_by_phase=[1] "
                  "invalid_phase=0 id_multiset_sha256=" + "f" * 64 +
                  " missing_ids=0 chain_starters=0 retained_members_v1=1 extent_histogram_v1={1: 1} standalone_groups_v1=1 request_body_access=Some(false) "
                  "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "

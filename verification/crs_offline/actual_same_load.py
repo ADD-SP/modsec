@@ -129,7 +129,7 @@ def fields(output):
             if extent < 1 or count < 1 or extent in histogram:
                 raise ValueError("invalid retained extent histogram")
             histogram[extent] = count
-        if (sum(histogram.values()) != values["groups"] or
+        if (values["groups"] == 0 or sum(histogram.values()) != values["groups"] or
                 sum(k * v for k, v in histogram.items()) != values["retained_members_v1"] or
                 histogram.get(1, 0) < values["standalone_groups_v1"]):
             raise RuntimeError("inconsistent retained extent aggregate")

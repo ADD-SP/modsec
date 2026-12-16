@@ -112,7 +112,8 @@ pub fn compare_aggregates(
         };
     };
     let complete = |value: &FixedProfileSummary| {
-        value.multiset_sha256.is_some()
+        value.groups > 0
+            && value.multiset_sha256.is_some()
             && value.engine_on.is_some()
             && value.request_body_access.is_some()
             && value.request_body_limit.is_some()
