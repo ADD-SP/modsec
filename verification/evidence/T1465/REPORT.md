@@ -2,7 +2,7 @@
 
 ## Scope and versions
 Measured 2026-12-16 in scratch container, original installed ModSecurity v3.0.17 public C++17 API vs Rust:
-- PR fix head: recorded below after rerunning; earlier T1465 implementation baseline d1135f47921756271f58bcf2b6999e2dcf8f48c3 is historical only
+- PR fix measured source: `f8b8932cef3cde2380f6eabd9f337f60e8b68e76` (exact archived source revision). The reproduction accepts an explicit head SHA. Earlier T1465 implementation baseline d1135f47921756271f58bcf2b6999e2dcf8f48c3 is historical only
 - actual task base/parent 38e515487ca4b04ef35558963c9e7b8d142b89e1
 No repository edits, instrumentation, external traffic or sensitive names. The native processConnection/processURI calls merely populate a local synthetic transaction. Sources originally copied from verification/evidence/T1435 at head; native.cpp and rust.rs are unchanged ordinary clients. Native retained messages are read via public tx.m_rulesMessages, m_rule.m_ruleId, m_message, m_data. processURI receives URI, method, version in that order.
 
@@ -17,31 +17,31 @@ Reduced fixture has all four keyed families in their relevant phases; direct msg
 ## Actual outcomes
 Original: 792 retained MSG snapshot rows per engine (phase 3 repeats earlier messages).
 - base vs native: 116 differences
-- head vs native: 84 differences
+- PR fix head vs native: 52 differences
 - direct value-family name rows 112,312,332 now agree at head.
 - direct names-family rows 102,302,322 still disagree; bare control differences remain too.
 Reduced keyed/TX: 220 retained snapshot rows per engine.
 - base vs native: 120 differences
-- head vs native: 76 differences
-The total includes repeated phase snapshots, not independent test counts. Historical baseline d1135f47921756271f58bcf2b6999e2dcf8f48c3 observations above are retained for context only; they are not evidence for the fix on PR #793. The updated PR-head run below is the evidence for this fix.
+- PR fix head vs native: 20 differences
+The total includes repeated phase snapshots, not independent test counts. The current-head original fixture’s remaining differences are unrelated unkeyed controls and pre-existing candidate-value behavior. In the keyed fixture, all direct request/response names-family rows (ids 4000 and 4020, including unique and duplicate/reverse cases) agree with native; the 20 differences are later request TX candidate replay (ids 4011/4012/4014), not direct names selectors. Historical T1465 baseline results are not evidence for this fix.
 All native phase returns are 1 and interventions inactive/status 200/non-disruptive; all Rust phase outcomes Continue. analyze.py asserts these and fresh/unique identity and missing/unrelated direct nonmatches.
 
 Exact head examples (AB = X-Fruit-Stand=apple then x-Fruit-Stand=pear):
 - Native request values id4010 msg candidate=apple;scalar=pear, data name=REQUEST_HEADERS:X-Fruit-Stand. Head equals native.
 - Native response values id4030 msg candidate=apple;scalar=pear, data name=RESPONSE_HEADERS:X-Fruit-Stand. Head equals native.
 - Native request names id4000 msg candidate=X-Fruit-Stand;scalar=x-Fruit-Stand, data name=REQUEST_HEADERS_NAMES:X-Fruit-Stand.
-  Head same msg, data name=REQUEST_HEADERS_NAMES:x-fruit-stand.
+  PR fix head same msg, data name=REQUEST_HEADERS_NAMES:X-Fruit-Stand (native agreement).
 - Native response names id4020 same candidate/scalar with data name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand.
-  Head data name=RESPONSE_HEADERS_NAMES:x-fruit-stand.
+  PR fix head data name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand (native agreement).
 - Native later request value-family TX reader id4011 name REQUEST_HEADERS:X-Fruit-Stand and id4012 value apple.
   Head later name REQUEST_HEADERS:x-Fruit-Stand and value pear.
 This TX first-vs-last discrepancy already exists at base; it is not newly introduced by the spelling fix. Native retained direct message observes the first successful candidate while Rust setvar ultimately retains the last candidate for duplicate value-family targets. Do not fold this into a bare-name traversal or scalar-priority change.
 Names-family TX value agrees; TX name retains the direct-name casing mismatch.
-Unique only_A isolates remaining spelling without duplicates: native id4000 data name=REQUEST_HEADERS_NAMES:X-Fruit-Stand vs head name=REQUEST_HEADERS_NAMES:x-fruit-stand; exact candidates and interpolated scalars agree.
+Unique only_A: native and PR fix head id4000 data name=REQUEST_HEADERS_NAMES:X-Fruit-Stand; candidate and scalar also agree. The response equivalent agrees as well. The same direct-name agreement holds in duplicate AB and reversed BA sequences.
 BA reverses first direct candidate to pear / x-Fruit-Stand while interpolated scalar becomes apple / X-Fruit-Stand. Raw sources/outcomes retain reverse-values and empty-value cases too.
 
 ## Reproduction and evidence
-Run `bash verification/evidence/T1465/reproduce.sh /workspace <FULL_PR_HEAD_SHA>` from the repository. It archives the comparison parent and the supplied exact PR source to scratch directories (does not modify repository), compiles C++17 once, builds both Rust revisions with --locked, compiles unchanged Rust client, executes both physical fixtures and analyzes raw results.
+Run `bash verification/evidence/T1465/reproduce.sh /workspace <FULL_PR_HEAD_SHA>` from the repository. It archives the comparison parent and supplied exact PR source SHA to scratch directories (does not modify repository), compiles C++17 once, builds both Rust revisions with --locked, compiles unchanged Rust client, executes both physical fixtures and analyzes raw results.
 Original actually executed build steps: c++ -std=c++17 native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o native; cargo build -p modsec --lib --locked; rustc --edition=2024 rust.rs --extern modsec=target/debug/libmodsec.rlib with dependency paths from target/debug build out directories and deps. Build logs retained for base/head; all completed successfully. Initial dependency-path discovery used an incorrect flat deps glob; corrected to Cargo-produced libmodsec.rlib and build/out paths before client compilation. Initial reduced-fixture generation had a Python quoting error, corrected before any final measurements; raw final outputs are successful loads (18 reduced rules).
 No cargo test, Clippy or formatting command was run: assignment is measurement only, not implementation or review. Build is not claimed as those checks.
 analyze.py, summary.json, *.differences.json, *.decoded.tsv and *.raw preserve all observations. Raw MSG fields are lossless UTF-8 byte hex, no normalization; all synthetic labels are ASCII.
@@ -50,9 +50,9 @@ C++ and Rust binaries used for the measurement are archived, in addition to exec
 Limitations: finite synthetic scope, phases 1/3 only, no body/logging processing, no complete compatibility claim; final findings apply only to exact listed revisions. These are author-side findings, not an independent approval. No GitHub review or publication was performed.
 
 ## 中文摘要
-这是参与设计人员的作者侧实测，不是独立复验。下列旧版基线观察仅作历史背景；原 T1465 头提交的测量不能证明 PR #793 修复。更新后的 PR 头提交实测才是该修复的证据。使用未修改的本地 v3.0.17 C++17 公共接口与指定 Rust 提交及实际任务父提交，对同一物理规则文件和输入文件执行离线水果标签事务，没有修改仓库或原版代码、没有插桩或网络流量。
-原 T1435 规则每端保留 792 条消息快照，差异由父提交 116 条降为当前提交 84 条。当前提交修复请求/响应值集合的直接匹配名称大小写，但请求/响应名称集合仍保留小写查询键而非实际输入名称。
-缩减的 keyed/TX 规则每端 220 条快照，差异由 120 条降为 76 条。重复值集合的后续 TX 读取还显示父提交已存在的首个/最后候选差异：原版保存 apple 和 REQUEST_HEADERS:X-Fruit-Stand，而 Rust 最终保存 pear 和 REQUEST_HEADERS:x-Fruit-Stand；不要把它归为此次大小写修复引入的回归，也不要改变插值标量优先级。单个唯一输入仍能隔离名称集合的大小写差异。
+这是参与设计人员的作者侧实测，不是独立复验。本次测量的 PR 修复源码为 `f8b8932cef3cde2380f6eabd9f337f60e8b68e76`，重现脚本显式接收完整源码 SHA。旧 T1465 实现提交的测量不能证明 PR #793 修复。使用未修改的本地 v3.0.17 C++17 公共接口与指定 Rust 提交及实际任务父提交，对同一物理规则文件和输入文件执行离线水果标签事务，没有修改仓库或原版代码、没有插桩或网络流量。
+原 T1435 规则每端保留 792 条消息快照，父提交差异 116 条，当前 PR 修复提交差异 52 条；剩余差异来自无键控控制及既有候选值行为。
+缩减的 keyed/TX 规则每端 220 条快照，父提交差异 120 条，PR 修复头差异 20 条。请求/响应直接名称集合规则（含重复、反向、唯一输入）均与原版一致；剩余差异为后续请求 TX 候选重放（规则 4011/4012/4014），并非直接名称选择器。重复值集合的后续 TX 读取还显示父提交已存在的首个/最后候选差异：原版保存 apple 和 REQUEST_HEADERS:X-Fruit-Stand，而 Rust 最终保存 pear 和 REQUEST_HEADERS:x-Fruit-Stand；不要把它归为此次大小写修复引入的回归，也不要改变插值标量优先级。唯一输入以及 AB/BA 重复顺序均实测直接名称与原版一致。
 完整源码、配置、输入、原始十六进制消息、解码结果、差异、环境、构建日志和重现脚本均保留。全部阶段正常继续，原版无干预；唯一输入与后续新事务结果一致。没有执行测试套件、Clippy 或格式检查，也没有宣称完整兼容或独立审查通过。结论只适用于列出的精确提交与有限合成范围。
 
 Reproduction script was then actually executed end-to-end with /tmp/T1465/reproduce.sh /workspace, exit 0. Archived clean-source builds of both revisions, both clients and analysis all succeeded and reproduced counts above; reproduction.log and separate reproduce-*.log files retained.
