@@ -176,3 +176,48 @@ fn registered_macro_family_is_not_rejected_at_load() {
         "registered bare scalar extensions remain valid"
     );
 }
+
+#[test]
+fn unknown_qualified_message_families_fail_at_load_without_rejecting_registered_keys() {
+    for spelling in ["%{NECTAR1972:leaf}", "%{NECTAR1972.leaf}"] {
+        let action = format!(
+            "SecRuleEngine On\nSecAction \"id:9988,phase:1,pass,log,msg:'fruit {spelling}'\"\n"
+        );
+        let error = Engine.load(&action).expect_err("unknown qualified family");
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+        assert_eq!(error.line(), 2);
+        assert!(
+            error
+                .to_string()
+                .contains("unknown retained-text macro family")
+        );
+
+        let rule = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9989,phase:1,pass,log,msg:'fruit {spelling}'\"\n"
+        );
+        assert_eq!(
+            Engine
+                .load(&rule)
+                .expect_err("unknown qualified family")
+                .kind(),
+            LoadErrorKind::Syntax
+        );
+    }
+
+    let mut variables = VariableRegistry::new();
+    variables.register("GROVE", RegisteredFruit).unwrap();
+    let config = EngineConfig::default().with_variables(variables);
+    for spelling in ["%{GROVE:rind}", "%{GROVE.rind}"] {
+        assert!(
+            Engine
+                .load_with_config(&rule("msg", spelling), &config)
+                .is_ok()
+        );
+    }
+    let rules = Engine
+        .load_with_config(&rule("msg", "%{GROVE}"), &config)
+        .unwrap();
+    let mut tx = rules.transaction(modsec::Request::with_uri(b"GET", b"/fruit"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("pear"));
+}
