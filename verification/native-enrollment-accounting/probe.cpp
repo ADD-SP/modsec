@@ -206,6 +206,8 @@ int main(int argc, char **argv) {
   std::unordered_set<const modsecurity::Rule*> seen;
   std::map<std::pair<int, long>, size_t> identities;
   size_t chains = 0, no_id = 0, markers = 0;
+  size_t retained_members_v1 = 0, standalone_groups_v1 = 0;
+  std::map<size_t, size_t> extent_histogram_v1;
   for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
     const auto* group = rules.m_rulesSetPhases.at(phase);
     for (size_t i = 0; i < group->size(); ++i) {
@@ -219,7 +221,20 @@ int main(int argc, char **argv) {
       auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
       if (!actions || actions->m_ruleId < 0) { ++no_id; continue; }
       identities[{effective - 1, actions->m_ruleId}]++;
-      if (actions->m_chainedRuleChild) ++chains;
+      size_t extent = 1;
+      if (actions->m_chainedRuleChild) {
+        ++chains;
+        auto child = actions->m_chainedRuleChild;
+        while (child) {
+          ++extent;
+          auto* child_actions = dynamic_cast<modsecurity::RuleWithActions*>(child.get());
+          child = child_actions ? child_actions->m_chainedRuleChild : nullptr;
+        }
+      } else {
+        ++standalone_groups_v1;
+      }
+      retained_members_v1 += extent;
+      ++extent_histogram_v1[extent];
     }
   }
   std::ostringstream canonical;
@@ -246,6 +261,14 @@ int main(int argc, char **argv) {
   for (size_t i = 0; i < modsecurity::Phases::NUMBER_OF_PHASES; ++i)
     std::cout << (i ? "," : "") << phase_counts[i];
   std::cout << " invalid_phase=" << invalid_phase << " ids_sha256=" << hash
+            << " retained_members_v1=" << retained_members_v1
+            << " extent_histogram_v1=";
+  bool first_extent = true;
+  for (const auto& [extent, count] : extent_histogram_v1) {
+    std::cout << (first_extent ? "" : ",") << extent << ':' << count;
+    first_extent = false;
+  }
+  std::cout << " standalone_groups_v1=" << standalone_groups_v1
             << " settings=On,On,13107200,131072,On\n";
   return 0;
 }

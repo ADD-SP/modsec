@@ -8,7 +8,7 @@ class ActualLoadFieldTests(unittest.TestCase):
     def test_native_full_aggregate_is_lossless(self):
         line = ("profile_loaded=637 marker_placements=0 load_instance=n-1 unique_nonmarkers=47 groups_by_phase=1, 2,3,4,5,6,7,8,9 "+
                 "invalid_phase=2 ids_sha256=" + "a" * 64 +
-                " missing_ids=3 chains=4 settings=On,Off,131072,65536,On")
+                " missing_ids=3 chains=4 retained_members_v1=52 extent_histogram_v1=1:43,2:3,3:1 standalone_groups_v1=40 settings=On,Off,131072,65536,On")
         instance, values = fields(line)
         self.assertEqual(instance, "n-1")
         self.assertEqual(values["groups_by_phase"], list(range(1, 10)))
@@ -52,7 +52,7 @@ class ActualLoadFieldTests(unittest.TestCase):
                 " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
                 "request_body_limit=Some(1) request_body_no_files_limit=Some(1) response_body_access=Some(false)")
         native = ("profile_loaded=1 marker_placements=0 load_instance=n unique_nonmarkers=1 groups_by_phase=1 invalid_phase=0 ids_sha256=" + "b" * 64 +
-                  " missing_ids=0 chains=0 settings=On,Off,1,1,On")
+                  " missing_ids=0 chains=0 retained_members_v1=1 extent_histogram_v1=1:1 standalone_groups_v1=1 settings=On,Off,1,1,On")
         cases = (rust.replace("groups=1", "groups=1junk"),
                  rust.replace("groups_by_phase=[1]", "groups_by_phase=[1]junk"),
                  rust.replace("engine_on=Some(true)", "engine_on=Some(maybe)"),
@@ -73,7 +73,7 @@ class ActualLoadFieldTests(unittest.TestCase):
                 "response_body_access=Some(false)")
         native = ("profile_loaded=1 marker_placements=0 load_instance=n unique_nonmarkers=1 groups_by_phase=1,2,3 "
                   "invalid_phase=0 ids_sha256=" + "e" * 64 +
-                  " missing_ids=0 chains=0 settings=On,Off,1,1,On")
+                  " missing_ids=0 chains=0 retained_members_v1=1 extent_histogram_v1=1:1 standalone_groups_v1=1 settings=On,Off,1,1,On")
         malformed = (
             rust + " groups=bogus",
             rust + " groups_by_phase=[x]",
