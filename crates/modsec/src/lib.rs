@@ -3575,6 +3575,39 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Read the values currently committed for one exact extension key.
+    ///
+    /// This is a host-only, read-only view of transaction-local custom-action
+    /// state. It does not install an observer, replay actions, emit events, or
+    /// copy values. `None` means the byte key is absent; `Some(&[])` means it
+    /// is present with no values, while `Some(&[b"".to_vec()])` is one empty
+    /// value. The returned slice borrows this transaction and reflects the
+    /// latest replacement committed by an action. A write remains committed
+    /// even if that action subsequently returns an error. This is not native
+    /// ModSecurity compatibility, history, or persistence.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+    /// #[derive(Debug)] struct Label;
+    /// impl Action for Label {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         c.set_extension_values(b"FRUIT", vec![b"pear".to_vec()]);
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let mut actions = ActionRegistry::new();
+    /// actions.register("label", Label)?;
+    /// let rules = Engine.load_with_actions(
+    ///     "SecRuleEngine On\nSecAction \"id:9001,phase:1,pass,label\"\n", &actions)?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(tx.extension_values(b"FRUIT"), Some(&[b"pear".to_vec()][..]));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn extension_values(&self, key: &[u8]) -> Option<&[Vec<u8>]> {
+        self.extension_context.values(key)
+    }
+
     /// Return the effective rule-engine mode currently owned by this transaction.
     ///
     /// This is read-only host readback: it does not change transaction or
