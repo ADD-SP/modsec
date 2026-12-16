@@ -447,7 +447,7 @@ mod tests {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
         let root = dir.join("virtual.conf");
-        let missing = load_memory_root(&root, "Include absent.conf\n").unwrap_err();
+        let missing = match load_memory_root(&root, "Include absent.conf\n") { Err(error) => error, Ok(_) => panic!("missing child unexpectedly loaded") };
         assert!(matches!(missing, SourceError::Io { path, .. } if path == dir.join("absent.conf")));
         fs::write(dir.join("bad.conf"), "not-a-rule\n").unwrap();
         let loaded = load_memory_root(&root, "Include bad.conf\n").unwrap();
