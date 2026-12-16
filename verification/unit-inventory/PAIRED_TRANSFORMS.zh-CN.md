@@ -26,3 +26,10 @@ CLI、库存脚本或官方夹具。这些固定 KAT 仅验证传输、期望及
 从仓库根目录复现：`python3 -m unittest -v verification.unit-inventory.test_paired_transforms verification.unit-replay.test_transformations.TransformationByteKAT.test_directional_trim_dispatch_and_negative_controls`。本环境原生侧 `pkg-config --modversion modsecurity` 为 `3.0.17`，编译参数为 `-I/usr/local/include -lmodsecurity`；原生分发器调用上游 `Transformation::instantiate("t:" + name)` 与 `transform`。Rust 侧通过工作区公开的 `modsec::Transformation::{TrimLeft,TrimRight}` 和 `apply_transformations`。本修订实测双侧填充输入十六进制 `2020706561722020`：左侧输出 `706561722020`，右侧输出 `202070656172`，两侧一致；单侧、空和普通标签亦与对应预期相符。负向控制检查另一边空格保留及未知兄弟操作不可用/不支持。仅为本地合成测量。
 `paired_report()` 返回内存报告；`write_report(PATH)` 仅写入显式指定的路径。
 默认不写入报告。这仍是有限的生产器 KAT，不代表语料覆盖。
+
+此外，replay 到 report 的组合 KAT 将本地编写的惰性夹具通过
+`trusted_source_bytes` 传给 `replay_entry`；此受限选项只对这些内存字节求哈希，
+不会打开路径。夹具摘要在 discovery 和 stream 中独立声明；report 另行核对
+source、ordinal 与 case 身份。adapter 是内存中的 lowercase feeder，不启动子进程。
+只有 native 侧测量可用；Rust 侧仍为 unavailable。这是合成工具 KAT，不代表兼容性
+或测试套件结论。
