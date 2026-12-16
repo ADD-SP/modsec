@@ -1,0 +1,17 @@
+Paired Rust public-client replay (offline synthetic fixture)
+
+Fixture: native-capture.tar.gz:fixtures/000-review-Log.conf (sha256: b960530f4f99660dedf3b1cd52b94967c2605616bee046be68766b0a34330c34), identical bytes for both runs.
+Old product endpoint: 1ea7a2698df212c8b26103a1d5bf4cb515a726e3 (/opt/tasks/T-1807 actual printed HEAD).
+New product endpoint: 8ce72dfffbad5ac09ced56ab412a3bbd5e6da206.
+Client: client.rs, external binary using public Engine::load, Request, transaction, process_request_headers and messages API. Fresh PUT/PATCH/PUT.
+
+Old command: cargo run --quiet --manifest-path /tmp/logclient/Cargo.toml -- /tmp/logclient/fixture.conf; manifest dependency path /tmp/modsec-before/crates/modsec.
+Old raw stdout: LOAD ERR line 2: unsupported action `Log`
+
+New command: same command, manifest dependency path /workspace/crates/modsec.
+New raw stdout:
+PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
+PATCH result=Ok(Continue) messages=[]
+PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
+
+Native raw record is available in ../native-capture.tar.gz (native.jsonl), fixture provenance and native command in that archive's commands.md. This exact fixture is a small targeted discriminator, not a full replay of all 156 archive fixtures. The old endpoint rejects mixed-case `NOLOG`; new endpoint accepts it and retains the rule message/logdata on matching PUT transactions, with no carryover to PATCH. Native material provides independent reference but this compact client run does not compare all native outputs. Labels are normalized by the product to lowercase in Rust messages. No broad compatibility claim.
