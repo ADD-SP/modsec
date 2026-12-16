@@ -225,6 +225,26 @@ fn paired_native_minimal_fixture_matches_update_effect_and_fresh_state() {
 }
 
 #[test]
+fn update_execution_effect_survives_explicit_rule_severity_precedence() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /apple\" \"id:42383,phase:1,pass,log,msg:'apple',severity:3\"\n",
+            "SecRuleUpdateActionById 42383 \"severity:1\"\n",
+            "SecRuleUpdateActionById 42383 \"severity:6\"\n",
+            "SecRule HIGHEST_SEVERITY \"@unconditionalMatch\" \"id:42384,phase:1,pass,log,msg:'read=%{HIGHEST_SEVERITY}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()[0].severity,
+        Some(modsec::Severity::Numeric(3))
+    );
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("read=1"));
+}
+
+#[test]
 fn severity_update_without_message_preserves_original_message_and_missing_id_is_noop() {
     let rules = Engine
         .load(concat!(
