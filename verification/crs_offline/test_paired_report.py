@@ -24,6 +24,21 @@ def observation(producer, stage, ids):
 
 
 class PairedReportTests(unittest.TestCase):
+    def test_native_projection_retains_missing_stage_slot_and_raw_transcript(self):
+        replay = {"fixture": "synthetic", "fixture_sha256": "digest", "ordinal": 0,
+                  "native_output": "unterminated native fragment", "native_stderr": "decode error",
+                  "native_returncode": 2, "prepared_stages": [{}, {}],
+                  "stage_observations": [{"stage": 1, "logging_completed": True,
+                      "stage_boundary": True, "stored_channel_observed": True,
+                      "observed_log_ids": [41]}]}
+        rows = native_observations(replay)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["actual_ordered_ids"], [41])
+        self.assertIsNone(rows[1]["actual_ordered_ids"])
+        self.assertEqual(rows[1]["raw_output"], replay["native_output"])
+        self.assertEqual(rows[1]["raw_stderr"], "decode error")
+        self.assertEqual(rows[1]["process_returncode"], 2)
+
     def test_startup_load_profile_binding_is_required_and_fail_closed(self):
         inv = inventory()
         stages = inv['files'][0]['tests'][0]['stages']
