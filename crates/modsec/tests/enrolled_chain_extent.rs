@@ -32,13 +32,22 @@ fn open_chain_before_action_is_enrolled_and_executes_independently() {
     let rules = Engine.load(source).unwrap();
     let enrolled: Vec<_> = rules.enrolled_rules().collect();
     assert_eq!(enrolled.len(), 2);
-    assert_eq!((enrolled[0].kind, enrolled[0].member_count), (EnrolledRuleKind::SecRule, 1));
+    assert_eq!(
+        (enrolled[0].kind, enrolled[0].member_count),
+        (EnrolledRuleKind::SecRule, 1)
+    );
     assert!(enrolled[0].chain_starter);
-    assert_eq!((enrolled[1].kind, enrolled[1].declared_id), (EnrolledRuleKind::SecAction, Some(8811)));
+    assert_eq!(
+        (enrolled[1].kind, enrolled[1].declared_id),
+        (EnrolledRuleKind::SecAction, Some(8811))
+    );
     for (method, matched) in [("GET", true), ("POST", false)] {
         let mut tx = rules.transaction(modsec::Request::new(method));
         tx.process_request_headers().unwrap();
-        assert_eq!(tx.tx_get("starter").unwrap(), matched.then_some(b"hit".as_slice()));
+        assert_eq!(
+            tx.tx_get("starter").unwrap(),
+            matched.then_some(b"hit".as_slice())
+        );
         assert_eq!(tx.tx_get("action").unwrap(), Some(b"ran".as_slice()));
     }
 }

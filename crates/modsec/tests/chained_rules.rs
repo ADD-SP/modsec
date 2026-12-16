@@ -218,8 +218,14 @@ fn completed_chain_before_action_and_later_rule_keeps_ordered_effects() {
     for (method, hit) in [("POST", true), ("GET", false)] {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
-        assert_eq!(tx.tx_get("prefix").unwrap(), hit.then_some(b"hit".as_slice()));
-        assert_eq!(tx.tx_get("child").unwrap(), hit.then_some(b"matched".as_slice()));
+        assert_eq!(
+            tx.tx_get("prefix").unwrap(),
+            hit.then_some(b"hit".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("child").unwrap(),
+            hit.then_some(b"matched".as_slice())
+        );
         assert_eq!(tx.tx_get("action").unwrap(), Some(b"ran".as_slice()));
         assert_eq!(tx.tx_get("after").unwrap(), Some(b"yes".as_slice()));
     }
@@ -232,7 +238,9 @@ fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7091,phase:1,pass,log,msg:'starter',chain,setvar:TX.starter=yes\"\n",
         "SecAction \"id:7092,phase:1,pass,nolog,setvar:TX.action=ran\"\n",
     );
-    let rules = Engine.load(source).expect("literal SecAction closes the textual boundary");
+    let rules = Engine
+        .load(source)
+        .expect("literal SecAction closes the textual boundary");
     let enrolled: Vec<_> = rules.enrolled_rules().collect();
     assert_eq!(enrolled.len(), 2);
     assert_eq!(enrolled[0].member_count, 1);
@@ -241,7 +249,10 @@ fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
     for (method, expected) in [("POST", true), ("GET", false)] {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
-        assert_eq!(tx.tx_get("starter").unwrap(), expected.then_some(b"yes".as_slice()));
+        assert_eq!(
+            tx.tx_get("starter").unwrap(),
+            expected.then_some(b"yes".as_slice())
+        );
         assert_eq!(tx.tx_get("action").unwrap(), Some(b"ran".as_slice()));
     }
 }
