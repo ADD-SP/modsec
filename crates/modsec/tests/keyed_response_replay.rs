@@ -41,6 +41,9 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
     // Expectations below follow the checked-in v3.0.17 fixture outcomes:
     // candidate replay order changes with physical orientation, independently
     // of selector order. Do not infer reversed-input results from reversed selectors.
+    // Expected native traces are indexed only by physical header orientation.
+    // Selector order is represented by the separate `basket|peach` and
+    // `peach|basket` executions below; never derive one from the other.
     let basket_selectors = [
         "seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-pEACH/RESPONSE_HEADERS:X-Peach",
         "seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-pEACH",
