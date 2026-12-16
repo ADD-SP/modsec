@@ -132,6 +132,7 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
             "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975984,phase:1,pass,nolog,logdata:'%{TX.missing}',setvar:TX.copy=%{RULE.logdata}\"\n",
             "SecRule &TX:copy \"@eq 1\" \"id:975985,phase:1,pass,log,msg:'copy-present'\"\n",
             "SecRule TX:copy \"@streq ''\" \"id:975986,phase:1,pass,log,msg:'copy-empty'\"\n",
+            "SecRule TX:copy \"@rx ^$\" \"id:975987,phase:1,pass,log,msg:'copy-is-empty'\"\n",
         ))
         .unwrap();
 
@@ -142,7 +143,7 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
             .iter()
             .map(|message| message.rule_id)
             .collect::<Vec<_>>(),
-        [975985]
+        [975985, 975987]
     );
 }
 
