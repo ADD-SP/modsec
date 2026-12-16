@@ -161,8 +161,8 @@ fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981331,phase:1,pass,msg:'fruit header',setvar:TX.saved=%{MATCHED_VAR}\"\n",
-            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981332,phase:3,pass,setvar:TX.phase3=seen\"\n",
+            "SecRule RESPONSE_HEADERS:/^X-Note$/ \"@streq green\" \"id:981331,phase:1,pass,msg:'fruit header',setvar:TX.saved=%{MATCHED_VAR}\"\n",
+            "SecRule RESPONSE_HEADERS:/^X-Note$/ \"@streq green\" \"id:981332,phase:3,pass,setvar:TX.phase3=seen\"\n",
         ))
         .unwrap();
     let headers = [Header {
@@ -184,7 +184,7 @@ fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
     assert_eq!(tx.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
     assert_eq!(tx.tx_get("saved").unwrap(), Some(b"green".as_slice()));
     assert_eq!(
-        tx.readback(b"RESPONSE_HEADERS:X-Note").unwrap().unwrap()[0]
+        tx.readback(b"RESPONSE_HEADERS:/^X-Note$/").unwrap().unwrap()[0]
             .bytes
             .as_ref(),
         b"green"
@@ -200,6 +200,12 @@ fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
     assert_eq!(fresh.tx_get("saved").unwrap(), None);
     fresh.process_response_headers().unwrap();
     assert_eq!(fresh.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
+    assert_eq!(fresh.tx_get("saved").unwrap(), Some(b"green".as_slice()));
+    assert_eq!(
+        fresh.readback(b"RESPONSE_HEADERS:/^X-Note$/").unwrap().unwrap()[0]
+            .bytes.as_ref(),
+        b"green"
+    );
 
     // Invalid phase ordering fails; a later rejected attachment cannot mutate
     // the transaction or make the missing collection appear.
