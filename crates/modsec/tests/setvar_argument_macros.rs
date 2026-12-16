@@ -87,16 +87,16 @@ fn keyed_get_and_post_assignment_macros_feed_later_rules_and_reset_per_transacti
 fn dotted_keyed_get_and_post_assignment_macros_are_source_specific() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:91330,phase:1,pass,log,msg:'projection',logdata:'get=%{ARGS_GET.fruit};post=%{ARGS_POST.color}',setvar:TX.get=%{ARGS_GET.fruit},setvar:TX.post=%{ARGS_POST.color}\"\n",
+        "SecAction \"id:91330,phase:1,pass,log,msg:'projection',logdata:'get=%{ARGS_GET.json.fruit};post=%{ARGS_POST.json.color}',setvar:TX.get=%{ARGS_GET.json.fruit},setvar:TX.post=%{ARGS_POST.json.color}\"\n",
         "SecRule TX:get \"@streq pear\" \"id:91331,phase:1,deny,status:431\"\n",
         "SecRule TX:post \"@streq blue\" \"id:91332,phase:1,deny,status:432\"\n",
     )).unwrap();
     let form = [Argument {
-        name: b"color",
+        name: b"json.color",
         value: b"blue",
     }];
     let mut both = rules.transaction(
-        Request::with_uri(b"POST", b"/?fruit=pear").with_argument_sources(None, Some(&form)),
+        Request::with_uri(b"POST", b"/?json.fruit=pear").with_argument_sources(None, Some(&form)),
     );
     assert_eq!(
         both.process_request_headers().unwrap(),
@@ -442,7 +442,8 @@ fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
         value: b"",
     }];
     let mut with_form = rules.transaction(
-        Request::with_uri(b"POST", b"/?fruit=pear").with_argument_sources(Some(&args), Some(&form)),
+        Request::with_uri(b"POST", b"/?json.fruit=pear")
+            .with_argument_sources(Some(&args), Some(&form)),
     );
     assert_eq!(
         with_form.process_request_headers().unwrap(),
