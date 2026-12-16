@@ -231,6 +231,11 @@ impl LogicalLine {
     pub fn start_byte(&self) -> usize {
         self.start
     }
+    /// Whether the source bytes represented by this logical line end at the
+    /// actual end of the document (rather than at a physical line boundary).
+    pub fn ends_at_source_eof(&self, source_len: usize) -> bool {
+        self.eof_origin == source_len
+    }
     /// Whether this logical line was assembled across physical lines.
     pub fn is_continued(&self) -> bool {
         self.origins.windows(2).any(|pair| pair[1] > pair[0] + 1)

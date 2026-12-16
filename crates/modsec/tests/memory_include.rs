@@ -144,3 +144,79 @@ fn shared_native_physical_fixtures_match_order_and_caller_selected_location() {
         Err(SourceError::Io { .. })
     ));
 }
+
+#[test]
+fn multiple_roots_expand_in_order_with_independent_bases_and_origins() {
+    use modsec::EngineConfig;
+    let dir = scratch();
+    for base in ["first", "second"] {
+        fs::create_dir_all(dir.join(base)).unwrap();
+    }
+    for (base, signature) in [("first", "pear/1"), ("second", "mango/2")] {
+        fs::write(dir.join(base).join("fruit.conf"), format!(
+            "SecComponentSignature \"{signature}\"\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:{},phase:1,pass,msg:'{base}'\"\n",
+            if base == "first" { 41001 } else { 41002 }
+        )).unwrap();
+    }
+    let first = dir.join("first/root.conf");
+    let second = dir.join("second/root.conf");
+    let roots = [
+        ("SecRuleEngine On\nInclude fruit.conf\n", first.clone()),
+        ("Include fruit.conf\n", second.clone()),
+    ];
+    let set = Engine.load_with_sources_and_includes(&roots).unwrap();
+    assert_eq!(set.component_signatures(), &["pear/1\"", "mango/2\""]);
+    assert_eq!(
+        set.rule_origin(41001).unwrap().path(),
+        dir.join("first/fruit.conf")
+    );
+    assert_eq!(set.rule_origin(41001).unwrap().line(), 2);
+    assert_eq!(
+        set.rule_origin(41002).unwrap().path(),
+        dir.join("second/fruit.conf")
+    );
+    assert_eq!(set.rule_origin(41002).unwrap().line(), 2);
+    let mut tx = set.transaction(Request::new("PEAR"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [41001, 41002]
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter_map(|message| message.message.as_deref())
+            .collect::<Vec<_>>(),
+        ["first", "second"]
+    );
+
+    let reversed = [
+        (roots[1].0, roots[1].1.clone()),
+        (roots[0].0, roots[0].1.clone()),
+    ];
+    let set = Engine.load_with_sources_and_includes(&reversed).unwrap();
+    assert_eq!(set.component_signatures(), &["mango/2\"", "pear/1\""]);
+    assert!(
+        Engine
+            .load_with_sources_and_includes(&[])
+            .unwrap()
+            .component_signatures()
+            .is_empty()
+    );
+    assert_eq!(
+        Engine
+            .load_with_sources_and_includes(&[roots[0].clone()])
+            .unwrap()
+            .component_signatures(),
+        &["pear/1\""]
+    );
+
+    // Configured API remains the same combined-stream compiler.
+    let config = EngineConfig::default();
+    assert!(
+        Engine
+            .load_with_sources_and_includes_and_config(&roots, &config)
+            .is_ok()
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
