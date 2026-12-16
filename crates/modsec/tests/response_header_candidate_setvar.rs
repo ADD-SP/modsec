@@ -111,19 +111,19 @@ fn keyed_response_candidate_effects_follow_native_duplicate_order() {
     let mut tx = rules.transaction(request);
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("hits").unwrap().as_deref(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
     assert_eq!(
-        tx.tx_get("trace").unwrap().as_deref(),
+        tx.tx_get("trace").unwrap(),
         Some(b"seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket".as_slice())
     );
     assert_eq!(
-        tx.tx_get("label").unwrap().as_deref(),
+        tx.tx_get("label").unwrap(),
         Some(b"RESPONSE_HEADERS:X-Basket".as_slice())
     );
     assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
     assert_eq!(
-        tx.tx_get("later").unwrap().as_deref(),
+        tx.tx_get("later").unwrap(),
         Some(b"RESPONSE_HEADERS:X-Basket".as_slice())
     );
 }
