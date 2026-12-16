@@ -79,6 +79,7 @@ let tx;
     tx = rules.transaction(Request::new("POST").with_request_body(&body));
 }
 tx.request_body(); // request bytes do not outlive the transaction
+# Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
 ```compile_fail
@@ -94,6 +95,20 @@ tx.response_body(); // attached non-Copy owner must remain alive
 ```
 
 ```compile_fail
+use modsec::{Engine, Header, Request};
+let rules = Engine.load("SecRuleEngine On")?;
+let name = b"X-Fruit".to_vec();
+let value = b"pear".to_vec();
+let tx;
+{
+    let descriptors = vec![Header { name: &name, value: &value }];
+    tx = rules.transaction(Request::new("GET").with_headers(&descriptors));
+}
+tx.process_request_headers(); // header descriptors, not just their byte owners, must outlive the transaction
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+```compile_fail
 use modsec::{Engine, Request};
 let tx;
 {
@@ -101,4 +116,5 @@ let tx;
     tx = rules.transaction(Request::new("GET"));
 }
 tx.process_request_headers(); // ruleset owner must outlive its transaction
+# Ok::<(), Box<dyn std::error::Error>>(())
 ```

@@ -94,6 +94,20 @@ tx.response_body(); // 附加的非 Copy 所有者必须保持有效
 ```
 
 ```compile_fail
+use modsec::{Engine, Header, Request};
+let rules = Engine.load("SecRuleEngine On")?;
+let name = b"X-Fruit".to_vec();
+let value = b"pear".to_vec();
+let tx;
+{
+    let descriptors = vec![Header { name: &name, value: &value }];
+    tx = rules.transaction(Request::new("GET").with_headers(&descriptors));
+}
+tx.process_request_headers(); // header descriptors, not just their byte owners, must outlive the transaction
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+```compile_fail
 use modsec::{Engine, Request};
 let tx;
 {
