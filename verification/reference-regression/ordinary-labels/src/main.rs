@@ -37,6 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut tx =
             rules.transaction(Request::with_uri(b"POST", b"/fruit/item").with_headers(&headers));
         let result = tx.process_request_headers();
+        println!("CALL transaction=post stage=request_headers state=called result={result:?}");
         let outcome = match &result {
             Ok(outcome) => outcome.clone(),
             Err(error) => {
@@ -66,6 +67,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         let mut miss = rules.transaction(Request::with_uri(b"GET", b"/fruit/item"));
         let miss_result = miss.process_request_headers();
+        println!(
+            "CALL transaction=fresh_get stage=request_headers state=called result={miss_result:?}"
+        );
         let miss_outcome = match &miss_result {
             Ok(outcome) => outcome.clone(),
             Err(error) => {

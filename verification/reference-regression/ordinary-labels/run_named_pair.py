@@ -84,9 +84,10 @@ class ClientObservation:
                              "returncode": self.returncode, "binding": self.binding},
                 "assertion": None,
                 ("observation" if side == "native" else "actual"): {"stages": stages,
-                    **({"lifecycle_calls": list(self.calls)} if side == "native" else {})}}
+                    "api_calls": list(self.calls),
+                    "api_calls_availability": "available" if self.calls else "unavailable"}}
 
-def parse_client(name, stdout, stderr, returncode, digest, size):
+def parse_client(name, stdout, stderr, returncode, digest, size, *, require_calls=False):
     # Keep exact streams at the boundary; decode only for validating the protocol.
     try:
         output = stdout.decode("utf-8")
@@ -94,20 +95,34 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
         raise SystemExit(f"UNAVAILABLE {name} output is not UTF-8: {error}")
     lines = output.splitlines()
     calls = []
-    for line in lines:
+    for output_position, line in enumerate(lines):
+        parsed_call = False
         match = re.fullmatch(r"CALL transaction=(post|fresh_get) stage=(connection|uri|header|request_headers) state=called return_code=(-?\d+)", line)
         if match:
-            calls.append({"source_index": len(calls), "transaction": match.group(1), "stage": match.group(2),
-                          "state": "called", "return_code": int(match.group(3)),
-                          "return_code_availability": "available"})
+            calls.append({"source_index": output_position, "transaction": match.group(1), "stage": match.group(2),
+                          "state": "called", "result": {"type": "native_integer", "value": int(match.group(3))},
+                          "result_availability": "available"})
+            parsed_call = True
+            continue
+        match = re.fullmatch(r"CALL transaction=(post|fresh_get) stage=request_headers state=called result=(.+)", line)
+        if match:
+            calls.append({"source_index": output_position, "transaction": match.group(1), "stage": "request_headers",
+                          "state": "called", "result": {"type": "rust_result_debug", "value": match.group(2)},
+                          "result_availability": "available"})
+            parsed_call = True
+        if line.startswith("CALL ") and not parsed_call:
+            raise SystemExit(f"UNAVAILABLE {name} malformed API call record: {line!r}")
+    if require_calls and not calls:
+        raise SystemExit(f"UNAVAILABLE {name} producer omitted actual API call records")
     lines = [line for line in lines if not line.startswith("CALL ")]
-    if len(lines) != 3 or (name == "native" and calls and len(calls) != 7):
+    if len(lines) != 3 or (calls and len(calls) != (7 if name == "native" else 2)):
         raise SystemExit(f"UNAVAILABLE {name} output line count: {output!r}")
-    if name == "native" and calls and [(c["transaction"], c["stage"]) for c in calls] != [
+    if calls and [(c["transaction"], c["stage"]) for c in calls] != ([
             ("post", "connection"), ("post", "uri"), ("post", "header"),
             ("post", "request_headers"), ("fresh_get", "connection"),
-            ("fresh_get", "uri"), ("fresh_get", "request_headers")]:
-        raise SystemExit(f"UNAVAILABLE {name} lifecycle call order is malformed")
+            ("fresh_get", "uri"), ("fresh_get", "request_headers")] if name == "native" else [
+            ("post", "request_headers"), ("fresh_get", "request_headers")]):
+        raise SystemExit(f"UNAVAILABLE {name} API call order is malformed")
     binding = f"READ binding=ordinary-labels/explicit-named-kat bytes={size} bytes_hex={EXPECTED.hex()}"
     if lines[0] != binding:
         raise SystemExit(f"UNAVAILABLE {name} read binding/identity mismatch: {lines[0]!r}")
@@ -171,7 +186,7 @@ def main():
             raise SystemExit(f"UNAVAILABLE {name} client error: {error}")
         if run.returncode or not run.stdout.strip():
             raise SystemExit(f"UNAVAILABLE {name} client result={run.returncode} stderr={run.stderr!r}")
-        parsed = parse_client(name, run.stdout, run.stderr, run.returncode, identity[1], identity[0])
+        parsed = parse_client(name, run.stdout, run.stderr, run.returncode, identity[1], identity[0], require_calls=True)
         results.append(parsed)
     after = fixture.read_bytes()
     if after != before or hashlib.sha256(after).hexdigest() != digest:

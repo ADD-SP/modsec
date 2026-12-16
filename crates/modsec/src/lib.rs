@@ -961,6 +961,7 @@ enum MethodOperator {
     /// A prepared operator and its shared compiled parameter-independent state.
     Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
+    NoMatch,
     String(StringOperator),
     Numeric(NumericOperator),
     Phrase(phrase::PhraseMatcher),

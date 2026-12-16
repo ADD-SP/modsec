@@ -1,5 +1,13 @@
 # 离线 CRS 回归适配器
 
+## 固定启动声明桥接
+
+`fixed_declaration.py` 仅将不可变的已批准启动配置字节绑定到已检入的
+`initial-profile-manifest.json` 声明（包括规范化声明摘要、按序 28 个文件摘要及末尾五项设置）。运行
+`python3 verification/crs_offline/fixed_declaration.py` 和
+`python3 -m unittest discover -s verification/crs_offline -p 'test_fixed_declaration.py'`。
+此工具只验证固定本地元数据；不提供可选路径加载、不读取被包含的 CRS 文件，也不证明上游来源、原生读取、实际加载或后续阶段使用。生成根与测试框架声明保持独立。本检出中没有提供 CRS 树及其来源证明，因此无法重新核验源文件字节。此元数据检查不依赖 YAML/PyYAML。
+
 ## replay 源身份（仅本地合成验证）
 
 `replay.py` 每次调用只读取一次夹具字节，并将同一不可变字节串同时交给解析器和 SHA-256 证据字段。源路径须位于所选证据根目录下，报告（包括每个阶段身份）使用相对路径；缺失或越出目录的路径会明确失败。不同子目录中同名文件因此仍可区分。CLI 以当前目录为证据根目录；请从该目录传入相对夹具路径。程序调用可指定 `root`；省略时，现有入口统一以文件系统根目录（`/`）为证据根，保留完整目录身份。缺失或重复 `test_id` 会拒绝；`--ordinal N` 可按零起始位置选择且必须标签匹配。合成水果标签 stub-runner KAT 仅验证此身份边界，不读取语料、不证明兼容性，也不授权重放官方数据。

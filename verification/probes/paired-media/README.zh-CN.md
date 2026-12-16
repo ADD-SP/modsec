@@ -22,3 +22,7 @@ Rust 客户端读取共享配置并按文件顺序运行三个固定输入。原
 ## T-1342 匹配的提交矩阵
 
 修正后的阈值内/等于/超限、选中/未选中矩阵、原生延迟轮询控制、Rust 旧附加接口基线、新增 Rust 提交接口输出及最小证据，均记录于[`../../gaps/T-1319-response-append-timing.zh-CN.md`](../../gaps/T-1319-response-append-timing.zh-CN.md)和 `T-1342-native/REPORT.md`。修正后的 Reject/ProcessPartial 物理配置及六项输入夹具为 `Reject.conf`、`ProcessPartial.conf`、`T-1342-inputs.tsv`；SHA 与复现命令见 Gap 记录。不要将早期 `shared.conf` 或 `initial-clear` 控制用作本配对的替代。原生可执行文件不纳入仓库；`T-1342-native/reproduce.sh` 可基于本地 v3.0.17 安装重新构建。文本文件校验清单不含该二进制；`SHA256SUMS.archive` 保留原始完整归档清单。`check-observations.py` 对 41 项合成观察检查通过。原生材料来自参与测量的成员，Rust 结果为作者自测，均非独立验证。
+
+## T-1398 第 5 阶段 message/logdata 展开
+
+`T-1398-native/` 保存参与设计者使用未修改 v3.0.17 公开 C++17 API 的测量、准确配置与输入、直接选择器控制、原始输出、环境及原生报告。Rust `submit_response_body` 和旧 `attach_response_body` 对相同 `minimal.conf` 与 `inputs.tsv` 的运行输出及 `rust-SHA256SUMS` 亦保存在旁。详见仓库根目录双语文档 `response-body-logging-macros.md`，其中记录配对命令、发现、限制、原始 Gap 来源和聚焦修复。原生观察显示空保留体在 P5 message/logdata 中展开为空；ProcessPartial 仅展开保留前缀。Rust 独立的 P5 直接目标可见性限制已记录，本宏修复不改变该行为。

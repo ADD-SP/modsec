@@ -21,6 +21,8 @@ python3 -m unittest -v test_paired_transforms
 CLI、库存脚本或官方夹具。这些固定 KAT 仅验证传输、期望及字节比较记录，不代表
 兼容性结论、更广泛的转换覆盖或安全测试。
 
-固定操作集仅为合成水果文本上的 `lowercase`、`none`、`trim` 和 `length`。
+固定操作集仅为合成水果文本上的 `lowercase`、`none`、`trim`、`trimLeft`、`trimRight` 和 `length`。方向 trim 用例包含双侧填充、单侧空格、空标签和普通标签，结果保留相反一侧的空格，不会从 `trim` 推导。测试分别保留错误预期与不可用的生产器结果，并与实际输出区分。不读取库存夹具，也不推算套件通过数。
+
+从仓库根目录复现：`python3 -m unittest -v verification.unit-inventory.test_paired_transforms verification.unit-replay.test_transformations.TransformationByteKAT.test_directional_trim_dispatch_and_negative_controls`。本环境原生侧 `pkg-config --modversion modsecurity` 为 `3.0.17`，编译参数为 `-I/usr/local/include -lmodsecurity`；原生分发器调用上游 `Transformation::instantiate("t:" + name)` 与 `transform`。Rust 侧通过工作区公开的 `modsec::Transformation::{TrimLeft,TrimRight}` 和 `apply_transformations`。本修订实测双侧填充输入十六进制 `2020706561722020`：左侧输出 `706561722020`，右侧输出 `202070656172`，两侧一致；单侧、空和普通标签亦与对应预期相符。负向控制检查另一边空格保留及未知兄弟操作不可用/不支持。仅为本地合成测量。
 `paired_report()` 返回内存报告；`write_report(PATH)` 仅写入显式指定的路径。
 默认不写入报告。这仍是有限的生产器 KAT，不代表语料覆盖。

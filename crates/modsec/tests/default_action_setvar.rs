@@ -91,11 +91,133 @@ fn phase_two_default_runs_only_when_phase_two_rule_matches() {
 }
 
 #[test]
-fn default_setvar_rejects_unsupported_targets_and_macro_values() {
-    for action in ["setvar:IP.fruit=apple", "setvar:TX.fruit=%{REQUEST_METHOD}"] {
-        let rules = format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{action}\"\n");
-        assert!(Engine.load(&rules).is_err(), "{action}");
+fn default_setvar_supports_runtime_macro_values_and_rejects_unsupported_targets() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+
+        "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.copy=%{TX.seed}\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:83031,phase:1,pass,nolog,setvar:TX.seed=pear\"\n",
+        "SecRule TX:copy \"@streq pear\" \"id:83032,phase:1,deny,status:432,log,msg:'observed %{TX.copy}'\"\n",
+    )).unwrap();
+    let mut hit = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 432,
+            rule_id: 83032
+        }
+    );
+    assert_eq!(hit.tx_get("TX.copy").unwrap(), Some(&b"pear"[..]));
+    assert!(
+        hit.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("observed pear"))
+    );
+    let mut miss = rules.transaction(Request::new("GET"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("TX.copy").unwrap(), None);
+
+    for action in ["setvar:IP.fruit=apple", "setvar:TX.fruit"] {
+        let source = format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{action}\"\n");
+        assert!(Engine.load(&source).is_err(), "{action}");
     }
+}
+
+#[test]
+fn runtime_default_macros_use_current_transaction_state_for_rules_and_actions() {
+    // Measured against unmodified v3.0.17: inherited defaults run after the
+    // explicit action on matching SecRule and SecAction, not at load time.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.copy=%{TX.seed}\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:83040,phase:1,pass,nolog,setvar:TX.seed=pear\"\n",
+            "SecAction \"id:83041,phase:1,pass,log,msg:'action copy [%{TX.copy}] seed [%{TX.seed}]'\"\n",
+            "SecRule TX:copy \"@streq pear\" \"id:83042,phase:1,pass,log,msg:'rule copy [%{TX.copy}]'\"\n",
+        ))
+        .unwrap();
+    for (method, expected) in [("POST", Some(&b"pear"[..])), ("GET", Some(&b""[..]))] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.copy").unwrap(), expected);
+        if method == "POST" {
+            assert!(
+                tx.messages()
+                    .iter()
+                    .any(|m| m.message.as_deref() == Some("action copy [pear] seed [pear]"))
+            );
+            assert!(
+                tx.messages()
+                    .iter()
+                    .any(|m| m.message.as_deref() == Some("rule copy [pear]"))
+            );
+        } else {
+            assert!(
+                tx.messages()
+                    .iter()
+                    .any(|m| m.message.as_deref() == Some("action copy [] seed []"))
+            );
+        }
+    }
+
+    // With no unconditional observer, the macro default remains unapplied on
+    // an ordinary-rule nonmatch (matching native nonmatch_only.conf).
+    let ordinary_only = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.copy=%{TX.seed}\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:83047,phase:1,pass,nolog,setvar:TX.seed=pear\"\n",
+        ))
+        .unwrap();
+    let mut hit = ordinary_only.transaction(Request::new("POST"));
+    hit.process_request_headers().unwrap();
+    assert_eq!(hit.tx_get("TX.copy").unwrap(), Some(&b"pear"[..]));
+    let mut nonmatch = ordinary_only.transaction(Request::new("GET"));
+    nonmatch.process_request_headers().unwrap();
+    assert_eq!(nonmatch.tx_get("TX.copy").unwrap(), None);
+
+    // A computed TX destination also uses the ordinary setvar expansion path.
+    let dynamic = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.%{TX.seed}=plum\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:83043,phase:1,pass,nolog,setvar:TX.seed=pear\"\n",
+            "SecRule TX:pear \"@streq plum\" \"id:83044,phase:1,pass,log,msg:'dynamic pear [%{TX.pear}]'\"\n",
+        ))
+        .unwrap();
+    let mut hit = dynamic.transaction(Request::new("POST"));
+    hit.process_request_headers().unwrap();
+    assert_eq!(hit.tx_get("TX.pear").unwrap(), Some(&b"plum"[..]));
+    assert!(
+        hit.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("dynamic pear [plum]"))
+    );
+    let mut fresh = dynamic.transaction(Request::new("GET"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.tx_get("TX.pear").unwrap(), None);
+
+    let action_only = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.copy=%{TX.seed}\"\n",
+            "SecAction \"id:83045,phase:1,pass,nolog,setvar:TX.seed=pear\"\n",
+            "SecRule TX:copy \"@streq pear\" \"id:83046,phase:2,pass,log,msg:'action copy [%{TX.copy}]'\"\n",
+        ))
+        .unwrap();
+    let mut action_tx = action_only.transaction(Request::new("GET"));
+    assert_eq!(
+        action_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(action_tx.tx_get("TX.copy").unwrap(), Some(&b"pear"[..]));
+    action_tx.process_request_body().unwrap();
+    assert!(
+        action_tx
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("action copy [pear]"))
+    );
 }
 
 #[test]

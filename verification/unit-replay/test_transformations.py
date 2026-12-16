@@ -34,6 +34,23 @@ class TransformationByteKAT(unittest.TestCase):
         self.assertEqual(observed, hashlib.sha1(binary).digest())
         self.assertNotEqual(observed, hashlib.sha1(r"\x80\x00A".encode()).digest())
 
+    def test_directional_trim_dispatch_and_negative_controls(self):
+        padded = b"  pear  "
+        self.assertEqual(self.apply("trimLeft", padded), b"pear  ")
+        self.assertEqual(self.apply("trimRight", padded), b"  pear")
+        self.assertNotEqual(self.apply("trimLeft", padded), self.apply("trim", padded))
+        self.assertNotEqual(self.apply("trimRight", padded), self.apply("trim", padded))
+        for name in ("trimLeft", "trimRight"):
+            for value in (b" pear", b"pear ", b"", b"pear"):
+                self.assertIsInstance(self.apply(name, value), bytes)
+        self.assertEqual(self.apply("trimLeft", b" pear"), b"pear")
+        self.assertEqual(self.apply("trimRight", b"pear "), b"pear")
+        self.assertEqual(self.apply("trimLeft", b"pear "), b"pear ")
+        self.assertEqual(self.apply("trimRight", b" pear"), b" pear")
+        self.assertEqual(self.apply("trimLeft", b"trim-unavailable-sibling"), b"trim-unavailable-sibling")
+        unsupported = subprocess.run([str(ROOT / "target/debug/modsec-unit-replay")], input=b"transform-trimSideways\t70656172\n", cwd=ROOT, capture_output=True, check=True).stdout
+        self.assertEqual(unsupported, b"unsupported_transformation\n")
+
     def test_merged_transforms_use_exact_byte_dispatch(self):
         self.assertEqual(self.apply("base64DecodeExt", b"pear"), bytes.fromhex("a5e6ab"))
         self.assertEqual(self.apply("base64DecodeExt", b"cGVhcg=="), b"pear")
