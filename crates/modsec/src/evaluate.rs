@@ -701,6 +701,25 @@ pub(super) fn request_headers(
                                 })
                                 .transpose()?
                                 .map(|value| vec![value])
+                        } else if selector.eq_ignore_ascii_case("RULE:msg") {
+                            rule.message
+                                .as_deref()
+                                .map(|value| {
+                                    state
+                                        .expand_message_with_request(
+                                            value.as_bytes(),
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                        )
+                                        .map(|expanded| crate::variables::Value {
+                                            key: Some(b"RULE:msg"),
+                                            bytes: std::borrow::Cow::Owned(expanded),
+                                        })
+                                        .map_err(TransactionError::State)
+                                })
+                                .transpose()?
+                                .map(|value| vec![value])
                         } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
