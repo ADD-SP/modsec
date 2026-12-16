@@ -2969,7 +2969,8 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
     assert!(no_ctl.request_body_error_message().is_none());
     assert!(no_ctl.messages().is_empty());
 
-    // An absent body and an explicitly empty body have no processor diagnostic.
+    // An absent body is not processed; an explicitly empty JSON document is
+    // accepted by the native JSON processor and publishes no parser diagnostic.
     let mut absent = rules.transaction(Request::new("POST").with_headers(&headers));
     absent.process_request_headers().unwrap();
     absent.process_request_body().unwrap();
@@ -2989,12 +2990,10 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
     );
     empty.process_request_headers().unwrap();
     empty.process_request_body().unwrap();
-    assert!(empty.request_body_error());
-    assert!(
-        empty
-            .request_body_error_message()
-            .is_some_and(|message| !message.is_empty())
-    );
+    assert!(!empty.request_body_error());
+    assert!(empty.request_body_error_message().is_none());
+    assert!(empty.messages().iter().any(|m| m.rule_id == 7111));
+    assert!(empty.messages().iter().all(|m| m.rule_id != 7108));
 }
 
 #[test]

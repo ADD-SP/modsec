@@ -1,0 +1,44 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CASE ordered LOAD 2
+TX 0 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[pear] tags=[default-pear][declared-pear][dup][updated-pear][dup][last]
+TX 1 POST connection=1 uri=1 headers=1 logging=1 count=0
+TX 2 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[pear] tags=[default-pear][declared-pear][dup][updated-pear][dup][last]
+CASE empty LOAD -1
+ERROR Rules error. File: <<reference missing or not informed>>. Line: 4. Column: 0. syntax error, unexpected end of file 
+CASE missing LOAD 1
+TX 0 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+TX 1 POST connection=1 uri=1 headers=1 logging=1 count=0
+TX 2 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+CASE before LOAD 1
+TX 0 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple][pear]
+TX 1 POST connection=1 uri=1 headers=1 logging=1 count=0
+TX 2 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple][pear]
+CASE nolog LOAD 1
+TX 0 GET connection=1 uri=1 headers=1 logging=1 count=0
+TX 1 POST connection=1 uri=1 headers=1 logging=1 count=0
+TX 2 GET connection=1 uri=1 headers=1 logging=1 count=0
+CASE direct_control LOAD 1
+TX 0 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+TX 1 POST connection=1 uri=1 headers=1 logging=1 count=0
+TX 2 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+CASE missing_operand LOAD -1
+ERROR Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 36. Expecting an action, got:  tag"
+CASE empty_actions LOAD -1
+ERROR Rules error. File: <<reference missing or not informed>>. Line: 4. Column: 0. syntax error, unexpected end of file 
+CASE fresh_dynamic LOAD 2
+TX 0 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[declared-GET][updated-GET]
+TX 1 POST connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[declared-POST][updated-POST]
+TX 2 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[declared-GET][updated-GET]
+CASE empty_missing_target LOAD -1
+ERROR Rules error. File: <<reference missing or not informed>>. Line: 4. Column: 0. syntax error, unexpected end of file 

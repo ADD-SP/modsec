@@ -1,0 +1,14 @@
+Local release source only; not a current online advisory assessment. No dependency introduced.
+CVE-2025-27110
+CVE-2026-30923
+CVE-2026-42268
+CVE-2026-52747
+CVE-2026-52761
+GHSA-2vqc-36qp-ccmw
+GHSA-4j47-8qcr-jf59
+GHSA-5m93-4h75-3p2w
+GHSA-5pww-8rfg-9crf
+GHSA-cxqf-vgrr-xxrv
+GHSA-jx3r-phvx-2jmj
+GHSA-qrch-pjfr-9g47
+GHSA-vmg8-j66p-vgvw

@@ -234,6 +234,7 @@ pub(super) fn request_headers(
     web_app_id: &str,
     _request_body_error: bool,
     request_body_error_message: Option<&str>,
+    request_body_processor_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
     audit_parts: &mut Option<Vec<crate::AuditLogPart>>,
     collections: &CollectionStore,
@@ -404,6 +405,7 @@ pub(super) fn request_headers(
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -487,6 +489,7 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -563,6 +566,7 @@ pub(super) fn request_headers(
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -831,11 +835,15 @@ pub(super) fn request_headers(
                                 crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
-                                    request_body_processor,
-                                    state.request_body_error(),
-                                    state.request_body_processor_error(),
-                                    request_body_error_message,
-                                    web_app_id,
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error: state.request_body_error(),
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
                                 )
                             }
                         } else if selector.eq_ignore_ascii_case("RULE:id") {
@@ -860,11 +868,15 @@ pub(super) fn request_headers(
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
                                 selector.as_bytes(),
-                                request_body_processor,
-                                state.request_body_error(),
-                                state.request_body_processor_error(),
-                                request_body_error_message,
-                                web_app_id,
+                                crate::variables::RequestVariableContext {
+                                    processor: request_body_processor,
+                                    request_body_error: state.request_body_error(),
+                                    request_body_processor_error: state
+                                        .request_body_processor_error(),
+                                    request_body_error_message,
+                                    request_body_processor_error_message,
+                                    web_app_id,
+                                },
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -904,6 +916,7 @@ pub(super) fn request_headers(
                                             .try_evaluate(candidate, operator_parameter)
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -1061,8 +1074,10 @@ pub(super) fn request_headers(
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                         crate::operators::negate(any, *negated)
-                    } else if matches!(operator, MethodOperator::UnconditionalMatch)
-                        && !has_candidate
+                    } else if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && !has_candidate
                     {
                         false
                     } else {
@@ -1125,6 +1140,7 @@ pub(super) fn request_headers(
                                         crate::extension::OperatorFailure::into_transaction_error,
                                     )?,
                                     MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -1231,6 +1247,7 @@ pub(super) fn request_headers(
                                     .evaluate(subject, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::NoMatch => false,
                                 MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -1262,8 +1279,10 @@ pub(super) fn request_headers(
                             }
                         }
                     }
-                    let yes = if matches!(operator, MethodOperator::UnconditionalMatch)
-                        && !has_candidate
+                    let yes = if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && !has_candidate
                     {
                         false
                     } else {
@@ -1347,11 +1366,15 @@ pub(super) fn request_headers(
                                 crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
-                                    request_body_processor,
-                                    state.request_body_error(),
-                                    state.request_body_processor_error(),
-                                    request_body_error_message,
-                                    web_app_id,
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error: state.request_body_error(),
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
                                 )
                                 .map_or(0, |values| values.len())
                             })
@@ -1413,6 +1436,7 @@ pub(super) fn request_headers(
                                 .evaluate(value, &rhs)
                                 .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -1436,8 +1460,10 @@ pub(super) fn request_headers(
                             .is_some(),
                         },
                     };
-                    let yes = if matches!(operator, MethodOperator::UnconditionalMatch)
-                        && value.is_none()
+                    let yes = if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && value.is_none()
                     {
                         false
                     } else {
@@ -1473,6 +1499,7 @@ pub(super) fn request_headers(
                                 .evaluate(value, &rhs)
                                 .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -1751,10 +1778,15 @@ pub(super) fn request_headers(
                 |text: &Option<String>| -> Result<Option<String>, TransactionError> {
                     text.as_ref()
                         .map(|text| {
-                            let with_body_error = text.replace(
-                                "%{REQBODY_ERROR_MSG}",
-                                request_body_error_message.unwrap_or(""),
-                            );
+                            let with_body_error = text
+                                .replace(
+                                    "%{REQBODY_ERROR_MSG}",
+                                    request_body_error_message.unwrap_or(""),
+                                )
+                                .replace(
+                                    "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                    request_body_processor_error_message.unwrap_or(""),
+                                );
                             let with_duration = state.project_duration_text(
                                 with_body_error.as_bytes(),
                                 process_cpu_start,
@@ -1787,10 +1819,15 @@ pub(super) fn request_headers(
                         if rule.chain {
                             return Ok(text.clone());
                         }
-                        let with_body_error = text.replace(
-                            "%{REQBODY_ERROR_MSG}",
-                            request_body_error_message.unwrap_or(""),
-                        );
+                        let with_body_error = text
+                            .replace(
+                                "%{REQBODY_ERROR_MSG}",
+                                request_body_error_message.unwrap_or(""),
+                            )
+                            .replace(
+                                "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                request_body_processor_error_message.unwrap_or(""),
+                            );
                         let with_duration = state.project_duration_text(
                             with_body_error.as_bytes(),
                             process_cpu_start,
@@ -2600,10 +2637,15 @@ pub(super) fn request_headers(
         let mut retained_tags_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
-                let with_body_error = template.replace(
-                    "%{REQBODY_ERROR_MSG}",
-                    request_body_error_message.unwrap_or(""),
-                );
+                let with_body_error = template
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
                 let with_duration = state.project_duration_text(
                     with_body_error.as_bytes(),
                     process_cpu_start,
@@ -2628,10 +2670,15 @@ pub(super) fn request_headers(
                 message
             };
             if let Some(template) = &rule.logdata {
-                let with_body_error = template.replace(
-                    "%{REQBODY_ERROR_MSG}",
-                    request_body_error_message.unwrap_or(""),
-                );
+                let with_body_error = template
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
                 // Ordinary retained logdata expands transaction-local body
                 // processor variables from the same state used by SecRule.
                 // In particular, an unset processor-error is empty, whereas
@@ -2973,6 +3020,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3017,6 +3065,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3057,6 +3106,7 @@ mod tests {
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
+                None,
                 None,
                 &mut None,
                 &mut None,
@@ -3160,6 +3210,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3240,6 +3291,7 @@ mod tests {
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
+                None,
                 None,
                 &mut None,
                 &mut None,

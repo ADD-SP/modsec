@@ -4,6 +4,20 @@ This directory defines the offline adaptation boundary for the supplied OWASP CR
 
 ## Source and inventory
 
+### Fixed startup declaration bridge
+
+`fixed_declaration.py` binds only the immutable checked-in startup-profile bytes
+to the checked-in `initial-profile-manifest.json` declaration (including its
+canonical declaration digest, ordered 28 file digests, and five trailing
+settings). Run `python3 verification/crs_offline/fixed_declaration.py` and
+`python3 -m unittest discover -s verification/crs_offline -p 'test_fixed_declaration.py'`.
+The bridge verifies fixed local metadata; it does not load selectable paths,
+read included CRS files, establish upstream provenance, or prove native reads,
+actual loading, or later-stage use. Generated-root and harness declarations
+remain separate. The supplied CRS tree and its provenance are unavailable in
+this checkout, so source-byte revalidation is unavailable. YAML/PyYAML is not
+a prerequisite for this metadata-only check.
+
 The supplied tree is `/opt/owasp-crs-4.31.0`; the mission pins it to CRS commit `af4996c059bb1bdfc269f685b5c816d33027f242`. The supplied directory has no `.git` metadata, so its commit identity cannot be verified locally. Before treating generated inventory as pinned-source evidence, verify the fixture tree against that commit in an authorized offline provenance process. Generate a deterministic inventory (relative paths, SHA-256, test IDs and stage counts) with:
 
 ```sh
@@ -367,3 +381,30 @@ native 公开 API 探针和 Rust 登记回读执行固定名称、哈希校验�
 并标明失败方。不会创建事务、输出规则/ID、接受配置路径或运行语料测试。
 当前本地执行结果为 10 个汇总字段均可用且相同；此观察仅适用于当前安装源码
 和配置。
+
+### Fixed-profile same-load metadata association
+
+`same_load.py` exposes `same_load(profile, inventory, run_id, receipts)` for a
+reporting-only join of the immutable fixed declaration to externally collected,
+per-producer load receipts. A receipt must repeat the run identifier, canonical
+source root, fixed declaration SHA-256, producer, measured load-instance ID and
+observations. Different instances stay separate even for identical profile
+bytes. `native_read_receipts` is rejected until a validated receipt schema exists; current clients provide none, so source-read evidence remains `unavailable` and is never synthesized from manifest entries.
+Effective settings and provenance remain unavailable unless separately measured.
+This does not attribute transactions, prove source reads, or claim multiple loads
+are one load. It accepts only the fixed profile (2165 bytes; SHA-256
+`0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`).
+
+Run metadata KATs with `python3 -m unittest discover -s verification/crs_offline
+-p 'test_same_load.py'`. These use synthetic receipts plus the actual fixed
+profile declaration; they establish join behavior, not an engine load or CRS
+compatibility. No fixture corpus is emitted.
+
+`python3 verification/crs_offline/actual_same_load.py` is the bounded actual
+load-only demonstration: it invokes the existing fixed-profile Rust and native
+clients once each, records their process-scoped load-instance identifiers and
+allowlisted aggregate observations, and joins them to this declaration. The
+Rust client reports its existing 29-read count and verified root-byte match;
+this adapter does not expose per-source bytes. Native source-read receipts and
+transaction provenance remain unavailable. These are two separate loads, not
+one shared load. The report emits only aggregate metadata and digests.

@@ -1,5 +1,13 @@
 # 离线 CRS 回归适配器
 
+## 固定启动声明桥接
+
+`fixed_declaration.py` 仅将不可变的已批准启动配置字节绑定到已检入的
+`initial-profile-manifest.json` 声明（包括规范化声明摘要、按序 28 个文件摘要及末尾五项设置）。运行
+`python3 verification/crs_offline/fixed_declaration.py` 和
+`python3 -m unittest discover -s verification/crs_offline -p 'test_fixed_declaration.py'`。
+此工具只验证固定本地元数据；不提供可选路径加载、不读取被包含的 CRS 文件，也不证明上游来源、原生读取、实际加载或后续阶段使用。生成根与测试框架声明保持独立。本检出中没有提供 CRS 树及其来源证明，因此无法重新核验源文件字节。此元数据检查不依赖 YAML/PyYAML。
+
 ## replay 源身份（仅本地合成验证）
 
 `replay.py` 每次调用只读取一次夹具字节，并将同一不可变字节串同时交给解析器和 SHA-256 证据字段。源路径须位于所选证据根目录下，报告（包括每个阶段身份）使用相对路径；缺失或越出目录的路径会明确失败。不同子目录中同名文件因此仍可区分。CLI 以当前目录为证据根目录；请从该目录传入相对夹具路径。程序调用可指定 `root`；省略时，现有入口统一以文件系统根目录（`/`）为证据根，保留完整目录身份。缺失或重复 `test_id` 会拒绝；`--ordinal N` 可按零起始位置选择且必须标签匹配。合成水果标签 stub-runner KAT 仅验证此身份边界，不读取语料、不证明兼容性，也不授权重放官方数据。
@@ -210,3 +218,10 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 收据会使观测不能用于规则 ID 或断言。未声明 load identity 的旧阶段仍可报告，但绑定
 状态明确为不可用。有效测量和配置声明存在性是不同证据；缺失、明确未设置、未知及
 实测为 false 不得混为一谈。
+
+### 固定配置的同次加载元数据关联
+
+`same_load.py` 提供 `same_load(profile, inventory, run_id, receipts)`，仅将不可变固定声明与外部采集的逐实现加载回执进行报告关联。回执须包含运行标识、规范源根目录、固定声明 SHA-256、实现方、实测加载实例 ID 和观测。同一配置字节的不同实例仍分别记录。`native_read_receipts` 在加入经过验证的回执模式前会被拒绝；现有客户端不提供此类回执，因此原生源读取证据明确为 `unavailable`，不会从清单伪造。除非另行实测，有效设置和来源信息仍不可用。本工具不关联事务、不证明源文件读取，也不声称多次加载是同一次加载。仅接受固定配置（2165 字节，SHA-256 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`）。
+
+运行元数据 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`。测试使用合成回执和实际固定配置声明，只验证关联逻辑，不证明引擎加载或 CRS 兼容性；不会输出规则语料。
+运行 `python3 verification/crs_offline/actual_same_load.py` 可执行有界的真实仅加载演示：分别调用现有固定配置 Rust 与 native 客户端各一次，记录进程级加载实例标识及允许的汇总观测，并关联到固定声明。Rust 客户端报告现有的 29 次读取计数和根文件字节匹配结果；此适配器不暴露逐文件字节。Native 源文件读取收据及事务来源仍不可用。这是两次独立加载，并非同一次共享加载。报告仅输出汇总元数据和摘要。

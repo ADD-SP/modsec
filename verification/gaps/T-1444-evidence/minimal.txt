@@ -1,0 +1,4 @@
+=== minimal
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit'"
+SecRuleUpdateActionById 85101 "tag:'apple'"

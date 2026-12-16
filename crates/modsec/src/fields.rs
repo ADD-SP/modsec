@@ -236,10 +236,6 @@ impl<'a> Request<'a> {
         self
     }
 
-    pub(crate) fn xml_arguments(&self) -> Option<&'a [Argument<'a>]> {
-        self.xml_arguments
-    }
-
     pub(crate) fn with_xml_arguments(mut self, args: &'a [Argument<'a>]) -> Self {
         self.xml_arguments = Some(args);
         self
@@ -253,6 +249,22 @@ impl<'a> Request<'a> {
             (None, Some(form)) => ArgumentView::Form(form),
             (None, None) => ArgumentView::Query(self.arguments),
         }
+    }
+
+    /// Borrow every ordinary member exposed by the combined ARGS projection.
+    /// Query/form retain their established order; generated body members follow them.
+    pub(crate) fn combined_argument_slices(&self) -> Vec<&'a [Argument<'a>]> {
+        let mut slices = match self.argument_view() {
+            ArgumentView::Query(args) | ArgumentView::Form(args) => vec![args],
+            ArgumentView::Combined { query, form } => vec![query, form],
+        };
+        if let Some(args) = self.json_arguments {
+            slices.push(args);
+        }
+        if let Some(args) = self.xml_arguments {
+            slices.push(args);
+        }
+        slices
     }
 
     /// Attach request-body bytes by borrow. `Some(&[])` denotes a present empty body.
@@ -445,6 +457,25 @@ impl<'a> Request<'a> {
         self.response_headers
     }
 
+    /// Return the effective response media-type token used by scalar
+    /// `RESPONSE_CONTENT_TYPE` resolution. Duplicate header collection
+    /// members remain available through `response_headers`; the scalar uses
+    /// the last matching field, as does the v3.0.17 public transaction API.
+    pub(crate) fn response_content_type(&self) -> Option<&'a [u8]> {
+        self.response_headers.and_then(|headers| {
+            headers
+                .iter()
+                .rfind(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|header| {
+                    header
+                        .value
+                        .split(|byte| *byte == b';')
+                        .next()
+                        .unwrap_or_default()
+                })
+        })
+    }
+
     /// Response body bytes, or `None` when not supplied.
     pub fn response_body(&self) -> Option<&'a [u8]> {
         self.response_body
@@ -481,20 +512,24 @@ impl<'a> Request<'a> {
 
     /// URI path bytes before the first `?`, or the full URI if absent.
     pub fn uri_path(&self) -> Option<&'a [u8]> {
-        Some(
-            self.uri
-                .split(|byte| *byte == b'?')
-                .next()
-                .unwrap_or(self.uri),
-        )
+        let uri = self.uri_semantic();
+        Some(uri.split(|byte| *byte == b'?').next().unwrap_or(uri))
+    }
+
+    /// Ordinary request-target semantic projection; caller bytes remain in `uri`.
+    pub(crate) fn uri_semantic(&self) -> &'a [u8] {
+        self.uri
+            .split(|byte| *byte == b'#')
+            .next()
+            .unwrap_or(self.uri)
     }
 
     /// URI query bytes after the first `?`, without the delimiter.
     pub fn uri_query(&self) -> Option<&'a [u8]> {
-        self.uri
-            .iter()
+        let uri = self.uri_semantic();
+        uri.iter()
             .position(|byte| *byte == b'?')
-            .map(|i| &self.uri[i + 1..])
+            .map(|i| &uri[i + 1..])
     }
 }
 

@@ -1,35 +1,15 @@
-# Keyed header-name macros
+# Keyed header macros
 
-`REQUEST_HEADERS_NAMES:<key>` and `RESPONSE_HEADERS_NAMES:<key>` are keyed
-lookups over the corresponding retained header names. They produce the stored
-header-name bytes (not the value), preserve the spelling of the matching
-header, and produce an empty byte string when the key is absent. Key matching
-is ASCII case-insensitive. Response header names are not available during
-request-header processing; evaluate them in a response-capable phase.
+`REQUEST_HEADERS_NAMES:<key>` and `RESPONSE_HEADERS_NAMES:<key>` return the stored name of a case-insensitive matching header; `REQUEST_HEADERS:<key>` and `RESPONSE_HEADERS:<key>` return its value. If multiple retained headers match, ordinary keyed macro interpolation selects the **last matching header in supplied order**. Name macros preserve that member's original spelling. A missing key expands to empty bytes; a present empty value also expands to empty bytes, so use the collection count when presence matters. Header members are not removed, reordered, or collapsed: counts and direct variable selectors retain their separate collection/candidate behavior.
 
-The expansion is available in retained rule `msg`/`logdata` metadata and in
-`setvar` RHS values. A later rule can read a TX value assigned by an earlier
-rule. Each transaction retains its own request and response headers.
+The rule-message/logdata and `setvar` macro expansion follows this priority, and a later rule can read the assigned TX value. Request families are available after request headers; response families are read after response headers are attached in a response-capable phase. This scalar interpolation rule does not alter unkeyed macros, direct SecRule candidate selection, or `RESPONSE_CONTENT_TYPE`.
 
-The Rust integration regression is
-`cargo test -p modsec --test header_name_selectors --locked`; retained request
-message/logdata and TX behavior is additionally covered by
-`rule_messages::keyed_header_name_macros_expand_in_retained_logdata_and_tx_assignment`.
-The selector tests also ensure a header value that resembles a name is not
-mistaken for the selected header key.
+The Rust regression target is `cargo test -p modsec --test rule_messages --locked`; keyed selector and collection behavior remains covered by `cargo test -p modsec --test header_name_selectors --locked` and its existing tests. Paired v3.0.17 public API reproduction and its explicit scope are recorded at `verification/gaps/HEADER-KEYED-MACRO-DUPLICATE-001.md`.
 
 ## 中文
 
-`REQUEST_HEADERS_NAMES:<key>` 和 `RESPONSE_HEADERS_NAMES:<key>` 分别对保留的
-请求头名和响应头名进行键查询。结果是匹配头名的原始字节（不是头值），并保留
-实际头名的大小写；键不存在时结果为空字节串。键匹配不区分 ASCII 大小写。
-请求头阶段尚无响应头名；应在可读取响应数据的阶段求值。
+`REQUEST_HEADERS_NAMES:<key>` 和 `RESPONSE_HEADERS_NAMES:<key>` 返回大小写不敏感匹配头部的已存储名称；`REQUEST_HEADERS:<key>` 和 `RESPONSE_HEADERS:<key>` 返回其值。多个保留头部匹配时，普通键控宏插值选择**输入顺序中最后一个匹配项**。名称宏保留该成员原始拼写。键不存在时展开为空字节；已存在但值为空时也展开为空字节，因此需要判断是否存在时应使用集合计数。头部成员不会被删除、重排或合并：计数和直接变量选择器保留各自的集合/候选行为。
 
-该宏可用于保留的规则 `msg`/`logdata` 元数据以及 `setvar` 右值。后续规则可以
-读取前一规则写入 TX 的值。每个事务独立保留自己的请求头和响应头。
+规则消息/logdata 和 `setvar` 宏展开采用此优先级，后续规则可读取赋入的 TX 值。请求头系列在请求头处理后可用；响应头系列应在响应头已附加后的响应阶段读取。此标量插值规则不改变无键宏、直接 SecRule 候选选择或 `RESPONSE_CONTENT_TYPE`。
 
-Rust 集成回归命令为
-`cargo test -p modsec --test header_name_selectors --locked`；保留的请求消息、
-logdata 和 TX 行为另由
-`rule_messages::keyed_header_name_macros_expand_in_retained_logdata_and_tx_assignment`
-覆盖。选择器测试也验证：内容恰好像头名的头值不能冒充匹配的头名。
+Rust 回归目标为 `cargo test -p modsec --test rule_messages --locked`；键控选择器和集合行为仍由 `cargo test -p modsec --test header_name_selectors --locked` 及其既有测试覆盖。v3.0.17 公共 API 配对复现及其明确范围记录于 `verification/gaps/HEADER-KEYED-MACRO-DUPLICATE-001.md`。

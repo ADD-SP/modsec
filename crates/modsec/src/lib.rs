@@ -961,6 +961,7 @@ enum MethodOperator {
     /// A prepared operator and its shared compiled parameter-independent state.
     Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
+    NoMatch,
     String(StringOperator),
     Numeric(NumericOperator),
     Phrase(phrase::PhraseMatcher),
@@ -1565,6 +1566,7 @@ impl RuleSet {
             request_body_argument_origin: None,
             request_body_error: false,
             request_body_error_message: None,
+            request_body_processor_error_message: Some(String::new()),
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_unmatched_boundary: None,
@@ -3186,6 +3188,8 @@ pub struct Transaction<'s, 'r> {
     request_body_processor: String,
     request_body_error: bool,
     request_body_error_message: Option<String>,
+    // v3.0.17 publishes this named variable as one scalar even while empty.
+    request_body_processor_error_message: Option<String>,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     request_body_argument_origin: Option<ParsedArgumentOrigin>,
@@ -4270,6 +4274,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
+            self.request_body_processor_error_message.as_deref(),
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
@@ -4420,6 +4425,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
+            self.request_body_processor_error_message.as_deref(),
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
@@ -4648,10 +4654,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && !decision.inbound_data_error()
             && self.request.request_body().is_some()
         {
-            match request_body::parse_json_arguments(
-                decision.inspected_body(),
-                self.ruleset.request_body_json_depth_limit,
-            ) {
+            let inspected_body = decision.inspected_body();
+            // ModSecurity's JSON processor accepts a present zero-byte body as
+            // an empty document rather than a JSON parser failure.
+            let parsed = if inspected_body.is_empty() {
+                Ok(Vec::new())
+            } else {
+                request_body::parse_json_arguments(
+                    inspected_body,
+                    self.ruleset.request_body_json_depth_limit,
+                )
+            };
+            match parsed {
                 Ok(mut arguments) => {
                     // The configured limit applies to the combined query+JSON
                     // argument collection. Retain the permitted prefix while
@@ -4676,7 +4690,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 Err(error) => {
                     self.state.set_request_body_processor_error(true);
                     self.request_body_error = true;
-                    self.request_body_error_message = Some(error);
+                    // serde_json labels incomplete input differently from the
+                    // native parser. Preserve the measured v3.0.17 diagnostic
+                    // for its EOF class without conflating it with policy errors.
+                    let parser_message = if error.ends_with("Unexpected end of file") {
+                        "parse error: premature EOF".to_owned()
+                    } else {
+                        error.to_string()
+                    };
+                    let message = format!("JSON parsing error: {parser_message}\n");
+                    self.request_body_processor_error_message = Some(message.clone());
+                    self.request_body_error_message = Some(message);
                 }
             }
         }
@@ -5256,9 +5280,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .without_response_body()
         } else if phase == 3 {
             request.without_response_body()
-        } else if phase == 5 && !self.response_body_processed {
-            // Host-staged bytes become rule-visible only after phase four actually
-            // processed them; merely supplying bytes must not expose them to logging.
+        } else if phase == 5
+            && !self.response_body_processed
+            && (self.response_body_phase_entered
+                || self.response_body_snapshot.is_none()
+                || !self.response_body_submission_selected)
+        {
+            // Without a phase-four call, an absent/unsubmitted body remains
+            // unavailable to direct logging-phase selectors.
             request.without_response_body()
         } else {
             request
@@ -5287,6 +5316,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
+            self.request_body_processor_error_message.as_deref(),
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
@@ -6830,6 +6860,65 @@ mod body_declaration_case_tests {
         let error = Engine.load("SecRequestBodyLimti 10\n").unwrap_err();
         assert_eq!(error.kind(), LoadErrorKind::Syntax);
         assert_eq!(error.line(), 1);
+    }
+}
+
+#[cfg(test)]
+mod processor_error_message_state_tests {
+    use super::{Engine, Header, Request};
+
+    fn assert_state(body: &'static [u8], is_parse_error: bool) {
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\nSecRequestBodyAccess On\n",
+                "SecAction \"id:991901,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            ))
+            .unwrap();
+        let request = Request::with_uri(b"POST", b"/fruit")
+            .with_headers(&[Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            }])
+            .with_request_body(body);
+        let mut transaction = rules.transaction(request);
+        assert_eq!(
+            transaction.request_body_processor_error_message.as_deref(),
+            Some("")
+        );
+        transaction.process_request_headers().unwrap();
+        assert_eq!(
+            transaction.request_body_processor_error_message.as_deref(),
+            Some("")
+        );
+        transaction.process_request_body().unwrap();
+        if is_parse_error {
+            let expected = "JSON parsing error: parse error: premature EOF\n";
+            assert_eq!(transaction.request_body_processor_error(), Some(true));
+            assert_eq!(
+                transaction.request_body_processor_error_message.as_deref(),
+                Some(expected)
+            );
+            assert_eq!(
+                transaction.request_body_error_message.as_deref(),
+                Some(expected)
+            );
+        } else {
+            assert_eq!(transaction.request_body_processor_error(), Some(false));
+            assert_eq!(
+                transaction.request_body_processor_error_message.as_deref(),
+                Some("")
+            );
+            assert!(transaction.request_body_error_message.is_none());
+        }
+    }
+
+    #[test]
+    fn processor_message_scalar_is_empty_on_success_and_published_on_eof_error() {
+        for body in [br#"{"fruit":"pear"}"#.as_slice(), b""] {
+            assert_state(body, false);
+        }
+
+        assert_state(br#"{"fruit":"#, true);
     }
 }
 

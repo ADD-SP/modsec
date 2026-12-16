@@ -1,0 +1,5 @@
+32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]

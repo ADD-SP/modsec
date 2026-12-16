@@ -1,0 +1,13 @@
+text/plain-empty	text/plain	
+text/plain-below	text/plain	pear
+text/plain-at	text/plain	peach
+text/plain-above	text/plain	banana
+text/plain-fresh	text/plain	pear
+application/octet-stream-empty	application/octet-stream	
+application/octet-stream-below	application/octet-stream	pear
+application/octet-stream-at	application/octet-stream	peach
+application/octet-stream-above	application/octet-stream	banana
+application/octet-stream-fresh	application/octet-stream	pear
+selected-after-unselected	text/plain	pear
+selected-no-append	text/plain	
+unselected-no-append	application/octet-stream	

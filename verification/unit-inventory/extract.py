@@ -9,7 +9,8 @@ from pathlib import Path
 CATEGORIES = ("operators", "transformations")
 
 
-def extract(fixture_root: Path, source_revision: str | None = None) -> tuple[list[dict], list[dict], dict]:
+def extract(fixture_root: Path, source_revision: str | None = None,
+            include_paths: set[str] | None = None) -> tuple[list[dict], list[dict], dict]:
     """Return legacy case/source rows and a lossless discovery ledger.
 
     `sources` remains the historical list format; the structured ledger accounts
@@ -27,6 +28,8 @@ def extract(fixture_root: Path, source_revision: str | None = None) -> tuple[lis
             if not category_root.is_dir():
                 raise OSError("category root is missing or not a directory")
             paths = sorted(category_root.rglob("*.json"), key=lambda p: p.relative_to(root).as_posix())
+            if include_paths is not None:
+                paths = [p for p in paths if p.relative_to(root).as_posix() in include_paths]
         except OSError as error:
             root_record.update(status="enumeration_error", enumeration_error=f"{type(error).__name__}: {error}")
             files.append(root_record)

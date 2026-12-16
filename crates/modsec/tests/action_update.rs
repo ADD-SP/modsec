@@ -50,6 +50,75 @@ fn malformed_or_unsupported_update_is_rejected() {
 }
 
 #[test]
+fn tag_updates_append_after_declared_and_inherited_tags_and_expand_per_event() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,tag:'inherited-%{REQUEST_METHOD}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42370,phase:1,pass,msg:'event',tag:'declared',tag:'dup'\"\n",
+        "SecRuleUpdateActionById 42370 \"tag:'added-%{REQUEST_METHOD}',tag:'dup'\"\n",
+        "SecRuleUpdateActionById 42370 \"tag:'last'\"\n",
+    )).unwrap();
+    for method in ["GET", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()[0].tags,
+            [
+                format!("inherited-{method}"),
+                "declared".into(),
+                "dup".into(),
+                format!("added-{method}"),
+                "dup".into(),
+                "last".into(),
+            ]
+        );
+    }
+}
+
+#[test]
+fn tag_update_is_a_noop_for_missing_id_and_rejects_empty_or_missing_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42371,phase:1,pass,msg:'event'\"\n",
+            "SecRuleUpdateActionById 99999 \"tag:'unused'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages()[0].tags.is_empty());
+
+    for update in ["tag:''", "tag"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRuleUpdateActionById 42371 \\\"{update}\\\"\nSecRule REQUEST_METHOD \\\"@streq GET\\\" \\\"id:42371,phase:1,pass\\\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {update}");
+    }
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRuleUpdateActionById 99998 \"tag:''\"\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn updated_tags_expand_after_rule_actions_and_nolog_hides_the_record() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42372,phase:1,pass,log,msg:'event',setvar:tx.label=pear,tag:'declared-%{TX.label}'\"\n",
+        "SecRuleUpdateActionById 42372 \"tag:'updated-%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:42373,phase:1,pass,nolog,tag:'hidden'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].tags, ["declared-pear", "updated-pear"]);
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+}
+
+#[test]
 fn explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved() {
     let rules = Engine
         .load(concat!(

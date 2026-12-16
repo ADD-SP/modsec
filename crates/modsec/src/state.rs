@@ -746,7 +746,8 @@ impl TransactionState {
             // member. Values are copied as bytes; no UTF-8 conversion occurs
             // until the public, string-valued RuleMessage projection.
             if let Some((family, member)) = reference.split_once(':')
-                && (family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                && (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
                     || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                     || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
             {
@@ -754,25 +755,41 @@ impl TransactionState {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
                 let header = request.and_then(|request| {
-                    if family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES") {
+                    if family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                        || family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                    {
                         request
                             .headers()
                             .iter()
+                            .rev()
                             .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
                     } else {
                         request.response_headers().and_then(|headers| {
                             headers
                                 .iter()
+                                .rev()
                                 .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
                         })
                     }
                 });
                 if let Some(header) = header {
-                    if family.eq_ignore_ascii_case("RESPONSE_HEADERS") {
+                    if family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                        || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                    {
                         output.extend_from_slice(header.value);
                     } else {
                         output.extend_from_slice(header.name);
                     }
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // In message/logdata interpolation, an unavailable response-body
+            // view is an empty value. This is distinct from rule-target
+            // resolution, where an unavailable body has no values to match.
+            if reference.eq_ignore_ascii_case("RESPONSE_BODY") {
+                if let Some(body) = request.and_then(crate::Request::response_body) {
+                    output.extend_from_slice(body);
                 }
                 remaining = &after[end + 1..];
                 continue;
@@ -793,16 +810,7 @@ impl TransactionState {
                         output.extend_from_slice(protocol);
                     }
                 } else if reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE") {
-                    if let Some(header) = request.response_headers().and_then(|headers| {
-                        headers
-                            .iter()
-                            .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                    }) {
-                        let token = header
-                            .value
-                            .split(|byte| *byte == b';')
-                            .next()
-                            .unwrap_or_default();
+                    if let Some(token) = request.response_content_type() {
                         output.extend_from_slice(token);
                     }
                 } else if let Some(status) = request.response_status() {
@@ -835,7 +843,7 @@ impl TransactionState {
                         return Err(StateError::MissingVariable(reference.to_owned()));
                     }
                 } else if reference.eq_ignore_ascii_case("REQUEST_URI") {
-                    output.extend_from_slice(&crate::variables::decode_uri(request.uri()));
+                    output.extend_from_slice(&crate::variables::decode_uri(request.uri_semantic()));
                 } else if reference.eq_ignore_ascii_case("REQUEST_URI_RAW") {
                     output.extend_from_slice(request.uri());
                 } else if reference.eq_ignore_ascii_case("QUERY_STRING") {
@@ -1025,14 +1033,11 @@ impl TransactionState {
                 let arguments: Vec<&crate::Argument<'_>> = match source {
                     Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
                     Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
-                    None => match req.argument_view() {
-                        crate::ArgumentView::Query(args) | crate::ArgumentView::Form(args) => {
-                            args.iter().collect()
-                        }
-                        crate::ArgumentView::Combined { query, form } => {
-                            query.iter().chain(form).collect()
-                        }
-                    },
+                    None => req
+                        .combined_argument_slices()
+                        .into_iter()
+                        .flat_map(|args| args.iter())
+                        .collect(),
                 };
                 if let Some(value) = arguments
                     .into_iter()

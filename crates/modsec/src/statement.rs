@@ -208,12 +208,7 @@ peg::parser! {
 pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     let (start, keyword_end, body, end) =
         statement::declaration(source).map_err(|e| ParseError {
-            offset: source
-                .split_inclusive('\n')
-                .take(e.location.line.saturating_sub(1))
-                .map(str::len)
-                .sum::<usize>()
-                + e.location.column.saturating_sub(1),
+            offset: e.location.offset.min(source.len()),
         })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
@@ -417,12 +412,7 @@ pub(crate) fn parse_remove_by_msg_selector(source: &str) -> Result<&str, ParseEr
 /// Parse one generated-lexer logical line as a `SecAction` statement.
 pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
     let (start, end) = statement::sec_action(source).map_err(|e| ParseError {
-        offset: source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1),
+        offset: e.location.offset.min(source.len()),
     })?;
     Ok(SecAction {
         actions: &source[start..end],
@@ -433,12 +423,7 @@ pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
 /// Parse one generated-lexer logical line as a `SecRule` statement.
 pub fn parse(source: &str) -> Result<SecRule<'_>, ParseError> {
     let (ts, te, os, oe, as_, ae) = statement::sec_rule(source).map_err(|e| ParseError {
-        offset: source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1),
+        offset: e.location.offset.min(source.len()),
     })?;
     Ok(SecRule {
         targets: source[ts..te].trim().trim_matches('"'),
@@ -654,6 +639,43 @@ mod tests {
             let error = parse(input).unwrap_err();
             assert!(error.offset <= input.len());
         }
+    }
+
+    #[test]
+    fn sec_rule_errors_keep_peg_byte_offsets_after_utf8_and_line_endings() {
+        // The former line/column reconstruction counted Unicode scalar values
+        // in the column, shifting these offsets left of PEG's byte location.
+        // Keep ASCII and UTF-8 examples paired so this guards the regression,
+        // rather than merely checking that an offset happens to be in bounds.
+        for (target, newline) in [
+            ("REQUEST_METHOD", "\n"),
+            ("\"apple\"", "\n"),
+            ("\"🍎\"", "\n"),
+            ("\"🍐\"", "\r\n"),
+        ] {
+            let input = format!("SecRule {target}{newline}\"@streq GET");
+            let error = parse(&input).expect_err("unterminated final action must fail");
+            assert_eq!(error.offset, input.len(), "input={input:?}");
+            assert!(input.is_char_boundary(error.offset));
+        }
+
+        let input = "SecRule \"🍎\" \"@streq GET\" \"id:1,phase:1,pass\" trailing";
+        let error = parse(input).expect_err("trailing token must fail");
+        assert!(error.offset > input.find("🍎").unwrap() + "🍎".len());
+        assert!(error.offset <= input.len());
+        assert!(input.is_char_boundary(error.offset));
+        let peg_error = statement::sec_rule(input).unwrap_err();
+        let reconstructed = input
+            .split_inclusive('\n')
+            .take(peg_error.location.line.saturating_sub(1))
+            .map(str::len)
+            .sum::<usize>()
+            + peg_error.location.column.saturating_sub(1);
+        assert!(
+            reconstructed < error.offset,
+            "old character-column mapping {reconstructed} should precede PEG byte offset {}",
+            error.offset
+        );
     }
 
     #[test]

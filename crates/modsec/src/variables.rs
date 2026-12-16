@@ -3,7 +3,7 @@
 //! Results borrow directly from the request. A missing collection is `None`;
 //! a present collection with no members is `Some` containing an empty slice.
 
-use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
+use crate::{Argument, CookieHeaders, Header, Request};
 use std::borrow::Cow;
 use std::{error::Error, fmt, time::SystemTime};
 
@@ -82,6 +82,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_ERROR",
         "REQBODY_PROCESSOR_ERROR",
         "REQBODY_ERROR_MSG",
+        "REQBODY_PROCESSOR_ERROR_MSG",
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
         "REQUEST_METHOD",
@@ -176,6 +177,16 @@ pub struct Value<'a> {
     pub bytes: Cow<'a, [u8]>,
 }
 
+/// Transaction-local metadata supplied while resolving named variables.
+pub(crate) struct RequestVariableContext<'a> {
+    pub(crate) processor: &'a str,
+    pub(crate) request_body_error: Option<bool>,
+    pub(crate) request_body_processor_error: Option<bool>,
+    pub(crate) request_body_error_message: Option<&'a str>,
+    pub(crate) request_body_processor_error_message: Option<&'a str>,
+    pub(crate) web_app_id: &'a str,
+}
+
 /// Resolve supported request variables without copying or text decoding.
 ///
 /// Collection member order and multiplicity are retained. Names are matched
@@ -225,7 +236,18 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "", Some(false), None, None)
+        Self::resolve_with_processor(
+            request,
+            selector,
+            RequestVariableContext {
+                processor: "",
+                request_body_error: Some(false),
+                request_body_processor_error: None,
+                request_body_error_message: None,
+                request_body_processor_error_message: Some(""),
+                web_app_id: "",
+            },
+        )
     }
 
     /// Fallible request-variable resolution for hosts that need clock errors.
@@ -292,35 +314,21 @@ impl RequestVariables {
     pub(crate) fn resolve_with_web_app_id<'a>(
         request: &'a Request<'_>,
         selector: &[u8],
-        processor: &'a str,
-        request_body_error: Option<bool>,
-        request_body_processor_error: Option<bool>,
-        request_body_error_message: Option<&'a str>,
-        web_app_id: &'a str,
+        context: RequestVariableContext<'a>,
     ) -> Option<Vec<Value<'a>>> {
         if selector.eq_ignore_ascii_case(b"WEBAPPID") {
             return Some(vec![Value {
                 key: None,
-                bytes: Cow::Borrowed(web_app_id.as_bytes()),
+                bytes: Cow::Borrowed(context.web_app_id.as_bytes()),
             }]);
         }
-        Self::resolve_with_processor(
-            request,
-            selector,
-            processor,
-            request_body_error,
-            request_body_processor_error,
-            request_body_error_message,
-        )
+        Self::resolve_with_processor(request, selector, context)
     }
 
     pub(crate) fn resolve_with_processor<'a>(
         request: &'a Request<'_>,
         selector: &[u8],
-        processor: &'a str,
-        request_body_error: Option<bool>,
-        request_body_processor_error: Option<bool>,
-        request_body_error_message: Option<&'a str>,
+        context: RequestVariableContext<'a>,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
@@ -438,14 +446,14 @@ impl RequestVariables {
             }])
         };
         match name {
-            b"REQBODY_ERROR" => one(match request_body_error {
+            b"REQBODY_ERROR" => one(match context.request_body_error {
                 Some(true) => b"1",
                 Some(false) => b"0",
                 None => b"",
             }),
             // Kept as an independent native variable. Transaction-level
             // processor status is threaded separately from REQBODY_ERROR.
-            b"REQBODY_PROCESSOR_ERROR" => match request_body_processor_error {
+            b"REQBODY_PROCESSOR_ERROR" => match context.request_body_processor_error {
                 Some(true) => one(b"1"),
                 Some(false) => one(b"0"),
                 None => one(b""),
@@ -459,12 +467,16 @@ impl RequestVariables {
                     bytes: Cow::Owned(seconds.to_string().into_bytes()),
                 }])
             }
-            b"REQBODY_ERROR_MSG" => request_body_error_message
+            b"REQBODY_ERROR_MSG" => context
+                .request_body_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
+            b"REQBODY_PROCESSOR_ERROR_MSG" => context
+                .request_body_processor_error_message
+                .and_then(|message| one(message.as_bytes())),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
-                bytes: Cow::Borrowed(processor.as_bytes()),
+                bytes: Cow::Borrowed(context.processor.as_bytes()),
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             b"MULTIPART_NAME" => Some(multipart_name_values(request, None)),
@@ -542,13 +554,7 @@ impl RequestVariables {
             // trimming its bytes. Whitespace around the token is observable.
             b"RESPONSE_CONTENT_TYPE" => Some(vec![Value {
                 key: None,
-                bytes: Cow::Borrowed(request.response_headers().map_or(&[][..], |headers| {
-                    let value = headers
-                        .iter()
-                        .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                        .map_or(&[][..], |header| header.value);
-                    value.split(|byte| *byte == b';').next().unwrap_or_default()
-                })),
+                bytes: Cow::Borrowed(request.response_content_type().unwrap_or_default()),
             }]),
             // This is the length of the response body supplied for inspection,
             // not the potentially unrelated Content-Length response header.
@@ -566,11 +572,11 @@ impl RequestVariables {
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
             b"SERVER_NAME" => request.server_name().and_then(one),
-            // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
-            // RAW remains the caller-supplied request target byte-for-byte.
+            // The URI argument is a request-target string: fragments are not
+            // part of its semantic URI projection. RAW preserves caller bytes.
             b"REQUEST_URI" => Some(vec![Value {
                 key: None,
-                bytes: Cow::Owned(decode_uri(request.uri())),
+                bytes: Cow::Owned(decode_uri(request.uri_semantic())),
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
             // REQUEST_URI_PATH is the native engine's separately exposed raw
@@ -899,23 +905,8 @@ fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<
         .collect()
 }
 
-fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
-    match view {
-        ArgumentView::Query(query) => vec![query],
-        ArgumentView::Form(form) => vec![form],
-        ArgumentView::Combined { query, form } => vec![query, form],
-    }
-}
-
 fn combined_argument_slices<'a>(request: &'a Request<'_>) -> Vec<&'a [Argument<'a>]> {
-    let mut slices = argument_slices(request.argument_view());
-    if let Some(json) = request.json_arguments() {
-        slices.push(json);
-    }
-    if let Some(xml) = request.xml_arguments() {
-        slices.push(xml);
-    }
-    slices
+    request.combined_argument_slices()
 }
 
 fn combined_arguments_view<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
@@ -988,6 +979,7 @@ fn count_value(count: usize) -> Value<'static> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ArgumentView;
 
     #[test]
     fn headers_preserve_multiplicity_case_and_non_utf8_borrow() {

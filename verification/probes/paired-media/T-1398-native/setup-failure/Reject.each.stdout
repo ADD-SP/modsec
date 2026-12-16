@@ -1,0 +1,2 @@
+version=ModSecurity v3.0.17 (Linux) mode=each
+load=-1 errors=Rules error. File: /tmp/T-1398-native/Reject.conf. Line: 10. Column: 42. syntax error, unexpected Id 

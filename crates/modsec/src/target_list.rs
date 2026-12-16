@@ -45,12 +45,7 @@ peg::parser! {
 /// Parse pipe- or comma-separated targets, preserving order, exclusions, selectors, and spans.
 pub fn parse(source: &str) -> Result<Vec<Target<'_>>, ParseError> {
     let ranges = targets::list(source).map_err(|e| {
-        let offset = source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1);
+        let offset = e.location.offset.min(source.len());
         ParseError { offset }
     })?;
     ranges
@@ -77,7 +72,7 @@ pub fn parse(source: &str) -> Result<Vec<Target<'_>>, ParseError> {
         .collect()
 }
 
-use crate::{Argument, ArgumentView, Request};
+use crate::Request;
 
 /// A selected borrowed request member. No name or value bytes are copied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -316,7 +311,7 @@ impl Compiled {
                     })
                     .collect(),
             ),
-            ("ARGS", argument_candidates(request.argument_view())),
+            ("ARGS", combined_argument_candidates(request)),
             (
                 "ARGS_GET",
                 request.query_arguments().map_or_else(Vec::new, |args| {
@@ -341,10 +336,7 @@ impl Compiled {
                         .collect()
                 }),
             ),
-            (
-                "ARGS_NAMES",
-                argument_name_candidates(request.argument_view()),
-            ),
+            ("ARGS_NAMES", combined_argument_name_candidates(request)),
             (
                 "ARGS_GET_NAMES",
                 request
@@ -412,28 +404,22 @@ impl Compiled {
     }
 }
 
-fn argument_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
-    fn from<'a>(args: &[Argument<'a>]) -> Vec<Candidate<'a>> {
-        args.iter()
-            .map(|a| Candidate {
+fn combined_argument_candidates<'a>(request: &'a crate::Request<'_>) -> Vec<Candidate<'a>> {
+    request
+        .combined_argument_slices()
+        .into_iter()
+        .flat_map(|args| {
+            args.iter().map(|a| Candidate {
                 name: a.name,
                 value: a.value,
                 position: 0,
             })
-            .collect()
-    }
-    match view {
-        ArgumentView::Query(q) | ArgumentView::Form(q) => from(q),
-        ArgumentView::Combined { query, form } => {
-            let mut all = from(query);
-            all.extend(from(form));
-            all
-        }
-    }
+        })
+        .collect()
 }
 
-fn argument_name_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
-    argument_candidates(view)
+fn combined_argument_name_candidates<'a>(request: &'a crate::Request<'_>) -> Vec<Candidate<'a>> {
+    combined_argument_candidates(request)
         .into_iter()
         .map(|arg| Candidate {
             value: arg.name,
@@ -445,6 +431,54 @@ fn argument_name_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Argument;
+
+    #[test]
+    fn combined_selection_includes_generated_json_members_without_query_label() {
+        let query = [Argument {
+            name: b"noise",
+            value: b"query",
+        }];
+        let json = [Argument {
+            name: b"fruit",
+            value: b"pear",
+        }];
+        let request = Request::new("POST")
+            .with_argument_sources(Some(&query), None)
+            .with_json_arguments(&json);
+        let selected = Compiled::new("ARGS:fruit")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            selected,
+            [Candidate {
+                name: b"fruit",
+                value: b"pear",
+                position: 0
+            }]
+        );
+        let all = Compiled::new("ARGS").unwrap().select(&request).unwrap();
+        assert_eq!(
+            all.iter().map(|c| c.name).collect::<Vec<_>>(),
+            [b"noise".as_slice(), b"fruit"]
+        );
+        let names = Compiled::new("ARGS_NAMES:fruit")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            names.iter().map(|c| c.value).collect::<Vec<_>>(),
+            [b"fruit".as_slice()]
+        );
+        assert!(
+            Compiled::new("ARGS_GET:fruit")
+                .unwrap()
+                .select(&request)
+                .unwrap()
+                .is_empty()
+        );
+    }
 
     #[test]
     fn parses_real_crs_target_list_with_order_exclusion_and_selectors() {
@@ -511,5 +545,14 @@ mod tests {
         for malformed in ["REQUEST_METHOD,", ",ARGS", "ARGS,,TX"] {
             assert!(parse(malformed).is_err(), "accepted {malformed:?}");
         }
+    }
+
+    #[test]
+    fn syntax_error_offsets_are_utf8_bytes_and_multiline_aware() {
+        assert_eq!(parse("ARGS:'piña").unwrap_err().offset, "ARGS:'piña".len());
+        assert_eq!(parse("msg:'pear").unwrap_err().offset, "msg:'pear".len());
+        let source = "
+msg:'piña";
+        assert_eq!(parse(source).unwrap_err().offset, source.len());
     }
 }

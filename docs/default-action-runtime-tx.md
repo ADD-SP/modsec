@@ -1,0 +1,11 @@
+# Runtime TX expressions in `SecDefaultAction`
+
+`SecDefaultAction` `setvar` values are evaluated for each matching rule or action against that transaction's current TX collection. For example, `setvar:TX.copy=%{TX.seed}` copies a value that the matched rule just changed; `setvar:TX.%{TX.seed}=plum` computes a TX destination at runtime. The default is not snapshotted when rules load. This remains transaction-local and phase-scoped. A nonmatching ordinary rule does not apply its inherited default. An unconditional `SecAction` does match and receives it. A missing source expands as empty; a syntactically malformed bare assignment such as `setvar:TX.seed=` remains rejected.
+
+## Bounded v3.0.17 evidence
+
+Measured with the unmodified installed ModSecurity v3.0.17 public C++ API. Source archive SHA-256: `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; loaded `/usr/local/lib/libmodsecurity.so.3.0.17` SHA-256: `e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0`. Exact physical fixtures, command, public-API client and unmodified raw output are retained in `verification/gaps/DEFAULT-ACTION-TX-SETVAR-001.md` and the associated native evidence archive (SHA-256 `29d31f5a693588e2b65b7272cbe03d1108f8ab34b369d4838e9e438f5ea71a60`). Each configuration was loaded once and run on fresh POST, GET, POST transactions, with headers then body; only loopback metadata was initialized, no network connection opened.
+
+Observed native message results include `copy=[pear]` after a matching POST rule set `TX.seed=pear`; the same copy remained empty on GET. A computed destination default set `TX.pear=plum` after the rule set seed to pear. Separate fixtures showed ordinary SecRule and SecAction ordering, declaration-before/after behavior, missing versus explicitly empty values, and phase-2 isolation. The evidence makes no claims about chains, persistent collections, or arbitrary expression shapes. Bare-empty assignment rejection is preserved as an error control.
+
+Rust regression: `cargo test --locked -p modsec --test default_action_setvar`. The test asserts subsequent ordinary message expansion and TX reads, matching and nonmatching requests, computed TX destination, and fresh transaction isolation. Native message records are not evidence for log parity beyond the exact measured records.

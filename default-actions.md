@@ -43,8 +43,9 @@ The completed phase table is used, so a matching rule declared before its
 `SecDefaultAction` receives the default too. Ordinary unconditional `SecAction`
 participates as a matching action. Phase 1 and phase 2 are observed at their
 respective request-header and request-body processing calls; nonmatching rules
-do not apply a default. Unsupported targets and macro-valued assignments remain
-load errors. Regression and native evidence: `verification/gaps/DEFAULT-ACTION-TX-SETVAR-001.md`.
+do not apply a default. Unsupported targets and malformed assignments remain
+load errors. Ordinary TX macros in assignment values use runtime expansion; see
+the bounded evidence record for remaining native-runtime conformance status. Regression and native evidence: `verification/gaps/DEFAULT-ACTION-TX-SETVAR-001.md`.
 
 ## Compatibility evidence / 兼容性证据
 
@@ -106,7 +107,7 @@ load errors. Regression and native evidence: `verification/gaps/DEFAULT-ACTION-T
 
 `inherit` 将规则级中断、日志和转换覆盖应用于默认策略；它不会编译任意规则动作。
 转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。标量 `setvar:TX.name=literal`、数值 `+N` 和 `!TX.name` 默认赋值会作为所选阶段中每条匹配规则的后置动作编译。
-编译器使用完整阶段规则表，因此即使匹配规则先于对应的 `SecDefaultAction` 声明，也会应用该默认值。普通无条件 `SecAction` 同样参与匹配动作。阶段 1 和阶段 2 分别在请求头和请求体处理时观察；未匹配规则不会应用默认值。不支持的目标和含宏默认赋值仍会在加载时报错。回归及原生证据见 `verification/gaps/DEFAULT-ACTION-TX-SETVAR-001.md`。
+编译器使用完整阶段规则表，因此即使匹配规则先于对应的 `SecDefaultAction` 声明，也会应用该默认值。普通无条件 `SecAction` 同样参与匹配动作。阶段 1 和阶段 2 分别在请求头和请求体处理时观察；未匹配规则不会应用默认值。不支持的目标和格式错误的赋值仍会在加载时报错。赋值 RHS 中的普通 TX 宏使用运行时展开；原生运行时对照范围见证据记录。回归及原生证据见 `verification/gaps/DEFAULT-ACTION-TX-SETVAR-001.md`。
 重复的 `phase`
 actions select the final valid phase. An omitted default-action phase selects
 phase 1. Native v3.0.17 accepts both forms; invalid phases and duplicate
@@ -153,3 +154,11 @@ Native v3.0.17 retains literal phase defaults on ordinary matching SecRule messa
 
 ### 字面量 logdata 默认值
 原生 v3.0.17 会将字面量 phase 默认值保留在匹配的普通 SecRule 消息中，包括默认声明之前的规则；规则显式数据优先，不匹配则不产生记录。详见 verification/gaps/T803-default-logdata-native.md 及原始探针输出。
+
+## Runtime TX macro RHS evidence
+
+The engine accepts ordinary runtime TX expressions in `SecDefaultAction` and evaluates them for matching SecRules/SecActions using transaction-local state and ordinary setvar semantics. A paired native/Rust synthetic reproduction, shared physical fixture, clients, commands, raw outputs, versions and scope limits are retained in [`verification/gaps/default-action-tx-runtime-pair/README.md`](verification/gaps/default-action-tx-runtime-pair/README.md). This evidence covers RHS copying from `TX.seed`, an ordinary matching SecRule, SecAction, downstream TX reader and missing-value-to-empty behavior. It does not imply support for every expression form.
+
+### 中文：运行时 TX 宏 RHS 证据
+
+引擎支持 `SecDefaultAction` 中普通运行时 TX 表达式，并按事务局部状态及普通 setvar 语义对匹配的 SecRule/SecAction 求值。配对原版与 Rust 的合成复现、相同物理夹具、客户端、命令、原始输出、版本及范围限制见 [`verification/gaps/default-action-tx-runtime-pair/README.md`](verification/gaps/default-action-tx-runtime-pair/README.md)。证据覆盖从 `TX.seed` 复制 RHS、匹配的普通 SecRule、SecAction、后续 TX 读取及缺失值转为空值；不代表支持所有表达式形式。

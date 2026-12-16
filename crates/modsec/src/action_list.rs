@@ -46,12 +46,7 @@ peg::parser! {
 /// Parse ordered, repeated actions. Commas inside quoted arguments are data.
 pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
     let spans = actions::list(source).map_err(|e| {
-        let offset = source
-            .split_inclusive('\n')
-            .take(e.location.line.saturating_sub(1))
-            .map(str::len)
-            .sum::<usize>()
-            + e.location.column.saturating_sub(1);
+        let offset = e.location.offset.min(source.len());
         ParseError { offset }
     })?;
     spans
@@ -135,5 +130,15 @@ mod tests {
         assert_eq!(parsed.len(), 2);
         assert_eq!(parsed[0].name, "id");
         assert_eq!(parsed[1].argument, Some("2"));
+    }
+
+    #[test]
+    fn syntax_error_offsets_are_utf8_bytes_and_multiline_aware() {
+        let source = "msg:'piña";
+        assert_eq!(parse("msg:'piña").unwrap_err().offset, source.len());
+        assert_eq!(parse("msg:'pear").unwrap_err().offset, "msg:'pear".len());
+        let source = "
+msg:'piña";
+        assert_eq!(parse(source).unwrap_err().offset, source.len());
     }
 }

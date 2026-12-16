@@ -18,7 +18,7 @@ CASES = (
 )
 
 
-def discover(snapshots=None):
+def discover(snapshots=None, *, source_root=None, source_revision=None, include_paths=None):
     """Discover synthetic sources, optionally from explicit byte snapshots.
 
     ``snapshots`` is a mapping of safe relative source names to bytes. It is
@@ -48,10 +48,14 @@ def discover(snapshots=None):
         path.write_bytes(raw)
         relpath = path.relative_to(root).as_posix()
         sources[relpath] = {"bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}
-    rows, _, ledger = extract.extract(root, "synthetic-fruit-five-case-v1")
+    discovery_root = Path(source_root).resolve() if source_root is not None else root
+    revision = source_revision or "synthetic-fruit-five-case-v1"
+    rows, _, ledger = extract.extract(discovery_root, revision, include_paths)
     bindings = []
     for global_ordinal, row in enumerate(rows):
-        source = sources[row["source"]]
+        source = sources.get(row["source"])
+        if source is None:
+            source = {"sha256": hashlib.sha256((discovery_root / row["source"]).read_bytes()).hexdigest()}
         bindings.append({
             "global_ordinal": global_ordinal,
             "identity": {"category": row["category"], "path": row["source"], "ordinal": row["ordinal"]},

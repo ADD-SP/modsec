@@ -1,0 +1,197 @@
+version=ModSecurity v3.0.17 (Linux) mode=defer-p4
+load=1 errors=
+case=text/plain-empty mime=text/plain host_len=0 host=""
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after=""
+case=text/plain-below mime=text/plain host_len=4 host="pear"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=4 managed="pear" messages=0
+stage=p4 rc=1 managed_len=4 managed="pear" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=4 managed="pear" messages=1
+ marker id=981501 msg="P5<pear>" data="D5<pear>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="pear"
+case=text/plain-at mime=text/plain host_len=5 host="peach"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=5 managed="peach" messages=0
+stage=p4 rc=1 managed_len=5 managed="peach" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=5 managed="peach" messages=1
+ marker id=981501 msg="P5<peach>" data="D5<peach>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="peach"
+case=text/plain-above mime=text/plain host_len=6 host="banana"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=1 status=403 disruptive=1 log="Response body limit is marked to reject the request"
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="banana"
+case=text/plain-fresh mime=text/plain host_len=4 host="pear"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=4 managed="pear" messages=0
+stage=p4 rc=1 managed_len=4 managed="pear" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=4 managed="pear" messages=1
+ marker id=981501 msg="P5<pear>" data="D5<pear>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="pear"
+case=application/octet-stream-empty mime=application/octet-stream host_len=0 host=""
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after=""
+case=application/octet-stream-below mime=application/octet-stream host_len=4 host="pear"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="pear"
+case=application/octet-stream-at mime=application/octet-stream host_len=5 host="peach"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="peach"
+case=application/octet-stream-above mime=application/octet-stream host_len=6 host="banana"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="banana"
+case=application/octet-stream-fresh mime=application/octet-stream host_len=4 host="pear"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=0 managed="" messages=0
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="pear"
+case=selected-after-unselected mime=text/plain host_len=4 host="pear"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append rc=1 managed_len=4 managed="pear" messages=0
+stage=p4 rc=1 managed_len=4 managed="pear" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=4 managed="pear" messages=1
+ marker id=981501 msg="P5<pear>" data="D5<pear>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="pear"
+case=selected-no-append mime=text/plain host_len=0 host=""
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append-skipped reason=no-input
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after=""
+case=unselected-no-append mime=application/octet-stream host_len=0 host=""
+stage=connection rc=1 managed_len=0 managed="" messages=0
+stage=uri rc=1 managed_len=0 managed="" messages=0
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+stage=p3 rc=1 managed_len=0 managed="" messages=0
+stage=append-skipped reason=no-input
+stage=p4 rc=1 managed_len=0 managed="" messages=0
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=1
+ marker id=981501 msg="P5<>" data="D5<>"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after=""
