@@ -164,7 +164,7 @@ fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
             "SecRuleEngine On\nSecRequestBodyAccess On\n",
             "SecRequestBodyNoFilesLimit 16\n",
             "SecAction \"id:982740,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
-            "SecRule REQBODY_ERROR \"@streq 1\" \"id:982741,phase:2,pass,log,msg:'body-error'\"\n",
+            "SecRule REQBODY_ERROR \"@streq 1\" \"id:982741,phase:2,pass,log,msg:'body-error',logdata:'body-error=%{REQBODY_ERROR}'\"\n",
             "SecRule REQBODY_ERROR \"@streq 0\" \"id:982742,phase:2,pass,log,msg:'body-ok'\"\n",
             "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982743,phase:2,pass,log,msg:'processor-unset'\"\n",
             "SecRule REQBODY_PROCESSOR_ERROR \"@streq 0\" \"id:982744,phase:2,pass,log,msg:'processor-ok'\"\n",
@@ -187,16 +187,16 @@ fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
         let mut tx = rules.transaction(request);
         tx.process_request_headers().unwrap();
         let outcome = tx.process_request_body().unwrap();
-        let ids: Vec<_> = tx
+        let messages: Vec<_> = tx
             .messages()
             .iter()
-            .map(|message| message.rule_id)
+            .map(|message| (message.rule_id, message.logdata.clone()))
             .collect();
         (
             outcome,
             tx.request_body_error(),
             tx.request_body_processor_error(),
-            ids,
+            messages,
         )
     };
 
@@ -205,19 +205,46 @@ fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
     assert_eq!(over_outcome, Outcome::Continue);
     assert!(over_error);
     assert_eq!(over_processor, None);
-    assert!(over_ids.contains(&982741), "{over_ids:?}");
-    assert!(over_ids.contains(&982743), "{over_ids:?}");
-    assert!(!over_ids.contains(&982742), "{over_ids:?}");
-    assert!(!over_ids.contains(&982744), "{over_ids:?}");
+    assert!(over_ids.iter().any(|(id, _)| *id == 982741), "{over_ids:?}");
+    assert!(over_ids.iter().any(|(id, _)| *id == 982743), "{over_ids:?}");
+    assert_eq!(
+        over_ids
+            .iter()
+            .find(|(id, _)| *id == 982741)
+            .unwrap()
+            .1
+            .as_deref(),
+        Some("body-error=1")
+    );
+    assert!(
+        !over_ids.iter().any(|(id, _)| *id == 982742),
+        "{over_ids:?}"
+    );
+    assert!(
+        !over_ids.iter().any(|(id, _)| *id == 982744),
+        "{over_ids:?}"
+    );
 
     let (control_outcome, control_error, control_processor, control_ids) = run(br#"{"x":1}"#, b"7");
     assert_eq!(control_outcome, Outcome::Continue);
     assert!(!control_error);
     assert_eq!(control_processor, Some(false));
-    assert!(control_ids.contains(&982742), "{control_ids:?}");
-    assert!(control_ids.contains(&982744), "{control_ids:?}");
-    assert!(!control_ids.contains(&982741), "{control_ids:?}");
-    assert!(!control_ids.contains(&982743), "{control_ids:?}");
+    assert!(
+        control_ids.iter().any(|(id, _)| *id == 982742),
+        "{control_ids:?}"
+    );
+    assert!(
+        control_ids.iter().any(|(id, _)| *id == 982744),
+        "{control_ids:?}"
+    );
+    assert!(
+        !control_ids.iter().any(|(id, _)| *id == 982741),
+        "{control_ids:?}"
+    );
+    assert!(
+        !control_ids.iter().any(|(id, _)| *id == 982743),
+        "{control_ids:?}"
+    );
 }
 
 #[test]
