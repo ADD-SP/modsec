@@ -22,25 +22,29 @@ fn inbound_data_error_distinguishes_absent_empty_from_measured_literal_zero_and_
             b"application/json".as_slice(),
             include_bytes!("../../../verification/gaps/t1318/below.json").as_slice(),
             false,
+            "fig",
         ),
         (
             b"application/json",
             include_bytes!("../../../verification/gaps/t1318/equal.json"),
             false,
+            "pear",
         ),
         (
             b"application/json",
             include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
             true,
+            "",
         ),
         (
             b"text/plain",
             include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
             false,
+            "",
         ),
     ];
 
-    for (content_type, body, expected_error) in cases {
+    for (content_type, body, expected_error, expected_fruit) in cases {
         let headers = [Header {
             name: b"Content-Type",
             value: content_type,
@@ -66,7 +70,7 @@ fn inbound_data_error_distinguishes_absent_empty_from_measured_literal_zero_and_
         );
         assert_eq!(
             phase2.logdata.as_deref(),
-            Some(format!("I<{projected}>F<>").as_str())
+            Some(format!("I<{projected}>F<{expected_fruit}>").as_str())
         );
         let phase5 = tx.messages().iter().find(|m| m.rule_id == 1347015).unwrap();
         assert_eq!(
@@ -75,7 +79,7 @@ fn inbound_data_error_distinguishes_absent_empty_from_measured_literal_zero_and_
         );
         assert_eq!(
             phase5.logdata.as_deref(),
-            Some(format!("I<{projected}>F<>").as_str())
+            Some(format!("I<{projected}>F<{expected_fruit}>").as_str())
         );
         assert!(!tx.request_body_decision().unwrap().rejected());
     }

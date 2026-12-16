@@ -464,6 +464,20 @@ impl TransactionState {
                 // Native's retained m_data is empty for these selectors even
                 // when revision metadata is present. `revision` remains an
                 // argument for API-call compatibility but is not projected.
+            } else if selector
+                .get(..5)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS:"))
+            {
+                if selector.len() == 5 {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                if let Some(values) = crate::variables::RequestVariables::resolve(request, selector)
+                    && let Some(value) = values.first()
+                {
+                    staged.extend_from_slice(&value.bytes);
+                }
             } else if let Some(member) = selector
                 .get(..3)
                 .filter(|prefix| {
