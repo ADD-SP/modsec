@@ -1924,10 +1924,7 @@ pub(super) fn compile(
                             | crate::StringOperator::Within
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
-                        ) if family.starts_with("REQUEST_HEADERS") =>
-                        {
-                            operator
-                        }
+                        ) if family.starts_with("REQUEST_HEADERS") => operator,
                         MethodOperator::String(
                             crate::StringOperator::Streq | crate::StringOperator::Contains,
                         ) if family.starts_with("REQUEST_HEADERS")
