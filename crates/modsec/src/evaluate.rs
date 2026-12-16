@@ -1617,7 +1617,19 @@ pub(super) fn request_headers(
                         // used for ordinary rule evaluation. Keep this scoped
                         // to that supported selector form; literal keys and
                         // other collection counts retain their prior path.
-                        crate::target_list::Compiled::new(selector)
+                        // ModSecurity applies caseless matching to header names by
+                        // default. A pattern may still override that default with
+                        // an inline PCRE option such as (?-i).
+                        let (family, name) = selector.split_once(':').unwrap_or(("", ""));
+                        let normalized = if family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                            && name.starts_with('/')
+                            && name.ends_with('/')
+                        {
+                            format!("{family}:/(?i){}", &name[1..])
+                        } else {
+                            selector.to_owned()
+                        };
+                        crate::target_list::Compiled::new(&normalized)
                             .and_then(|targets| targets.select(request).map(|values| values.len()))
                             .map_err(|error| match error {
                                 crate::target_list::SelectionError::Regex(error) => {

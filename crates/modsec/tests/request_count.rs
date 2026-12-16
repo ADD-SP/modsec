@@ -541,11 +541,23 @@ fn anchored_response_name_counts_project_matching_occurrences_only() {
             "\n",
             r#"SecRule &RESPONSE_HEADERS_NAMES:/^x-basket$/ "@ge 0" "id:895003,phase:1,pass,log,msg:'case',logdata:'%{MATCHED_VAR}',setvar:TX.case=%{MATCHED_VAR}""#,
             "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/(?-i)^X-Basket$/ "@ge 0" "id:895005,phase:1,pass,log,msg:'sensitive',logdata:'%{MATCHED_VAR}'""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/(?i)^X-Basket$/ "@ge 0" "id:895006,phase:1,pass,log,msg:'caseless',logdata:'%{MATCHED_VAR}'""#,
+            "\n",
             r#"SecRule &RESPONSE_HEADERS "@ge 0" "id:895004,phase:1,pass,log,msg:'total',logdata:'%{MATCHED_VAR}'""#,
         ))
         .unwrap();
-    for (headers, expected_regex, expected_literal, expected_case, expected_total) in [
-        (&[][..], "0", "0", "0", "0"),
+    for (
+        headers,
+        expected_regex,
+        expected_literal,
+        expected_case,
+        expected_total,
+        expected_sensitive,
+        expected_caseless,
+    ) in [
+        (&[][..], "0", "0", "0", "0", "0", "0"),
         (
             &[Header {
                 name: b"X-Basket",
@@ -553,7 +565,9 @@ fn anchored_response_name_counts_project_matching_occurrences_only() {
             }][..],
             "1",
             "1",
-            "0",
+            "1",
+            "1",
+            "1",
             "1",
         ),
         (
@@ -569,7 +583,9 @@ fn anchored_response_name_counts_project_matching_occurrences_only() {
             ][..],
             "2",
             "2",
-            "0",
+            "2",
+            "2",
+            "2",
             "2",
         ),
         (
@@ -577,9 +593,11 @@ fn anchored_response_name_counts_project_matching_occurrences_only() {
                 name: b"x-basket",
                 value: b"plum",
             }][..],
+            "1",
+            "1",
+            "1",
+            "1",
             "0",
-            "1",
-            "1",
             "1",
         ),
         (
@@ -591,6 +609,8 @@ fn anchored_response_name_counts_project_matching_occurrences_only() {
             "0",
             "0",
             "1",
+            "0",
+            "0",
         ),
     ] {
         let mut tx = rules.transaction(Request::new("GET").with_response_headers(headers));
@@ -604,6 +624,8 @@ fn anchored_response_name_counts_project_matching_occurrences_only() {
         assert_eq!(logdata(895001), Some(expected_regex));
         assert_eq!(logdata(895002), Some(expected_literal));
         assert_eq!(logdata(895003), Some(expected_case));
+        assert_eq!(logdata(895005), Some(expected_sensitive));
+        assert_eq!(logdata(895006), Some(expected_caseless));
         assert_eq!(logdata(895004), Some(expected_total));
         assert_eq!(tx.tx_get("regex").unwrap(), Some(expected_regex.as_bytes()));
         assert_eq!(
