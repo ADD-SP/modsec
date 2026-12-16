@@ -194,3 +194,7 @@ g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags modsecurity) verifica
 ```
 
 实测环境：`pkg-config --modversion modsecurity` 为 `3.0.17`；`rustc 1.100.1`；`cargo 1.100.1`。夹具 SHA-256：`a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7`。仅使用离线合成请求。本次复测确认组合加载及阶段可达，不覆盖相邻工作负责的请求体状态或已解析参数语义。
+
+### 明确的空标量状态（设计者证据及 Rust 回归）
+
+保留的原版证据也将状态与渲染输出区分开：八个控制用例中，公开 anchored-variable evaluator 从事务创建/阶段1开始都会返回恰好一个 `REQBODY_PROCESSOR_ERROR_MSG` 值，包括 `""`（数量为1），并非缺少值。有效/空/未选处理器输入在阶段2/5也相同；只有实测的解析器失败才改为非空诊断，无文件策略路径仍为空。`src/anchored_variable.cc`、`src/transaction.cc` 摘录和标量原始数量保存在设计者纯文本证据制品（ID `6cd92b33-decc-4323-a8a6-88780067cabb`，SHA-256 `d28bc3b55f12e20c80b57c9bfbb5aaae08e4256dc4ff3dda7ec054d72d2cb880`）及仓库原版报告/原始文件中。Rust 现在从事务创建时以 `Some("")` 表示该标量，仅在已测解析器诊断时覆盖；解析器状态确实缺失时，resolver 不会替换为空值。测试分别检查阶段1/请求体处理前后以及阶段1插值的区别。
