@@ -1,0 +1,36 @@
+absent native_msgs 8 rust_msgs 8 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<>'), (965050, 'ct=<>')]
+attached-empty native_msgs 8 rust_msgs 8 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<>'), (965050, 'ct=<>')]
+unrelated native_msgs 8 rust_msgs 8 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<>'), (965050, 'ct=<>')]
+empty native_msgs 8 rust_msgs 8 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<>'), (965050, 'ct=<>')]
+plain native_msgs 7 rust_msgs 7 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<text/plain>'), (965040, 'ct=<text/plain>'), (965050, 'ct=<text/plain>')]
+pear native_msgs 10 rust_msgs 10 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<text/pear>'), (965040, 'ct=<text/pear>'), (965050, 'ct=<text/pear>')]
+parameter native_msgs 7 rust_msgs 7 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<text/plain>'), (965040, 'ct=<text/plain>'), (965050, 'ct=<text/plain>')]
+pear-parameter native_msgs 10 rust_msgs 10 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<text/pear>'), (965040, 'ct=<text/pear>'), (965050, 'ct=<text/pear>')]
+spaces native_msgs 6 rust_msgs 7 equal False
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=< text/pear >'), (965050, 'ct=< text/pear >')]
+native-only []
+rust-only ['message=965040 msg=66727569742d7034 data=63743d3c20746578742f70656172203e']
+tab native_msgs 6 rust_msgs 7 equal False
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<\ttext/pear\t>'), (965050, 'ct=<\ttext/pear\t>')]
+native-only []
+rust-only ['message=965040 msg=66727569742d7034 data=63743d3c09746578742f70656172093e']
+leading-semicolon native_msgs 8 rust_msgs 8 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<>'), (965050, 'ct=<>')]
+duplicate native_msgs 7 rust_msgs 7 equal True
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<text/plum>'), (965040, 'ct=<text/plum>'), (965050, 'ct=<text/plum>')]
+duplicate-empty native_msgs 8 rust_msgs 10 equal False
+ native values: [(965010, 'ct=<>'), (965020, 'ct=<>'), (965030, 'ct=<>'), (965050, 'ct=<>')]
+native-only []
+rust-only ['message=965040 msg=66727569742d7034 data=63743d3c3e', 'message=965041 msg=66727569742d656d7074792d7034 data=']
+early-pear native_msgs 10 rust_msgs 10 equal False
+ native values: [(965010, 'ct=<text/pear>'), (965020, 'ct=<text/pear>'), (965030, 'ct=<text/pear>'), (965040, 'ct=<text/pear>'), (965050, 'ct=<text/pear>')]
+native-only ['message=965010 msg=66727569742d7031 data=63743d3c746578742f706561723e', 'message=965012 msg=66727569742d706561722d7031 data=', 'message=965020 msg=66727569742d7032 data=63743d3c746578742f706561723e', 'message=965022 msg=66727569742d706561722d7032 data=']
+rust-only ['message=965010 msg=66727569742d7031 data=63743d3c3e', 'message=965011 msg=66727569742d656d7074792d7031 data=', 'message=965020 msg=66727569742d7032 data=63743d3c3e', 'message=965021 msg=66727569742d656d7074792d7032 data=']

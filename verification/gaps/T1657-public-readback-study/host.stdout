@@ -1,0 +1,7 @@
+unattached: content-type/header-values/header-names=None
+attached: last token borrowed; pointer equals original nonstatic caller slice; header selector multiplicity/spelling/raw bytes retained; missing keys=present empty collection; six invalid forms=typed errors; duplicate attach=typed error
+scoped thread: borrowed nonstatic transaction transferred and phase processed; post-phase readback unchanged; late attach=typed error
+empty-array: one empty borrowed value, key=None
+no-content-type: one empty borrowed value, key=None
+empty-content-type: one empty borrowed value, key=None
+ordinary parameter: token text/plain, original pointer retained
