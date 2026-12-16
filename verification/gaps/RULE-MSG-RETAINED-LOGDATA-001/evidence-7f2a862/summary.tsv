@@ -1,0 +1,58 @@
+fixture	side	phase	events [id,message,data]	TX values
+00-exact	native	connection=1 uri=1 headers=1	[[975930, "longan", "self="]]	{"fruit": null, "copied": null}
+00-exact	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": null, "copied": null}
+00-exact	after	headers=Ok(Continue)	[[975930, "longan", "self=longan"]]	{"fruit": null, "copied": null}
+01-fresh-literal	native	connection=1 uri=1 headers=1	[[976001, "lychee", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+01-fresh-literal	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": null, "copied": null}
+01-fresh-literal	after	headers=Ok(Continue)	[[976001, "lychee", "self=lychee"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+02-absent-message	native	connection=1 uri=1 headers=1	[[976002, "", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+02-absent-message	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": null, "copied": null}
+02-absent-message	after	headers=Ok(Continue)	[[976002, "", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+03-template-present	native	connection=1 uri=1 headers=1	[[976003, "fruit-pear", "self=;fruit=pear"], [976099, "plum-tail", ""]]	{"fruit": "pear", "copied": null}
+03-template-present	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": "pear", "copied": null}
+03-template-present	after	headers=Ok(Continue)	[[976003, "fruit-pear", "self=fruit-pear;fruit=pear"], [976099, "plum-tail", ""]]	{"fruit": "pear", "copied": null}
+04-template-absent	native	connection=1 uri=1 headers=1	[[976004, "fruit-", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+04-template-absent	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": null, "copied": null}
+04-template-absent	after	headers=Ok(Continue)	[[976004, "fruit-", "self=fruit-"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+05-template-empty	native	connection=1 uri=1 headers=1	[[976005, "", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+05-template-empty	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": null, "copied": null}
+05-template-empty	after	headers=Ok(Continue)	[[976005, "", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+06-literal-data	native	connection=1 uri=1 headers=1	[[976006, "rambutan", "self=rambutan"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+06-literal-data	before	headers=Ok(Continue)	[[976006, "rambutan", "self=rambutan"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+06-literal-data	after	headers=Ok(Continue)	[[976006, "rambutan", "self=rambutan"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+07-assignment-literal	native	connection=1 uri=1 headers=1	[[976007, "quince", "self=;copy=quince"], [976008, "copy-present", "copy=quince"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "quince"}
+07-assignment-literal	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": null, "copied": null}
+07-assignment-literal	after	headers=Ok(Continue)	[[976007, "quince", "self=quince;copy=quince"], [976008, "copy-present", "copy=quince"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "quince"}
+08-assignment-template	native	connection=1 uri=1 headers=1	[[976007, "fruit-pear", "self=;copy=fruit-pear"], [976008, "copy-present", "copy=fruit-pear"], [976099, "plum-tail", ""]]	{"fruit": "pear", "copied": "fruit-pear"}
+08-assignment-template	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": "pear", "copied": null}
+08-assignment-template	after	headers=Ok(Continue)	[[976007, "fruit-pear", "self=fruit-pear;copy=fruit-pear"], [976008, "copy-present", "copy=fruit-pear"], [976099, "plum-tail", ""]]	{"fruit": "pear", "copied": "fruit-pear"}
+09-assignment-absent	native	connection=1 uri=1 headers=1	[[976007, "", "self=;copy="], [976008, "copy-present", "copy="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": ""}
+09-assignment-absent	before	headers=Err(State(InvalidMacro("RULE:msg")))	[]	{"fruit": null, "copied": null}
+09-assignment-absent	after	headers=Ok(Continue)	[[976007, "", "self=;copy="], [976008, "copy-present", "copy="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": ""}
+10-nolog-assignment	native	connection=1 uri=1 headers=1	[[976011, "witness", "copy=guava"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "guava"}
+10-nolog-assignment	before	headers=Ok(Continue)	[[976011, "witness", "copy=guava"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "guava"}
+10-nolog-assignment	after	headers=Ok(Continue)	[[976011, "witness", "copy=guava"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "guava"}
+11-prior-message	native	connection=1 uri=1 headers=1	[[976012, "previous-apple", ""], [976013, "current-pear", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+11-prior-message	before	headers=Err(State(InvalidMacro("RULE:msg")))	[[976012, "previous-apple", ""]]	{"fruit": null, "copied": null}
+11-prior-message	after	headers=Ok(Continue)	[[976012, "previous-apple", ""], [976013, "current-pear", "self=current-pear"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+12-unknown-logdata	native	LOAD error Rules error. File: /tmp/t1645-measure/fixtures/12-unknown-logdata.conf. Line: 2. Column: 116. Expecting a variable, got:  :  REQUEST_BASENMAE}'"	-	-
+12-unknown-logdata	before	headers=Err(State(InvalidMacro("REQUEST_BASENMAE")))	[]	{"fruit": null, "copied": null}
+12-unknown-logdata	after	headers=Err(State(InvalidMacro("REQUEST_BASENMAE")))	[]	{"fruit": null, "copied": null}
+13-unknown-rule-member	native	connection=1 uri=1 headers=1	[[976015, "apricot", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+13-unknown-rule-member	before	headers=Err(State(InvalidMacro("RULE:unknown")))	[]	{"fruit": null, "copied": null}
+13-unknown-rule-member	after	headers=Err(State(InvalidMacro("RULE:unknown")))	[]	{"fruit": null, "copied": null}
+14-known-rule-rev	native	connection=1 uri=1 headers=1	[[976016, "apricot", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+14-known-rule-rev	before	headers=Ok(Continue)	[[976016, "apricot", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+14-known-rule-rev	after	headers=Ok(Continue)	[[976016, "apricot", "self="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+15-known-request-method	native	connection=1 uri=1 headers=1	[[976017, "apricot", "self=PATCH"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+15-known-request-method	before	headers=Ok(Continue)	[[976017, "apricot", "self=PATCH"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+15-known-request-method	after	headers=Ok(Continue)	[[976017, "apricot", "self=PATCH"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": null}
+16-assignment-only-literal	native	connection=1 uri=1 headers=1	[[976019, "witness", "copy=quince"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "quince"}
+16-assignment-only-literal	before	headers=Ok(Continue)	[[976019, "witness", "copy=quince"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "quince"}
+16-assignment-only-literal	after	headers=Ok(Continue)	[[976019, "witness", "copy=quince"], [976099, "plum-tail", ""]]	{"fruit": null, "copied": "quince"}
+17-assignment-only-template	native	connection=1 uri=1 headers=1	[[976019, "witness", "copy=fruit-pear"], [976099, "plum-tail", ""]]	{"fruit": "pear", "copied": "fruit-pear"}
+17-assignment-only-template	before	headers=Ok(Continue)	[[976019, "witness", "copy=fruit-pear"], [976099, "plum-tail", ""]]	{"fruit": "pear", "copied": "fruit-pear"}
+17-assignment-only-template	after	headers=Ok(Continue)	[[976019, "witness", "copy=fruit-pear"], [976099, "plum-tail", ""]]	{"fruit": "pear", "copied": "fruit-pear"}
+18-assignment-only-absent	native	connection=1 uri=1 headers=1	[[976019, "witness", "copy="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": ""}
+18-assignment-only-absent	before	headers=Ok(Continue)	[[976019, "witness", "copy="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": ""}
+18-assignment-only-absent	after	headers=Ok(Continue)	[[976019, "witness", "copy="], [976099, "plum-tail", ""]]	{"fruit": null, "copied": ""}
