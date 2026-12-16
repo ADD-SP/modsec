@@ -166,3 +166,18 @@ SecRule REQUEST_METHOD "@streq %{MATCHED_VAR}" "id:911022,phase:1,deny,status:40
     let mut tx = rules.transaction(Request::new("GET"));
     assert!(tx.process_request_headers().is_err());
 }
+
+#[test]
+fn successful_chain_continuation_expands_prior_match_value() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:911023,phase:1,pass,chain"
+SecRule REQUEST_METHOD "@streq %{MATCHED_VAR}" "setvar:TX.chain_operand=matched"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("chain_operand").unwrap(), Some(&b"matched"[..]));
+}
