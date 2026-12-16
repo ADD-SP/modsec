@@ -1,6 +1,6 @@
 # `@noMatch` 谓词
 
-公开的 `StringOperator::NoMatch` 操作符按字节处理，无论输入或参数为何都返回 `false`。规则求值器中的常量假 `MethodOperator::NoMatch` 分支也调用同一个内部谓词。UNIT 回放适配器将 `noMatch` 组件操作分派给公开操作符；格式错误的十六进制数据和未知操作名称仍作为适配器错误处理。
+独立的 `StringOperator::NoMatch` 操作符按字节处理，无论输入或参数为何都返回 `false`，仍供直接组件调用和 UNIT 回放使用。但它**不是** v3.0.17 的公开 SecLang 注册操作符：`@noMatch linen` 这样的操作数会按隐式正则表达式模式解析，其他未知操作符名称仍保留原有加载错误。公开规则编译器因此保留整个操作数作为模式。双语永久反例记录见 `verification/gaps/T1539-NOMATCH-PUBLIC-001.md`。
 
 可运行以下定向检查：
 

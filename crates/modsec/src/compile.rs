@@ -268,7 +268,6 @@ pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
-        "@nomatch" => "@noMatch",
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
@@ -1298,6 +1297,14 @@ pub(super) fn compile(
                     // An implicit operand is the whole pattern, including
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
+                };
+                // v3.0.17's public scanner does not register noMatch: that
+                // spelling is an implicit Rx pattern. Keep this exception
+                // narrow; other unsupported operators retain their load error.
+                let (name, parameter) = if name.eq_ignore_ascii_case("@noMatch") {
+                    ("@rx", operator)
+                } else {
+                    (name, parameter)
                 };
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
                     return Err(LoadError::new(

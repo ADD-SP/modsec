@@ -126,3 +126,61 @@ fn no_match_controls_pass_log_labels_and_multiple_values() {
     assert_eq!(messages[0].message.as_deref(), Some("positive fruit"));
     assert!(!messages.iter().any(|message| message.rule_id == 907));
 }
+
+#[test]
+fn unregistered_nomatch_spelling_is_a_public_regex_operand() {
+    // In v3.0.17, noMatch is absent from the public SecLang operator scanner:
+    // the entire quoted operand is the implicit regex. Keep this deliberately
+    // distinct from StringOperator::NoMatch and unit-replay component tests.
+    let source = concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:815390,phase:1,pass,log,msg:'method control'\"\n",
+        "SecRule REQUEST_HEADERS:X-Textile \"@noMatch linen\" \"id:815391,phase:1,pass,log,msg:'negative textile',setvar:TX.label=rejected\"\n",
+        "SecRule REQUEST_HEADERS:X-Textile \"!@noMatch linen\" \"id:815392,phase:1,pass,log,msg:'positive textile',setvar:TX.label=accepted\"\n",
+        "SecRule TX:label \"@streq accepted\" \"id:815393,phase:2,pass,log,msg:'accepted readback'\"\n",
+        "SecRule TX:label \"@streq rejected\" \"id:815394,phase:2,pass,log,msg:'rejected readback'\"\n",
+        "SecRule REQUEST_URI \"@streq /textile-check\" \"id:815395,phase:1,pass,log,msg:'uri control'\"\n"
+    );
+    let rules = Engine.load(source).unwrap();
+    assert!(Engine
+        .load("SecRule REQUEST_METHOD \"@definitelyUnsupported label\" \"id:815399,phase:1,pass\"\n")
+        .is_err());
+    for (values, expected) in [
+        (
+            Some(vec![b"@noMatch linen".as_slice()]),
+            vec![815390, 815391, 815395, 815394],
+        ),
+        (
+            Some(vec![b"@noMatch linen".as_slice(), b"satin".as_slice()]),
+            vec![815390, 815391, 815392, 815395, 815393],
+        ),
+        (
+            Some(vec![b"".as_slice()]),
+            vec![815390, 815392, 815395, 815393],
+        ),
+        (None, vec![815390, 815395]),
+    ] {
+        let headers = values.as_ref().map(|values| {
+            values
+                .iter()
+                .map(|value| modsec::Header {
+                    name: b"X-Textile",
+                    value,
+                })
+                .collect::<Vec<_>>()
+        });
+        let request = Request::with_uri(b"GET", b"/textile-check");
+        let request = if let Some(headers) = headers.as_ref() {
+            request.with_headers(headers)
+        } else {
+            request
+        };
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
