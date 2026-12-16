@@ -416,6 +416,7 @@ pub(super) fn compile(
                     version: None,
                     revision: None,
                     severity: None,
+                    default_severity: None,
                     accuracy: None,
                     maturity: None,
                     audit_logging: None,
@@ -1134,6 +1135,9 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    default_severity: phase_defaults[(phase.clamp(1, 5) as usize) - 1]
+                        .as_ref()
+                        .and_then(|d| d.1.severity.clone()),
                     accuracy,
                     maturity,
                     audit_logging,
@@ -2404,6 +2408,7 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    default_severity: inherited_default.and_then(|d| d.1.severity.clone()),
                     accuracy,
                     maturity,
                     audit_logging: audit_logging.or_else(|| {
@@ -2635,6 +2640,10 @@ pub(super) fn compile(
         }
     }
     for rule in &mut grouped {
+        rule.default_severity = phase_defaults
+            .get(rule.phase.checked_sub(1).unwrap_or(u8::MAX) as usize)
+            .and_then(Option::as_ref)
+            .and_then(|(_, metadata)| metadata.severity.clone());
         // Defaults apply to the completed phase table, including rules
         // declared before their phase's SecDefaultAction. Appended actions
         // preserve native ordering after explicit rule actions.

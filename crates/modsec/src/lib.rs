@@ -1077,6 +1077,8 @@ struct Rule {
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
+    /// Default-action severity used for execution state, not RULE metadata.
+    default_severity: Option<Severity>,
     accuracy: Option<i32>,
     maturity: Option<i32>,
     audit_logging: Option<bool>,

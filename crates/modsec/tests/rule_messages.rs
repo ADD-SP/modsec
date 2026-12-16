@@ -2,6 +2,87 @@
 use modsec::{Engine, Header, MatchReason, Outcome, Request, Severity};
 
 #[test]
+fn default_severity_affects_retained_message_and_highest_severity_not_rule_metadata() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,log,severity:4\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52790,msg:'inherited'\"\n",
+        "SecRule RULE:severity \"@streq 4\" \"id:52791,phase:1,pass,log,msg:'rule metadata stays absent'\"\n",
+        "SecRule HIGHEST_SEVERITY \"@streq 4\" \"id:52792,phase:1,pass,log,msg:'execution state is four'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:52793,phase:1,pass,log,msg:'fresh=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut matched = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.messages()[0].severity, Some(Severity::Numeric(4)));
+    let texts = matched
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect::<Vec<_>>();
+    assert!(!texts.contains(&"rule metadata stays absent"));
+    assert!(texts.contains(&"execution state is four"));
+    assert_eq!(matched.messages()[0].rule_id, 52790);
+
+    let mut fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.messages()[0].message.as_deref(), Some("fresh=4"));
+}
+
+#[test]
+fn default_severity_and_explicit_severity_keep_native_retained_and_execution_effects_distinct() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,log,severity:4\"\n",
+        "SecRule REQUEST_URI \"@streq /apple\" \"id:48101,phase:1,pass,log,msg:'apple-subject',severity:6\"\n",
+        "SecRule HIGHEST_SEVERITY \"@unconditionalMatch\" \"id:48109,phase:2,pass,log,msg:'apple-readback',logdata:'apple-high=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    for uri in ["/apple", "/pear", "/apple"] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let result = tx.process_response_headers().unwrap();
+        assert_eq!(result, Outcome::Continue);
+        let messages = tx.messages();
+        let subject = messages.iter().find(|m| m.rule_id == 48101);
+        if uri == "/apple" {
+            assert_eq!(subject.unwrap().severity, Some(Severity::Numeric(6)));
+        } else {
+            assert!(subject.is_none());
+        }
+        let readback = messages.iter().find(|m| m.rule_id == 48109).unwrap();
+        assert_eq!(
+            readback.logdata.as_deref(),
+            Some(if uri == "/apple" {
+                "apple-high=4"
+            } else {
+                "apple-high=255"
+            })
+        );
+        assert_eq!(readback.severity, None);
+    }
+}
+
+#[test]
+fn default_severity_applies_to_secaction_execution_and_retained_message() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,log,severity:4\"\n",
+        "SecAction \"id:52794,phase:1,log,msg:'action fruit'\"\n",
+        "SecRule HIGHEST_SEVERITY \"@unconditionalMatch\" \"id:52795,phase:2,pass,log,msg:'action readback',logdata:'high=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let action = tx.messages().iter().find(|m| m.rule_id == 52794).unwrap();
+    assert_eq!(action.severity, Some(Severity::Numeric(4)));
+    let readback = tx.messages().iter().find(|m| m.rule_id == 52795).unwrap();
+    assert_eq!(readback.logdata.as_deref(), Some("high=4"));
+}
+
+#[test]
 fn rule_severity_and_logdata_are_current_rule_members_only() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
