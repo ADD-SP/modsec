@@ -16,3 +16,6 @@ e7bd571e8c942f0fa1c19ff65baaa4100e2e9acbfaac81f3c39f0a619cd5948b  configs/30-rul
 5584d79f688c91b2cbe91b54e8621bda234f95e851e7d322aa005f53a3bee7f9  configs/32-rule-missing.conf
 e8874bff07feecfda3dddee4c02fdfd246220d1bc1085f283cdeb93a05667175  configs/33-rule-empty.conf
 4ff5c2f6799b51587329f56a3ad7c1ba865886c5e0e630e4c43dcb7e1a7ca196  configs/34-rule-bad.conf
+87cf47878b70b7d0d0ec63c289bc611899fa31b710d99a9fb566689edf5692c0  configs/35-noid-no-phase.conf
+96fdfc074f6b48fe6bab2fffd26ae85fb1e9596182bba99d2811a46d92e61ac5  raw/35-noid-no-phase.stdout
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  raw/35-noid-no-phase.stderr

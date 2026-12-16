@@ -12,6 +12,8 @@ Participating native-side measurements (not independent review) are retained und
 
 Measured native behavior: ID-absent `SecAction` loads, runs and exposes numeric rule ID 0 in retained messages and host `RuleMessage`; explicit `id:0` also projects 0, while inventory distinguishes absent (`None`) from explicit zero (`Some(0)`). `id`, `id:`, and `id:apple` remain rejected. `SecRule` without ID or with zero remains rejected. Multiple idless actions are retained independently. Late phase defaults determine logging eligibility, TX writes execute in declaration order, phase-5 actions run, and new transactions do not inherit TX state. Per-case outputs and limitations are in `summary.json` and `REPORT.md`.
 
+Existing conflict resolved by measurement: `default_action_setvar.rs` asserted that `SecAction "setvar:TX.fruit=apple"` without either ID or phase should fail. The reference client accepted that exact file (`LOAD 1 ERROR ""`); its phase-1 call completed normally. The extra physical reproducer and raw output are `configs/35-noid-no-phase.conf` and `raw/35-noid-no-phase.stdout`. The stale expectation now asserts admission; no other coverage was removed.
+
 ## Rust implementation and regression / Rust 实现与回归
 
 The engine now permits absent IDs only for standalone `SecAction`. The stable public `RuleMessage.rule_id` projection remains numeric and uses the observed native value 0; enrollment metadata preserves the distinction without inventing a different visible identity. Existing `SecRule` ID validation is unchanged.
