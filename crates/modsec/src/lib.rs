@@ -4631,10 +4631,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let Some(_headers) = self.request.response_headers() else {
                 return Ok(None);
             };
-            let value = self
-                .request
-                .response_content_type()
-                .unwrap_or_default();
+            let value = self.request.response_content_type().unwrap_or_default();
             return Ok(Some(vec![VariableValue {
                 key: None,
                 bytes: std::borrow::Cow::Borrowed(value),
