@@ -129,6 +129,7 @@ fn continued_unterminated_action_does_not_accept_an_unknown_action() {
 #[test]
 fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_sources() {
     let labels = [
+        "citrus.note-4!",
         "kiwi",
         "🥝李",
         "AbC7",
@@ -186,9 +187,10 @@ fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_
     // Ordinary punctuation follows the scanner's free-text byte class, not
     // an enumerated set of fruit-name characters.
     for ending in ["", "\n", "\r\n"] {
-        let label = "pear!#1";
+        // Exact original public minimum from FINAL-ACTION-DELIMITER-001.
+        let label = "citrus.note-4!";
         let source = format!(
-            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98642,phase:1,pass,log,msg:'{label}\"{ending}"
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'{label}\"{ending}"
         );
         for rules in [
             Engine

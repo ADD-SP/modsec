@@ -121,12 +121,20 @@ pub(crate) fn parse_terminal_message<'a>(
     // path's exclusive [^%'] longest-match branch therefore consumes the
     // suffix as text. This is not a claim about other prefixes or full native
     // label syntax; see FINAL-ACTION-DELIMITER-001.
-    // Mirrors the scanner's [^%'] free-text class for this final msg state:
-    // delimiters, macro introducers and line breaks are excluded, ordinary
-    // punctuation and UTF-8 text are data.
+    // Apply the scanner state's byte class to the source bytes, rather than
+    // treating punctuation as a Rust character category. In this measured
+    // ordinary-text subset, `%` begins macro syntax and `'` closes the inner
+    // predicate; whitespace/control bytes, backslash escapes, and physical
+    // line breaks remain outside the recovery subset. A colon is ordinary
+    // free text in the native `[^%']` branch, but this narrowly recovered
+    // action-list form keeps colon outside the subset because it also serves
+    // as the action name/argument boundary in the generated action parser.
     if label.is_empty()
-        || label.chars().any(char::is_whitespace)
-        || label.contains(['%', '\'', ':', '\r', '\n', '\\'])
+        || label.bytes().any(|byte| {
+            byte.is_ascii_whitespace()
+                || byte.is_ascii_control()
+                || matches!(byte, b'%' | b'\'' | b':' | b'\\')
+        })
     {
         return Ok(None);
     }
