@@ -2627,7 +2627,25 @@ pub(super) fn request_headers(
                             .map_err(|_| StateError::InvalidCollectionKey)?,
                     );
                 }
-                RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
+                RuleAction::InitGlobal { key } => {
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => continue,
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    if expanded.is_empty() {
+                        continue;
+                    }
+                    pending_global_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
                 RuleAction::InitResource { key } => {
                     let expanded =
                         state.expand_resource_key(key, Some(request.method()), Some(request))?;

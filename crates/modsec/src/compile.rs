@@ -1057,14 +1057,14 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
                             compiled.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {
@@ -1079,7 +1079,7 @@ pub(super) fn compile(
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
+                                "only initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
                     } else {
@@ -1740,14 +1740,14 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
                             compiled_actions.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {
