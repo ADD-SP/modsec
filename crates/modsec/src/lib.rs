@@ -278,7 +278,7 @@ pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
 pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
-pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError, RequestBodySegments};
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -518,6 +518,8 @@ pub enum TransactionError {
     DebugLog(std::io::Error),
     /// A request body cannot be attached in the transaction's current lifecycle state.
     RequestBodyUnavailable(RequestBodyAttachError),
+    /// Caller-owned storage could not complete segmented request-body input.
+    RequestBodyBuffer(RequestBodyBufferError),
     /// A transaction-state expression or lookup failed.
     State(state::StateError),
     /// A compiled regular expression failed during matching.
@@ -572,6 +574,7 @@ impl fmt::Display for TransactionError {
         match self {
             Self::DebugLog(error) => write!(f, "debug log write failed: {error}"),
             Self::RequestBodyUnavailable(error) => error.fmt(f),
+            Self::RequestBodyBuffer(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
@@ -608,6 +611,7 @@ impl Error for TransactionError {
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
             Self::RequestBodyUnavailable(error) => Some(error),
+            Self::RequestBodyBuffer(error) => Some(error),
             Self::Operator(error) => Some(error),
             Self::OperatorFailure(error) => Some(error),
             Self::Transformation(error) => Some(error),
@@ -5017,6 +5021,43 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(())
     }
 
+    /// Complete borrowed segments into caller-owned storage and attach them in this
+    /// transaction. Call after successful header processing and before phase two.
+    /// Storage is borrowed for the transaction lifetime and must remain immutable
+    /// until it is dropped. On failure the body remains unattached and may be retried.
+    pub fn set_request_body_segments(
+        &mut self,
+        segments: &RequestBodySegments<'_>,
+        storage: &'r mut RequestBodyBuffer,
+    ) -> Result<(), TransactionError> {
+        let attach_error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_headers_intervened
+            || self.mode == RuleEngineMode::Off
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = attach_error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        segments
+            .finish_into(storage)
+            .map_err(TransactionError::RequestBodyBuffer)?;
+        self.set_request_body(storage.as_slice())
+    }
+
     /// Return the body-policy result after request-body processing has begun.
     /// The result borrows the original request bytes and reports inspected bytes,
     /// size errors, and any host rejection decision without copying the body.
@@ -6107,6 +6148,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::RequestBodyUnavailable(_) => {
                         PhaseCallFailure::RequestBodyUnavailable
                     }
+                    TransactionError::RequestBodyBuffer(_) => {
+                        PhaseCallFailure::RequestBodyProcessing
+                    }
                     TransactionError::State(_) => PhaseCallFailure::State,
                     TransactionError::Regex(_) => PhaseCallFailure::Regex,
                     TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
@@ -6299,6 +6343,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::RequestBodyUnavailable(_) => {
                     PhaseCallFailure::RequestBodyUnavailable
                 }
+                TransactionError::RequestBodyBuffer(_) => PhaseCallFailure::RequestBodyProcessing,
                 TransactionError::State(_) => PhaseCallFailure::State,
                 TransactionError::Regex(_) => PhaseCallFailure::Regex,
                 TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,

@@ -19,3 +19,5 @@ let outcome = tx.process_request_body()?;
 ```
 
 验证命令：`cargo test --workspace --locked -p modsec --test request_body_chunks`。整片借用行为和生命周期错误矩阵仍由 `deferred_request_body` 覆盖。本次实现报告未完成 v3.0.17 原生对照；不声称逐次追加状态或读回结果等价。
+
+若宿主已有稳定的片段存储并希望接收时不复制，可使用 `RequestBodySegments<'a>` 跨多次追加保留借用切片，并在请求头阶段成功后、阶段二前调用 `Transaction::set_request_body_segments(&segments, &mut storage)`（仅拼接一次）。支持非 `'static` 切片、空片段及逻辑空请求体；显式附加仍区分未提供与存在但为空。生命周期错误为 `TransactionError::RequestBodyUnavailable`，缓冲区错误为 `TransactionError::RequestBodyBuffer`；顺序错误不会附加正文且可在满足顺序后重试。事务借用调用方缓冲区直至事务销毁，期间缓冲区必须保持不变。完整逻辑请求体会进入常规表单解析、`REQUEST_BODY`、`REQUEST_BODY_LENGTH` 和后续规则；请求感知扩展仍通过现有阶段回调/变量观察已附加正文。本接口与旧辅助器均不流式解析，也不在追加时执行请求体限制。
