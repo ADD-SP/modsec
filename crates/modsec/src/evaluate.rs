@@ -1066,7 +1066,7 @@ pub(super) fn request_headers(
                                     if effective_match
                                         && (matched_context.is_none()
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
-                                            || bare_header_collection)
+                                            || (bare_header_collection && !chain_member))
                                     {
                                         matched_context =
                                             Some((candidate.to_vec(), matched_name.clone()));
