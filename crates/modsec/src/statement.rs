@@ -91,6 +91,15 @@ pub struct ParseError {
     /// Byte offset at which parsing failed.
     pub offset: usize,
 }
+
+// Peggy's generated parser reports a character column. Public diagnostics and
+// source maps use UTF-8 byte offsets, so convert at the parser boundary.
+fn parser_byte_offset(source: &str, column: usize) -> usize {
+    source
+        .char_indices()
+        .nth(column.saturating_sub(1))
+        .map_or(source.len(), |(offset, _)| offset)
+}
 impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "invalid SecRule statement at byte {}", self.offset)
@@ -337,7 +346,7 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
 /// Parse the generated syntax for one quoted component signature.
 pub fn parse_component_signature(source: &str) -> Result<&str, ParseError> {
     let (start, end) = statement::component_signature(source).map_err(|e| ParseError {
-        offset: e.location.column.saturating_sub(1),
+        offset: parser_byte_offset(source, e.location.column),
     })?;
     Ok(&source[start..end])
 }
@@ -346,7 +355,7 @@ pub fn parse_component_signature(source: &str) -> Result<&str, ParseError> {
 pub fn parse_target_update(source: &str) -> Result<RuleTargetUpdate<'_>, ParseError> {
     let (id_start, id_end, target_start, target_end) =
         statement::target_update(source).map_err(|e| ParseError {
-            offset: e.location.column.saturating_sub(1),
+            offset: parser_byte_offset(source, e.location.column),
         })?;
     let rule_id = source[id_start..id_end]
         .parse()
@@ -390,7 +399,7 @@ pub fn parse_msg_target_update(source: &str) -> Result<RuleMsgTargetUpdate<'_>, 
 pub fn parse_action_update(source: &str) -> Result<RuleActionUpdate<'_>, ParseError> {
     let (id_start, id_end, action_start, action_end) =
         statement::action_update(source).map_err(|e| ParseError {
-            offset: e.location.column.saturating_sub(1),
+            offset: parser_byte_offset(source, e.location.column),
         })?;
     let rule_id = source[id_start..id_end]
         .parse()

@@ -8,8 +8,8 @@
 //!
 //! A malformed recognized declaration exposes its parser error through
 //! `Error::source` and its physical byte location when the source mapping is
-//! unambiguous. Offsets are bytes; multibyte parser-offset correction is
-//! tracked separately.
+//! unambiguous. Offsets and columns count UTF-8 bytes in the original physical
+//! source.
 //!
 //! ```
 //! use modsec::Engine;
@@ -411,7 +411,20 @@ fn declaration_parse_error(
                 .map(Box::new);
         }
     } else {
-        error.diagnostic_range = logical.range(cause.offset..cause.offset).ok().map(Box::new);
+        // Parser offsets are relative to the statement, while `logical` indexes
+        // the entire in-memory document. Map through the matching logical line
+        // so preceding declarations cannot shift the reported location.
+        let statement_line = logical.logical_lines().into_iter().find(|candidate| {
+            logical
+                .position(candidate.start_byte())
+                .is_ok_and(|position| position.line == line)
+        });
+        if let Some(statement_line) = statement_line {
+            error.diagnostic_range = statement_line
+                .map_span(cause.offset..cause.offset, logical)
+                .ok()
+                .map(Box::new);
+        }
     }
     let _ = text;
     error

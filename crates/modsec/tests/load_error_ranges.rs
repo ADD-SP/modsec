@@ -105,8 +105,8 @@ fn component_signature_quote_error_uses_the_front_end_parser_path() {
     let error = Engine.load(source).unwrap_err();
     assert!(error.source().is_some(), "parser cause is retained");
     let range = error.diagnostic_range().expect("ASCII source span");
-    assert_eq!(range.start.line, 2);
-    assert_eq!(range.start.byte, 28);
+    assert_eq!(range.start.line, 3); // parser EOF is after the continued physical line
+    assert_eq!(range.start.byte, source.len());
     assert_eq!(range.end.byte, range.start.byte);
 }
 
@@ -122,7 +122,15 @@ fn recognized_declaration_failures_retain_parser_causes_and_ascii_locations() {
         assert!(error.source().is_some(), "{prefix}: {error}");
         let range = error.diagnostic_range().expect("parser byte offset");
         assert_eq!(range.start.line, 2, "{prefix}");
-        let expected_byte = if prefix.contains("Signature") { 28 } else { 27 };
+        // Keep the previous local-offset observations as evidence: the public
+        // contract is a physical byte offset in the complete source document.
+        let expected_byte = if prefix.contains("Signature") {
+            source.find(malformed).unwrap() + 6
+        } else if prefix.contains("Target") {
+            source.find("REQUEST_METHOD").unwrap()
+        } else {
+            source.find("deny").unwrap()
+        };
         assert_eq!(range.start.byte, expected_byte, "{prefix}");
         assert_eq!(range.start.byte, range.end.byte, "{prefix}");
     }
@@ -136,8 +144,64 @@ fn declaration_eof_offsets_survive_lf_and_crlf_continuations() {
         let error = Engine.load(&source).unwrap_err();
         assert!(error.source().is_some());
         let range = error.diagnostic_range().expect("continued parser span");
-        assert_eq!(range.start.line, 2);
-        assert_eq!(range.start.byte, 27);
+        assert_eq!(range.start.line, 3);
+        assert_eq!(range.start.byte, source.find("REQUEST_METHOD").unwrap());
         assert_eq!(range.end.byte, range.start.byte);
     }
+}
+
+#[test]
+fn memory_declaration_offsets_are_document_relative_and_utf8_byte_based() {
+    for newline in ["\n", "\r\n"] {
+        let source =
+            format!("SecRuleEngine On{newline}# prior text{newline}SecComponentSignature \"🍎");
+        let error = Engine.load(&source).unwrap_err();
+        assert!(error.source().is_some());
+        let range = error.diagnostic_range().expect("signature parser span");
+        assert_eq!(range.start.line, 3);
+        assert_eq!(range.start.byte, source.len());
+        assert_eq!(range.end.byte, source.len());
+    }
+}
+
+#[test]
+fn unicode_update_declaration_parser_offsets_remain_physical_bytes() {
+    for (declaration, expected) in [
+        ("SecRuleUpdateTargetById 🍎 REQUEST_METHOD", "🍎"),
+        ("SecRuleUpdateActionById 🍎 deny", "🍎"),
+    ] {
+        let source = format!("SecRuleEngine On\n{declaration}");
+        let error = Engine.load(&source).unwrap_err();
+        assert!(error.source().is_some());
+        let range = error.diagnostic_range().expect("typed declaration span");
+        assert_eq!(range.start.line, 2);
+        assert_eq!(
+            &source[range.start.byte..range.end.byte],
+            "",
+            "diagnostic is zero-width at the token boundary"
+        );
+        let token = source.find(expected).unwrap();
+        assert_eq!(range.start.byte, token);
+    }
+}
+
+#[test]
+fn file_and_include_declaration_spans_are_mapped_to_origin_bytes() {
+    let root =
+        std::env::temp_dir().join(format!("modsec-declaration-origin-{}", std::process::id()));
+    fs::create_dir_all(&root).unwrap();
+    let child = root.join("child.conf");
+    let child_text = "# 🍎\r\nSecRuleEngine On\r\nSecComponentSignature \"🍐";
+    fs::write(root.join("main.conf"), "Include child.conf\n").unwrap();
+    fs::write(&child, child_text).unwrap();
+    let error = Engine.load_file(root.join("main.conf")).unwrap_err();
+    let (path, source) = match error {
+        modsec::SourceError::RuleAt { path, source } => (path, source),
+        other => panic!("unexpected error: {other}"),
+    };
+    assert_eq!(path, fs::canonicalize(&child).unwrap());
+    let range = source.diagnostic_range().expect("physical child span");
+    assert_eq!(range.start.byte, child_text.len());
+    assert_eq!(range.start.line, 3);
+    fs::remove_dir_all(root).unwrap();
 }
