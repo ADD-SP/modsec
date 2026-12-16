@@ -121,6 +121,23 @@ Rust 客户端本身可以编译，但尚未对该夹具执行六个事务。保
 
 在源代码检查点 `3791c6108cb8735ab3c1bc8d1a2a28570f6e430f`（下列测试使用相同源代码树，文档更新除外）分别验证：定向 JSON 回归 `cargo test -p modsec --test request_fields explicit_json_processor_obeys_no_files_limit_and_is_transaction_local -- --exact` 通过；`cargo test --workspace --locked` 通过（250项单元测试及工作区集成测试、文档测试）；干净目标目录 `CARGO_TARGET_DIR=/tmp/t1318-clean-followup RUSTFLAGS='-D warnings' cargo build --workspace --locked` 通过；`cargo clippy --workspace --all-targets --locked -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过；`git diff --check` 通过。简化 Rust 客户端和原版客户端对该确切夹具的运行均退出0，原始 stdout/stderr 已入库。完整夹具 Rust 加载局限如前所述。未修改依赖、FFI 或 `unsafe`。
 
+## Processor 消息回读补充（T-1367）
+
+在指定主工作区中，单独命名的增强夹具 `processor-readback.conf` 含 phase 1（1318101）和 phase 5（1318105）观测；原始 `minimal-rust.conf` 保持不变。Rust 夹具客户端现在分别输出每条 `RuleMessage.message` 与 `.logdata`。未修改的 C++17 公共 API 客户端与 Rust 客户端均对 `processor-readback.conf` 运行六笔事务，SHA-256：`869cd8e8fdb4f01139048c1991807da7e7ad90630fe1d1ad798b1ee7193db101`。原始配对结果为 `processor-readback-{native,rust}.{stdout,stderr}`。C++ 源码未修改；原生库为未修改的 ModSecurity 3.0.17，`/usr/local/lib/libmodsecurity.so` SHA-256 `e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0`，pkg-config 版本为 3.0.17。
+
+从仓库根目录执行：`cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/processor-readback.conf > /tmp/t1367-rust.stdout 2>/tmp/t1367-rust.stderr`；`g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/t1318/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1367-native`；`/tmp/t1367-native verification/gaps/t1318/processor-readback.conf verification/gaps/t1318 > /tmp/t1367-native.stdout 2>/tmp/t1367-native.stderr`。三条命令成功。输入为原六个有效控制（15/16/17 字节 fig/pear/peach JSON、fresh equal/below、text/plain），POST `/fruit?q=plum`，先 Content-Type 后精确 Content-Length；每笔事务独立。Native 原始宿主调用/干预及保留的 message data 均已记录，Rust 分别记录 phase 结果、message 和 logdata。
+
+处理器错误变量的关键差异现已一致：JSON below/equal/fresh 输出字面量 `0`，超限输出空值（unset），纯文本输出 `0`；phase 1（body 处理前）为空，phase 5 显示后续结果（超限仍为空）。Native `data` 中亦观察到同样区别。Rust 原先将超限后的零字节 inspected 前缀当 JSON 解析，错误地输出 `1`；现在 body-limit 错误跳过 JSON 解析，不再伪造处理器错误。修复后 `cargo test -p modsec --test request_fields explicit_json_processor_obeys_no_files_limit_and_is_transaction_local --locked -- --exact` 通过。仅针对处理器变量；REQBODY_ERROR 等其他 snapshot 字段有独立行为，本报告不声称它们一致。结果仅限这六个本地合成案例，不代表全面兼容；未覆盖 XML、multipart、其他限制/默认值或 corpus。完整原始 fixture 仍因不支持 `INBOUND_DATA_ERROR` 宏而无法配对；本小型配对 fixture 不代表完整原始配置。无依赖、FFI 或 unsafe 变更。
+
+
+## 原始夹具来源更正与控制重跑
+
+规范文件 `minimal-rust.conf` 已从公开提交 `7888255c353b237a6532f15b1fd715ad35e069ce` 按字节恢复，SHA-256 为 `369c903b960cd3b40a613f42a6e5dc81ce5f3fe6ccea67f267396577b7f2d274`。其中有 phase-2 snapshot 1318102 和原始控制，但没有 phase-1/phase-5 规则。增强夹具另命名为 `processor-readback.conf`（SHA-256 `869cd8e8fdb4f01139048c1991807da7e7ad90630fe1d1ad798b1ee7193db101`），只有它能作为专门 1318101/1318105 观测的依据。此前关于这两个阶段专门观测的文字均指增强夹具，而非规范原始文件。
+
+从仓库根目录用恢复后的规范夹具重跑两客户端：`cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/minimal-rust.conf > /tmp/t1367-original-rust.stdout 2>/tmp/t1367-original-rust.stderr`；`g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/t1318/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1367-original-native`；`/tmp/t1367-original-native verification/gaps/t1318/minimal-rust.conf verification/gaps/t1318 > /tmp/t1367-original-native.stdout 2>/tmp/t1367-original-native.stderr`。各命令均退出 0。原始输出保留为 `original-{rust,native}.{stdout,stderr}`。它们确认原有六笔事务/控制仍可执行并包含 phase-2 snapshot 1318102，后续阶段亦执行（Rust phase5 为 Continue）；但原始夹具没有 1318105 logdata 探针，不能声称其验证了 phase-5 展开。输入仍为有效合成 15/16/17 字节 JSON、fresh equal/below 和 text/plain；POST `/fruit?q=plum`，先 Content-Type 再精确 Content-Length。增强夹具的 phase-1 空值及 phase-5 显示/未设置观测仍独立留存。无外部副作用、corpus 或二进制保留。
+
+规范原始夹具重跑输出 SHA-256：original-rust.stdout `b876fbbd832668fb62d15bfe811f4bfbcb5068585abe59807c0ac9294c3e5929`；original-rust.stderr `944f58000836e6c48493376303f1768a7a82e768330ae592d2e5fc679d2892f8`；original-native.stdout `693b876a773b88aa638046b4e602adf8be9be0b3f74b41bd7e0162453ccb1279`；original-native.stderr `334657498c312bdf8d52862170bcd769659952c71a082f72d982423a6fd11161`。
+
 ## T-1347 `INBOUND_DATA_ERROR` 定向后续
 
 原始夹具仍以原字节保存在 `common.conf`（SHA-256 `a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7`）。另建独立四规则物理文件 `inbound-error-common.conf`（SHA-256 `20c6345f861b8559e6da24e8d21e8403233ca9b479e9eed62e8505756e13df4b`），声明 no-files 上限16、总上限1024、`Reject`、阶段1 JSON 选择、查询 `q=plum`，并在阶段1/2/5使用带分隔符的 `msg`/`logdata`。确切输入为低于上限的 `fig`（15字节，SHA-256 `afb9eb78780e64cbd4ea2e749f19c9d2214ac801ced77d3adbb4bd8a514c843f`）、等于上限的 `pear`（16字节，`0ba9588f485425dfc68c5c789e123859eb03da842ffd199e3e9d3c5c07fe614b`）和超限的 `apricot`（19字节，`d54088d0e4b7960e2f3e223cda327f51388300e7dc48148d60c3e21fb9069139`）。另有未选中的 `text/plain` 对照及新事务复用。
