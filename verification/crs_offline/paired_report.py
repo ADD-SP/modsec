@@ -121,7 +121,8 @@ def _assertions(expectation: object, actual: object) -> list[dict[str, Any]]:
 
 
 def _load_binding_status(stage: dict[str, Any], record: dict[str, Any],
-                         declarations: dict[str, Any] | None = None) -> str:
+                         declarations: dict[str, Any] | None = None,
+                         declarations_supplied: bool = False) -> str:
     """Validate optional producer load receipt against the inventory declaration.
 
     Every comparable observation requires an explicit inventory identity and
@@ -133,7 +134,10 @@ def _load_binding_status(stage: dict[str, Any], record: dict[str, Any],
         return "unavailable"
     # New callers supply load declarations as a separate, independently
     # maintained input. The embedded field remains a legacy input only.
-    identity = declarations if declarations is not None else stage.get("load_identity")
+    # Explicit declaration mode is authoritative: a missing/ambiguous match
+    # must not silently fall back to the embedded legacy inventory field.
+    identity = (declarations if declarations_supplied else
+                stage.get("load_identity"))
     profile = association.get("profile_identity")
     if not isinstance(identity, dict) or not isinstance(profile, dict):
         return "unavailable"
@@ -212,8 +216,11 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                         # completion and a stored-channel observation at logging.
                         marker_status = record.get("logging_marker_status")
                         marker_valid = marker_status in (None, "valid")
-                        binding = _load_binding_status(stage, record, _declaration_for(
-                            load_declarations, identity, stage) if load_declarations is not None else None)
+                        binding = _load_binding_status(
+                            stage, record,
+                            _declaration_for(load_declarations, identity, stage)
+                            if load_declarations is not None else None,
+                            declarations_supplied=load_declarations is not None)
                         ready = (marker_valid and binding == "valid" and record.get("logging_completed") is True and
                                  record.get("native_stage_boundary") is True and
                                  record.get("stored_channel_observed") is True and
