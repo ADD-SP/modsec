@@ -117,6 +117,28 @@ class LifecycleCoverageTests(unittest.TestCase):
                          by_stage["response_headers"]["call"]["status"], "missing")
         self.assertEqual(result["load"][0]["status"], "success")
 
+    def test_declaration_envelope_joins_one_based_receipts_without_inventing_schedule(self):
+        from lifecycle_coverage import adapt_declaration_envelope
+        digest = "e" * 64
+        inventory = {"files": [
+            {"source": "a/fruit.json", "sha256": digest, "status": "partial",
+             "original": 3, "case_failures": [{"ordinal": 2, "error": "synthetic"}]},
+            {"source": "b/fruit.json", "sha256": "f" * 64, "status": "empty", "original": 0},
+            {"source": "broken.json", "sha256": None, "status": "read_error", "original": None}]}
+        native = [{"relative_path": "a/fruit.json", "source_sha256": digest, "ordinal": 0},
+                  {"relative_path": "a/fruit.json", "source_sha256": digest, "ordinal": 2}]
+        rust = [{"path": "a/fruit.json", "source_file_sha256": digest, "ordinal": 0},
+                {"path": "a/fruit.json", "source_file_sha256": digest, "ordinal": 0}]
+        result = adapt_declaration_envelope(inventory, native, rust)
+        self.assertEqual(result["position_count"], 3)
+        self.assertEqual(result["positions"][0]["producer_position_zero_based"], 0)
+        self.assertEqual(result["positions"][1]["status"], "declared_invalid_case")
+        self.assertEqual(result["positions"][0]["rust"]["status"], "duplicate")
+        self.assertEqual(result["positions"][2]["rust"]["status"], "missing")
+        self.assertEqual(result["stage_schedule"], "unavailable_without_explicit_stage_declaration")
+        self.assertEqual(len(result["problems"]), 1)
+        self.assertIsNone(result["verdict"])
+
 
 if __name__ == "__main__":
     unittest.main()
