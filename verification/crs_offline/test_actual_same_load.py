@@ -40,7 +40,14 @@ class ActualLoadFieldTests(unittest.TestCase):
                  " missing_ids=0 chain_starters=0 retained_members_v1=1 extent_histogram_v1={1: 1} standalone_groups_v1=1 request_body_access=Some(false) "+
                  "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "+
                  "response_body_access=Some(false)")
-        for output in (valid.replace("chain_starters=0 ", ""),
+        zero_group = (valid.replace("groups=1 groups_by_phase=[1]", "groups=0 groups_by_phase=[0]")
+                     .replace("retained_members_v1=1", "retained_members_v1=0")
+                     .replace("extent_histogram_v1={1: 1}", "extent_histogram_v1={}")
+                     .replace("standalone_groups_v1=1", "standalone_groups_v1=0"))
+        native_zero_group = ("profile_loaded=1 marker_placements=0 load_instance=n unique_nonmarkers=0 groups_by_phase=0 invalid_phase=0 ids_sha256=" + "b" * 64 +
+                             " missing_ids=0 chains=0 retained_members_v1=0 extent_histogram_v1= standalone_groups_v1=0 settings=On,Off,1,1,On")
+        for output in (zero_group, native_zero_group,
+                       valid.replace("chain_starters=0 ", ""),
                        valid.replace("groups_by_phase=[1]", "groups_by_phase=[x]"),
                        valid + " groups=2", valid.replace("request_body_limit=Some(1)", "request_body_limit=1"),
                        valid.replace("retained_members_v1=1 ", ""),
