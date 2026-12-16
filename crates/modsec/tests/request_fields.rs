@@ -3358,7 +3358,7 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                     .is_none_or(|args| args.is_empty())
             );
             assert_eq!(
-tx.request_body_error_message(),
+                tx.request_body_error_message(),
                 Some("Request body excluding files is bigger than the maximum expected.")
             );
         } else {
@@ -3370,9 +3370,14 @@ tx.request_body_error_message(),
                 }
             );
             assert!(!tx.request_body_error());
-assert_eq!(tx.request_body_error_message(), None);
+            assert_eq!(tx.request_body_error_message(), None);
             assert_eq!(
-                tx.messages().iter().find(|m| m.rule_id == 98123).unwrap().logdata.as_deref(),
+                tx.messages()
+                    .iter()
+                    .find(|m| m.rule_id == 98123)
+                    .unwrap()
+                    .logdata
+                    .as_deref(),
                 Some("0")
             );
         }

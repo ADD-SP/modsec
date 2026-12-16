@@ -4525,7 +4525,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .set_inbound_data_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
             self.request_body_error = true;
-if self.request_body_processor == "JSON" {
+            if self.request_body_processor == "JSON" {
                 self.state.set_request_body_processor_error(true);
             }
             self.request_body_error_message =
