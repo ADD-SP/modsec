@@ -389,8 +389,7 @@ reporting-only join of the immutable fixed declaration to externally collected,
 per-producer load receipts. A receipt must repeat the run identifier, canonical
 source root, fixed declaration SHA-256, producer, measured load-instance ID and
 observations. Different instances stay separate even for identical profile
-bytes. `native_read_receipts` may be supplied only as actual receipts; absent
-receipts remain `unavailable`, never synthesized from manifest entries.
+bytes. `native_read_receipts` is rejected until a validated receipt schema exists; current clients provide none, so source-read evidence remains `unavailable` and is never synthesized from manifest entries.
 Effective settings and provenance remain unavailable unless separately measured.
 This does not attribute transactions, prove source reads, or claim multiple loads
 are one load. It accepts only the fixed profile (2165 bytes; SHA-256
