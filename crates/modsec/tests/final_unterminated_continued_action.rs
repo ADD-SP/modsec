@@ -143,6 +143,11 @@ fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_
         "🍒",
         "A🍐",
         "桃🍒",
+        "梨、桃",
+        "梨！桃",
+        "梨★桃",
+        "piña",
+        "梨‍桃",
     ];
     for (newline, label) in ["\n", "\r\n"]
         .into_iter()
@@ -151,12 +156,17 @@ fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_
         let source = format!(
             "SecRuleEngine On{newline}SecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'{label}\""
         );
-        for rules in [Engine.load(&source).expect("terminal in-memory rule"), {
-            let fixture = Fixture::new();
-            let path = fixture.0.join("rules.conf");
-            fs::write(&path, &source).unwrap();
-            Engine.load_file(&path).expect("terminal file rule")
-        }] {
+        for rules in [
+            Engine
+                .load(&source)
+                .unwrap_or_else(|error| panic!("terminal in-memory label {label:?}: {error}")),
+            {
+                let fixture = Fixture::new();
+                let path = fixture.0.join("rules.conf");
+                fs::write(&path, &source).unwrap();
+                Engine.load_file(&path).expect("terminal file rule")
+            },
+        ] {
             let mut matched = rules.transaction(Request::new("GET"));
             assert_eq!(
                 matched.process_request_headers().unwrap(),

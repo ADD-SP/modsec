@@ -104,15 +104,17 @@ pub(crate) fn parse_terminal_message(
         return Ok(None);
     }
     let label = &value[1..];
-    // Treat recovery as a single plain token, not arbitrary free text. Letters
-    // and numbers are accepted; the only measured non-alphanumeric label
-    // scalars are the three fruit emoji below. Do not generalize this to all
-    // Unicode graphic characters: punctuation and unrelated symbols are not
-    // covered by the paired native measurements. Whitespace and controls are
-    // never token constituents.
+    // This conservative subset follows the pristine v3.0.17 scanner's byte
+    // classes for the known msg predicate state: ASCII alphanumerics and
+    // non-ASCII scalars other than whitespace/control cannot introduce its
+    // ASCII delimiters, escapes, macros, or continuations. The measured source
+    // path's exclusive [^%'] longest-match branch therefore consumes the
+    // suffix as text. This is not a claim about other prefixes or full native
+    // label syntax; see FINAL-ACTION-DELIMITER-001.
     if label.is_empty()
         || !label.chars().all(|ch| {
-            ch.is_alphanumeric() || matches!(ch, '🥝' | '🍐' | '🍒')
+            ch.is_ascii_alphanumeric()
+                || (!ch.is_ascii() && !ch.is_whitespace() && !ch.is_control())
         })
     {
         return Ok(None);
@@ -190,7 +192,7 @@ msg:'piña";
     }
 
     #[test]
-    fn terminal_message_recovery_is_limited_to_a_final_unquoted_label_token() {
+    fn terminal_message_recovery_accepts_the_source_justified_unicode_subset() {
         for label in [
             "AbC7",
             "Z9x2",
@@ -204,6 +206,11 @@ msg:'piña";
             "🍒",
             "A🍐",
             "桃🍒",
+            "梨、桃",
+            "梨！桃",
+            "梨★桃",
+            "piña",
+            "梨‍桃",
         ] {
             let source = format!("id:98641,phase:1,pass,log,msg:'{label}");
             let parsed = parse_terminal_message(&source).unwrap();
@@ -219,9 +226,6 @@ msg:'piña";
         for other in [
             "id:1,phase:1,pass,msg:'ordinary label",
             "id:1,phase:1,pass,msg:'label!",
-            "id:1,phase:1,pass,msg:'label、",
-            "id:1,phase:1,pass,msg:'label！",
-            "id:1,phase:1,pass,msg:'label★",
             "id:1,phase:1,pass,msg:'label?",
             "id:1,phase:1,pass,msg:'label;",
             "id:1,phase:1,pass,msg:'label%",
