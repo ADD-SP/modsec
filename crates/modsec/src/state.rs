@@ -1713,6 +1713,28 @@ mod tests {
     use super::*;
 
     #[test]
+    fn macro_variable_resolution_error_retains_typed_source_and_context() {
+        use std::error::Error as _;
+
+        let error = StateError::VariableResolution {
+            reference: "TIME_EPOCH".to_owned(),
+            source: std::sync::Arc::new(crate::VariableResolutionError::ClockBeforeUnixEpoch),
+        };
+        assert!(matches!(
+            &error,
+            StateError::VariableResolution { reference, source }
+                if reference == "TIME_EPOCH"
+                    && matches!(source.as_ref(), crate::VariableResolutionError::ClockBeforeUnixEpoch)
+        ));
+        assert!(error.to_string().contains("TIME_EPOCH"));
+        assert!(matches!(
+            error.source(),
+            Some(source) if matches!(source.downcast_ref::<crate::VariableResolutionError>(),
+                Some(crate::VariableResolutionError::ClockBeforeUnixEpoch))
+        ));
+    }
+
+    #[test]
     fn duration_assignment_preserves_typed_clock_error_without_mutation() {
         let mut state = TransactionState::default();
         let error = state
