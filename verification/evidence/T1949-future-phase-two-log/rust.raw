@@ -1,0 +1,10 @@
+LOAD	verification/evidence/T1949-future-phase-two-log/phase2.conf	ok
+TX	1	PUT	initial	[]
+PHASE	1	PUT	request_headers	[]
+PHASE	1	PUT	request_body	[]
+TX	2	PATCH	initial	[]
+PHASE	2	PATCH	request_headers	[]
+PHASE	2	PATCH	request_body	[]
+TX	3	PUT	initial	[]
+PHASE	3	PUT	request_headers	[]
+PHASE	3	PUT	request_body	[]

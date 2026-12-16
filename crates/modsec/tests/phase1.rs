@@ -1596,12 +1596,59 @@ fn phase_one_skip_counts_following_rules_only_after_a_match() {
 
 #[test]
 fn malformed_skip_argument_is_rejected_during_loading() {
+    let missing =
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:61,phase:1,pass,skip\"\n";
+    assert!(
+        Engine.load(missing).is_err(),
+        "accepted skip without a count"
+    );
     for argument in ["", "nope", "-1", "'1'"] {
         let source = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:61,phase:1,pass,skip:{argument}\"\n"
         );
         assert!(Engine.load(&source).is_err(), "accepted skip:{argument}");
     }
+}
+
+#[test]
+fn conditional_zero_skip_is_a_noop_and_positive_skip_still_skips() {
+    let zero_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:96401,phase:1,pass,nolog,skip:0\"\n",
+            "SecAction \"id:96402,phase:1,pass,log,msg:'fruit-longan',setvar:TX.fruit=longan\"\n",
+        ))
+        .unwrap();
+
+    for method in ["POST", "GET", "POST"] {
+        let mut tx = zero_rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|message| message.message.as_deref())
+                .collect::<Vec<_>>(),
+            ["fruit-longan"]
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"longan"[..]));
+    }
+
+    let one_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:96401,phase:1,pass,nolog,skip:1\"\n",
+            "SecAction \"id:96402,phase:1,pass,log,msg:'fruit-longan',setvar:TX.fruit=longan\"\n",
+        ))
+        .unwrap();
+    let mut post = one_rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert!(post.messages().is_empty());
+    assert_eq!(post.tx_get("fruit").unwrap(), None);
+
+    let mut get = one_rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(get.messages().len(), 1);
+    assert_eq!(get.tx_get("fruit").unwrap(), Some(&b"longan"[..]));
 }
 
 #[test]

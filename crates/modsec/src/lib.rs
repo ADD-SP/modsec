@@ -6532,6 +6532,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .with_response_body(&body[..self.ruleset.response_body_limit])
         } else if self.response_body_submitted {
             self.request.with_response_body(&body[..retained_len])
+        } else if self.request.response_body().is_none() {
+            // Native phase-four evaluation treats an absent, selected response
+            // body as an empty value. Keep the public host attachment absent;
+            // this temporary request view is only the evaluator's phase input.
+            self.request.with_phase4_empty_response_body()
         } else {
             self.request
         };

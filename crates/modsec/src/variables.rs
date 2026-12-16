@@ -558,7 +558,7 @@ impl RequestVariables {
             }]),
             // This is the length of the response body supplied for inspection,
             // not the potentially unrelated Content-Length response header.
-            b"RESPONSE_CONTENT_LENGTH" => request.response_body().map(|body| {
+            b"RESPONSE_CONTENT_LENGTH" => request.response_body_for_content_length().map(|body| {
                 vec![Value {
                     key: None,
                     bytes: Cow::Owned(body.len().to_string().into_bytes()),

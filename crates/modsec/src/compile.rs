@@ -1662,12 +1662,12 @@ pub(super) fn compile(
                     });
                 let effective_log_default = effective_log_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
-                    .or_else(|| phase_defaults[0].as_ref())
                     .or_else(|| {
-                        (effective_log_phase == Some(1))
-                            .then(|| future_phase_defaults[0].as_ref())
-                            .flatten()
-                    });
+                        effective_log_phase
+                            .and_then(|phase| future_phase_defaults[phase as usize - 1].as_ref())
+                    })
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| future_phase_defaults[0].as_ref());
                 // Rule scheduling defaults to phase 1 even when a later
                 // SecDefaultAction exists. Its non-transform metadata has
                 // historically been selected from the latest declared
@@ -1988,9 +1988,6 @@ pub(super) fn compile(
                         let count = raw
                             .parse::<usize>()
                             .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
-                        if count == 0 {
-                            return Err(LoadError::new(line, "invalid skip argument"));
-                        }
                         skip = Some(count);
                     } else if action == "skipAfter" {
                         let marker = value.unwrap_or("");
@@ -3486,18 +3483,22 @@ pub(super) fn compile(
                 let selector = &after[..end];
                 let family = selector.split([':', '.']).next().unwrap_or("");
                 if let Some(provider) = variables.get(family) {
+                    let selected_key = selector.strip_prefix(&format!("{family}:"));
                     if rhs != format!("%{{{selector}}}")
-                        || selector != family
+                        || (selector != family
+                            && !selected_key.is_some_and(|key| {
+                                !key.is_empty() && !key.contains(['%', '{', '}', ':'])
+                            }))
                         || destination.contains("%{")
                         || matches!(rule.condition, RuleCondition::All(_))
                     {
                         return Err(LoadError::unsupported(
                             1,
-                            "registered TX assignment requires an unkeyed scalar whole RHS, static destination and non-chain rule",
+                            "registered TX assignment requires a whole RHS, static destination and non-chain rule",
                         ));
                     }
                     rule.assignment_variables
-                        .insert(selector.to_ascii_uppercase(), provider);
+                        .insert(family.to_ascii_uppercase(), provider);
                 }
                 rest = &after[end + 1..];
             }
@@ -3520,12 +3521,10 @@ pub(super) fn compile(
                 let Some(end) = after.find('}') else { break };
                 let selector = &after[..end];
                 if let Some(provider) = variables.get(selector) {
-                    if matches!(rule.condition, RuleCondition::All(_)) {
-                        return Err(LoadError::new(
-                            1,
-                            "registered message/logdata macros do not support chains",
-                        ));
-                    }
+                    // Chain lowering has already selected the retained starter
+                    // template using native inheritance precedence. Keep its
+                    // provider bound to that template; execution expands it
+                    // only after the whole chain succeeds.
                     rule.logdata_variables
                         .insert(selector.to_ascii_uppercase(), provider);
                 } else if let Some((base, _)) = selector.split_once([':', '.'])

@@ -362,3 +362,19 @@ MSG	fruit-pear
 MSG	fruit-kiwi	
 MSG	final-readback	kiwi
 TXGET	kiwi
+CASE	conditional_zero
+LOAD	OK
+TX	0
+RETURN	connection	Continue
+RETURN	headers	Continue
+RETURN	body	Continue
+MSG	fruit-longan	
+MSG	fruit-readback	longan
+TXGET	longan
+TX	1
+RETURN	connection	Continue
+RETURN	headers	Continue
+RETURN	body	Continue
+MSG	fruit-longan	
+MSG	fruit-readback	longan
+TXGET	longan

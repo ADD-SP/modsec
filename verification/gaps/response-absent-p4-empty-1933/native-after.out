@@ -1,0 +1,29 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 
+CASE absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+VIEW submitted len=0 body= status=204
+P4 1
+VIEW after4 len=0 body= status=204
+P5 1
+VIEW after5 len=0 body= status=204
+MSG 981206 empty4 DATA 
+MSG 981207 b= DATA 
+CASE empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND len=0 ret=1
+VIEW submitted len=0 body= status=204
+P4 1
+VIEW after4 len=0 body= status=204
+P5 1
+VIEW after5 len=0 body= status=204
+MSG 981206 empty4 DATA 
+MSG 981207 b= DATA 

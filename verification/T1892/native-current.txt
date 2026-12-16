@@ -299,3 +299,13 @@ MSG	fruit-pear
 MSG	fruit-kiwi	
 MSG	final-readback	kiwi
 RETURN	1	1	1	1
+CASE	conditional_zero
+LOAD	3
+TX	0
+MSG	fruit-longan	
+MSG	fruit-readback	longan
+RETURN	1	1	1	1
+TX	1
+MSG	fruit-longan	
+MSG	fruit-readback	longan
+RETURN	1	1	1	1

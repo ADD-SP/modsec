@@ -319,12 +319,15 @@ def convert_rust(raw: str, source: dict[str, Any],
     calls: dict[int, list[str]] = {}
     ids: dict[int, list[int]] = {}
     audits: dict[int, str | None] = {}
+    retained_v1: dict[int, list[dict[str, Any]]] = {}
+    observed_txids: dict[int, str] = {}
+    retained_mode = False
     last_stage = -1
     for row_number, line in enumerate(lines):
         f = line.split("\t")
         if f[0] == "LOAD":
             load_count += 1
-            if row_number != 0 or load_count != 1 or f != ["LOAD", "ok", "1"]:
+            if row_number != (1 if retained_mode else 0) or load_count != 1 or f != ["LOAD", "ok", "1"]:
                 raise ValueError("Rust ruleset load is malformed or misplaced")
         elif f[0] == "STAGE":
             if len(f) not in (5, 6):
@@ -340,6 +343,8 @@ def convert_rust(raw: str, source: dict[str, Any],
             # an earlier transaction would sever receipts from their invocation.
             if index < last_stage or index > last_stage + 1:
                 raise ValueError("Rust stage records are not chronological")
+            if retained_mode and index not in observed_txids:
+                raise ValueError("retained-v1 stage lacks prior transaction identity")
             last_stage = index
             calls.setdefault(index, []).append(f[2])
             if f[2] == "LOGGING":
@@ -364,10 +369,52 @@ def convert_rust(raw: str, source: dict[str, Any],
                 raise ValueError("unexpected channel on non-logging Rust stage")
         elif f[0] == "FRAME" and len(f) > 1 and f[1] == "error":
             raise ValueError("Rust bridge framing error")
+        elif f[0] == "RETAINV1":
+            # Versioned actual-byte observations emitted by the opt-in Rust producer.
+            if not retained_mode:
+                raise ValueError("RETAINV1 record lacks opt-in mode marker")
+            if len(f) != 9:
+                raise ValueError("malformed RETAINV1 record")
+            try:
+                stage, position, transaction_id, rule_id, phase = int(f[1]), int(f[2]), f[3], int(f[4]), int(f[5])
+                valid_hex = lambda value: len(value) % 2 == 0 and all(c in "0123456789abcdef" for c in value)
+                optional = lambda value: None if value == "-" else bytes.fromhex(value)
+                if (stage not in calls or stage != last_stage or position < 0 or not transaction_id or
+                        observed_txids.get(stage, transaction_id) != transaction_id or
+                        rule_id < 0 or phase < 0 or (f[6] != "-" and not valid_hex(f[6])) or
+                        (f[7] != "-" and not valid_hex(f[7])) or (f[8] not in ("-", "~") and
+                        any(not valid_hex(tag) for tag in f[8].split(",")))):
+                    raise ValueError()
+                tags = (None if f[8] == "-" else [] if f[8] == "~" else
+                        [bytes.fromhex(tag).hex() for tag in f[8].split(",")])
+                retained_v1.setdefault(stage, []).append({"position": position, "transaction_id": transaction_id,
+                    "rule_id": rule_id, "phase": phase,
+                    "message_hex": optional(f[6]).hex() if optional(f[6]) is not None else None,
+                    "logdata_hex": optional(f[7]).hex() if optional(f[7]) is not None else None,
+                    "tags_hex": tags})
+            except (ValueError, IndexError) as exc:
+                raise ValueError("malformed RETAINV1 observation") from exc
+        elif f[0] == "TX" and len(f) == 5 and f[2] == "rust.observer_transaction_id":
+            try:
+                stage = int(f[1])
+                if stage < 0 or not f[3] or stage in observed_txids:
+                    raise ValueError()
+                observed_txids[stage] = f[3]
+            except ValueError as exc:
+                raise ValueError("malformed Rust transaction identity") from exc
+        elif f == ["MODE", "retained-v1"]:
+            if retained_mode or row_number != 0:
+                raise ValueError("duplicate or misplaced retained-v1 mode marker")
+            retained_mode = True
+        elif f[0] in {"BIND", "BOUND", "ENGINE_STATE", "RETAIN"}:
+            # Additional measured channels are not the stage result channel.
+            continue
         else:
             raise ValueError("unexpected Rust transcript record")
     if load_count != 1 or not calls:
         raise ValueError("missing load or stage records")
+    if retained_mode and set(observed_txids) != set(calls):
+        raise ValueError("retained-v1 transaction identities do not match stages")
     allowed_phases = {"HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"}
     phase_order = {name: order for order, name in enumerate(
         ("HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"))}
@@ -379,10 +426,20 @@ def convert_rust(raw: str, source: dict[str, Any],
             raise ValueError("Rust stage transcript incomplete or out of order")
         if any(phase_order[left] >= phase_order[right] for left, right in zip(phases, phases[1:])):
             raise ValueError("Rust stage phases are not in lifecycle order")
-        output.append({**_identity(source, index, "rust"), "logging_completed": True,
+        row = {**_identity(source, index, "rust"), "logging_completed": True,
                        "native_stage_boundary": True, "stored_channel_observed": True,
                        "actual_ordered_ids": ids[index], "audit_decision": audits[index],
-                       "status": "complete"})
+                       "status": "complete"}
+        if retained_mode:
+            observations = sorted(retained_v1.get(index, []), key=lambda item: item["position"])
+            if ([x["position"] for x in observations] != list(range(len(ids[index]))) or
+                    [x["rule_id"] for x in observations] != ids[index]):
+                raise ValueError("RETAINV1 observations conflict with stored IDs or positions")
+            if any(x["transaction_id"] != observed_txids[index] for x in observations):
+                raise ValueError("RETAINV1 transaction identity mismatch")
+            row["retained_v1_observations"] = observations
+            row["retained_v1_observations_available"] = True
+        output.append(row)
     # Optional caller-supplied observation, kept distinct from the transcript's
     # ID-only stored channel. This is data, not producer attestation.
     if retained_messages is not None:
