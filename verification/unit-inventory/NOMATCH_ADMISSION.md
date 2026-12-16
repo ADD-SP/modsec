@@ -1,0 +1,7 @@
+# Bounded original noMatch admission
+
+`admit_no_match.py` admits only the complete installed `operators/noMatch.json`: exactly three original positions, bound to release archive SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50` and required installed/member SHA-256 `c5fba076e49a88c732a89be948a065cb2ad0da1cbd5998679ec24bf8608c6245`. It passively preflights all bytes before invoking the shared paired producers. The restricted literal schema permits only ASCII letters, digits, ordinary spaces (or empty strings), fixed operator declaration fields and integer 0/1 expectations. Duplicate keys, escapes, extra fields and every nonconforming position reject the entire file without dispatch.
+
+The fixed measured path preserves original source bytes, digest, path and zero-based ordinals and retains native/Rust raw producer observations and the paired ledger. Expectations, native outcomes and Rust outcomes remain separately represented; this bounded addition does not change the existing five-file/28-position admission. The ledger's historical runner mapping remains unknown where it is unknown. This is not a registered suite completion or a general runner.
+
+Reproduce isolated positive, negative and guard-no-dispatch KATs with `python3 -m unittest verification/unit-inventory/test_admit_no_match.py`. They exercise only the supplied local source and existing public component producers; no external traffic, actions, effects, patterns, or security tests are involved.
