@@ -100,8 +100,13 @@ pub trait Variable: Send + Sync + fmt::Debug {
     /// A registered scalar can also be used by a direct matching rule's retained
     /// ordinary `msg` and `logdata` via `%{NAME}`. That route accepts at most one unkeyed value;
     /// missing/known-empty values render as empty bytes and provider failures
-    /// remain typed transaction errors. This support does not apply to chains or
-    /// response/assignment consumers.
+    /// remain typed transaction errors. Ordinary non-chain TX assignments also
+    /// support a whole scalar RHS, such as `setvar:tx.fruit=%{NAME}`, with a
+    /// static destination. Resolution is lazy at each effective action slot,
+    /// using the current request and extension context. Returned bytes are data,
+    /// not another macro template; failure leaves the destination unchanged.
+    /// Provider collections, mixed RHS templates, relative assignments, dynamic
+    /// destinations and chain assignments are not supported by this prototype.
     fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
         self.resolve(selector).map(|values| {
             values
@@ -206,6 +211,16 @@ impl fmt::Display for RegisteredLogdataShapeError {
     }
 }
 impl Error for RegisteredLogdataShapeError {}
+
+/// A registered assignment RHS returned multiple or keyed values.
+#[derive(Debug)]
+pub struct RegisteredAssignmentShapeError;
+impl fmt::Display for RegisteredAssignmentShapeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("registered assignment requires at most one unkeyed value")
+    }
+}
+impl Error for RegisteredAssignmentShapeError {}
 
 /// An operational failure reported by a custom variable provider.
 #[derive(Debug)]

@@ -16,6 +16,37 @@ class PairedReportTests(unittest.TestCase):
             {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
              "sha256": "transform-hash", "case": {"name": "lowercase", "input": "APPLE", "output": "apple"}}]}
 
+    def test_transform_expectation_denominator_is_source_bound_at_report_assembly(self):
+        discovery = {"cases": [
+            {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
+             "sha256": "fruit-digest", "case": {"name": "lowercase", "input": "Apple"}},
+            {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 1,
+             "sha256": "fruit-digest", "case": {"name": "lowercase", "input": "Pear", "output": None}}]}
+        def side(name, producer):
+            rows = []
+            for ordinal, word in enumerate(("Apple", "Pear")):
+                raw = word.encode()
+                rows.append({"category": "transformations", "source": "transformations/fruit.json",
+                    "ordinal": ordinal, "id": f"transformations:transformations/fruit.json#{ordinal}",
+                    "source_sha256": "fruit-digest", "input_hex": raw.hex(),
+                    "input_sha256": hashlib.sha256(raw).hexdigest(),
+                    "conversion_evidence": "upstream_json2bin_v1",
+                    "expected_output_state": "missing" if ordinal == 0 else "invalid_expected_output",
+                    "expected_output_raw": None, "expected_output_hex": None,
+                    "actual_output_hex": word.lower().encode().hex(), "actual_equals_expected": None,
+                    "assertion": "not_asserted" if ordinal == 0 else "invalid_expectation",
+                    "adapter_error": None})
+            return {"side": name, "producer": producer, "source_sha256": "fruit-digest", "rows": rows}
+        result = paired_report.report(discovery, side("native", "modsecurity-unit-test-v1"),
+                                      side("rust", "modsec-unit-replay-v1"))
+        transforms = [row for row in result["comparisons"]]
+        self.assertEqual([row["status"] for row in transforms], ["compared", "compared"])
+        self.assertTrue(all(row["actuals_equal"] for row in transforms))
+        for producer_side in ("native", "rust"):
+            ledger = result["streams"][producer_side]["rows"]
+            self.assertTrue(all(not row["expected_assertion_valid"] for row in ledger))
+            self.assertTrue(all(row["measurement_valid"] for row in ledger))
+
     def test_registration_receipt_is_separate_complete_and_fail_closed(self):
         self.discovery["archive_sha256"] = "archive-fruit"
         receipt = {"schema_version": 1, "complete": True, "archive_sha256": "archive-fruit",
@@ -283,7 +314,7 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(pair["native_actual"], "")
         self.assertEqual(pair["rust_actual"], "")
         self.assertTrue(pair["actuals_equal"])
-        self.assertEqual(pair["native"]["expected_assertion_valid"], True)
+        self.assertEqual(pair["native"]["expected_assertion_valid"], False)
 
     def test_fruit_files_overlap_ordinals_and_reordered_rows_keep_source_identity(self):
         # Two files intentionally reuse ordinal zero; stream order is unrelated

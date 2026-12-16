@@ -15,6 +15,34 @@ from lifecycle_coverage import adapt_rust_batch_records, adapt_declaration_envel
 from receipt_admission import admit as admit_receipts
 
 
+def assemble_summary(declaration_summary, paired_comparisons, native, rust,
+                    native_orphans, rust_orphans, matches):
+    """Purely summarize projected rows; counts measured fields, never admissions."""
+    result = dict(declaration_summary)
+    result.update({
+        "receipt_admission_count": result.get("receipt_admission_count", 0),
+        "receipt_admitted_count": result.get("receipt_admitted_count", 0),
+        "actual_comparison_count": sum(
+            any(field.get("disposition") in ("equal", "different")
+                for field in row.get("actual_fields", []))
+            for row in paired_comparisons),
+        "measured_actual_field_count": sum(
+            field.get("disposition") in ("equal", "different")
+            for row in paired_comparisons for field in row.get("actual_fields", [])),
+        "paired_declaration_count": len(paired_comparisons),
+        "native_assertion_count": sum(bool(row.get("http_assertion"))
+                                       for rows in native.values() for _, row in rows),
+        "rust_assertion_count": sum(len(row.get("assertions", []))
+                                     for rows in rust.values() for _, row in rows),
+        "native_orphan_count": len(native_orphans),
+        "rust_orphan_count": len(rust_orphans),
+        "manifest_missing_or_duplicate_count": sum(m["disposition"] != "unique_pair"
+                                                     for m in matches),
+        "assertion_counts_are_not_comparison_counts": True,
+    })
+    return result
+
+
 def report(inventory, native_rows, rust_rows, declarations):
     """Join rows by full source identity; preserve missing, duplicate and orphan rows."""
     files = inventory.get("files", [])
@@ -82,6 +110,8 @@ def report(inventory, native_rows, rust_rows, declarations):
         "expectation_known_count": sum(p.get("known", False) for p in expectation_positions),
         "expectation_unresolved_count": sum(not p.get("known", False) for p in expectation_positions),
         "observations_are_not_declarations": True,
+        "receipt_admission_count": len(receipt_admissions),
+        "receipt_admitted_count": sum(a.paired for a in receipt_admissions),
     }
     def index(rows, side):
         found = {}
@@ -316,29 +346,9 @@ def report(inventory, native_rows, rust_rows, declarations):
                 result["paired_comparisons"].append({"identity": key, "disposition": "invalid_binding_or_evidence", "reason": reason})
     # Comparison totals mean a real projection was performed; assertions remain
     # separate producer-side evidence and do not promote missing observations.
-    result["declaration_summary"].update({
-        "receipt_admission_count": len(receipt_admissions),
-        "receipt_admitted_count": sum(a.paired for a in receipt_admissions),
-        "actual_comparison_count": sum(
-            any(field.get("disposition") in ("equal", "different")
-                for field in row.get("actual_fields", []))
-            for row in result["paired_comparisons"]),
-        "measured_actual_field_count": sum(
-            field.get("disposition") in ("equal", "different")
-            for row in result["paired_comparisons"]
-            for field in row.get("actual_fields", [])),
-        "paired_declaration_count": len(result["paired_comparisons"]),
-        # Count assertion records, not fields inside a single assertion object.
-        "native_assertion_count": sum(bool(row.get("http_assertion"))
-                                       for rows in native.values() for _, row in rows),
-        "rust_assertion_count": sum(len(row.get("assertions", []))
-                                     for rows in rust.values() for _, row in rows),
-        "native_orphan_count": len(result["native_orphans"]),
-        "rust_orphan_count": len(result["rust_orphans"]),
-        "manifest_missing_or_duplicate_count": sum(m["disposition"] != "unique_pair"
-                                                     for m in result["matches"]),
-        "assertion_counts_are_not_comparison_counts": True,
-    })
+    result["declaration_summary"] = assemble_summary(result["declaration_summary"], result["paired_comparisons"], native, rust,
+        result["native_orphans"], result["rust_orphans"], result["matches"])
+    return result
     return result
 
 

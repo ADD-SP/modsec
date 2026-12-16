@@ -686,9 +686,11 @@ pub(super) fn compile(
                     message: None,
                     action_update_message: None,
                     logdata: None,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: Vec::new(),
+                    chain_tag_segment_lengths: None,
                     version: None,
                     revision: None,
                     severity: None,
@@ -1556,9 +1558,11 @@ pub(super) fn compile(
                     message,
                     action_update_message: None,
                     logdata,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags,
+                    chain_tag_segment_lengths: None,
                     version,
                     revision,
                     severity,
@@ -1636,23 +1640,31 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
                     .map(|phase| phase as u8);
-                // Phase-scoped defaults are selected independently from rule
-                // scheduling: an implicit rule may inherit the latest declared
-                // phase default, but remains scheduled in request headers.
-                let effective_phase = requested_phase
+                // Keep the engine's existing default-action selection for
+                // non-log semantics. Logging itself follows the rule's
+                // effective phase: implicit rules use phase 1; explicit or
+                // chained rules use their declared/parent phase.
+                let effective_log_phase = requested_phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| {
-                        phase_defaults
-                            .iter()
-                            .rev()
-                            .position(Option::is_some)
-                            .map(|offset| (5 - offset) as u8)
-                    });
+                    .or(Some(1));
+                let effective_phase = phase_defaults
+                    .iter()
+                    .rev()
+                    .position(Option::is_some)
+                    .map(|offset| (5 - offset) as u8);
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref())
                     .or_else(|| {
                         (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults[0].as_ref())
+                            .flatten()
+                    });
+                let effective_log_default = effective_log_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| {
+                        (effective_log_phase == Some(1))
                             .then(|| future_phase_defaults[0].as_ref())
                             .flatten()
                     });
@@ -2372,10 +2384,10 @@ pub(super) fn compile(
                         .or_else(|| inherited.as_ref().map(|d| d.status))
                         .unwrap_or(403)
                 };
-                if let Some(default) = inherited.as_ref()
+                if let Some(default) = effective_log_default
                     && !explicit_log
                 {
-                    log = default.log;
+                    log = default.0.log;
                 }
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
@@ -3011,7 +3023,13 @@ pub(super) fn compile(
                     phase,
                     transformations,
                     multi_match,
-                    log: inherited.as_ref().map_or(log, |d| d.log),
+                    log: if explicit_log {
+                        log
+                    } else if audit_logging.is_some() {
+                        inherited.as_ref().map_or(log, |d| d.log)
+                    } else {
+                        effective_log_default.map_or(log, |d| d.0.log)
+                    },
                     message: message.or_else(|| {
                         inherited.as_ref().and_then(|_| {
                             inherited_default.and_then(|default| default.1.message.clone())
@@ -3019,9 +3037,11 @@ pub(super) fn compile(
                     }),
                     action_update_message: None,
                     logdata,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: effective_tags,
+                    chain_tag_segment_lengths: None,
                     version,
                     revision,
                     severity,
@@ -3135,6 +3155,7 @@ pub(super) fn compile(
         index += 1;
         let mut deferred_actions = Vec::new();
         if starter.chain {
+            let mut chain_tag_segment_lengths = vec![starter.tags.len()];
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
             let mut conditions = vec![RuleCondition::ChainMember {
@@ -3194,6 +3215,7 @@ pub(super) fn compile(
                     chain_logdata_seen = true;
                     starter.logdata.clone_from(&member.logdata);
                 }
+                chain_tag_segment_lengths.push(member.tags.len());
                 starter.tags.splice(0..0, member.tags.iter().cloned());
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
@@ -3225,6 +3247,9 @@ pub(super) fn compile(
             });
             starter.condition = RuleCondition::All(conditions);
             starter.chain = false;
+            // Collected starter-to-leaf; the tag stream is leaf-to-starter.
+            chain_tag_segment_lengths.reverse();
+            starter.chain_tag_segment_lengths = Some(chain_tag_segment_lengths);
         }
         grouped.push(starter);
         grouped.extend(deferred_actions);
@@ -3360,9 +3385,122 @@ pub(super) fn compile(
             if rule.logdata.is_none() {
                 rule.logdata.clone_from(&metadata.logdata);
             }
-            let mut effective_tags = metadata.tags.clone();
-            effective_tags.append(&mut rule.tags);
-            rule.tags = effective_tags;
+            if let Some(segment_lengths) = rule.chain_tag_segment_lengths.take() {
+                let mut explicit_tags = std::mem::take(&mut rule.tags).into_iter();
+                let mut effective_tags = Vec::new();
+                for length in segment_lengths {
+                    effective_tags.extend(metadata.tags.iter().cloned());
+                    effective_tags.extend(explicit_tags.by_ref().take(length));
+                }
+                effective_tags.extend(explicit_tags);
+                rule.tags = effective_tags;
+            } else {
+                let mut effective_tags = metadata.tags.clone();
+                effective_tags.append(&mut rule.tags);
+                rule.tags = effective_tags;
+            }
+        }
+    }
+    fn reject_chain_assignment_providers(
+        condition: &RuleCondition,
+        variables: &crate::VariableRegistry,
+    ) -> Result<(), LoadError> {
+        match condition {
+            RuleCondition::All(members) => {
+                for member in members {
+                    reject_chain_assignment_providers(member, variables)?;
+                }
+            }
+            RuleCondition::ChainMember {
+                actions, condition, ..
+            } => {
+                for action in actions {
+                    let RuleAction::SetVar { expression } = action else {
+                        continue;
+                    };
+                    let Ok(text) = std::str::from_utf8(expression) else {
+                        continue;
+                    };
+                    let mut rest = text;
+                    while let Some(start) = rest.find("%{") {
+                        let after = &rest[start + 2..];
+                        let Some(end) = after.find('}') else { break };
+                        if variables
+                            .get(after[..end].split([':', '.']).next().unwrap_or(""))
+                            .is_some()
+                        {
+                            return Err(LoadError::unsupported(
+                                1,
+                                "registered TX assignment does not support chains",
+                            ));
+                        }
+                        rest = &after[end + 1..];
+                    }
+                }
+                reject_chain_assignment_providers(condition, variables)?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+    for rule in &grouped {
+        reject_chain_assignment_providers(&rule.condition, variables)?;
+    }
+    // Bind after action updates and phase defaults: only effective ordinary
+    // TX actions are admitted. The prototype deliberately supports a whole
+    // scalar RHS and static destination, not provider collections or templates.
+    for rule in &mut grouped {
+        for action in &rule.actions {
+            let RuleAction::SetVar { expression } = action else {
+                continue;
+            };
+            let Ok(text) = std::str::from_utf8(expression) else {
+                continue;
+            };
+            let Some((destination, rhs)) = text.split_once('=') else {
+                continue;
+            };
+            if !destination
+                .get(..10)
+                .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
+            {
+                continue;
+            }
+            let mut target = destination;
+            while let Some(start) = target.find("%{") {
+                let after = &target[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let family = after[..end].split([':', '.']).next().unwrap_or("");
+                if variables.get(family).is_some() {
+                    return Err(LoadError::unsupported(
+                        1,
+                        "registered assignment destination macros are unsupported",
+                    ));
+                }
+                target = &after[end + 1..];
+            }
+            let mut rest = rhs;
+            while let Some(start) = rest.find("%{") {
+                let after = &rest[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let selector = &after[..end];
+                let family = selector.split([':', '.']).next().unwrap_or("");
+                if let Some(provider) = variables.get(family) {
+                    if rhs != format!("%{{{selector}}}")
+                        || selector != family
+                        || destination.contains("%{")
+                        || matches!(rule.condition, RuleCondition::All(_))
+                    {
+                        return Err(LoadError::unsupported(
+                            1,
+                            "registered TX assignment requires an unkeyed scalar whole RHS, static destination and non-chain rule",
+                        ));
+                    }
+                    rule.assignment_variables
+                        .insert(selector.to_ascii_uppercase(), provider);
+                }
+                rest = &after[end + 1..];
+            }
         }
     }
     for rule in &mut grouped {

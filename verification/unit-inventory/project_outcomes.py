@@ -199,7 +199,11 @@ def project(discovery, outcomes, bindings=None):
                 # Keep assertion validity as its own fact while comparability
                 # reflects whether the producer actually measured valid bytes.
                 target["measurement_valid"] = measured_valid
-                target["expected_assertion_valid"] = expectation_valid
+                # This field is the fixture's intrinsic assertionability, not
+                # whether echoed producer metadata agrees with that fixture.
+                # Observation metadata must never promote a missing/malformed
+                # source expectation into the declaration denominator.
+                target["expected_assertion_valid"] = source_expected_bytes is not None
                 producer_assertion_valid = expectation_valid
                 if measured_valid and expectation_valid and expected_bytes is not None:
                     producer_assertion_valid = (side.get("actual_equals_expected") is (actual_bytes == expected_bytes)

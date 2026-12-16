@@ -293,8 +293,9 @@ pub use extension::{
     OperatorRegistry,
 };
 pub use extension::{
-    CustomVariableValue, CustomVariableValueRef, RegisteredLogdataShapeError, Variable,
-    VariableError, VariableRegistrationError, VariableRegistry,
+    CustomVariableValue, CustomVariableValueRef, RegisteredAssignmentShapeError,
+    RegisteredLogdataShapeError, Variable, VariableError, VariableRegistrationError,
+    VariableRegistry,
 };
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationFailure,
@@ -1412,11 +1413,14 @@ struct Rule {
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
     logdata: Option<String>,
+    assignment_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     logdata_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     /// Runtime event data supplied by SecRuleUpdateActionById when no
     /// declaration-time logdata is present. This is not RULE:logdata metadata.
     action_update_logdata: Option<String>,
     tags: Vec<String>,
+    /// Per-member explicit tag segment sizes for finalized chain tag expansion.
+    chain_tag_segment_lengths: Option<Vec<usize>>,
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,

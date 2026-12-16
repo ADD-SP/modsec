@@ -1,0 +1,3 @@
+PASS 17 paired loads; 102 fresh transactions per side; 306 snapshots per side
+PASS exact ID/order/count/tag expectations, phase timing, misses, fresh repeat, late defaults, native fallback-log tags, Rust labels and tag bytes
+Baseline tag differences: 13 cases; this assertion suite EXPECTS the documented base discrepancy, not parity
