@@ -249,12 +249,21 @@ def main():
             observation = result["observation"]
             error = result["adapter_error"]
             expected_raw = case.get("ret")
+            expected_state = ("missing" if "ret" not in case else
+                              "null" if expected_raw is None else
+                              "declared" if type(expected_raw) is int and expected_raw in (0, 1) else
+                              "malformed")
             expected, expectation_error = decode_expectation(expected_raw)
+            if expected_state == "missing":
+                expectation_error = "missing_expectation"
+            elif expected_state == "null":
+                expectation_error = "null_expectation"
             if expectation_error:
                 error = expectation_error if error is None else f"{error};{expectation_error}"
                 verdict = "invalid_expectation"
             else:
-                verdict = ("pass" if observation == expected else "fail") if observation is not None else "not_asserted"
+                verdict = (("pass" if observation == expected else "fail")
+                           if observation is not None and error is None else "not_asserted")
             counts["supported" if case.get("name") in SUPPORTED else "unsupported"] += 1
             if error and error.startswith("invalid_data"): counts["invalid_data"] += 1
             counts["observed"] += observation is not None
@@ -273,6 +282,7 @@ def main():
                 "effective_param_hex": encode(case.get("param")),
                 "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
                 "expected_raw": expected_raw,
+                "expected_state": expected_state,
                 "expected": expected, "observation": observation, "assertion": verdict,
                 "adapter_error": error,
                 "adapter_returncode": result.get("adapter_returncode"),
