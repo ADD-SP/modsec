@@ -161,7 +161,10 @@ fn secaction_missing_match_logdata_assignment_continues() {
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(
-        tx.messages().iter().map(|message| message.rule_id).collect::<Vec<_>>(),
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
         [975988, 975989]
     );
 }
