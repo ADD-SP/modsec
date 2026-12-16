@@ -301,8 +301,7 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
             let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             assert_eq!(tx.messages().len(), 2);
-            let expected =
-                format!("{selected}={selected_value}|{plural_names}={plural_values}");
+            let expected = format!("{selected}={selected_value}|{plural_names}={plural_values}");
             assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
             assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
             let copied = format!("copy={plural_names}");
