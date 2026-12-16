@@ -1,0 +1,23 @@
+    Checking typenum v1.20.1
+    Checking libc v0.2.191
+    Checking hybrid-array v0.4.15
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking cfg-if v1.0.5
+    Checking pcre2-sys v0.2.10
+    Checking digest v0.11.3
+   Compiling modsec v0.1.0 (/tmp/t1727-paired.xd52CL/after/crates/modsec)
+    Checking peg-runtime v0.8.3
+    Checking bitflags v2.13.2
+    Checking log v0.4.35
+    Checking cpufeatures v0.3.1
+    Checking sha1 v0.11.0
+    Checking pcre2 v0.2.11
+    Checking nix v0.29.0
+    Checking peg v0.8.4
+    Checking logos v0.14.4
+    Checking md-5 v0.11.0
+    Checking tz-rs v0.7.3
+    Checking roxmltree v0.20.0
+    Checking json-event-parser v0.3.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.92s

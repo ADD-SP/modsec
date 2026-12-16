@@ -11,6 +11,8 @@
 
 This directory records reproducible behavior differences by stable identifier.
 
+- [T-1727-early-response-content-type](T-1727-early-response-content-type.md) — early preloaded `RESPONSE_CONTENT_TYPE` scalar visibility; paired replay evidence pending.
+
 - [SECRULE-OMITTED-CONTINUATION-001](SECRULE-OMITTED-CONTINUATION-001.md) — omitted-action chain continuation boundary; corrected implementation, exact-input independent recheck pending.
 
 - [NAMED-PHASE-ALIASES-001](NAMED-PHASE-ALIASES-001.md) — named REQUEST/RESPONSE/LOGGING mappings have bounded ordinary-rule evidence; native SecDefaultAction slot selection is not established by the tested matching-phase or implicit-rule timing cases.

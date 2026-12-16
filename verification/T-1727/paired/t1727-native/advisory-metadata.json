@@ -1,0 +1,1030 @@
+{
+  "source": "https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories?per_page=100",
+  "retrieved_utc": "2026-12-16T07:08:03.053287+00:00",
+  "scope": "Published advisory metadata only. No vulnerability testing; no advisory reproduction. Reference only, not a production dependency.",
+  "advisories": [
+    {
+      "id": "GHSA-qf32-9h56-9jp3",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qf32-9h56-9jp3",
+      "published_at": "2026-12-14T13:17:47Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-q75x-f9fj-wfrh",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q75x-f9fj-wfrh",
+      "published_at": "2026-12-14T13:18:15Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.9.8, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-67wx-88wj-22fj",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-67wx-88wj-22fj",
+      "published_at": "2026-12-14T13:17:42Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 3.0.5, <= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-c6wv-j462-v962",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-c6wv-j462-v962",
+      "published_at": "2026-12-14T16:23:01Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.5.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-686g-x7hq-qvqf",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-686g-x7hq-qvqf",
+      "published_at": "2026-12-14T13:19:02Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.9.9, <= 2.9.15",
+          "first_patched": "2.9.16"
+        },
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 3.0.15, <= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-2h3m-xwfc-8qw3",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2h3m-xwfc-8qw3",
+      "published_at": "2026-12-14T13:17:56Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 3.0.0, <= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-chwp-3pfw-qxhq",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-chwp-3pfw-qxhq",
+      "published_at": "2026-12-14T13:17:37Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 3.0.0, <= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-77pg-9cpm-6q99",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-77pg-9cpm-6q99",
+      "published_at": "2026-12-14T13:17:54Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 3.0.0, <= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-w9w4-g8f2-6x2w",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w9w4-g8f2-6x2w",
+      "published_at": "2026-12-14T13:18:04Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-j26w-g42c-6wqm",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-j26w-g42c-6wqm",
+      "published_at": "2026-12-14T13:17:52Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 3.0.1, <= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vgfq-qpqm-wp66",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vgfq-qpqm-wp66",
+      "published_at": "2026-12-14T13:17:59Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-xf4x-wc54-3v5x",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-xf4x-wc54-3v5x",
+      "published_at": "2026-12-14T13:18:06Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-hhp7-5f32-7h29",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-hhp7-5f32-7h29",
+      "published_at": "2026-12-14T13:18:44Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.8.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3p8c-f4gh-qmr2",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3p8c-f4gh-qmr2",
+      "published_at": "2026-12-14T13:18:34Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.7.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-2wgm-6fw5-w2jj",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2wgm-6fw5-w2jj",
+      "published_at": "2026-12-14T13:19:05Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.8.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-367x-ppw2-2mrv",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-367x-ppw2-2mrv",
+      "published_at": "2026-12-14T13:18:57Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 2.9.15",
+          "first_patched": "2.9.16"
+        },
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-jwhj-jp4f-rq9j",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jwhj-jp4f-rq9j",
+      "published_at": "2026-12-14T13:18:05Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.1.0-rc7, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-m2x3-5856-wpc4",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-m2x3-5856-wpc4",
+      "published_at": "2026-12-14T13:18:07Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.7.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-gqr8-pcqh-5qrg",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gqr8-pcqh-5qrg",
+      "published_at": "2026-12-14T13:18:42Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-gxgv-4gmx-22mh",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gxgv-4gmx-22mh",
+      "published_at": "2026-12-14T13:17:58Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-269h-m99f-jggq",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-269h-m99f-jggq",
+      "published_at": "2026-12-14T13:18:26Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vcj8-7765-996h",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vcj8-7765-996h",
+      "published_at": "2026-12-14T13:18:18Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.7.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vqfv-73j7-qw33",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vqfv-73j7-qw33",
+      "published_at": "2026-12-14T13:18:52Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.9.1-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3968-x6q8-p2hf",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3968-x6q8-p2hf",
+      "published_at": "2026-12-14T13:18:55Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-p2ph-88xv-4v43",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-p2ph-88xv-4v43",
+      "published_at": "2026-12-14T13:18:29Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.1.0-rc7, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-7vh9-8384-6jwq",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-7vh9-8384-6jwq",
+      "published_at": "2026-12-14T13:18:00Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.9.3, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-9qx2-v93v-6hh8",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-9qx2-v93v-6hh8",
+      "published_at": "2026-12-14T13:17:46Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.7.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-fh6q-9qf9-qj72",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-fh6q-9qf9-qj72",
+      "published_at": "2026-12-14T13:18:36Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-q8jp-jrgg-wq7w",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q8jp-jrgg-wq7w",
+      "published_at": "2026-12-14T13:17:50Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.5.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-4hvv-h853-6gpm",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-4hvv-h853-6gpm",
+      "published_at": "2026-12-14T13:17:53Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.9.7, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-cp56-gqwv-m4vq",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-cp56-gqwv-m4vq",
+      "published_at": "2026-12-14T13:18:02Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.9.2, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-hp3h-r9fj-3r97",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-hp3h-r9fj-3r97",
+      "published_at": "2026-12-14T13:17:48Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-6x99-5c86-65vm",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-6x99-5c86-65vm",
+      "published_at": "2026-12-14T13:17:56Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-w2c5-99hf-xvc4",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w2c5-99hf-xvc4",
+      "published_at": "2026-12-14T13:18:21Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.1.0-rc7, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-jfmr-g9mh-q72j",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jfmr-g9mh-q72j",
+      "published_at": "2026-12-14T13:18:47Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.8.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-3pxc-86jm-rhmj",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3pxc-86jm-rhmj",
+      "published_at": "2026-12-14T13:18:31Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-qj4c-fqw9-v2fj",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qj4c-fqw9-v2fj",
+      "published_at": "2026-12-14T13:18:49Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.5.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-pcw6-96vh-8cj4",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-pcw6-96vh-8cj4",
+      "published_at": "2026-12-14T13:18:12Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.6.0-rc2, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-577v-7m83-pq35",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-577v-7m83-pq35",
+      "published_at": "2026-12-14T13:18:39Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.5.0-rc1, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-mc8m-ppq4-vwm8",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-mc8m-ppq4-vwm8",
+      "published_at": "2026-12-14T13:18:10Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.7.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-j87m-vm3f-93p4",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-j87m-vm3f-93p4",
+      "published_at": "2026-12-14T13:18:59Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 2.9.15",
+          "first_patched": "2.9.16"
+        },
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-p77v-w499-wwqp",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-p77v-w499-wwqp",
+      "published_at": "2026-12-14T13:17:44Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-7hxp-rxw5-4wmh",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-7hxp-rxw5-4wmh",
+      "published_at": "2026-12-14T13:17:39Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-9346-fcqm-h4vp",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-9346-fcqm-h4vp",
+      "published_at": "2026-12-14T13:18:08Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-w3r8-946w-f7c2",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w3r8-946w-f7c2",
+      "published_at": "2026-12-14T13:18:24Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 2.5.0, <= 2.9.15",
+          "first_patched": "2.9.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-q794-hcfq-9599",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q794-hcfq-9599",
+      "published_at": "2026-12-14T13:17:49Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": ">= 3.0.4, <= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vpmv-338m-22vx",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vpmv-338m-22vx",
+      "published_at": "2026-12-14T13:18:01Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-36c5-qm92-2fc5",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-36c5-qm92-2fc5",
+      "published_at": "2026-12-14T13:17:34Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "other",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.17",
+          "first_patched": "3.0.18"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-5pww-8rfg-9crf",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-5pww-8rfg-9crf",
+      "published_at": "2026-09-30T07:36:33Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "ModSecurity"
+          },
+          "range": ">= 3.0.0",
+          "first_patched": ""
+        }
+      ]
+    },
+    {
+      "id": "GHSA-4j47-8qcr-jf59",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-4j47-8qcr-jf59",
+      "published_at": "2026-09-30T07:35:39Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "c/c++",
+            "name": "OWASP ModSecurity"
+          },
+          "range": "<= 2.9.14",
+          "first_patched": "2.9.15"
+        },
+        {
+          "package": {
+            "ecosystem": "c/c++",
+            "name": "OWASP ModSecurity"
+          },
+          "range": "<=3.0.16",
+          "first_patched": "3.0.17"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-qrch-pjfr-9g47",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qrch-pjfr-9g47",
+      "published_at": "2026-09-30T07:35:04Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "c/c++",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 3.0.16",
+          "first_patched": "3.0.17"
+        },
+        {
+          "package": {
+            "ecosystem": "c",
+            "name": "owasp-modsecurity/ModSecurity"
+          },
+          "range": "<= 2.9.14",
+          "first_patched": "2.9.15"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-5m93-4h75-3p2w",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-5m93-4h75-3p2w",
+      "published_at": "2026-09-30T07:34:20Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libmodsecurity3"
+          },
+          "range": "3.0.5 - 3.0.16",
+          "first_patched": "3.0.17"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-jx3r-phvx-2jmj",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jx3r-phvx-2jmj",
+      "published_at": "2026-09-30T07:31:30Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libmodsecurity3"
+          },
+          "range": "< 3.0.17",
+          "first_patched": "3.0.17"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vmg8-j66p-vgvw",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vmg8-j66p-vgvw",
+      "published_at": "2026-09-30T07:31:00Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libmodsecurity3"
+          },
+          "range": "3.0.0 - 3.0.16",
+          "first_patched": "3.0.17"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-2vqc-36qp-ccmw",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2vqc-36qp-ccmw",
+      "published_at": "2026-09-30T07:28:36Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "ModSecurity"
+          },
+          "range": "all version",
+          "first_patched": ""
+        }
+      ]
+    },
+    {
+      "id": "GHSA-qjgm-7gp4-f8qq",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qjgm-7gp4-f8qq",
+      "published_at": "2026-06-29T16:35:14Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "ModSecurity"
+          },
+          "range": "3.0.0 - 3.0.15",
+          "first_patched": "3.0.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-rcw9-2f5r-7p88",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-rcw9-2f5r-7p88",
+      "published_at": "2026-06-29T16:34:54Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libmodsecurity"
+          },
+          "range": "<= v3.0.15",
+          "first_patched": "v3.0.16"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-vwr3-7x7g-7p9w",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vwr3-7x7g-7p9w",
+      "published_at": "2026-04-28T18:11:25Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libmodsecurity3"
+          },
+          "range": "3.0.0 - 3.0.15",
+          "first_patched": "3.0.15"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-qrjc-3jpc-3h2g",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qrjc-3jpc-3h2g",
+      "published_at": "2026-04-28T18:11:38Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libModSecurity3"
+          },
+          "range": "All versions",
+          "first_patched": ""
+        }
+      ]
+    },
+    {
+      "id": "GHSA-cg44-9m43-3f9v",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-cg44-9m43-3f9v",
+      "published_at": "2025-08-05T20:35:50Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "mod_security2"
+          },
+          "range": "<= 2.9.11",
+          "first_patched": "2.9.12"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-gw9c-4wfm-vj3x",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gw9c-4wfm-vj3x",
+      "published_at": "2025-07-01T20:25:34Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "mod_security2"
+          },
+          "range": ">= 2.9.8",
+          "first_patched": "2.9.11"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-f82j-8pp7-cw2w",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-f82j-8pp7-cw2w",
+      "published_at": "2025-06-02T15:21:34Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": ""
+          },
+          "range": "< 2.9.9",
+          "first_patched": "2.9.10"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-859r-vvv8-rm8r",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-859r-vvv8-rm8r",
+      "published_at": "2025-05-21T20:12:12Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": ""
+          },
+          "range": "2.9.8",
+          "first_patched": ""
+        }
+      ]
+    },
+    {
+      "id": "GHSA-42w7-rmv5-4x2j",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-42w7-rmv5-4x2j",
+      "published_at": "2025-02-25T14:45:26Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libmodsecurity3"
+          },
+          "range": "3.0.13",
+          "first_patched": "3.0.14"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-cxqf-vgrr-xxrv",
+      "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-cxqf-vgrr-xxrv",
+      "published_at": "2026-09-30T07:27:58Z",
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "mod_security2"
+          },
+          "range": "<= 2.9.14",
+          "first_patched": "2.9.15"
+        },
+        {
+          "package": {
+            "ecosystem": "",
+            "name": "libmodsecurity3"
+          },
+          "range": "<=3.0.16",
+          "first_patched": "3.0.17"
+        }
+      ]
+    }
+  ]
+}
