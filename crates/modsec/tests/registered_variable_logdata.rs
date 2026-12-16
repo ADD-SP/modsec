@@ -44,6 +44,19 @@ fn registered_scalar_is_expanded_in_ordinary_message() {
     assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit=pear"));
 }
 
+#[test]
+fn registered_scalar_is_collected_from_updated_message_template() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175205,phase:1,pass,log\"\nSecRuleUpdateActionById 175205 \"msg:'fruit=%{FRUIT}'\"",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit=pear"));
+}
+
 #[derive(Debug)]
 struct Missing;
 impl Variable for Missing {

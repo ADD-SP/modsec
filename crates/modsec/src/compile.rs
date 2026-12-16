@@ -3276,9 +3276,8 @@ pub(super) fn compile(
     }
     for rule in &mut grouped {
         for text in [
-            rule.message
-                .as_ref()
-                .or(rule.action_update_message.as_ref()),
+            rule.message.as_ref(),
+            rule.action_update_message.as_ref(),
             rule.action_update_logdata
                 .as_ref()
                 .or(rule.logdata.as_ref()),
