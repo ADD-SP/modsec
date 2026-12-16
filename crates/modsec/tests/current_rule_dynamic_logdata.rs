@@ -549,7 +549,14 @@ fn retained_logdata_rule_member_family_is_case_and_delimiter_insensitive() {
 
 #[test]
 fn retained_logdata_rejects_unknown_families_and_empty_rule_selectors_at_load() {
-    for macro_text in ["%{REQUEST_BASENMAE}", "%{RULE:}", "%{RULE.}"] {
+    for macro_text in [
+        "%{REQUEST_BASENMAE}",
+        "%{RULE:}",
+        "%{RULE.}",
+        "%{ORCHARD.logdata}",
+        "%{ORCHARD:logdata}",
+        "%{orchard}",
+    ] {
         let rule = format!(
             "SecRuleEngine On\nSecAction \"id:975960,phase:1,pass,log,msg:'fruit',logdata:'{macro_text}'\"\n"
         );
