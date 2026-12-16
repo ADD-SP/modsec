@@ -1,0 +1,1 @@
+load=rejected error=RuleAt { path: "/tmp/matrix1971/invalid-phase.conf", source: LoadError { line: 3, message: "invalid phase", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=/tmp/matrix1971/invalid-phase.conf: line 3: invalid phase

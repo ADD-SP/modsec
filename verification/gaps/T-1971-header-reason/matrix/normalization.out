@@ -1,0 +1,8 @@
+shared snapshots 67 cumulative_records 74 unique_occurrences 22 ordered_common_equal True
+quiet snapshots 67 cumulative_records 0 unique_occurrences 0 ordered_common_equal True
+transformed snapshots 67 cumulative_records 36 unique_occurrences 7 ordered_common_equal True
+negated snapshots 67 cumulative_records 25 unique_occurrences 5 ordered_common_equal True
+contains snapshots 67 cumulative_records 36 unique_occurrences 7 ordered_common_equal True
+upper snapshots 6 cumulative_records 5 unique_occurrences 1 ordered_common_equal True
+upper-ordinary snapshots 6 cumulative_records 0 unique_occurrences 0 ordered_common_equal True
+PASS: own-transaction association, exact origin, phase and occurrence order; reason availability and native references preserved separately; two paired load rejections.

@@ -21,3 +21,13 @@ RUSTFLAGS='-D warnings' cargo run --quiet --offline --manifest-path /tmp/t1971/C
 观测顺序为 `kiwi`、`plum`。原生对 kiwi 保留一条消息，对 plum 无消息；原生 `m_match` 识别出操作符/操作数/变量/值，本缩减夹具的 `m_reference=v29,4`。Rust 返回 `Continue`，以 `RequestHeaderEquals` 暴露精确选中键身份，以及匹配值和期望值 `kiwi` 的字节数组；plum 无消息。Rust 运行时 stderr 为 0 字节；原生现有被动默认诊断为 489 字节（未修改捕获于 `native.err`）。这确认没有新增 Rust 核心打印。该缩减请求选中的头字段较少，因此原生引用编号不同于较完整的公开示例；数值引用不是源码跨度，Rust 不会伪造它。
 
 原始有序输出、stderr、源码、共用物理规则和输入均保存在本目录。可用 `sha256sum *` 重算哈希。此配对运行范围有限，不证明其他操作符、转换/链式规则、所有重复匹配、多 phase 对照、并发事务或完整 logging/finalization 行为兼容。永久 API 回归为 `crates/modsec/tests/rule_messages.rs::request_header_equality_reason_tracks_the_successful_literal_candidate`。
+
+## 补充配对矩阵（2026-12-16）
+
+上面的原始小型复现保持不变。另有一次全新容器中的公开客户端测量作为补充；全部源码、双方共用的物理规则/输入夹具、命令、版本、有序原始 stdout/stderr、规范化器、产品锁文件、来源核验和 SHA-256 清单均保存在 `matrix/`。完整范围、限制和逐项命令记录见 [`matrix/REPORT.md`](matrix/REPORT.md)；在兼容工作区可运行 `bash matrix/reproduce.sh` 复现。测量使用报告中记录的准确产品端点，双方客户端均从所含源码编译，未修改产品检出。
+
+矩阵涵盖正例、未匹配、键名大小写变化、空字段和重复字段（包括唯一匹配与歧义匹配）、缺失请求头、no-log、多阶段记录、新事务顺序和重复 phase-five 控制；另比较有限的转换、否定、contains 及不支持/加载错误案例。重复字段匹配有歧义时，原生保留了解释，Rust 按设计不猜测并返回无解释。no-log/缺失案例没有可寻址的逐消息原因；拒绝加载后没有事务。错误仅来自自然拒绝的输入（未强制制造运行时故障）。Rust 运行时 stderr 仍为空。原生数值引用按原样保存，不映射为虚构的 Rust 跨度。这仍是有限的合成公开观测，不代表一般引擎兼容性，也不声称 phase-five finalization 等价。
+
+## §6.4 受影响对象审计
+
+实现差异仅修改 `crates/modsec/src/evaluate.rs`（从已经成功的 `matched_values` 生成保留解释）和 `crates/modsec/src/lib.rs`（公开枚举/文档）。没有新增或修改 `unsafe`、FFI 声明、unsafe 块/impl 或调用点。可达性审计：`header_streq_reason` 消费普通 REQUEST_HEADERS 候选求值路径已产生的成功值；没有新增 evaluator 调用、变量投影、指针操作或项目自写 unsafe 代码路径。对既有 `variables::header_indices` 和 detector wrapper 的间接可达性与本差异之前相同；此原因读取功能未修改或新增其可达路径。因此本差异没有受影响的 §6.4 unsafe 对象。这是源码/差异可达性评估，不是安全测试，也不对无关既有变更作结论。
