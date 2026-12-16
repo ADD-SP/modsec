@@ -51,6 +51,25 @@ class PairedReportTests(unittest.TestCase):
             self.assertEqual({row["registration_disposition"] for row in
                               bad["accounting"]["declared_case_ledger"]}, {"unknown"})
 
+    def test_duplicate_declared_identity_invalidates_membership(self):
+        self.discovery["archive_sha256"] = "archive-fruit"
+        duplicate = dict(self.discovery["cases"][0])
+        duplicate["case"] = dict(duplicate["case"], name="contains-again")
+        self.discovery["cases"].append(duplicate)
+        receipt = {"schema_version": 1, "complete": True, "archive_sha256": "archive-fruit",
+            "harness": "modsecurity-unit-test-v1", "binary": "modsecurity-unit-tests",
+            "feature_flags": [], "invocation": ["unit-tests"], "discovery_status": "complete",
+            "registered_count": 1,
+            "memberships": [{"category": "operators", "path": "operators/fruit.json", "ordinal": 0,
+                "source_sha256": "fruit-hash", "registered": True},
+                {"category": "transformations", "path": "transformations/fruit.json", "ordinal": 0,
+                "source_sha256": "transform-hash", "registered": False}]}
+        result = paired_report.report(self.discovery, None, None, registration=receipt)
+        self.assertEqual(result["registration"]["status"], "unavailable")
+        rows = result["accounting"]["declared_case_ledger"]
+        self.assertEqual([row["registration_disposition"] for row in rows],
+                         ["unknown", "unknown", "unknown"])
+
     def stream(self, side, obs=True):
         operator = {"id": "operators:operators/fruit.json#0", "category": "operators", "source": "operators/fruit.json", "ordinal": 0,
             "expected_raw": 1, "expected": True, "observation": obs, "assertion": "pass" if obs else "fail",

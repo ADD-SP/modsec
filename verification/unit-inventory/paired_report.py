@@ -28,9 +28,17 @@ def registration_membership(discovery, attestation):
     """
     declared = project_outcomes.declaration_view(discovery)["rows"]
     positions = [row for row in declared if row.get("identity") is not None]
-    result = {tuple(row["identity"][k] for k in ("category", "path", "ordinal")): "unknown"
-              for row in positions}
+    # Duplicate declared identities are inherently ambiguous: never allow one
+    # receipt entry to assign membership to multiple source positions.
+    identity_rows = {}
+    for row in positions:
+        key = tuple(row["identity"][k] for k in ("category", "path", "ordinal"))
+        identity_rows.setdefault(key, []).append(row)
+    result = {key: "unknown" for key in identity_rows}
     reasons = []
+    ambiguous = {key for key, rows in identity_rows.items() if len(rows) != 1}
+    if ambiguous:
+        reasons.append("duplicate_declared_identity")
     if not isinstance(attestation, dict):
         reasons.append("receipt_missing_or_not_object")
     else:
@@ -59,14 +67,16 @@ def registration_membership(discovery, attestation):
                 continue
             key = (member.get("category"), member.get("path"), member.get("ordinal"))
             digest = member.get("source_sha256")
-            match = next((row for row in positions
-                          if tuple(row["identity"][k] for k in ("category", "path", "ordinal")) == key), None)
+            candidates = identity_rows.get(key, [])
+            match = candidates[0] if len(candidates) == 1 else None
             if key in seen:
                 reasons.append("duplicate_membership")
             seen.add(key)
             source = (match or {}).get("source") or {}
             if match is None:
                 reasons.append("orphan_membership")
+            elif key in ambiguous:
+                reasons.append("ambiguous_declared_identity")
             elif not isinstance(digest, str) or digest != source.get("sha256"):
                 reasons.append("source_digest_mismatch")
             elif type(member.get("registered")) is not bool:
