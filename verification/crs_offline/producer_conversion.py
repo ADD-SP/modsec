@@ -150,15 +150,15 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         try:
             if f[0] == "TX" and len(f) == 5:
                 n = int(f[1]); ident = f[3]
-                if n < 1 or n in txids or f[2] != "native.m_id" or not ident or not f[4] or len(f[4]) % 2 or any(c not in "0123456789abcdef" for c in f[4]): raise ValueError()
+                if n != len(stage_ends) + 1 or n in txids or n in calls or f[2] != "native.m_id" or not ident or not f[4] or len(f[4]) % 2 or any(c not in "0123456789abcdef" for c in f[4]): raise ValueError()
                 txids[n] = ident
             elif f[0] == "ENGINE_STATE" and len(f) == 6:
                 n=int(f[1]); state=int(f[4]); names={0:"Disabled",1:"Enabled",2:"DetectionOnly"}
-                if n in engine_states or f[2:4] != ["initial", "native.getRuleEngineState"] or state not in names or f[5] != names[state]: raise ValueError()
+                if n != len(stage_ends) + 1 or n not in txids or n in engine_states or n in calls or f[2:4] != ["initial", "native.getRuleEngineState"] or state not in names or f[5] != names[state]: raise ValueError()
                 engine_states[n]=(f[2], f[5])
             elif f[0] == "BIND" and len(f) == 7:
                 n=int(f[1]); state=int(f[5])
-                if (n in bound_states or f[2:4] != ["initial", "native.getRuleEngineState"] or
+                if (n != len(stage_ends) + 1 or n not in engine_states or n in bound_states or n in calls or f[2:4] != ["initial", "native.getRuleEngineState"] or
                         not f[4] or state not in (0,1,2) or f[6] != {0:"Disabled",1:"Enabled",2:"DetectionOnly"}[state]): raise ValueError()
                 bound_states[n]=(f[4],state,f[6])
             elif f[0] == "PHASE" and len(f) == 6:
@@ -179,6 +179,7 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                 if phase not in {"HEADERS", "LOGGING"} or f[3] != "native.m_id" or not f[4]: raise ValueError()
                 result=int(f[5]); extras=f[6:]
                 if phase == "HEADERS":
+                    if n != len(stage_ends) + 1 or "LOGGING" not in phase_results.get(n, {}): raise ValueError()
                     if len(extras)!=2 or not extras[0].startswith("intervention=") or not extras[1].startswith("status="): raise ValueError()
                     disrupted=int(extras[0][13:]); status=int(extras[1][7:])
                     if disrupted not in (0,1) or status < 0 or (not disrupted and status): raise ValueError()

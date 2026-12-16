@@ -159,6 +159,14 @@ class ProducerConversionTests(unittest.TestCase):
         retain = "RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\tfruit1\t41\t1\t66\n"
         with self.assertRaises(ValueError):
             convert_native(good.replace(retain, "") + retain, SOURCE)
+        startup = "TX\t1\tnative.m_id\tfruit1\t2f\nENGINE_STATE\t1\tinitial\tnative.getRuleEngineState\t1\tEnabled\nBIND\t1\tinitial\tnative.getRuleEngineState\tfruit1\t1\tEnabled\n"
+        moved_startup = good.replace(startup, "") + startup
+        duplicated_startup = good.replace(startup, "") + startup + startup
+        header = "BOUND\t1\tHEADERS\tnative.m_id\tfruit1\t0\tintervention=0\tstatus=0\n"
+        early_header = good.replace(header, "").replace("TX\t1\tnative.m_id", header + "TX\t1\tnative.m_id")
+        for malformed in (moved_startup, duplicated_startup, early_header):
+            with self.assertRaises(ValueError):
+                convert_native(malformed, SOURCE)
 
     def test_rejects_truncated_or_malformed_native_and_rust_framing(self):
         for transcript in (native([[41]]).rstrip("\n"), "log_callback\tregistered\nload\t0\nstage\tx\tresult=0\n"):
