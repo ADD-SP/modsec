@@ -16,6 +16,65 @@ SPEC.loader.exec_module(replay)
 
 
 class ExpectationTests(unittest.TestCase):
+    def test_synthetic_main_projection_paired_report_both_modes(self):
+        """Carry actual main output through the real paired projection without a worker."""
+        sys.path.insert(0, str(replay.ROOT / "verification/unit-inventory"))
+        import paired_report
+
+        for mode in ("stream", "batch"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                cases = [
+                    {"name": "contains", "input": "apple", "param": "app", "ret": 1},
+                    {"name": "contains", "input": "pear", "param": "pea"},
+                    {"name": "contains", "input": "plum", "param": "plu"},
+                    {"name": "contains", "input": "fig", "param": "f", "ret": "1"},
+                    {"name": "contains", "input": "date", "param": "dat", "ret": 2},
+                    {"name": "contains", "input": "lime", "param": "lim", "ret": [1]},
+                ]
+                raw = json.dumps({"cases": cases}, separators=(",", ":")).encode()
+                digest = hashlib.sha256(raw).hexdigest()
+                source = {"category": "operators", "source": "operators/synthetic-fruit.json",
+                          "sha256": digest, "bytes_base64": base64.b64encode(raw).decode()}
+                entries = [(dict(category="operators", source=source["source"], ordinal=i,
+                                 original_ordinal_zero_based=i, source_sha256=digest), case)
+                           for i, case in enumerate(cases)]
+                snapshot, output = root / "snapshot.json", root / "actual.jsonl"
+                snapshot.write_text(json.dumps({"sources": [source]}))
+
+                def canned(*_args, input=b"", **_kwargs):
+                    count = len(input.splitlines())
+                    if mode == "stream":
+                        return SimpleNamespace(stdout=b"observed\t1\n", stderr=b"", returncode=0)
+                    return SimpleNamespace(stdout=b"observed\t1\n" * count, stderr=b"", returncode=0)
+
+                with patch.object(replay, "snapshot_rows", return_value=iter(entries)), \
+                     patch.object(replay.subprocess, "run", side_effect=canned), \
+                     patch("sys.argv", ["replay.py", "--mode", mode, "--output", str(output),
+                                         "--source-snapshot", str(snapshot)]):
+                    replay.main()
+                actual_rows = [json.loads(line) for line in output.read_text().splitlines()]
+                self.assertEqual([r["assertion"] for r in actual_rows],
+                                 ["pass", "invalid_expectation", "invalid_expectation", "invalid_expectation",
+                                  "invalid_expectation", "invalid_expectation"])
+                self.assertEqual([r["observation"] for r in actual_rows], [True] * 6)
+                self.assertEqual([r["expected_raw"] for r in actual_rows], [1, None, None, "1", 2, [1]])
+                self.assertEqual([r["expected_state"] for r in actual_rows],
+                                 ["declared", "missing", "missing", "unsupported", "malformed", "malformed"])
+                discovery = {"cases": [{"category": "operators", "source": source["source"],
+                    "ordinal": i, "sha256": digest, "case": case} for i, case in enumerate(cases)]}
+                stream = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                          "source_sha256": digest, "rows": actual_rows}
+                native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
+                          "source_sha256": digest, "rows": actual_rows}
+                result = paired_report.report(discovery, native, stream)
+                ledger = result["accounting"]["declared_case_ledger"]
+                self.assertEqual([r["native_observations"][0]["operator_comparison"]["observation"] for r in ledger], [True] * 6)
+                self.assertEqual([r["expectation_availability"] for r in ledger],
+                                 ["assertable", "invalid", "invalid", "invalid", "invalid", "invalid"])
+                self.assertEqual([r["actuals_equal"] for r in result["comparisons"]],
+                                 [True, None, None, None, None, None])
+
     def test_snapshot_to_report_uses_zero_based_ordinals_and_real_component(self):
         """Exercise trusted adapter results through source binding and report emission."""
         cases = [

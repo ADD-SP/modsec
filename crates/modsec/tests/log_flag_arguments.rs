@@ -31,7 +31,7 @@ fn ordinary_log_flags_reject_arguments_without_publishing_configuration() {
 }
 
 #[test]
-fn bare_controls_preserve_order_and_action_name_case_behavior() {
+fn bare_controls_preserve_order_and_ascii_action_name_case() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:978104,phase:1,pass,msg:'before',log,msg:'after',logdata:'fruit=pear'\"\nSecRule REQUEST_METHOD @streq POST \"id:978105,phase:1,pass,nolog,msg:'quiet'\"\n")
         .unwrap();
@@ -41,12 +41,16 @@ fn bare_controls_preserve_order_and_action_name_case_behavior() {
     assert_eq!(tx.messages()[0].message.as_deref(), Some("after"));
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some("fruit=pear"));
 
-    // Action names are not globally case-folded: uppercase LOG is not the
-    // ordinary lowercase flag and remains subject to normal unknown-action handling.
-    let uppercase = Engine.load(
-        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:978106,phase:1,pass,LOG\"\n",
-    );
-    assert!(uppercase.is_err());
+    // The ordinary log flag is ASCII-case-insensitive, while other action
+    // names and their operands retain their existing handling.
+    let uppercase = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:978106,phase:1,pass,LOG\"\n",
+        )
+        .unwrap();
+    let mut tx = uppercase.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
 }
 
 #[test]

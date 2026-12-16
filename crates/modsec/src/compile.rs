@@ -1131,13 +1131,13 @@ pub(super) fn compile(
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
-                    } else if action == "log" {
+                    } else if action.eq_ignore_ascii_case("log") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
                         explicit_log = true;
-                    } else if action == "nolog" {
+                    } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
@@ -1452,7 +1452,11 @@ pub(super) fn compile(
                         }
                     }
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                // A standalone SecAction may omit id entirely. Zero is only
+                // the private sentinel for an absent ID; explicit zero remains
+                // invalid below and must never be exposed as a rule identity.
+                let id_was_explicit = id.is_some();
+                let id = id.unwrap_or(0);
                 // Native SecAction rules default to request headers (phase 1), independent
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
@@ -1472,7 +1476,7 @@ pub(super) fn compile(
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
                 // populated and checked only for conditional SecRule entries.
-                if id == 0 || !(0..=5).contains(&phase) {
+                if !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 // Retained SecAction messages have the declaration's source
@@ -1513,7 +1517,7 @@ pub(super) fn compile(
                     maturity,
                     audit_logging,
                     inventory_kind: Some(crate::EnrolledRuleKind::SecAction),
-                    inventory_declared_id: Some(id),
+                    inventory_declared_id: id_was_explicit.then_some(id),
                     inventory_chained: false,
                 });
             }
@@ -1594,6 +1598,17 @@ pub(super) fn compile(
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());
+                // Rule scheduling defaults to phase 1 even when a later
+                // SecDefaultAction exists. Its non-transform metadata has
+                // historically been selected from the latest declared
+                // default, but transformations belong to the rule's actual
+                // phase slot (unless phase is explicit or inherited by chain).
+                let transform_phase = requested_phase
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .unwrap_or(1);
+                let transform_default = phase_defaults
+                    .get(transform_phase.saturating_sub(1) as usize)
+                    .and_then(Option::as_ref);
                 let inherited = inherited_default
                     .map(|d| {
                         crate::defaults::inherit(&d.0, actions.trim_matches('"'))
@@ -1823,17 +1838,13 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
-                let future_transforms = inherited_default
-                    .is_none()
-                    .then(|| {
-                        effective_phase
-                            .and_then(|phase| future_phase_transforms[phase as usize - 1].as_ref())
-                            .or_else(|| future_phase_transforms[0].as_ref())
-                    })
-                    .flatten();
-                let prepared_future_transforms = future_transforms
+                let selected_transforms = transform_default
+                    .map(|default| default.0.transformations.as_slice())
+                    .or_else(|| future_phase_transforms[transform_phase as usize - 1].as_deref())
+                    .or_else(|| future_phase_transforms[0].as_deref());
+                let prepared_future_transforms = selected_transforms
                     .into_iter()
-                    .flatten()
+                    .flat_map(|names| names.iter())
                     .map(|name| {
                         crate::transformations::prepare(name, transformation_registry)
                             .map_err(|message| LoadError::new(line, message))
@@ -1843,20 +1854,7 @@ pub(super) fn compile(
                 // action semantics. Seed the executable plan from raw defaults
                 // only; the ordered action loop below appends explicit `t:`
                 // actions (and applies positional `t:none`) exactly once.
-                let mut transformations = inherited_default
-                    .map(|default| {
-                        default
-                            .0
-                            .transformations
-                            .iter()
-                            .map(|name| {
-                                crate::transformations::prepare(name, transformation_registry)
-                                    .map_err(|message| LoadError::new(line, message))
-                            })
-                            .collect::<Result<Vec<_>, _>>()
-                    })
-                    .transpose()?
-                    .unwrap_or(prepared_future_transforms);
+                let mut transformations = prepared_future_transforms;
                 let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
@@ -1927,13 +1925,13 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skipAfter marker"));
                         }
                         skip_after = Some(marker.to_owned());
-                    } else if action == "log" {
+                    } else if action.eq_ignore_ascii_case("log") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
                         explicit_log = true;
-                    } else if action == "nolog" {
+                    } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }

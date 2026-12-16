@@ -159,12 +159,17 @@ def _native_rows(discovery, bindings):
                              "effective_param_hex": raw.get("effective_param_hex"),
                              "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"})
                 continue
+            expectation_state = run_reference.expectation_state(case, "operators")
+            expected = bool(case["ret"]) if expectation_state == "declared" else None
             rows.append({**common, "expected_raw": case.get("ret"),
-                         "expected": bool(case["ret"]),
+                         "expected_state": expectation_state,
+                         "expected": expected,
                          "observation": None if unsupported else verdict,
                          "adapter_error": "unsupported_operator" if unsupported else None,
-                         "assertion": None if unsupported else
-                             ("pass" if verdict is bool(case["ret"]) else "fail"),
+                         "assertion": ("unavailable" if not measured else
+                             None if unsupported else
+                             "not_asserted" if expectation_state != "declared" else
+                             "pass" if verdict is expected else "fail"),
                          "effective_input_hex": input_bytes.hex(),
                          "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "effective_param_hex": raw["effective_param_hex"],

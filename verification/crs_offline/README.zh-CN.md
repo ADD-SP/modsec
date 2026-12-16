@@ -290,3 +290,8 @@ native/Rust 行封套。目前没有经过核验的转换器到准入桥接，�
 它使用手写合成水果记录调用现有 `_identity` 和 `inventory_report.report` 接口，确认转换侧身份没有与
 清单准入关联，并检查回执的未配对/歧义状态。它不调用完整转换器/绑定器流水线，也不实现缺失桥接；
 不证明跨适配器正向准入、引擎行为或套件覆盖。
+## 原生保留消息观察
+
+当前原生 transcript 转换按序保留每条提供的 `RETAIN` 记录为 `stored_messages`，包含规则 ID、事务 ID、阶段及原始消息十六进制字节。`actual_ordered_ids` 仍保持既有的仅按 ID 投影/判断。回调 `log` 记录仍单独置于 `callback_logs`；转换器不声称回调与保留通道等价。会验证十六进制记录格式，并保留空字节。这仅是 transcript 转换证据，不认证 producer，也不推断未记录的 Rust 侧行为。见 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md`。
+
+此前披露的宽范围 discovery 中有三个失败，超出本专项检查范围。测试版本、测试名称、命令/环境限制及未知原因作为未解决验证问题记录在 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md` 中；这些失败不计入套件成绩，本次受限后续工作未重跑。

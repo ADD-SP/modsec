@@ -2181,7 +2181,7 @@ pub(super) fn request_headers(
                             .transpose()
                     };
                 Some(crate::RuleMessage {
-                    rule_id: rule.id,
+                    rule_id: rule.inventory_declared_id.unwrap_or(0),
                     message: expand_message(
                         &rule
                             .action_update_message
@@ -3884,7 +3884,7 @@ mod tests {
             maturity: None,
             audit_logging: None,
             inventory_kind: None,
-            inventory_declared_id: None,
+            inventory_declared_id: Some(id),
             inventory_chained: false,
         };
         let rules = [

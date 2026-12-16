@@ -209,3 +209,7 @@ lowercase fruit, empty bytes, unequal output, stale/missing digest, malformed
 expectations and strict transport framing. This is focused contract evidence,
 not corpus replay, exhaustive transformation coverage, or native compatibility
 proof.
+
+The explicit synthetic KAT `python3 -m unittest -v verification.unit-replay.test_replay.ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` checks actual `replay.main` stream and batch output through paired reporting, with the worker call stubbed in memory. It verifies valid typed assertion behavior and retention of observations for missing/null/invalid expectations. It does not execute or validate real producers, worker builds, process behavior, or general upstream compatibility; no suite credit. This KAT also covers malformed numeric (`ret: 2`) and container (`ret: [1]`) expectations: their exact raw values and successful synthetic observations survive projection, while assertion outcomes remain invalid and actual-pair equality remains unavailable. A prior test edit mistakenly expected a nonexistent `raw_ret` field; it was corrected to check the emitted `expected_raw` evidence.
+
+显式合成 KAT `python3 verification/unit-replay/test_replay.py ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` 在内存中 stub worker，验证 `replay.main` 的 stream 和 batch 实际输出经过 paired report。它覆盖畸形数字（`ret: 2`）及容器值（`ret: [1]`）：原始值和成功的合成观测均保留，但断言仍无效，实际配对比较不可用。一次测试修改曾误用不存在的 `raw_ret` 字段，已改为断言实际输出字段 `expected_raw`。本测试不执行或验证真实 producer、worker 构建、进程行为或一般上游兼容性，也不计入测试套件成绩。
