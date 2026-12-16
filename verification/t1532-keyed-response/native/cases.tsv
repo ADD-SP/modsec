@@ -1,0 +1,6 @@
+pair	X-Req=plum	X-Basket=plum;x-bASKET=plum;X-Peach=pear;x-pEACH=pear
+reverse-input	X-Req=plum	x-pEACH=pear;X-Peach=pear;x-bASKET=plum;X-Basket=plum
+unique	X-Req=plum	X-Basket=plum;X-Peach=pear
+miss	X-Req=plum	X-Basket=fig;X-Peach=fig
+fresh	X-Req=plum	X-Basket=plum;x-bASKET=plum;X-Peach=pear;x-pEACH=pear
+transform	X-Req=plum	X-Basket=PLUM;x-bASKET=plum;X-Peach=PEAR;x-pEACH=pear

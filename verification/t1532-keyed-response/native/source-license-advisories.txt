@@ -1,0 +1,138 @@
+Reference-only library; no production dependency added. Public source: https://github.com/owasp-modsecurity/ModSecurity tag v3.0.17. Local tarball hash in environment.txt. Local LICENSE: Apache License 2.0. SECURITY.md reviewed.
+Published advisory metadata queried 2026-12-16 from https://api.github.com/repos/owasp-modsecurity/ModSecurity/security-advisories?per_page=100 (no test traffic). No exploitation or vulnerability tests performed.
+GHSA-qf32-9h56-9jp3 libModSecurity v3: AnchoredSetVariable::resolve() is quadratic in the size of the collection, many cookies cost seconds of CPU per request https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qf32-9h56-9jp3
+  <= 3.0.17 patched=3.0.18
+GHSA-q75x-f9fj-wfrh mod_security2: @rx with a macro pattern and capture crashes the Apache child on a match that ends before it starts https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q75x-f9fj-wfrh
+  >= 2.9.8, <= 2.9.15 patched=2.9.16
+GHSA-67wx-88wj-22fj libModSecurity v3: @rxGlobal loops for ever, or takes quadratic time, on zero-length and \K matches https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-67wx-88wj-22fj
+  >= 3.0.5, <= 3.0.17 patched=3.0.18
+GHSA-c6wv-j462-v962 mod_security2: requests httpd fails before inspection reach a local ErrorDocument uninspected https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-c6wv-j462-v962
+  >= 2.5.0, <= 2.9.15 patched=2.9.16
+GHSA-686g-x7hq-qvqf XML request bodies with entity declarations leak memory when SecParseXmlIntoArgs is enabled https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-686g-x7hq-qvqf
+  >= 2.9.9, <= 2.9.15 patched=2.9.16
+  >= 3.0.15, <= 3.0.17 patched=3.0.18
+GHSA-2h3m-xwfc-8qw3 Phase 4 rules are skipped when the response body is not inspected https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2h3m-xwfc-8qw3
+  >= 3.0.0, <= 3.0.17 patched=3.0.18
+GHSA-chwp-3pfw-qxhq Request and response bodies are buffered without bound when access or the engine is off or no body limit is set https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-chwp-3pfw-qxhq
+  >= 3.0.0, <= 3.0.17 patched=3.0.18
+GHSA-77pg-9cpm-6q99 `@geoLookup` crashes the worker when a legacy GeoIP City record has a region code without a name https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-77pg-9cpm-6q99
+  >= 3.0.0, <= 3.0.17 patched=3.0.18
+GHSA-w9w4-g8f2-6x2w libModSecurity v3: on builds without libxml2 or YAJL, XML and JSON request bodies pass uninspected https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w9w4-g8f2-6x2w
+  <= 3.0.17 patched=3.0.18
+GHSA-j26w-g42c-6wqm libModSecurity v3: data race in whoAmI() frees the version string while a JSON audit record is copying it, on multi-threaded connectors https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-j26w-g42c-6wqm
+  >= 3.0.1, <= 3.0.17 patched=3.0.18
+GHSA-vgfq-qpqm-wp66 libModSecurity v3: FILES_TMP_CONTENT drops the line breaks of an uploaded file, so a rule on it can be bypassed https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vgfq-qpqm-wp66
+  <= 3.0.17 patched=3.0.18
+GHSA-xf4x-wc54-3v5x libModSecurity v3: @ipMatch / @ipMatchFromFile compare only the part of a value before a NUL byte, so a client can pass an address allow-list https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-xf4x-wc54-3v5x
+  <= 3.0.17 patched=3.0.18
+GHSA-hhp7-5f32-7h29 mod_security2: @ipMatch writes a non-address value unescaped into its log message, so a client can add lines to its audit log record https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-hhp7-5f32-7h29
+  >= 2.8.0, <= 2.9.15 patched=2.9.16
+GHSA-3p8c-f4gh-qmr2 mod_security2: the hash engine leaks the HTML tree of every response when no link-hashing method applies https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3p8c-f4gh-qmr2
+  >= 2.7.0, <= 2.9.15 patched=2.9.16
+GHSA-2wgm-6fw5-w2jj mod_security2: @ipMatch / @ipMatchFromFile abandon the rule on a value that is not an IP address, so a client can skip an address blocklist or allow-list https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2wgm-6fw5-w2jj
+  >= 2.8.0, <= 2.9.15 patched=2.9.16
+GHSA-367x-ppw2-2mrv t:normalizePath and t:normalizePathWin drop path segments that only end in "..", allowing rule bypass https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-367x-ppw2-2mrv
+  <= 2.9.15 patched=2.9.16
+  <= 3.0.17 patched=3.0.18
+GHSA-jwhj-jp4f-rq9j mod_security2: use-after-free in hook_error_log() when a module logs during request pool cleanup https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jwhj-jp4f-rq9j
+  >= 2.1.0-rc7, <= 2.9.15 patched=2.9.16
+GHSA-m2x3-5856-wpc4 mod_security2: @validateHash accepts tampered signed links and crashes on crafted request values https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-m2x3-5856-wpc4
+  >= 2.7.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-gqr8-pcqh-5qrg mod_security2: @rsub d flag does not escape * | ^ $ { }, allowing rule bypass https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gqr8-pcqh-5qrg
+  >= 2.6.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-gxgv-4gmx-22mh mod_security2: NULL pointer dereference in the %{...}M log format item when no rule has run https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gxgv-4gmx-22mh
+  >= 2.6.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-269h-m99f-jggq mod_security2: use-after-free in @rsub with a macro pattern across concurrent requests https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-269h-m99f-jggq
+  >= 2.6.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-vcj8-7765-996h mod_security2: SecHashEngine double free on over-limit response denied in phase 4 or proxied https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vcj8-7765-996h
+  >= 2.7.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-vqfv-73j7-qw33 mod_security2: JSON audit log writes a NUL byte past a full request body chunk https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vqfv-73j7-qw33
+  >= 2.9.1-rc1, <= 2.9.15 patched=2.9.16
+GHSA-3968-x6q8-p2hf mod_security2: phase 4 deny under ProcessPartial still sends the denied response body https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3968-x6q8-p2hf
+  >= 2.6.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-p2ph-88xv-4v43 mod_security2: use-after-free and mix-up of redirect/proxy targets across threads (Apache worker/event, IIS) https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-p2ph-88xv-4v43
+  >= 2.1.0-rc7, <= 2.9.15 patched=2.9.16
+GHSA-7vh9-8384-6jwq mod_security2: heap buffer overflow in stream input buffer on --enable-large-stream-input builds https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-7vh9-8384-6jwq
+  >= 2.9.3, <= 2.9.15 patched=2.9.16
+GHSA-9qx2-v93v-6hh8 mod_security2: redirect target macro-expanded twice lets clients read variables and environment, or crash the child https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-9qx2-v93v-6hh8
+  >= 2.7.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-fh6q-9qf9-qj72 mod_security2: t:cmdLine stops at the first NUL byte, hiding the rest of the value from rules https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-fh6q-9qf9-qj72
+  >= 2.6.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-q8jp-jrgg-wq7w mod_security2: NUL byte in request data causes out-of-bounds read and write on MATCHED_VARS and Lua https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q8jp-jrgg-wq7w
+  >= 2.5.0, <= 2.9.15 patched=2.9.16
+GHSA-4hvv-h853-6gpm mod_security2: out-of-bounds NUL write in FILES_TMP_CONTENT at twice the file length https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-4hvv-h853-6gpm
+  >= 2.9.7, <= 2.9.15 patched=2.9.16
+GHSA-cp56-gqwv-m4vq mod_security2: NULL pointer dereference on MATCHED_VARS with SecCacheTransformations On https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-cp56-gqwv-m4vq
+  >= 2.9.2, <= 2.9.15 patched=2.9.16
+GHSA-hp3h-r9fj-3r97 mod_security2: @rsub ignores SecPcreMatchLimit, allowing ReDoS on stream bodies https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-hp3h-r9fj-3r97
+  >= 2.6.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-6x99-5c86-65vm mod_security2: NULL pointer dereference expanding %{RULE.*} or %{XML.*} macros in msg, logdata, tag or pause https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-6x99-5c86-65vm
+  <= 2.9.15 patched=2.9.16
+GHSA-w2c5-99hf-xvc4 mod_security2: quadratic CPU and memory in SecCookieFormat 1 parser via repeated $ cookie keywords https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w2c5-99hf-xvc4
+  >= 2.1.0-rc7, <= 2.9.15 patched=2.9.16
+GHSA-jfmr-g9mh-q72j mod_security2: quadratic CPU in JSON request body processor via one-byte HTTP chunks https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jfmr-g9mh-q72j
+  >= 2.8.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-3pxc-86jm-rhmj mod_security2: use-after-free in gsb_db_create() makes @gsbLookup miss listed URLs or crash https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3pxc-86jm-rhmj
+  >= 2.6.1, <= 2.9.15 patched=2.9.16
+GHSA-qj4c-fqw9-v2fj mod_security2: MATCHED_VAR not NUL-terminated, @ipMatch over-reads and fails open https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qj4c-fqw9-v2fj
+  >= 2.5.0, <= 2.9.15 patched=2.9.16
+GHSA-pcw6-96vh-8cj4 mod_security2: quadratic CPU in SecStreamInBodyInspection via one-byte HTTP chunks https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-pcw6-96vh-8cj4
+  >= 2.6.0-rc2, <= 2.9.15 patched=2.9.16
+GHSA-577v-7m83-pq35 mod_security2: ProcessPartial buffers the whole response despite SecResponseBodyLimit https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-577v-7m83-pq35
+  >= 2.5.0-rc1, <= 2.9.15 patched=2.9.16
+GHSA-mc8m-ppq4-vwm8 IIS module buffers the whole response body without a limit https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-mc8m-ppq4-vwm8
+  >= 2.7.0, <= 2.9.15 patched=2.9.16
+GHSA-j87m-vm3f-93p4 @pm, @pmFromFile and @pmf miss listed phrases due to wrong Aho-Corasick fail links, allowing rule bypass https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-j87m-vm3f-93p4
+  <= 2.9.15 patched=2.9.16
+  <= 3.0.17 patched=3.0.18
+GHSA-p77v-w499-wwqp libModSecurity v3: MATCHED_VAR origins accumulate across matches, quadratic CPU time per request under CRS https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-p77v-w499-wwqp
+  <= 3.0.17 patched=3.0.18
+GHSA-7hxp-rxw5-4wmh ModSecurity Multipart Parser: Unbounded Memory Amplification via Re-parsed Content-Disposition https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-7hxp-rxw5-4wmh
+  <= 3.0.17 patched=3.0.18
+GHSA-9346-fcqm-h4vp libModSecurity v3: log forging in the error log message via unescaped quote characters in request-derived fields https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-9346-fcqm-h4vp
+  <= 3.0.17 patched=3.0.18
+GHSA-w3r8-946w-f7c2 Use-after-free of `msr->r` in `apache2_exec()` via PATH_INFO sub-request (remote worker crash) https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w3r8-946w-f7c2
+  >= 2.5.0, <= 2.9.15 patched=2.9.16
+GHSA-q794-hcfq-9599 libModSecurity v3: regex exclusions in SecRuleUpdateTargetById/ByTag/ByMsg ignore the collection, so a payload in another collection under a matching key is not inspected https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q794-hcfq-9599
+  >= 3.0.4, <= 3.0.17 patched=3.0.18
+GHSA-vpmv-338m-22vx Multipart body inspection bypass via empty `Content-Type` boundary in ModSecurity v3 https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vpmv-338m-22vx
+  <= 3.0.17 patched=3.0.18
+GHSA-36c5-qm92-2fc5 setsid/setuid/initcol collection keys are woven unescaped into a live PCRE pattern for the SESSION/USER/IP :/regex/ selector, letting attacker-controlled data match other clients' entries in the shared collection store https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-36c5-qm92-2fc5
+  <= 3.0.17 patched=3.0.18
+GHSA-5pww-8rfg-9crf RFC 2231 `filename*` Parameter Bypasses Multipart Filename Rules on RFC-Compliant Backends (Go, Python, Node, Java) https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-5pww-8rfg-9crf
+  >= 3.0.0 patched=
+GHSA-4j47-8qcr-jf59 `t:base64DecodeExt` silently discards the entire decoded value on a malformed base64 padding group, bypassing rule matching https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-4j47-8qcr-jf59
+  <= 2.9.14 patched=2.9.15
+  <=3.0.16 patched=3.0.17
+GHSA-qrch-pjfr-9g47 removeComments Transformation Fails to Strip Adjacent Comments, Enabling WAF Rule Bypass https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qrch-pjfr-9g47
+  <= 3.0.16 patched=3.0.17
+  <= 2.9.14 patched=2.9.15
+GHSA-5m93-4h75-3p2w PCRE2 `@rxGlobal` match-limit errors are converted to no-match https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-5m93-4h75-3p2w
+  3.0.5 - 3.0.16 patched=3.0.17
+GHSA-jx3r-phvx-2jmj ModSecurity v3 XML Request Body Processor Uninitialized Pointer Dereference Vulnerability https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jx3r-phvx-2jmj
+  < 3.0.17 patched=3.0.17
+GHSA-vmg8-j66p-vgvw Response Body Inspection Bypass https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vmg8-j66p-vgvw
+  3.0.0 - 3.0.16 patched=3.0.17
+GHSA-2vqc-36qp-ccmw Incorrect libcurl TLS hostname verification setting in HttpsClient::download https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2vqc-36qp-ccmw
+  all version patched=
+GHSA-qjgm-7gp4-f8qq Transformation utf8toUnicode produces wrong output on i386 architecture https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qjgm-7gp4-f8qq
+  3.0.0 - 3.0.15 patched=3.0.16
+GHSA-rcw9-2f5r-7p88 Multipart form-data parser silently strips embedded line breaks from form-field values, enabling request-body inspection bypass https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-rcw9-2f5r-7p88
+  <= v3.0.15 patched=v3.0.16
+GHSA-vwr3-7x7g-7p9w Unsigned integer underflow in @verifySSN / @verifyCPF / @verifySVNR operators https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vwr3-7x7g-7p9w
+  3.0.0 - 3.0.15 patched=3.0.15
+GHSA-qrjc-3jpc-3h2g libModSecurity3: Segfault on query strings with a single character when using `t:hexDecode` https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qrjc-3jpc-3h2g
+  All versions patched=
+GHSA-cg44-9m43-3f9v Insufficient Return Value Handling on ModSecurity leads to XSS and Source Code Disclosure https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-cg44-9m43-3f9v
+  <= 2.9.11 patched=2.9.12
+GHSA-gw9c-4wfm-vj3x Empty XML tag causes segmentation fault https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gw9c-4wfm-vj3x
+  >= 2.9.8 patched=2.9.11
+GHSA-f82j-8pp7-cw2w Possible DoS vulnerability in sanitiseArg action https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-f82j-8pp7-cw2w
+  < 2.9.9 patched=2.9.10
+GHSA-859r-vvv8-rm8r Possible DoS vulnerability https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-859r-vvv8-rm8r
+  2.9.8 patched=
+GHSA-42w7-rmv5-4x2j Encoded HTML entities possible bypass https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-42w7-rmv5-4x2j
+  3.0.13 patched=3.0.14
+GHSA-cxqf-vgrr-xxrv HTML decoder missing entities, leading to evasion https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-cxqf-vgrr-xxrv
+  <= 2.9.14 patched=2.9.15
+  <=3.0.16 patched=3.0.17
