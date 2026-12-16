@@ -4,4 +4,4 @@
 
 证据：原生操作符/保留元数据对照 artifact `b2b9ef60-4be7-4b12-bb97-5cfc696b4aa4`，SHA-256 `a33b17ab2d0e4d769765a6feab6b35a146e86df4f99a44942998b12716ba4883`。隔离复现脚本使用一条 TX 赋值语句和后续只读规则。报告记录 24 个新事务且无干预。此为有限范围的实测证据，不代表裸宿主容器迭代的普遍规律、两条赋值的交互或其他参数族。此次未取得 T1169 原始夹具。
 
-回归命令：`cargo test -p modsec --test transaction_readback --locked`。
+回归命令：`cargo test -p modsec --test readback --locked`。
