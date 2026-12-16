@@ -3511,6 +3511,27 @@ fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention
             expected
         );
     }
+
+    // Before body inspection there is no body-policy decision to project as
+    // REQBODY_ERROR; it is not equivalent to a recorded false decision.
+    let mut untouched = rules.transaction(Request::new("POST"));
+    assert!(untouched.request_body_decision().is_none());
+    assert!(!untouched.request_body_error());
+    assert_eq!(untouched.process_request_headers().unwrap(), Outcome::Continue);
+    // Without the JSON selector, the same valid oversized bytes are not
+    // inspected under the JSON no-files policy.
+    let plain_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut unselected = rules.transaction(
+        Request::new("POST")
+            .with_headers(&plain_headers)
+            .with_request_body(br#"{"fruit":"peach"}"#),
+    );
+    assert_eq!(unselected.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(unselected.request_body_decision().is_none());
+    assert!(!unselected.request_body_error());
 }
 
 #[test]
