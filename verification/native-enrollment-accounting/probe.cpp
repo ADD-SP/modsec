@@ -19,7 +19,7 @@
 namespace {
 // Development-only opt-in: the CLI accepts no user-controlled URI. The fixed
 // profile itself contains only Includes beneath the pinned CRS root.
-constexpr const char *kProfile = "verification/native-enrollment-accounting/alternate-load-profile.conf";
+constexpr const char *kProfile = "verification/crs_offline/fixed-startup-profile.conf";
 constexpr const char *kProfileSha = "0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165";
 
 bool profile_preflight() {
@@ -190,7 +190,8 @@ int main(int argc, char **argv) {
   std::cout << "profile_loaded=" << loaded << " unique_nonmarkers=" << seen.size()
             << " chains=" << chains << " missing_ids=" << no_id
             << " marker_placements=" << markers << " groups_by_phase=";
-  for (size_t i = 0; i < 5; ++i) std::cout << (i ? "," : "") << phase_counts[i];
+  for (size_t i = 0; i < modsecurity::Phases::NUMBER_OF_PHASES; ++i)
+    std::cout << (i ? "," : "") << phase_counts[i];
   std::cout << " ids_sha256=" << hash << " settings=On,On,13107200,131072,On\n";
   return 0;
 }

@@ -44,6 +44,8 @@ pub fn summarize(source: &str) -> Result<(RuleSet, EnrollmentSummary), modsec::L
 pub struct FixedProfileSummary {
     pub groups: usize,
     pub by_phase_id: BTreeMap<(u8, u64), usize>,
+    pub by_phase: [usize; 7],
+    pub invalid_phase: usize,
     pub multiset_sha256: Option<String>,
     pub missing_ids: usize,
     pub chain_starters: usize,
@@ -89,7 +91,9 @@ pub fn compare_aggregates(
         + usize::from(left.groups != right.groups)
         + usize::from(left.by_phase_id != right.by_phase_id)
         + usize::from(left.missing_ids != right.missing_ids)
-        + usize::from(left.chain_starters != right.chain_starters);
+        + usize::from(left.chain_starters != right.chain_starters)
+        + usize::from(left.by_phase != right.by_phase)
+        + usize::from(left.invalid_phase != right.invalid_phase);
     mismatches += usize::from(left.engine_on != right.engine_on)
         + usize::from(left.request_body_access != right.request_body_access)
         + usize::from(left.request_body_limit != right.request_body_limit)
@@ -123,6 +127,7 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
     let mut summary = FixedProfileSummary::default();
     for entry in rules.enrolled_rules() {
         summary.groups += 1;
+        if let Some(count) = summary.by_phase.get_mut(entry.phase as usize) { *count += 1; } else { summary.invalid_phase += 1; }
         if let Some(id) = entry.declared_id {
             *summary.by_phase_id.entry((entry.phase, id)).or_default() += 1;
         } else {
@@ -133,7 +138,7 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
     let normalized = summary
         .by_phase_id
         .iter()
-        .map(|((phase, id), count)| format!("{phase}:{id}:{count}\n"))
+        .flat_map(|((phase, id), count)| std::iter::repeat_with(move || format!("{phase}:{id}\n")).take(*count))
         .collect::<String>();
     summary.multiset_sha256 = sha256(normalized.as_bytes());
     if summary.multiset_sha256.is_none() {
