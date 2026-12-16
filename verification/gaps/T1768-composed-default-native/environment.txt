@@ -1,0 +1,102 @@
+Public source tarball
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+
+Compiler
+g++ (Debian 14.2.0-19) 14.2.0
+
+OS
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+
+Pkg-config
+3.0.17
+
+Loaded libraries
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x0000793a5e2bd000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000793a5e053000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x0000793a5dd40000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x0000793a5db4a000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x0000793a5da57000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x0000793a5da3b000)
+
+License
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+
+Build configuration
+LUA_DISPLAY='-llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 '
+LUA_FOUND='1'
+LUA_LDADD='-llua5.4 '
+LUA_LDFLAGS=''
+LUA_VERSION='5.4.7'
+PCRE2_CFLAGS=' '
+PCRE2_DISPLAY='-lpcre2-8 , '
+PCRE2_FOUND='1'
+PCRE2_LDADD='-lpcre2-8 '
+PCRE2_LDFLAGS=''
+PCRE2_VERSION='10.46'
+PCRE_CFLAGS=''
+PCRE_CONFIG=''
+PCRE_CPPFLAGS=''
+PCRE_DISPLAY=''
+PCRE_FOUND=''
+PCRE_LDADD=''
+PCRE_LDFLAGS=''
+PCRE_LD_PATH=''
+PCRE_VERSION=''
+SSDEEP_CFLAGS='-DWITH_SSDEEP -I/usr/include'
+SSDEEP_DISPLAY='/usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include'
+SSDEEP_FOUND='1'
+SSDEEP_LDADD='-lfuzzy'
+SSDEEP_LDFLAGS='-L/usr/lib/x86_64-linux-gnu'
+SSDEEP_VERSION='unknown'
+YAJL_CFLAGS=' -DWITH_YAJL -I/usr/include'
+YAJL_DISPLAY='-lyajl ,  -DWITH_YAJL -I/usr/include'
+YAJL_FOUND='1'
+YAJL_LDADD='-lyajl '
+YAJL_LDFLAGS=''
+YAJL_VERSION='2.1.0'
+YAJL_VERSION_FALSE='#'
+YAJL_VERSION_TRUE=''
+#define MSC_WITH_CURL 1
+
+Source state
+
+Pkg-config separate cflags/libs
+-I/usr/local/include 
+-lmodsecurity 
+
+Optional component versions
+CURL_FOUND='1'
+CURL_VERSION='8.14.1'
+GEOIP_FOUND='1'
+GEOIP_VERSION='1.6.12'
+LIBXML2_FOUND='1'
+LIBXML2_VERSION='2.9.14'
+LMDB_FOUND='2'
+LMDB_VERSION='0.9.31'
+LUA_FOUND='1'
+LUA_VERSION='5.4.7'
+MAXMIND_FOUND='1'
+MAXMIND_VERSION='1.12.2'
+PCRE2_FOUND='1'
+PCRE2_VERSION='10.46'
+SSDEEP_FOUND='1'
+SSDEEP_VERSION='unknown'
+YAJL_FOUND='1'
+YAJL_VERSION='2.1.0'

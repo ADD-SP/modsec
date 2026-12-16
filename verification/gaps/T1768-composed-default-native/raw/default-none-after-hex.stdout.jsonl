@@ -1,0 +1,3 @@
+{"kind":"version","value":"ModSecurity v3.0.17 (Linux)"}
+{"kind":"load","path":"fixtures/default-none-after-hex/00.conf","rc":3,"error":""}
+{"kind":"load","path":"fixtures/default-none-after-hex/01.conf","rc":-1,"error":"Rules error. File: . Line: 1. Column: 0. The transformation none is not suitable to be part of the SecDefaultActions "}

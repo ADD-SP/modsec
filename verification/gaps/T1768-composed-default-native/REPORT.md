@@ -1,0 +1,15 @@
+# T-1768 composed defaults: public native reference evidence
+
+## Scope and method
+
+This is participating author-side measurement, not independent verification, a broad compatibility claim, or Gap closure. The exact ordinary, inert fruit-label fixtures, native C++ client, expected outcomes, environment, source/license excerpts, raw output and normalization are retained in this directory. `README.md` and `reproduce.sh` document the reference invocation; `manifest.json` preserves exact fixture paths and method sequences. Reference is the installed public ModSecurity 3.0.17 API. It loads source units in order and reads public transaction messages plus the public RuleMessageLogProperty callback; it records rule ID, message, and data. The fixtures use pass/log only and local synthetic methods.
+
+## Findings
+
+The paired native observations distinguish order and count by actual IDs, messages, and data. `upper-lower-split` reports IDs 1101/1201/1301 with `apple`; `lower-upper-split` reports 1102/1202/1302 with `APPLE`, in early/middle/late positions. Repeated `Apple`, `Pear`, `Apple` transactions show matching labels on first and third transactions and no retained messages on the intervening negative transaction. Explicit reset rules emit original `Apple` (or local lowercase where rule-local transform follows reset). Double hex of `fig` yields `363636393637`, while single hex is `666967`; both variants are recorded. Prologue defaults affect later loaded rules. Joined duplicate defaults fail load while split units load successfully. Error controls include invalid transform and unsupported default action. See raw JSONL/stderr and `normalized.json` for complete records, including host and retained results.
+
+## Rust regression and limits
+
+At initial PR head `723c5621da2c446ee8c82ffdc0848cb5366e5fd4`, `cargo test -p modsec --test method_units --locked composed_defaults_apply_hex_encode_in_unit_order_and_keep_t_none_reset` passed the existing narrow test, but uppercase was rejected by the composed-default validator. This revision adds uppercase to the method-unit and composed allowlists, and tests both orderings and repeated hex with discriminating actual rule messages, retaining the prior hex/reset test. Current focused command: `cargo test -p modsec --test method_units --locked composed_defaults -- --nocapture` (2 passed at the work-in-progress revision before the final reverse-order assertion was added). Rerun after checkpoint. Rust engine output is represented by assertions in the permanent test rather than archived stdout. Native and Rust are distinct runs; native raw output is not misrepresented as Rust output.
+
+Commands for the supplied native source are in `reproduce.sh`; native compiler command is `g++ -std=c++17 -O0 -g client.cpp -o /tmp/native-fruit-client $(pkg-config --cflags --libs modsecurity)`. Reference fixture results cover only named synthetic cases and local public API. No live traffic, interventions, instrumentation, security testing, or real corpus was used. This does not establish general SecLang compatibility.

@@ -2089,16 +2089,18 @@ impl Engine {
                         && default.disruptive == crate::defaults::DisruptiveAction::Pass
                         && default.log
                         && !default.audit_log
-                        && default
-                            .transformations
-                            .iter()
-                            .all(|name| matches!(name.as_str(), "lowercase" | "trim"));
+                        && default.transformations.iter().all(|name| {
+                            matches!(
+                                name.as_str(),
+                                "lowercase" | "uppercase" | "trim" | "hexEncode"
+                            )
+                        });
                     if !supported {
                         return Err(SourceError::RuleAt {
                             path: path.to_owned(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/trim transformations",
+                                "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
                             ),
                         });
                     }
@@ -2187,7 +2189,7 @@ impl Engine {
     /// default transformation vectors in unit order. Unlike
     /// [`Engine::load_method_sources`], this explicitly permits one supported
     /// default declaration per source unit. The declarations must each be
-    /// phase-1 `pass,log` with only `lowercase` and/or `trim`; repetitions and
+    /// phase-1 `pass,log` with only `lowercase`, `uppercase`, `trim`, and/or `hexEncode`; repetitions and
     /// order are retained. All other subset and validation rules are unchanged.
     ///
     /// This is an immutable compilation route, not repeated mutation of a
@@ -2227,16 +2229,18 @@ impl Engine {
                         || default.disruptive != crate::defaults::DisruptiveAction::Pass
                         || !default.log
                         || default.audit_log
-                        || default
-                            .transformations
-                            .iter()
-                            .any(|name| !matches!(name.as_str(), "lowercase" | "trim"))
+                        || default.transformations.iter().any(|name| {
+                            !matches!(
+                                name.as_str(),
+                                "lowercase" | "uppercase" | "trim" | "hexEncode"
+                            )
+                        })
                     {
                         return Err(SourceError::RuleAt {
                             path: unit.path.clone(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "composed defaults support only phase:1, pass, log, and lowercase/trim transformations",
+                                "composed defaults support only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
                             ),
                         });
                     }
