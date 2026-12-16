@@ -2,30 +2,73 @@ use modsec::{Engine, Request};
 
 #[test]
 fn log_controls_on_action_updates_do_not_change_secaction_event_retention() {
-    for directive_first in [true, false] {
-        let update =
-            "SecRuleUpdateActionById 42390 \"msg:'fruit-event',logdata:'pear-data',nolog\"\n";
-        let action = "SecAction \"id:42390,phase:1,pass,log\"\n";
-        let source = if directive_first {
-            format!("SecRuleEngine On\n{update}{action}")
-        } else {
-            format!("SecRuleEngine On\n{action}{update}")
-        };
-        let rules = Engine.load(&source).unwrap();
-        let mut tx = rules.transaction(Request::new("GET"));
-        tx.process_request_headers().unwrap();
-        assert!(tx.messages().iter().any(|message| message.rule_id == 42390));
+    for (id, declared_action, update_action, has_event) in [
+        (42390, "log", "nolog", true),
+        (42391, "log", "log", true),
+        (42392, "nolog", "log", false),
+        (42393, "nolog", "nolog", false),
+    ] {
+        for directive_first in [true, false] {
+            let update = format!(
+                "SecRuleUpdateActionById {id} \"msg:'fruit-event',logdata:'pear-data',{update_action}\"\n"
+            );
+            let action = format!(
+                "SecAction \"id:{id},phase:1,pass,{declared_action},logdata:'declared-data'\"\n"
+            );
+            let source = if directive_first {
+                format!("SecRuleEngine On\n{update}{action}")
+            } else {
+                format!("SecRuleEngine On\n{action}{update}")
+            };
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            let event = tx.messages().iter().find(|message| message.rule_id == id);
+            assert_eq!(event.is_some(), has_event, "rule {id}, first={directive_first}");
+            if let Some(event) = event {
+                assert_eq!(event.message.as_deref(), Some("fruit-event"));
+                assert_eq!(event.logdata.as_deref(), Some("declared-data"));
+            }
+        }
     }
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRuleUpdateActionById 42391 \"msg:'fruit-event',logdata:'pear-data',log\"\n",
-            "SecAction \"id:42391,phase:1,pass,nolog\"\n",
-        ))
-        .unwrap();
-    let mut tx = rules.transaction(Request::new("GET"));
-    tx.process_request_headers().unwrap();
-    assert!(tx.messages().iter().all(|message| message.rule_id != 42391));
+}
+
+#[test]
+fn log_controls_with_arguments_are_rejected_as_typed_load_errors() {
+    for action in ["log:fruit", "nolog:fruit"] {
+        let source = format!(
+            "SecRuleUpdateActionById 42394 \"{action}\"\nSecAction \"id:42394,phase:1,pass,log\"\n"
+        );
+        assert!(matches!(Engine.load(&source), Err(modsec::LoadError { .. })));
+    }
+}
+
+#[test]
+fn log_controls_still_apply_to_sec_rule_targets_in_either_order() {
+    for (id, declared, updated, retained) in [
+        (42395, "log", "nolog", false),
+        (42396, "nolog", "log", true),
+    ] {
+        for directive_first in [true, false] {
+            let update = format!("SecRuleUpdateActionById {id} \"{updated}\"\n");
+            let rule = format!(
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{declared},msg:'sec-rule'\"\n"
+            );
+            let source = if directive_first {
+                format!("SecRuleEngine On\n{update}{rule}")
+            } else {
+                format!("SecRuleEngine On\n{rule}{update}")
+            };
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().any(|message| message.rule_id == id),
+                retained,
+                "rule {id}, first={directive_first}"
+            );
+        }
+    }
 }
 
 #[test]
