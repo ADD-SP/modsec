@@ -1,12 +1,7 @@
-# Scratch /workspace at b772d1da007d7ce83ef01a6a39147c2a149f1a64
-# Restored each section from prior artifact d9b32581-eccd-4f71-9d1d-393c5495497e by exact declared bytes; verified each SHA256 before writing.
-cp /tmp/t1892/client.rs crates/modsec/examples/t1892_measure.rs
-{ git rev-parse HEAD; pkg-config --modversion modsecurity; pkg-config --cflags --libs modsecurity; g++ --version | head -1; rustc --version; cargo --version; sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3.0.17 Cargo.lock; } > /tmp/t1892/versions-current.txt
-g++ -std=c++17 /tmp/t1892/client.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1892/native > /tmp/t1892/cpp-build-current.txt 2>&1
-# exit0
-/tmp/t1892/native /tmp/t1892 > /tmp/t1892/native-current.txt 2>&1
-# exit0
-cargo run --locked -p modsec --example t1892_measure -- /tmp/t1892 > /tmp/t1892/rust-current.txt 2> /tmp/t1892/rust-build-current.txt
-# exit0
-python3 /tmp/t1892/compare-current.py > /tmp/t1892/summary-current.txt
-# exit0
+# Run from repository root in the configured local v3.0.17 environment.
+cp verification/T1892/client.rs crates/modsec/examples/t1892_measure.rs
+{ git rev-parse HEAD; pkg-config --modversion modsecurity; pkg-config --cflags --libs modsecurity; g++ --version | head -1; rustc --version; cargo --version; sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3.0.17 Cargo.lock; } > /tmp/t1892-versions.txt
+g++ -std=c++17 verification/T1892/client.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1892-native
+/tmp/t1892-native verification/T1892 > verification/T1892/native-current.txt 2>&1
+cargo run --locked -p modsec --example t1892_measure -- verification/T1892 > verification/T1892/rust-current.txt 2> verification/T1892/rust-build-current.txt
+python3 verification/T1892/compare-current.py verification/T1892 > verification/T1892/summary-current.txt

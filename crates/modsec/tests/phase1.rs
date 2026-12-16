@@ -32,6 +32,33 @@ fn standalone_skip_counts_later_phase_rules_and_zero_is_valid() {
         );
     }
 
+    // Explicit-ID standalone actions have the same count effect as ID-less ones.
+    for (count, expected) in [
+        ("0", vec!["fruit-apple", "fruit-pear"]),
+        ("1", vec!["fruit-pear"]),
+        ("2", vec![]),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:71004,phase:1,pass,skip:{count}\"\nSecMarker adjacent-one\nSecMarker adjacent-two\nSecAction \"phase:1,pass,log,msg:'fruit-apple',setvar:TX.fruit=apple\"\nSecAction \"phase:1,pass,log,msg:'fruit-pear',setvar:TX.fruit=pear\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert_eq!(
+            tx.tx_get("fruit").unwrap().map(|v| v.to_vec()),
+            expected
+                .last()
+                .map(|v| v.trim_start_matches("fruit-").as_bytes().to_vec())
+        );
+    }
+
     // Zero-count actions and TX state remain transaction-local.
     let rules = Engine.load("SecRuleEngine On\nSecAction \"phase:1,pass,skip:0\"\nSecAction \"phase:1,pass,setvar:TX.fruit=apple\"\n").unwrap();
     for _ in 0..2 {

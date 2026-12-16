@@ -285,3 +285,17 @@ MSG	mango
 MSG	kiwi	
 MSG	final-readback	kiwi
 RETURN	1	1	1	1
+CASE	conditional_control
+LOAD	19
+TX	0
+MSG		
+MSG	fruit-pear	
+MSG	fruit-kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG		
+MSG	fruit-pear	
+MSG	fruit-kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1

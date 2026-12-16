@@ -342,3 +342,23 @@ MSG	mango
 MSG	kiwi	
 MSG	final-readback	kiwi
 TXGET	kiwi
+CASE	conditional_control
+LOAD	OK
+TX	0
+RETURN	connection	Continue
+RETURN	headers	Continue
+RETURN	body	Continue
+MSG		
+MSG	fruit-pear	
+MSG	fruit-kiwi	
+MSG	final-readback	kiwi
+TXGET	kiwi
+TX	1
+RETURN	connection	Continue
+RETURN	headers	Continue
+RETURN	body	Continue
+MSG		
+MSG	fruit-pear	
+MSG	fruit-kiwi	
+MSG	final-readback	kiwi
+TXGET	kiwi

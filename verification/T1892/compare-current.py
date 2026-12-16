@@ -28,4 +28,4 @@ for k in n:
  assert n[k]['tx']['0']==n[k]['tx']['1']
  assert r[k]['tx']['0']==r[k]['tx']['1']
  print(k,'MATCH x2',json.dumps(n[k]['tx']['0']['messages']))
-print('PASS: 12 admission comparisons; 20 transaction ordered message+macro readback comparisons. Fresh repeat equality; Rust direct TXGET kiwi each.')
+print('PASS: 13 admission comparisons; 22 transaction ordered message+macro readback comparisons. Fresh repeat equality; Rust direct TXGET kiwi each.')
