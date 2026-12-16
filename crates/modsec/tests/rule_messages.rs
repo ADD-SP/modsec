@@ -214,6 +214,59 @@ fn request_header_equality_reason_tracks_the_successful_literal_candidate() {
 }
 
 #[test]
+fn request_header_reason_covers_absent_nolog_and_repeated_phase_five_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Label \"@streq kiwi\" \"id:52911,phase:1,pass,nolog\"\n",
+        "SecRule REQUEST_HEADERS:X-Label \"@streq kiwi\" \"id:52912,phase:5,pass,log,msg:'late label'\"\n",
+    )).unwrap();
+
+    // A successful no-log rule is not retained as a message and therefore has
+    // no public message index at which a reason can be read back.
+    let matching = [Header { name: b"X-Label", value: b"kiwi" }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&matching));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 52912);
+    assert!(matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, expected, .. }) if matched == b"kiwi" && expected == b"kiwi"));
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(absent.messages().is_empty());
+    absent.process_request_body().unwrap();
+    absent.process_response_headers().unwrap();
+    absent.process_response_body().unwrap();
+    absent.process_logging().unwrap();
+    assert!(absent.messages().is_empty());
+    assert_eq!(absent.message_match_reason(0), None);
+
+    // Repeat phase five in fresh transactions and reverse the input order to
+    // guard against stale indices or retained explanations crossing requests.
+    for value in [b"plum".as_slice(), b"kiwi".as_slice(), b"kiwi".as_slice()] {
+        let fields = [Header { name: b"X-Label", value }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&fields));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        if value == b"kiwi" {
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].rule_id, 52912);
+            assert!(matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, .. }) if matched == b"kiwi"));
+        } else {
+            assert!(tx.messages().is_empty());
+            assert_eq!(tx.message_match_reason(0), None);
+        }
+    }
+}
+
+#[test]
 
 fn retained_phase_one_logdata_exposes_original_expanded_bytes() {
     let rules = Engine.load(concat!(
