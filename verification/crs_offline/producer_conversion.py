@@ -169,6 +169,55 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             for i, ids in enumerate(groups[:-1])]
 
 
+def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
+    """Strictly project the checked-in public-API fruit client's native transcript.
+
+    This narrow adapter validates the actual MESSAGE/SNAPSHOT record shapes; it
+    does not treat stderr or synthesized values as native observations.
+    """
+    lines = _framed(raw)
+    if len(lines) < 2 or not lines[0].startswith("VERSION\tModSecurity v3.0.17"):
+        raise ValueError("missing native version receipt")
+    load = lines[1].split("\t")
+    if len(load) != 3 or load[0] != "LOAD" or int(load[1]) < 0:
+        raise ValueError("invalid native load receipt")
+    stages: dict[int, dict[str, Any]] = {}
+    transactions: dict[int, str] = {}
+    for line in lines[2:]:
+        f = line.split("\t")
+        try:
+            if f[0] == "TX" and len(f) == 6:
+                n = int(f[1]); txid = f[2]
+                if n != len(transactions) or n in transactions or not txid or len(txid) % 2 or any(c not in "0123456789abcdef" for c in txid): raise ValueError()
+                transactions[n] = txid
+                stages[n] = {"messages": [], "logging": False}
+            elif f[0] == "SNAPSHOT" and len(f) == 5:
+                n = int(f[1]); phase = f[2]; txid = f[3]; count = int(f[4])
+                if n not in stages or txid != transactions[n] or phase not in {"HEADERS", "LOGGING"} or count < 0: raise ValueError()
+                if phase == "LOGGING":
+                    if stages[n]["logging"]: raise ValueError()
+                    stages[n]["logging"] = True
+            elif f[0] == "MESSAGE" and len(f) >= 10:
+                n = int(f[1]); phase = f[2]; pos = int(f[3]); txid = f[4]; rid = int(f[5]); rule_phase = int(f[6]); msg = f[7]; data = f[8]; count = int(f[9]); tags = f[10:]
+                if n not in stages or txid != transactions[n] or phase not in {"HEADERS", "LOGGING"} or pos < 0 or rid < 0 or rule_phase < 0 or count != len(tags): raise ValueError()
+                for value in [txid, msg, data, *tags]:
+                    if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
+                stages[n]["messages"].append({"position":pos,"rule_id":rid,"phase":rule_phase,"message_hex":msg,"data_hex":data,"tags_hex":tags,"transaction_id_hex":txid,"message_phase":phase})
+            elif f[0] in {"ENGINE_STATE", "RETURN"}:
+                continue
+            else: raise ValueError()
+        except (ValueError, IndexError) as exc:
+            raise ValueError("malformed native retained fixture record") from exc
+    if not stages or set(stages) != set(range(len(stages))) or any(not stage["logging"] for stage in stages.values()):
+        raise ValueError("native retained fixture lacks logging snapshots")
+    output=[]
+    for n, stage in stages.items():
+        messages=[m for m in stage["messages"] if m["message_phase"] == "LOGGING"]
+        if [m["position"] for m in messages] != list(range(len(messages))): raise ValueError("native retained message positions are incomplete")
+        output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete"})
+    return output
+
+
 def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[dict[str, Any]]:
     phases = ("CONNECTION", "URI", "REQUEST_HEADERS", "REQUEST_BODY",
               "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING")

@@ -2,7 +2,7 @@
 import unittest
 
 from paired_report import paired_report
-from producer_conversion import bind_load_observations, convert_native, convert_rust, discover_source
+from producer_conversion import bind_load_observations, convert_native, convert_native_retained_fixture, convert_rust, discover_source
 from test_paired_report import inventory
 
 
@@ -186,20 +186,9 @@ class ProducerConversionTests(unittest.TestCase):
                                       input=rust_input, capture_output=True, check=True)
 
         native_text = native_run.stdout.decode("utf-8")
-        self.assertTrue(native_text.startswith("VERSION\tModSecurity v3.0.17"))
-        native_stages = []
-        for stage in range(2):
-            messages = []
-            for line in native_text.splitlines():
-                f = line.split("\t")
-                if len(f) >= 10 and f[:3] == ["MESSAGE", str(stage), "LOGGING"]:
-                    tags = f[10:]
-                    self.assertEqual(int(f[9]), len(tags))
-                    messages.append({"position": int(f[3]), "rule_id": int(f[5]),
-                                     "phase": int(f[6]), "message_hex": f[7],
-                                     "data_hex": f[8], "tags_hex": tags,
-                                     "transaction_id_hex": f[4]})
-            native_stages.append(messages)
+        source = {"path": "fruit.conf", "sha256": hashlib.sha256(rules).hexdigest(), "ordinal": 0}
+        native_rows = convert_native_retained_fixture(native_text, source)
+        native_stages = [row["stored_messages"] for row in native_rows]
         self.assertEqual([[m["rule_id"] for m in stage] for stage in native_stages],
                          [[73021, 73022], []])
         self.assertEqual(native_stages[0][0]["tags_hex"], ["6672756974", "6672756974"])
@@ -207,7 +196,6 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(native_stages[1], [])
 
         rust_text = rust_run.stdout.decode("utf-8")
-        source = {"path": "fruit.conf", "sha256": hashlib.sha256(rules).hexdigest(), "ordinal": 0}
         rust_records = convert_rust(rust_text, source)
         retained = rust_records[0]["retained_v1_observations"]
         self.assertEqual([m["rule_id"] for m in retained], [73021, 73022])
@@ -226,12 +214,7 @@ class ProducerConversionTests(unittest.TestCase):
                  "expectation": {"log": {"expect_ids": [73021, 73022]}} if i == 0 else
                                 {"log": {"no_expect_id": 73021}}}
                 for i in range(2)]}]}]}
-        native_rows = [{**source, "stage_ordinal": i, "producer": "native",
-                        "logging_completed": True, "native_stage_boundary": True,
-                        "stored_channel_observed": True,
-                        "actual_ordered_ids": [m["rule_id"] for m in stage],
-                        "stored_messages": stage, "raw_output": native_text}
-                       for i, stage in enumerate(native_stages)]
+        native_rows = [{**row, "raw_output": native_text} for row in native_rows]
         rust_rows = [{**record, "startup_observations": None} for record in rust_records]
         report = paired_report(inventory, native_rows, rust_rows)
         self.assertEqual([r["actual_ids_comparison"] for r in report["rows"]],
@@ -275,6 +258,14 @@ class ProducerConversionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 convert_rust(rust(ids), SOURCE, bad)
 
+    def test_native_fixture_adapter_rejects_malformed_and_missing_shape(self):
+        from pathlib import Path
+        raw = (Path(__file__).with_name("fixtures") / "retained-fruit" / "native.stdout").read_text()
+        for broken in (raw.replace("\t2\t6672756974\t6672756974", "\t3\t6672756974\t6672756974", 1),
+                       raw.replace("SNAPSHOT\t0\tLOGGING\t", "SNAPSHOT\t0\tNOLOG\t", 1),
+                       raw.replace("MESSAGE\t0\tLOGGING\t0", "MESSAGE\t0\tLOGGING\t1", 1)):
+            with self.subTest(broken=broken[-80:]), self.assertRaises(ValueError):
+                convert_native_retained_fixture(broken, SOURCE)
     def test_legacy_rust_report_schema_is_unchanged_without_opt_in_channel(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
