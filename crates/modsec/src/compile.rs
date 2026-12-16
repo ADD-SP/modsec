@@ -7,7 +7,8 @@ use crate::{
 
 /// The native action lexer treats an unquoted second equals sign as the start
 /// of another action. Keep this check scoped to literal ordinary TX values;
-/// macro-expanded values are parsed by a different runtime grammar.
+/// Macro expansion does not make an extra action delimiter valid: the
+/// native action lexer still sees an unquoted `=` between macro references.
 fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
     let Some(tail) = expression
         .get(..10)
@@ -20,8 +21,7 @@ fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
         return false;
     };
     let value = &tail[separator + 1..];
-    !value.windows(2).any(|window| window == b"%{")
-        && value.contains(&b'=')
+    value.contains(&b'=')
         && !value.contains(&b'\'')
         && !value.contains(&b'"')
 }

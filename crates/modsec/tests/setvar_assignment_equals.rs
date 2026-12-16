@@ -12,6 +12,19 @@ fn ordinary_tx_literal_rejects_second_unquoted_equals_at_load() {
 }
 
 #[test]
+fn macro_rhs_does_not_hide_an_extra_action_delimiter() {
+    let source = "SecRuleEngine On\nSecAction \"id:999006,phase:1,pass,log,setvar:TX.trace=%{TX.seed}=%{TX.label}\"\n";
+    let error = Engine.load(source).unwrap_err();
+    assert!(error.to_string().contains("unquoted equals"), "{error}");
+}
+
+#[test]
+fn ordinary_macro_assignment_without_extra_equals_remains_accepted() {
+    let source = "SecRuleEngine On\nSecAction \"id:999007,phase:1,pass,log,setvar:TX.trace=%{TX.seed}/%{TX.label}\"\n";
+    assert!(Engine.load(source).is_ok());
+}
+
+#[test]
 fn ordinary_tx_literal_colon_control_remains_accepted() {
     assert!(Engine.load(&rule("lychee:rambutan")).is_ok());
 }
