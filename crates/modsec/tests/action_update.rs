@@ -1,6 +1,30 @@
 use modsec::{Engine, Request};
 
 #[test]
+fn empty_tx_assignment_continues_without_creating_a_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:99900,phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+            "SecAction \"id:99901,phase:1,pass,log,msg:'before'\"\n",
+            "SecAction \"id:99902,phase:1,pass,log,msg:'empty',setvar:TX.=apple\"\n",
+            "SecAction \"id:99903,phase:1,pass,log,msg:'after'\"\n",
+            "SecRule &TX:fruit \"@eq 1\" \"id:99904,phase:1,pass,log,msg:'no-member'\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:99905,phase:1,pass,log,msg:'not-stored'\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [99901, 99902, 99903, 99904, 99905]
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    }
+}
+
+#[test]
 fn message_update_applies_in_declaration_order_and_only_when_original_is_absent() {
     let rules = Engine
         .load(concat!(
