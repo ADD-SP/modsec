@@ -1,0 +1,28 @@
+# RESPONSE-KEYED-CANDIDATE-TX-002 — keyed response assignment order
+
+## 状态与范围
+
+已确认第一阶段响应值语义差异；T-1532 添加了定向修正和永久 Rust 回归测试。本记录仅涉及重复匹配字段上的 `RESPONSE_HEADERS:<key>` 普通 TX 效果。不包括公开 PR #795 评论 7757841308 中另行记录的交错分组顺序观察（Open A），该项仍未关闭。
+
+## 实际反例与对照
+
+原始公开配对复现位于 PR #795 评论 7757841308。Rust 与 C++ 客户端从相同物理路径读取 `keyed-response.conf` 和 `cases.tsv`，输入相同的合成响应头；没有网络流量。客户端分别通过 Rust 公共 `Engine`/事务 API，以及未修改的本机 ModSecurity v3.0.17 公共 API（C++17）执行。环境核验、源码和夹具哈希、构建命令、阶段调用、完整输出、基线提交及版本均记录在该评论中。原始观察如下：
+
+| 输入 | 修复前 Rust | 原版 v3.0.17 | 说明 |
+|---|---|---|---|
+| `X-Basket=plum;x-bASKET=plum`，键控选择器 `RESPONSE_HEADERS:X-Basket` | hits 2；trace `seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET`；最终 label `RESPONSE_HEADERS:x-bASKET` | hits 2；trace `seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket`；最终 label `RESPONSE_HEADERS:X-Basket` | 候选数量一致，但连续 `setvar` 宏效果顺序不同，后续 TX 读取可见。 |
+| 反转响应头顺序 | 最终 label `RESPONSE_HEADERS:X-Basket` | 最终 label `RESPONSE_HEADERS:x-bASKET` | 两端各自的最终标签均随输入反转，但彼此仍不一致。 |
+
+集成 #795 后，同一复现的 Rust 计数已为 2，但 TX trace/最终标签仍与原版相反。此前基线计数为 1，因此本修正必须在保留 #795 多重匹配计数的同时调整赋值效果顺序。逐字节输入、完整客户端源码、双方完整结果及精确命令/环境信息保留在上述公开评论中。本摘要不外推未测行为。
+
+## 修正与回归
+
+对独立键控响应头选择器，按候选顺序的反向应用普通 TX 赋值效果，以匹配实测原版顺序。此修改不反转操作符遍历、匹配真值或保留的单一匹配上下文。现有非键控响应头正序赋值及两/三候选测试仍保留在同一测试目标中。新增永久测试断言重复计数、完整 trace、最终标签，以及 phase 5 对标签的读取。
+
+运行引擎回归：
+
+```sh
+cargo test --locked -p modsec --test response_header_candidate_setvar
+```
+
+原版配对复现的命令及精确源码版本见 PR #795 评论 7757841308。本对照是合成输入上的本地兼容性检查，不代表广泛顺序兼容性。唯一项、未命中、转换、新事务、规则链及键控请求控制尚未纳入新增 Rust 回归断言；其范围仅限公开复现报告所述控制。
