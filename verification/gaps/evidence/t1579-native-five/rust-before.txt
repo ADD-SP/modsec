@@ -1,0 +1,60 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling jobserver v0.1.32
+   Compiling find-msvc-tools v0.1.5
+   Compiling shlex v1.3.0
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling cfg_aliases v0.2.2
+   Compiling beef v0.5.2
+   Compiling regex-syntax v0.8.12
+   Compiling nix v0.29.0
+   Compiling logos-codegen v0.14.4
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling logos-derive v0.14.4
+   Compiling peg-macros v0.8.4
+   Compiling modsec v0.1.0 (/tmp/modsec-t1579-before/crates/modsec)
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling peg v0.8.4
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling roxmltree v0.20.0
+   Compiling tz-rs v0.7.3
+   Compiling json-event-parser v0.3.0
+    Finished `test` profile [unoptimized] target(s) in 15.19s
+     Running tests/request_count.rs (target/debug/build/modsec/ff3e87724af29627/out/request_count-ff3e87724af29627)
+
+running 1 test
+test t1579_native_five_operator_physical_matrix_replays_on_rust ... FAILED
+
+failures:
+
+---- t1579_native_five_operator_physical_matrix_replays_on_rust stdout ----
+
+thread 't1579_native_five_operator_physical_matrix_replays_on_rust' (3284) panicked at crates/modsec/tests/request_count.rs:775:64:
+get fixture load: line 3: request header count supports numeric and ordinary string operators
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    t1579_native_five_operator_physical_matrix_replays_on_rust
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.13s
+
+error: test failed, to rerun pass `-p modsec --test request_count`
