@@ -39,7 +39,11 @@ fn ordinary_rules_use_ordered_composed_defaults_and_fresh_transactions() {
                 .iter()
                 .any(|message| message.message.as_deref() == Some("tx"))
         );
-        assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("local reset")));
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("local reset"))
+        );
     }
 }
 
@@ -47,47 +51,98 @@ fn ordinary_rules_use_ordered_composed_defaults_and_fresh_transactions() {
 fn ordinary_composition_preserves_order_repetition_origins_and_empty_units() {
     let units = [
         ConfigSource::new("empty.conf", ""),
-        ConfigSource::new("hex-a.conf", "SecDefaultAction \"phase:1,pass,log,t:hexEncode\"\n"),
-        ConfigSource::new("hex-b.conf", "SecDefaultAction \"phase:1,pass,log,t:hexEncode\"\n"),
-        ConfigSource::new("ordinary.conf", concat!(
-            "SecRule REQUEST_HEADERS:X-Fruit \"@streq 363636393637\" \"id:995011,msg:'double header hex'\"\n",
-            "SecRule REQUEST_HEADERS:X-Fruit \"@streq fig\" \"id:995012,msg:'local reset',t:none\"\n",
-        )),
+        ConfigSource::new(
+            "hex-a.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:hexEncode\"\n",
+        ),
+        ConfigSource::new(
+            "hex-b.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:hexEncode\"\n",
+        ),
+        ConfigSource::new(
+            "ordinary.conf",
+            concat!(
+                "SecRule REQUEST_HEADERS:X-Fruit \"@streq 363636393637\" \"id:995011,msg:'double header hex'\"\n",
+                "SecRule REQUEST_HEADERS:X-Fruit \"@streq fig\" \"id:995012,msg:'local reset',t:none\"\n",
+            ),
+        ),
     ];
     let rules = Engine.load_sources_composed(&units).unwrap();
     for _ in 0..2 {
-        let headers = [Header { name: b"X-Fruit", value: b"fig" }];
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: b"fig",
+        }];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("double header hex")));
-        assert_eq!(tx.messages().iter().find(|m| m.message.as_deref() == Some("double header hex")).unwrap().rule_id, 995011);
-        assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("local reset")));
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("double header hex"))
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .find(|m| m.message.as_deref() == Some("double header hex"))
+                .unwrap()
+                .rule_id,
+            995011
+        );
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("local reset"))
+        );
     }
 
     let noncommuting = [
-        ConfigSource::new("first.conf", "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n"),
-        ConfigSource::new("second.conf", "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n"),
-        ConfigSource::new("rules.conf", "SecRule REQUEST_HEADERS:X-Fruit \"@streq APPLE\" \"id:995013,msg:'ordered'\"\n"),
+        ConfigSource::new(
+            "first.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "second.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq APPLE\" \"id:995013,msg:'ordered'\"\n",
+        ),
     ];
     let rules = Engine.load_sources_composed(&noncommuting).unwrap();
-    let headers = [Header { name: b"X-Fruit", value: b"Apple" }];
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"Apple",
+    }];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
     tx.process_request_headers().unwrap();
-    assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("ordered")));
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("ordered"))
+    );
 }
 
 #[test]
 fn ordinary_composition_keeps_combined_duplicate_and_unit_local_errors() {
-    let joined = [ConfigSource::new("joined.conf", concat!(
-        "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
-        "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n",
-    ))];
+    let joined = [ConfigSource::new(
+        "joined.conf",
+        concat!(
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+            "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n",
+        ),
+    )];
     assert!(Engine.load_sources_composed(&joined).is_err());
-    let duplicate_in_unit = [ConfigSource::new("one.conf", concat!(
-        "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
-        "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n",
-    ))];
-    assert!(matches!(Engine.load_sources_composed(&duplicate_in_unit), Err(modsec::SourceError::RuleAt { path, .. }) if path.ends_with("one.conf")));
+    let duplicate_in_unit = [ConfigSource::new(
+        "one.conf",
+        concat!(
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+            "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n",
+        ),
+    )];
+    assert!(
+        matches!(Engine.load_sources_composed(&duplicate_in_unit), Err(modsec::SourceError::RuleAt { path, .. }) if path.ends_with("one.conf"))
+    );
     assert!(Engine.load_sources_composed(&[]).is_ok());
 }
 
@@ -104,16 +159,34 @@ impl modsec::CustomTransformation for RustOnly {
 #[test]
 fn composed_ordinary_load_uses_registered_rust_transformation() {
     let mut config = modsec::EngineConfig::new();
-    config.transformations_mut().register("rustOnly", RustOnly).unwrap();
+    config
+        .transformations_mut()
+        .register("rustOnly", RustOnly)
+        .unwrap();
     let sources = [
-        ConfigSource::new("default.conf", "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n"),
-        ConfigSource::new("rules.conf", "SecRule REQUEST_HEADERS:X-Fruit \"@streq rust:fig\" \"id:995021,msg:'extension',t:none,t:rustOnly\"\n"),
+        ConfigSource::new(
+            "default.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq rust:fig\" \"id:995021,msg:'extension',t:none,t:rustOnly\"\n",
+        ),
     ];
-    let rules = Engine.load_sources_composed_with_config(&sources, &config).unwrap();
-    let headers = [Header { name: b"X-Fruit", value: b"fig" }];
+    let rules = Engine
+        .load_sources_composed_with_config(&sources, &config)
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"fig",
+    }];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
     tx.process_request_headers().unwrap();
-    assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("extension")));
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("extension"))
+    );
 }
 
 #[test]
