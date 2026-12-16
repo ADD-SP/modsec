@@ -1,22 +1,12 @@
-# Synthetic position summary
+# Synthetic position summary KAT correction
 
-This is a local, data-only comparison entry point for hand-authored synthetic positions. It reuses the established `project_pair` comparator and the report's pure summary assembler. A retained admission receipt proves linkage only; it does not prove producer dispatch or execution. Synthetic output is tagged `synthetic_data_only` and cannot be interpreted as official compatibility evidence.
+The synthetic wrapper now validates each supplied nonnegative `source_index` against its explicit side binding, but does not treat it as a Python list offset. It selects exactly one stage by declared `(stage, transaction)` identity, then delegates to `stage_projection.project_pair` using the projector's unique-identity mode. Ambiguous/duplicate and absent stages, mismatched bindings, and malformed records remain unavailable/rejected; no order-based inference is made. Assertions remain separate from measured actual fields.
 
-Run `python3 -m unittest verification.reference-regression.test_synthetic_aggregation verification.reference-regression.test_inventory_report` to reproduce equal, different and unavailable outcomes and measured-field totals. The KAT uses fruit labels only. Identity, stage, transaction and source-index bindings fail closed. Missing/invalid observations remain unavailable rather than false. This establishes no suite/stage credit and makes no compatibility claim.
-
-The supplied declaration must repeat the receipt's source identity and provide
-native/Rust bindings with exact ordinal, stage, transaction and stage-list
-source index. Synthetic positions snapshot JSON-like field values on creation;
-mutable caller containers cannot rewrite captured observations. A binding with
-an explicit source index distinguishes legitimate repeated invocations carrying
-the same stage/transaction labels; each selected row is compared at that exact
-position. Without an index, repeated matching labels are ambiguous and fail
-closed. Exact duplicate producer rows are competing claims to one occurrence
-and fail closed even with an index. Missing side bindings and mismatched
-position labels also fail closed.
-This is positional data disambiguation, not proof that two positions represent
-the same physical event. Reproduce with:
+Reproduce using only hand-authored inert values (no fixture, corpus, producer, engine, or process):
 
 ```sh
-PYTHONPATH=verification/reference-regression python3 -m unittest verification.reference-regression.test_synthetic_aggregation verification.reference-regression.test_inventory_report
+cd verification/reference-regression
+python3 -m unittest test_synthetic_aggregation.py test_stage_projection.py
 ```
+
+The KAT exercises `fruit/apple`, synthetic status labels `apple`/`banana`, distinct explicit source indices (0 and 1), an unrelated extra stage, the real wrapper → projector → summary path, equal and different measurements, identity/binding/source-index controls, and assertion/actual separation. It is data-only and makes no compatibility or execution claim. Result on implementation checkout: 8 wrapper tests and existing projector suite pass.

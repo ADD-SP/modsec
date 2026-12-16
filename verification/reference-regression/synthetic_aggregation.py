@@ -68,9 +68,16 @@ def compare_position(admission, declaration, native, rust, fields):
             raise ValueError("synthetic_duplicate_stage")
         payload = [{"stage": s, "transaction": t, **dict((k, _thaw(v)) for k, v in values)}
                    for s, t, values in stage_rows]
-        selected = stage_rows[item.source_index] if item.source_index < len(stage_rows) else None
-        if selected is None:
+        # source_index identifies the supplied occurrence; it is not an array
+        # offset. Bind the declared stage/transaction pair exactly as the
+        # reviewed projector does, requiring one unique occurrence.
+        selected_rows = [row for row in stage_rows
+                         if row[0] == item.stage and row[1] == item.transaction]
+        if not selected_rows:
             raise ValueError("synthetic_source_index_missing")
+        if len(selected_rows) != 1:
+            raise ValueError("synthetic_duplicate_stage")
+        selected = selected_rows[0]
         section = "observation" if side == "native" else "actual"
         row = {**common, "stage": selected[0], "transaction": selected[1],
                "reliability": "reliable" if item.reliable else "unreliable",
@@ -90,8 +97,13 @@ def compare_position(admission, declaration, native, rust, fields):
             raise ValueError("synthetic_binding_mismatch")
     declared_stage = bindings["native"]["stage"]
     declared_transaction = bindings["native"]["transaction"]
+    # The wrapper has already checked the caller's explicit occurrence index
+    # against each record. Let the shared projector resolve the unique declared
+    # stage/transaction identity rather than imposing positional list semantics.
+    projection_bindings = {side: {**binding, "source_index": None}
+                           for side, binding in bindings.items()}
     projection_declaration = {**common, "stage": declared_stage, "transaction": declared_transaction,
-                              "bindings": bindings}
+                              "bindings": projection_bindings}
     result = project_pair(nrow, rrow, projection_declaration, fields)
     result.update({"mode": "synthetic_data_only", "official_compatibility_claim": False,
                    "receipt_is_execution_evidence": False})
