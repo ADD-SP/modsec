@@ -33,15 +33,27 @@ fn keyed_header_tx_replay_tracks_input_orientation_and_transformations() {
     for (headers, expected) in [
         (
             [
-                Header { name: b"X-Fruit", value: b"APPLE" },
-                Header { name: b"x-fruit", value: b"PEAR" },
+                Header {
+                    name: b"X-Fruit",
+                    value: b"APPLE",
+                },
+                Header {
+                    name: b"x-fruit",
+                    value: b"PEAR",
+                },
             ],
             b"apple".as_slice(),
         ),
         (
             [
-                Header { name: b"x-fruit", value: b"PEAR" },
-                Header { name: b"X-Fruit", value: b"APPLE" },
+                Header {
+                    name: b"x-fruit",
+                    value: b"PEAR",
+                },
+                Header {
+                    name: b"X-Fruit",
+                    value: b"APPLE",
+                },
             ],
             b"pear".as_slice(),
         ),
