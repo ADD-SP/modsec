@@ -58,3 +58,30 @@ fn explicit_memory_root_reports_missing_child_and_child_parse_error() {
     }
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn memory_and_file_roots_compile_same_nested_lf_and_crlf_inputs() {
+    let dir = scratch();
+    fs::create_dir_all(dir.join("parts")).unwrap();
+    fs::write(
+        dir.join("parts/nested.conf"),
+        "SecComponentSignature \"plum/3\"\r\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("parts/child.conf"),
+        "SecComponentSignature \"pear/2\"\nInclude nested.conf\n",
+    )
+    .unwrap();
+    let parent = "SecComponentSignature \"apple/1\"\r\nInclude parts/child.conf\r\n";
+    let root = dir.join("parent.conf");
+    fs::write(&root, parent).unwrap();
+    let memory = Engine.load_with_source_and_includes(parent, &root).unwrap();
+    let file = Engine.load_file(&root).unwrap();
+    assert_eq!(memory.component_signatures(), file.component_signatures());
+    assert_eq!(
+        memory.component_signatures(),
+        &["apple/1\"", "pear/2\"", "plum/3\""]
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
