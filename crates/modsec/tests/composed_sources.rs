@@ -205,6 +205,46 @@ fn composed_route_rejects_unsupported_default_and_keeps_origin() {
 }
 
 #[test]
+fn composed_default_accepts_physical_continuation_and_executes_all_transformations() {
+    let sources = [
+        ConfigSource::new(
+            "continued.conf",
+            "SecDefaultAction \"phase:1,pass,log,\\\n    t:lowercase,\\\n    t:trim\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:995080,msg:'continued default'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources_composed(&sources).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b" Apple ",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("continued default"))
+    );
+}
+
+#[test]
+fn composed_default_continuation_does_not_cross_source_units_or_accept_unsupported_forms() {
+    let sources = [
+        ConfigSource::new("first.conf", "SecDefaultAction \\\n"),
+        ConfigSource::new("second.conf", "\"phase:1,pass,log\"\n"),
+    ];
+    assert!(Engine.load_sources_composed(&sources).is_err());
+    let unsupported = [ConfigSource::new(
+        "unsupported.conf",
+        "SecDefaultAction \"phase:2,pass,log,\\\n    t:lowercase\"\n",
+    )];
+    assert!(Engine.load_sources_composed(&unsupported).is_err());
+}
+
+#[test]
 fn composed_routes_reject_default_metadata_instead_of_dropping_it() {
     let sources = [
         ConfigSource::new(

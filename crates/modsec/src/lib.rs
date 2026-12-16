@@ -2504,9 +2504,15 @@ impl Engine {
         let mut origin_unit = None;
         let mut origin_line = None;
         for unit in units {
-            let mut kept = Vec::new();
+            let source_map = source_map::SourceMap::new(unit.text);
+            let logical_lines = source_map.logical_lines();
+            let mut kept: Vec<String> = unit.text.lines().map(str::to_owned).collect();
             let mut seen = false;
-            for (index, line) in unit.text.lines().enumerate() {
+            for (logical_index, logical) in logical_lines.iter().enumerate() {
+                let index = source_map
+                    .position(logical.start_byte())
+                    .map_or(0, |p| p.line - 1);
+                let line = logical.text();
                 if line
                     .trim()
                     .to_ascii_lowercase()
@@ -2564,9 +2570,15 @@ impl Engine {
                         origin_line = Some(index);
                     }
                     transforms.extend(default.transformations);
-                    kept.push(String::new());
-                } else {
-                    kept.push(line.to_owned());
+                    let record_end = logical_lines
+                        .get(logical_index + 1)
+                        .map_or(unit.text.len(), |next| next.start_byte());
+                    let last = source_map
+                        .position(record_end.saturating_sub(1))
+                        .map_or(index, |p| p.line - 1);
+                    for physical in kept.iter_mut().take(last + 1).skip(index) {
+                        physical.clear();
+                    }
                 }
             }
             rewritten.push((unit.path.clone(), kept.join("\n")));
