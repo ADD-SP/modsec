@@ -85,10 +85,7 @@ fn explicit_declared_message_precedes_update_and_expands_native_macros() {
     ).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(
-        tx.messages()[0].message.as_deref(),
-        Some("declared=GET")
-    );
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("declared=GET"));
 }
 
 #[derive(Debug)]
