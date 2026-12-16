@@ -1,0 +1,4 @@
+GET /fruit
+PATCH /fruit
+GET /fruit
+PATCH /fruit

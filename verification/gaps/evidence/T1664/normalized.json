@@ -1,0 +1,5340 @@
+{
+  "action-assignment": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-assignment_extra_equals": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned=before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned=before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned=before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned=before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-case": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-colon": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava:plum\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava:plum\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava:plum\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava:plum\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-dot": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-empty": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-empty_dot": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-empty_macro": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-literal": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-method": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=GET/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=GET/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=GET/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=GET/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=GET/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=GET/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-msg": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-omitted": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-original": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-rev": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-unclosed_empty": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-unclosed_method": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-unclosed_omitted": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-unclosed_unknown": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-unclosed_wrong": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-unknown": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-upper": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:UNKNOWN\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:UNKNOWN\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:UNKNOWN\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:UNKNOWN\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "action-wrong_context": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "action-wrong_family": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-assignment": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-assignment_extra_equals": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned=before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "assigned=before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-case": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-colon": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava:plum\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava:plum\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-dot": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-empty": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-empty_dot": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE.\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-empty_macro": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-literal": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=guava/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-method": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=PATCH/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-msg": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-omitted": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-original": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "self="
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-rev": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-unclosed_empty": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-unclosed_method": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{REQUEST_METHOD/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-unclosed_omitted": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-unclosed_unknown": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{RULE:guava/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-unclosed_wrong": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"%{ORCHARD:guava/after\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-unknown": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-upper": {
+    "native": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "1",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:UNKNOWN\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"RULE:UNKNOWN\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "rule-wrong_context": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "messages": []
+        }
+      ]
+    }
+  },
+  "rule-wrong_family": {
+    "native": {
+      "load": "reject",
+      "transactions": []
+    },
+    "pre": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        }
+      ]
+    },
+    "post": {
+      "load": "accept",
+      "transactions": [
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        },
+        {
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
+        },
+        {
+          "outcome": "Err(State(InvalidMacro(\"ORCHARD:guava\")))",
+          "messages": []
+        }
+      ]
+    }
+  }
+}

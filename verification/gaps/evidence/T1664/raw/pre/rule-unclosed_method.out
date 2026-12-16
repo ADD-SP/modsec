@@ -1,0 +1,7 @@
+load=ok
+tx=0 method=GET headers=Ok(Continue)
+message=976002|7461696c|706c756d
+tx=1 method=PATCH headers=Err(State(InvalidMacro("%{REQUEST_METHOD/after")))
+tx=2 method=GET headers=Ok(Continue)
+message=976002|7461696c|706c756d
+tx=3 method=PATCH headers=Err(State(InvalidMacro("%{REQUEST_METHOD/after")))

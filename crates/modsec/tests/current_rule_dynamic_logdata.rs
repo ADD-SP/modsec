@@ -78,3 +78,56 @@ fn retained_logdata_treats_rule_message_as_empty_in_projection_context() {
         }
     }
 }
+
+#[test]
+fn unknown_rule_member_in_retained_logdata_expands_empty_without_masking_other_errors() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "@streq PATCH" "id:975940,phase:1,pass,log,msg:'apricot',logdata:'self=%{RULE:unknown}tail'"#,
+            "\n",
+        ))
+        .unwrap();
+
+    for method in ["PATCH", "GET", "PATCH"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if method == "PATCH" {
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("self=tail"));
+        } else {
+            assert!(tx.messages().is_empty());
+        }
+    }
+}
+
+#[test]
+fn retained_logdata_rule_member_family_is_case_and_delimiter_insensitive() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:975950,phase:1,pass,log,msg:'fruit',logdata:'a=%{RULE:unknown};b=%{rUlE:GuAvA};c=%{RULE.guava};d=%{RULE}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975951,phase:1,pass,log,msg:'rule-hit',logdata:'x%{RULE:unknown}y'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let data: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.logdata.as_deref())
+        .collect();
+    assert_eq!(data, [Some("a=;b=;c=;d="), Some("xy")]);
+}
+
+#[test]
+fn retained_logdata_does_not_treat_unknown_families_or_empty_rule_selectors_as_missing() {
+    for macro_text in ["%{REQUEST_BASENMAE}", "%{RULE:}", "%{RULE.}"] {
+        let rule = format!(
+            "SecRuleEngine On\nSecAction \"id:975960,phase:1,pass,log,msg:'fruit',logdata:'{macro_text}'\"\n"
+        );
+        let rules = Engine.load(&rule).unwrap();
+        let mut tx = rules.transaction(Request::new("PATCH"));
+        assert!(tx.process_request_headers().is_err(), "{macro_text}");
+    }
+}

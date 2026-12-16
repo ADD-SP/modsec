@@ -1,0 +1,12 @@
+version=ModSecurity v3.0.17 (Linux)
+load=2
+tx=0 method=GET connection=1 uri=1 headers=1
+message=976002|7461696c|706c756d
+tx=1 method=PATCH connection=1 uri=1 headers=1
+message=976001|61707269636f74|6265666f72653d50415443482f6166746572
+message=976002|7461696c|706c756d
+tx=2 method=GET connection=1 uri=1 headers=1
+message=976002|7461696c|706c756d
+tx=3 method=PATCH connection=1 uri=1 headers=1
+message=976001|61707269636f74|6265666f72653d50415443482f6166746572
+message=976002|7461696c|706c756d
