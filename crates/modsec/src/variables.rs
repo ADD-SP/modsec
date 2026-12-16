@@ -901,6 +901,23 @@ fn combined_arguments_view<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
 }
 
 unsafe extern "C" {
+    /// Returns the native dictionary iteration order as indices into `names`.
+    ///
+    /// The function copies the supplied names into call-local C++ storage and
+    /// does not retain any Rust pointer. A return value of `1` means exactly
+    /// `count` output indices were written; other values mean the result must
+    /// be ignored. With `count == 0`, no array element is accessed or written.
+    ///
+    /// # Safety
+    ///
+    /// For nonzero `count`, `names` and `lengths` must each point to readable
+    /// arrays of `count` elements, and `output` must point to `count` writable
+    /// `usize` elements. Each `names[i]` must point to at least `lengths[i]`
+    /// readable bytes for the duration of the call. All pointers must be
+    /// properly aligned for their respective element types. The arrays and
+    /// pointed-to bytes must remain live and unmodified during the call. The
+    /// implementation is synchronous, retains no input pointer, and accesses
+    /// no elements when `count` is zero.
     fn modsec_header_indices(
         names: *const *const u8,
         lengths: *const usize,

@@ -519,3 +519,100 @@ fn unkeyed_name_candidate_effects_replay_every_request_and_response_match() {
         Some(b"Fruit-B".as_slice())
     );
 }
+
+#[test]
+fn response_names_are_read_in_phases_three_and_five_on_one_transaction() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS_NAMES \"@rx .+\" \"id:63840,phase:3,pass,log,msg:'p3=%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES \"@rx .+\" \"id:63841,phase:5,pass,log,msg:'p5=%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"z-Pantry",
+            value: b"pear",
+        },
+        Header {
+            name: b"A-Crate",
+            value: b"fig",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let phase_three = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 63840)
+        .unwrap()
+        .message
+        .clone()
+        .unwrap();
+    assert!(phase_three.starts_with("p3=RESPONSE_HEADERS_NAMES:"));
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    let phase_five = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 63841)
+        .unwrap()
+        .message
+        .clone()
+        .unwrap();
+    assert!(phase_five.starts_with("p5=RESPONSE_HEADERS_NAMES:"));
+    assert_eq!(phase_three, phase_five.replacen("p5=", "p3=", 1));
+}
+
+#[test]
+fn empty_names_and_moved_borrowed_transaction_remain_safe_with_shared_rules() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS_NAMES \"@rx .*\" \"id:63842,phase:1,pass,log,msg:'name=%{MATCHED_VAR}'\"\n")
+        .unwrap();
+    let empty: [Header<'_>; 0] = [];
+    let mut absent = rules.transaction(Request::new("GET").with_headers(&empty));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(absent.messages().iter().all(|m| m.rule_id != 63842));
+
+    let headers = [
+        Header {
+            name: b"",
+            value: b"",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+    ];
+    let tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    let returned = std::thread::scope(|scope| {
+        let worker_rules = &rules;
+        let worker = scope.spawn(move || {
+            let mut tx = tx;
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.messages().iter().filter(|m| m.rule_id == 63842).count(),
+                1
+            );
+            worker_rules
+                .transaction(Request::new("GET"))
+                .process_request_headers()
+                .unwrap();
+            tx
+        });
+        worker.join().unwrap()
+    });
+    assert!(
+        returned
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("name="))
+    );
+    assert!(
+        returned
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("name=X-Fruit"))
+    );
+}
