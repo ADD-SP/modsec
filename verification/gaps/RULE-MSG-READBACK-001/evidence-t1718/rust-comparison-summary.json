@@ -1,0 +1,1892 @@
+[
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-rule_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-rule_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-rUlE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-rUlE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-rule_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-rule_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-rUlE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-rUlE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_colon_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-rUlE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-rUlE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_MSG-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-RULE_dot_MSG-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-rule_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rule_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rUlE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rUlE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rule_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rule_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rUlE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rUlE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_colon_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-rUlE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-rUlE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_MSG-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-RULE_dot_MSG-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-direct-projection-46.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "action-direct-projection-58.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-direct-projection-46.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "before",
+    "file": "rule-direct-projection-58.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 24,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_logdata-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_logdata-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_logdata-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_logdata-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_logdata-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_msg-present.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_msg-empty_label.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_msg-empty_metadata.conf",
+    "accepted": false,
+    "transactions": 0,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_msg-dynamic_empty.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_msg-absent.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-rule_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-rule_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-rUlE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-rUlE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-rule_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-rule_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-rUlE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-rUlE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_colon_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-rUlE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-rUlE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 64,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_MSG-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-RULE_dot_MSG-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-rule_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rule_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rUlE_dot_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rUlE_dot_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rule_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rule_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rUlE_colon_logdata-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rUlE_colon_logdata-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 6,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_LOGDATA-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_colon_LOGDATA-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-rUlE_dot_msg-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-rUlE_dot_msg-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 16,
+    "fields": [
+      "host",
+      "logging",
+      "request_headers",
+      "return logging",
+      "return request_body",
+      "return request_headers",
+      "return response_body",
+      "return response_headers"
+    ]
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_MSG-literal.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-RULE_dot_MSG-missing.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-direct-projection-46.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "action-direct-projection-58.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-direct-projection-46.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  },
+  {
+    "revision": "after",
+    "file": "rule-direct-projection-58.conf",
+    "accepted": true,
+    "transactions": 8,
+    "issues": 0,
+    "fields": []
+  }
+]
