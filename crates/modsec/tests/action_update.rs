@@ -105,6 +105,28 @@ fn log_and_logdata_updates_apply_when_the_target_uses_defaults() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42402 \"logdata:'pear-update',nolog\"\n",
+            "SecAction \"id:42402,phase:1,pass,log,msg:'fruit-rule'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let event = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 42402);
+    assert_eq!(
+        event.and_then(|message| message.message.as_deref()),
+        Some("fruit-rule")
+    );
+    assert_eq!(
+        event.and_then(|message| message.logdata.as_deref()),
+        Some("pear-update")
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
             "SecRuleUpdateActionById 42400 \"msg:'fruit-event',nolog\"\n",
             "SecAction \"id:42400,phase:1,pass\"\n",
         ))
