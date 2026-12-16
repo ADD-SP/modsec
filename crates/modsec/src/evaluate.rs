@@ -2532,11 +2532,20 @@ pub(super) fn request_headers(
                                             if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty()))
                                     );
                                     if keyed_response {
-                                        for i in 0..effects.len() {
-                                            let key = effects[i].1;
-                                            if effects[..i].iter().any(|(_, n)| n.eq_ignore_ascii_case(key)) { continue; }
-                                            let indexes: Vec<_> = effects.iter().enumerate().filter_map(|(j,(_,n))| n.eq_ignore_ascii_case(key).then_some(j)).collect();
-                                            for pair in 0..indexes.len()/2 { effects.swap(indexes[pair], indexes[indexes.len()-1-pair]); }
+                                        // Replay duplicate candidates in native order as complete
+                                        // value/name pairs; reversing values alone corrupts the
+                                        // association observed by MATCHED_VAR_NAME macros.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] { continue; }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects.iter().enumerate()
+                                                .filter_map(|(i, (_, name))| name.eq_ignore_ascii_case(key).then_some(i))
+                                                .collect();
+                                            for pair in 0..indexes.len()/2 {
+                                                effects.swap(indexes[pair], indexes[indexes.len()-1-pair]);
+                                            }
+                                            for index in indexes { done[index] = true; }
                                         }
                                     }
                                     // The native keyed request-header selector
