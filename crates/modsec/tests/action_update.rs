@@ -24,7 +24,11 @@ fn log_controls_on_action_updates_do_not_change_secaction_event_retention() {
             let mut tx = rules.transaction(Request::new("GET"));
             tx.process_request_headers().unwrap();
             let event = tx.messages().iter().find(|message| message.rule_id == id);
-            assert_eq!(event.is_some(), has_event, "rule {id}, first={directive_first}");
+            assert_eq!(
+                event.is_some(),
+                has_event,
+                "rule {id}, first={directive_first}"
+            );
             if let Some(event) = event {
                 assert_eq!(event.message.as_deref(), Some("fruit-event"));
                 assert_eq!(event.logdata.as_deref(), Some("declared-data"));
@@ -39,7 +43,10 @@ fn log_controls_with_arguments_are_rejected_as_typed_load_errors() {
         let source = format!(
             "SecRuleUpdateActionById 42394 \"{action}\"\nSecAction \"id:42394,phase:1,pass,log\"\n"
         );
-        assert!(matches!(Engine.load(&source), Err(modsec::LoadError { .. })));
+        assert!(matches!(
+            Engine.load(&source),
+            Err(modsec::LoadError { .. })
+        ));
     }
 }
 
