@@ -1,0 +1,3 @@
+src/rules_set.cc: tar source equals local source = True
+src/rule_with_operator.cc: tar source equals local source = True
+src/rule_with_actions.cc: tar source equals local source = True

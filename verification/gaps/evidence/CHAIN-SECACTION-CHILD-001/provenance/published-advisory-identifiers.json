@@ -1,0 +1,212 @@
+[
+  {
+    "ghsa_id": "GHSA-qf32-9h56-9jp3",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:47Z",
+    "updated_at": "2026-12-14T13:17:47Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qf32-9h56-9jp3"
+  },
+  {
+    "ghsa_id": "GHSA-q75x-f9fj-wfrh",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:15Z",
+    "updated_at": "2026-12-14T13:18:15Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q75x-f9fj-wfrh"
+  },
+  {
+    "ghsa_id": "GHSA-67wx-88wj-22fj",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:42Z",
+    "updated_at": "2026-12-14T13:17:42Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-67wx-88wj-22fj"
+  },
+  {
+    "ghsa_id": "GHSA-c6wv-j462-v962",
+    "cve_id": null,
+    "published_at": "2026-12-14T16:23:01Z",
+    "updated_at": "2026-12-14T16:23:01Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-c6wv-j462-v962"
+  },
+  {
+    "ghsa_id": "GHSA-686g-x7hq-qvqf",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:19:02Z",
+    "updated_at": "2026-12-14T13:19:03Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-686g-x7hq-qvqf"
+  },
+  {
+    "ghsa_id": "GHSA-2h3m-xwfc-8qw3",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:56Z",
+    "updated_at": "2026-12-14T13:17:57Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2h3m-xwfc-8qw3"
+  },
+  {
+    "ghsa_id": "GHSA-chwp-3pfw-qxhq",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:37Z",
+    "updated_at": "2026-12-14T13:17:37Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-chwp-3pfw-qxhq"
+  },
+  {
+    "ghsa_id": "GHSA-77pg-9cpm-6q99",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:54Z",
+    "updated_at": "2026-12-14T13:17:54Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-77pg-9cpm-6q99"
+  },
+  {
+    "ghsa_id": "GHSA-w9w4-g8f2-6x2w",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:04Z",
+    "updated_at": "2026-12-14T13:18:04Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w9w4-g8f2-6x2w"
+  },
+  {
+    "ghsa_id": "GHSA-j26w-g42c-6wqm",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:52Z",
+    "updated_at": "2026-12-14T13:17:52Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-j26w-g42c-6wqm"
+  },
+  {
+    "ghsa_id": "GHSA-vgfq-qpqm-wp66",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:59Z",
+    "updated_at": "2026-12-14T13:17:59Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vgfq-qpqm-wp66"
+  },
+  {
+    "ghsa_id": "GHSA-xf4x-wc54-3v5x",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:06Z",
+    "updated_at": "2026-12-14T13:18:07Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-xf4x-wc54-3v5x"
+  },
+  {
+    "ghsa_id": "GHSA-hhp7-5f32-7h29",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:44Z",
+    "updated_at": "2026-12-14T13:18:45Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-hhp7-5f32-7h29"
+  },
+  {
+    "ghsa_id": "GHSA-3p8c-f4gh-qmr2",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:34Z",
+    "updated_at": "2026-12-14T13:18:34Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3p8c-f4gh-qmr2"
+  },
+  {
+    "ghsa_id": "GHSA-2wgm-6fw5-w2jj",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:19:05Z",
+    "updated_at": "2026-12-14T13:19:05Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2wgm-6fw5-w2jj"
+  },
+  {
+    "ghsa_id": "GHSA-367x-ppw2-2mrv",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:57Z",
+    "updated_at": "2026-12-14T13:18:57Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-367x-ppw2-2mrv"
+  },
+  {
+    "ghsa_id": "GHSA-jwhj-jp4f-rq9j",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:05Z",
+    "updated_at": "2026-12-14T13:18:05Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jwhj-jp4f-rq9j"
+  },
+  {
+    "ghsa_id": "GHSA-m2x3-5856-wpc4",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:07Z",
+    "updated_at": "2026-12-14T13:18:08Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-m2x3-5856-wpc4"
+  },
+  {
+    "ghsa_id": "GHSA-gqr8-pcqh-5qrg",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:42Z",
+    "updated_at": "2026-12-14T13:18:42Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gqr8-pcqh-5qrg"
+  },
+  {
+    "ghsa_id": "GHSA-gxgv-4gmx-22mh",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:58Z",
+    "updated_at": "2026-12-14T13:17:58Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gxgv-4gmx-22mh"
+  },
+  {
+    "ghsa_id": "GHSA-269h-m99f-jggq",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:26Z",
+    "updated_at": "2026-12-14T13:18:26Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-269h-m99f-jggq"
+  },
+  {
+    "ghsa_id": "GHSA-vcj8-7765-996h",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:18Z",
+    "updated_at": "2026-12-14T13:18:18Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vcj8-7765-996h"
+  },
+  {
+    "ghsa_id": "GHSA-vqfv-73j7-qw33",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:52Z",
+    "updated_at": "2026-12-14T13:18:53Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vqfv-73j7-qw33"
+  },
+  {
+    "ghsa_id": "GHSA-3968-x6q8-p2hf",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:55Z",
+    "updated_at": "2026-12-14T13:18:55Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3968-x6q8-p2hf"
+  },
+  {
+    "ghsa_id": "GHSA-p2ph-88xv-4v43",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:29Z",
+    "updated_at": "2026-12-14T13:18:29Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-p2ph-88xv-4v43"
+  },
+  {
+    "ghsa_id": "GHSA-7vh9-8384-6jwq",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:00Z",
+    "updated_at": "2026-12-14T13:18:00Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-7vh9-8384-6jwq"
+  },
+  {
+    "ghsa_id": "GHSA-9qx2-v93v-6hh8",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:46Z",
+    "updated_at": "2026-12-14T13:17:46Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-9qx2-v93v-6hh8"
+  },
+  {
+    "ghsa_id": "GHSA-fh6q-9qf9-qj72",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:18:36Z",
+    "updated_at": "2026-12-14T13:18:37Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-fh6q-9qf9-qj72"
+  },
+  {
+    "ghsa_id": "GHSA-q8jp-jrgg-wq7w",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:50Z",
+    "updated_at": "2026-12-14T13:17:51Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q8jp-jrgg-wq7w"
+  },
+  {
+    "ghsa_id": "GHSA-4hvv-h853-6gpm",
+    "cve_id": null,
+    "published_at": "2026-12-14T13:17:53Z",
+    "updated_at": "2026-12-14T13:17:54Z",
+    "html_url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-4hvv-h853-6gpm"
+  }
+]

@@ -598,7 +598,6 @@ pub(super) fn compile(
                 omitted_terminal_chain_link = None;
             }
             Statement::ComponentSignature { value } => {
-                continuation = None;
                 // The native RulesSet exposes the closing quote as part of
                 // each effective component entry (the opening quote is not).
                 component_signatures.push(format!("{value}\""));
@@ -1048,7 +1047,8 @@ pub(super) fn compile(
                 ));
             }
             Statement::Action { actions, line } => {
-                continuation = None;
+                // A literal SecAction is independent but native parsing keeps
+                // an ordinary chain pending across it.
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
@@ -2955,6 +2955,7 @@ pub(super) fn compile(
     while index < rules.len() {
         let mut starter = rules[index].clone();
         index += 1;
+        let mut deferred_actions = Vec::new();
         if starter.chain {
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
@@ -2965,8 +2966,15 @@ pub(super) fn compile(
                 actions: starter.actions.clone(),
                 rule_id: starter.id,
             }];
+            let mut next_link = index;
+            while rules
+                .get(next_link)
+                .is_some_and(|rule| rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction))
+            {
+                next_link += 1;
+            }
             if !rules
-                .get(index)
+                .get(next_link)
                 .is_some_and(|member| member.continuation_member)
             {
                 // v3.0.17 treats a chain starter at the physical end of this
@@ -2990,6 +2998,10 @@ pub(super) fn compile(
                     continue;
                 }
                 return Err(LoadError::new(1, "unterminated rule chain"));
+            }
+            while index < next_link {
+                deferred_actions.push(rules[index].clone());
+                index += 1;
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
                 // Native v3.0.17 retains the starter as the message owner,
@@ -3018,6 +3030,12 @@ pub(super) fn compile(
                 if !continues {
                     break;
                 }
+                while rules.get(index).is_some_and(|rule| {
+                    rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
+                }) {
+                    deferred_actions.push(rules[index].clone());
+                    index += 1;
+                }
                 if index == rules.len() {
                     return Err(LoadError::new(1, "unterminated rule chain"));
                 }
@@ -3031,6 +3049,10 @@ pub(super) fn compile(
             starter.chain = false;
         }
         grouped.push(starter);
+        grouped.extend(deferred_actions);
+        // The group remains at its starter's position; independent actions
+        // are kept immediately after it and retain their declaration order.
+        // (Only moved while a later child links the open chain.)
     }
     grouped.retain(|rule| {
         !metadata_removals.iter().any(|(selector, by_tag)| {
