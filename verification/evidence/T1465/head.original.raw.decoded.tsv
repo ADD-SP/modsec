@@ -1,6 +1,6 @@
 AB	1	100	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB	1	101	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB	1	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+AB	1	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 AB	1	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 AB	1	104	count=2	count
 AB	1	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -26,7 +26,7 @@ AB	1	131	later=	candidate=
 AB	1	134	count=0	count
 AB	3	100	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB	3	101	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB	3	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+AB	3	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 AB	3	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 AB	3	104	count=2	count
 AB	3	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -52,7 +52,7 @@ AB	3	131	later=	candidate=
 AB	3	134	count=0	count
 AB	3	300	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB	3	301	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB	3	302	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+AB	3	302	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 AB	3	303	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 AB	3	304	count=2	count
 AB	3	3000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -72,7 +72,7 @@ AB	3	3501	dot=pear	dot=pear
 AB	3	3511	dot-later=pear	candidate=pear
 AB	3	320	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB	3	321	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB	3	322	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+AB	3	322	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand
 AB	3	323	unkeyed-candidate=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 AB	3	324	count=2	count
 AB	3	3200	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -94,7 +94,7 @@ AB	3	392	early=	candidate=
 AB	3	393	early=	candidate=
 BA	1	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA	1	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA	1	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+BA	1	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 BA	1	103	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 BA	1	104	count=2	count
 BA	1	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -120,7 +120,7 @@ BA	1	131	later=	candidate=
 BA	1	134	count=0	count
 BA	3	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA	3	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA	3	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+BA	3	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 BA	3	103	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 BA	3	104	count=2	count
 BA	3	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -146,7 +146,7 @@ BA	3	131	later=	candidate=
 BA	3	134	count=0	count
 BA	3	300	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA	3	301	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA	3	302	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+BA	3	302	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 BA	3	303	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 BA	3	304	count=2	count
 BA	3	3000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -166,7 +166,7 @@ BA	3	3501	dot=apple	dot=apple
 BA	3	3511	dot-later=apple	candidate=apple
 BA	3	320	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA	3	321	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA	3	322	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+BA	3	322	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand
 BA	3	323	unkeyed-candidate=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 BA	3	324	count=2	count
 BA	3	3200	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -188,7 +188,7 @@ BA	3	392	early=	candidate=
 BA	3	393	early=	candidate=
 AB_reverse_values	1	100	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB_reverse_values	1	101	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB_reverse_values	1	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+AB_reverse_values	1	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 AB_reverse_values	1	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 AB_reverse_values	1	104	count=2	count
 AB_reverse_values	1	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -214,7 +214,7 @@ AB_reverse_values	1	131	later=	candidate=
 AB_reverse_values	1	134	count=0	count
 AB_reverse_values	3	100	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB_reverse_values	3	101	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB_reverse_values	3	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+AB_reverse_values	3	102	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 AB_reverse_values	3	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 AB_reverse_values	3	104	count=2	count
 AB_reverse_values	3	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -240,7 +240,7 @@ AB_reverse_values	3	131	later=	candidate=
 AB_reverse_values	3	134	count=0	count
 AB_reverse_values	3	300	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB_reverse_values	3	301	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB_reverse_values	3	302	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+AB_reverse_values	3	302	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 AB_reverse_values	3	303	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 AB_reverse_values	3	304	count=2	count
 AB_reverse_values	3	3000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -260,7 +260,7 @@ AB_reverse_values	3	3501	dot=apple	dot=apple
 AB_reverse_values	3	3511	dot-later=apple	candidate=apple
 AB_reverse_values	3	320	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 AB_reverse_values	3	321	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-AB_reverse_values	3	322	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+AB_reverse_values	3	322	candidate=X-Fruit-Stand;scalar=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand
 AB_reverse_values	3	323	unkeyed-candidate=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 AB_reverse_values	3	324	count=2	count
 AB_reverse_values	3	3200	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -282,7 +282,7 @@ AB_reverse_values	3	392	early=	candidate=
 AB_reverse_values	3	393	early=	candidate=
 BA_reverse_values	1	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA_reverse_values	1	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA_reverse_values	1	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+BA_reverse_values	1	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 BA_reverse_values	1	103	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 BA_reverse_values	1	104	count=2	count
 BA_reverse_values	1	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -308,7 +308,7 @@ BA_reverse_values	1	131	later=	candidate=
 BA_reverse_values	1	134	count=0	count
 BA_reverse_values	3	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA_reverse_values	3	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA_reverse_values	3	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+BA_reverse_values	3	102	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 BA_reverse_values	3	103	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 BA_reverse_values	3	104	count=2	count
 BA_reverse_values	3	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -334,7 +334,7 @@ BA_reverse_values	3	131	later=	candidate=
 BA_reverse_values	3	134	count=0	count
 BA_reverse_values	3	300	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA_reverse_values	3	301	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA_reverse_values	3	302	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+BA_reverse_values	3	302	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 BA_reverse_values	3	303	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 BA_reverse_values	3	304	count=2	count
 BA_reverse_values	3	3000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -354,7 +354,7 @@ BA_reverse_values	3	3501	dot=pear	dot=pear
 BA_reverse_values	3	3511	dot-later=pear	candidate=pear
 BA_reverse_values	3	320	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 BA_reverse_values	3	321	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-BA_reverse_values	3	322	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+BA_reverse_values	3	322	candidate=x-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand
 BA_reverse_values	3	323	unkeyed-candidate=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 BA_reverse_values	3	324	count=2	count
 BA_reverse_values	3	3200	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -422,7 +422,7 @@ missing	3	392	early=	candidate=
 missing	3	393	early=	candidate=
 only_A	1	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 only_A	1	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-only_A	1	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+only_A	1	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 only_A	1	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 only_A	1	104	count=1	count
 only_A	1	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -444,7 +444,7 @@ only_A	1	131	later=	candidate=
 only_A	1	134	count=0	count
 only_A	3	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 only_A	3	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-only_A	3	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+only_A	3	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 only_A	3	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 only_A	3	104	count=1	count
 only_A	3	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -466,7 +466,7 @@ only_A	3	131	later=	candidate=
 only_A	3	134	count=0	count
 only_A	3	300	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 only_A	3	301	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-only_A	3	302	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+only_A	3	302	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 only_A	3	303	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 only_A	3	304	count=1	count
 only_A	3	3000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -482,7 +482,7 @@ only_A	3	3501	dot=apple	dot=apple
 only_A	3	3511	dot-later=apple	candidate=apple
 only_A	3	320	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 only_A	3	321	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-only_A	3	322	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+only_A	3	322	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand
 only_A	3	323	unkeyed-candidate=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 only_A	3	324	count=1	count
 only_A	3	3200	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -500,7 +500,7 @@ only_A	3	392	early=	candidate=
 only_A	3	393	early=	candidate=
 only_B	1	100	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 only_B	1	101	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-only_B	1	102	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+only_B	1	102	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 only_B	1	103	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 only_B	1	104	count=1	count
 only_B	1	1002	exact=x-Fruit-Stand	predicate=x-Fruit-Stand
@@ -522,7 +522,7 @@ only_B	1	131	later=	candidate=
 only_B	1	134	count=0	count
 only_B	3	100	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 only_B	3	101	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-only_B	3	102	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+only_B	3	102	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 only_B	3	103	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 only_B	3	104	count=1	count
 only_B	3	1002	exact=x-Fruit-Stand	predicate=x-Fruit-Stand
@@ -544,7 +544,7 @@ only_B	3	131	later=	candidate=
 only_B	3	134	count=0	count
 only_B	3	300	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 only_B	3	301	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-only_B	3	302	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+only_B	3	302	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-Fruit-Stand
 only_B	3	303	unkeyed-candidate=x-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 only_B	3	304	count=1	count
 only_B	3	3002	exact=x-Fruit-Stand	predicate=x-Fruit-Stand
@@ -560,7 +560,7 @@ only_B	3	3501	dot=pear	dot=pear
 only_B	3	3511	dot-later=pear	candidate=pear
 only_B	3	320	ordinary=x-Fruit-Stand	data=x-Fruit-Stand
 only_B	3	321	later=x-Fruit-Stand	candidate=x-Fruit-Stand
-only_B	3	322	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+only_B	3	322	candidate=x-Fruit-Stand;scalar=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand
 only_B	3	323	unkeyed-candidate=x-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 only_B	3	324	count=1	count
 only_B	3	3202	exact=x-Fruit-Stand	predicate=x-Fruit-Stand
@@ -578,7 +578,7 @@ only_B	3	392	early=	candidate=
 only_B	3	393	early=	candidate=
 empty_value	1	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 empty_value	1	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-empty_value	1	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+empty_value	1	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 empty_value	1	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 empty_value	1	104	count=1	count
 empty_value	1	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -600,7 +600,7 @@ empty_value	1	131	later=	candidate=
 empty_value	1	134	count=0	count
 empty_value	3	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 empty_value	3	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-empty_value	3	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+empty_value	3	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 empty_value	3	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 empty_value	3	104	count=1	count
 empty_value	3	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -622,7 +622,7 @@ empty_value	3	131	later=	candidate=
 empty_value	3	134	count=0	count
 empty_value	3	300	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 empty_value	3	301	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-empty_value	3	302	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+empty_value	3	302	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 empty_value	3	303	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 empty_value	3	304	count=1	count
 empty_value	3	3000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -638,7 +638,7 @@ empty_value	3	3501	dot=	dot=
 empty_value	3	3511	dot-later=	candidate=
 empty_value	3	320	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 empty_value	3	321	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-empty_value	3	322	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+empty_value	3	322	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand
 empty_value	3	323	unkeyed-candidate=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 empty_value	3	324	count=1	count
 empty_value	3	3200	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -714,7 +714,7 @@ value_only	3	392	early=	candidate=
 value_only	3	393	early=	candidate=
 fresh	1	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 fresh	1	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-fresh	1	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+fresh	1	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 fresh	1	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 fresh	1	104	count=1	count
 fresh	1	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -736,7 +736,7 @@ fresh	1	131	later=	candidate=
 fresh	1	134	count=0	count
 fresh	3	100	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 fresh	3	101	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-fresh	3	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+fresh	3	102	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 fresh	3	103	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 fresh	3	104	count=1	count
 fresh	3	1000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -758,7 +758,7 @@ fresh	3	131	later=	candidate=
 fresh	3	134	count=0	count
 fresh	3	300	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 fresh	3	301	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-fresh	3	302	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:x-fruit-stand
+fresh	3	302	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES:X-Fruit-Stand
 fresh	3	303	unkeyed-candidate=X-Fruit-Stand	name=REQUEST_HEADERS_NAMES
 fresh	3	304	count=1	count
 fresh	3	3000	exact=X-Fruit-Stand	predicate=X-Fruit-Stand
@@ -774,7 +774,7 @@ fresh	3	3501	dot=apple	dot=apple
 fresh	3	3511	dot-later=apple	candidate=apple
 fresh	3	320	ordinary=X-Fruit-Stand	data=X-Fruit-Stand
 fresh	3	321	later=X-Fruit-Stand	candidate=X-Fruit-Stand
-fresh	3	322	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:x-fruit-stand
+fresh	3	322	candidate=X-Fruit-Stand;scalar=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand
 fresh	3	323	unkeyed-candidate=X-Fruit-Stand	name=RESPONSE_HEADERS_NAMES
 fresh	3	324	count=1	count
 fresh	3	3200	exact=X-Fruit-Stand	predicate=X-Fruit-Stand

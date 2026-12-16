@@ -6489,6 +6489,44 @@ SecRule MATCHED_VARS_NAMES "@streq REQUEST_HEADERS:Fruit"
     }
 
     #[test]
+    fn keyed_header_name_targets_keep_original_candidate_spelling() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS_NAMES:x-fruit-stand "@streq X-Fruit-Stand" "id:900108,phase:1,pass,nolog,chain"
+SecRule MATCHED_VAR_NAME "@streq REQUEST_HEADERS_NAMES:X-Fruit-Stand" "nolog"
+SecRule RESPONSE_HEADERS_NAMES:x-fruit-stand "@streq X-Fruit-Stand" "id:900109,phase:3,deny,status:469,chain"
+SecRule MATCHED_VAR_NAME "@streq RESPONSE_HEADERS_NAMES:X-Fruit-Stand" "nolog"
+"#,
+            )
+            .unwrap();
+        let request_headers = [Header {
+            name: b"X-Fruit-Stand",
+            value: b"apple",
+        }];
+        let response_headers = [Header {
+            name: b"X-Fruit-Stand",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_headers(&request_headers)
+                .with_response_headers(&response_headers),
+        );
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 469,
+                rule_id: 900109
+            }
+        );
+    }
+
+    #[test]
     fn matched_vars_names_bare_target_distinguishes_names_and_cleans_up() {
         let name_rules = Engine
             .load(

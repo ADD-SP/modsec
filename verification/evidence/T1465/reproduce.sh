@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 repo="${1:-/workspace}"
+head_rev="${2:-$(git -C "$repo" rev-parse HEAD)}"
 p="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d /tmp/T1465-reproduce.XXXXXX)"
 echo "Scratch sources/builds: $work"
@@ -11,7 +12,7 @@ for scope in original keyed; do
 done
 for side in base head; do
  rev=38e515487ca4b04ef35558963c9e7b8d142b89e1
- [[ "$side" == head ]] && rev=d1135f47921756271f58bcf2b6999e2dcf8f48c3
+ [[ "$side" == head ]] && rev="$head_rev"
  mkdir "$work/$side"
  git -C "$repo" archive "$rev" | tar -x -C "$work/$side"
  (
