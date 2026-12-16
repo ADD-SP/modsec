@@ -3,7 +3,7 @@ use modsec::{Engine, Header, Request};
 fn observed(uri: &'static [u8], expected: &'static str) {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/t1318/args-names-common.conf"
+            "../../../../verification/gaps/t1318/args-names-common.conf"
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"POST", uri));
@@ -31,7 +31,7 @@ fn retained_macro_tracks_first_name_for_empty_ordered_and_duplicate_queries() {
 fn observed_form(uri: &'static [u8], body: &'static [u8], expected: &'static str) {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/t1318/args-names-common.conf"
+            "../../../../verification/gaps/t1318/args-names-common.conf"
         ))
         .unwrap();
     let headers = [Header {
