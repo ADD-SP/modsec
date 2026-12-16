@@ -125,3 +125,62 @@ fn continued_unterminated_action_does_not_accept_an_unknown_action() {
         "{error}"
     );
 }
+
+#[test]
+fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_sources() {
+    for (newline, label) in [
+        ("\n", "kiwi"),
+        ("\r\n", "kiwi"),
+        ("\n", "🥝李"),
+        ("\r\n", "🥝李"),
+    ] {
+        let source = format!(
+            "SecRuleEngine On{newline}SecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'{label}\""
+        );
+        for rules in [Engine.load(&source).expect("terminal in-memory rule"), {
+            let fixture = Fixture::new();
+            let path = fixture.0.join("rules.conf");
+            fs::write(&path, &source).unwrap();
+            Engine.load_file(&path).expect("terminal file rule")
+        }] {
+            let mut matched = rules.transaction(Request::new("GET"));
+            assert_eq!(
+                matched.process_request_headers().unwrap(),
+                Outcome::Continue
+            );
+            assert_eq!(matched.messages().len(), 1);
+            assert_eq!(
+                matched.messages()[0].message.as_deref(),
+                Some(&format!("{label}\"")[..])
+            );
+            let mut missed = rules.transaction(Request::new("POST"));
+            assert_eq!(missed.process_request_headers().unwrap(), Outcome::Continue);
+            assert!(missed.messages().is_empty());
+        }
+    }
+}
+
+#[test]
+fn terminal_message_recovery_does_not_apply_with_a_final_newline_or_following_rule() {
+    let terminal = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'kiwi\"";
+    let with_newline = format!("{terminal}\n");
+    assert!(Engine.load(&with_newline).is_err());
+
+    let complete = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98642,phase:1,pass,log,msg:'pear'\"";
+    let rules = Engine
+        .load(complete)
+        .expect("following declaration remains separate");
+    let mut transaction = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        transaction
+            .messages()
+            .iter()
+            .map(|message| message.message.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("pear")]
+    );
+}

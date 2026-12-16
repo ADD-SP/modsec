@@ -80,6 +80,43 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
         .collect()
 }
 
+/// Parse the narrowly observed v3.0.17 terminal `msg:'label` spelling.
+/// The caller must establish that the outer action field is closed and ends
+/// at the physical end of the complete source document. The native retained
+/// message includes that outer double quote, so it is returned separately.
+pub(crate) fn parse_terminal_message(
+    source: &str,
+) -> Result<Option<(Vec<Entry<'_>>, String)>, ParseError> {
+    let separator = source.rfind(',').map_or(0, |index| index + 1);
+    let prefix = source[..separator].trim_end_matches(',');
+    let tail = &source[separator..];
+    if tail.trim() != tail {
+        return Ok(None);
+    }
+    let Some((name, value)) = tail.split_once(':') else {
+        return Ok(None);
+    };
+    if !name.trim().eq_ignore_ascii_case("msg")
+        || !value.starts_with('\'')
+        || value.len() <= 1
+        || value[1..].contains(['\'', ',', '\r', '\n', '\\'])
+    {
+        return Ok(None);
+    }
+    let label = &value[1..];
+    if label.trim().is_empty() || label.contains('"') {
+        return Ok(None);
+    }
+    let actions = if prefix.is_empty() {
+        Vec::new()
+    } else {
+        parse(prefix)?
+    };
+    let mut message = label.to_owned();
+    message.push('"');
+    Ok(Some((actions, message)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -140,5 +177,27 @@ mod tests {
         let source = "
 msg:'piña";
         assert_eq!(parse(source).unwrap_err().offset, source.len());
+    }
+
+    #[test]
+    fn terminal_message_recovery_is_limited_to_a_final_unmatched_label() {
+        let parsed = parse_terminal_message("id:98641,phase:1,pass,log,msg:'🥝李").unwrap();
+        let (actions, message) = parsed.expect("terminal metadata form");
+        assert_eq!(
+            actions.iter().map(|entry| entry.name).collect::<Vec<_>>(),
+            ["id", "phase", "pass", "log"]
+        );
+        assert_eq!(message, "🥝李\"");
+        for other in [
+            "id:1,phase:1,pass,msg:'label',logdata:'trailing",
+            "id:1,phase:1,pass,msg:'label,tag:'fruit",
+            "id:1,phase:1,pass,msg:'label\\",
+            "id:1,phase:1,pass,msg:'label\n",
+        ] {
+            assert!(
+                parse_terminal_message(other).unwrap().is_none(),
+                "{other:?}"
+            );
+        }
     }
 }
