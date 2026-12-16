@@ -21,6 +21,60 @@ fn run(input: &str) -> std::process::Output {
     child.wait_with_output().expect("stage bridge exits")
 }
 
+fn run_retained(input: &str) -> std::process::Output {
+    let binary = std::env::var_os("CARGO_BIN_EXE_modsec-unit-replay")
+        .or_else(|| std::env::var_os("CARGO_BIN_EXE_modsec_unit_replay"))
+        .expect("Cargo supplies the stage-bridge binary path");
+    let mut child = Command::new(binary)
+        .args(["--stage", "--retain-v1"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("stage bridge starts");
+    child
+        .stdin
+        .take()
+        .expect("stdin exists")
+        .write_all(input.as_bytes())
+        .unwrap();
+    child.wait_with_output().expect("stage bridge exits")
+}
+
+#[test]
+fn retained_v1_actual_producer_keeps_occurrence_bytes_and_fresh_transactions() {
+    let rules = "SecRuleEngine On\nSecRule REQUEST_URI \"@contains /fruit\" \"id:73021,phase:1,pass,msg:'apple-label',tag:'fruit',tag:'fruit'\"\n";
+    let hex: String = rules.bytes().map(|byte| format!("{byte:02x}")).collect();
+    let input = format!(
+        "RULES\t{hex}\nSTAGE\tfirst\t474554\t2f6672756974\t\nSTAGE\tsecond\t474554\t2f6672756974\t\n"
+    );
+    let output = run_retained(&input);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        stdout.starts_with("MODE\tretained-v1\nLOAD\tok\t1\n"),
+        "{stdout}"
+    );
+    let rows: Vec<_> = stdout
+        .lines()
+        .filter(|line| line.starts_with("RETAINV1\t"))
+        .collect();
+    assert_eq!(rows.len(), 2, "{stdout}");
+    let a: Vec<_> = rows[0].split('\t').collect();
+    let b: Vec<_> = rows[1].split('\t').collect();
+    assert_eq!(&a[1..3], &["first", "0"]);
+    assert_eq!(&b[1..3], &["second", "0"]);
+    assert_eq!(a[4..6], ["73021", "1"]);
+    assert_eq!(a[6], "6170706c652d6c6162656c");
+    assert_eq!(a[7], "-"); // unavailable logdata
+    assert_eq!(a[8], "6672756974,6672756974"); // ordered repeated tags
+    assert_ne!(a[3], b[3], "transaction identities must be fresh");
+}
+
 fn run_file(root: &std::path::Path) -> std::process::Output {
     let binary = std::env::var_os("CARGO_BIN_EXE_modsec-unit-replay")
         .or_else(|| std::env::var_os("CARGO_BIN_EXE_modsec_unit_replay"))

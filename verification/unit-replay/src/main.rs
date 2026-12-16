@@ -196,7 +196,11 @@ struct StageFrame {
     response_body: Option<Vec<u8>>,
 }
 
-fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool, retained_v1: bool) -> bool {
+fn run_stage_stream(
+    profile: Option<std::path::PathBuf>,
+    evidence: bool,
+    retained_v1: bool,
+) -> bool {
     use modsec::{Engine, Header, Request};
     if retained_v1 {
         println!("MODE\tretained-v1");
@@ -624,14 +628,27 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool, retaine
             let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
             for (position, message) in tx.messages().iter().enumerate() {
                 let context = &tx.message_contexts()[position];
-                let optional = |value: Option<&[u8]>| value.map(hex).unwrap_or_else(|| "-".to_owned());
-                let tags = tx.message_tag_bytes(position)
-                    .map(|items| items.iter().map(|tag| hex(tag)).collect::<Vec<_>>().join(","))
+                let optional =
+                    |value: Option<&[u8]>| value.map(hex).unwrap_or_else(|| "-".to_owned());
+                let tags = tx
+                    .message_tag_bytes(position)
+                    .map(|items| {
+                        items
+                            .iter()
+                            .map(|tag| hex(tag))
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    })
                     .unwrap_or_else(|| "-".to_owned());
-                println!("RETAINV1\t{id}\t{position}\t{}\t{}\t{}\t{}\t{}\t{}",
-                    context.transaction_id, message.rule_id, context.phase,
+                println!(
+                    "RETAINV1\t{id}\t{position}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    context.transaction_id,
+                    message.rule_id,
+                    context.phase,
                     optional(tx.message_text_bytes(position)),
-                    optional(tx.message_logdata_bytes(position)), tags);
+                    optional(tx.message_logdata_bytes(position)),
+                    tags
+                );
             }
         }
     }
