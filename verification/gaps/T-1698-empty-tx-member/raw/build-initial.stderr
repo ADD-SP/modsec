@@ -1,0 +1,9 @@
+native.cpp: In function ‘void readback(modsecurity::Transaction&, const char*)’:
+native.cpp:12:25: error: loop variable ‘key’ creates a copy from type ‘const std::string’ {aka ‘const std::__cxx11::basic_string<char>’} [-Werror=range-loop-construct]
+   12 |   for(const std::string key: {std::string(""),std::string("fruit"),std::string("seed")}) {
+      |                         ^~~
+native.cpp:12:25: note: use reference type to prevent copying
+   12 |   for(const std::string key: {std::string(""),std::string("fruit"),std::string("seed")}) {
+      |                         ^~~
+      |                         &
+cc1plus: all warnings being treated as errors

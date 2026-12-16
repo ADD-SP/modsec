@@ -1,0 +1,3 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `/tmp/t1698-target-prior/debug/examples/t1698_pair /tmp/tx-named/t1698-named/fixtures/action-no-assignment.conf /tmp/tx-named/t1698-named/fixtures/transactions.txt`
+Error: LoadError { line: 10, message: "unsupported variable", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

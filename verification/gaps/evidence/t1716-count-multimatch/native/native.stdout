@@ -1,0 +1,2618 @@
+NATIVE	ModSecurity v3.0.17 (Linux)
+LOAD	297
+INPUT	zero	POST	/fruit?pear=plum	pear=plum
+RETURN	connection	1
+RETURN	uri	1
+RETURN	content-type	1
+RETURN	request-headers	1
+SNAPSHOT	request-headers
+MESSAGE	1004	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1005	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `1' )
+MESSAGE	1007	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1008	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `1' )
+MESSAGE	1010	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1011	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `1' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1022	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1023	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `1' )
+MESSAGE	1025	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1026	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `1' )
+MESSAGE	1028	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1029	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `1' )
+MESSAGE	1031	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1032	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `1' )
+MESSAGE	1034	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1035	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `3' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+TX	fruit1003	1
+TX	fruit1006	1
+TX	fruit1009	1
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	1
+TX	fruit1024	1
+TX	fruit1027	1
+TX	fruit1030	1
+TX	fruit1033	3
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	<absent>
+TX	fruit1105	<absent>
+TX	fruit1108	<absent>
+TX	fruit1111	<absent>
+TX	fruit1114	<absent>
+TX	fruit1117	<absent>
+TX	fruit1120	<absent>
+TX	fruit1123	<absent>
+TX	fruit1126	<absent>
+TX	fruit1129	<absent>
+TX	fruit1132	<absent>
+TX	fruit1135	<absent>
+TX	fruit1138	<absent>
+TX	fruit1141	<absent>
+TX	fruit1144	<absent>
+TX	fruit1147	<absent>
+TX	fruit1150	<absent>
+TX	fruit1153	<absent>
+TX	fruit1156	<absent>
+TX	fruit1159	<absent>
+TX	fruit1162	<absent>
+TX	fruit1165	<absent>
+TX	fruit1168	<absent>
+TX	fruit1171	<absent>
+TX	fruit1174	<absent>
+TX	fruit1177	<absent>
+TX	fruit1180	<absent>
+TX	fruit1183	<absent>
+TX	fruit1186	<absent>
+TX	fruit1189	<absent>
+TX	fruit1192	<absent>
+TX	fruit1195	<absent>
+TX	fruit1198	<absent>
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	append-request-body	1
+RETURN	request-body	1
+SNAPSHOT	request-body
+MESSAGE	1004	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1005	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `1' )
+MESSAGE	1007	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1008	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `1' )
+MESSAGE	1010	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1011	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `1' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1022	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1023	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `1' )
+MESSAGE	1025	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1026	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `1' )
+MESSAGE	1028	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1029	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `1' )
+MESSAGE	1031	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1032	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `1' )
+MESSAGE	1034	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1035	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `3' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1103	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1104	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `1' )
+MESSAGE	1106	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1107	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `1' )
+MESSAGE	1109	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1110	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `1' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1121	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1122	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `1' )
+MESSAGE	1124	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1125	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `1' )
+MESSAGE	1127	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1128	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `1' )
+MESSAGE	1130	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1131	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `1' )
+MESSAGE	1133	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1134	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `3' )
+MESSAGE	1137	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `0' )
+MESSAGE	1140	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `0' )
+MESSAGE	1143	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `0' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1155	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `0' )
+MESSAGE	1158	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `0' )
+MESSAGE	1161	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `0' )
+MESSAGE	1164	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `0' )
+MESSAGE	1167	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `0' )
+MESSAGE	1170	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `0' )
+MESSAGE	1173	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `0' )
+MESSAGE	1176	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `0' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1188	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `0' )
+MESSAGE	1191	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `0' )
+MESSAGE	1194	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `0' )
+MESSAGE	1197	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `0' )
+MESSAGE	1200	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `0' )
+TX	fruit1003	1
+TX	fruit1006	1
+TX	fruit1009	1
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	1
+TX	fruit1024	1
+TX	fruit1027	1
+TX	fruit1030	1
+TX	fruit1033	3
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	1
+TX	fruit1105	1
+TX	fruit1108	1
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	1
+TX	fruit1123	1
+TX	fruit1126	1
+TX	fruit1129	1
+TX	fruit1132	3
+TX	fruit1135	0
+TX	fruit1138	0
+TX	fruit1141	0
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	0
+TX	fruit1156	0
+TX	fruit1159	0
+TX	fruit1162	0
+TX	fruit1165	0
+TX	fruit1168	0
+TX	fruit1171	0
+TX	fruit1174	0
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	0
+TX	fruit1189	0
+TX	fruit1192	0
+TX	fruit1195	0
+TX	fruit1198	0
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	response-headers	1
+RETURN	response-body	1
+RETURN	logging	1
+SNAPSHOT	logging
+MESSAGE	1004	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1005	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `1' )
+MESSAGE	1007	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1008	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `1' )
+MESSAGE	1010	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1011	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `1' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1022	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1023	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `1' )
+MESSAGE	1025	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1026	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `1' )
+MESSAGE	1028	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1029	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `1' )
+MESSAGE	1031	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1032	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `1' )
+MESSAGE	1034	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1035	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `3' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1103	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1104	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `1' )
+MESSAGE	1106	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1107	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `1' )
+MESSAGE	1109	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1110	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `1' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1121	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1122	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `1' )
+MESSAGE	1124	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1125	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `1' )
+MESSAGE	1127	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1128	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `1' )
+MESSAGE	1130	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1131	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `1' )
+MESSAGE	1133	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1134	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `3' )
+MESSAGE	1137	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `0' )
+MESSAGE	1140	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `0' )
+MESSAGE	1143	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `0' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1155	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `0' )
+MESSAGE	1158	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `0' )
+MESSAGE	1161	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `0' )
+MESSAGE	1164	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `0' )
+MESSAGE	1167	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `0' )
+MESSAGE	1170	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `0' )
+MESSAGE	1173	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `0' )
+MESSAGE	1176	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `0' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1188	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `0' )
+MESSAGE	1191	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `0' )
+MESSAGE	1194	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `0' )
+MESSAGE	1197	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `0' )
+MESSAGE	1200	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `0' )
+TX	fruit1003	1
+TX	fruit1006	1
+TX	fruit1009	1
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	1
+TX	fruit1024	1
+TX	fruit1027	1
+TX	fruit1030	1
+TX	fruit1033	3
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	1
+TX	fruit1105	1
+TX	fruit1108	1
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	1
+TX	fruit1123	1
+TX	fruit1126	1
+TX	fruit1129	1
+TX	fruit1132	3
+TX	fruit1135	0
+TX	fruit1138	0
+TX	fruit1141	0
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	0
+TX	fruit1156	0
+TX	fruit1159	0
+TX	fruit1162	0
+TX	fruit1165	0
+TX	fruit1168	0
+TX	fruit1171	0
+TX	fruit1174	0
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	0
+TX	fruit1189	0
+TX	fruit1192	0
+TX	fruit1195	0
+TX	fruit1198	0
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+INPUT	single	POST	/fruit?apple=pear	apple=pear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	content-type	1
+RETURN	request-headers	1
+SNAPSHOT	request-headers
+MESSAGE	1005	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `0' )
+MESSAGE	1008	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `0' )
+MESSAGE	1011	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `0' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1023	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `0' )
+MESSAGE	1026	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `0' )
+MESSAGE	1029	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `0' )
+MESSAGE	1032	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `0' )
+MESSAGE	1035	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `0' )
+MESSAGE	1037	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1038	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `1' )
+MESSAGE	1040	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MQ==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1041	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `1' )
+MESSAGE	1043	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1044	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `1' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1055	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1056	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `1' )
+MESSAGE	1058	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1059	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `1' )
+MESSAGE	1061	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1062	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `1' )
+MESSAGE	1064	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1065	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `1' )
+MESSAGE	1067	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1067	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1067	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1068	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `3' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+TX	fruit1003	0
+TX	fruit1006	0
+TX	fruit1009	0
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	0
+TX	fruit1024	0
+TX	fruit1027	0
+TX	fruit1030	0
+TX	fruit1033	0
+TX	fruit1036	1
+TX	fruit1039	1
+TX	fruit1042	1
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	1
+TX	fruit1057	1
+TX	fruit1060	1
+TX	fruit1063	1
+TX	fruit1066	3
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	<absent>
+TX	fruit1105	<absent>
+TX	fruit1108	<absent>
+TX	fruit1111	<absent>
+TX	fruit1114	<absent>
+TX	fruit1117	<absent>
+TX	fruit1120	<absent>
+TX	fruit1123	<absent>
+TX	fruit1126	<absent>
+TX	fruit1129	<absent>
+TX	fruit1132	<absent>
+TX	fruit1135	<absent>
+TX	fruit1138	<absent>
+TX	fruit1141	<absent>
+TX	fruit1144	<absent>
+TX	fruit1147	<absent>
+TX	fruit1150	<absent>
+TX	fruit1153	<absent>
+TX	fruit1156	<absent>
+TX	fruit1159	<absent>
+TX	fruit1162	<absent>
+TX	fruit1165	<absent>
+TX	fruit1168	<absent>
+TX	fruit1171	<absent>
+TX	fruit1174	<absent>
+TX	fruit1177	<absent>
+TX	fruit1180	<absent>
+TX	fruit1183	<absent>
+TX	fruit1186	<absent>
+TX	fruit1189	<absent>
+TX	fruit1192	<absent>
+TX	fruit1195	<absent>
+TX	fruit1198	<absent>
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	append-request-body	1
+RETURN	request-body	1
+SNAPSHOT	request-body
+MESSAGE	1005	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `0' )
+MESSAGE	1008	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `0' )
+MESSAGE	1011	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `0' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1023	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `0' )
+MESSAGE	1026	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `0' )
+MESSAGE	1029	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `0' )
+MESSAGE	1032	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `0' )
+MESSAGE	1035	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `0' )
+MESSAGE	1037	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1038	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `1' )
+MESSAGE	1040	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MQ==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1041	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `1' )
+MESSAGE	1043	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1044	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `1' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1055	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1056	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `1' )
+MESSAGE	1058	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1059	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `1' )
+MESSAGE	1061	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1062	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `1' )
+MESSAGE	1064	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1065	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `1' )
+MESSAGE	1067	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1067	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1067	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1068	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `3' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1104	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `0' )
+MESSAGE	1107	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `0' )
+MESSAGE	1110	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `0' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1122	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `0' )
+MESSAGE	1125	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `0' )
+MESSAGE	1128	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `0' )
+MESSAGE	1131	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `0' )
+MESSAGE	1134	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `0' )
+MESSAGE	1136	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1137	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `1' )
+MESSAGE	1139	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MQ==' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1140	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `1' )
+MESSAGE	1142	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1143	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `1' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1154	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1155	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `1' )
+MESSAGE	1157	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1158	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `1' )
+MESSAGE	1160	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1161	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `1' )
+MESSAGE	1163	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1164	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `1' )
+MESSAGE	1166	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1166	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1166	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1167	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `3' )
+MESSAGE	1170	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `0' )
+MESSAGE	1173	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `0' )
+MESSAGE	1176	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `0' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1188	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `0' )
+MESSAGE	1191	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `0' )
+MESSAGE	1194	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `0' )
+MESSAGE	1197	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `0' )
+MESSAGE	1200	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `0' )
+TX	fruit1003	0
+TX	fruit1006	0
+TX	fruit1009	0
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	0
+TX	fruit1024	0
+TX	fruit1027	0
+TX	fruit1030	0
+TX	fruit1033	0
+TX	fruit1036	1
+TX	fruit1039	1
+TX	fruit1042	1
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	1
+TX	fruit1057	1
+TX	fruit1060	1
+TX	fruit1063	1
+TX	fruit1066	3
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	0
+TX	fruit1105	0
+TX	fruit1108	0
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	0
+TX	fruit1123	0
+TX	fruit1126	0
+TX	fruit1129	0
+TX	fruit1132	0
+TX	fruit1135	1
+TX	fruit1138	1
+TX	fruit1141	1
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	1
+TX	fruit1156	1
+TX	fruit1159	1
+TX	fruit1162	1
+TX	fruit1165	3
+TX	fruit1168	0
+TX	fruit1171	0
+TX	fruit1174	0
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	0
+TX	fruit1189	0
+TX	fruit1192	0
+TX	fruit1195	0
+TX	fruit1198	0
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	response-headers	1
+RETURN	response-body	1
+RETURN	logging	1
+SNAPSHOT	logging
+MESSAGE	1005	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `0' )
+MESSAGE	1008	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `0' )
+MESSAGE	1011	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `0' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1023	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `0' )
+MESSAGE	1026	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `0' )
+MESSAGE	1029	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `0' )
+MESSAGE	1032	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `0' )
+MESSAGE	1035	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `0' )
+MESSAGE	1037	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1038	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `1' )
+MESSAGE	1040	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MQ==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1041	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `1' )
+MESSAGE	1043	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1044	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `1' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1055	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1056	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `1' )
+MESSAGE	1058	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1059	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `1' )
+MESSAGE	1061	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1062	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `1' )
+MESSAGE	1064	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1065	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `1' )
+MESSAGE	1067	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1067	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1067	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	1068	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `3' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1104	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `0' )
+MESSAGE	1107	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `0' )
+MESSAGE	1110	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `0' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1122	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `0' )
+MESSAGE	1125	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `0' )
+MESSAGE	1128	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `0' )
+MESSAGE	1131	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `0' )
+MESSAGE	1134	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `0' )
+MESSAGE	1136	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1137	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `1' )
+MESSAGE	1139	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MQ==' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1140	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `1' )
+MESSAGE	1142	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1143	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `1' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1154	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mq==' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1155	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `1' )
+MESSAGE	1157	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1158	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `1' )
+MESSAGE	1160	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1161	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `1' )
+MESSAGE	1163	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1164	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `1' )
+MESSAGE	1166	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1166	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1166	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_POST:apple' (Value: `1' )
+MESSAGE	1167	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `3' )
+MESSAGE	1170	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `0' )
+MESSAGE	1173	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `0' )
+MESSAGE	1176	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `0' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1188	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `0' )
+MESSAGE	1191	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `0' )
+MESSAGE	1194	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `0' )
+MESSAGE	1197	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `0' )
+MESSAGE	1200	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `0' )
+TX	fruit1003	0
+TX	fruit1006	0
+TX	fruit1009	0
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	0
+TX	fruit1024	0
+TX	fruit1027	0
+TX	fruit1030	0
+TX	fruit1033	0
+TX	fruit1036	1
+TX	fruit1039	1
+TX	fruit1042	1
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	1
+TX	fruit1057	1
+TX	fruit1060	1
+TX	fruit1063	1
+TX	fruit1066	3
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	0
+TX	fruit1105	0
+TX	fruit1108	0
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	0
+TX	fruit1123	0
+TX	fruit1126	0
+TX	fruit1129	0
+TX	fruit1132	0
+TX	fruit1135	1
+TX	fruit1138	1
+TX	fruit1141	1
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	1
+TX	fruit1156	1
+TX	fruit1159	1
+TX	fruit1162	1
+TX	fruit1165	3
+TX	fruit1168	0
+TX	fruit1171	0
+TX	fruit1174	0
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	0
+TX	fruit1189	0
+TX	fruit1192	0
+TX	fruit1195	0
+TX	fruit1198	0
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+INPUT	duplicate	POST	/fruit?apple=pear&apple=plum	apple=pear&apple=plum
+RETURN	connection	1
+RETURN	uri	1
+RETURN	content-type	1
+RETURN	request-headers	1
+SNAPSHOT	request-headers
+MESSAGE	1005	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `0' )
+MESSAGE	1008	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `0' )
+MESSAGE	1011	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `0' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1023	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `0' )
+MESSAGE	1026	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `0' )
+MESSAGE	1029	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `0' )
+MESSAGE	1032	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `0' )
+MESSAGE	1035	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `0' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1070	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1071	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `1' )
+MESSAGE	1073	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `Mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1074	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `1' )
+MESSAGE	1076	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1077	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `1' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1088	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1089	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `1' )
+MESSAGE	1091	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1092	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `1' )
+MESSAGE	1094	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1095	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `1' )
+MESSAGE	1097	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1098	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `1' )
+MESSAGE	1100	apple	pear	o0,1	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1100	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1100	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1101	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `3' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+TX	fruit1003	0
+TX	fruit1006	0
+TX	fruit1009	0
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	0
+TX	fruit1024	0
+TX	fruit1027	0
+TX	fruit1030	0
+TX	fruit1033	0
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	1
+TX	fruit1072	1
+TX	fruit1075	1
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	1
+TX	fruit1090	1
+TX	fruit1093	1
+TX	fruit1096	1
+TX	fruit1099	3
+TX	fruit1102	<absent>
+TX	fruit1105	<absent>
+TX	fruit1108	<absent>
+TX	fruit1111	<absent>
+TX	fruit1114	<absent>
+TX	fruit1117	<absent>
+TX	fruit1120	<absent>
+TX	fruit1123	<absent>
+TX	fruit1126	<absent>
+TX	fruit1129	<absent>
+TX	fruit1132	<absent>
+TX	fruit1135	<absent>
+TX	fruit1138	<absent>
+TX	fruit1141	<absent>
+TX	fruit1144	<absent>
+TX	fruit1147	<absent>
+TX	fruit1150	<absent>
+TX	fruit1153	<absent>
+TX	fruit1156	<absent>
+TX	fruit1159	<absent>
+TX	fruit1162	<absent>
+TX	fruit1165	<absent>
+TX	fruit1168	<absent>
+TX	fruit1171	<absent>
+TX	fruit1174	<absent>
+TX	fruit1177	<absent>
+TX	fruit1180	<absent>
+TX	fruit1183	<absent>
+TX	fruit1186	<absent>
+TX	fruit1189	<absent>
+TX	fruit1192	<absent>
+TX	fruit1195	<absent>
+TX	fruit1198	<absent>
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	append-request-body	1
+RETURN	request-body	1
+SNAPSHOT	request-body
+MESSAGE	1005	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `0' )
+MESSAGE	1008	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `0' )
+MESSAGE	1011	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `0' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1023	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `0' )
+MESSAGE	1026	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `0' )
+MESSAGE	1029	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `0' )
+MESSAGE	1032	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `0' )
+MESSAGE	1035	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `0' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1070	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1071	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `1' )
+MESSAGE	1073	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `Mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1074	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `1' )
+MESSAGE	1076	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1077	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `1' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1088	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1089	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `1' )
+MESSAGE	1091	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1092	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `1' )
+MESSAGE	1094	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1095	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `1' )
+MESSAGE	1097	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1098	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `1' )
+MESSAGE	1100	apple	pear	o0,1	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1100	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1100	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1101	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `3' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1104	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `0' )
+MESSAGE	1107	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `0' )
+MESSAGE	1110	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `0' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1122	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `0' )
+MESSAGE	1125	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `0' )
+MESSAGE	1128	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `0' )
+MESSAGE	1131	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `0' )
+MESSAGE	1134	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `0' )
+MESSAGE	1137	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `0' )
+MESSAGE	1140	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `0' )
+MESSAGE	1143	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `0' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1155	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `0' )
+MESSAGE	1158	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `0' )
+MESSAGE	1161	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `0' )
+MESSAGE	1164	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `0' )
+MESSAGE	1167	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `0' )
+MESSAGE	1169	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1170	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `1' )
+MESSAGE	1172	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `Mg==' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1173	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `1' )
+MESSAGE	1175	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1176	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `1' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1187	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1188	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `1' )
+MESSAGE	1190	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1191	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `1' )
+MESSAGE	1193	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1194	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `1' )
+MESSAGE	1196	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1197	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `1' )
+MESSAGE	1199	apple	pear	o0,1	Matched "Operator `Contains' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1199	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1199	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1200	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `3' )
+TX	fruit1003	0
+TX	fruit1006	0
+TX	fruit1009	0
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	0
+TX	fruit1024	0
+TX	fruit1027	0
+TX	fruit1030	0
+TX	fruit1033	0
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	1
+TX	fruit1072	1
+TX	fruit1075	1
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	1
+TX	fruit1090	1
+TX	fruit1093	1
+TX	fruit1096	1
+TX	fruit1099	3
+TX	fruit1102	0
+TX	fruit1105	0
+TX	fruit1108	0
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	0
+TX	fruit1123	0
+TX	fruit1126	0
+TX	fruit1129	0
+TX	fruit1132	0
+TX	fruit1135	0
+TX	fruit1138	0
+TX	fruit1141	0
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	0
+TX	fruit1156	0
+TX	fruit1159	0
+TX	fruit1162	0
+TX	fruit1165	0
+TX	fruit1168	1
+TX	fruit1171	1
+TX	fruit1174	1
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	1
+TX	fruit1189	1
+TX	fruit1192	1
+TX	fruit1195	1
+TX	fruit1198	3
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	response-headers	1
+RETURN	response-body	1
+RETURN	logging	1
+SNAPSHOT	logging
+MESSAGE	1005	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `0' )
+MESSAGE	1008	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `0' )
+MESSAGE	1011	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `0' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1023	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `0' )
+MESSAGE	1026	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `0' )
+MESSAGE	1029	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `0' )
+MESSAGE	1032	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `0' )
+MESSAGE	1035	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `0' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1070	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1071	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `1' )
+MESSAGE	1073	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `Mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1074	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `1' )
+MESSAGE	1076	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1077	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `1' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1088	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1089	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `1' )
+MESSAGE	1091	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1092	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `1' )
+MESSAGE	1094	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1095	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `1' )
+MESSAGE	1097	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1098	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `1' )
+MESSAGE	1100	apple	pear	o0,1	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1100	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1100	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_GET:apple' (Value: `2' )
+MESSAGE	1101	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `3' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1104	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `0' )
+MESSAGE	1107	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `0' )
+MESSAGE	1110	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `0' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1122	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `0' )
+MESSAGE	1125	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `0' )
+MESSAGE	1128	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `0' )
+MESSAGE	1131	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `0' )
+MESSAGE	1134	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `0' )
+MESSAGE	1137	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `0' )
+MESSAGE	1140	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `0' )
+MESSAGE	1143	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `0' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1155	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `0' )
+MESSAGE	1158	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `0' )
+MESSAGE	1161	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `0' )
+MESSAGE	1164	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `0' )
+MESSAGE	1167	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `0' )
+MESSAGE	1169	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1170	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `1' )
+MESSAGE	1172	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `Mg==' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1173	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `1' )
+MESSAGE	1175	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1176	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `1' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1187	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `mg==' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1188	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `1' )
+MESSAGE	1190	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1191	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `1' )
+MESSAGE	1193	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1194	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `1' )
+MESSAGE	1196	apple	pear		Matched "Operator `StrEq' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1197	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `1' )
+MESSAGE	1199	apple	pear	o0,1	Matched "Operator `Contains' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1199	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1199	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `2' against variable `ARGS_POST:apple' (Value: `2' )
+MESSAGE	1200	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `3' )
+TX	fruit1003	0
+TX	fruit1006	0
+TX	fruit1009	0
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	0
+TX	fruit1024	0
+TX	fruit1027	0
+TX	fruit1030	0
+TX	fruit1033	0
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	1
+TX	fruit1072	1
+TX	fruit1075	1
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	1
+TX	fruit1090	1
+TX	fruit1093	1
+TX	fruit1096	1
+TX	fruit1099	3
+TX	fruit1102	0
+TX	fruit1105	0
+TX	fruit1108	0
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	0
+TX	fruit1123	0
+TX	fruit1126	0
+TX	fruit1129	0
+TX	fruit1132	0
+TX	fruit1135	0
+TX	fruit1138	0
+TX	fruit1141	0
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	0
+TX	fruit1156	0
+TX	fruit1159	0
+TX	fruit1162	0
+TX	fruit1165	0
+TX	fruit1168	1
+TX	fruit1171	1
+TX	fruit1174	1
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	1
+TX	fruit1189	1
+TX	fruit1192	1
+TX	fruit1195	1
+TX	fruit1198	3
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+INPUT	fresh-zero	POST	/fruit?pear=plum	pear=plum
+RETURN	connection	1
+RETURN	uri	1
+RETURN	content-type	1
+RETURN	request-headers	1
+SNAPSHOT	request-headers
+MESSAGE	1004	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1005	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `1' )
+MESSAGE	1007	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1008	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `1' )
+MESSAGE	1010	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1011	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `1' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1022	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1023	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `1' )
+MESSAGE	1025	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1026	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `1' )
+MESSAGE	1028	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1029	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `1' )
+MESSAGE	1031	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1032	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `1' )
+MESSAGE	1034	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1035	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `3' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+TX	fruit1003	1
+TX	fruit1006	1
+TX	fruit1009	1
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	1
+TX	fruit1024	1
+TX	fruit1027	1
+TX	fruit1030	1
+TX	fruit1033	3
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	<absent>
+TX	fruit1105	<absent>
+TX	fruit1108	<absent>
+TX	fruit1111	<absent>
+TX	fruit1114	<absent>
+TX	fruit1117	<absent>
+TX	fruit1120	<absent>
+TX	fruit1123	<absent>
+TX	fruit1126	<absent>
+TX	fruit1129	<absent>
+TX	fruit1132	<absent>
+TX	fruit1135	<absent>
+TX	fruit1138	<absent>
+TX	fruit1141	<absent>
+TX	fruit1144	<absent>
+TX	fruit1147	<absent>
+TX	fruit1150	<absent>
+TX	fruit1153	<absent>
+TX	fruit1156	<absent>
+TX	fruit1159	<absent>
+TX	fruit1162	<absent>
+TX	fruit1165	<absent>
+TX	fruit1168	<absent>
+TX	fruit1171	<absent>
+TX	fruit1174	<absent>
+TX	fruit1177	<absent>
+TX	fruit1180	<absent>
+TX	fruit1183	<absent>
+TX	fruit1186	<absent>
+TX	fruit1189	<absent>
+TX	fruit1192	<absent>
+TX	fruit1195	<absent>
+TX	fruit1198	<absent>
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	append-request-body	1
+RETURN	request-body	1
+SNAPSHOT	request-body
+MESSAGE	1004	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1005	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `1' )
+MESSAGE	1007	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1008	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `1' )
+MESSAGE	1010	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1011	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `1' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1022	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1023	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `1' )
+MESSAGE	1025	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1026	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `1' )
+MESSAGE	1028	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1029	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `1' )
+MESSAGE	1031	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1032	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `1' )
+MESSAGE	1034	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1035	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `3' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1103	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1104	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `1' )
+MESSAGE	1106	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1107	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `1' )
+MESSAGE	1109	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1110	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `1' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1121	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1122	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `1' )
+MESSAGE	1124	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1125	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `1' )
+MESSAGE	1127	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1128	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `1' )
+MESSAGE	1130	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1131	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `1' )
+MESSAGE	1133	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1134	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `3' )
+MESSAGE	1137	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `0' )
+MESSAGE	1140	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `0' )
+MESSAGE	1143	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `0' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1155	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `0' )
+MESSAGE	1158	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `0' )
+MESSAGE	1161	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `0' )
+MESSAGE	1164	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `0' )
+MESSAGE	1167	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `0' )
+MESSAGE	1170	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `0' )
+MESSAGE	1173	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `0' )
+MESSAGE	1176	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `0' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1188	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `0' )
+MESSAGE	1191	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `0' )
+MESSAGE	1194	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `0' )
+MESSAGE	1197	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `0' )
+MESSAGE	1200	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `0' )
+TX	fruit1003	1
+TX	fruit1006	1
+TX	fruit1009	1
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	1
+TX	fruit1024	1
+TX	fruit1027	1
+TX	fruit1030	1
+TX	fruit1033	3
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	1
+TX	fruit1105	1
+TX	fruit1108	1
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	1
+TX	fruit1123	1
+TX	fruit1126	1
+TX	fruit1129	1
+TX	fruit1132	3
+TX	fruit1135	0
+TX	fruit1138	0
+TX	fruit1141	0
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	0
+TX	fruit1156	0
+TX	fruit1159	0
+TX	fruit1162	0
+TX	fruit1165	0
+TX	fruit1168	0
+TX	fruit1171	0
+TX	fruit1174	0
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	0
+TX	fruit1189	0
+TX	fruit1192	0
+TX	fruit1195	0
+TX	fruit1198	0
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0
+RETURN	response-headers	1
+RETURN	response-body	1
+RETURN	logging	1
+SNAPSHOT	logging
+MESSAGE	1004	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1005	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1003' (Value: `1' )
+MESSAGE	1007	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1008	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1006' (Value: `1' )
+MESSAGE	1010	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1011	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1009' (Value: `1' )
+MESSAGE	1014	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1012' (Value: `0' )
+MESSAGE	1017	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1015' (Value: `0' )
+MESSAGE	1020	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1018' (Value: `0' )
+MESSAGE	1022	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1023	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1021' (Value: `1' )
+MESSAGE	1025	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1026	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1024' (Value: `1' )
+MESSAGE	1028	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1029	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1027' (Value: `1' )
+MESSAGE	1031	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1032	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1030' (Value: `1' )
+MESSAGE	1034	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1034	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_GET:apple' (Value: `0' )
+MESSAGE	1035	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1033' (Value: `3' )
+MESSAGE	1038	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1036' (Value: `0' )
+MESSAGE	1041	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1039' (Value: `0' )
+MESSAGE	1044	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1042' (Value: `0' )
+MESSAGE	1047	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1045' (Value: `0' )
+MESSAGE	1050	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1048' (Value: `0' )
+MESSAGE	1053	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1051' (Value: `0' )
+MESSAGE	1056	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1054' (Value: `0' )
+MESSAGE	1059	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1057' (Value: `0' )
+MESSAGE	1062	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1060' (Value: `0' )
+MESSAGE	1065	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1063' (Value: `0' )
+MESSAGE	1068	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1066' (Value: `0' )
+MESSAGE	1071	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1069' (Value: `0' )
+MESSAGE	1074	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1072' (Value: `0' )
+MESSAGE	1077	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1075' (Value: `0' )
+MESSAGE	1080	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1078' (Value: `0' )
+MESSAGE	1083	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1081' (Value: `0' )
+MESSAGE	1086	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1084' (Value: `0' )
+MESSAGE	1089	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1087' (Value: `0' )
+MESSAGE	1092	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1090' (Value: `0' )
+MESSAGE	1095	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1093' (Value: `0' )
+MESSAGE	1098	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1096' (Value: `0' )
+MESSAGE	1101	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1099' (Value: `0' )
+MESSAGE	1202	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1203	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1201' (Value: `1' )
+MESSAGE	1205	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1206	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1204' (Value: `1' )
+MESSAGE	1208	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1209	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1207' (Value: `1' )
+MESSAGE	1212	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1210' (Value: `0' )
+MESSAGE	1215	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1213' (Value: `0' )
+MESSAGE	1218	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1216' (Value: `0' )
+MESSAGE	1220	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1221	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1219' (Value: `1' )
+MESSAGE	1223	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1224	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1222' (Value: `1' )
+MESSAGE	1226	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1227	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1225' (Value: `1' )
+MESSAGE	1229	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1230	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1228' (Value: `1' )
+MESSAGE	1232	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1232	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1233	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1231' (Value: `3' )
+MESSAGE	1236	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1234' (Value: `0' )
+MESSAGE	1239	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1237' (Value: `0' )
+MESSAGE	1242	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1240' (Value: `0' )
+MESSAGE	1245	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1243' (Value: `0' )
+MESSAGE	1248	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1246' (Value: `0' )
+MESSAGE	1251	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1249' (Value: `0' )
+MESSAGE	1254	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1252' (Value: `0' )
+MESSAGE	1257	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1255' (Value: `0' )
+MESSAGE	1260	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1258' (Value: `0' )
+MESSAGE	1263	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1261' (Value: `0' )
+MESSAGE	1266	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1264' (Value: `0' )
+MESSAGE	1269	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1267' (Value: `0' )
+MESSAGE	1272	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1270' (Value: `0' )
+MESSAGE	1275	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1273' (Value: `0' )
+MESSAGE	1278	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1276' (Value: `0' )
+MESSAGE	1281	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1279' (Value: `0' )
+MESSAGE	1284	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1282' (Value: `0' )
+MESSAGE	1287	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1285' (Value: `0' )
+MESSAGE	1290	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1288' (Value: `0' )
+MESSAGE	1293	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1291' (Value: `0' )
+MESSAGE	1296	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1294' (Value: `0' )
+MESSAGE	1299	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1297' (Value: `0' )
+MESSAGE	1103	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1104	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1102' (Value: `1' )
+MESSAGE	1106	apple	pear	t:base64Encode	Matched "Operator `StrEq' with parameter `MA==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1107	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1105' (Value: `1' )
+MESSAGE	1109	apple	pear	t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1110	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1108' (Value: `1' )
+MESSAGE	1113	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1111' (Value: `0' )
+MESSAGE	1116	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1114' (Value: `0' )
+MESSAGE	1119	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1117' (Value: `0' )
+MESSAGE	1121	apple	pear	t:base64Encode,t:lowercase	Matched "Operator `StrEq' with parameter `ma==' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1122	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1120' (Value: `1' )
+MESSAGE	1124	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1125	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1123' (Value: `1' )
+MESSAGE	1127	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1128	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1126' (Value: `1' )
+MESSAGE	1130	apple	pear		Matched "Operator `StrEq' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1131	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1129' (Value: `1' )
+MESSAGE	1133	apple	pear	o0,1	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1133	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `0' against variable `ARGS_POST:apple' (Value: `0' )
+MESSAGE	1134	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1132' (Value: `3' )
+MESSAGE	1137	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1135' (Value: `0' )
+MESSAGE	1140	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1138' (Value: `0' )
+MESSAGE	1143	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1141' (Value: `0' )
+MESSAGE	1146	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1144' (Value: `0' )
+MESSAGE	1149	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1147' (Value: `0' )
+MESSAGE	1152	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1150' (Value: `0' )
+MESSAGE	1155	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1153' (Value: `0' )
+MESSAGE	1158	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1156' (Value: `0' )
+MESSAGE	1161	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1159' (Value: `0' )
+MESSAGE	1164	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1162' (Value: `0' )
+MESSAGE	1167	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1165' (Value: `0' )
+MESSAGE	1170	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1168' (Value: `0' )
+MESSAGE	1173	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1171' (Value: `0' )
+MESSAGE	1176	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1174' (Value: `0' )
+MESSAGE	1179	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1177' (Value: `0' )
+MESSAGE	1182	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1180' (Value: `0' )
+MESSAGE	1185	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1183' (Value: `0' )
+MESSAGE	1188	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1186' (Value: `0' )
+MESSAGE	1191	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1189' (Value: `0' )
+MESSAGE	1194	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1192' (Value: `0' )
+MESSAGE	1197	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1195' (Value: `0' )
+MESSAGE	1200	plum	0		Matched "Operator `Ge' with parameter `0' against variable `TX:fruit1198' (Value: `0' )
+TX	fruit1003	1
+TX	fruit1006	1
+TX	fruit1009	1
+TX	fruit1012	0
+TX	fruit1015	0
+TX	fruit1018	0
+TX	fruit1021	1
+TX	fruit1024	1
+TX	fruit1027	1
+TX	fruit1030	1
+TX	fruit1033	3
+TX	fruit1036	0
+TX	fruit1039	0
+TX	fruit1042	0
+TX	fruit1045	0
+TX	fruit1048	0
+TX	fruit1051	0
+TX	fruit1054	0
+TX	fruit1057	0
+TX	fruit1060	0
+TX	fruit1063	0
+TX	fruit1066	0
+TX	fruit1069	0
+TX	fruit1072	0
+TX	fruit1075	0
+TX	fruit1078	0
+TX	fruit1081	0
+TX	fruit1084	0
+TX	fruit1087	0
+TX	fruit1090	0
+TX	fruit1093	0
+TX	fruit1096	0
+TX	fruit1099	0
+TX	fruit1102	1
+TX	fruit1105	1
+TX	fruit1108	1
+TX	fruit1111	0
+TX	fruit1114	0
+TX	fruit1117	0
+TX	fruit1120	1
+TX	fruit1123	1
+TX	fruit1126	1
+TX	fruit1129	1
+TX	fruit1132	3
+TX	fruit1135	0
+TX	fruit1138	0
+TX	fruit1141	0
+TX	fruit1144	0
+TX	fruit1147	0
+TX	fruit1150	0
+TX	fruit1153	0
+TX	fruit1156	0
+TX	fruit1159	0
+TX	fruit1162	0
+TX	fruit1165	0
+TX	fruit1168	0
+TX	fruit1171	0
+TX	fruit1174	0
+TX	fruit1177	0
+TX	fruit1180	0
+TX	fruit1183	0
+TX	fruit1186	0
+TX	fruit1189	0
+TX	fruit1192	0
+TX	fruit1195	0
+TX	fruit1198	0
+TX	fruit1201	1
+TX	fruit1204	1
+TX	fruit1207	1
+TX	fruit1210	0
+TX	fruit1213	0
+TX	fruit1216	0
+TX	fruit1219	1
+TX	fruit1222	1
+TX	fruit1225	1
+TX	fruit1228	1
+TX	fruit1231	3
+TX	fruit1234	0
+TX	fruit1237	0
+TX	fruit1240	0
+TX	fruit1243	0
+TX	fruit1246	0
+TX	fruit1249	0
+TX	fruit1252	0
+TX	fruit1255	0
+TX	fruit1258	0
+TX	fruit1261	0
+TX	fruit1264	0
+TX	fruit1267	0
+TX	fruit1270	0
+TX	fruit1273	0
+TX	fruit1276	0
+TX	fruit1279	0
+TX	fruit1282	0
+TX	fruit1285	0
+TX	fruit1288	0
+TX	fruit1291	0
+TX	fruit1294	0
+TX	fruit1297	0

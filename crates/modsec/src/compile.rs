@@ -73,6 +73,19 @@ fn argument_count_family(selector: &str) -> Option<&str> {
     Some(family)
 }
 
+fn is_multimatch_plain_argument_count(selector: &str) -> bool {
+    ["ARGS_GET", "ARGS_POST"].iter().any(|family| {
+        selector.eq_ignore_ascii_case(family)
+            || selector
+                .get(..family.len())
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
+                && selector
+                    .as_bytes()
+                    .get(family.len())
+                    .is_some_and(|separator| *separator == b':')
+    })
+}
+
 /// Reject malformed GLOBAL initcol macro syntax observed to fail at native
 /// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
 fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
@@ -550,6 +563,7 @@ pub(super) fn compile(
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut explicit_logdata_ids = std::collections::HashSet::new();
+    let mut explicit_log_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -683,7 +697,6 @@ pub(super) fn compile(
                             | "RESPONSE_CONTENT_LENGTH"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
-                            | "RESPONSE_HEADERS_COUNT"
                             | "UNIQUE_ID"
                             | "REMOTE_ADDR"
                             | "REMOTE_HOST"
@@ -956,6 +969,7 @@ pub(super) fn compile(
                 let mut severity = None;
                 let mut updated_tags = Vec::new();
                 let mut logdata = None;
+                let mut updated_log = None;
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -988,6 +1002,16 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         logdata = Some(value.to_owned());
+                    } else if entry.name.eq_ignore_ascii_case("log") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
+                        updated_log = Some(true);
+                    } else if entry.name.eq_ignore_ascii_case("nolog") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
+                        updated_log = Some(false);
                     } else if entry.name.eq_ignore_ascii_case("t") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
@@ -1020,6 +1044,7 @@ pub(super) fn compile(
                     severity,
                     updated_tags,
                     logdata,
+                    updated_log,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -1027,6 +1052,7 @@ pub(super) fn compile(
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut explicit_log = false;
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
@@ -1064,8 +1090,10 @@ pub(super) fn compile(
                         // used by SecRule.
                     } else if action == "log" {
                         log = true;
+                        explicit_log = true;
                     } else if action == "nolog" {
                         log = false;
+                        explicit_log = true;
                     } else if action == "auditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
@@ -1383,6 +1411,12 @@ pub(super) fn compile(
                 // populated and checked only for conditional SecRule entries.
                 if id == 0 || !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
+                }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
+                }
+                if logdata.is_some() {
+                    explicit_logdata_ids.insert(id);
                 }
                 rules.push(Rule {
                     condition: RuleCondition::Always,
@@ -2257,12 +2291,25 @@ pub(super) fn compile(
                             ));
                         }
                     };
+                    let count_selector =
+                        argument_count_family(variable.strip_prefix('&').unwrap_or(&variable))
+                            .or_else(|| {
+                                let raw = variable.strip_prefix('&').unwrap_or(&variable);
+                                ["ARGS_GET", "ARGS_POST"]
+                                    .iter()
+                                    .any(|candidate| {
+                                        raw.get(..candidate.len()).is_some_and(|prefix| {
+                                            prefix.eq_ignore_ascii_case(candidate)
+                                        }) && raw
+                                            .as_bytes()
+                                            .get(candidate.len())
+                                            .is_some_and(|separator| *separator == b':')
+                                    })
+                                    .then_some(raw)
+                            })
+                            .unwrap_or(family);
                     RuleCondition::RequestCount {
-                        selector: argument_count_family(
-                            variable.strip_prefix('&').unwrap_or(&variable),
-                        )
-                        .unwrap_or(family)
-                        .to_owned(),
+                        selector: count_selector.to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: count_operator,
                         parameter: parameter.to_owned(),
@@ -2489,7 +2536,6 @@ pub(super) fn compile(
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
                                     | "RESPONSE_HEADERS_NAMES"
-                                    | "RESPONSE_HEADERS_COUNT"
                                     | "UNIQUE_ID"
                                     | "REMOTE_ADDR"
                                     | "REMOTE_HOST"
@@ -2754,10 +2800,12 @@ pub(super) fn compile(
                         condition,
                         RuleCondition::RequestVariables { .. } | RuleCondition::TxValue { .. }
                     )
+                    && !matches!(&condition, RuleCondition::RequestCount { selector, .. }
+                        if is_multimatch_plain_argument_count(selector))
                 {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable and scalar TX conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions, plus ARGS_GET/ARGS_POST count conditions",
                     ));
                 }
                 if effective_deny && redirect_path.is_some() {
@@ -2784,6 +2832,9 @@ pub(super) fn compile(
                 }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
+                }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
                 }
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
@@ -2842,7 +2893,7 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
@@ -2851,6 +2902,13 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            // Declared log/nolog actions take precedence. Updates can change
+            // the default logging setting when no explicit declaration exists.
+            if !explicit_log_ids.contains(&rule_id)
+                && let Some(log) = log
+            {
+                rule.log = log;
+            }
             if let Some(severity) = severity.as_ref() {
                 rule.severity_updates.push(severity.clone());
             }
@@ -2917,7 +2975,13 @@ pub(super) fn compile(
                 // chain message to retain. This is deliberately limited to
                 // EOF; an intervening non-continuation remains an error, and
                 // chains are never continued across separately loaded sources.
-                if index == rules.len() {
+                if index == rules.len()
+                    || (rules.get(index).is_some_and(|rule| {
+                        rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
+                    }) && rules[index..].iter().all(|rule| {
+                        rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
+                    }))
+                {
                     starter.chain = false;
                     starter.log = false;
                     starter.message = None;

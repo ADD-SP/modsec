@@ -1,0 +1,7 @@
+action-empty: both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible
+action-named: both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible
+action-no-assignment: both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible
+conditional-empty: both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible
+conditional-named: both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible
+minimal-empty: both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible
+public-7764104556-empty: corrected continuation/messages match native; prior runtime divergence confirmed; host empty-name validation is not native API parity

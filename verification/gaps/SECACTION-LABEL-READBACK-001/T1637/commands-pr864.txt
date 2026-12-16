@@ -1,0 +1,18 @@
+Paired author comparison on PR #864 final engine checkpoint 11519384784a898bd79ba2a4f6c78c37b934000b
+
+From repository root:
+  bash verification/gaps/SECACTION-LABEL-READBACK-001/T1637/paired-pr864.sh /workspace
+  python3 verification/gaps/SECACTION-LABEL-READBACK-001/T1637/analyze-pr864.py
+
+The script archives the exact local commit (no network), copies the checked-in Rust public client source rust-initial.rs into the isolated archive as an example, builds with --locked --offline and RUSTFLAGS=-D warnings into target-final-115193, rebuilds the supplied native.cpp against pkg-config ModSecurity, and invokes both clients for every physical fixtures/*.conf and fixtures-expanded/*.conf with the same transactions.tsv. The 334-item set is the original 134 inputs plus 200 additional reduced variants from participating artifact 64ad7736-3343-4923-bac1-464b1cbe481d (SHA-256 a8f6d5037ac34f0afb18d6d404e18512c38cd13cb08cb22295d5f4662952d55d); original 134 are byte-identical. Raw stdout, stderr, and exit status are in raw-final-334-115193/. The target directory is separate from the earlier Rust-before target. No instrumentation or live traffic.
+
+Independent engine acceptance checks, exact source checkpoint 11519384784a898bd79ba2a4f6c78c37b934000b:
+  CARGO_TARGET_DIR=/tmp/t1672-clean-final RUSTFLAGS='-D warnings' cargo build --workspace --locked — passed from a new target directory.
+  CARGO_TARGET_DIR=/tmp/t1672-clean-final RUSTFLAGS='-D warnings' cargo test --workspace --locked — passed: 177 test suites, 1473 passed, 0 failed; includes public_engine_reuses_rules_across_ordered_transactions.
+  CARGO_TARGET_DIR=/tmp/t1672-clean-final RUSTFLAGS='-D warnings' cargo clippy --workspace --all-targets --locked -- -D warnings — passed.
+  cargo +nightly fmt --all -- --check — passed.
+  cargo test -p modsec --test action_update --locked — passed: 40 tests.
+
+The command output logs were in /tmp/t1672-build-final.log, /tmp/t1672-tests-final.log and /tmp/t1672-clippy-final.log during the run; this summary records outcomes and does not include those temporary logs in the repository.
+
+Paired run summary: 262/334 accepted on both sides, 1,048 ordered transactions on each side, all 668 invocations exited zero, all 334 fixture-level event projections equal. Outputs: comparison-334-final-pr864.tsv, ordered-observations-334-final-pr864.json, input-final-pr864.sha256, raw-final-334-115193.sha256.

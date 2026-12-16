@@ -1,0 +1,3 @@
+   Compiling modsec v0.1.0 (/tmp/t1698-prior/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.21s
+     Running `/tmp/t1698-target-prior/debug/examples/t1698_pair /tmp/t1698-named-paired/fixtures/action-empty.conf /tmp/t1698-named-paired/fixtures/transactions.txt`

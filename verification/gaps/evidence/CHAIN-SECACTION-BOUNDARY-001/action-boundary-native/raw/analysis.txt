@@ -1,0 +1,1 @@
+30 fixtures file/text match; selected observed TX/group assertions pass; separate-call results deliberately not equated

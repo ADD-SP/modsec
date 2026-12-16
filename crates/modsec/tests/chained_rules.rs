@@ -192,10 +192,78 @@ fn disruptive_actions_on_chain_children_are_rejected() {
 #[test]
 fn interrupted_or_unterminated_chains_are_rejected() {
     for source in [
-        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"\nSecAction \"id:7002,phase:1,pass\"\n",
+        // A later ordinary rule is not the observed literal-SecAction boundary.
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7002,phase:1,pass\"\n",
         "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"\n",
     ] {
         assert!(Engine.load(source).is_err());
+    }
+}
+
+#[test]
+fn completed_chain_before_action_and_later_rule_keeps_ordered_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7093,phase:1,pass,chain,setvar:TX.prefix=hit\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.child=matched\"\n",
+            "SecAction \"id:7094,phase:1,pass,log,msg:'action',setvar:TX.action=ran\"\n",
+            "SecRule TX:action \"@streq ran\" \"id:7095,phase:1,pass,nolog,setvar:TX.after=yes\"\n",
+        ))
+        .unwrap();
+    let groups: Vec<_> = rules.enrolled_rules().collect();
+    assert_eq!(groups.len(), 3);
+    assert_eq!(groups[0].member_count, 2);
+    assert_eq!(groups[1].kind, modsec::EnrolledRuleKind::SecAction);
+    for (method, hit) in [("POST", true), ("GET", false)] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.tx_get("prefix").unwrap(),
+            hit.then_some(b"hit".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("child").unwrap(),
+            hit.then_some(b"matched".as_slice())
+        );
+        assert_eq!(tx.tx_get("action").unwrap(), Some(b"ran".as_slice()));
+        assert_eq!(tx.tx_get("after").unwrap(), Some(b"yes".as_slice()));
+        assert_eq!(tx.messages().len(), if hit { 2 } else { 1 });
+        if hit {
+            assert_eq!(tx.messages()[0].rule_id, 7093);
+        }
+        let action_message = tx.messages().last().unwrap();
+        assert_eq!(action_message.rule_id, 7094);
+        assert_eq!(action_message.message.as_deref(), Some("action"));
+    }
+}
+
+#[test]
+fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7091,phase:1,pass,log,msg:'starter',chain,setvar:TX.starter=yes\"\n",
+        "SecAction \"id:7092,phase:1,pass,log,msg:'action',setvar:TX.action=ran\"\n",
+    );
+    let rules = Engine
+        .load(source)
+        .expect("literal SecAction closes the textual boundary");
+    let enrolled: Vec<_> = rules.enrolled_rules().collect();
+    assert_eq!(enrolled.len(), 2);
+    assert_eq!(enrolled[0].member_count, 1);
+    assert!(enrolled[0].chain_starter);
+    assert_eq!(enrolled[1].kind, modsec::EnrolledRuleKind::SecAction);
+    for (method, expected) in [("POST", true), ("GET", false)] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.tx_get("starter").unwrap(),
+            expected.then_some(b"yes".as_slice())
+        );
+        assert_eq!(tx.tx_get("action").unwrap(), Some(b"ran".as_slice()));
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].rule_id, 7092);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("action"));
     }
 }
 

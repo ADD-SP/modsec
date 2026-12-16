@@ -1,0 +1,14 @@
+prior action-empty exit=1
+prior action-named exit=1
+prior action-no-assignment exit=1
+prior conditional-empty exit=1
+prior conditional-named exit=1
+prior minimal-empty exit=1
+prior public-7764104556-empty exit=0
+fixed action-empty exit=1
+fixed action-named exit=1
+fixed action-no-assignment exit=1
+fixed conditional-empty exit=1
+fixed conditional-named exit=1
+fixed minimal-empty exit=1
+fixed public-7764104556-empty exit=0
