@@ -1,0 +1,2 @@
+use modsec::{Engine,Request};
+fn main(){let p=std::env::args().nth(1).unwrap();let s=std::fs::read_to_string(&p).unwrap();let rules=match Engine.load(&s){Ok(r)=>r,Err(e)=>{println!("LOAD ERR {e}");return}};for method in ["PUT","PATCH","PUT"]{let mut t=rules.transaction(Request::new(method));let out=t.process_request_headers();let labels:Vec<_>=t.messages().iter().map(|m|format!("{}|{}|{}",m.rule_id,m.message.as_deref().unwrap_or(""),m.logdata.as_deref().unwrap_or(""))).collect();println!("{method} result={out:?} messages={labels:?}");}}

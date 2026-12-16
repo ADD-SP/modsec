@@ -1,0 +1,9 @@
+RUN OLD (same physical /tmp/logclient/fixture.conf, SHA-256 a584939d5e3c0e5ee5559ab7192de7d3e6b597ee11db670c9e0092a8514bd6ed)
+OLD=1ea7a2698df212c8b26103a1d5bf4cb515a726e3
+LOAD ERR line 2: unsupported action `LoG`
+
+RUN NEW (same physical /tmp/logclient/fixture.conf, SHA-256 a584939d5e3c0e5ee5559ab7192de7d3e6b597ee11db670c9e0092a8514bd6ed)
+NEW=d3107617b339816996ea9aa0743f9d6b91264f51
+PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
+PATCH result=Ok(Continue) messages=[]
+PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
