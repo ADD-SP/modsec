@@ -2025,7 +2025,7 @@ pub(super) fn request_headers(
                         let event = crate::ChainTxAssignment {
                             transaction_id,
                             phase,
-                            rule_id: Some(member_id),
+                            rule_id: member_id,
                             member_position,
                             name: &name,
                             value,
@@ -2037,7 +2037,7 @@ pub(super) fn request_headers(
                                 observer.on_tx_assignment(crate::TxAssignment {
                                     transaction_id,
                                     phase,
-                                    rule_id: Some(member_id),
+                                    rule_id: member_id,
                                     name: &name,
                                     value,
                                 })
@@ -2146,7 +2146,7 @@ pub(super) fn request_headers(
                         .transpose()
                 };
             Some(crate::RuleMessage {
-                rule_id: rule.inventory_declared_id,
+                rule_id: rule.inventory_declared_id.unwrap_or(0),
                 message: expand_message(
                     &rule
                         .action_update_message
@@ -2902,7 +2902,7 @@ pub(super) fn request_headers(
                                 let event = crate::TxAssignment {
                                     transaction_id,
                                     phase,
-                                    rule_id: Some(rule.id),
+                                    rule_id: rule.id,
                                     name: &normalized,
                                     value,
                                 };

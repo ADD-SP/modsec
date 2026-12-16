@@ -80,5 +80,5 @@ fn standalone_action_without_id_is_retained_and_runs_without_visible_identity() 
     assert_eq!(tx.tx_get("fruit").unwrap().map(|v| String::from_utf8_lossy(v).into_owned()).as_deref(), Some("pear"));
     let messages = tx.messages();
     assert_eq!(messages.len(), 1);
-    assert_eq!(messages[0].rule_id, None);
+    assert_eq!(messages[0].rule_id, 0);
 }

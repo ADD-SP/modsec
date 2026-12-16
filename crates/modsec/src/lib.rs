@@ -1012,7 +1012,7 @@ pub struct TxAssignment<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: Option<RuleId>,
+    pub rule_id: RuleId,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
@@ -1027,7 +1027,7 @@ pub struct ChainTxAssignment<'a> {
     /// Evaluation phase (1–5).
     pub phase: u8,
     /// Top-level rule that owns the chain.
-    pub rule_id: Option<RuleId>,
+    pub rule_id: RuleId,
     /// Zero-based source position of the member (starter is zero).
     pub member_position: usize,
     /// Normalized lowercase TX name without prefix.
@@ -3993,7 +3993,7 @@ pub struct ResponseBodySubmission {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
-    pub rule_id: Option<RuleId>,
+    pub rule_id: RuleId,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -4117,8 +4117,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .zip(&mut self.message_contexts[first_new..])
         {
-            context.origin = message.rule_id
-                .and_then(|id| self.ruleset.rule_origin(id))
+            context.origin = (message.rule_id != 0).then(|| self.ruleset.rule_origin(message.rule_id)).flatten()
                     .map(|origin| RuleMessageOrigin {
                         path: origin.path().to_path_buf(),
                         line: origin.line(),
@@ -5348,7 +5347,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let context = &self.message_contexts[occurrence];
             if let Err(error) = self.write_debug_event(&format!(
                 "message_retained:phase:{}:rule:{}:occurrence:{}",
-                context.phase, message.rule_id.map_or_else(|| "none".to_owned(), |id| id.to_string()), occurrence
+                context.phase, message.rule_id, occurrence
             )) {
                 debug_write_error.get_or_insert(error);
             }
