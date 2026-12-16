@@ -22,7 +22,7 @@ ssl: OpenSSL 3.6.3 9 Jun 2026
 os: Debian 13.0.0 (trixie) [64-bit]
 g++ (Debian 14.2.0-19) 14.2.0
 3.0.17
--I/usr/local/include -lmodsecurity 
+-I/usr/local/include -lmodsecurity
 native dynamic linkage:
 	linux-vdso.so.1 (0x00007ffcf2fcb000)
 	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007ac10fdb6000)
@@ -95,7 +95,7 @@ Description: ModSecurity API
 Version: 3.0.17
 Cflags: -I${prefix}/include
 Libs: -L${exec_prefix}/lib -lmodsecurity
-Libs.private: -lcurl  -lGeoIP  -lmaxminddb  -lrt   -lxml2   -llua5.4   -lpcre2-8  -lfuzzy -lyajl 
+Libs.private: -lcurl  -lGeoIP  -lmaxminddb  -lrt   -lxml2   -llua5.4   -lpcre2-8  -lfuzzy -lyajl
 native license:
                                  Apache License
                            Version 2.0, January 2004
