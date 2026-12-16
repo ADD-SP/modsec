@@ -1,0 +1,3 @@
+RUST modsec=0.1.0 revision=c4b81d3a1847c316d39fc2dd1ed656ea68a5bacc route=composed
+INPUT path="fixtures/continued.conf" origin="repeated-fruit.conf" bytes=193
+LOAD reject display=repeated-fruit.conf: line 2: split/chained SecRule syntax is unsupported in method-unit composition debug=RuleAt { path: "repeated-fruit.conf", source: LoadError { line: 2, message: "split/chained SecRule syntax is unsupported in method-unit composition", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }

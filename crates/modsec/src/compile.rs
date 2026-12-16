@@ -648,6 +648,7 @@ pub(super) fn compile(
                     message: None,
                     action_update_message: None,
                     logdata: None,
+                    logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: Vec::new(),
                     version: None,
@@ -1099,12 +1100,14 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
                         log = true;
+                        explicit_log = true;
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         log = false;
+                        explicit_log = true;
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
                         if argument == Some("") {
@@ -1405,6 +1408,17 @@ pub(super) fn compile(
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
                 let phase = phase.unwrap_or(1);
+                // SecAction does not inherit the default action's executable
+                // actions, but its log decision does inherit unless explicitly
+                // overridden. This mirrors SecRule's declaration-time default
+                // selection while leaving action updates and callbacks intact.
+                if !explicit_log
+                    && let Some((default, _)) = phase_defaults
+                        .get(phase.saturating_sub(1) as usize)
+                        .and_then(Option::as_ref)
+                {
+                    log = default.log;
+                }
                 // v3.0.17 does not apply the SecRule ID uniqueness check to
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
@@ -1431,6 +1445,7 @@ pub(super) fn compile(
                     message,
                     action_update_message: None,
                     logdata,
+                    logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags,
                     version,
@@ -2866,6 +2881,7 @@ pub(super) fn compile(
                     }),
                     action_update_message: None,
                     logdata,
+                    logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: effective_tags,
                     version,
@@ -3163,6 +3179,38 @@ pub(super) fn compile(
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;
+        }
+    }
+    for rule in &mut grouped {
+        if let Some(text) = rule
+            .action_update_logdata
+            .as_ref()
+            .or(rule.logdata.as_ref())
+        {
+            let mut rest = text.as_str();
+            while let Some(start) = rest.find("%{") {
+                let after = &rest[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let selector = &after[..end];
+                if let Some(provider) = variables.get(selector) {
+                    if matches!(rule.condition, RuleCondition::All(_)) {
+                        return Err(LoadError::new(
+                            1,
+                            "registered logdata macros do not support chains",
+                        ));
+                    }
+                    rule.logdata_variables
+                        .insert(selector.to_ascii_uppercase(), provider);
+                } else if let Some((base, _)) = selector.split_once([':', '.'])
+                    && let Some(provider) = variables.get(base)
+                {
+                    // Preserve prior compile-time admission for registered keyed forms;
+                    // runtime reports the unsupported consumer shape explicitly.
+                    rule.logdata_variables
+                        .insert(selector.to_ascii_uppercase(), provider);
+                }
+                rest = &after[end + 1..];
+            }
         }
     }
     Ok(CompiledRules {

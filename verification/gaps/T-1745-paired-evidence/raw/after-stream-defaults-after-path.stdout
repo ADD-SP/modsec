@@ -1,0 +1,6 @@
+RUST modsec=0.1.0 revision=eb2212d7cb3381b229becab2b18a5de501148d6a route=stream
+INPUT path="fixtures/on.conf" origin="fixtures/on.conf" bytes=17
+INPUT path="fixtures/rule-unit.conf" origin="fixtures/rule-unit.conf" bytes=257
+INPUT path="fixtures/lowercase.conf" origin="fixtures/lowercase.conf" bytes=48
+INPUT path="fixtures/trim.conf" origin="fixtures/trim.conf" bytes=43
+LOAD reject display=fixtures/trim.conf: line 7: SecDefaultAction can only be placed once per phase; phase 1 was informed already debug=RuleAt { path: "fixtures/trim.conf", source: LoadError { line: 7, message: "SecDefaultAction can only be placed once per phase; phase 1 was informed already", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }

@@ -1,0 +1,266 @@
+[
+  {
+    "case": "minimal",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "minimal",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "minimal-joined",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/minimal-joined.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "minimal-joined",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/minimal-joined.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "early-late",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/early-late.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "early-late",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/early-late.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "comments-blanks",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/comments-blanks.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "comments-blanks",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/comments-blanks.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "continued",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/continued.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "continued",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/continued.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "crlf",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/crlf.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "crlf",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/crlf.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "default-first",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "default-first",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "default-last",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "default-last",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "defaults-around",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "defaults-around",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "defaults-after",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "defaults-after",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "no-trailing",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "no-trailing",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "duplicate-joined",
+    "mode": "shared",
+    "argv": [
+      "./client",
+      "shared",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "exit": 0
+  },
+  {
+    "case": "duplicate-joined",
+    "mode": "path",
+    "argv": [
+      "./client",
+      "path",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "exit": 0
+  }
+]

@@ -1202,6 +1202,93 @@ fn secaction_log_and_nolog_follow_last_action_in_source_order() {
 }
 
 #[test]
+fn secaction_inherits_phase_default_log_unless_explicitly_overridden() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,nolog\"\n",
+        "SecDefaultAction \"phase:2,pass,log\"\n",
+        "SecAction \"id:917419,phase:1,pass,msg:'kumquat'\"\n",
+        "SecAction \"id:917420,phase:1,log,msg:'apple'\"\n",
+        "SecAction \"id:917421,phase:1,nolog,msg:'pear'\"\n",
+        "SecAction \"id:917422,phase:2,pass,msg:'medlar'\"\n",
+        "SecAction \"id:917424,phase:1,auditlog,msg:'audit override'\"\n",
+        "SecAction \"id:917425,phase:1,noauditlog,msg:'noaudit override'\"\n",
+        "SecAction \"id:917426,phase:1,auditlog,noauditlog,msg:'last audit control'\"\n",
+        "SecAction \"id:917427,phase:1,noauditlog,auditlog,msg:'last audit enable'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:917423,phase:1,pass,msg:'rule default contrast'\"\n",
+    )).unwrap();
+    let mut hit = rules.transaction(Request::new("GET"));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        hit.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [917420, 917424, 917427]
+    );
+    assert_eq!(hit.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        hit.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [917420, 917424, 917427, 917422]
+    );
+    let mut miss = rules.transaction(Request::new("POST"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        miss.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [917420, 917424, 917427]
+    );
+}
+
+#[test]
+fn inherited_nolog_keeps_secaction_tx_effects_for_fresh_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,nolog\"\n",
+        "SecAction \"id:917430,phase:1,pass,setvar:TX.fruit=pear\"\n",
+        "SecRule TX:fruit \"@streq pear\" \"id:917432,phase:1,pass,log,msg:'fruit-readback',logdata:'%{TX.fruit}'\"\n",
+    )).unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [917432]
+        );
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("pear"));
+    }
+}
+
+#[test]
+fn inherited_nolog_secaction_empty_label_omits_event_but_keeps_tx_copy() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog\"\n",
+            "SecAction \"id:917440,phase:1,pass,msg:'inherited-label',setvar:TX.fruit=kumquat\"\n",
+            "SecAction \"id:917441,phase:1,pass,log,msg:'explicit-log'\"\n",
+            "SecRule TX:fruit \"@streq kumquat\" \"id:917442,phase:1,pass,log,msg:'copy=%{TX.fruit}'\"\n",
+        ))
+        .unwrap();
+
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"kumquat".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| (message.rule_id, message.message.as_deref()))
+                .collect::<Vec<_>>(),
+            [
+                (917441, Some("explicit-log")),
+                (917442, Some("copy=kumquat"))
+            ]
+        );
+    }
+}
+
+#[test]
 fn message_list_excludes_tag_only_and_keeps_later_messages() {
     let rules = Engine
         .load(concat!(
