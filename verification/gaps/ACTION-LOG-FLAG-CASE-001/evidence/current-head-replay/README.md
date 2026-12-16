@@ -2,7 +2,7 @@
 
 The public Rust consumer is `client.rs`. Both executions read the same physical fixture, extracted unchanged from the retained native capture at `../native-capture.tar.gz` (`fixtures/000-review-Log.conf`; SHA-256 `b960530f4f99660dedf3b1cd52b94967c2605616bee046be68766b0a34330c34`). The fixture contains a synthetic ordinary fruit-label SecRule matching PUT, with `Log`, `msg:'case lychee'`, and `logdata:'crate=salak'`. This is not a security scenario.
 
-The old endpoint was programmatically printed from `/opt/tasks/T-1807`: `1ea7a2698df212c8b26103a1d5bf4cb515a726e3`. The new PR checkout endpoint printed from `/workspace`: `6a533d9081862bfbc4b7145702b1769840a0589b`. The same standalone Cargo client and manifest were used, changing only the `modsec` dependency path; exact command form:
+The old endpoint was programmatically printed from `/opt/tasks/T-1807`: `1ea7a2698df212c8b26103a1d5bf4cb515a726e3`. The new PR checkout endpoint printed from `/workspace`: `0f2d89e5151ed03948a7742000c0402fff0ba269`. The same standalone Cargo client and manifest were used, changing only the `modsec` dependency path; exact command form:
 
 ```
 cargo run --quiet --manifest-path /tmp/t1808-replay/Cargo.toml -- /tmp/t1808-replay/fixtures/000-review-Log.conf

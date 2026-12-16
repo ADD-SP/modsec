@@ -9,3 +9,8 @@
 cargo run --quiet --manifest-path /tmp/t1808-replay/Cargo.toml -- /tmp/t1808-replay/fixtures/000-review-Log.conf
 
 Replay invocation used a scratch manifest and copied client.rs; it ran sequentially with the identical fixture path, changing only the dependency path from /opt/tasks/T-1807/crates/modsec to /workspace/crates/modsec. Both actual endpoints printed by git rev-parse are recorded above.
+
+Exact-current-head rerun (same fixture path and SHA; actual endpoint printed immediately before execution):
+ENDPOINT=0f2d89e5151ed03948a7742000c0402fff0ba269
+sha256sum: b960530f4f99660dedf3b1cd52b94967c2605616bee046be68766b0a34330c34
+cargo run --quiet --manifest-path /tmp/t1808-replay/Cargo.toml -- /tmp/t1808-replay/fixtures/000-review-Log.conf

@@ -1,7 +1,13 @@
 OLD endpoint=1ea7a2698df212c8b26103a1d5bf4cb515a726e3
 LOAD ERR line 2: unsupported action `Log`
 
-NEW endpoint=6a533d9081862bfbc4b7145702b1769840a0589b
+NEW endpoint=0f2d89e5151ed03948a7742000c0402fff0ba269
+PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
+PATCH result=Ok(Continue) messages=[]
+PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
+
+Exact-current-head rerun; endpoint printed by `git rev-parse HEAD` from /workspace immediately before cargo run:
+ENDPOINT=0f2d89e5151ed03948a7742000c0402fff0ba269
 PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
 PATCH result=Ok(Continue) messages=[]
 PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]
