@@ -443,7 +443,8 @@ pub(super) fn compile(
                     let selector = target.selector;
                     let scalar_supported = matches!(
                         family.as_str(),
-                        "MATCHED_VAR"
+                        "WEBAPPID"
+                            | "MATCHED_VAR"
                             | "MATCHED_VARS_NAMES"
                             | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
