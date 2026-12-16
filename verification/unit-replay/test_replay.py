@@ -48,11 +48,11 @@ class ExpectationTests(unittest.TestCase):
                     nonlocal stream_index
                     count = len(input.splitlines())
                     if mode == "stream":
-                        # First two expected-true cases deliberately measure false.
-                        value = b"0" if stream_index < 2 else b"1"
+                        # The first two missing/declared cases deliberately differ.
+                        value = b"0" if stream_index == 0 else b"1"
                         stream_index += 1
                         return SimpleNamespace(stdout=b"observed\t" + value + b"\n", stderr=b"", returncode=0)
-                    return SimpleNamespace(stdout=b"observed\t0\nobserved\t0\n" + b"observed\t1\n" * (count - 2), stderr=b"", returncode=0)
+                    return SimpleNamespace(stdout=b"observed\t0\nobserved\t1\n" + b"observed\t1\n" * (count - 2), stderr=b"", returncode=0)
 
                 with patch.object(replay, "snapshot_rows", return_value=iter(entries)), \
                      patch.object(replay.subprocess, "run", side_effect=canned), \
@@ -63,7 +63,7 @@ class ExpectationTests(unittest.TestCase):
                 self.assertEqual([r["assertion"] for r in actual_rows],
                                  ["fail", "invalid_expectation", "invalid_expectation", "invalid_expectation",
                                   "invalid_expectation", "invalid_expectation"])
-                self.assertEqual([r["observation"] for r in actual_rows], [False, False, True, True, True, True])
+                self.assertEqual([r["observation"] for r in actual_rows], [False, True, True, True, True, True])
                 self.assertEqual([r["expected_raw"] for r in actual_rows], [1, None, None, "1", 2, [1]])
                 self.assertEqual([r["expected_state"] for r in actual_rows],
                                  ["declared", "missing", "missing", "unsupported", "malformed", "malformed"])
@@ -72,16 +72,16 @@ class ExpectationTests(unittest.TestCase):
                 stream = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
                           "source_sha256": digest, "rows": actual_rows}
                 native_rows = [dict(row) for row in actual_rows]
-                native_rows[1]["observation"] = True
+                native_rows[2]["observation"] = False
                 native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
                           "source_sha256": digest, "rows": native_rows}
                 result = paired_report.report(discovery, native, stream)
                 ledger = result["accounting"]["declared_case_ledger"]
-                self.assertEqual([r["native_observations"][0]["operator_comparison"]["observation"] for r in ledger], [False, True, True, True, True, True])
+                self.assertEqual([r["native_observations"][0]["operator_comparison"]["observation"] for r in ledger], [False, True, False, True, True, True])
                 self.assertEqual([r["expectation_availability"] for r in ledger],
                                  ["assertable", "invalid", "invalid", "invalid", "invalid", "invalid"])
                 self.assertEqual([r["actuals_equal"] for r in result["comparisons"]],
-                                 [True, False, True, True, True, True])
+                                 [True, True, False, True, True, True])
 
     def test_snapshot_to_report_uses_zero_based_ordinals_and_real_component(self):
         """Exercise trusted adapter results through source binding and report emission."""
