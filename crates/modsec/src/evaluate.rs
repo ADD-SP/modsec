@@ -232,7 +232,7 @@ pub(super) fn request_headers(
     request_body_processor: &mut String,
     parse_xml_into_args: crate::request_body::XmlArgsMode,
     web_app_id: &str,
-    request_body_error: bool,
+    _request_body_error: bool,
     request_body_error_message: Option<&str>,
     request_body_processor_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
@@ -856,7 +856,7 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     crate::variables::RequestVariableContext {
                                         processor: request_body_processor,
-                                        request_body_error,
+                                        request_body_error: state.request_body_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
                                         request_body_error_message,
@@ -900,7 +900,7 @@ pub(super) fn request_headers(
                                 selector.as_bytes(),
                                 crate::variables::RequestVariableContext {
                                     processor: request_body_processor,
-                                    request_body_error,
+                                    request_body_error: state.request_body_error(),
                                     request_body_processor_error: state
                                         .request_body_processor_error(),
                                     request_body_error_message,
@@ -1398,7 +1398,7 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     crate::variables::RequestVariableContext {
                                         processor: request_body_processor,
-                                        request_body_error,
+                                        request_body_error: state.request_body_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
                                         request_body_error_message,

@@ -1,0 +1,106 @@
+LOAD ok
+CASE fig bytes=15
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427001 "p1-snapshot" "body=[];processor=[];selected=[JSON];diagnostic=[]"
+MESSAGE 1427002 "p1-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427006 "p1-REQBODY_ERROR-count1" ""
+MESSAGE 1427009 "p1-REQBODY_PROCESSOR_ERROR-empty" "value=[]"
+MESSAGE 1427011 "p1-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427012 "p2-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427013 "p2-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427017 "p2-REQBODY_ERROR-count1" ""
+MESSAGE 1427018 "p2-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427022 "p2-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427023 "p5-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427024 "p5-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427028 "p5-REQBODY_ERROR-count1" ""
+MESSAGE 1427029 "p5-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427033 "p5-REQBODY_PROCESSOR_ERROR-count1" ""
+END fig
+CASE pear bytes=16
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427001 "p1-snapshot" "body=[];processor=[];selected=[JSON];diagnostic=[]"
+MESSAGE 1427002 "p1-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427006 "p1-REQBODY_ERROR-count1" ""
+MESSAGE 1427009 "p1-REQBODY_PROCESSOR_ERROR-empty" "value=[]"
+MESSAGE 1427011 "p1-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427012 "p2-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427013 "p2-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427017 "p2-REQBODY_ERROR-count1" ""
+MESSAGE 1427018 "p2-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427022 "p2-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427023 "p5-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427024 "p5-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427028 "p5-REQBODY_ERROR-count1" ""
+MESSAGE 1427029 "p5-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427033 "p5-REQBODY_PROCESSOR_ERROR-count1" ""
+END pear
+CASE grape bytes=17
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427001 "p1-snapshot" "body=[];processor=[];selected=[JSON];diagnostic=[]"
+MESSAGE 1427002 "p1-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427006 "p1-REQBODY_ERROR-count1" ""
+MESSAGE 1427009 "p1-REQBODY_PROCESSOR_ERROR-empty" "value=[]"
+MESSAGE 1427011 "p1-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427012 "p2-snapshot" "body=[1];processor=[];selected=[JSON];diagnostic=[Request body excluding files is bigger than the maximum expected.]"
+MESSAGE 1427014 "p2-REQBODY_ERROR-one" "value=[1]"
+MESSAGE 1427017 "p2-REQBODY_ERROR-count1" ""
+MESSAGE 1427020 "p2-REQBODY_PROCESSOR_ERROR-empty" "value=[]"
+MESSAGE 1427022 "p2-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427023 "p5-snapshot" "body=[1];processor=[];selected=[JSON];diagnostic=[Request body excluding files is bigger than the maximum expected.]"
+MESSAGE 1427025 "p5-REQBODY_ERROR-one" "value=[1]"
+MESSAGE 1427028 "p5-REQBODY_ERROR-count1" ""
+MESSAGE 1427031 "p5-REQBODY_PROCESSOR_ERROR-empty" "value=[]"
+MESSAGE 1427033 "p5-REQBODY_PROCESSOR_ERROR-count1" ""
+END grape
+CASE fresh_fig bytes=15
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427001 "p1-snapshot" "body=[];processor=[];selected=[JSON];diagnostic=[]"
+MESSAGE 1427002 "p1-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427006 "p1-REQBODY_ERROR-count1" ""
+MESSAGE 1427009 "p1-REQBODY_PROCESSOR_ERROR-empty" "value=[]"
+MESSAGE 1427011 "p1-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427012 "p2-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427013 "p2-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427017 "p2-REQBODY_ERROR-count1" ""
+MESSAGE 1427018 "p2-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427022 "p2-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427023 "p5-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427024 "p5-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427028 "p5-REQBODY_ERROR-count1" ""
+MESSAGE 1427029 "p5-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427033 "p5-REQBODY_PROCESSOR_ERROR-count1" ""
+END fresh_fig
+CASE berry bytes=15
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427001 "p1-snapshot" "body=[];processor=[];selected=[JSON];diagnostic=[]"
+MESSAGE 1427002 "p1-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427006 "p1-REQBODY_ERROR-count1" ""
+MESSAGE 1427009 "p1-REQBODY_PROCESSOR_ERROR-empty" "value=[]"
+MESSAGE 1427011 "p1-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427012 "p2-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427013 "p2-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427017 "p2-REQBODY_ERROR-count1" ""
+MESSAGE 1427018 "p2-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427022 "p2-REQBODY_PROCESSOR_ERROR-count1" ""
+MESSAGE 1427023 "p5-snapshot" "body=[0];processor=[0];selected=[JSON];diagnostic=[]"
+MESSAGE 1427024 "p5-REQBODY_ERROR-zero" "value=[0]"
+MESSAGE 1427028 "p5-REQBODY_ERROR-count1" ""
+MESSAGE 1427029 "p5-REQBODY_PROCESSOR_ERROR-zero" "value=[0]"
+MESSAGE 1427033 "p5-REQBODY_PROCESSOR_ERROR-count1" ""
+END berry

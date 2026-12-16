@@ -52,6 +52,10 @@ impl TransactionState {
         self.request_body_error = Some(value);
     }
 
+    pub(crate) fn request_body_error(&self) -> Option<bool> {
+        self.request_body_error
+    }
+
     /// Project the ordinary, unkeyed DURATION macro in retained diagnostic
     /// text. The process clock is sampled only when that exact macro occurs.
     pub(crate) fn project_duration_text(
@@ -712,9 +716,9 @@ impl TransactionState {
                 continue;
             }
             if reference.eq_ignore_ascii_case("REQBODY_ERROR") {
-                // Match the public variable's absent-before-body and literal
-                // numeric value after inspection without coupling it to the
-                // processor's independent error status.
+                // Retained macro is empty before body inspection and numeric
+                // afterward, independently of the direct variable's native
+                // present-empty pre-inspection value.
                 match self.request_body_error {
                     None => {}
                     Some(false) => output.extend_from_slice(b"0"),

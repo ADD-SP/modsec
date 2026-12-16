@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 Rules error. File: /tmp/t1427/delimited.conf. Line: 13. Column: 162. Expecting a variable, got:  :  &REQBODY_ERROR}];processor=[%{&REQBODY_PROCESSOR_ERROR}]'"

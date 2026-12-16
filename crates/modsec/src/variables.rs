@@ -180,7 +180,7 @@ pub struct Value<'a> {
 /// Transaction-local metadata supplied while resolving named variables.
 pub(crate) struct RequestVariableContext<'a> {
     pub(crate) processor: &'a str,
-    pub(crate) request_body_error: bool,
+    pub(crate) request_body_error: Option<bool>,
     pub(crate) request_body_processor_error: Option<bool>,
     pub(crate) request_body_error_message: Option<&'a str>,
     pub(crate) request_body_processor_error_message: Option<&'a str>,
@@ -241,7 +241,7 @@ impl RequestVariables {
             selector,
             RequestVariableContext {
                 processor: "",
-                request_body_error: false,
+                request_body_error: Some(false),
                 request_body_processor_error: None,
                 request_body_error_message: None,
                 request_body_processor_error_message: Some(""),
@@ -446,10 +446,10 @@ impl RequestVariables {
             }])
         };
         match name {
-            b"REQBODY_ERROR" => one(if context.request_body_error {
-                b"1"
-            } else {
-                b"0"
+            b"REQBODY_ERROR" => one(match context.request_body_error {
+                Some(true) => b"1",
+                Some(false) => b"0",
+                None => b"",
             }),
             // Kept as an independent native variable. Transaction-level
             // processor status is threaded separately from REQBODY_ERROR.

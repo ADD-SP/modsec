@@ -3678,6 +3678,171 @@ fn request_body_marker_collection_counts_compile_and_match() {
 }
 
 #[test]
+fn reqbody_error_direct_scalar_is_present_empty_before_body_inspection() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n\
+         SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98134,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n\
+         SecRule REQBODY_ERROR \"@streq %{TX.never_assigned}\" \"id:98135,phase:1,pass,log,msg:'empty'\"\n\
+         SecRule REQBODY_ERROR \"@streq 0\" \"id:98136,phase:1,pass,log,msg:'zero'\"\n\
+         SecRule REQBODY_ERROR \"@streq 0\" \"id:98137,phase:2,pass,log,msg:'later-zero'\"\n",
+    ).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"fig"}"#),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let phase_one: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+    assert!(
+        phase_one.contains(&98135),
+        "present empty scalar: {phase_one:?}"
+    );
+    assert!(
+        !phase_one.contains(&98136),
+        "must not expose premature zero: {phase_one:?}"
+    );
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn reqbody_error_visibility_preserves_phase_lifecycle_and_body_controls() {
+    let mut config = String::from(
+        "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 1024\nSecRequestBodyNoFilesLimit 16\n\
+         SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98200,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+    );
+    for (phase, base) in [(1, 98210), (2, 98220), (5, 98230)] {
+        config.push_str(&format!(
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:{base},phase:{phase},pass,log,msg:'snapshot',logdata:'body=[%{{REQBODY_ERROR}}];proc=[%{{REQBODY_PROCESSOR_ERROR}}];selected=[%{{REQBODY_PROCESSOR}}]'\n\
+             SecRule REQBODY_ERROR \"@streq 0\" \"id:{},phase:{phase},pass,log,msg:'body-zero'\"\n\
+             SecRule REQBODY_ERROR \"@streq 1\" \"id:{},phase:{phase},pass,log,msg:'body-one'\"\n\
+             SecRule REQBODY_ERROR \"@streq %{{TX.not_set}}\" \"id:{},phase:{phase},pass,log,msg:'body-empty'\"\n\
+             SecRule &REQBODY_ERROR \"@eq 1\" \"id:{},phase:{phase},pass,log,msg:'body-count-one'\"\n\
+             SecRule REQBODY_PROCESSOR_ERROR \"@streq 0\" \"id:{},phase:{phase},pass,log,msg:'proc-zero'\"\n\
+             SecRule REQBODY_PROCESSOR_ERROR \"@streq 1\" \"id:{},phase:{phase},pass,log,msg:'proc-one'\"\n\
+             SecRule REQBODY_PROCESSOR_ERROR \"@streq %{{TX.not_set}}\" \"id:{},phase:{phase},pass,log,msg:'proc-empty'\"\n\
+             SecRule &REQBODY_PROCESSOR_ERROR \"@eq 1\" \"id:{},phase:{phase},pass,log,msg:'proc-count-one'\"\n",
+            base+1,base+2,base+3,base+4,base+5,base+6,base+7,base+8
+        ));
+    }
+    let rules = Engine.load(&config).unwrap();
+    for (label, body, expect_error) in [
+        ("15-byte fig", &br#"{"peach":"fig"}"#[..], false),
+        ("16-byte pear", &br#"{"peach":"pear"}"#[..], false),
+        ("17-byte grape", &br#"{"peach":"grape"}"#[..], true),
+        ("fresh 15-byte fig", &br#"{"peach":"fig"}"#[..], false),
+        ("berry control", &br#"{"berry":"fig"}"#[..], false),
+    ] {
+        let len = body.len().to_string();
+        let headers = [
+            Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            },
+            Header {
+                name: b"Content-Length",
+                value: len.as_bytes(),
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/fruit?q=plum")
+                .with_protocol(b"HTTP/1.1")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        let ids: Vec<_> = messages.iter().map(|m| m.rule_id).collect();
+        assert!(
+            ids.contains(&98213),
+            "{label}: phase-1 direct empty: {ids:?}"
+        );
+        assert!(
+            ids.contains(&98217),
+            "{label}: phase-1 processor empty: {ids:?}"
+        );
+        assert!(
+            ids.contains(&98214),
+            "{label}: phase-1 body count is one: {ids:?}"
+        );
+        assert!(
+            ids.contains(&98218),
+            "{label}: phase-1 processor count is one: {ids:?}"
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        let final_ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        for (phase_base, body_rule, processor_rule) in [
+            (
+                98220,
+                if expect_error { 98222 } else { 98221 },
+                if expect_error { 98227 } else { 98225 },
+            ),
+            (
+                98230,
+                if expect_error { 98232 } else { 98231 },
+                if expect_error { 98237 } else { 98235 },
+            ),
+        ] {
+            assert!(
+                final_ids.contains(&body_rule),
+                "{label}: phase {phase_base} direct flag rule {body_rule}: {final_ids:?}"
+            );
+            assert!(
+                final_ids.contains(&(phase_base + 4)),
+                "{label}: phase {phase_base} retained direct-value cardinality is one: {final_ids:?}"
+            );
+            assert!(
+                final_ids.contains(&processor_rule),
+                "{label}: phase {phase_base} processor direct value: {final_ids:?}"
+            );
+            assert!(
+                final_ids.contains(&(phase_base + 8)),
+                "{label}: phase {phase_base} retained processor cardinality is one: {final_ids:?}"
+            );
+        }
+        for phase_base in [98210, 98220, 98230] {
+            let snapshot = tx
+                .messages()
+                .iter()
+                .find(|m| m.rule_id == phase_base)
+                .unwrap();
+            let logdata = snapshot.logdata.as_deref().unwrap();
+            let expected_frame = if phase_base == 98210 {
+                "body=[];proc=[];selected=[JSON]"
+            } else if expect_error {
+                "body=[1];proc=[];selected=[JSON]"
+            } else {
+                "body=[0];proc=[0];selected=[JSON]"
+            };
+            assert!(
+                logdata.contains(expected_frame),
+                "{label}: expected literal framed value {expected_frame:?}, got {logdata:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn delimited_flag_reference_macro_expansion_is_not_the_scalar_readback() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98250,phase:1,pass,log,msg:'delimited-ref',logdata:'body=[%{&REQBODY_ERROR}];processor=[%{&REQBODY_PROCESSOR_ERROR}]'\n",
+        )
+        .expect("Rust accepts this SecLang rule; this is distinct from native behavior");
+    let mut tx = rules.transaction(Request::new("POST"));
+    let error = tx
+        .process_request_headers()
+        .expect_err("unsupported reference macro must fail visibly");
+    assert!(error.to_string().contains("&REQBODY_ERROR"));
+}
+
+#[test]
 fn over_cap_selected_json_sets_error_without_automatic_host_rejection() {
     let rules = Engine
         .load(
