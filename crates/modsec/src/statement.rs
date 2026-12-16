@@ -182,7 +182,7 @@ peg::parser! {
         pub rule target_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateTargetById" ws() id_start:position!()
             digits:$(['0'..='9']+) id_end:position!() ws()
-            target_start:position!() quoted() target_end:position!() ws0() ![_]
+            target_start:position!() (quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+) target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
         pub rule tag_target_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateTargetByTag" ws()
