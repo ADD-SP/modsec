@@ -20,35 +20,31 @@ static bool run(const std::string &name, const std::string &source, bool file,
     modsecurity::ModSecurity engine;
     engine.setConnectorInformation("offline-t1709-probe");
     modsecurity::RulesSet rules;
-    int loaded;
-    if (file) {
-        loaded = rules.loadFromUri(path.c_str());
-    } else {
-        loaded = rules.load(source.c_str());
-    }
+    const int loaded = file ? rules.loadFromUri(path.c_str()) : rules.load(source.c_str());
     std::cout << name << " mode=" << (file ? "file" : "memory") << " load=" << loaded;
     if (loaded < 0) {
-        std::cout << "\n";
+        std::cout << " parser_error_hex=" << hex(rules.getParserError()) << '\n';
         return false;
     }
     bool okay = true;
+    const std::vector<int> patch_ids = {87501, 87502, 87503, 87421};
+    const std::vector<int> get_ids = {87502};
     for (const char *method : {"PATCH", "GET", "PATCH"}) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
         tx.processURI("/orchard", method, "1.1");
         const int rc = tx.processRequestHeaders();
-        std::cout << " method=" << method << ":" << rc << ":" << tx.m_rulesMessages.size();
-        if (std::string(method) == "PATCH") {
-            if (tx.m_rulesMessages.size() != 1) okay = false;
-            for (const auto &m : tx.m_rulesMessages) {
-                std::cout << ":id=" << m.m_rule.m_ruleId << ":msghex=" << hex(m.m_message);
-                if (m.m_rule.m_ruleId != 87421) okay = false;
-            }
-        } else if (!tx.m_rulesMessages.empty()) {
-            okay = false;
+        std::cout << " method=" << method << ":rc=" << rc << ":messages=" << tx.m_rulesMessages.size();
+        const auto &expected = std::string(method) == "PATCH" ? patch_ids : get_ids;
+        if (tx.m_rulesMessages.size() != expected.size()) okay = false;
+        size_t index = 0;
+        for (const auto &m : tx.m_rulesMessages) {
+            std::cout << ":item=" << m.m_rule.m_ruleId << ',' << hex(m.m_message) << ',' << hex(m.m_data);
+            if (index >= expected.size() || m.m_rule.m_ruleId != expected[index] || !m.m_data.empty()) okay = false;
+            ++index;
         }
     }
-    std::cout << "\n";
+    std::cout << '\n';
     return okay;
 }
 int main() {
@@ -61,7 +57,11 @@ int main() {
         for (const std::string ending : {"", "\n", "\r\n"}) {
             for (const auto &label : labels) {
                 const std::string name = "continued-" + label + "-p" + std::to_string(prefix.size()) + "-e" + std::to_string(ending.size());
-                const std::string source = "SecRuleEngine On" + prefix +
+                const std::string source =
+                    "SecRuleEngine On\n"
+                    "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:87501,phase:1,pass,log,msg:'apple',setvar:tx.fruit=pear\"\n"
+                    "SecRule REQUEST_URI \"@streq /orchard\" \"id:87502,phase:1,pass,log,msg:'plum'\"\n"
+                    "SecRule TX:fruit \"@streq pear\" \"id:87503,phase:1,pass,log,msg:'readback'\"\n" +
                     std::string("SecRule REQUEST_METHOD ") + "\\" + prefix +
                     "  \"@streq PATCH\" \"id:87421,phase:1,pass,log,msg:'" + label + "\"" + ending;
                 const auto fixture = fixture_dir / (name + ".conf");
@@ -76,6 +76,6 @@ int main() {
             }
         }
     }
-    std::cerr << "groups=" << groups << " failures=" << failures << "\n";
+    std::cerr << "groups=" << groups << " failures=" << failures << '\n';
     return failures == 0 ? 0 : 1;
 }
