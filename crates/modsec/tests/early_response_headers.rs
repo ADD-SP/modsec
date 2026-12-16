@@ -126,3 +126,59 @@ fn attached_collection_counts_follow_attachment_time_without_retroactivity() {
         [b"apple".as_slice(), b"pear".as_slice()]
     );
 }
+
+#[test]
+fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981331,phase:1,pass,msg:'fruit header',setvar:TX.saved=%{MATCHED_VAR}\"\n",
+            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981332,phase:3,pass,setvar:TX.phase3=seen\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Note",
+        value: b"green",
+    }];
+
+    // The transaction API borrows the host bytes; evaluated TX data is an owned
+    // snapshot and remains stable if the host subsequently changes its buffer.
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.attach_response_headers(&headers).unwrap();
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("saved").unwrap(), Some(b"green".as_slice()));
+    assert_eq!(tx.response_headers_count(), Some(1));
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit header"));
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS:X-Note").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"green"
+    );
+
+    // A new transaction starts without the prior transaction's attachment or TX.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.response_headers_count(), None);
+    assert_eq!(fresh.tx_get("saved").unwrap(), None);
+    fresh.attach_response_headers(&headers).unwrap();
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("saved").unwrap(), None);
+    fresh.process_response_headers().unwrap();
+    assert_eq!(fresh.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
+
+    // Invalid phase ordering fails; a later rejected attachment cannot mutate
+    // the transaction or make the missing collection appear.
+    let mut invalid = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        invalid.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(invalid.attach_response_headers(&headers).is_err());
+    assert_eq!(invalid.response_headers_count(), None);
+    assert_eq!(invalid.readback(b"RESPONSE_HEADERS:X-Note").unwrap(), None);
+}
