@@ -1,0 +1,19 @@
+new-pair	X-Guava	Rambutan	x-GUAVA	Soursop
+new-reverse	x-GUAVA	Soursop	X-Guava	Rambutan
+dual	X-Guava	Rambutan	X-Pomelo	Salak	x-GUAVA	Soursop	x-POMELO	Longan
+dual-reverse	x-POMELO	Longan	x-GUAVA	Soursop	X-Pomelo	Salak	X-Guava	Rambutan
+single	x-GuaVa	Tamarind
+miss	X-Olive	Nance
+fresh
+triple	X-Guava	Rambutan	x-GUAVA	Soursop	X-gUAVA	Mangosteen
+mixed-miss	X-Guava	Rambutan	x-GUAVA	Pebble
+positive-lowercase	X-Guava	RAMBUTAN
+negative-label	X-Guava	Pebble
+fresh-final	X-Guava	Tamarind
+unique-dual	X-Guava	Feijoa	X-Pomelo	Jujube
+unique-dual-reverse	X-Pomelo	Jujube	X-Guava	Feijoa
+one-group	X-Guava	Rambutan	X-Pomelo	Salak	x-GUAVA	Soursop
+one-group-reverse	x-GUAVA	Soursop	X-Pomelo	Salak	X-Guava	Rambutan
+only-a	X-Guava	Rambutan	X-Pomelo	Pebble
+only-b	X-Guava	Pebble	X-Pomelo	Salak
+both-negative	X-Guava	Pebble	X-Pomelo	Pebble

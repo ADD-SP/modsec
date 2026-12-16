@@ -1,0 +1,53 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling jobserver v0.1.32
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling regex-syntax v0.8.12
+   Compiling cfg-if v1.0.5
+   Compiling cfg_aliases v0.2.2
+   Compiling beef v0.5.2
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling nix v0.29.0
+   Compiling logos-codegen v0.14.4
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/tmp/t1586-before/product/crates/modsec)
+   Compiling cpufeatures v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling sha1 v0.11.0
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling json-event-parser v0.3.0
+   Compiling tz-rs v0.7.3
+   Compiling roxmltree v0.20.0
+    Finished `test` profile [unoptimized] target(s) in 13.68s
+     Running tests/keyed_header_matched_name.rs (/tmp/t1586-before/target/debug/build/modsec/9130b24477f7c295/out/keyed_header_matched_name-9130b24477f7c295)
+
+running 7 tests
+test duplicate_response_header_matching_value_retains_its_own_spelling ... ok
+test duplicate_keyed_headers_choose_the_first_matching_candidate_in_input_order ... ok
+test interleaved_duplicate_labels_keep_the_matching_value_with_each_group ... ok
+test keyed_header_identity_survives_value_changing_transform_and_duplicate_candidates ... ok
+test multiple_keyed_header_groups_keep_each_direct_match_label_and_value_paired ... ok
+test keyed_header_name_uses_retained_header_spelling ... ok
+test response_keyed_header_reports_physical_name_and_candidate_bytes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

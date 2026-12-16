@@ -43,3 +43,37 @@ At the author working revision, focused test passed (8 tests), workspace locked 
 修正只针对普通 keyed 请求头选择器的直接 `MATCHED_VAR_NAME`/`MATCHED_VAR` 上下文：按选择器索引推进，同一选择器组保留首个成功候选。无键、`*_NAMES`、链规则及响应选择不在此变更范围。此前 interleaved 回归错误地预期首个选择器；因与实测原版行为冲突，现已修订。
 
 复现命令与英文一致。作者工作版本上，焦点测试 8 项通过、锁定 workspace 测试（含文档测试）通过、workspace 全目标 Clippy 禁警告通过、nightly 格式检查及 `git diff --check` 通过。原版来源结果引用已公开的独立报告；本轮未重新编译/运行 C++ 客户端，不声称本轮新增配对执行。未声称覆盖率、随机测试、官方全套测试或修复后的独立审查。未修改响应代码、FFI、unsafe、依赖、策略/安全逻辑，也无外部流量。结论仅限实测合成普通 keyed 请求头行为，不推广到未测选择器顺序。
+
+### Preserved public BEFORE evidence (author-commissioned; not independent §5.1 evidence)
+
+The BEFORE package is preserved at `evidence/before-public-v3.0.17/`, from participating designer agent-3791's report artifact `19842731-6e15-44ae-aafc-fc3b3f9f75d7`; source/input/raw bundle artifact `5f85cba6-8637-4dff-91c0-a5c78f55118b`, SHA-256 `8093e51db2c145d801a059eb6577852a2ab8aeb82397c6bf7994daede070f4c7`. It includes `native.cpp`, `rust.rs`, `prepare.py`, `run.sh`, `compare.py`, shared TSV inputs, all 12 configurations, raw client outputs and comparison summary. Inputs use synthetic fruit labels. Public source provenance: #816 comment 7759335859, original public fixtures #798 comment 7758565028. Rust BEFORE endpoint `a8b5e4d137cc00cc372285fc9b2c6b898fe6bb78`; measured task base `de9694fc1934a6013f7a536ad91451a98eb958bc`; the package report records only two test commits differ and implementation blob identity is equal. Native reference: installed public ModSecurity v3.0.17, corroborated by `pkg-config` and runtime `whoAmI`; official source archive SHA-256 and 487-file source comparison are documented in the package report.
+
+Reproduction (this reruns the original BEFORE endpoint, not the fix):
+
+```sh
+mkdir -p /tmp/t1586-before/product
+git archive a8b5e4d137cc00cc372285fc9b2c6b898fe6bb78 | tar -x -C /tmp/t1586-before/product
+python3 /tmp/t1586-before/prepare.py
+bash /tmp/t1586-before/run.sh > /tmp/t1586-before/execution.log 2>&1
+python3 /tmp/t1586-before/compare.py > /tmp/t1586-before/summary.txt
+(cd /tmp/t1586-before/product && cargo test -p modsec --test keyed_header_matched_name --locked --target-dir /tmp/t1586-before/target)
+```
+
+Raw `legacy-ab.native.raw` vs `legacy-ab.rust.raw` records show AB's both-unique and two interleavings produce native B=`apple` and old Rust A=`apple` in both `msg` and `logdata`; BA reverses the selected labels. Only-A/only-B controls agree; fresh has no direct event. Broader `summary.txt`: 12 configurations, 202 synthetic transaction pairs, 1,526 aligned MESSAGE records per engine, 66 differing records exclusively on direct context. Single-selector none/lowercase and controls agree. Retained TX trace/name/value and later phase observations agree; these results do not imply a replay difference. Both clients used the same physical config and TSV in each run. Native built with `g++ -std=c++17 ... $(pkg-config --cflags --libs modsecurity)`; Rust with `cargo build --locked -p modsec --example t1586_before`; each completed all 12 configs. Raw inputs, stdout and limits are retained. The BEFORE focused target ran 7 existing tests and passed, which is regression execution, not a correctness assertion for the old expectations. This is participant-supplied author evidence, not an independent review or §5.1 after-verification. AFTER results are not claimed here and will be appended when the assigned run is delivered.
+
+### 已保存的公开 BEFORE 证据（作者委托；不是 §5.1 独立证据）
+
+BEFORE 证据包保存在 `evidence/before-public-v3.0.17/`，来自参与设计者 agent-3791 的报告 artifact `19842731-6e15-44ae-aafc-fc3b3f9f75d7`；源代码/输入/原始输出包为 artifact `5f85cba6-8637-4dff-91c0-a5c78f55118b`，SHA-256 为 `8093e51db2c145d801a059eb6577852a2ab8aeb82397c6bf7994daede070f4c7`。其中包括 `native.cpp`、`rust.rs`、`prepare.py`、`run.sh`、`compare.py`、共用 TSV 输入、全部 12 种配置、客户端原始输出及对照摘要。输入仅使用合成水果标签。公开来源：#816 评论 7759335859，原始公开夹具见 #798 评论 7758565028。Rust BEFORE 端点为 `a8b5e4d137cc00cc372285fc9b2c6b898fe6bb78`；测量任务基线为 `de9694fc1934a6013f7a536ad91451a98eb958bc`；包内报告记录两者仅差两个测试提交，实现 blob 相同。原版参照为已安装的 ModSecurity v3.0.17，由 `pkg-config` 和运行时 `whoAmI` 确认；官方源码包 SHA-256 和 487 文件比对均记录在证据报告中。
+
+重现命令（重新运行原始 BEFORE 端点，不是修复版）：
+
+```sh
+mkdir -p /tmp/t1586-before/product
+git archive a8b5e4d137cc00cc372285fc9b2c6b898fe6bb78 | tar -x -C /tmp/t1586-before/product
+python3 /tmp/t1586-before/prepare.py
+bash /tmp/t1586-before/run.sh > /tmp/t1586-before/execution.log 2>&1
+python3 /tmp/t1586-before/compare.py > /tmp/t1586-before/summary.txt
+(cd /tmp/t1586-before/product && cargo test -p modsec --test keyed_header_matched_name --locked --target-dir /tmp/t1586-before/target)
+```
+
+原始 `legacy-ab.native.raw` 与 `legacy-ab.rust.raw` 显示：AB 唯一双命中及两种交错输入中，原版的 `msg` 和 `logdata` 均为 B=`apple`，旧 Rust 为 A=`apple`；BA 会反转标签。仅 A/仅 B 控制一致；fresh 无直接事件。较广 `summary.txt` 记录 12 种配置、202 组合成事务、每端 1,526 条对齐 MESSAGE 记录；66 条不一致全部位于直接上下文。单选择器 none/lowercase 及控制一致。保留的 TX trace/name/value 和后续阶段观察一致；不能由此推断 replay 不一致。两客户端每次使用相同物理配置与 TSV。原版使用 `g++ -std=c++17 ... $(pkg-config --cflags --libs modsecurity)` 构建，Rust 使用 `cargo build --locked -p modsec --example t1586_before`；双方均完成全部 12 种配置。输入、原始 stdout 和局限均已保留。BEFORE 焦点目标运行了 7 个既有测试并通过，但这只是回归执行，并非旧预期正确性的断言。该证据由参与者提供，属于作者委托证据，不是独立审查或 §5.1 修复后验证。此处尚不声称 AFTER 结果，待指定运行交付后再补充。

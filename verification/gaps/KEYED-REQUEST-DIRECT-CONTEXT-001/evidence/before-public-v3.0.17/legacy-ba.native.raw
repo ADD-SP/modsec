@@ -1,0 +1,13 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	1
+PHASE	both-unique	1	1	1	1
+MESSAGE	both-unique	14656	REQUEST_HEADERS:X-Fruit-A=apple	REQUEST_HEADERS:X-Fruit-A=apple
+PHASE	only-a	1	1	1	1
+MESSAGE	only-a	14656	REQUEST_HEADERS:X-Fruit-A=apple	REQUEST_HEADERS:X-Fruit-A=apple
+PHASE	only-b	1	1	1	1
+MESSAGE	only-b	14656	REQUEST_HEADERS:X-Fruit-B=apple	REQUEST_HEADERS:X-Fruit-B=apple
+PHASE	both-interleaved	1	1	1	1
+MESSAGE	both-interleaved	14656	REQUEST_HEADERS:X-Fruit-A=apple	REQUEST_HEADERS:X-Fruit-A=apple
+PHASE	both-interleaved-reverse	1	1	1	1
+MESSAGE	both-interleaved-reverse	14656	REQUEST_HEADERS:X-Fruit-A=apple	REQUEST_HEADERS:X-Fruit-A=apple
+PHASE	fresh	1	1	1	1
