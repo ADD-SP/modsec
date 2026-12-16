@@ -1,0 +1,110 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+CONFIG	/tmp/t1802-native/configs/original.conf	53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f4420224073747265712050555422202269643a3937393830312c70686173653a312c706173732c6c6f672c6d73673a2772616d627574616e272c6c6f67646174613a2774616d6172696e64272c7365747661723a54582e636f70793d257b72556c452e6c6f67646174617d220a53656352756c652054583a636f707920224073747265712074616d6172696e6422202269643a3937393830332c70686173653a332c706173732c6c6f672c6d73673a276c617465722d72656164272c6c6f67646174613a27257b54582e636f70797d27220a
+LOAD	2	
+INPUT	hit	PUT	/orchard	rambutan
+TX	init	fruit	M	
+TX	init	copy	M	
+TX	init	follow	M	
+RETURN	connection	1
+TX	connection	fruit	M	
+TX	connection	copy	M	
+TX	connection	follow	M	
+CB	request_headers	0	979801	72616d627574616e	74616d6172696e64
+RETURN	request_headers	1
+TX	request_headers	fruit	M	
+TX	request_headers	copy	P	74616d6172696e64
+TX	request_headers	follow	M	
+RETAIN	request_headers	0	979801	72616d627574616e	74616d6172696e64
+RETURN	request_body	1
+TX	request_body	fruit	M	
+TX	request_body	copy	P	74616d6172696e64
+TX	request_body	follow	M	
+RETAIN	request_body	0	979801	72616d627574616e	74616d6172696e64
+CB	response_headers	1	979803	6c617465722d72656164	74616d6172696e64
+RETURN	response_headers	1
+TX	response_headers	fruit	M	
+TX	response_headers	copy	P	74616d6172696e64
+TX	response_headers	follow	M	
+RETAIN	response_headers	0	979801	72616d627574616e	74616d6172696e64
+RETAIN	response_headers	1	979803	6c617465722d72656164	74616d6172696e64
+RETURN	response_body	1
+TX	response_body	fruit	M	
+TX	response_body	copy	P	74616d6172696e64
+TX	response_body	follow	M	
+RETAIN	response_body	0	979801	72616d627574616e	74616d6172696e64
+RETAIN	response_body	1	979803	6c617465722d72656164	74616d6172696e64
+RETURN	logging	1
+TX	logging	fruit	M	
+TX	logging	copy	P	74616d6172696e64
+TX	logging	follow	M	
+RETAIN	logging	0	979801	72616d627574616e	74616d6172696e64
+RETAIN	logging	1	979803	6c617465722d72656164	74616d6172696e64
+END
+INPUT	miss	GET	/orchard	rambutan
+TX	init	fruit	M	
+TX	init	copy	M	
+TX	init	follow	M	
+RETURN	connection	1
+TX	connection	fruit	M	
+TX	connection	copy	M	
+TX	connection	follow	M	
+RETURN	request_headers	1
+TX	request_headers	fruit	M	
+TX	request_headers	copy	M	
+TX	request_headers	follow	M	
+RETURN	request_body	1
+TX	request_body	fruit	M	
+TX	request_body	copy	M	
+TX	request_body	follow	M	
+RETURN	response_headers	1
+TX	response_headers	fruit	M	
+TX	response_headers	copy	M	
+TX	response_headers	follow	M	
+RETURN	response_body	1
+TX	response_body	fruit	M	
+TX	response_body	copy	M	
+TX	response_body	follow	M	
+RETURN	logging	1
+TX	logging	fruit	M	
+TX	logging	copy	M	
+TX	logging	follow	M	
+END
+INPUT	repeat	PUT	/orchard	rambutan
+TX	init	fruit	M	
+TX	init	copy	M	
+TX	init	follow	M	
+RETURN	connection	1
+TX	connection	fruit	M	
+TX	connection	copy	M	
+TX	connection	follow	M	
+CB	request_headers	0	979801	72616d627574616e	74616d6172696e64
+RETURN	request_headers	1
+TX	request_headers	fruit	M	
+TX	request_headers	copy	P	74616d6172696e64
+TX	request_headers	follow	M	
+RETAIN	request_headers	0	979801	72616d627574616e	74616d6172696e64
+RETURN	request_body	1
+TX	request_body	fruit	M	
+TX	request_body	copy	P	74616d6172696e64
+TX	request_body	follow	M	
+RETAIN	request_body	0	979801	72616d627574616e	74616d6172696e64
+CB	response_headers	1	979803	6c617465722d72656164	74616d6172696e64
+RETURN	response_headers	1
+TX	response_headers	fruit	M	
+TX	response_headers	copy	P	74616d6172696e64
+TX	response_headers	follow	M	
+RETAIN	response_headers	0	979801	72616d627574616e	74616d6172696e64
+RETAIN	response_headers	1	979803	6c617465722d72656164	74616d6172696e64
+RETURN	response_body	1
+TX	response_body	fruit	M	
+TX	response_body	copy	P	74616d6172696e64
+TX	response_body	follow	M	
+RETAIN	response_body	0	979801	72616d627574616e	74616d6172696e64
+RETAIN	response_body	1	979803	6c617465722d72656164	74616d6172696e64
+RETURN	logging	1
+TX	logging	fruit	M	
+TX	logging	copy	P	74616d6172696e64
+TX	logging	follow	M	
+RETAIN	logging	0	979801	72616d627574616e	74616d6172696e64
+RETAIN	logging	1	979803	6c617465722d72656164	74616d6172696e64
+END

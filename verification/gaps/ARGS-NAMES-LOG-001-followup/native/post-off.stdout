@@ -1,0 +1,77 @@
+RUNTIME	ModSecurity v3.0.17 (Linux)
+LOAD	8
+INPUT	three	POST	/basket	guava=green&guava=gold&guava=pink
+RET	connection	1
+RET	uri	1
+RET	headers	1
+SNAP	three	headers
+MSG	0	889008	1	post_absent_headers	0
+TX	guava	0
+TX	copy	<absent>
+RET	append_body	1
+RET	body	1
+SNAP	three	body
+MSG	0	889008	1	post_absent_headers	0
+MSG	1	889002	2	guava	1
+MSG	2	889004	2	copy	1
+MSG	3	889006	2	later_one	1
+TX	guava	1
+TX	copy	1
+RET	logging	1
+SNAP	three	logging
+MSG	0	889008	1	post_absent_headers	0
+MSG	1	889002	2	guava	1
+MSG	2	889004	2	copy	1
+MSG	3	889006	2	later_one	1
+TX	guava	1
+TX	copy	1
+INPUT	fresh_miss	POST	/basket	peach=gold
+RET	connection	1
+RET	uri	1
+RET	headers	1
+SNAP	fresh_miss	headers
+MSG	0	889008	1	post_absent_headers	0
+TX	guava	0
+TX	copy	<absent>
+RET	append_body	1
+RET	body	1
+SNAP	fresh_miss	body
+MSG	0	889008	1	post_absent_headers	0
+MSG	1	889002	2	guava	1
+MSG	2	889004	2	copy	1
+MSG	3	889006	2	later_one	1
+TX	guava	1
+TX	copy	1
+RET	logging	1
+SNAP	fresh_miss	logging
+MSG	0	889008	1	post_absent_headers	0
+MSG	1	889002	2	guava	1
+MSG	2	889004	2	copy	1
+MSG	3	889006	2	later_one	1
+TX	guava	1
+TX	copy	1
+INPUT	fresh_three	POST	/basket	guava=green&guava=gold&guava=pink
+RET	connection	1
+RET	uri	1
+RET	headers	1
+SNAP	fresh_three	headers
+MSG	0	889008	1	post_absent_headers	0
+TX	guava	0
+TX	copy	<absent>
+RET	append_body	1
+RET	body	1
+SNAP	fresh_three	body
+MSG	0	889008	1	post_absent_headers	0
+MSG	1	889002	2	guava	1
+MSG	2	889004	2	copy	1
+MSG	3	889006	2	later_one	1
+TX	guava	1
+TX	copy	1
+RET	logging	1
+SNAP	fresh_three	logging
+MSG	0	889008	1	post_absent_headers	0
+MSG	1	889002	2	guava	1
+MSG	2	889004	2	copy	1
+MSG	3	889006	2	later_one	1
+TX	guava	1
+TX	copy	1

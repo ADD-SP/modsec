@@ -1,0 +1,4 @@
+PASS: 72 accepted groups, 5 known action-error groups; 216 fresh transactions
+PASS: all effective msg getters, ordered host callbacks, retained messages/data, staged returns and PUT/GET/PUT known answers
+PASS: exact EOF/LF/CRLF concatenation across 27 nested and 9 minimal root groups; complete quote controls unchanged
+PASS: terminal declaration source file/start-line, retained provenance; included unknown-action diagnostics name physical child line 2

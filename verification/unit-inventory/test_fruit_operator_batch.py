@@ -14,6 +14,83 @@ import extract
 
 
 class MeasuredFruitBatchKat(unittest.TestCase):
+    def test_operator_expectation_does_not_erase_measured_streq(self):
+        """Actual discovery, adapter, projection and pairing with canned protocol output."""
+        import json
+        from unittest.mock import patch
+
+        cases = [
+            {"type":"op", "name":"streq", "input":"pear", "param":"pear", "ret":1},
+            {"type":"op", "name":"streq", "input":"plum", "param":"pear", "ret":0},
+            {"type":"op", "name":"streq", "input":"kiwi", "param":"kiwi"},
+            {"type":"op", "name":"streq", "input":"mango", "param":"mango", "ret":"yes"},
+        ]
+        snapshots = {"operators/fruit-kat.json": json.dumps(cases).encode()}
+        batch = fruit_operator_batch.fruit_batch_ledger.discover(snapshots)
+        try:
+            # Fabricated scalar responses at the component protocol boundary;
+            # no Rust executable, reference binary, or external command runs.
+            canned = b"".join(
+                f"id:operators:operators/fruit-kat.json#{i}\tobserved\t{int(i != 1)}\n".encode()
+                for i in range(4))
+            rows = fruit_operator_batch._rust_rows(batch["bindings"], canned_output=canned)
+            self.assertEqual([r["observation"] for r in rows], [True, False, True, True])
+            self.assertEqual([r["assertion"] for r in rows], ["pass", "pass", "unavailable", "unavailable"])
+            # Pair through both public reporting layers. Native is an inert
+            # scalar canned counterpart; it asserts no real native execution.
+            native = copy.deepcopy(rows)
+            for row in native:
+                row["raw_response_base64"] = row["raw_response_base64"]
+            streams = {}
+            for side, producer in (("native", paired_report.PRODUCERS["native"]),
+                                   ("rust", paired_report.PRODUCERS["rust"])):
+                streams[side] = {"side": side, "producer": producer,
+                    "source_sha256": "per-row", "rows": native if side == "native" else rows}
+            result = paired_report.report(batch["discovery"], streams["native"], streams["rust"])
+            self.assertEqual([x["status"] for x in result["comparisons"]], ["compared"] * 4)
+            for index in (2, 3):
+                row = result["comparisons"][index]["rust"]
+                self.assertTrue(row["measurement_valid"])
+                self.assertFalse(row["expected_assertion_valid"])
+                self.assertEqual(row["operator_comparison"]["expectation_status"], "missing" if index == 2 else "invalid")
+        finally:
+            batch["_temporary_directory"].cleanup()
+
+    def test_mutated_source_metadata_cannot_pass_through_pair_report(self):
+        """The consumer rejects a forged source digest on an otherwise valid row."""
+        import json
+
+        cases = [{"type": "op", "name": "streq", "input": "pear",
+                  "param": "pear", "ret": 1}]
+        batch = fruit_operator_batch.fruit_batch_ledger.discover({
+            "operators/fruit-meta.json": json.dumps(cases).encode()})
+        try:
+            canned = b"id:operators:operators/fruit-meta.json#0\tobserved\t1\n"
+            rust_rows = fruit_operator_batch._rust_rows(batch["bindings"], canned_output=canned)
+            rust_rows[0]["source_sha256"] = "0" * 64  # synthetic metadata mutation
+            native_rows = copy.deepcopy(rust_rows)
+            for rows in (native_rows, rust_rows):
+                # Preserve a valid counterpart, so only Rust's mutated metadata
+                # is responsible for the failed pair.
+                rows[0]["source_sha256"] = batch["bindings"][0]["source_sha256"]
+            rust_rows[0]["source_sha256"] = "0" * 64
+            streams = {
+                "native": {"side": "native", "producer": paired_report.PRODUCERS["native"],
+                           "source_sha256": "per-row", "rows": native_rows},
+                "rust": {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                         "source_sha256": "per-row", "rows": rust_rows},
+            }
+            result = paired_report.report(batch["discovery"], streams["native"], streams["rust"])
+            comparison = result["comparisons"][0]
+            self.assertEqual(comparison["status"], "unavailable")
+            self.assertIsNone(comparison["actuals_equal"])
+            rust = comparison["rust"]
+            self.assertEqual(rust["status"], "unreliable")
+            self.assertFalse(rust["measurement_valid"])
+            self.assertEqual(result["accounting"]["paired_cases"], 0)
+        finally:
+            batch["_temporary_directory"].cleanup()
+
     def test_decoder_to_paired_ledger_rejects_repeated_first_frame(self):
         """Exercise the real frame decoder and final ledger with a synthetic transport."""
         import json
