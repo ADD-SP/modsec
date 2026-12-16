@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: rules/fresh_literal.conf. Line: 4. Column: 36. syntax error, unexpected Id "

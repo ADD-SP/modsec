@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized] target(s) in 0.14s
+     Running tests/dynamic_string_operands.rs (target/debug/build/modsec/e0cef158306bbb6c/out/dynamic_string_operands-e0cef158306bbb6c)
+
+running 11 tests
+test absent_non_tx_operand_reference_still_errors ... ok
+test absent_tx_operand_expands_empty_only_during_request_matching ... ok
+test absent_tx_operand_boundary_matches_explicit_empty_value ... ok
+test chain_operand_uses_latest_transformed_link_and_is_chain_local ... ok
+test chain_matched_name_operand_uses_latest_candidate_name ... ok
+test missing_and_empty_tx_macros_follow_byte_expansion_and_negation ... ok
+test public_word_and_strmatch_operators_support_negation_and_dynamic_rhs ... ok
+test request_method_macro_expands_in_dynamic_string_operand ... ok
+test request_string_operands_expand_current_transaction_tx_bytes ... ok
+test successful_chain_continuation_expands_prior_match_value ... ok
+test shared_native_three_link_fixture_runs_unchanged_in_rust ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
