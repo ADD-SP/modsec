@@ -1986,7 +1986,7 @@ pub(super) fn request_headers(
                                 .then(|| rule.logdata.as_deref().map(str::as_bytes))
                                 .flatten(),
                                 rule_revision: rule.revision.as_deref().map(str::as_bytes),
-                                rule_id: Some(rule.id),
+                                rule_id: (rule.id != 0).then_some(rule.id),
                                 duration_start: Some(process_cpu_start),
                             },
                         )?;
@@ -2010,7 +2010,7 @@ pub(super) fn request_headers(
                                     .then(|| rule.logdata.as_deref().map(str::as_bytes))
                                     .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
-                                    rule_id: Some(rule.id),
+                                    rule_id: (rule.id != 0).then_some(rule.id),
                                     duration_start: Some(process_cpu_start),
                                 },
                             )?;
@@ -2146,7 +2146,7 @@ pub(super) fn request_headers(
                         .transpose()
                 };
             Some(crate::RuleMessage {
-                rule_id: rule.id,
+                rule_id: rule.inventory_declared_id,
                 message: expand_message(
                     &rule
                         .action_update_message
@@ -2673,7 +2673,7 @@ pub(super) fn request_headers(
                                     .then(|| rule.logdata.as_deref().map(str::as_bytes))
                                     .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
-                                    rule_id: Some(rule.id),
+                                    rule_id: (rule.id != 0).then_some(rule.id),
                                     duration_start: Some(process_cpu_start),
                                 },
                             )?;
@@ -2857,7 +2857,7 @@ pub(super) fn request_headers(
                                         .then(|| rule.logdata.as_deref().map(str::as_bytes))
                                         .flatten(),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
-                                        rule_id: Some(rule.id),
+                                        rule_id: (rule.id != 0).then_some(rule.id),
                                         duration_start: Some(process_cpu_start),
                                     },
                                 )?;
@@ -2917,7 +2917,7 @@ pub(super) fn request_headers(
                         let event = crate::TxDeletion {
                             transaction_id,
                             phase,
-                            rule_id: Some(rule.id),
+                            rule_id: (rule.id != 0).then_some(rule.id),
                             name: &name,
                         };
                         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

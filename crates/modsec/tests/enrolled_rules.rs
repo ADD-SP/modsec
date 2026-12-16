@@ -67,3 +67,18 @@ fn inventories_retained_groups_not_markers_or_chain_members() {
     assert_eq!(fresh.enrolled_rules().count(), 0);
     assert_eq!(rules.enrolled_rules().count(), 2);
 }
+
+#[test]
+fn standalone_action_without_id_is_retained_and_runs_without_visible_identity() {
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"phase:1,pass,log,msg:'fruit action',setvar:TX.fruit=pear\"\n").unwrap();
+    let entries: Vec<_> = rules.enrolled_rules().collect();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].kind, EnrolledRuleKind::SecAction);
+    assert_eq!(entries[0].declared_id, None);
+    let mut tx = rules.transaction(modsec::Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap().map(|v| String::from_utf8_lossy(v).into_owned()).as_deref(), Some("pear"));
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 1);
+    assert_eq!(messages[0].rule_id, None);
+}

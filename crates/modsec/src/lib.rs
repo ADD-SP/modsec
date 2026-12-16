@@ -3993,7 +3993,7 @@ pub struct ResponseBodySubmission {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
-    pub rule_id: RuleId,
+    pub rule_id: Option<RuleId>,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -4117,9 +4117,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .zip(&mut self.message_contexts[first_new..])
         {
-            context.origin =
-                self.ruleset
-                    .rule_origin(message.rule_id)
+            context.origin = message.rule_id
+                .and_then(|id| self.ruleset.rule_origin(id))
                     .map(|origin| RuleMessageOrigin {
                         path: origin.path().to_path_buf(),
                         line: origin.line(),
@@ -5349,7 +5348,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let context = &self.message_contexts[occurrence];
             if let Err(error) = self.write_debug_event(&format!(
                 "message_retained:phase:{}:rule:{}:occurrence:{}",
-                context.phase, message.rule_id, occurrence
+                context.phase, message.rule_id.map_or_else(|| "none".to_owned(), |id| id.to_string()), occurrence
             )) {
                 debug_write_error.get_or_insert(error);
             }
