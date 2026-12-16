@@ -692,7 +692,19 @@ pub(super) fn request_headers(
                                     })
                                     .collect::<Vec<_>>()
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("RULE:rev")
+                        let candidate_values = if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS")
+                        {
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(
+                                    request
+                                        .response_headers()
+                                        .map_or(0, |headers| headers.len())
+                                        .to_string()
+                                        .into_bytes(),
+                                ),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("RULE:rev")
                             || selector.eq_ignore_ascii_case("RULE.rev")
                         {
                             rule.revision.as_ref().map(|revision| {
@@ -945,7 +957,17 @@ pub(super) fn request_headers(
                                 },
                             )
                         };
-                        if let Some(values) = candidate_values {
+                        if let Some(mut values) = candidate_values {
+                            if selectors
+                                .iter()
+                                .any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS"))
+                                && selector.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                        && !key.is_empty()
+                                })
+                            {
+                                values.reverse();
+                            }
                             // v3.0.17's bare query collection evaluator groups
                             // repeated names at the first occurrence of each
                             // name, while preserving values within each group.
@@ -1132,6 +1154,9 @@ pub(super) fn request_headers(
                                             name.extend_from_slice(key);
                                             name
                                         }
+                                        _ if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") => {
+                                            b"RESPONSE_HEADERS".to_vec()
+                                        }
                                         _ => selector.as_bytes().to_vec(),
                                     };
                                     // For a bare header collection, the native
@@ -1152,7 +1177,9 @@ pub(super) fn request_headers(
                                                 && !key.is_empty()
                                         });
                                     if effective_match
-                                        && (matched_context.is_none()
+                                        && (selectors.iter().any(|target| {
+                                            target.eq_ignore_ascii_case("&RESPONSE_HEADERS")
+                                        }) || matched_context.is_none()
                                             || (ordinary_keyed_request_value
                                                 && keyed_request_context_selector
                                                     .is_none_or(|prior| selector_index > prior))
