@@ -53,8 +53,8 @@ fn log_controls_with_arguments_are_rejected_as_typed_load_errors() {
 #[test]
 fn log_controls_still_apply_to_sec_rule_targets_in_either_order() {
     for (id, declared, updated, retained) in [
-        (42395, "log", "nolog", false),
-        (42396, "nolog", "log", true),
+        (42395, "log", "nolog", true),
+        (42396, "nolog", "log", false),
     ] {
         for directive_first in [true, false] {
             let update = format!("SecRuleUpdateActionById {id} \"{updated}\"\n");
@@ -76,6 +76,42 @@ fn log_controls_still_apply_to_sec_rule_targets_in_either_order() {
             );
         }
     }
+}
+
+#[test]
+fn log_and_logdata_updates_apply_when_the_target_uses_defaults() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42399 \"msg:'fruit-event',logdata:'pear-data',log\"\n",
+            "SecAction \"id:42399,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let event = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 42399);
+    assert_eq!(
+        event.and_then(|message| message.message.as_deref()),
+        Some("fruit-event")
+    );
+    assert_eq!(
+        event.and_then(|message| message.logdata.as_deref()),
+        Some("pear-data")
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42400 \"msg:'fruit-event',nolog\"\n",
+            "SecAction \"id:42400,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().all(|message| message.rule_id != 42400));
 }
 
 #[test]

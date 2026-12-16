@@ -433,6 +433,7 @@ pub(super) fn compile(
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut explicit_logdata_ids = std::collections::HashSet::new();
+    let mut explicit_log_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -922,6 +923,7 @@ pub(super) fn compile(
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut explicit_log = false;
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
@@ -959,8 +961,10 @@ pub(super) fn compile(
                         // used by SecRule.
                     } else if action == "log" {
                         log = true;
+                        explicit_log = true;
                     } else if action == "nolog" {
                         log = false;
+                        explicit_log = true;
                     } else if action == "auditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
@@ -1277,6 +1281,12 @@ pub(super) fn compile(
                 // populated and checked only for conditional SecRule entries.
                 if id == 0 || !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
+                }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
+                }
+                if logdata.is_some() {
+                    explicit_logdata_ids.insert(id);
                 }
                 rules.push(Rule {
                     condition: RuleCondition::Always,
@@ -2663,6 +2673,9 @@ pub(super) fn compile(
                 if message.is_some() {
                     explicit_message_ids.insert(id);
                 }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
+                }
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
@@ -2720,10 +2733,6 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    let mut action_update_counts = std::collections::HashMap::new();
-    for (rule_id, ..) in &action_updates {
-        *action_update_counts.entry(*rule_id).or_insert(0usize) += 1;
-    }
     for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates
     {
@@ -2733,15 +2742,9 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
-            // v3.0.17 accepts these actions on SecAction, but they do not
-            // change SecAction event retention. Keep the update effective for
-            // ordinary SecRule declarations only.
-            let updates_sec_rule = rule.inventory_kind != Some(crate::EnrolledRuleKind::SecAction);
-            // Native v3.0.17 leaves the declared log setting alone when an
-            // ID has multiple action-update directives; a single directive
-            // can change ordinary SecRule retention.
-            if updates_sec_rule
-                && action_update_counts.get(&rule_id) == Some(&1)
+            // Declared log/nolog actions take precedence. Updates can change
+            // the default logging setting when no explicit declaration exists.
+            if !explicit_log_ids.contains(&rule_id)
                 && let Some(log) = log
             {
                 rule.log = log;
@@ -2760,7 +2763,7 @@ pub(super) fn compile(
             {
                 rule.severity = Some(severity);
             }
-            if updates_sec_rule && let Some(logdata) = logdata {
+            if let Some(logdata) = logdata {
                 // Action-update logdata is a runtime overlay: declaration-time
                 // values retain precedence, while an omitted value is supplied
                 // by the last matching update.

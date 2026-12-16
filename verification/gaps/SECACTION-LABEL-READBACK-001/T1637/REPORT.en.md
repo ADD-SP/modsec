@@ -22,7 +22,7 @@ Exact client build/run commands are in [commands-after.txt](commands-after.txt).
 
 ## Action-update logging follow-up (PR #864)
 
-The paired observations showed that SecAction `log`/`nolog` action updates do not change its declared event-retention behavior, and updated `logdata` does not replace declared SecAction event data. The follow-up also measured that on SecRule, a single action-update directive can change retention, while multiple action-update directives for one ID preserve the declaration's logging setting; updated message values still apply in directive order. The engine preserves these distinctions. Permanent regressions cover the SecAction truth table and both directive positions, declared event data, SecRule single and repeated update controls, and typed rejection of argument-bearing `log`/`nolog`.
+The paired observations showed that explicitly declared `log`/`nolog` takes precedence over an action update for both SecAction and SecRule. With no explicit logging action, an update can change the default logging behavior. Explicitly declared `logdata` takes precedence; absent declaration allows updated event data. The engine preserves these distinctions. Permanent regressions cover both directive positions, explicit and default logging, declared and updated event data, SecRule controls, and typed rejection of argument-bearing `log`/`nolog`.
 
 ### Exact paired post-fix run
 
