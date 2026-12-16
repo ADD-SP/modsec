@@ -48,3 +48,5 @@ SecRule REQUEST_METHOD "@streq GET" "id:98642,phase:1,pass,log,msg:'pear!#1"
 ```
 
 永久 Rust 回归保留此精确输入，并测试内存/文件加载、EOF/LF/CRLF、匹配/不匹配/新鲜 GET、保留消息字节、闭合消息及后续声明控制。PR #818 当前作者 head `3fa55ee9a74e5f155923a811d9fb1f45e70f2022` 的修复依据内容结束位置来源信息恢复终止物理后缀，只允许空、LF 或 CRLF；不会把逻辑 EOF 当作文档 EOF，也不会接纳后续声明。等价代码版本 `2043a347750621631f4ccebeef7683a90c4b25c0` 的 `cargo test --workspace --locked`、`cargo clippy -p modsec --all-targets --locked -- -D warnings` 和 7 项聚焦集成测试通过。`cargo +nightly fmt --all -- --check` 仍因未改动的 `action_list.rs`、`compile.rs` 格式问题失败；本次触及的回归文件已格式化。参与式测量不等于独立审查或验证。范围仍仅限普通终止消息文本，不声称所有标点或 SecLang 等价；等待独立当前 head 审查与验证前，Gap 保持 OPEN。
+
+可读的补充测量材料存于 `verification/gaps/evidence/T-1563-pear/`：七个精确输入及哈希、公开原生/Rust 客户端源码、原始客户端输出和成对结果（`comparison.tsv`）。不含可执行文件；源码版本、构建命令和局限见其 README。

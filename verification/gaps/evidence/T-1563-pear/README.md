@@ -1,0 +1,9 @@
+# T-1563 supplementary pear!#1 evidence
+
+Participating public-v3.0.17 comparison only; not independent review or acceptance. Exact product revision tested: `ad54ad3883aefaed7f13abef04568e9f271184b1`. The previous-main parent was not run in this supplement. Native source/runtime report and full commands: artifact `930755ff-4adc-4e8c-9c2e-1317d101ed02`; complete archive SHA-256 `63f1030071c77fef3ca42aa01770f8e0798870e967eb77b6826f3cbd7ddfed09`.
+
+Files here are readable text: original fixture bytes (`fixtures/`, with hex/SHA-256 in `fixtures.json`), unmodified public clients (`native.cpp`, `fruit.rs`), raw stdout/stderr (`native-raw/`, `rust-raw/`), and paired checked-field classifications (`comparison.tsv`). `source-hashes.txt` records integrity. No executables or binaries are included.
+
+Reproduction commands from the archived run: native `g++ -std=c++17 -O2 -Wall -Wextra -Werror native.cpp -o /tmp/pear-native $(pkg-config --cflags --libs modsecurity)`; Rust consumer build `env RUSTFLAGS='-D warnings' cargo build --locked --offline -p modsec --example fruit_pair --target-dir /tmp/pear-target` from an exported checkout at the stated revision. Then run each fixture in memory and file modes with the two clients. The exact original `run.sh` and complete environment / raw command transcript remain in the report artifact, rather than checked in as an executable script.
+
+Native accepts all seven files; measured Rust at the stated revision rejects open LF/CRLF in both modes and accepts the other five. Both sides accept closed-label and closed-following controls. For the open message, native retains the closing outer quote and exact LF/CRLF bytes. Native and Rust compare match/miss/fresh transactions on jointly accepted cases; see report for counts, fields and limitations. This bounded evidence does not establish arbitrary punctuation or general syntax equivalence.
