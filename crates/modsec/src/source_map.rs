@@ -192,8 +192,49 @@ impl<'a> SourceMap<'a> {
         if let Some(record) = pending {
             out.push(record);
         }
-        out
+        // Native v3.0.17's bare metadata operand is a single free-text field:
+        // when another bare action-update directive immediately follows, its
+        // physical bytes are part of that operand, not another directive.
+        // Keep this narrowly within the generated statement stream; quoted
+        // operands and other declaration kinds retain their normal boundaries.
+        let mut merged: Vec<LogicalLine> = Vec::with_capacity(out.len());
+        for line in out {
+            let joins_update = merged.last().is_some_and(|previous| {
+                bare_action_update(previous.text()) && bare_action_update(line.text())
+            });
+            if joins_update {
+                let previous = merged.last_mut().expect("checked above");
+                let gap_start = previous.origins.last().map_or(previous.start, |v| v + 1);
+                previous.text.push_str(&self.source[gap_start..line.start]);
+                previous.origins.extend(gap_start..line.start);
+                previous.text.push_str(&line.text);
+                previous.origins.extend(line.origins);
+                previous.eof_origin = line.eof_origin;
+                previous.record_end = line.record_end;
+            } else {
+                merged.push(line);
+            }
+        }
+        merged
     }
+}
+
+fn bare_action_update(text: &str) -> bool {
+    let Some((name, rest)) = text.split_once(char::is_whitespace) else {
+        return false;
+    };
+    if !name.eq_ignore_ascii_case("SecRuleUpdateActionById") {
+        return false;
+    }
+    let mut fields = rest.split_whitespace();
+    let _id = fields.next();
+    fields.next().is_some_and(|action| {
+        ["msg:", "tag:"].iter().any(|prefix| {
+            action
+                .get(..prefix.len())
+                .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+        })
+    })
 }
 
 fn signature_quote_open(text: &str) -> bool {

@@ -120,7 +120,7 @@ peg::parser! {
         // the outer action-list field; semantic support is checked later.
         rule bare_metadata_action() =
             ("msg:" / "MSG:" / "Msg:" / "tag:" / "TAG:" / "Tag:")
-            (![' ' | '\t' | '\r' | '\n' | '#'] [_])*
+            (!['#'] [_])*
         rule action_field() = quoted() / bare_metadata_action()
         // A target field may be a single double-quoted list. Its own
         // delimiters belong to this envelope; separators are parsed later.
@@ -430,7 +430,7 @@ pub(crate) fn parse_action_update_with_boundary(
         statement::action_update(input).map_err(|e| ParseError {
             offset: parser_byte_offset(input, e.location.column).min(source.len()),
         })?;
-    let action = &source[action_start..action_end];
+    let action = &source[action_start..action_end.min(source.len())];
     if !at_physical_eof && !action.starts_with('"') {
         return Err(ParseError { offset: action_end });
     }
