@@ -235,3 +235,16 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 同一实例观测还携带 `raw_aggregates`，仅含该生产者输出且通过校验的允许字段原始词元（Rust 的 `load`、`receipts`、`id_buckets`；native 的 `profile_loaded`、`marker_placements`，以及共同汇总和设置字段）。类型化字段保持原样。两端阶段统计均为有效直方图不含无效 phase，因此满足 `sum(bins) + invalid_phase == groups`；无效 phase 仍保留且不影响该恒等式。未知输出词元及其他进程输出不会保留。Native 读取回执/认证仍不可用。
 
 当前固定 profile 的精确原始汇总字段及旧 native 投影/摘要的协调说明，见相邻 `verification/enrollment-readback/README.md` 及其中文版：历史 `0,0,182,294,43,105,13` / `85aa…` 来自 `eb6b1ef8` 之前按生命周期 phase 编号的 probe；本次运行两端均发出 `0,182,294,43,105,13,0` 和 `037e…` 摘要。该结论由源码投影变更支持，不是推断行为一致。
+# 配对报告的期望覆盖范围
+
+`paired_report.py` 当前仅评估 `log.expect_id(s)` 与
+`log.no_expect_id(s)`。其他原始期望类别及未知 log 谓词会保留为
+`not_evaluated`；混合期望会得到 `partial_pass` 或 `partial_fail`，不会被当作
+完整断言结论。空或缺失的断言不可用。完整阶段仍要求两个生产方均有唯一且完整的
+观察记录，并且所有记录均可关联。旧报告只是观测子集，不代表原始测试阶段完整通过。
+
+运行手工构造的确定性控制：
+
+```sh
+cd verification/crs_offline && python -m unittest test_paired_report
+```

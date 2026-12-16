@@ -239,6 +239,29 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(result["run_status"], "incomplete")
         self.assertEqual(result["rows"][1]["native"], [])
 
+    def test_mixed_supported_and_unrecognized_expectations_are_not_full_pass(self):
+        inv = inventory()
+        stages = inv["files"][0]["tests"][0]["stages"]
+        stages[:] = [stages[0]]
+        stages[0]["expectation"] = {"log": {"expect_id": 41}, "headers": {"x": "y"}}
+        result = paired_report(inv, [observation("native", 0, [41])], [])
+        row = result["rows"][0]
+        self.assertEqual(row["native_vs_expected"], "partial_pass")
+        self.assertEqual(next(a for a in row["native"][0]["assertions"] if a["predicate"] == "headers")["disposition"], "not_evaluated")
+        self.assertEqual(result["run_status"], "incomplete")
+
+    def test_unknown_log_predicate_and_empty_expectation_are_explicit(self):
+        inv = inventory()
+        stages = inv["files"][0]["tests"][0]["stages"]
+        stages[:] = [stages[0]]
+        stages[0]["expectation"] = {"log": {"expect_id": 41, "message": "fruit"}}
+        row = paired_report(inv, [observation("native", 0, [41])], [])['rows'][0]
+        self.assertEqual(row["native_vs_expected"], "partial_pass")
+        self.assertEqual(next(a for a in row["native"][0]["assertions"] if a["predicate"] == "message")["reason"], "unsupported_log_predicate")
+        stages[0]["expectation"] = {}
+        row = paired_report(inv, [observation("native", 0, [41])], [])['rows'][0]
+        self.assertEqual(row["native_vs_expected"], "unavailable")
+
     def test_unaccounted_extra_source_entries_prevent_pass_and_remain_traceable(self):
         inv = inventory()
         inv["files"][0]["tests"][0]["stages"] = [inv["files"][0]["tests"][0]["stages"][0]]

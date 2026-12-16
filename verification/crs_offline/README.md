@@ -416,3 +416,18 @@ The earlier #768 implementation joined the measured process/load identities but 
 Run the exact-format synthetic KATs with `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'` and association regressions with `python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`. The KATs exercise complete Rust and native client records and missing, malformed, duplicate, and contradictory-field negatives. The retained §5.5 record is `verification/gaps/T1050-startup-aggregate-retention.md`. Actual joined output is restricted to the reviewed fixed-profile startup load-only clients; no scenario content or transactions are read or run.
 
 Each same-instance observation now also carries `raw_aggregates`, containing only the validated original lexemes for the allowlisted fields emitted by that producer (`load`, `receipts`, `id_buckets` for Rust; `profile_loaded` and `marker_placements` for native, plus the shared aggregates and settings). Typed fields remain unchanged. Phase accounting follows both producers: valid histogram bins exclude invalid phases, so `sum(bins) + invalid_phase == groups`; invalid phases are preserved and do not invalidate this accounting identity. Unknown output tokens and other process output are never retained. Native read receipts/authentication remain unavailable. The exact current fixed-profile fields and reconciliation of the earlier native projection/digest are documented in both adjacent `verification/enrollment-readback/README.md` language versions: historical `0,0,182,294,43,105,13` / `85aa…` belonged to the pre-`eb6b1ef8` lifecycle-phase probe, while this run emits `0,182,294,43,105,13,0` and digest `037e…` on both producers. This is source-backed projection history, not an inferred parity claim.
+# Paired report expectation coverage
+
+`paired_report.py` currently evaluates only `log.expect_id(s)` and
+`log.no_expect_id(s)`. Other original expectation families and unknown log
+predicates are retained as `not_evaluated`; a mixture yields `partial_pass` or
+`partial_fail`, never a full assertion verdict. An empty or absent assertion
+set is unavailable. Full stage completeness still requires a unique complete
+observation from each producer and attributable records. Legacy output remains
+a reporting subset, not evidence that an original suite stage fully passed.
+
+Run deterministic hand-built controls with:
+
+```sh
+cd verification/crs_offline && python -m unittest test_paired_report
+```

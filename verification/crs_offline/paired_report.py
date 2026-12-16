@@ -78,12 +78,25 @@ def _key(row: object) -> tuple[object, ...] | None:
 
 def _assertions(expectation: object, actual: object) -> list[dict[str, Any]]:
     if not isinstance(expectation, dict):
-        return []
+        return [{"predicate": "$expectation", "disposition": "malformed", "reason": "expectation_not_mapping"}]
     log = expectation.get("log")
-    if not isinstance(log, dict):
-        return []
-    result = []
-    for name in ("expect_id", "expect_ids", "no_expect_id", "no_expect_ids"):
+    result: list[dict[str, Any]] = []
+    # Only these original log predicates are evaluated by this reporter. Record
+    # every other expectation family explicitly; never let a supported `log`
+    # predicate hide an unevaluated condition.
+    for name in expectation:
+        if name != "log":
+            result.append({"predicate": str(name), "disposition": "not_evaluated",
+                           "reason": "unsupported_expectation_family"})
+    if "log" in expectation and not isinstance(log, dict):
+        result.append({"predicate": "log", "disposition": "malformed", "reason": "log_expectation_not_mapping"})
+    if isinstance(log, dict):
+      recognized = {"expect_id", "expect_ids", "no_expect_id", "no_expect_ids"}
+      for name in log:
+        if name not in recognized:
+            result.append({"predicate": str(name), "disposition": "not_evaluated",
+                           "reason": "unsupported_log_predicate"})
+      for name in ("expect_id", "expect_ids", "no_expect_id", "no_expect_ids"):
         if name not in log:
             continue
         raw = log[name]
@@ -94,6 +107,12 @@ def _assertions(expectation: object, actual: object) -> list[dict[str, Any]]:
             passed = (present if name.startswith("expect") else not present)
             result.append({"predicate": name, "index": index, "expected": expected,
                            "disposition": ("passed" if passed else "failed") if valid else "malformed"})
+      if not result:
+        result.append({"predicate": "$expectation", "disposition": "not_evaluated",
+                       "reason": "no_supported_assertions"})
+    elif not expectation:
+        result.append({"predicate": "$expectation", "disposition": "not_evaluated",
+                       "reason": "empty_expectation"})
     return result
 
 
@@ -221,8 +240,8 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
     # but never let otherwise successful pairs hide either class.
     unaccounted = bool(malformed["native"] or malformed["rust"] or
                        unmatched["native"] or unmatched["rust"])
-    complete = bool(rows) and not unaccounted and all(row["native_vs_expected"] != "unavailable" and
-                                  row["rust_vs_expected"] != "unavailable" and
+    complete = bool(rows) and not unaccounted and all(row["native_vs_expected"] in {"pass", "fail"} and
+                                  row["rust_vs_expected"] in {"pass", "fail"} and
                                   row["observed_behavior_agreement"] != "unavailable" for row in rows)
     passed = complete and all(row["native_vs_expected"] == "pass" and row["rust_vs_expected"] == "pass"
                               and row["observed_behavior_agreement"] == "equal" for row in rows)
@@ -238,4 +257,9 @@ def _verdict(assertions: list[dict[str, Any]], observations: list[dict[str, Any]
     dispositions = [item["disposition"] for item in assertions]
     if "malformed" in dispositions:
         return "malformed"
+    if "not_evaluated" in dispositions:
+        evaluated = [item for item in dispositions if item in {"passed", "failed"}]
+        if not evaluated:
+            return "unavailable"
+        return "partial_pass" if all(item == "passed" for item in evaluated) else "partial_fail"
     return "pass" if all(item == "passed" for item in dispositions) else "fail"
