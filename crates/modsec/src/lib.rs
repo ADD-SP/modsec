@@ -4628,19 +4628,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
         if upper == b"RESPONSE_CONTENT_TYPE" {
-            let Some(headers) = self.request.response_headers() else {
+            let Some(_headers) = self.request.response_headers() else {
                 return Ok(None);
             };
-            let value = headers
-                .iter()
-                .rfind(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                .map(|header| {
-                    header
-                        .value
-                        .split(|byte| *byte == b';')
-                        .next()
-                        .unwrap_or_default()
-                })
+            let value = self
+                .request
+                .response_content_type()
                 .unwrap_or_default();
             return Ok(Some(vec![VariableValue {
                 key: None,
