@@ -5,6 +5,27 @@ use crate::{
     StringOperator,
 };
 
+/// The native action lexer treats an unquoted second equals sign as the start
+/// of another action. Keep this check scoped to literal ordinary TX values;
+/// macro-expanded values are parsed by a different runtime grammar.
+fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
+    let Some(tail) = expression
+        .get(..10)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+        .map(|_| &expression[10..])
+    else {
+        return false;
+    };
+    let Some(separator) = tail.iter().position(|byte| *byte == b'=') else {
+        return false;
+    };
+    let value = &tail[separator + 1..];
+    !value.windows(2).any(|window| window == b"%{")
+        && value.contains(&b'=')
+        && !value.contains(&b'\'')
+        && !value.contains(&b'"')
+}
+
 fn is_plain_string_count_family(selector: &str) -> bool {
     let family = selector.split(':').next().unwrap_or("");
     [
@@ -1074,6 +1095,14 @@ pub(super) fn compile(
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
+                        if !argument.unwrap_or("").starts_with(['\'', '"'])
+                            && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
+                        }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -1789,6 +1818,14 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
+                        if !value.unwrap_or("").starts_with(['\'', '"'])
+                            && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
+                        }
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
