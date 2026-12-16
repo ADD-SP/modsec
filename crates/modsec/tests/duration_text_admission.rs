@@ -44,7 +44,12 @@ fn empty_rule_macro_members_are_rejected_only_in_retained_text() {
             assert!(error.to_string().contains("RULE macro member"));
         }
         for spelling in ["%{RULE}", "%{RULE:custom}", "%{RULE.custom}"] {
-            assert!(Engine.load(&format!("SecRuleEngine On\n{}", rule(field, spelling))).is_ok(), "{spelling}");
+            assert!(
+                Engine
+                    .load(&format!("SecRuleEngine On\n{}", rule(field, spelling)))
+                    .is_ok(),
+                "{spelling}"
+            );
         }
     }
     // The condition is deliberately not a blanket selector validation.
