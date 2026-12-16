@@ -83,6 +83,10 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
         let rendezvous = Arc::new(std::sync::Barrier::new(2));
         let worker_barrier = Arc::clone(&rendezvous);
         let worker = scope.spawn(move || {
+            // Rendezvous before fallible checks so a failing assertion cannot
+            // strand the parent on the barrier. Both generations then proceed
+            // concurrently through their remaining phases.
+            worker_barrier.wait();
             assert_eq!(
                 old_tx.request_body().unwrap().as_ptr() as usize,
                 request_body_ptr
@@ -100,7 +104,6 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
                 response_body_ptr
             );
             assert_eq!(old_tx.request_body().unwrap(), &request_body);
-            worker_barrier.wait();
             assert_eq!(
                 old_tx.request_headers()[0].name.as_ptr() as usize,
                 request_header_name_ptr
