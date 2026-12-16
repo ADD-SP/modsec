@@ -280,3 +280,7 @@ python -m unittest discover -s . -p 'test_producer_conversion.py'
 当前原生 transcript 转换按序保留每条提供的 `RETAIN` 记录为 `stored_messages`，包含规则 ID、事务 ID、阶段及原始消息十六进制字节。`actual_ordered_ids` 仍保持既有的仅按 ID 投影/判断。回调 `log` 记录仍单独置于 `callback_logs`；转换器不声称回调与保留通道等价。会验证十六进制记录格式，并保留空字节。这仅是 transcript 转换证据，不认证 producer，也不推断未记录的 Rust 侧行为。见 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md`。
 
 此前披露的宽范围 discovery 中有三个失败，超出本专项检查范围。测试版本、测试名称、命令/环境限制及未知原因作为未解决验证问题记录在 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md` 中；这些失败不计入套件成绩，本次受限后续工作未重跑。
+
+### 显式提供的可选保留消息标签
+
+`convert_rust(raw, source, retained_messages=...)` 仅接受调用方明确提供的惰性数据记录序列（`stage_ordinal`、`position`、`phase="LOGGING"`、`rule_id`、非空 `label`）。它验证与 transcript ID 的位置完全对应（包括重复 ID），并经加载绑定与配对报告保留独立通道。省略参数表示不可用；提供 `[]` 表示明确观测到空序列（仅在 ID 列表为空时有效）。此通道不会从桥接输出、回调文本、规则消息或引擎执行推导字节，不证明真实性，也不改变仅按 ID 比较。KAT：在此目录运行 `python3 -m unittest test_producer_conversion test_paired_report`。

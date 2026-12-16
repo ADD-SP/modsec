@@ -65,6 +65,32 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_supplied_rust_retained_labels_flow_through_binding_and_reporting(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        ids = [[41, 41], []]
+        observations = [
+            {"stage_ordinal": 0, "position": 0, "phase": "LOGGING", "rule_id": 41, "label": "apple"},
+            {"stage_ordinal": 0, "position": 1, "phase": "LOGGING", "rule_id": 41, "label": "pear"},
+        ]
+        converted = convert_rust(rust(ids), SOURCE, observations)
+        self.assertEqual(converted[0]["retained_message_observations"][1]["label"], "pear")
+        self.assertEqual(converted[1]["retained_message_observations"], [])
+        self.assertNotIn("retained_message_observations_available", convert_rust(rust(ids), SOURCE)[0])
+        bound = bind_synthetic_load_receipts(converted, inv)
+        report = paired_report(inv, [], bound)
+        observed = report["rows"][0]["rust"][0]
+        self.assertEqual(observed["retained_message_observations"][0]["label"], "apple")
+        self.assertEqual(observed["actual_ordered_ids"], [41, 41])
+        self.assertEqual(report["rows"][0]["actual_ids_comparison"], "unavailable")
+        for bad in (observations[:1], [dict(observations[0], rule_id=42), observations[1]],
+                    [observations[0], dict(observations[1], position=0)],
+                    [observations[0], dict(observations[1], label="")],
+                    [dict(observations[0], phase="BODY"), observations[1]]):
+            with self.assertRaises(ValueError):
+                convert_rust(rust(ids), SOURCE, bad)
+
     def test_external_load_binding_is_positioned_fail_closed_and_keeps_legacy_unknown(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
