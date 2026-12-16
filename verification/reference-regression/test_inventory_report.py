@@ -177,6 +177,21 @@ class InventoryReportTests(unittest.TestCase):
         self.assertEqual(out["matches"][0]["native"][0]["http_assertion"]["actual"], 401)
         self.assertEqual(out["matches"][0]["rust"][0]["assertions"][0]["actual"], 402)
 
+    def test_summary_keeps_native_and_rust_verdicts_separate_from_measured_stages(self):
+        inv, native, rust, decl = self._bound_case(native_status=451, rust_status=453)
+        native[0]["expected_assertions"] = {"status": {"expected": 452, "disposition": "mismatch"}}
+        before = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual([row["native"] for row in before["actual_fields"] if row["field"] == "status"], [451])
+        self.assertEqual([row["rust"] for row in before["actual_fields"] if row["field"] == "status"], [453])
+        self.assertEqual(before["disposition"], "compared")
+        self.assertEqual(report(inv, native, rust, decl)["matches"][0]["native"][0]["expected_assertions"], native[0]["expected_assertions"])
+        self.assertEqual(report(inv, native, rust, decl)["matches"][0]["rust"][0]["assertions"], rust[0]["assertions"])
+        native[0]["http_assertion"]["actual"] = 999
+        rust[0]["assertions"][0]["actual"] = 999
+        after = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual([row["native"] for row in after["actual_fields"] if row["field"] == "status"], [451])
+        self.assertEqual([row["rust"] for row in after["actual_fields"] if row["field"] == "status"], [453])
+
 
     def test_end_to_end_different_actuals_and_unavailable_status_stay_visible(self):
         inv, native, rust, decl = self._bound_case(native_status=401, rust_status=403)
