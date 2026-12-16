@@ -434,3 +434,29 @@ fn included_terminal_label_uses_parent_physical_line_ending() {
         assert!(miss.messages().is_empty());
     }
 }
+
+#[test]
+fn included_terminal_label_accumulates_child_and_parent_endings() {
+    let fixture = Fixture::new();
+    let child = fixture.0.join("fruit.conf");
+    let root = fixture.0.join("root.conf");
+    let rule = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n \"@streq GET\" \"id:91306,phase:1,pass,log,msg:'elderberry-42!\"";
+    for child_ending in ["", "\n", "\r\n"] {
+        fs::write(&child, format!("{rule}{child_ending}").as_bytes()).unwrap();
+        for parent_ending in ["", "\n", "\r\n"] {
+            fs::write(&root, format!("Include {}{parent_ending}", child.display())).unwrap();
+            let rules = Engine
+                .load_file(&root)
+                .expect("terminal included rule loads");
+            let mut hit = rules.transaction(Request::new("GET"));
+            assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                hit.messages()[0].message.as_deref(),
+                Some(format!("elderberry-42!\"{child_ending}{parent_ending}").as_str())
+            );
+            let mut miss = rules.transaction(Request::new("POST"));
+            assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+            assert!(miss.messages().is_empty());
+        }
+    }
+}
