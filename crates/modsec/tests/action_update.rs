@@ -676,7 +676,9 @@ fn updated_runtime_message_does_not_become_rule_msg_metadata() {
 #[test]
 fn nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty() {
     let rules = Engine
-        .load(include_str!("../../../verification/gaps/UPDATE-MSG-001-nolog.conf"))
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001-nolog.conf"
+        ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("HEAD"));
     tx.process_request_headers().unwrap();
