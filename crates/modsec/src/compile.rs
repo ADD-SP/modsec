@@ -84,6 +84,7 @@ pub(super) enum Statement {
         operator: String,
         actions: String,
         actions_omitted: bool,
+        terminal_action_eof: bool,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -1183,6 +1184,7 @@ pub(super) fn compile(
                 operator,
                 actions,
                 actions_omitted,
+                terminal_action_eof,
                 line,
                 source_path,
             } => {
@@ -1200,11 +1202,25 @@ pub(super) fn compile(
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
                 omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
+                let mut terminal_message = None;
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
-                    crate::action_list::parse(&actions)
-                        .map_err(|_| LoadError::new(line, "invalid action list"))?
+                    match crate::action_list::parse(&actions) {
+                        Ok(parsed) => parsed,
+                        Err(_) if terminal_action_eof => {
+                            match crate::action_list::parse_terminal_message(&actions)
+                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            {
+                                Some((parsed, message)) => {
+                                    terminal_message = Some(message);
+                                    parsed
+                                }
+                                None => return Err(LoadError::new(line, "invalid action list")),
+                            }
+                        }
+                        Err(_) => return Err(LoadError::new(line, "invalid action list")),
+                    }
                 };
                 let requested_phase = parsed_actions
                     .iter()
@@ -2388,6 +2404,9 @@ pub(super) fn compile(
                         line,
                         "redirect cannot be combined with deny",
                     ));
+                }
+                if terminal_message.is_some() {
+                    message = terminal_message;
                 }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });

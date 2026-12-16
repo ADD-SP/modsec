@@ -3066,12 +3066,29 @@ impl Engine {
                     }
                 })
                 .unwrap_or("");
+            // A logical-line boundary is not necessarily the end of the
+            // complete source document: it may be a physical newline, a
+            // continuation, or an expanded Include boundary. Keep EOF
+            // eligibility tied to the original terminal bytes and the final
+            // generated statement only.
+            let terminal_action_eof = parsed.actions_closed
+                && origins.map_or_else(
+                    || logical.ends_at_source_eof(source.len()) && !source.ends_with('\n'),
+                    |items| {
+                        line == items.len()
+                            && source_line.is_some_and(|origin| {
+                                origin.bytes.end == origin.source.len()
+                                    && !origin.source.ends_with('\n')
+                            })
+                    },
+                );
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 actions_omitted,
+                terminal_action_eof,
                 line,
                 source_path: rule_source_path,
             });
