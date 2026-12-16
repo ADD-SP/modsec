@@ -198,6 +198,9 @@ struct StageFrame {
 
 fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool, retained_v1: bool) -> bool {
     use modsec::{Engine, Header, Request};
+    if retained_v1 {
+        println!("MODE\tretained-v1");
+    }
     let stdin = io::stdin();
     let mut rules = None;
     let mut stages: Vec<StageFrame> = Vec::new();

@@ -321,12 +321,13 @@ def convert_rust(raw: str, source: dict[str, Any],
     audits: dict[int, str | None] = {}
     retained_v1: dict[int, list[dict[str, Any]]] = {}
     observed_txids: dict[int, str] = {}
+    retained_mode = False
     last_stage = -1
     for row_number, line in enumerate(lines):
         f = line.split("\t")
         if f[0] == "LOAD":
             load_count += 1
-            if row_number != 0 or load_count != 1 or f != ["LOAD", "ok", "1"]:
+            if row_number != (1 if retained_mode else 0) or load_count != 1 or f != ["LOAD", "ok", "1"]:
                 raise ValueError("Rust ruleset load is malformed or misplaced")
         elif f[0] == "STAGE":
             if len(f) not in (5, 6):
@@ -368,6 +369,8 @@ def convert_rust(raw: str, source: dict[str, Any],
             raise ValueError("Rust bridge framing error")
         elif f[0] == "RETAINV1":
             # Versioned actual-byte observations emitted by the opt-in Rust producer.
+            if not retained_mode:
+                raise ValueError("RETAINV1 record lacks opt-in mode marker")
             if len(f) != 9:
                 raise ValueError("malformed RETAINV1 record")
             try:
@@ -396,6 +399,10 @@ def convert_rust(raw: str, source: dict[str, Any],
                 observed_txids[stage] = f[3]
             except ValueError as exc:
                 raise ValueError("malformed Rust transaction identity") from exc
+        elif f == ["MODE", "retained-v1"]:
+            if retained_mode or row_number != 0:
+                raise ValueError("duplicate or misplaced retained-v1 mode marker")
+            retained_mode = True
         elif f[0] in {"BIND", "BOUND", "ENGINE_STATE", "RETAIN"}:
             # Additional measured channels are not the stage result channel.
             continue
@@ -418,7 +425,7 @@ def convert_rust(raw: str, source: dict[str, Any],
                        "native_stage_boundary": True, "stored_channel_observed": True,
                        "actual_ordered_ids": ids[index], "audit_decision": audits[index],
                        "status": "complete"}
-        if retained_v1:
+        if retained_mode:
             observations = sorted(retained_v1.get(index, []), key=lambda item: item["position"])
             if ([x["position"] for x in observations] != list(range(len(ids[index]))) or
                     [x["rule_id"] for x in observations] != ids[index]):

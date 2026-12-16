@@ -66,7 +66,7 @@ def native_current(ids):
 
 class ProducerConversionTests(unittest.TestCase):
     def test_versioned_rust_observations_preserve_bytes_order_and_transaction_identity(self):
-        transcript = ("LOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
+        transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
           "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t41,41\n"
           "RETAINV1\t0\t0\tfruit-a\t41\t1\t6170706c65\t-\t746167,746167\n"
           "RETAINV1\t0\t1\tfruit-a\t41\t1\t\t\t\n"
@@ -81,7 +81,7 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertTrue(rows[1]["retained_v1_observations_available"])
 
     def test_versioned_rust_observations_reject_identity_conflicts_and_bad_shapes(self):
-        base = ("LOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
+        base = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
           "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t41\n")
         for record in ("RETAINV1\t0\t0\twrong\t41\t1\t61\t-\t-\n",
                        "RETAINV1\t0\t1\tfruit-a\t41\t1\t61\t-\t-\n",
