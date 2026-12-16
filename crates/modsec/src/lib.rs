@@ -3559,13 +3559,23 @@ impl Engine {
                                 .map(|position| position.line.saturating_sub(1));
                             if let Some(parent) = terminal_index
                                 .and_then(|index| origins.get(..index))
-                                .and_then(|prior| prior.iter().rev().find(|line| {
-                                    line.text.is_empty() && line.path != terminal.path
-                                }))
+                                .and_then(|prior| {
+                                    prior.iter().rev().find(|line| {
+                                        line.text.is_empty() && line.path != terminal.path
+                                    })
+                                })
                             {
                                 let end = parent.bytes.end;
-                                let after = end + usize::from(parent.source.as_bytes().get(end) == Some(&b'\r'))
-                                    + usize::from(parent.source.as_bytes().get(end + usize::from(parent.source.as_bytes().get(end) == Some(&b'\r'))) == Some(&b'\n'));
+                                let after =
+                                    end + usize::from(
+                                        parent.source.as_bytes().get(end) == Some(&b'\r'),
+                                    ) + usize::from(
+                                        parent.source.as_bytes().get(
+                                            end + usize::from(
+                                                parent.source.as_bytes().get(end) == Some(&b'\r'),
+                                            ),
+                                        ) == Some(&b'\n'),
+                                    );
                                 suffix.push_str(parent.source.get(end..after).unwrap_or(""));
                             }
                         }

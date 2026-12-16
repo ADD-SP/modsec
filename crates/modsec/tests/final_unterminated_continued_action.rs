@@ -418,12 +418,17 @@ fn included_terminal_label_uses_parent_physical_line_ending() {
 
     for ending in ["", "\n", "\r\n"] {
         fs::write(&root, format!("Include {}{ending}", child.display())).unwrap();
-        let rules = Engine.load_file(&root).expect("included terminal label loads");
+        let rules = Engine
+            .load_file(&root)
+            .expect("included terminal label loads");
         let mut hit = rules.transaction(Request::new("GET"));
         assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
         let expected = format!("bilberry-7!\"{ending}");
         assert_eq!(hit.messages().len(), 1);
-        assert_eq!(hit.messages()[0].message.as_deref(), Some(expected.as_str()));
+        assert_eq!(
+            hit.messages()[0].message.as_deref(),
+            Some(expected.as_str())
+        );
         let mut miss = rules.transaction(Request::new("POST"));
         assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
         assert!(miss.messages().is_empty());
