@@ -177,7 +177,7 @@ fn multiple_keyed_header_groups_keep_each_direct_match_label_and_value_paired() 
 
 #[test]
 fn interleaved_duplicate_labels_keep_the_matching_value_with_each_group() {
-    let engine = Engine::default().load(concat!(
+    let engine = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B \"@streq apple\" \"id:14656,phase:1,pass,log,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
     ))
@@ -200,20 +200,60 @@ fn interleaved_duplicate_labels_keep_the_matching_value_with_each_group() {
     };
     // Interleave duplicate physical labels so selector-group identity, rather
     // than a global name/value search, must determine the retained context.
-    for (headers, expected) in [
-        (
-            [a_pear, b_apple, a_apple, b_pear],
-            "REQUEST_HEADERS:X-Fruit-A=apple",
-        ),
-        (
-            [b_pear, a_apple, b_apple, a_pear],
-            "REQUEST_HEADERS:X-Fruit-A=apple",
-        ),
+    for headers in [
+        [a_pear, b_apple, a_apple, b_pear],
+        [b_pear, a_apple, b_apple, a_pear],
     ] {
+        let expected = "REQUEST_HEADERS:X-Fruit-B=apple";
         let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 1);
         assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
         assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+    }
+}
+
+#[test]
+fn direct_keyed_union_retains_first_match_of_final_selector_group() {
+    for (targets, expected) in [
+        (
+            "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B",
+            "REQUEST_HEADERS:X-Fruit-B=apple",
+        ),
+        (
+            "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
+            "REQUEST_HEADERS:X-Fruit-A=apple",
+        ),
+    ] {
+        let rule = format!(
+            "SecRuleEngine On\nSecRule {targets} \"@streq apple\" \"id:14657,phase:1,pass,log,msg:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}',logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}'\n"
+        );
+        let engine = Engine.load(&rule).unwrap();
+        let a_pear = Header {
+            name: b"X-Fruit-A",
+            value: b"pear",
+        };
+        let b_apple = Header {
+            name: b"X-Fruit-B",
+            value: b"apple",
+        };
+        let a_apple = Header {
+            name: b"X-Fruit-A",
+            value: b"apple",
+        };
+        let b_pear = Header {
+            name: b"X-Fruit-B",
+            value: b"pear",
+        };
+        for headers in [
+            [a_pear, b_apple, a_apple, b_pear],
+            [b_pear, a_apple, b_apple, a_pear],
+        ] {
+            let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+        }
     }
 }

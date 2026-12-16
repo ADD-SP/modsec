@@ -366,6 +366,7 @@ pub(super) fn request_headers(
                         .as_deref()
                         .unwrap_or(parameter.as_bytes());
                     let mut matched_context = None;
+                    let mut keyed_request_context_selector = None;
                     let prior_match_context = matched.clone();
                     let mut any = false;
                     let mut has_candidate = false;
@@ -1112,13 +1113,24 @@ pub(super) fn request_headers(
                                                 .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                                             || selector
                                                 .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"));
+                                    let ordinary_keyed_request_value =
+                                        selector.split_once(':').is_some_and(|(family, key)| {
+                                            family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                && !key.is_empty()
+                                        });
                                     if effective_match
                                         && (matched_context.is_none()
+                                            || (ordinary_keyed_request_value
+                                                && keyed_request_context_selector
+                                                    .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
                                             || (unkeyed_header_collection && !chain_member))
                                     {
                                         matched_context =
                                             Some((candidate.to_vec(), matched_name.clone()));
+                                        if ordinary_keyed_request_value {
+                                            keyed_request_context_selector = Some(selector_index);
+                                        }
                                     }
                                     if effective_match {
                                         leaf_matched_contexts
