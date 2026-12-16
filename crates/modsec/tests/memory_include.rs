@@ -220,3 +220,32 @@ fn multiple_roots_expand_in_order_with_independent_bases_and_origins() {
     );
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn memory_root_receipt_captures_actual_ordered_reads_only_when_requested() {
+    use modsec::Engine;
+    let dir = scratch().join("receipt");
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    fs::write(dir.join("fruit.conf"), "SecRuleEngine On\n").unwrap();
+    fs::write(dir.join("nested/empty.conf"), "").unwrap();
+    let source = "Include fruit.conf\nInclude nested/empty.conf\nInclude fruit.conf\n";
+    let (rules, reads) = Engine
+        .load_with_source_and_includes_with_receipt(source, dir.join("memory.conf"))
+        .unwrap();
+    assert_eq!(reads.len(), 3);
+    assert_eq!(reads[0].bytes, b"SecRuleEngine On\n");
+    assert_eq!(reads[1].bytes, b"");
+    assert_eq!(reads[2].bytes, b"SecRuleEngine On\n");
+    assert_eq!(reads[0].ancestry, Vec::<std::path::PathBuf>::new());
+    assert_eq!(
+        reads[0].resolved_path,
+        fs::canonicalize(dir.join("fruit.conf")).unwrap()
+    );
+    let _ = rules;
+    let (ordinary, _) = Engine
+        .load_with_source_and_includes(source, dir.join("memory.conf"))
+        .map(|r| (r, ()))
+        .unwrap();
+    let _ = ordinary;
+    fs::remove_dir_all(dir).unwrap();
+}
