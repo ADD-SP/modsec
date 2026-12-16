@@ -19,3 +19,7 @@ Permanent Rust tests: `cargo test -p modsec --test action_update --locked`, incl
 Bilingual ledger: [English](../README.md#t-1637-event-selection-follow-up) | [中文](../README.zh.md#t-1637-event-selection-follow-up).
 
 Exact client build/run commands are in [commands-after.txt](commands-after.txt). Final checkpoint engineering checks are separately logged there; no official/CRS, random, coverage, performance, or unsafe acceptance is claimed.
+
+## Action-update logging follow-up (PR #864)
+
+The paired observations retained above showed that SecAction `log`/`nolog` action updates did not change its declared event-retention behavior, and updated `logdata` did not replace declared SecAction event data. The engine correction therefore applies these controls only to ordinary SecRule targets; SecAction still accepts the narrow syntax but preserves its own declarations. Permanent regressions now cover `log` and `nolog` with both directive orders, declared event data, ordinary SecRule control behavior, and typed rejection of argument-bearing `log`/`nolog`. At this checkpoint, `cargo test -p modsec --test action_update --locked` passes all 38 tests; all-target Clippy and nightly fmt checks pass. The post-fix paired rerun is not available from this checkout: `prepare-after.sh` fails because `Cargo.lock.before` and `rust.rs` are absent from the evidence bundle. Thus this records the measured basis and local regressions, not a new paired post-fix result or independent verification. It makes no host-callback or audit-sink claim.

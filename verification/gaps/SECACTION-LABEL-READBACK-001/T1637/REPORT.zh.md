@@ -19,3 +19,7 @@
 双语清单：[English](../README.md#t-1637-event-selection-follow-up) | [中文](../README.zh.md#t-1637-event-selection-follow-up)。
 
 客户端精确构建/运行命令见 [commands-after.txt](commands-after.txt)。最终检查点的工程检查也在其中单独记录；不声称完成官方/CRS、随机、覆盖率、性能或 unsafe 验收。
+
+## 动作更新日志行为后续（PR #864）
+
+上文保留的双端观测显示：SecAction 的 `log`/`nolog` 动作更新不会改变其声明的事件保留行为，更新的 `logdata` 也不会替换 SecAction 声明的事件数据。因此引擎修正为仅对普通 SecRule 目标应用这些控制；SecAction 仍接受有限语法，但保留自身声明值。永久回归现覆盖两种指令顺序下的 `log` 与 `nolog`、已声明事件数据、普通 SecRule 控制行为，以及带参数 `log`/`nolog` 的强类型拒绝。在此检查点，`cargo test -p modsec --test action_update --locked` 的 38 项测试全部通过；全目标 Clippy 与 nightly fmt 检查通过。此检出无法重跑修复后双端对照：`prepare-after.sh` 因证据包缺少 `Cargo.lock.before` 和 `rust.rs` 而失败。因此本节记录实测依据及本地回归，不代表新的修复后双端结果或独立复验，也不声称宿主回调或审计接收端覆盖。
