@@ -46,6 +46,8 @@ fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct()
             "SecRuleEngine On\n",
             "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981311,phase:1,pass,setvar:TX.count=two\"\n",
             "SecRule RESPONSE_HEADERS_NAMES:X-Note \"@streq X-Note\" \"id:981312,phase:1,pass,setvar:TX.name=present\"\n",
+            "SecRule &RESPONSE_HEADERS \"@eq 2\" \"id:981313,phase:1,pass,setvar:TX.total=two\"\n",
+            "SecRule &RESPONSE_HEADERS:X-Note \"@eq 1\" \"id:981314,phase:1,pass,setvar:TX.named=one\"\n",
         ))
         .unwrap();
     let headers = [
@@ -62,11 +64,25 @@ fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct()
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("count").unwrap(), Some(b"two".as_slice()));
     assert_eq!(tx.tx_get("name").unwrap(), Some(b"present".as_slice()));
+    assert_eq!(tx.tx_get("total").unwrap(), Some(b"two".as_slice()));
+    assert_eq!(tx.tx_get("named").unwrap(), Some(b"one".as_slice()));
+    assert_eq!(tx.response_headers_count(), Some(2));
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS_NAMES")
+            .unwrap()
+            .unwrap()
+            .len(),
+        2
+    );
     let empty_rules = Engine.load("SecRuleEngine On\n").unwrap();
     let mut empty = empty_rules.transaction(Request::new("GET").with_response_headers(&[]));
     empty.process_request_headers().unwrap();
     assert_eq!(empty.readback(b"RESPONSE_HEADERS").unwrap(), Some(vec![]));
     assert_eq!(empty.response_headers_count(), Some(0));
+    let mut missing = empty_rules.transaction(Request::new("GET"));
+    missing.process_request_headers().unwrap();
+    assert_eq!(missing.readback(b"RESPONSE_HEADERS").unwrap(), None);
+    assert_eq!(missing.response_headers_count(), None);
 }
 
 #[test]
@@ -81,9 +97,18 @@ fn attached_collection_counts_follow_attachment_time_without_retroactivity() {
         ))
         .unwrap();
     let headers = [
-        Header { name: b"X-Note", value: b"apple" },
-        Header { name: b"X-Note", value: b"pear" },
-        Header { name: b"Content-Type", value: b"plum" },
+        Header {
+            name: b"X-Note",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-Note",
+            value: b"pear",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"plum",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
@@ -96,5 +121,8 @@ fn attached_collection_counts_follow_attachment_time_without_retroactivity() {
     assert_eq!(tx.tx_get("p2_named").unwrap(), Some(b"2".as_slice()));
     assert_eq!(tx.tx_get("p1_total").unwrap(), None);
     let named = tx.readback(b"RESPONSE_HEADERS:X-Note").unwrap().unwrap();
-    assert_eq!(named.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(), [b"apple".as_slice(), b"pear".as_slice()]);
+    assert_eq!(
+        named.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"apple".as_slice(), b"pear".as_slice()]
+    );
 }
