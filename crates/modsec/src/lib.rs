@@ -4101,6 +4101,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_headers()
             .unwrap_or_default()
             .iter()
+            .rev()
             .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
             .map(|header| {
                 header
@@ -4108,7 +4109,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .split(|byte| *byte == b';')
                     .next()
                     .unwrap_or_default()
-                    .trim_ascii()
             });
         content_type.is_some_and(|value| {
             let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
@@ -5629,6 +5629,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .response_headers()
                 .unwrap_or_default()
                 .iter()
+                .rev()
                 .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|header| {
                     header
@@ -5636,7 +5637,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .split(|byte| *byte == b';')
                         .next()
                         .unwrap_or_default()
-                        .trim_ascii()
                 });
             let allowed = content_type.is_some_and(|value| {
                 let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();

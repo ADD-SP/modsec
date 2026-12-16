@@ -1,0 +1,6 @@
+d51ba29276193bb79e4a5955993bed7b2937893d
+ crates/modsec/src/lib.rs                         |  4 +-
+ crates/modsec/tests/response_body_submission.rs  | 96 ++++++++++++++++++++++++
+ response-mime-selection.md                       |  4 +-
+ verification/gaps/RESPONSE-MIME-SELECTION-001.md |  9 +++
+ 4 files changed, 109 insertions(+), 4 deletions(-)

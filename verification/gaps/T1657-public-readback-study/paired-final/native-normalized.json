@@ -1,0 +1,1964 @@
+{
+  "saffron-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[marigold]"
+      ],
+      [
+        979420,
+        "body",
+        "marigold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[marigold]|palette=[text/saffron]|stage=[kiwi]|fruit=[marigold]"
+      ]
+    ],
+    "retained": {
+      "append": "marigold",
+      "p4": "marigold"
+    }
+  },
+  "saffron-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[pear]"
+      ],
+      [
+        979420,
+        "body",
+        "pear"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[pear]|palette=[text/saffron]|stage=[kiwi]|fruit=[pear]"
+      ]
+    ],
+    "retained": {
+      "append": "pear",
+      "p4": "pear"
+    }
+  },
+  "saffron-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[cherry]"
+      ],
+      [
+        979420,
+        "body",
+        "cherry"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[cherry]|palette=[text/saffron]|stage=[kiwi]|fruit=[cherry]"
+      ]
+    ],
+    "retained": {
+      "append": "cherry",
+      "p4": "cherry"
+    }
+  },
+  "indigo-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/indigo]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/indigo; dye=blue"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/indigo]|body=[]|palette=[text/indigo]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "indigo-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/indigo]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/indigo; dye=blue"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/indigo]|body=[]|palette=[text/indigo]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "indigo-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/indigo]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/indigo; dye=blue"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/indigo]|body=[]|palette=[text/indigo]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "space-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[ text/saffron ]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        " text/saffron ; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[ text/saffron ]|body=[]|palette=[ text/saffron ]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "space-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[ text/saffron ]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        " text/saffron ; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[ text/saffron ]|body=[]|palette=[ text/saffron ]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "space-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[ text/saffron ]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        " text/saffron ; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[ text/saffron ]|body=[]|palette=[ text/saffron ]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "tab-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[\ttext/saffron\t]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "\ttext/saffron\t; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[\ttext/saffron\t]|body=[]|palette=[\ttext/saffron\t]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "tab-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[\ttext/saffron\t]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "\ttext/saffron\t; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[\ttext/saffron\t]|body=[]|palette=[\ttext/saffron\t]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "tab-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[\ttext/saffron\t]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "\ttext/saffron\t; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[\ttext/saffron\t]|body=[]|palette=[\ttext/saffron\t]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "trailing-space-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron ]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron ; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron ]|body=[]|palette=[text/saffron ]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "trailing-space-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron ]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron ; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron ]|body=[]|palette=[text/saffron ]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "trailing-space-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron ]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron ; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron ]|body=[]|palette=[text/saffron ]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "violet-saffron-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "application/x-violet"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[marigold]"
+      ],
+      [
+        979420,
+        "body",
+        "marigold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[marigold]|palette=[text/saffron]|stage=[kiwi]|fruit=[marigold]"
+      ]
+    ],
+    "retained": {
+      "append": "marigold",
+      "p4": "marigold"
+    }
+  },
+  "violet-saffron-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "application/x-violet"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[pear]"
+      ],
+      [
+        979420,
+        "body",
+        "pear"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[pear]|palette=[text/saffron]|stage=[kiwi]|fruit=[pear]"
+      ]
+    ],
+    "retained": {
+      "append": "pear",
+      "p4": "pear"
+    }
+  },
+  "violet-saffron-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "application/x-violet"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[cherry]"
+      ],
+      [
+        979420,
+        "body",
+        "cherry"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[cherry]|palette=[text/saffron]|stage=[kiwi]|fruit=[cherry]"
+      ]
+    ],
+    "retained": {
+      "append": "cherry",
+      "p4": "cherry"
+    }
+  },
+  "saffron-violet-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[application/x-violet]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[application/x-violet]|body=[]|palette=[application/x-violet]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "saffron-violet-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[application/x-violet]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[application/x-violet]|body=[]|palette=[application/x-violet]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "saffron-violet-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[application/x-violet]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[application/x-violet]|body=[]|palette=[application/x-violet]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "saffron-empty-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "saffron-empty-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "saffron-empty-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "empty-saffron-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        ""
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[marigold]"
+      ],
+      [
+        979420,
+        "body",
+        "marigold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[marigold]|palette=[text/saffron]|stage=[kiwi]|fruit=[marigold]"
+      ]
+    ],
+    "retained": {
+      "append": "marigold",
+      "p4": "marigold"
+    }
+  },
+  "empty-saffron-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        ""
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[pear]"
+      ],
+      [
+        979420,
+        "body",
+        "pear"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[pear]|palette=[text/saffron]|stage=[kiwi]|fruit=[pear]"
+      ]
+    ],
+    "retained": {
+      "append": "pear",
+      "p4": "pear"
+    }
+  },
+  "empty-saffron-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        ""
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[cherry]"
+      ],
+      [
+        979420,
+        "body",
+        "cherry"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[cherry]|palette=[text/saffron]|stage=[kiwi]|fruit=[cherry]"
+      ]
+    ],
+    "retained": {
+      "append": "cherry",
+      "p4": "cherry"
+    }
+  },
+  "saffron-indigo-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/indigo]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/indigo]|body=[]|palette=[text/indigo]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "saffron-indigo-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/indigo]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/indigo]|body=[]|palette=[text/indigo]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "saffron-indigo-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/indigo]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/indigo]|body=[]|palette=[text/indigo]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "indigo-saffron-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/indigo"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[marigold]"
+      ],
+      [
+        979420,
+        "body",
+        "marigold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[marigold]|palette=[text/saffron]|stage=[kiwi]|fruit=[marigold]"
+      ]
+    ],
+    "retained": {
+      "append": "marigold",
+      "p4": "marigold"
+    }
+  },
+  "indigo-saffron-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/indigo"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[pear]"
+      ],
+      [
+        979420,
+        "body",
+        "pear"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[pear]|palette=[text/saffron]|stage=[kiwi]|fruit=[pear]"
+      ]
+    ],
+    "retained": {
+      "append": "pear",
+      "p4": "pear"
+    }
+  },
+  "indigo-saffron-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/indigo"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[cherry]"
+      ],
+      [
+        979420,
+        "body",
+        "cherry"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[cherry]|palette=[text/saffron]|stage=[kiwi]|fruit=[cherry]"
+      ]
+    ],
+    "retained": {
+      "append": "cherry",
+      "p4": "cherry"
+    }
+  },
+  "present-empty-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        ""
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "present-empty-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        ""
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "present-empty-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        ""
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "omitted-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "omitted-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "omitted-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "semicolon-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "semicolon-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "semicolon-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "; dye=gold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "mixed-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[marigold]"
+      ],
+      [
+        979420,
+        "body",
+        "marigold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[marigold]|palette=[text/saffron]|stage=[kiwi]|fruit=[marigold]"
+      ]
+    ],
+    "retained": {
+      "append": "marigold",
+      "p4": "marigold"
+    }
+  },
+  "mixed-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[pear]"
+      ],
+      [
+        979420,
+        "body",
+        "pear"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[pear]|palette=[text/saffron]|stage=[kiwi]|fruit=[pear]"
+      ]
+    ],
+    "retained": {
+      "append": "pear",
+      "p4": "pear"
+    }
+  },
+  "mixed-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[cherry]"
+      ],
+      [
+        979420,
+        "body",
+        "cherry"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[cherry]|palette=[text/saffron]|stage=[kiwi]|fruit=[cherry]"
+      ]
+    ],
+    "retained": {
+      "append": "cherry",
+      "p4": "cherry"
+    }
+  },
+  "upper-value-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[TEXT/SAFFRON]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "TEXT/SAFFRON; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[TEXT/SAFFRON]|body=[marigold]"
+      ],
+      [
+        979420,
+        "body",
+        "marigold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[TEXT/SAFFRON]|body=[marigold]|palette=[TEXT/SAFFRON]|stage=[kiwi]|fruit=[marigold]"
+      ]
+    ],
+    "retained": {
+      "append": "marigold",
+      "p4": "marigold"
+    }
+  },
+  "upper-value-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[TEXT/SAFFRON]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "TEXT/SAFFRON; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[TEXT/SAFFRON]|body=[pear]"
+      ],
+      [
+        979420,
+        "body",
+        "pear"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[TEXT/SAFFRON]|body=[pear]|palette=[TEXT/SAFFRON]|stage=[kiwi]|fruit=[pear]"
+      ]
+    ],
+    "retained": {
+      "append": "pear",
+      "p4": "pear"
+    }
+  },
+  "upper-value-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[TEXT/SAFFRON]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "TEXT/SAFFRON; dye=gold"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[TEXT/SAFFRON]|body=[cherry]"
+      ],
+      [
+        979420,
+        "body",
+        "cherry"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[TEXT/SAFFRON]|body=[cherry]|palette=[TEXT/SAFFRON]|stage=[kiwi]|fruit=[cherry]"
+      ]
+    ],
+    "retained": {
+      "append": "cherry",
+      "p4": "cherry"
+    }
+  },
+  "fresh-omitted-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "fresh-omitted-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "fresh-omitted-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[]"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[]|body=[]|palette=[]|stage=[]|fruit=[]"
+      ]
+    ],
+    "retained": {
+      "append": "",
+      "p4": ""
+    }
+  },
+  "fresh-positive-marigold": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[marigold]"
+      ],
+      [
+        979420,
+        "body",
+        "marigold"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[marigold]|palette=[text/saffron]|stage=[kiwi]|fruit=[marigold]"
+      ]
+    ],
+    "retained": {
+      "append": "marigold",
+      "p4": "marigold"
+    }
+  },
+  "fresh-positive-pear": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[pear]"
+      ],
+      [
+        979420,
+        "body",
+        "pear"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[pear]|palette=[text/saffron]|stage=[kiwi]|fruit=[pear]"
+      ]
+    ],
+    "retained": {
+      "append": "pear",
+      "p4": "pear"
+    }
+  },
+  "fresh-positive-cherry": {
+    "messages": [
+      [
+        979001,
+        "method",
+        "GET"
+      ],
+      [
+        979002,
+        "uri",
+        "/palette"
+      ],
+      [
+        979300,
+        "p3",
+        "scalar=[text/saffron]"
+      ],
+      [
+        979310,
+        "list-first-match",
+        "text/saffron"
+      ],
+      [
+        979400,
+        "p4",
+        "scalar=[text/saffron]|body=[cherry]"
+      ],
+      [
+        979420,
+        "body",
+        "cherry"
+      ],
+      [
+        979500,
+        "p5",
+        "scalar=[text/saffron]|body=[cherry]|palette=[text/saffron]|stage=[kiwi]|fruit=[cherry]"
+      ]
+    ],
+    "retained": {
+      "append": "cherry",
+      "p4": "cherry"
+    }
+  }
+}
