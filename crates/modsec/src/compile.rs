@@ -341,6 +341,7 @@ pub(super) fn compile(
     let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
+    let mut explicit_logdata_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -2414,6 +2415,9 @@ pub(super) fn compile(
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
+                if logdata.is_some() {
+                    explicit_logdata_ids.insert(id);
+                }
                 // Default tags are applied after all declarations are known,
                 // so a later declaration also affects earlier rules in phase.
                 let effective_tags = tags;
@@ -2483,9 +2487,12 @@ pub(super) fn compile(
                 rule.severity = Some(severity);
             }
             if let Some(logdata) = logdata {
-                // Native v3.0.17 accepts logdata in an action update but does not
-                // replace the rule's declaration-time RULE:logdata or m_data.
-                let _ = logdata;
+                // Action-update logdata is a runtime overlay: declaration-time
+                // values retain precedence, while an omitted value is supplied
+                // by the last matching update.
+                if !explicit_logdata_ids.contains(&rule_id) {
+                    rule.logdata = Some(logdata);
+                }
             }
         }
     }

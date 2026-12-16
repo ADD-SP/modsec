@@ -77,7 +77,7 @@ fn malformed_or_unsupported_update_is_rejected() {
 }
 
 #[test]
-fn logdata_updates_are_accepted_but_do_not_replace_rule_metadata() {
+fn logdata_updates_supply_omitted_value_and_last_update_wins() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -90,7 +90,7 @@ fn logdata_updates_are_accepted_but_do_not_replace_rule_metadata() {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
         if method == "GET" {
-            assert_eq!(tx.messages()[0].logdata, None);
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("last=GET"));
             assert_eq!(
                 tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
                 [42380]
