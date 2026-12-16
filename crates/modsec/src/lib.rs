@@ -5099,7 +5099,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 bytes: std::borrow::Cow::Borrowed(id.as_bytes()),
             }]);
         }
-        if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
+        // Explicit host form descriptors are the effective ordinary form source.
+        // Do not append transaction-parsed URL-encoded/multipart values to ARGS
+        // after the request resolver has already selected that source.
+        let host_form_is_authoritative = self.request.form_arguments().is_some()
+            && matches!(self.request_body_processor.as_str(), "URLENCODED" | "MULTIPART");
+        if is_args
+            && !host_form_is_authoritative
+            && let Some(arguments) = self.request_body_arguments.as_deref()
+        {
             let selected = arguments
                 .iter()
                 .filter(|argument| {
