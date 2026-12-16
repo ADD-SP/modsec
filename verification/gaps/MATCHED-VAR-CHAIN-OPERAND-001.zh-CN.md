@@ -2,6 +2,8 @@
 
 **状态：** 已实现；保留作者侧原生实现观测；已加入扩展 Rust 回归测试。**范围：** 成功规则链后续链接的字符串比较操作数中，普通单数 `%{MATCHED_VAR}` 与 `%{MATCHED_VAR_NAME}` 宏。本记录不对目标选择、重放、模式、请求头、标量/集合或 TX 语义作出结论。
 
+**当前实现版本：** `7f25168c476954eb85bea3beeec67784fcba4131`。该版本仅向普通请求变量字符串操作数传递匹配上下文。TX 值/计数、请求计数和 IP 值操作数明确不接收链上下文；`dynamic_string_operands.rs::chain_context_is_not_propagated_to_tx_count_or_ip_operands` 对这些范围外路径提供保护。对这些目标不作原生行为声明。
+
 ## 行为与依据
 
 链续接中的普通匹配值/名称宏针对最近一次成功链接的匹配候选求值。候选和值名称反映该链接的目标与转换。失败链接不会执行后续链接；链内状态不会泄漏给后续独立规则或新事务。链外缺少上下文时的既有行为保持不变：`dynamic_string_operands.rs::absent_non_tx_operand_reference_still_errors` 仍为永久回归测试。
@@ -20,4 +22,4 @@
 
 ### Rust 修复前后结果
 
-定向测试的原始输出与命令保存在 `T-1706-native-position/rust/`。修复前分离检出的 `09245272` 有四个链上下文测试因 `State(MissingVariable("MATCHED_VAR"))` 失败；修复后当前 head 的 11 个测试全部通过。两次使用不同 Cargo target 目录，并在共享夹具测试中使用同一份未修改的 `three_value.conf` 与有序 `inputs.txt`。这是作者侧结果，不是独立验证。
+较早的定向测试原始输出与命令保存在 `T-1706-native-position/rust/`。修复前分离检出的 `09245272` 有四个链上下文测试因 `State(MissingVariable("MATCHED_VAR"))` 失败；此前修复版本的 11 个测试全部通过。当前版本 `7f25168c476954eb85bea3beeec67784fcba4131` 上，`cargo test -p modsec --test dynamic_string_operands --locked` 的 12 个测试全部通过，包含 TX 值/计数、请求计数及 IP 目标的显式无上下文保护。此增量限制旨在保留未测目标语义，不构成新的原生行为声明。共享原生夹具与有序输入保持不变。这些是作者侧结果，不是独立验证。

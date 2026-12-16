@@ -2,6 +2,8 @@
 
 **Status:** implemented; author-side native observations retained; expanded Rust regression added. **Scope:** ordinary singular `%{MATCHED_VAR}` and `%{MATCHED_VAR_NAME}` macros used as string-comparison operands on later links of a successful rule chain. No target-selection, replay, pattern, header, scalar/collection, or TX semantics are claimed.
 
+**Current implementation revision:** `7f25168c476954eb85bea3beeec67784fcba4131`. This revision restricts match-context propagation to ordinary request-variable string operands. TX value/count, request-count, and IP-value operands explicitly receive no chain context; `dynamic_string_operands.rs::chain_context_is_not_propagated_to_tx_count_or_ip_operands` guards these off-route paths. No native claim is made for those targets.
+
 ## Behavior and rationale
 
 An ordinary match-value/name macro in a chain continuation is evaluated against the most recent successful link's matched candidate. The candidate and name reflect that link's transformations/target. Failed links do not evaluate later links; chain-local state does not make match values available to a subsequent independent rule or a new transaction. Missing-context behavior outside this chain use remains intentionally unchanged: `dynamic_string_operands.rs::absent_non_tx_operand_reference_still_errors` remains a permanent regression.
@@ -20,4 +22,4 @@ The attached native runs are author-side observations, not independent Rust veri
 
 ### Rust before/after result
 
-Exact raw targeted test outputs and commands are retained in `T-1706-native-position/rust/`. The pre-fix detached revision `09245272` failed four chain-context tests with `State(MissingVariable("MATCHED_VAR"))`; the corrected head passed all 11 tests. Both use separate Cargo target directories and the same copied unchanged native `three_value.conf` / ordered `inputs.txt` fixture for the shared-fixture case. These are author-side results, not independent verification.
+Exact raw earlier targeted test outputs and commands are retained in `T-1706-native-position/rust/`. The pre-fix detached revision `09245272` failed four chain-context tests with `State(MissingVariable("MATCHED_VAR"))`; the former corrected revision passed all 11 tests. At current revision `7f25168c476954eb85bea3beeec67784fcba4131`, `cargo test -p modsec --test dynamic_string_operands --locked` passes all 12 tests, including explicit no-context guards for TX value/count, request-count, and IP targets. This incremental restriction is based on preserving unmeasured target semantics, not a new native claim. The shared native fixture and ordered input corpus remain unchanged. These are author-side results, not independent verification.
