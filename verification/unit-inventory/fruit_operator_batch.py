@@ -141,15 +141,26 @@ def _native_rows(discovery, bindings):
         else:
             input_bytes = bytes.fromhex(raw["effective_input_hex"])
             actual = raw.get("actual")
+            expected_state = run_reference.expectation_state(case, "transformations")
             expected = case.get("output")
-            expected_bytes = run_reference.upstream_json2bin(expected).encode("utf-8", "surrogateescape")
+            expected_bytes = (run_reference.upstream_json2bin(expected).encode("utf-8", "surrogateescape")
+                              if expected_state == "declared" else None)
+            unsupported = raw.get("status") == "unreliable-not-run" and raw.get("error") == "unknown transformation"
+            invalid = raw.get("status") == "invalid-input" or raw.get("status") == "unreliable-not-run"
             rows.append({**common, "input_hex": input_bytes.hex(),
                          "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "conversion_evidence": "upstream_json2bin_v1",
-                         "expected_output_hex": expected_bytes.hex(), "expected_output_raw": expected,
-                         "expected_output_state": "assertable", "actual_output_hex": actual,
+                         "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None,
+                         "expected_output_raw": expected, "expected_output_state": ("assertable" if expected_state == "declared" else "not_asserted"),
+                         "actual_output_hex": actual,
+                         "observation_status": "unsupported_operation" if unsupported else "invalid_result" if invalid else "observed",
+                         "observation_reason": raw.get("error") if unsupported or invalid else None,
+                         "raw_observation": raw.get("raw_observation"),
                          "actual_equals_expected": (bytes.fromhex(actual) == expected_bytes
-                                                     if actual is not None else None)})
+                                                     if actual is not None and expected_bytes is not None else None),
+                         "assertion": ("not_assertable" if expected_bytes is None else
+                                       "unavailable" if actual is None else
+                                       "pass" if bytes.fromhex(actual) == expected_bytes else "fail")})
     return rows
 
 
@@ -212,21 +223,41 @@ def _rust_rows(bindings):
                          "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"})
         else:
             actual = response.decode("ascii")
+            expected_state = "assertable" if isinstance(case.get("output"), str) else "not_asserted" if "output" not in case else "invalid_expected_output"
+            unsupported = response == b"unsupported_transformation"
+            invalid = not unsupported and (len(actual) % 2 or any(c not in "0123456789abcdef" for c in actual))
+            if unsupported or invalid:
+                input_bytes = item["input_bytes"]
+                rows.append({**common, "adapter_error": "unsupported_transformation" if unsupported else "invalid_transform_result",
+                             "input_hex": input_bytes.hex(),
+                             "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                             "conversion_evidence": "upstream_json2bin_v1",
+                             "raw_observation": actual,
+                             "raw_response_base64": base64.b64encode(response).decode("ascii"),
+                             "actual_output_hex": None,
+                             "observation_status": "unsupported_operation" if unsupported else "invalid_result",
+                             "observation_reason": "unsupported_transformation" if unsupported else "invalid_hex_output",
+                         "expected_output_state": expected_state,
+                             "expected_output_raw": case.get("output"), "expected_output_hex": None,
+                             "actual_equals_expected": None, "assertion": "unavailable"})
+                continue
             if len(actual) % 2 or any(c not in "0123456789abcdef" for c in actual):
                 raise ValueError(f"invalid Rust transformation output: {actual!r}")
             input_bytes = item["input_bytes"]
-            expected_bytes = case["output"].encode("utf-8")
-            equal = bytes.fromhex(actual) == expected_bytes
+            expected_bytes = case["output"].encode("utf-8") if expected_state == "declared" else None
+            equal = bytes.fromhex(actual) == expected_bytes if expected_bytes is not None else None
             rows.append({**common, "input_hex": input_bytes.hex(),
                          "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "conversion_evidence": "upstream_json2bin_v1",
                          "raw_observation": response.decode("ascii"),
                          "raw_response_base64": base64.b64encode(response).decode("ascii"),
-                         "expected_output_hex": expected_bytes.hex(),
-                         "expected_output_raw": case["output"],
-                         "expected_output_state": "assertable", "actual_output_hex": actual,
+                         "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None,
+                         "expected_output_raw": case.get("output"),
+                         "expected_output_state": expected_state, "actual_output_hex": actual,
                          "actual_equals_expected": equal,
-                         "assertion": "pass" if equal else "fail"})
+                         "observation_status": "observed",
+                         "observation_reason": None,
+                         "assertion": "not_assertable" if equal is None else "pass" if equal else "fail"})
     return rows
 
 

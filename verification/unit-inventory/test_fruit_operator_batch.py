@@ -67,6 +67,44 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         finally:
             measured["_temporary_directory"].cleanup()
 
+    def test_real_transform_producers_keep_unavailable_siblings_and_expectation_states(self):
+        import json
+        snapshots = {
+            "transformations/a.json": json.dumps([
+                {"type": "tfn", "name": "lowercase", "input": "ApPlE", "output": "apple"},
+                {"type": "tfn", "name": "futureFruitTransform", "input": "PlUm", "output": "plum"},
+                {"type": "tfn", "name": "lowercase", "input": "KiWi"},
+                {"type": "tfn", "name": "none", "input": "", "output": ""},
+                {"type": "tfn", "name": "none", "input": "Pear", "output": "deliberately-wrong"},
+            ]).encode(),
+            "transformations/b.json": json.dumps([
+                {"type": "tfn", "name": "lowercase", "input": "BANANA", "output": "banana"},
+            ]).encode(),
+        }
+        measured = fruit_operator_batch.measure(snapshots)
+        try:
+            ledger = measured["report"]["accounting"]["declared_case_ledger"]
+            self.assertEqual(len(ledger), 6)
+            for side in ("native", "rust"):
+                rows = measured[side]["rows"]
+                self.assertEqual([(row["source"], row["ordinal"]) for row in rows],
+                                 [("transformations/a.json", i) for i in range(5)] +
+                                 [("transformations/b.json", 0)])
+                self.assertEqual(rows[1]["observation_status"],
+                                 "observed" if side == "native" else "unsupported_operation")
+                self.assertIsNone(rows[1]["actual_equals_expected"] if side == "native" else rows[1]["actual_output_hex"])
+                self.assertEqual(rows[2]["expected_output_state"], "missing")
+                self.assertEqual(rows[2]["assertion"], "not_assertable")
+                self.assertEqual(rows[3]["expected_output_state"], "declared")
+                self.assertEqual(rows[3]["actual_output_hex"], "")
+                self.assertEqual(rows[4]["assertion"], "fail")
+                self.assertEqual(rows[5]["assertion"], "pass")
+            for row in measured["report"]["comparisons"]:
+                if row["identity"][1:] == ("transformations/a.json", 0):
+                    self.assertEqual(row["status"], "compared")
+        finally:
+            measured["_temporary_directory"].cleanup()
+
     def test_reordering_preserves_identity_join_not_row_position(self):
         batch = self.batch
         native = copy.deepcopy(batch["native"])
