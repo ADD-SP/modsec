@@ -4598,7 +4598,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
-    /// `RESPONSE_CONTENT_TYPE`, and `RESPONSE_HEADERS[:name]` /
+    /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
+    /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     ///
@@ -4609,6 +4610,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
     /// returns the effective content-type token (before `;`), including an
     /// empty borrowed value when the attached headers have no Content-Type.
+    /// The response scalar selectors yield one unkeyed value when the field
+    /// is supplied; status is decimal ASCII and protocol preserves its raw
+    /// bytes. An empty supplied protocol is present, unlike `None`. These are
+    /// host-field readbacks, not a claim that native ModSecurity exposes an
+    /// equivalent Rust host API. `STATUS` and `STATUS_LINE` are not aliases.
     /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
     ///
