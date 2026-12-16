@@ -603,7 +603,6 @@ mod assignment_prototype {
         let mut c = EngineConfig::new();
         c.variables_mut().register("FRUIT", Fruit).unwrap();
         for operand in [
-            "setvar:tx.fruit=%{FRUIT:pear}",
             "setvar:tx.fruit=prefix%{FRUIT}",
             "setvar:tx.fruit=+%{FRUIT}",
             "setvar:tx.%{FRUIT}=pear",
@@ -723,6 +722,19 @@ mod assignment_prototype {
                 .is::<modsec::RegisteredAssignmentShapeError>()
         );
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"apple".as_slice()));
+    }
+
+    #[test]
+    fn assignment_projects_one_static_collection_key_and_missing_key_is_empty() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", KeyedFruit).unwrap();
+        let rules = Engine.load_with_config(
+            "SecAction \"id:175263,phase:1,pass,setvar:tx.fruit=%{FRUIT:pear},setvar:tx.missing=%{FRUIT:apple}\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
+        assert_eq!(tx.tx_get("missing").unwrap(), Some(b"".as_slice()));
     }
     #[test]
     fn header_candidate_replay_invokes_provider_for_each_match() {

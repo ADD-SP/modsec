@@ -3580,7 +3580,14 @@ fn apply_assignment(
         let rhs = &expression[separator + 1..];
         if let Some(selector) = rhs.strip_prefix(b"%{").and_then(|s| s.strip_suffix(b"}"))
             && let Ok(selector) = std::str::from_utf8(selector)
-            && let Some(provider) = providers.get(&selector.to_ascii_uppercase())
+            && let Some(provider) = providers.get(
+                selector
+                    .split(':')
+                    .next()
+                    .unwrap_or("")
+                    .to_ascii_uppercase()
+                    .as_str(),
+            )
         {
             let request = request.ok_or_else(|| {
                 StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
@@ -3592,7 +3599,13 @@ fn apply_assignment(
                     extension_context,
                 )
                 .map_err(TransactionError::Variable)?;
+            let selected_key = selector.split_once(':').map(|(_, key)| key.as_bytes());
             let value = match values {
+                Some(values) if let Some(key) = selected_key => values
+                    .into_iter()
+                    .find(|v| v.key.as_deref() == Some(key))
+                    .map(|v| v.value.into_owned())
+                    .unwrap_or_default(),
                 Some(values) if values.len() > 1 || values.iter().any(|v| v.key.is_some()) => {
                     return Err(TransactionError::Variable(crate::VariableError::new(
                         crate::RegisteredAssignmentShapeError,
