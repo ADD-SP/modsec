@@ -2,7 +2,9 @@
 
 `admit_string_units.py` 仅准入 v3.0.17 安装目录中的完整 `beginsWith.json`、`streq.json`、`strmatch.json`、`within.json` 和 `unconditionalMatch.json`（共 28 个从零开始的位置）。脚本核对附录 A 发布归档 SHA-256，并逐字节比对归档成员与安装文件；调用任何 producer 前先对全部案例进行被动预检。仅接受字段形状精确、名称相符、`type: op`、整数期望值 0/1，且输入与操作数仅含 ASCII 字母、数字、空格的记录。任一不符即拒绝整个批次，保留原因、不返回结果、不显示源内容；路径不可由调用者指定。
 
-准入后，现有 `fruit_operator_batch.measure(snapshots)` 会对这些字节调用真实本地 v3.0.17 C++17 操作符 producer 和项目 Rust 原语适配器。这只是普通文本一致性样本：没有动作、正则模式、副作用、外部依赖、流量或命令钩子。每行保留原相对路径、源 SHA-256、从零开始的位置、原始期望值、producer 原始观测、producer 断言及实际兼容性结果。unsupported/missing 观测明确保留；其他位置的合成果标签不会伪称原始案例。
+固定准入通过共享提取器，以真实操作符源目录为根，仅过滤这五个相对路径。因此发现记录保留真实源根、发布归档摘要、逐文件完整摘要及原始从零开始序号。共享 `fruit_operator_batch.measure()` 对这些已发现绑定运行两端实际本地 producer。声明台账分别记录发现处置、观测/配对处置及期望可用性；28 个配对结果不会掩盖缺失兄弟观测。原始历史证据原样保存在 `evidence/original-string-units/paired-results.json`；修正结果见 `evidence/original-string-units/corrected-results.json`。原范围故障记录于 `verification/gaps/VERIF-UNIT-DISCOVERY-IDENTITY-001.md`。
+
+这仅是普通文本样本：无动作、正则模式、副作用、外部依赖、流量或命令钩子。明确保留 unsupported/missing 观测；其他合成 fruit 夹具不会被冒称为原始案例。修正证据不是独立集成证据，也不获得官方信用。
 
 ## 复现与范围限制
 
