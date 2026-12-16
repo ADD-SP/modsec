@@ -73,6 +73,19 @@ fn argument_count_family(selector: &str) -> Option<&str> {
     Some(family)
 }
 
+fn is_multimatch_plain_argument_count(selector: &str) -> bool {
+    ["ARGS_GET", "ARGS_POST"].iter().any(|family| {
+        selector.eq_ignore_ascii_case(family)
+            || selector
+                .get(..family.len())
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
+                && selector
+                    .as_bytes()
+                    .get(family.len())
+                    .is_some_and(|separator| *separator == b':')
+    })
+}
+
 /// Reject malformed GLOBAL initcol macro syntax observed to fail at native
 /// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
 fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
@@ -174,7 +187,12 @@ fn parse_stoi_prefix(value: &str) -> Option<i32> {
 ///
 /// DURATION is an unkeyed scalar; the native v3.0.17 compiler rejects the
 /// keyed spellings while accepting other macros and literal text.
-fn validate_retained_text(value: &str, line: usize) -> Result<(), LoadError> {
+fn validate_retained_text(
+    value: &str,
+    line: usize,
+    variables: &crate::VariableRegistry,
+    validate_macro_families: bool,
+) -> Result<(), LoadError> {
     let mut rest = value;
     while let Some(start) = rest.find("%{") {
         let after_open = &rest[start + 2..];
@@ -182,6 +200,65 @@ fn validate_retained_text(value: &str, line: usize) -> Result<(), LoadError> {
             break;
         };
         let variable = &after_open[..end];
+        // RULE is a recognized macro family only when it names a member or
+        // is the bare scalar. The delimiters introduce a mandatory member;
+        // native rejects either empty spelling while compiling retained text.
+        if variable.eq_ignore_ascii_case("RULE:") || variable.eq_ignore_ascii_case("RULE.") {
+            return Err(LoadError::new(line, "RULE macro member cannot be empty"));
+        }
+        // Native compiles retained-text macro references when loading, rather
+        // than deferring unknown variable families until a matching rule runs.
+        // Keep this deliberately scoped to msg/logdata and preserve registered
+        // variable extensions; runtime resolution remains governed by its own
+        // provider contract.
+        let family = variable.split(['.', ':']).next().unwrap_or("");
+        let known_builtin = crate::variables::supports_name(family)
+            || [
+                "ARGS",
+                "ARGS_COMBINED_SIZE",
+                "ARGS_NAMES",
+                "ARGS_GET",
+                "ARGS_POST",
+                "REQUEST_BODY",
+                "RESPONSE_BODY",
+                "REQUEST_LINE",
+                "REQUEST_METHOD",
+                "REQUEST_PROTOCOL",
+                "REQUEST_URI",
+                "REQUEST_URI_RAW",
+                "QUERY_STRING",
+                "REMOTE_ADDR",
+                "REMOTE_PORT",
+                "SERVER_ADDR",
+                "SERVER_PORT",
+                "MATCHED_VAR",
+                "MATCHED_VAR_NAME",
+                "TX",
+                "RULE",
+                "GLOBAL",
+                "IP",
+                "SESSION",
+                "USER",
+                "RESOURCE",
+                "DURATION",
+                "HIGHEST_SEVERITY",
+                "INBOUND_DATA_ERROR",
+                "REQBODY_ERROR",
+                "WEBAPPID",
+                "UNIQUE_ID",
+            ]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name));
+        if validate_macro_families
+            && !variable.starts_with('&')
+            && !known_builtin
+            && variables.get(family).is_none()
+        {
+            return Err(LoadError::new(
+                line,
+                format!("unknown retained-text macro family `{family}`"),
+            ));
+        }
         // Count selectors are SecRule variable selectors, not scalar macro
         // references. The native v3.0.17 retained-text parser rejects this
         // spelling during rule loading (rather than failing on a transaction).
@@ -1019,7 +1096,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(value) = argument {
-                            validate_retained_text(value, line)?;
+                            validate_retained_text(value, line, variables, false)?;
                         }
                         message = raw_argument
                             .map(strip_matching_action_quotes)
@@ -1029,7 +1106,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         if let Some(value) = argument {
-                            validate_retained_text(value, line)?;
+                            validate_retained_text(value, line, variables, true)?;
                         }
                         logdata = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("tag") {
@@ -1781,7 +1858,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(text) = value {
-                            validate_retained_text(text, line)?;
+                            validate_retained_text(text, line, variables, false)?;
                         }
                         message = raw_value
                             .map(strip_matching_action_quotes)
@@ -1791,7 +1868,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         if let Some(text) = value {
-                            validate_retained_text(text, line)?;
+                            validate_retained_text(text, line, variables, true)?;
                         }
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
@@ -2193,12 +2270,25 @@ pub(super) fn compile(
                             ));
                         }
                     };
+                    let count_selector =
+                        argument_count_family(variable.strip_prefix('&').unwrap_or(&variable))
+                            .or_else(|| {
+                                let raw = variable.strip_prefix('&').unwrap_or(&variable);
+                                ["ARGS_GET", "ARGS_POST"]
+                                    .iter()
+                                    .any(|candidate| {
+                                        raw.get(..candidate.len()).is_some_and(|prefix| {
+                                            prefix.eq_ignore_ascii_case(candidate)
+                                        }) && raw
+                                            .as_bytes()
+                                            .get(candidate.len())
+                                            .is_some_and(|separator| *separator == b':')
+                                    })
+                                    .then_some(raw)
+                            })
+                            .unwrap_or(family);
                     RuleCondition::RequestCount {
-                        selector: argument_count_family(
-                            variable.strip_prefix('&').unwrap_or(&variable),
-                        )
-                        .unwrap_or(family)
-                        .to_owned(),
+                        selector: count_selector.to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: count_operator,
                         parameter: parameter.to_owned(),
@@ -2690,10 +2780,12 @@ pub(super) fn compile(
                         condition,
                         RuleCondition::RequestVariables { .. } | RuleCondition::TxValue { .. }
                     )
+                    && !matches!(&condition, RuleCondition::RequestCount { selector, .. }
+                        if is_multimatch_plain_argument_count(selector))
                 {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable and scalar TX conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions, plus ARGS_GET/ARGS_POST count conditions",
                     ));
                 }
                 if effective_deny && redirect_path.is_some() {

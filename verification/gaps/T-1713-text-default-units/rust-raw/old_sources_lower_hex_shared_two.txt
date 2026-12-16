@@ -1,0 +1,3 @@
+INPUT path=fixtures/lower_hex_unit1.conf origin=fruit-unit.conf bytes=14113
+INPUT path=fixtures/lower_hex_unit2.conf origin=fruit-unit.conf bytes=7000
+LOAD rejected debug=RuleAt { path: "fruit-unit.conf", source: LoadError { line: 99, message: "SecDefaultAction can only be placed once per phase; phase 1 was informed already", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fruit-unit.conf: line 99: SecDefaultAction can only be placed once per phase; phase 1 was informed already

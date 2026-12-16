@@ -1,0 +1,82 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 error=""
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+TX 0 CONNECTION 1
+URI 1
+CALL 0 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94001 msg="-pear" data="src=;id=;label="
+CALLBACK id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present "-pear"
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum|-pear|94001|peach-plum"
+CALL 1 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94001 msg="-pear" data="src=;id=;label="
+CALLBACK id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+RETAINED 3 id=94000 msg="pear-init" data=""
+RETAINED 4 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 5 id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present "-pear"
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum|-pear|94001|peach-plum"
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+TX 1 CONNECTION 1
+URI 1
+CALL 0 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94001 msg="-pear" data="src=;id=;label="
+CALLBACK id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present "-pear"
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum|-pear|94001|peach-plum"
+CALL 1 BEGIN
+CALLBACK id=94000 msg="pear-init" data=""
+CALLBACK id=94001 msg="-pear" data="src=;id=;label="
+CALLBACK id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+RETURN 1
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+RETAINED 3 id=94000 msg="pear-init" data=""
+RETAINED 4 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 5 id=94002 msg="pear-after" data="effect=plum;meta=-pear;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present "-pear"
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum|-pear|94001|peach-plum"

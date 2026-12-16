@@ -1,0 +1,11 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=fixtures/on.conf rc=0 mode=1 error=
+load=fixtures/default.conf rc=0 mode=1 error=
+load=fixtures/before.conf rc=4 mode=1 error=
+  retained=1100 native_phase_index=2 origin=fixtures/before.conf
+  retained=1101 native_phase_index=2 origin=fixtures/before.conf
+  retained=1102 native_phase_index=2 origin=fixtures/before.conf
+  retained=1103 native_phase_index=2 origin=fixtures/before.conf
+tx=0 method= PEAR  uri=/fruit?fruit=%20PEAR%20 connection=1 uri_rc=1 headers_rc=1 messages=0
+tx=1 method=PLUM uri=/fruit?fruit=PLUM connection=1 uri_rc=1 headers_rc=1 messages=0
+tx=2 method= PEAR  uri=/fruit?fruit=%20PEAR%20 connection=1 uri_rc=1 headers_rc=1 messages=0

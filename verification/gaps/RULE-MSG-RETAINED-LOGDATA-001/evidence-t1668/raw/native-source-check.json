@@ -1,0 +1,10 @@
+{
+  "source_files": 456,
+  "differences": [],
+  "installed_headers_match": {
+    "modsecurity.h": true,
+    "rules_set.h": true,
+    "transaction.h": true,
+    "rule_message.h": true
+  }
+}

@@ -1,0 +1,1 @@
+shared_fixture_bytes=24 public_minimal=1 mismatches=0

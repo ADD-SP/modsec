@@ -1,0 +1,7 @@
+INPUT path=fixtures/engine.conf origin=fruit-unit.conf bytes=17
+INPUT path=fixtures/before.conf origin=fruit-unit.conf bytes=7000
+INPUT path=fixtures/lower.conf origin=fruit-unit.conf bytes=48
+INPUT path=fixtures/between.conf origin=fruit-unit.conf bytes=7048
+INPUT path=fixtures/invalid.conf origin=fruit-unit.conf bytes=51
+INPUT path=fixtures/after.conf origin=fruit-unit.conf bytes=6952
+LOAD rejected debug=Rule(LoadError { line: 2, message: "unsupported transformation `fruitUnknown`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }) display=line 2: unsupported transformation `fruitUnknown`

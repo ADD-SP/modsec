@@ -73,37 +73,6 @@ fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
     ordinary_tx_tail(expression).is_some()
 }
 
-/// Whether a declared template refers to a TX value that is present-empty.
-/// Missing variables also expand to empty text, but do not have native
-/// SecAction's present-empty event omission behavior.
-fn has_present_empty_tx_macro(
-    template: &str,
-    state: &TransactionState,
-) -> Result<bool, TransactionError> {
-    let bytes = template.as_bytes();
-    let mut rest = bytes;
-    while let Some(start) = rest.windows(2).position(|window| window == b"%{") {
-        let Some(end) = rest[start + 2..].iter().position(|byte| *byte == b'}') else {
-            break;
-        };
-        let macro_name = &rest[start + 2..start + 2 + end];
-        let tx_name = macro_name.get(..3).and_then(|prefix| {
-            (prefix.eq_ignore_ascii_case(b"TX:") || prefix.eq_ignore_ascii_case(b"TX."))
-                .then_some(&macro_name[3..])
-        });
-        if let Some(name) = tx_name
-            && let Ok(name) = std::str::from_utf8(name)
-            && state
-                .get(&format!("TX.{name}"))?
-                .is_some_and(<[u8]>::is_empty)
-        {
-            return Ok(true);
-        }
-        rest = &rest[start + 2 + end + 1..];
-    }
-    Ok(false)
-}
-
 fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
     let tail = ordinary_tx_tail(expression)?;
     let separator = tail.iter().position(|byte| *byte == b'=')?;
@@ -246,6 +215,29 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
             .all(|action| matches!(action, RuleAction::Pass))
 }
 
+/// Return the name/value pair exposed by the plural collection projection
+/// for retained metadata. The native projection uses the first resolved dictionary entry,
+/// independently of the final scalar match.
+fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u8>, Vec<u8>)> {
+    let names = matched_values
+        .iter()
+        .map(|(_, name)| name.as_slice())
+        .collect::<Vec<_>>();
+    crate::variables::collection_indices(&names)
+        .and_then(|order| order.first().and_then(|index| matched_values.get(*index)))
+        .cloned()
+}
+
+fn has_explicit_target_union(rule: &Rule) -> bool {
+    conditions(&rule.condition)
+        .next()
+        .and_then(|(condition, _, _, _)| match condition {
+            RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
+            _ => None,
+        })
+        .is_some_and(|selectors| selectors.len() > 1 || selectors.iter().any(|s| s.contains('|')))
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -292,6 +284,9 @@ pub(super) fn request_headers(
     for rule in rules.iter().filter(|rule| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
+        // Plural textual macro context is per top-level rule, unlike the
+        // transaction's retained singular MATCHED_VAR state.
+        state.set_plural_matched(None);
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
                 skip_to_marker = None;
@@ -1541,29 +1536,60 @@ pub(super) fn request_headers(
                             })
                     };
                     let bytes = count.to_string().into_bytes();
-                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
+                    let rounds = if multi_match {
+                        crate::transformations::prepared_transformation_rounds_with_map(
+                            &bytes,
+                            transformations,
+                            unicode_map,
+                        )
+                        .map_err(crate::extension::TransformationFailure::into_transaction_error)?
+                    } else {
+                        vec![
+                            apply_rule_transformations(&bytes, transformations, None)?.into_owned(),
+                        ]
+                    };
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                         None,
                     )?;
-                    let matched = match operator {
-                        MethodOperator::UnconditionalMatch => true,
-                        MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
-                        MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
-                        MethodOperator::Regex { regex, negated, .. } => {
-                            // Request-count regex uses the same outer
-                            // condition negation as the other operators.
-                            let _ = negated;
-                            regex.is_match(&transformed)?
+                    let mut matched = false;
+                    for transformed in &rounds {
+                        let current = match operator {
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::Numeric(operator) => {
+                                operator.evaluate(transformed, &rhs)
+                            }
+                            MethodOperator::String(operator) => {
+                                operator.evaluate(transformed, &rhs)
+                            }
+                            MethodOperator::Regex { regex, negated, .. } => {
+                                let _ = negated;
+                                regex.is_match(transformed)?
+                            }
+                            _ => false,
+                        };
+                        matched |= current;
+                        if current
+                            && multi_match
+                            && !chain_member
+                            && matches!(operator, MethodOperator::String(_))
+                            && leaf_matched_contexts
+                                .iter()
+                                .all(|(prior, _)| prior != transformed)
+                        {
+                            leaf_matched_contexts
+                                .push((transformed.clone(), selector.as_bytes().to_vec()));
                         }
-                        _ => false,
-                    };
+                    }
                     let yes = crate::operators::negate(matched, *negated);
                     (
                         yes,
-                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                        Some((
+                            rounds.last().cloned().unwrap_or_default(),
+                            selector.as_bytes().to_vec(),
+                        )),
                     )
                 }
                 RuleCondition::IpValue {
@@ -2016,6 +2042,10 @@ pub(super) fn request_headers(
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
         }
+        // Native retained metadata reads the collection projection, which
+        // can differ from the scalar context selected by the final candidate.
+        let plural_projection = plural_metadata_match(&matched_values);
+        state.set_plural_matched(plural_projection.clone());
         if let Some(severity) = &rule.default_severity {
             state.update_highest_severity(severity);
         }
@@ -2151,6 +2181,12 @@ pub(super) fn request_headers(
         } else {
             None
         };
+        // Keep collection projection during action expansion for explicit
+        // unions; other selectors retain their existing replay-specific macro
+        // context (notably multi-match TX assignments).
+        if !has_explicit_target_union(rule) {
+            state.set_plural_matched(None);
+        }
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_resource_key = None;
@@ -2174,20 +2210,33 @@ pub(super) fn request_headers(
         // Native v3.0.17 applies each adjacent ordinary TX assignment for each
         // successful query candidate before proceeding to the next assignment.
         // Other actions retain their original dispatch slot.
+        let replay_count = matches!(
+            &rule.condition,
+            RuleCondition::RequestCount { selector, .. }
+                if rule.multi_match
+                    && ["ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                        selector.eq_ignore_ascii_case(family)
+                            || selector
+                                .get(..family.len())
+                                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
+                                && selector.as_bytes().get(family.len()) == Some(&b':')
+                    })
+        );
         let replay_query = !is_chain
             && matched_values.len() > 1
-            && matches!(rule.condition,
-                RuleCondition::RequestVariables { ref selectors, .. }
-                    if selectors.iter().all(|selector| {
-                        (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
-                            selector.eq_ignore_ascii_case(family)
-                                || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
-                                    prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
-                                        && prefix.get(family.len()) == Some(&b':')
-                                })
+            && (replay_count
+                || matches!(rule.condition,
+                    RuleCondition::RequestVariables { ref selectors, .. }
+                        if selectors.iter().all(|selector| {
+                            (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
+                                selector.eq_ignore_ascii_case(family)
+                                    || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                        prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                            && prefix.get(family.len()) == Some(&b':')
+                                    })
+                            })
                         })
-                    })
-            );
+                ));
         let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
         let mut schedule = Vec::new();
         let mut action_index = 0;
@@ -2244,7 +2293,19 @@ pub(super) fn request_headers(
                     } else {
                         action.try_execute_with_view(context, action_request, phase)
                     }
-                    .map_err(crate::ActionFailure::into_transaction_error)?;
+                    .map_err(|error| {
+                        if let Some(observer) = observer {
+                            let event = crate::ActionFailureObservation {
+                                transaction_id,
+                                phase: phase as u8,
+                                rule_id: rule.id,
+                            };
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_action_failure(event)
+                            }));
+                        }
+                        crate::ActionFailure::into_transaction_error(error)
+                    })?;
                 }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
@@ -2623,18 +2684,19 @@ pub(super) fn request_headers(
                             } else if !is_chain
                                 && is_ordinary_tx_setvar(expression)
                                 && !matched_values.is_empty()
-                                && matches!(rule.condition,
-                                    RuleCondition::RequestVariables { ref selectors, .. }
-                                        if selectors.iter().all(|selector| {
-                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
-                                                selector.eq_ignore_ascii_case(family)
-                                                    || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
-                                                        prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
-                                                            && prefix.get(family.len()) == Some(&b':')
-                                                    })
+                                && (replay_count
+                                    || matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|selector| {
+                                                ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                                    selector.eq_ignore_ascii_case(family)
+                                                        || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                                            prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                                                && prefix.get(family.len()) == Some(&b':')
+                                                        })
+                                                })
                                             })
-                                        })
-                                )
+                                    ))
                             {
                                 {
                                     let mut effects: Vec<_> = matched_values
@@ -3041,6 +3103,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
+        state.set_plural_matched(plural_projection);
         let mut retained_logdata_bytes = None;
         let mut retained_message_bytes = None;
         let mut retained_tags_bytes = None;
@@ -3169,16 +3232,13 @@ pub(super) fn request_headers(
             } else if phase != 0 {
                 retained_tags_bytes = Some(Vec::new());
             }
-            // Native SecAction treats a declared template that expands to
-            // present-empty as no retained event. This differs from an
-            // absent declaration (where an update can create an event) and
-            // from SecRule, whose matched event is retained with an empty
-            // label. Keep this distinction at event admission, not by
-            // rewriting the label or suppressing an ordinary error.
+            // Native omits a SecAction event when its declared message
+            // template expands to empty, whether the referenced TX member is
+            // absent or present-empty. This only affects the event: action
+            // effects have already run, and a SecRule's empty event remains.
             if matches!(rule.condition, RuleCondition::Always)
                 && rule.message.is_some()
                 && message.message.as_deref() == Some("")
-                && has_present_empty_tx_macro(rule.message.as_deref().unwrap_or_default(), state)?
             {
                 None
             } else {
@@ -3206,84 +3266,91 @@ pub(super) fn request_headers(
             outcomes.push((rule.id, true));
         }
         if let Some(message) = retained_message {
-            message_match_reasons.push(method_streq_reason(rule, request.method()));
-            messages.push(message);
-            message_logdata_bytes.push(retained_logdata_bytes);
-            message_text_bytes.push(retained_message_bytes);
-            message_tag_bytes.push(retained_tags_bytes);
-            message_contexts.push(crate::RuleMessageContext {
-                transaction_id,
-                phase,
-                decision: crate::RuleMessageDecision::Ordinary,
-                status: None,
-                origin: None,
-            });
-            if let Some(observer) = observer {
-                let occurrence = messages.len() - 1;
-                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    let event = crate::MessageObservation {
-                        transaction_id,
-                        phase,
-                        occurrence,
-                        decision: message_contexts[occurrence].decision,
-                        status: message_contexts[occurrence].status,
-                        message: &messages[occurrence],
-                    };
-                    let metadata = crate::MessageByteMetadata {
-                        message: message_text_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref),
-                        logdata: message_logdata_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref)
-                            .map(|bytes| {
-                                if bytes.is_empty() {
-                                    messages[occurrence]
-                                        .logdata
-                                        .as_deref()
-                                        .unwrap_or("")
-                                        .as_bytes()
-                                } else {
-                                    bytes
-                                }
-                            }),
-                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
-                    };
-                    observer.on_message_with_metadata(event, metadata)
-                }));
-                if rule.log {
-                    let event = crate::LogDeliveryObservation {
-                        transaction_id,
-                        phase,
-                        rule_id: rule.id,
-                        occurrence,
-                        decision: message_contexts[occurrence].decision,
-                        status: message_contexts[occurrence].status,
-                        message: &messages[occurrence],
-                    };
-                    let metadata = crate::MessageByteMetadata {
-                        message: message_text_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref),
-                        logdata: message_logdata_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref)
-                            .map(|bytes| {
-                                if bytes.is_empty() {
-                                    messages[occurrence]
-                                        .logdata
-                                        .as_deref()
-                                        .unwrap_or("")
-                                        .as_bytes()
-                                } else {
-                                    bytes
-                                }
-                            }),
-                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
-                    };
+            let repeat_count = if replay_count {
+                matched_values.len().max(1)
+            } else {
+                1
+            };
+            for _ in 0..repeat_count {
+                message_match_reasons.push(method_streq_reason(rule, request.method()));
+                messages.push(message.clone());
+                message_logdata_bytes.push(retained_logdata_bytes.clone());
+                message_text_bytes.push(retained_message_bytes.clone());
+                message_tag_bytes.push(retained_tags_bytes.clone());
+                message_contexts.push(crate::RuleMessageContext {
+                    transaction_id,
+                    phase,
+                    decision: crate::RuleMessageDecision::Ordinary,
+                    status: None,
+                    origin: None,
+                });
+                if let Some(observer) = observer {
+                    let occurrence = messages.len() - 1;
                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        observer.on_log_delivery_with_metadata(event, metadata)
+                        let event = crate::MessageObservation {
+                            transaction_id,
+                            phase,
+                            occurrence,
+                            decision: message_contexts[occurrence].decision,
+                            status: message_contexts[occurrence].status,
+                            message: &messages[occurrence],
+                        };
+                        let metadata = crate::MessageByteMetadata {
+                            message: message_text_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref),
+                            logdata: message_logdata_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref)
+                                .map(|bytes| {
+                                    if bytes.is_empty() {
+                                        messages[occurrence]
+                                            .logdata
+                                            .as_deref()
+                                            .unwrap_or("")
+                                            .as_bytes()
+                                    } else {
+                                        bytes
+                                    }
+                                }),
+                            tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                        };
+                        observer.on_message_with_metadata(event, metadata)
                     }));
+                    if rule.log {
+                        let event = crate::LogDeliveryObservation {
+                            transaction_id,
+                            phase,
+                            rule_id: rule.id,
+                            occurrence,
+                            decision: message_contexts[occurrence].decision,
+                            status: message_contexts[occurrence].status,
+                            message: &messages[occurrence],
+                        };
+                        let metadata = crate::MessageByteMetadata {
+                            message: message_text_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref),
+                            logdata: message_logdata_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref)
+                                .map(|bytes| {
+                                    if bytes.is_empty() {
+                                        messages[occurrence]
+                                            .logdata
+                                            .as_deref()
+                                            .unwrap_or("")
+                                            .as_bytes()
+                                    } else {
+                                        bytes
+                                    }
+                                }),
+                            tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            observer.on_log_delivery_with_metadata(event, metadata)
+                        }));
+                    }
                 }
             }
         }

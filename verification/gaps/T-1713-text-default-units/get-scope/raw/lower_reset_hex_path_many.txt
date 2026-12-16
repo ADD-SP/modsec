@@ -1,0 +1,6 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path=fixtures/engine.conf origin=fixtures/engine.conf bytes=17 result=0 error=""
+LOAD path=fixtures/before.conf origin=fixtures/before.conf bytes=7192 result=48 error=""
+LOAD path=fixtures/lower.conf origin=fixtures/lower.conf bytes=48 result=0 error=""
+LOAD path=fixtures/between.conf origin=fixtures/between.conf bytes=7240 result=48 error=""
+LOAD path=fixtures/reset_hex.conf origin=fixtures/reset_hex.conf bytes=55 result=-1 error="Rules error. File: . Line: 1. Column: 0. The transformation none is not suitable to be part of the SecDefaultActions "

@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 error="Rules error. File: fixtures/empty-bare-action-none.conf. Line: 5. Column: 9. syntax error, unexpected CONFIG_DIR_SEC_ACTION "

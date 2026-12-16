@@ -1,0 +1,1 @@
+PASS: 43 native runs; acceptance/rejection, exact ordered host+retained ID/message/data, phase returns, hit/miss/fresh assertions

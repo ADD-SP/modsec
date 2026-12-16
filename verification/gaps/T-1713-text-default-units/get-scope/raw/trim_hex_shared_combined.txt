@@ -1,0 +1,2 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path=fixtures/combined_trim_hex.conf origin=fruit-unit.conf bytes=21684 result=-1 error="Rules error. File: fruit-unit.conf. Line: 98. Column: 174. SecDefaultActions can only be placed once per phase and configuration context. Phase 1 was informed already. "

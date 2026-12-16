@@ -1,0 +1,15 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=fixtures/on.conf rc=0 mode=1 error=
+load=fixtures/default-trim.conf rc=0 mode=1 error=
+load=fixtures/explicit-lower.conf rc=4 mode=1 error=
+  retained=1400 native_phase_index=2 origin=fixtures/explicit-lower.conf
+  retained=1401 native_phase_index=2 origin=fixtures/explicit-lower.conf
+  retained=1402 native_phase_index=2 origin=fixtures/explicit-lower.conf
+  retained=1403 native_phase_index=2 origin=fixtures/explicit-lower.conf
+tx=0 method= PEAR  uri=/fruit?fruit=%20PEAR%20 connection=1 uri_rc=1 headers_rc=1 messages=2
+  id=1400 origin=fixtures/explicit-lower.conf phase=1 message=fruit-1400 data=pear reference=v0,6t:trim,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `REQUEST_METHOD' (Value: ` PEAR ' )
+  id=1402 origin=fixtures/explicit-lower.conf phase=1 message=fruit-1402 data=pear reference=v20,6t:trim,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `ARGS_GET:fruit' (Value: ` PEAR ' )
+tx=1 method=PLUM uri=/fruit?fruit=PLUM connection=1 uri_rc=1 headers_rc=1 messages=0
+tx=2 method= PEAR  uri=/fruit?fruit=%20PEAR%20 connection=1 uri_rc=1 headers_rc=1 messages=2
+  id=1400 origin=fixtures/explicit-lower.conf phase=1 message=fruit-1400 data=pear reference=v0,6t:trim,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `REQUEST_METHOD' (Value: ` PEAR ' )
+  id=1402 origin=fixtures/explicit-lower.conf phase=1 message=fruit-1402 data=pear reference=v20,6t:trim,t:lowercase match=Matched "Operator `StrEq' with parameter `pear' against variable `ARGS_GET:fruit' (Value: ` PEAR ' )

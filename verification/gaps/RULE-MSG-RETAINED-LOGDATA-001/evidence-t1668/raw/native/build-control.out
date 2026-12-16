@@ -1,0 +1,18 @@
+source=53656352756c65456e67696e65204f6e0a
+version=ModSecurity v3.0.17 (Linux)
+load=0
+tx=0 method=PATCH connection=1 uri=1 headers=1
+body=1
+response_headers=1
+response_body=1
+logging=1
+tx=1 method=GET connection=1 uri=1 headers=1
+body=1
+response_headers=1
+response_body=1
+logging=1
+tx=2 method=PATCH connection=1 uri=1 headers=1
+body=1
+response_headers=1
+response_body=1
+logging=1

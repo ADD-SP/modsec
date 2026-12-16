@@ -1,0 +1,2 @@
+INPUT path=fixtures/combined_lower_hex.conf origin=fruit-unit.conf bytes=21113
+LOAD rejected debug=RuleAt { path: "fruit-unit.conf", source: LoadError { line: 99, message: "only one phase-1 SecDefaultAction per composed source unit is supported", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fruit-unit.conf: line 99: only one phase-1 SecDefaultAction per composed source unit is supported

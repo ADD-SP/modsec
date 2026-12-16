@@ -1,0 +1,25 @@
+runtime=ModSecurity v3.0.17 (Linux) config=empty.conf load=1
+reverse=0 mode=both connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=only-kiwi connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=only-papaya connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=miss connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=absent connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=both connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=both connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=only-kiwi connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=only-papaya connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=miss connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=absent connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=both connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="

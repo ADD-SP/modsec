@@ -1,0 +1,85 @@
+LOAD accepted
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+FRESHVAR never absent 
+FRESHVAR empty absent 
+FRESHVAR fruit absent 
+FRESHVAR picked absent 
+TX 0 method=GET
+CALL 0 BEGIN
+RETURN Continue
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present ""
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum||94001|peach-plum"
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+CALL 1 BEGIN
+RETURN Continue
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present ""
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum||94001|peach-plum"
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+FRESHVAR never absent 
+FRESHVAR empty absent 
+FRESHVAR fruit absent 
+FRESHVAR picked absent 
+TX 1 method=GET
+CALL 0 BEGIN
+RETURN Continue
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present ""
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum||94001|peach-plum"
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+CALL 1 BEGIN
+RETURN Continue
+RETAINED 0 id=94000 msg="pear-init" data=""
+RETAINED 1 id=94001 msg="-pear" data="src=;id=;label="
+RETAINED 2 id=94002 msg="pear-after" data="effect=plum;meta=;id=94001;order=peach-plum;label="
+TXVAR label absent 
+TXVAR effect present "plum"
+TXVAR meta present ""
+TXVAR sourceid present "94001"
+TXVAR order present "peach-plum"
+TXVAR readback present "plum||94001|peach-plum"
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 

@@ -1,0 +1,2 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path=fixtures/combined_lower_reset_hex.conf origin=fruit-unit.conf bytes=21696 result=-1 error="Rules error. File: fruit-unit.conf. Line: 98. Column: 174. The transformation none is not suitable to be part of the SecDefaultActions "

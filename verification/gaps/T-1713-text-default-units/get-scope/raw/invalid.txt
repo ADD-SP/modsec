@@ -1,0 +1,6 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path=fixtures/engine.conf origin=fruit-unit.conf bytes=17 result=0 error=""
+LOAD path=fixtures/before.conf origin=fruit-unit.conf bytes=7192 result=48 error=""
+LOAD path=fixtures/lower.conf origin=fruit-unit.conf bytes=48 result=0 error=""
+LOAD path=fixtures/between.conf origin=fruit-unit.conf bytes=7240 result=48 error=""
+LOAD path=fixtures/invalid.conf origin=fruit-unit.conf bytes=51 result=-1 error="Rules error. File: fruit-unit.conf. Line: 1. Column: 51. Expecting an action, got:  t:fruitUnknown\""
