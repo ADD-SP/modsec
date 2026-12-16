@@ -3466,6 +3466,8 @@ fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention
     for (body, expected) in [
         (br#"{"fruit":"pear"}"#.as_slice(), false),
         (br#"{"fruit":"peach"}"#, true),
+        // Same byte length as peach, but a distinct selected JSON value.
+        (br#"{"fruit":"grape"}"#, true),
     ] {
         let mut tx = rules.transaction(
             Request::new("POST")
@@ -3509,6 +3511,28 @@ fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention
                 .iter()
                 .any(|message| message.rule_id == 139005),
             expected
+        );
+    }
+
+    // Raising the policy cap to exactly the shared 17-byte peach/grape
+    // documents is a boundary control: both are accepted and report false.
+    let cap17_rules = Engine
+        .load(&include_str!(
+            "../../../verification/gaps/t1318/reqbody-error-native.conf"
+        ).replace("SecRequestBodyNoFilesLimit 16", "SecRequestBodyNoFilesLimit 17"))
+        .unwrap();
+    for body in [br#"{"fruit":"peach"}"#.as_slice(), br#"{"fruit":"grape"}"#] {
+        let mut tx = cap17_rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(!tx.request_body_error());
+        assert_eq!(
+            tx.message_logdata_bytes(0),
+            Some(b"error=0;message=".as_slice())
         );
     }
 
