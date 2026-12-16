@@ -16,7 +16,16 @@ class ReceiptAdmissionTests(unittest.TestCase):
             {"identity": {"path": path, "sha256": digest, "ordinal": 1}, "label": "pear"}]}]}
         native = [{"relative_path": path, "source_sha256": digest, "ordinal": n} for n in range(2)]
         rust = [{"path": path, "source_file_sha256": digest, "ordinal": n} for n in range(2)]
-        declarations = {"pairs": {f"{path}|{digest}|{n}": {"scope": "synthetic"} for n in range(2)}}
+        def binding(n):
+            common = {"relative_path": path, "source_sha256": digest, "ordinal": n}
+            return {"producer_versions": {"native": "x", "rust": "y"},
+                    "configuration": {"native": "fruit", "rust": "fruit"},
+                    "initial_state": {"native": "fresh", "rust": "fresh"},
+                    "transaction_order": {"native": [0], "rust": [0]},
+                    "phase_order": {"native": ["fruit"], "rust": ["fruit"]},
+                    "native_manifest": {**common, "producer_schema": "modsec-reference-run-batch/v1"},
+                    "rust_manifest": {**common, "producer_schema": "modsec-rust-reference-run-batch/v1"}}
+        declarations = {"pairs": {f"{path}|{digest}|{n}": binding(n) for n in range(2)}}
         return inv, native, rust, declarations
 
     def test_success_reorder_incomplete_wrong_identity_and_type(self):
@@ -35,6 +44,16 @@ class ReceiptAdmissionTests(unittest.TestCase):
         wrong_type = copy.deepcopy(rust)
         wrong_type[0]["ordinal"] = True
         self.assertFalse(admit(inv, native, wrong_type, decl)[0].paired)
+
+    def test_scope_binding_must_be_complete_and_identity_bound(self):
+        inv, native, rust, decl = self.setup_case()
+        for bad in ({}, {"producer_versions": {"native": "x"}},
+                    {**decl["pairs"][f"fruit.json|{'a' * 64}|0"], "configuration": {}}):
+            decl["pairs"][f"fruit.json|{'a' * 64}|0"] = bad
+            self.assertFalse(admit(inv, native, rust, decl)[0].paired)
+        inv, native, rust, decl = self.setup_case()
+        decl["pairs"][f"fruit.json|{'a' * 64}|0"]["native_manifest"]["ordinal"] = 7
+        self.assertFalse(admit(inv, native, rust, decl)[0].paired)
 
     def test_duplicate_occurrence_missing_unknown_and_duplicate_rows_fail_closed(self):
         inv, native, rust, decl = self.setup_case()

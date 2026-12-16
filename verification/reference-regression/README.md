@@ -471,7 +471,7 @@ denominator or compatibility claim.
 declaration positions and uniquely keyed native/Rust rows. It retains each
 file/case position, occurrence, typed identity and declared fields (including
 unknown values), and rejects wrong ordinal convention, duplicate identity,
-missing/duplicate rows, malformed types, and absent declaration scope. A receipt
+missing/duplicate rows, malformed types, and missing, incomplete, or identity-mismatched declaration scope shape. A receipt
 establishes identity linkage only: it does not prove dispatch, execution, or
 attestation. Existing producer provenance, source digest, runtime and scope
 checks remain mandatory before a paired comparison. KATs use synthetic fruit

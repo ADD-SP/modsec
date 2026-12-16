@@ -38,6 +38,32 @@ def _digest(value: Any) -> bool:
     return (isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None)
 
 
+def _trusted_binding_shape(scope: Any, path: Any, digest: Any, ordinal: Any) -> bool:
+    """Require the existing declaration API's complete, identity-bound shape.
+
+    Shape validation is not attestation: inventory_report still validates each
+    producer envelope and local provenance before comparing observations.
+    """
+    if not isinstance(scope, dict):
+        return False
+    required = ("producer_versions", "configuration", "initial_state",
+                "transaction_order", "phase_order")
+    if any(scope.get(name) in (None, "", [], {}) for name in required):
+        return False
+    manifests = (scope.get("native_manifest"), scope.get("rust_manifest"))
+    if not all(isinstance(m, dict) for m in manifests):
+        return False
+    native, rust = manifests
+    if (native.get("producer_schema") != "modsec-reference-run-batch/v1"
+            or rust.get("producer_schema") != "modsec-rust-reference-run-batch/v1"):
+        return False
+    if (native.get("relative_path") != path or native.get("source_sha256") != digest
+            or native.get("ordinal") != ordinal or rust.get("relative_path") != path
+            or rust.get("source_sha256") != digest or rust.get("ordinal") != ordinal):
+        return False
+    return True
+
+
 def admit(inventory: dict, native_rows: list, rust_rows: list,
           declarations: dict) -> tuple[Admission, ...]:
     """Return one retained receipt per declaration position; never infer omissions."""
@@ -92,7 +118,7 @@ def admit(inventory: dict, native_rows: list, rust_rows: list,
         binding_key = "|".join((path, digest, str(ordinal))) if isinstance(path, str) and isinstance(digest, str) and type(ordinal) is int else None
         scope = pairs.get(binding_key) if isinstance(pairs, dict) and binding_key else None
         reliable = (p["valid"] and key_counts[key] == 1 and len(np) == len(rp) == 1
-                    and isinstance(scope, dict))
+                    and _trusted_binding_shape(scope, path, digest, ordinal))
         reason = ("admitted_identity_only" if reliable else
                   "invalid_or_missing_identity" if not p["valid"] else
                   "duplicate_identity" if key_counts[key] != 1 else
