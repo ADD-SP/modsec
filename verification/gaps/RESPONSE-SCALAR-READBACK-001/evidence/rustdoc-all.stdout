@@ -1,0 +1,63 @@
+
+running 51 tests
+test crates/modsec/src/collections.rs - collections::GlobalCollection (line 81) ... ok
+test crates/modsec/src/cookies.rs - cookies (line 6) ... ok
+test crates/modsec/src/extension.rs - extension::Action (line 636) ... ok
+test crates/modsec/src/extension.rs - extension::Action::execute_with_view (line 675) ... ok
+test crates/modsec/src/extension.rs - extension::ActionContext<'a>::set_extension_values (line 811) ... ok
+test crates/modsec/src/extension.rs - extension::Operator (line 359) ... ok
+test crates/modsec/src/extension.rs - extension::TransformationRegistry::prepare (line 481) ... ok
+test crates/modsec/src/extension.rs - extension::Variable (line 35) ... ok
+test crates/modsec/src/extension.rs - extension::Variable::try_resolve_values_with_context (line 137) ... ok
+test crates/modsec/src/extension.rs - extension::Variable (line 71) ... ok
+test crates/modsec/src/lib.rs - (line 14) ... ok
+test crates/modsec/src/lib.rs - (line 117) ... ok
+test crates/modsec/src/lib.rs - (line 147) ... ok
+test crates/modsec/src/lib.rs - (line 45) ... ok
+test crates/modsec/src/lib.rs - (line 27) ... ok
+test crates/modsec/src/lib.rs - (line 93) ... ok
+test crates/modsec/src/lib.rs - (line 63) ... ok
+test crates/modsec/src/lib.rs - ConfigSource (line 1893) ... ok
+test crates/modsec/src/lib.rs - Engine::load_file_with_config_and_receipt (line 3506) ... ok
+test crates/modsec/src/lib.rs - Engine::load_method_units (line 1932) ... ok
+test crates/modsec/src/lib.rs - Engine::load_sources (line 2093) ... ok
+test crates/modsec/src/lib.rs - Engine::load_sources_with_config_and_phrase_receipts (line 2145) ... ok
+test crates/modsec/src/lib.rs - Engine::load_sources_with_phrase_receipts (line 2120) ... ok
+test crates/modsec/src/lib.rs - Engine::load_with_source (line 2252) ... ok
+test crates/modsec/src/lib.rs - Engine::load_with_source_and_includes (line 2319) ... ok
+test crates/modsec/src/lib.rs - Engine::load_with_source_and_includes_with_receipt (line 2368) ... ok
+test crates/modsec/src/lib.rs - EngineConfig (line 3584) ... ok
+test crates/modsec/src/lib.rs - Engine::load_with_sources_and_includes (line 2428) ... ok
+test crates/modsec/src/lib.rs - Observer::on_chain_tx_assignment (line 752) ... ok
+test crates/modsec/src/lib.rs - Observer::on_extension_values (line 704) ... ok
+test crates/modsec/src/lib.rs - Outcome::Redirect (line 648) ... ok
+test crates/modsec/src/lib.rs - RuleSet::declared_arguments_limit (line 1724) ... ok
+test crates/modsec/src/lib.rs - RuleSet::request_body_policy (line 1568) ... ok
+test crates/modsec/src/lib.rs - RuleSet::enrolled_rules (line 1530) ... ok
+test crates/modsec/src/lib.rs - RuleSet::rule_label (line 1624) ... ok
+test crates/modsec/src/lib.rs - RuleSet::rule_origin (line 1677) ... ok
+test crates/modsec/src/lib.rs - RuleSet::transaction (line 1742) ... ok
+test crates/modsec/src/lib.rs - RuleSet::unicode_map_code_page (line 1608) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::dispatch_audit_facts (line 4384) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::extension_values (line 3866) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::finalized_audit_record (line 4347) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::message_tag_bytes (line 4237) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::readback (line 4615) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::set_request_body (line 4464) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::submit_response_body (line 4018) ... ok
+test crates/modsec/src/operators.rs - operators::NumericOperator::evaluate (line 235) ... ok
+test crates/modsec/src/lib.rs - WebAppIdError (line 341) ... ok
+test crates/modsec/src/operators.rs - operators::StringOperator::evaluate (line 154) ... ok
+test crates/modsec/src/regex.rs - regex (line 6) ... ok
+test crates/modsec/src/request_body.rs - request_body (line 7) ... ok
+test crates/modsec/src/transformations.rs - transformations::apply_transformations (line 635) ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+
+running 1 test
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::set_request_body (line 4475) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 1.76s; merged doctests compilation took 1.54s
