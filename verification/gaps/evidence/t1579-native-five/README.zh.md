@@ -16,3 +16,9 @@ native-expected.tsv 保存实际有序命中ID；rules.tsv 对应原始物理规
 
 ## 局限与依赖检查
 不声称普遍兼容，不涵盖未测阶段、混合查询和表单、操作数宏/转换、正则、非字面键、新原语或其他集合。每操作符额外测量操作数1的否定形式。MATCHED_VAR仅用于公开日志观测，不扩大操作数支持。依赖方面仅本地核对发布归档哈希、481个源码/头文件、Apache-2.0许可证及CHANGES中的已公开通告标识；未查询远端当前通告状态，也未复现通告内容。无Rust依赖变化，不要求或执行cargo audit/deny。完整精确命令和限定范围同英文版。
+
+## Rust 作者前后回放
+
+变更前后均使用完全相同的物理配置和 `transactions.tsv` 回放 Rust。`rust-before.txt` 保留变更前预期的加载拒绝，`rust-after.txt` 保留两个回放测试通过结果。夹具断言有序公开消息 ID、`msg=pear`、`data=plum`，以及最小区分用例中的十进制日志文本1/10。这是参与实现者证据，不是独立复验。永久可执行回归命令为 `cargo test -p modsec --test request_count --locked t1579_native_`。
+
+提交 head `fe25ddb022f0fd1d285e0cdcad704b0396e1f6ad` 上，作者先执行 `cargo clean`，再运行干净锁定工作区构建 `RUSTFLAGS='-D warnings' cargo build --workspace --locked`（通过）。`cargo test --workspace --locked` 通过，包含 crate 的263个单元测试、集成测试及§2.1事务回归。定向测试、Clippy 和格式检查分别记录于双语差距报告。这些均为作者自测，不是独立复验。
