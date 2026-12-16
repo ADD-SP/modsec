@@ -1,0 +1,152 @@
+Wed Dec 16 03:32:11 UTC 2026
+Linux f029f77acbe9 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	linux-vdso.so.1 (0x00007ffc1a7c4000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x0000723e0df33000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000723e0dcc9000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000723e0dc9c000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000723e0daa8000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x0000723e0d9b6000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x0000723e0d978000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x0000723e0d7c0000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x0000723e0d77c000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x0000723e0d6cd000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x0000723e0d6c6000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x0000723e0d6bd000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x0000723e0d6b1000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000723e0e1b4000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000723e0d5c1000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x0000723e0d597000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x0000723e0d565000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x0000723e0d530000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x0000723e0d512000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x0000723e0d4c9000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x0000723e0d4b5000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000723e0d3a5000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000723e0cd67000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x0000723e0cd0f000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x0000723e0ccab000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x0000723e0cc9a000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x0000723e0cbd0000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x0000723e0cbc2000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x0000723e0cba2000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x0000723e0cb6f000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x0000723e0c987000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x0000723e0c75e000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x0000723e0c713000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x0000723e0c6bd000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x0000723e0c631000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x0000723e0c559000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x0000723e0c52b000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x0000723e0c525000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x0000723e0c517000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x0000723e0c4f9000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x0000723e0c4d6000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x0000723e0c335000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x0000723e0c31f000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x0000723e0c318000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x0000723e0c305000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x0000723e0c2f8000)
+Archive provenance:
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /opt/modsecurity-3.0.17/src/.libs/libmodsecurity.so.3.0.17
+Configure command:
+  $ ./configure --prefix=/usr/local --disable-static
+Component configuration:
+CURL_CFLAGS='-DWITH_CURL -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1  -DWITH_CURL_SSLVERSION_TLSv1_2'
+CURL_DISPLAY='-lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 '
+CURL_FOUND='1'
+CURL_LDADD='-lcurl '
+CURL_LDFLAGS=''
+CURL_VERSION='8.14.1'
+LIBXML2_CFLAGS='-DWITH_LIBXML2 -I/usr/include/libxml2 '
+LIBXML2_DISPLAY='-lxml2 , -I/usr/include/libxml2 '
+LIBXML2_FOUND='1'
+LIBXML2_LDADD='-lxml2 '
+LIBXML2_LDFLAGS=''
+LIBXML2_VERSION='2.9.14'
+LMDB_CFLAGS=''
+LMDB_DISPLAY=''
+LMDB_FOUND='2'
+LMDB_LDADD=''
+LMDB_LDFLAGS=''
+LMDB_VERSION='0.9.31'
+LUA_CFLAGS='-DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 '
+LUA_DISPLAY='-llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 '
+LUA_FOUND='1'
+LUA_LDADD='-llua5.4 '
+LUA_LDFLAGS=''
+LUA_VERSION='5.4.7'
+MAXMIND_CFLAGS='-DWITH_MAXMIND -I/usr/include/x86_64-linux-gnu '
+MAXMIND_DISPLAY='-lmaxminddb , -I/usr/include/x86_64-linux-gnu '
+MAXMIND_FOUND='1'
+MAXMIND_LDADD='-lmaxminddb '
+MAXMIND_LDFLAGS=''
+MAXMIND_VERSION='1.12.2'
+PCRE2_CFLAGS=' '
+PCRE2_DISPLAY='-lpcre2-8 , '
+PCRE2_FOUND='1'
+PCRE2_LDADD='-lpcre2-8 '
+PCRE2_LDFLAGS=''
+PCRE2_VERSION='10.46'
+PCRE_CFLAGS=''
+PCRE_CONFIG=''
+PCRE_CPPFLAGS=''
+PCRE_DISPLAY=''
+PCRE_FOUND=''
+PCRE_LDADD=''
+PCRE_LDFLAGS=''
+PCRE_LD_PATH=''
+PCRE_VERSION=''
+SSDEEP_CFLAGS='-DWITH_SSDEEP -I/usr/include'
+SSDEEP_DISPLAY='/usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include'
+SSDEEP_FOUND='1'
+SSDEEP_LDADD='-lfuzzy'
+SSDEEP_LDFLAGS='-L/usr/lib/x86_64-linux-gnu'
+SSDEEP_VERSION='unknown'
+YAJL_CFLAGS=' -DWITH_YAJL -I/usr/include'
+YAJL_DISPLAY='-lyajl ,  -DWITH_YAJL -I/usr/include'
+YAJL_FOUND='1'
+YAJL_LDADD='-lyajl '
+YAJL_LDFLAGS=''
+YAJL_VERSION='2.1.0'
+YAJL_VERSION_FALSE='#'
+YAJL_VERSION_TRUE=''
+Source license:
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+Published advisory references in official release notes (read-only; not exercised):
+v3.0.17 - 2026-Sep-29
+---------------------
+
+  - [fix: t:htmlEntityDecode does not decode all ASCII named HTML entities]
+    [PR from private repo - @marcstern, @fzipi, @airween; fixed GHSA-cxqf-vgrr-xxrv]
+  - [fix: use secure value for host verification in case of remote rules download]
+    [PR from private repo - @amitu314, @airween; fixed GHSA-2vqc-36qp-ccmw]
+  - [fix: uninitialized pointer dereference in XML request body processor]
+    [PR from private repo - Tobias Klein (www.trapkit.de), @airween; fixed GHSA-jx3r-phvx-2jmj]
+  - [fix: response body inspection bypass with mixed case Content-Type value]
+    [PR from private repo - @zuesdevil, @airween; fixed GHSA-vmg8-j66p-vgvw]
+  - [fix: nullptr dereference if @rx/@rxGlobal pattern is invalid (at startup or after macro expansion)]
+    [PR from private repo - @AnnoyingTechnology, @fzipi, @airween; fixed GHSA-5m93-4h75-3p2w]
+  - [fix: t:removeComments behavior in case of adjacent comments]
+    [PR from private repo - @HEXER365, @airween; fixed GHSA-qrch-pjfr-9g47]
+  - [fix: t:base64DecodeExt does not handle '-' and '_' characters (URL-safe alphabet)]
+    [PR from private repo - @fzipi, @airween; fixed GHSA-4j47-8qcr-jf59]
+  - [fix: handle 'filename*' and duplicated 'filename' parameters in multipart Content-Disposition header;
+     add new variables MULTIPART_DUPLICATE_PART_HEADER, MULTIPART_FILENAME_CHARSET, MULTIPART_FILENAME_LANGUAGE]
+    [PR from private repo - @hnakamur, @fzipi, @theseion, @airween; fixed GHSA-5pww-8rfg-9crf]
+  - fix: align cppcheck 2.22.0 warnings
+    [PR #3645 - @airween]
+  - fix: seclang scanner mis-parsing escaped quotes right after a macro
+    [PR #3641 - @fzipi]
+  - fix: drop MDB_WRITEMAP to avoid LMDB freelist assertion crash
+    [PR #3639 - @fzipi]
+
+v3.0.16 - 2026-Jun-29

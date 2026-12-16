@@ -138,6 +138,8 @@ pub enum StringOperator {
     BeginsWith,
     /// Test whether `input` ends with `parameter` (`@endsWith`).
     EndsWith,
+    /// Never match, independent of the supplied byte strings (`@noMatch`).
+    NoMatch,
     /// Search for `input` as a byte subsequence of `parameter` (`@within`).
     Within,
 }
@@ -153,6 +155,7 @@ impl StringOperator {
     /// # use modsec::operators::StringOperator;
     /// assert!(StringOperator::Streq.evaluate(b"\xff", b"\xff"));
     /// assert!(StringOperator::Within.evaluate(b"POST", b"GET POST"));
+    /// assert!(!StringOperator::NoMatch.evaluate(b"anything", b""));
     /// ```
     pub fn evaluate(self, input: &[u8], parameter: &[u8]) -> bool {
         match self {
@@ -166,11 +169,21 @@ impl StringOperator {
             }
             Self::BeginsWith => input.starts_with(parameter),
             Self::EndsWith => input.ends_with(parameter),
+            Self::NoMatch => no_match(),
             Self::Within => {
                 input.is_empty() || parameter.windows(input.len()).any(|part| part == input)
             }
         }
     }
+}
+
+/// The shared predicate for the constant-false `@noMatch` operator.
+///
+/// Keeping the constant result in one primitive lets both the public string
+/// operator and the rule evaluator use exactly the same implementation.
+#[inline]
+pub(crate) const fn no_match() -> bool {
+    false
 }
 
 fn contains_word(input: &[u8], word: &[u8]) -> bool {
@@ -289,6 +302,15 @@ mod tests {
         assert!(StringOperator::BeginsWith.evaluate(b"abc", b""));
         assert!(StringOperator::EndsWith.evaluate(b"abc", b""));
         assert!(!StringOperator::Contains.evaluate(b"", b"a"));
+    }
+
+    #[test]
+    fn no_match_uses_the_shared_constant_false_predicate() {
+        assert!(!no_match());
+        let operator = StringOperator::NoMatch;
+        assert!(!operator.evaluate(b"pear", b"pear"));
+        assert!(!operator.evaluate(b"apple", b""));
+        assert!(!operator.evaluate(b"\xff\0", b"\xff\0"));
     }
 
     #[test]

@@ -368,3 +368,204 @@ fn registered_actions_share_owned_bytes_within_one_transaction_only() {
     second.process_request_body().unwrap();
     assert!(seen.lock().unwrap().is_empty());
 }
+
+#[test]
+fn host_reads_committed_extension_values_without_observer() {
+    let mut actions = ActionRegistry::new();
+    actions.register("write", WriteSequence(2)).unwrap();
+    actions.register("writefail", WriteThenFail).unwrap();
+    let rules = Engine
+        .load_with_actions(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:8895,phase:1,pass,write\"\n",
+                "SecAction \"id:8896,phase:2,pass,writefail\"\n",
+            ),
+            &actions,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.extension_values(b"FRUIT"), None);
+    assert_eq!(tx.extension_values(b"fruit"), None);
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.extension_values(b"FRUIT"), Some(&[b"plum".to_vec()][..]));
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::Action(_))
+    ));
+    // The action's write is committed before its error is surfaced.
+    assert_eq!(tx.extension_values(b"FRUIT"), Some(&[b"pear".to_vec()][..]));
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.extension_values(b"FRUIT"), None);
+    fresh.process_request_headers().unwrap();
+    assert_eq!(
+        fresh.extension_values(b"FRUIT"),
+        Some(&[b"plum".to_vec()][..])
+    );
+    assert!(fresh.messages().is_empty());
+}
+
+#[derive(Debug)]
+struct StoreEmptyValues;
+impl Action for StoreEmptyValues {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.set_extension_values(b"EMPTY-LIST", vec![]);
+        context.set_extension_values(b"EMPTY-VALUE", vec![vec![]]);
+        context.set_extension_values(b"\xff", vec![b"binary-key".to_vec()]);
+        Ok(())
+    }
+}
+
+#[test]
+fn host_readback_preserves_empty_and_binary_byte_distinctions() {
+    let mut actions = ActionRegistry::new();
+    actions.register("storeempties", StoreEmptyValues).unwrap();
+    let rules = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecAction \"id:8897,phase:1,pass,storeempties\"\n",
+            &actions,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.extension_values(b"MISSING"), None);
+    assert_eq!(tx.extension_values(b"EMPTY-LIST"), Some(&[][..]));
+    assert_eq!(tx.extension_values(b"EMPTY-VALUE"), Some(&[vec![]][..]));
+    assert_eq!(
+        tx.extension_values(b"\xff"),
+        Some(&[b"binary-key".to_vec()][..])
+    );
+    assert_eq!(tx.extension_values(b"\\xff"), None);
+}
+
+type ExtensionObservedWrite = (u64, u8, u64, Vec<u8>, Vec<Vec<u8>>);
+#[derive(Debug, Default)]
+struct ExtensionWriteObserver(Arc<std::sync::Mutex<Vec<ExtensionObservedWrite>>>);
+impl modsec::Observer for ExtensionWriteObserver {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_extension_values(&self, event: modsec::ExtensionValuesObservation<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.rule_id,
+            event.name.to_vec(),
+            event.values.to_vec(),
+        ));
+    }
+}
+
+#[derive(Debug)]
+struct WriteThenFail;
+impl Action for WriteThenFail {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.set_extension_values(b"FRUIT", vec![b"pear".to_vec()]);
+        Err(ActionError("after write".into()))
+    }
+}
+
+#[derive(Debug)]
+struct WriteSequence(usize);
+impl Action for WriteSequence {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        for value in [b"pear".as_slice(), b"plum".as_slice()]
+            .into_iter()
+            .take(self.0)
+        {
+            context.set_extension_values(b"FRUIT", vec![value.to_vec()]);
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn extension_write_observations_are_borrowed_scoped_and_report_each_commit() {
+    let events = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let observer = ExtensionWriteObserver(Arc::clone(&events));
+    let mut actions = ActionRegistry::new();
+    actions.register("write", WriteSequence(2)).unwrap();
+    actions.register("writefail", WriteThenFail).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8890,phase:1,pass,write\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8891,phase:2,pass,writefail\"\n",
+        &modsec::EngineConfig::default().with_actions(actions),
+    ).unwrap().with_phase_observer(observer);
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::Action(_))
+    ));
+    let captured = events.lock().unwrap();
+    assert_eq!(captured.len(), 3);
+    assert_eq!(captured[0].1..=captured[1].1, 1..=1);
+    assert_eq!(captured[2].1, 2);
+    assert_eq!(
+        (
+            captured[0].2,
+            captured[0].3.as_slice(),
+            captured[0].4[0].as_slice()
+        ),
+        (8890, b"FRUIT".as_slice(), b"pear".as_slice())
+    );
+    assert_eq!(captured[1].4[0], b"plum");
+    assert_eq!(captured[2].2, 8891);
+    assert_eq!(captured[0].0, captured[2].0);
+    assert_eq!(captured[0].0, captured[1].0);
+}
+
+#[test]
+fn extension_observation_skips_unmatched_actions_and_transactions_are_fresh() {
+    let events = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let observer = ExtensionWriteObserver(Arc::clone(&events));
+    let mut actions = ActionRegistry::new();
+    actions.register("write", WriteSequence(1)).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8892,phase:1,pass,write\"\n",
+        &modsec::EngineConfig::default().with_actions(actions),
+    ).unwrap().with_phase_observer(observer);
+    let mut first = rules.transaction(Request::new("POST"));
+    first.process_request_headers().unwrap();
+    let mut miss = rules.transaction(Request::new("GET"));
+    miss.process_request_headers().unwrap();
+    let mut last = rules.transaction(Request::new("POST"));
+    last.process_request_headers().unwrap();
+    let captured = events.lock().unwrap();
+    assert_eq!(captured.len(), 2);
+    assert_ne!(captured[0].0, captured[1].0);
+    assert_eq!(captured[0].4, vec![b"pear".to_vec()]);
+}
+
+#[derive(Debug)]
+struct PanickingExtensionObserver;
+impl modsec::Observer for PanickingExtensionObserver {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+
+    fn on_extension_values(&self, _: modsec::ExtensionValuesObservation<'_>) {
+        panic!("observer panic must be contained");
+    }
+}
+
+#[test]
+fn panicking_extension_observer_does_not_change_action_or_transaction_outcome() {
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut actions = ActionRegistry::new();
+    actions.register("write", WriteSequence(1)).unwrap();
+    actions
+        .register("read", ReadFruit(Arc::clone(&seen)))
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:8893,phase:1,pass,write\"\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:8894,phase:2,pass,read\"\n",
+            ),
+            &modsec::EngineConfig::default().with_actions(actions),
+        )
+        .unwrap()
+        .with_phase_observer(PanickingExtensionObserver);
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(*seen.lock().unwrap(), vec![b"pear".to_vec()]);
+}

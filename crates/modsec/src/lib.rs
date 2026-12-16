@@ -14,7 +14,7 @@
 //! ```
 //! use modsec::Engine;
 //! use std::error::Error;
-//! let text = "SecRuleEngine On\nSecRuleUpdateTargetById 12 REQUEST_METHOD";
+//! let text = "SecRuleEngine On\nSecRuleUpdateTargetById 12";
 //! let error = Engine.load(text).unwrap_err();
 //! assert!(error.source().is_some());
 //! let span = error.diagnostic_range().unwrap();
@@ -618,6 +618,40 @@ pub struct PhaseObservation {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe values committed by a custom action through `ActionContext::set_extension_values`.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Observer, Request};
+    /// use std::sync::{Arc, Mutex};
+    /// #[derive(Debug)] struct Put;
+    /// impl Action for Put {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         c.set_extension_values(b"FRUIT", vec![b"pear".to_vec()]); Ok(())
+    ///     }
+    /// }
+    /// #[derive(Debug, Default, Clone)] struct Seen(Arc<Mutex<Vec<(u64, u8, u64, Vec<u8>, Vec<u8>)>>>);
+    /// impl Observer for Seen {
+    ///     fn on_phase(&self, _: modsec::PhaseEvent) {}
+    ///     fn on_extension_values(&self, e: modsec::ExtensionValuesObservation<'_>) {
+    ///         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.rule_id, e.name.to_vec(), e.values[0].clone()));
+    ///     }
+    /// }
+    /// let mut actions = ActionRegistry::new(); actions.register("put", Put)?;
+    /// let rules = Engine.load_with_actions("SecRuleEngine On\nSecAction \"id:99090,phase:1,pass,put\"", &actions)?;
+    /// let seen = Seen::default();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(seen.0.lock().unwrap().len(), 0); // observer is opt-in
+    /// let rules = Engine.load_with_actions("SecRuleEngine On\nSecAction \"id:99090,phase:1,pass,put\"", &actions)?.with_phase_observer(seen.clone());
+    /// let mut tx = rules.transaction(Request::new("GET")); tx.process_request_headers()?;
+    /// assert_eq!(seen.0.lock().unwrap()[0].1, 1);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    /// The exact label key and complete resulting value list are borrowed for this synchronous
+    /// callback only. Repeated writes produce repeated events; writes are reported immediately,
+    /// including writes made before an action later returns an error. Unexecuted actions,
+    /// native variables, and direct `ExtensionContext` mutations are excluded. Panics are contained.
+    fn on_extension_values(&self, _event: ExtensionValuesObservation<'_>) {}
     /// Observe completion of an explicit response-header, response-body, or logging phase call. This callback
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
@@ -719,6 +753,21 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// A committed write to a transaction-local custom extension label.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExtensionValuesObservation<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Matching rule whose custom action performed the write.
+    pub rule_id: RuleId,
+    /// Exact label key supplied to the action, borrowed during this callback.
+    pub name: &'a [u8],
+    /// Complete resulting list, borrowed during this callback.
+    pub values: &'a [Vec<u8>],
 }
 
 /// Typed, bounded summary of one public response-header, response-body, or logging phase invocation.
@@ -1130,7 +1179,7 @@ enum RuleAction {
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
-        key: String,
+        key: Vec<u8>,
     },
     Skip {
         count: usize,
@@ -1188,10 +1237,16 @@ struct Rule {
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
+    /// Runtime event data supplied by SecRuleUpdateActionById when no
+    /// declaration-time logdata is present. This is not RULE:logdata metadata.
+    action_update_logdata: Option<String>,
     tags: Vec<String>,
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
+    /// Severity values contributed to transaction execution state by
+    /// SecRuleUpdateActionById, independent of retained event metadata.
+    severity_updates: Vec<Severity>,
     /// Default-action severity used for execution state, not RULE metadata.
     default_severity: Option<Severity>,
     accuracy: Option<i32>,
@@ -2213,6 +2268,76 @@ impl Engine {
         })
     }
 
+    /// Compile ordered caller-owned memory roots, expanding each root's ordinary
+    /// local `Include` relative to that root's own source path. Root contents are
+    /// never opened; only explicitly included children are read. The resulting
+    /// roots and children form one ordered rules stream (declarations therefore
+    /// have the same combined-stream semantics as a single expanded source).
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-roots-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::create_dir_all(dir.join("a"))?;
+    /// fs::create_dir_all(dir.join("b"))?;
+    /// fs::write(dir.join("a/fruit.conf"), "SecRuleEngine On\n")?;
+    /// fs::write(dir.join("b/fruit.conf"), "# second root child\n")?;
+    /// let roots = [("Include \"fruit.conf\"\n", dir.join("a/root.conf")),
+    ///              ("# pear root\nInclude \"fruit.conf\"\n", dir.join("b/root.conf"))];
+    /// let rules = Engine.load_with_sources_and_includes(&roots)?;
+    /// let _ = rules;
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_sources_and_includes(
+        &self,
+        roots: &[(&str, std::path::PathBuf)],
+    ) -> Result<RuleSet, SourceError> {
+        self.load_with_sources_and_includes_and_config(roots, &EngineConfig::default())
+    }
+
+    /// Configured variant of [`Engine::load_with_sources_and_includes`].
+    pub fn load_with_sources_and_includes_and_config(
+        &self,
+        roots: &[(&str, std::path::PathBuf)],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut lines = Vec::new();
+        for (source, path) in roots {
+            lines.extend(sources::load_memory_root(path, source)?.lines);
+        }
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load_impl(
+            &expanded,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+            None,
+        )
+        .map_err(|error| {
+            let line = lines.get(error.line.saturating_sub(1));
+            match line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError {
+                        line: line.line,
+                        diagnostic_range: error.diagnostic_range,
+                        parse_cause: error.parse_cause,
+                        ..error
+                    },
+                },
+                None => SourceError::Rule(error),
+            }
+        })
+    }
+
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
     pub fn load_with_variables(
         &self,
@@ -3022,12 +3147,29 @@ impl Engine {
                     }
                 })
                 .unwrap_or("");
+            // A logical-line boundary is not necessarily the end of the
+            // complete source document: it may be a physical newline, a
+            // continuation, or an expanded Include boundary. Keep EOF
+            // eligibility tied to the original terminal bytes and the final
+            // generated statement only.
+            let terminal_action_eof = parsed.actions_closed
+                && origins.map_or_else(
+                    || logical.ends_at_source_eof(source.len()) && !source.ends_with('\n'),
+                    |items| {
+                        line == items.len()
+                            && source_line.is_some_and(|origin| {
+                                origin.bytes.end == origin.source.len()
+                                    && !origin.source.ends_with('\n')
+                            })
+                    },
+                );
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 actions_omitted,
+                terminal_action_eof,
                 line,
                 source_path: rule_source_path,
             });
@@ -3514,6 +3656,39 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Read the values currently committed for one exact extension key.
+    ///
+    /// This is a host-only, read-only view of transaction-local custom-action
+    /// state. It does not install an observer, replay actions, emit events, or
+    /// copy values. `None` means the byte key is absent; `Some(&[])` means it
+    /// is present with no values, while `Some(&[b"".to_vec()])` is one empty
+    /// value. The returned slice borrows this transaction and reflects the
+    /// latest replacement committed by an action. A write remains committed
+    /// even if that action subsequently returns an error. This is not native
+    /// ModSecurity compatibility, history, or persistence.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
+    /// #[derive(Debug)] struct Label;
+    /// impl Action for Label {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         c.set_extension_values(b"FRUIT", vec![b"pear".to_vec()]);
+    ///         Ok(())
+    ///     }
+    /// }
+    /// let mut actions = ActionRegistry::new();
+    /// actions.register("label", Label)?;
+    /// let rules = Engine.load_with_actions(
+    ///     "SecRuleEngine On\nSecAction \"id:9001,phase:1,pass,label\"\n", &actions)?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(tx.extension_values(b"FRUIT"), Some(&[b"pear".to_vec()][..]));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn extension_values(&self, key: &[u8]) -> Option<&[Vec<u8>]> {
+        self.extension_context.values(key)
+    }
+
     /// Return the effective rule-engine mode currently owned by this transaction.
     ///
     /// This is read-only host readback: it does not change transaction or

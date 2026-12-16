@@ -14,6 +14,140 @@ import extract
 
 
 class MeasuredFruitBatchKat(unittest.TestCase):
+    def test_decoder_to_paired_ledger_rejects_repeated_first_frame(self):
+        """Exercise the real frame decoder and final ledger with a synthetic transport."""
+        import json
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        snapshots = {"operators/fruit-frames.json": json.dumps([
+            {"type": "op", "name": "contains", "input": "pear", "param": "pea", "ret": 1},
+            {"type": "op", "name": "contains", "input": "plum", "param": "pea", "ret": 0},
+            {"type": "op", "name": "contains", "input": "kiwi", "param": "i", "ret": 0},
+        ]).encode()}
+        real_run = fruit_operator_batch.subprocess.run
+        first_frame = None
+
+        def repeated_first(argv, **kwargs):
+            nonlocal first_frame
+            if argv and str(argv[0]) == str(fruit_operator_batch.run_reference.BINARY):
+                request_lines = kwargs["input"].decode("ascii").splitlines()
+                if first_frame is None:
+                    fields = request_lines[0].split("\t")
+                    request_id = bytes.fromhex(fields[0]).decode("ascii")
+                    echoed_input = fields[6]
+                    first_frame = f"{request_id}\t{echoed_input}\tMATCH\t\n".encode("ascii")
+                # Same valid response is deliberately repeated three times.
+                return SimpleNamespace(stdout=first_frame * len(request_lines))
+            return real_run(argv, **kwargs)
+
+        with patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.subprocess, "run", side_effect=repeated_first):
+            batch = fruit_operator_batch.measure(snapshots)
+        try:
+            native_rows = batch["native"]["rows"]
+            self.assertEqual([row["observation"] for row in native_rows], [None, None, None])
+            self.assertEqual([row["assertion"] for row in native_rows], ["unavailable"] * 3)
+            self.assertTrue(all(row.get("raw_response_base64") for row in native_rows))
+            self.assertEqual([row["status"] for row in batch["report"]["comparisons"]],
+                             ["unavailable"] * 3)
+            self.assertEqual(batch["report"]["accounting"]["paired_cases"], 0)
+        finally:
+            batch["_temporary_directory"].cleanup()
+
+    def test_decoder_to_paired_ledger_retains_missing_count_and_truncation(self):
+        """Incomplete transport retains batch bytes, ledger rows and good siblings where possible."""
+        import json
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        snapshots = {"operators/incomplete.json": json.dumps([
+            {"type": "op", "name": "contains", "input": "pear", "param": "pea", "ret": 1},
+            {"type": "op", "name": "contains", "input": "plum", "param": "plu", "ret": 1},
+        ]).encode()}
+        real_run = fruit_operator_batch.subprocess.run
+        for mode in ("missing", "truncated"):
+            received = []
+            def incomplete(argv, **kwargs):
+                if argv and str(argv[0]) == str(fruit_operator_batch.run_reference.BINARY):
+                    fields = kwargs["input"].decode("ascii").splitlines()[0].split("\t")
+                    request_id = bytes.fromhex(fields[0]).decode("ascii")
+                    first = f"{request_id}\t{fields[6]}\tMATCH\t\n".encode("ascii")
+                    tail = b"" if mode == "missing" else b"partial\xff"
+                    received.append(first + tail)
+                    return SimpleNamespace(stdout=received[-1])
+                return real_run(argv, **kwargs)
+            with self.subTest(mode=mode), \
+                 patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+                 patch.object(fruit_operator_batch.subprocess, "run", side_effect=incomplete):
+                batch = fruit_operator_batch.measure(snapshots)
+            try:
+                rows = batch["native"]["rows"]
+                self.assertEqual(len(rows), 2)
+                self.assertEqual([row["assertion"] for row in rows], ["pass", "unavailable"])
+                self.assertEqual(rows[1]["adapter_error"], "missing or ambiguous response row")
+                # The unavailable sibling retains every byte, including a
+                # non-ASCII byte in an unterminated tail, not a lossy decode.
+                evidence = json.loads(base64.b64decode(
+                    rows[1]["raw_response_base64"]).decode("utf-8"))
+                self.assertEqual(evidence, {"batch_bytes_hex": received[0].hex()})
+                if mode == "truncated":
+                    self.assertTrue(evidence["batch_bytes_hex"].endswith("ff"))
+                self.assertEqual([row["status"] for row in batch["report"]["comparisons"]], ["compared", "unavailable"])
+                self.assertEqual(batch["report"]["accounting"]["paired_cases"], 1)
+            finally:
+                batch["_temporary_directory"].cleanup()
+
+    def test_native_projection_never_reparses_unreliable_verdicts(self):
+        from unittest.mock import patch
+        digest = "a" * 64
+        bindings = []
+        for i, ret in enumerate((1, 0, 1)):
+            case = {"type": "op", "name": "contains", "input": f"v{i}", "param": "v", "ret": ret}
+            bindings.append({"identity": {"category": "operators", "path": "synthetic.json", "ordinal": i},
+                             "source_sha256": digest, "case": case, "input_bytes": case["input"].encode()})
+        ledger = {"source_root": "/tmp", "files": [{"path": "synthetic.json", "cases": [
+            {"ordinal": i, "case": item["case"]} for i, item in enumerate(bindings)]}]}
+        observations = []
+        for i, item in enumerate(bindings):
+            observations.append({"identity": {"category":"operators", "source":"synthetic.json", "ordinal":i},
+                "source_sha256":digest,"case":item["case"],"effective_input_hex":item["input_bytes"].hex(),
+                "effective_param_hex":"76", "raw_observation":"wrong-id\\t00\\tMATCH\\t", "judgment":"pass",
+                "status":"unreliable-not-run" if i in (1,2) else "fail",
+                "error":"response ID/input correlation mismatch" if i in (1,2) else None,
+                "operator_observation":False if i == 0 else True})
+        with patch.object(fruit_operator_batch.Path, "read_bytes", return_value=b"synthetic"), \
+             patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.run_reference, "replay_cases", return_value=observations):
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+        self.assertEqual([row["observation"] for row in rows], [False, None, None])
+        self.assertEqual(rows[0]["assertion"], "fail")  # measured failure survives
+        self.assertEqual([row["assertion"] for row in rows[1:]], ["unavailable", "unavailable"])
+        self.assertTrue(all(row["raw_response_base64"] for row in rows[1:]))
+
+    def test_native_projection_keeps_ledger_when_decoder_omits_identity(self):
+        from unittest.mock import patch
+        digest = "b" * 64
+        cases = [{"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1},
+                 {"type": "op", "name": "contains", "input": "pear", "param": "e", "ret": 1}]
+        bindings = [{"identity": {"category": "operators", "path": "fruit.json", "ordinal": i},
+                     "source_sha256": digest, "case": case, "input_bytes": case["input"].encode()}
+                    for i, case in enumerate(cases)]
+        ledger = {"source_root": "/tmp", "files": [{"path": "fruit.json", "cases":
+                  [{"ordinal": i, "case": case} for i, case in enumerate(cases)]}]}
+        good = {"identity": {"category": "operators", "source": "fruit.json", "ordinal": 0},
+                "source_sha256": digest, "case": cases[0], "effective_input_hex": "6170706c65",
+                "effective_param_hex": "617070", "status": "pass", "operator_observation": True,
+                "raw_observation": "id\t6170706c65\tMATCH\t"}
+        with patch.object(fruit_operator_batch.Path, "read_bytes", return_value=b"synthetic"), \
+             patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.run_reference, "replay_cases", return_value=[good]):
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+        self.assertEqual([row["ordinal"] for row in rows], [0, 1])
+        self.assertEqual(rows[0]["assertion"], "pass")
+        self.assertEqual(rows[1]["assertion"], "unavailable")
+        self.assertIsNone(rows[1]["observation"])
+        self.assertIn("omitted requested identity", rows[1]["adapter_error"])
+
     @classmethod
     def setUpClass(cls):
         cls.batch = fruit_operator_batch.measure()

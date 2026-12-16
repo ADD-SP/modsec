@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: missing-rhs-name.conf. Line: 2. Column: 64. Expecting an action, got:  }"

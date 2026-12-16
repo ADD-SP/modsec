@@ -407,7 +407,7 @@ pub(super) fn request_headers(
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::NoMatch => false,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -491,7 +491,7 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::NoMatch => false,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -568,7 +568,7 @@ pub(super) fn request_headers(
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::NoMatch => false,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -948,7 +948,7 @@ pub(super) fn request_headers(
                                             .try_evaluate(candidate, operator_parameter)
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::NoMatch => false,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -1024,8 +1024,14 @@ pub(super) fn request_headers(
                                         }
                                         Some(key)
                                             if !selector.contains(':')
-                                                && selector
-                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS") =>
+                                                && (selector
+                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "REQUEST_HEADERS_NAMES",
+                                                    )
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "RESPONSE_HEADERS_NAMES",
+                                                    )) =>
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
@@ -1101,7 +1107,11 @@ pub(super) fn request_headers(
                                     // collection effects below.
                                     let unkeyed_header_collection = !selector.contains(':')
                                         && (selector.eq_ignore_ascii_case("REQUEST_HEADERS")
-                                            || selector.eq_ignore_ascii_case("RESPONSE_HEADERS"));
+                                            || selector.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                            || selector
+                                                .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                            || selector
+                                                .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"));
                                     if effective_match
                                         && (matched_context.is_none()
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
@@ -1218,7 +1228,7 @@ pub(super) fn request_headers(
                                         crate::extension::OperatorFailure::into_transaction_error,
                                     )?,
                                     MethodOperator::UnconditionalMatch => true,
-                                    MethodOperator::NoMatch => false,
+                                    MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -1325,7 +1335,7 @@ pub(super) fn request_headers(
                                     .evaluate(subject, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::NoMatch => false,
+                                MethodOperator::NoMatch => crate::operators::no_match(),
                                 MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -1423,6 +1433,27 @@ pub(super) fn request_headers(
                         usize::from(rule.severity.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:logdata") {
                         usize::from(rule.logdata.is_some())
+                    } else if selector
+                        .get(..6)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
+                        && selector
+                            .as_bytes()
+                            .get(6)
+                            .is_some_and(|separator| *separator == b':' || *separator == b'.')
+                    {
+                        let name = selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or("", |(_, name)| name);
+                        usize::from(
+                            global_binding
+                                .get_for(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        )
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_borrowed_values_with_context(
@@ -1514,7 +1545,7 @@ pub(super) fn request_headers(
                                 .evaluate(value, &rhs)
                                 .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::NoMatch => false,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -1577,7 +1608,7 @@ pub(super) fn request_headers(
                                 .evaluate(value, &rhs)
                                 .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::NoMatch => false,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -1760,10 +1791,14 @@ pub(super) fn request_headers(
                         ))
                         && !leaf_matched_contexts.is_empty()
                     {
-                        leaf_matched_contexts
+                        let effects: Vec<_> = leaf_matched_contexts
                             .iter()
                             .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                            .collect()
+                            .collect();
+                        // Candidate contexts already carry the native
+                        // evaluation order. Preserve it for TX side effects;
+                        // the singular match context is intentionally separate.
+                        effects
                     } else {
                         Vec::new()
                     };
@@ -1861,6 +1896,9 @@ pub(super) fn request_headers(
             state.update_highest_severity(severity);
         }
         if let Some(severity) = &rule.severity {
+            state.update_highest_severity(severity);
+        }
+        for severity in &rule.severity_updates {
             state.update_highest_severity(severity);
         }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
@@ -2044,22 +2082,25 @@ pub(super) fn request_headers(
             match action {
                 RuleAction::Pass => {}
                 RuleAction::Custom { action, argument } => {
-                    let context = &mut crate::ActionContext::with_extension(
-                        rule.id,
-                        labels,
-                        extension_context,
-                    );
-                    let action_request = if matches!(rule.condition, RuleCondition::Always) {
-                        None
-                    } else {
-                        Some(request)
-                    };
                     let phase = match phase {
                         1 => crate::defaults::Phase::RequestHeaders,
                         2 => crate::defaults::Phase::RequestBody,
                         3 => crate::defaults::Phase::ResponseHeaders,
                         4 => crate::defaults::Phase::ResponseBody,
                         _ => crate::defaults::Phase::Logging,
+                    };
+                    let context = &mut crate::ActionContext::with_extension(
+                        rule.id,
+                        labels,
+                        extension_context,
+                        observer,
+                        transaction_id,
+                        phase as u8,
+                    );
+                    let action_request = if matches!(rule.condition, RuleCondition::Always) {
+                        None
+                    } else {
+                        Some(request)
                     };
                     if let Some(argument) = argument {
                         action.try_execute_with_argument_and_view(
@@ -2107,6 +2148,33 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    // TX scalar assignments may consume the currently selected
+                    // GLOBAL member, as used by ordinary message/readback rules.
+                    if let Some(rest) = expression
+                        .get(..10)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
+                        .map(|_| &expression[10..])
+                        && let Some(separator) = rest.iter().position(|b| *b == b'=')
+                    {
+                        let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
+                        if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
+                            let name = std::str::from_utf8(name).map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            let value = state.expand_global_setvar_value(
+                                rhs,
+                                matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                                Some(request.method()),
+                                Some(request),
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                            )?;
+                            state.set_bytes(name, value)?;
+                            continue;
+                        }
+                    }
                     let observed_tx_deletion = if tx_regex_matches.is_empty() && !is_chain {
                         expression
                             .get(..11)
@@ -2433,10 +2501,49 @@ pub(super) fn request_headers(
                                         })
                                 )
                             {
-                                matched_values
-                                    .iter()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                                    .collect()
+                                {
+                                    let mut effects: Vec<_> = matched_values
+                                        .iter()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                        .collect();
+                                    // Native keyed request-header TX replay
+                                    // reverses the complete candidate effect:
+                                    // name and value remain associated.
+                                    let keyed_request_header = matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|selector| {
+                                                selector.split_once(':').is_some_and(|(family, key)| {
+                                                    family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
+                                                })
+                                            })
+                                    );
+                                    if keyed_request_header {
+                                        // Preserve selector/candidate interleaving across
+                                        // different header names. Native replay reverses
+                                        // duplicates within a key, not the flattened union.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] {
+                                                continue;
+                                            }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            let candidates: Vec<_> =
+                                                indexes.iter().map(|&i| effects[i]).rev().collect();
+                                            for (&i, candidate) in indexes.iter().zip(candidates) {
+                                                effects[i] = candidate;
+                                                done[i] = true;
+                                            }
+                                        }
+                                    }
+                                    effects
+                                }
                             } else {
                                 Vec::new()
                             };
@@ -2614,7 +2721,27 @@ pub(super) fn request_headers(
                             .map_err(|_| StateError::InvalidCollectionKey)?,
                     );
                 }
-                RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
+                RuleAction::InitGlobal { key } => {
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => Vec::new(),
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    // Initcol changes the selector for following rules in this
+                    // phase. Retain pending state for terminating actions too.
+                    // Native v3.0.17 maps absent/empty macro expansion to the
+                    // empty GLOBAL namespace, unlike the IP initializer.
+                    let key = String::from_utf8(expanded)
+                        .map_err(|_| StateError::InvalidCollectionKey)?
+                        .to_ascii_lowercase();
+                    *global_collection_key = Some(key.clone());
+                    pending_global_key = Some(key);
+                }
                 RuleAction::InitResource { key } => {
                     let expanded =
                         state.expand_resource_key(key, Some(request.method()), Some(request))?;
@@ -2778,7 +2905,11 @@ pub(super) fn request_headers(
             } else {
                 message
             };
-            if let Some(template) = &rule.logdata {
+            if let Some(template) = rule
+                .action_update_logdata
+                .as_ref()
+                .or(rule.logdata.as_ref())
+            {
                 let with_body_error = template
                     .replace(
                         "%{REQBODY_ERROR_MSG}",
@@ -3031,10 +3162,12 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
                 severity: None,
+                severity_updates: Vec::new(),
                 default_severity: None,
                 accuracy: None,
                 maturity: None,
@@ -3063,10 +3196,12 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
                 severity: None,
+                severity_updates: Vec::new(),
                 default_severity: None,
                 accuracy: None,
                 maturity: None,
@@ -3095,10 +3230,12 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
                 severity: None,
+                severity_updates: Vec::new(),
                 default_severity: None,
                 accuracy: None,
                 maturity: None,
@@ -3261,10 +3398,12 @@ mod tests {
             log: true,
             message: None,
             logdata: None,
+            action_update_logdata: None,
             tags: Vec::new(),
             version: None,
             revision: None,
             severity: None,
+            severity_updates: Vec::new(),
             default_severity: None,
             accuracy: None,
             maturity: None,

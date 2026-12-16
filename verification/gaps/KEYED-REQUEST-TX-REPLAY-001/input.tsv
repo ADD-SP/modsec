@@ -1,0 +1,4 @@
+both	X-Fruit=apple	x-fruit=pear
+rev	x-fruit=pear	X-Fruit=apple
+single	X-Fruit=apple
+miss	X-Other=pear

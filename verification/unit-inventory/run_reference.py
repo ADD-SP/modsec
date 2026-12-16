@@ -182,33 +182,59 @@ def replay_cases(case_groups, invoke):
             selected.append((row, encode_row((typ, case.get("name", ""), param, value, "1" if case.get("capture", False) else "0"))))
         if not selected:
             continue
+        observations = None
         try:
             observations = invoke([line for _, line in selected])
             if isinstance(observations, str): observations = observations.encode("ascii")
             if not isinstance(observations, bytes): raise ValueError("response is not bytes")
-            # The protocol is ASCII framing plus hex byte payload. Require one
-            # complete LF-terminated frame per request; splitlines() hides truncation.
-            if observations and not observations.endswith(b"\n"):
-                raise ValueError("truncated response framing")
-            frames = observations[:-1].split(b"\n") if observations else []
-            if len(frames) != len(selected):
-                raise ValueError("response count does not match request count")
-            observations = [frame.decode("ascii") for frame in frames]
+            # Keep complete LF-terminated frames independently: one lost or
+            # truncated sibling must not erase trustworthy correlated replies.
+            raw_batch = observations
+            frames = observations.split(b"\n")
+            if frames and frames[-1] == b"":
+                frames.pop()
+            else:
+                frames.pop()  # unterminated tail is evidence, never a frame
+            decoded = []
+            for frame in frames:
+                try:
+                    decoded.append(frame.decode("ascii"))
+                except UnicodeDecodeError:
+                    decoded.append(None)
+            observations = decoded
         except Exception as exc:
+            # Preserve the exact received bytes even when framing/count is
+            # invalid. They are batch evidence, not per-case observations.
+            raw_batch = observations
+            if isinstance(raw_batch, bytes):
+                raw_evidence = {"bytes_hex": raw_batch.hex()}
+            elif isinstance(raw_batch, str):
+                raw_evidence = raw_batch
+            else:
+                raw_evidence = None
             for row, _ in selected:
-                row.update(status="unreliable-not-run", error=f"{type(exc).__name__}: {exc}")
+                row.update(status="unreliable-not-run", error=f"{type(exc).__name__}: {exc}",
+                           raw_observation=raw_evidence)
             continue
-        for i, (row, _) in enumerate(selected):
-            if i >= len(observations):
-                row.update(status="unreliable-not-run", error="missing response row")
+        response_map = {}
+        for raw in observations:
+            if raw is None or raw.count("\t") != 3:
                 continue
-            raw = observations[i]
+            response_map.setdefault(raw.split("\t", 1)[0], []).append(raw)
+        for row, request in selected:
+            request_fields = request.rstrip("\n").split("\t")
+            response_id = bytes.fromhex(request_fields[0]).decode("ascii")
+            matches = response_map.get(response_id, [])
+            if len(matches) != 1:
+                row.update(status="unreliable-not-run", error="missing or ambiguous response row",
+                           raw_observation={"batch_bytes_hex": raw_batch.hex()})
+                continue
+            raw = matches[0]
             row["raw_observation"] = raw
             if raw.count("\t") != 3:
                 row.update(status="unreliable-not-run", error="malformed response row")
                 continue
             response_id, echoed_input, verdict, payload = raw.split("\t")
-            request_fields = selected[i][1].rstrip("\n").split("\t")
             if response_id.encode("ascii").hex() != request_fields[0] or echoed_input != request_fields[6]:
                 row.update(status="unreliable-not-run", error="response ID/input correlation mismatch")
                 continue
@@ -227,6 +253,8 @@ def replay_cases(case_groups, invoke):
                 row.update(status="unreliable-not-run", error="malformed byte payload")
                 continue
             row["actual"] = actual_bytes.hex()
+            if row["type"] == "op":
+                row["operator_observation"] = verdict == "MATCH"
             if row["type"] == "op": row["capture_payload"] = actual_bytes.hex()
             if row["expectation_state"] == "declared":
                 if row["type"] == "op": row["comparison"] = (verdict == "MATCH") == (row["expected"] == 1)

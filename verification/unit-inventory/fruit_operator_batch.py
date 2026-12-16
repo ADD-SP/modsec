@@ -99,8 +99,23 @@ def _native_rows(discovery, bindings):
         observed_by_identity[key] = raw
     expected_keys = {(item["identity"]["category"], item["identity"]["path"],
                       item["identity"]["ordinal"]) for item in bindings}
+    # Decoder failures still carry one ledger row per requested case. Do not
+    # discard the entire batch because one frame was absent or truncated.
     if set(observed_by_identity) != expected_keys:
-        raise ValueError("native producer identities do not match requested discovery cases")
+        missing = expected_keys - set(observed_by_identity)
+        extra = set(observed_by_identity) - expected_keys
+        if extra:
+            raise ValueError("native producer returned identities outside requested discovery cases")
+        for category, source, ordinal in missing:
+            item = next(item for item in bindings if item["identity"]["category"] == category
+                        and item["identity"]["path"] == source
+                        and item["identity"]["ordinal"] == ordinal)
+            observed_by_identity[(category, source, ordinal)] = {
+                "identity": {"category": category, "source": source, "ordinal": ordinal},
+                "source_sha256": item["source_sha256"], "case": item["case"],
+                "effective_input_hex": item["input_bytes"].hex(),
+                "status": "unreliable-not-run", "error": "native decoder omitted requested identity",
+                "raw_observation": None}
     rows = []
     for item in bindings:
         ident = item["identity"]
@@ -117,23 +132,39 @@ def _native_rows(discovery, bindings):
                   "assertion": raw.get("judgment")}
         if ident["category"] == "operators":
             input_bytes = bytes.fromhex(raw["effective_input_hex"])
-            fields = raw.get("raw_observation", "").split("\t")
-            if len(fields) != 4:
-                raise ValueError("invalid native operator observation")
-            # The reference runner authenticates the response ID and echoed
-            # input before replay_cases exposes this frame. Only its exact
-            # unknown-operator result is an unavailable measurement; every
-            # other error remains unreliable and fails closed.
-            unsupported = fields[2:] == ["ERROR", "unknown operator"]
-            if fields[2] not in ("MATCH", "NO_MATCH") and not unsupported:
-                raise ValueError("invalid native operator observation")
-            verdict = fields[2]
+            # Trust decoder status/typed value, never re-parse a raw frame:
+            # a miscorrelated or malformed frame may contain a plausible verdict.
+            unsupported = raw.get("status") == "unreliable-not-run" and raw.get("error") == "unknown operator"
+            measured = raw.get("status") in ("pass", "fail", "unsupported-capture",
+                                               "missing-expectation", "indeterminate-expectation",
+                                               "unsupported-expectation", "malformed-expectation")
+            verdict = raw.get("operator_observation") if measured else None
+            if verdict is not None and type(verdict) is not bool:
+                measured = False
+                verdict = None
+            observation = raw.get("raw_observation")
+            if isinstance(observation, dict):
+                evidence_bytes = json.dumps(observation, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            elif isinstance(observation, str):
+                evidence_bytes = observation.encode("utf-8", "surrogateescape")
+            else:
+                evidence_bytes = b""
+            evidence = base64.b64encode(evidence_bytes).decode("ascii")
+            if not measured and not unsupported:
+                rows.append({**common, "observation": None,
+                             "adapter_error": raw.get("error") or raw.get("status") or "missing_observation",
+                             "assertion": "unavailable", "raw_response_base64": evidence,
+                             "effective_input_hex": input_bytes.hex(),
+                             "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                             "effective_param_hex": raw.get("effective_param_hex"),
+                             "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"})
+                continue
             rows.append({**common, "expected_raw": case.get("ret"),
                          "expected": bool(case["ret"]),
-                         "observation": None if unsupported else verdict == "MATCH",
+                         "observation": None if unsupported else verdict,
                          "adapter_error": "unsupported_operator" if unsupported else None,
                          "assertion": None if unsupported else
-                             ("pass" if (verdict == "MATCH") is bool(case["ret"]) else "fail"),
+                             ("pass" if verdict is bool(case["ret"]) else "fail"),
                          "effective_input_hex": input_bytes.hex(),
                          "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "effective_param_hex": raw["effective_param_hex"],
@@ -150,11 +181,7 @@ def _native_rows(discovery, bindings):
                                         "invalid_expected_output")
             unsupported = (raw.get("status") == "unreliable-not-run"
                            and raw.get("error") == "unknown transformation")
-            if raw.get("status") == "unreliable-not-run" and not unsupported:
-                raise ValueError(f"unreliable native transformation transport: {raw.get('error')}")
             invalid = raw.get("status") == "invalid-input"
-            if invalid:
-                raise ValueError(f"invalid native transformation input: {raw.get('error')}")
             # A validly framed ERROR is an authentic producer result, but not a
             # transformed byte value. Keep the frame, reason and identity.
             if unsupported:
@@ -170,6 +197,19 @@ def _native_rows(discovery, bindings):
                              "observation_reason": raw.get("error"),
                              "raw_response_base64": base64.b64encode(
                                  (raw.get("raw_observation") or "").encode("ascii")).decode("ascii"),
+                             "actual_equals_expected": None, "assertion": "unavailable"})
+                continue
+            valid_statuses = ("pass", "fail", "missing-expectation", "indeterminate-expectation",
+                              "unsupported-expectation", "malformed-expectation", "unsupported-capture")
+            if raw.get("status") not in valid_statuses or not isinstance(actual, str):
+                rows.append({**common, "adapter_error": raw.get("error") or raw.get("status") or "missing_observation",
+                             "input_hex": input_bytes.hex(), "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                             "conversion_evidence": "upstream_json2bin_v1", "actual_output_hex": None,
+                             "raw_observation": raw.get("raw_observation"),
+                             "raw_response_base64": base64.b64encode((raw.get("raw_observation") or "").encode("ascii", "replace")).decode("ascii"),
+                             "observation_status": "unavailable", "observation_reason": raw.get("error") or raw.get("status"),
+                             "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None,
+                             "expected_output_raw": expected, "expected_output_state": projected_expected_state,
                              "actual_equals_expected": None, "assertion": "unavailable"})
                 continue
             rows.append({**common, "input_hex": input_bytes.hex(),

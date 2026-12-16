@@ -275,6 +275,10 @@ impl LogicalLine {
     pub fn start_byte(&self) -> usize {
         self.start
     }
+    /// Whether represented source bytes end at the actual document boundary.
+    pub fn ends_at_source_eof(&self, source_len: usize) -> bool {
+        self.eof_origin == source_len
+    }
     /// Whether this logical record reaches the end of its physical source.
     pub(crate) fn reaches_source_eof(&self, source: &str) -> bool {
         self.record_end == source.len()

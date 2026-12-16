@@ -1,0 +1,218 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG fixtures/absent_id.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=5] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=5] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+CONFIG fixtures/baseline.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=5] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=5] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+CONFIG fixtures/explicit_overwrites.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=3 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=1] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=1] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=3 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=1] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=1] data=[]
+CONFIG fixtures/high_then_low.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/low_then_high.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/minimal.conf LOAD 2
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+CONFIG fixtures/miss_original.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+CONFIG fixtures/no_declared_baseline.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=0 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=0 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=4] data=[]
+CONFIG fixtures/no_declared_high_low.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/no_declared_low_high.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=2 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=2 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/no_declared_one_directive.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/no_declared_repeated.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=7 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/no_declared_same.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=2 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=2 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/one_directive_high_low.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/one_directive_low_high.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+CONFIG fixtures/same.conf LOAD 4
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
+TX /pear RETURNS 1,1,1
+EVENT id=7102 severity=0 msg=[pear-before=255] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=255] data=[]
+TX /apple RETURNS 1,1,1
+EVENT id=7101 severity=5 msg=[apple] data=[]
+EVENT id=7102 severity=0 msg=[pear-before=2] data=[]
+EVENT id=7103 severity=4 msg=[plum] data=[]
+EVENT id=7104 severity=0 msg=[pear-after=2] data=[]
