@@ -486,28 +486,57 @@ fn parsed_query_and_form_sources_set_numeric_rhs_and_match_later_tx_predicates()
 
 #[test]
 fn explicit_host_form_source_wins_over_raw_urlencoded_body_through_phase_two() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule ARGS_POST:fruit \"@streq host\" \"id:91320,phase:2,deny,status:423\"\n",
-        "SecRule ARGS_POST:fruit \"@streq raw\" \"id:91321,phase:2,deny,status:424\"\n",
-    )).unwrap();
-    let headers = [Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" }];
-    let host = [Argument { name: b"fruit", value: b"host" }];
-    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/")
-        .with_headers(&headers)
-        .with_request_body(b"fruit=raw")
-        .with_argument_sources(None, Some(&host)));
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_POST:fruit \"@streq host\" \"id:91320,phase:2,deny,status:423\"\n",
+            "SecRule ARGS_POST:fruit \"@streq raw\" \"id:91321,phase:2,deny,status:424\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let host = [Argument {
+        name: b"fruit",
+        value: b"host",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=raw")
+            .with_argument_sources(None, Some(&host)),
+    );
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 423, rule_id: 91320 });
-    assert_eq!(tx.readback(b"ARGS_POST:fruit").unwrap().unwrap()[0].bytes.as_ref(), b"host");
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 91320
+        }
+    );
+    assert_eq!(
+        tx.readback(b"ARGS_POST:fruit").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"host"
+    );
 
     let empty: [Argument<'_>; 0] = [];
-    let mut explicitly_empty = rules.transaction(Request::with_uri(b"POST", b"/")
-        .with_headers(&headers)
-        .with_request_body(b"fruit=raw")
-        .with_argument_sources(None, Some(&empty)));
-    assert_eq!(explicitly_empty.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(explicitly_empty.process_request_body().unwrap(), Outcome::Continue);
+    let mut explicitly_empty = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=raw")
+            .with_argument_sources(None, Some(&empty)),
+    );
+    assert_eq!(
+        explicitly_empty.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        explicitly_empty.process_request_body().unwrap(),
+        Outcome::Continue
+    );
 }
 
 #[test]
