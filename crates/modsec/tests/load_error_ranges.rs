@@ -106,7 +106,7 @@ fn component_signature_quote_error_uses_the_front_end_parser_path() {
     assert!(error.source().is_some(), "parser cause is retained");
     let range = error.diagnostic_range().expect("ASCII source span");
     assert_eq!(range.start.line, 2);
-    assert!(range.start.byte <= source.len());
+    assert_eq!(range.start.byte, 28);
     assert_eq!(range.end.byte, range.start.byte);
 }
 
@@ -122,8 +122,8 @@ fn recognized_declaration_failures_retain_parser_causes_and_ascii_locations() {
         assert!(error.source().is_some(), "{prefix}: {error}");
         let range = error.diagnostic_range().expect("parser byte offset");
         assert_eq!(range.start.line, 2, "{prefix}");
-        assert!(range.start.byte >= "SecRuleEngine On\n".len(), "{prefix}");
-        assert!(range.start.byte <= source.len(), "{prefix}");
+        let expected_byte = if prefix.contains("Signature") { 28 } else { 27 };
+        assert_eq!(range.start.byte, expected_byte, "{prefix}");
         assert_eq!(range.start.byte, range.end.byte, "{prefix}");
     }
 }
@@ -137,7 +137,7 @@ fn declaration_eof_offsets_survive_lf_and_crlf_continuations() {
         assert!(error.source().is_some());
         let range = error.diagnostic_range().expect("continued parser span");
         assert_eq!(range.start.line, 2);
-        assert!(range.start.byte <= source.len());
+        assert_eq!(range.start.byte, 27);
         assert_eq!(range.end.byte, range.start.byte);
     }
 }
