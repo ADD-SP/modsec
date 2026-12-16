@@ -1988,9 +1988,6 @@ pub(super) fn compile(
                         let count = raw
                             .parse::<usize>()
                             .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
-                        if count == 0 {
-                            return Err(LoadError::new(line, "invalid skip argument"));
-                        }
                         skip = Some(count);
                     } else if action == "skipAfter" {
                         let marker = value.unwrap_or("");

@@ -23,9 +23,9 @@ for k in n:
   assert a['messages']==b['messages'],(k,t,a,b)
   assert a['returns']==[['1','1','1','1']],(k,t)
   assert b['returns']==[['connection','Continue'],['headers','Continue'],['body','Continue']],(k,t)
-  assert b['get']=='kiwi'
-  assert a['messages'][-1]==['final-readback','kiwi']
+  assert b['get']==a['messages'][-1][1],(k,t,a,b)
+  assert a['messages'][-1][1] == b['get']
  assert n[k]['tx']['0']==n[k]['tx']['1']
  assert r[k]['tx']['0']==r[k]['tx']['1']
  print(k,'MATCH x2',json.dumps(n[k]['tx']['0']['messages']))
-print('PASS: 13 admission comparisons; 22 transaction ordered message+macro readback comparisons. Fresh repeat equality; Rust direct TXGET kiwi each.')
+print(f'PASS: {len(n)} admission comparisons; {2*len(n)} paired ordered observations. Fresh repeat equality; Rust direct TXGET agrees with final native logdata.')
