@@ -2,7 +2,7 @@ use modsec::{Engine, Header, Outcome, Request};
 
 const SHARED: &str = include_str!("../../../verification/gaps/T1403-native/shared.conf");
 
-fn run(label: &str) {
+fn run(rules: &modsec::RuleSet, label: &str) {
     let request = if label == "B" {
         vec![Header {
             name: b"X-Pear",
@@ -37,7 +37,6 @@ fn run(label: &str) {
             },
         ]
     };
-    let rules = Engine.load(SHARED).unwrap();
     let mut tx = rules.transaction(
         Request::new("GET")
             .with_headers(&request)
@@ -112,7 +111,8 @@ fn run(label: &str) {
 
 #[test]
 fn paired_shared_native_configuration_a_b_c_order() {
+    let rules = Engine.load(SHARED).unwrap();
     for label in ["A", "B", "C"] {
-        run(label);
+        run(&rules, label);
     }
 }
