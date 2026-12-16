@@ -51,16 +51,22 @@ fn malformed_or_unsupported_update_is_rejected() {
 
 #[test]
 fn bare_message_and_tag_updates_are_admitted_and_observable() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log\"\n",
-        "SecRuleUpdateActionById 42380 msg:fruit-message\n",
-        "SecRuleUpdateActionById 42380 tag:fruit-tag\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("GET"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-message"));
-    assert_eq!(tx.messages()[0].tags, ["fruit-tag"]);
+    // Native v3.0.17 consumes a terminal physical record ending as part of
+    // the unquoted action value; the byte must not be silently trimmed.
+    for (update, ending, expected_msg, expected_tags) in [
+        ("msg:fruit-message", "\n", Some("fruit-message\n"), vec![]),
+        ("tag:fruit-tag", "\r\n", None, vec!["fruit-tag\r\n"]),
+        ("msg:fruit-message", "", Some("fruit-message"), vec![]),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log\"\nSecRuleUpdateActionById 42380 {update}{ending}"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].message.as_deref(), expected_msg);
+        assert_eq!(tx.messages()[0].tags, expected_tags);
+    }
 }
 
 #[test]
@@ -70,6 +76,21 @@ fn bare_metadata_update_followed_by_declaration_is_rejected() {
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log\"{ending}SecRuleUpdateActionById 42381 msg:fruit{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log,msg:'quoted-control'\"{ending}"
         );
         assert!(Engine.load(&source).is_err(), "accepted {source:?}");
+    }
+}
+
+#[test]
+fn quoted_controls_keep_physical_statement_boundaries() {
+    for ending in ["\n", "\r\n"] {
+        let source = format!(
+            "SecRuleEngine On{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:42384,phase:1,pass,log\"{ending}SecRuleUpdateActionById 42384 \"msg:'fruit-message'\"{ending}SecRuleUpdateActionById 42384 \"tag:'fruit-tag'\"{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:42385,phase:1,pass,log,msg:'control'\"{ending}"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-message"));
+        assert_eq!(tx.messages()[0].tags, ["fruit-tag"]);
+        assert_eq!(tx.messages()[1].message.as_deref(), Some("control"));
     }
 }
 
