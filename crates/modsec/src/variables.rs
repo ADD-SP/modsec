@@ -914,10 +914,12 @@ unsafe extern "C" {
     /// arrays of `count` elements, and `output` must point to `count` writable
     /// `usize` elements. Each `names[i]` must point to at least `lengths[i]`
     /// readable bytes for the duration of the call. All pointers must be
-    /// properly aligned for their respective element types. The arrays and
-    /// pointed-to bytes must remain live and unmodified during the call. The
-    /// implementation is synchronous, retains no input pointer, and accesses
-    /// no elements when `count` is zero.
+    /// properly aligned for their respective element types. The input arrays
+    /// and pointed-to bytes must remain live and unmodified during the call.
+    /// `output` may be written during the call and its contents must be
+    /// ignored unless the function returns `1`. The implementation is
+    /// synchronous, retains no input pointer, and accesses no elements when
+    /// `count` is zero.
     fn modsec_header_indices(
         names: *const *const u8,
         lengths: *const usize,
