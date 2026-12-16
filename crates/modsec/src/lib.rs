@@ -741,6 +741,11 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
+    /// Observe a successfully committed host response attachment or status update.
+    /// Events contain only presence, byte length, and status facts, never payload bytes.
+    /// The callback runs synchronously after transaction readback reflects the change;
+    /// rejected operations and no-op status updates do not emit an event.
+    fn on_host_state(&self, _event: HostStateObservation) {}
     /// Observe a successful literal assignment to a transaction-local `TX` name.
     /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
     /// and non-TX mutations. The callback is synchronous and its byte slice is
@@ -867,6 +872,36 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// Summary of a committed host-provided response state transition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HostStateObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Per-transaction ordinal across host-state events, starting at one.
+    pub ordinal: u64,
+    /// The committed field and its bounded value summary.
+    pub state: HostStateChange,
+}
+
+/// Non-sensitive summary for a committed host attachment or response status change.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostStateChange {
+    /// Response status attached before phase three.
+    ResponseStatus { status: u16 },
+    /// Response status supplied as part of the initial `Request` value.
+    InitialResponseStatus { status: u16 },
+    /// Status revised after phase three.
+    ResponseStatusUpdated { previous: Option<u16>, status: u16 },
+    /// Request body supplied with `Request` when the transaction was created.
+    RequestBody { present: bool, byte_len: usize },
+    /// Response body supplied with `Request` when the transaction was created.
+    InitialResponseBody { present: bool, byte_len: usize },
+    /// Response body attached through the direct host attachment API.
+    ResponseBody { present: bool, byte_len: usize },
+    /// Response body submitted through the body processing preparation API.
+    ResponseBodySubmitted { present: bool, byte_len: usize },
 }
 
 /// A committed write to a transaction-local custom extension label.
@@ -1898,12 +1933,13 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
-        Transaction {
+        let mut transaction = Transaction {
             ruleset: self,
             mode: self.mode,
             request,
             generated_unique_id: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
+            host_state_event_count: 0,
             processed: false,
             connection_processed: false,
             request_headers_intervened: false,
@@ -1993,7 +2029,23 @@ impl RuleSet {
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
+        };
+        if let Some(body) = transaction.request.request_body() {
+            transaction.observe_host_state(HostStateChange::RequestBody {
+                present: true,
+                byte_len: body.len(),
+            });
         }
+        if let Some(status) = transaction.request.response_status() {
+            transaction.observe_host_state(HostStateChange::InitialResponseStatus { status });
+        }
+        if let Some(body) = transaction.request.response_body() {
+            transaction.observe_host_state(HostStateChange::InitialResponseBody {
+                present: true,
+                byte_len: body.len(),
+            });
+        }
+        transaction
     }
 
     /// Create a transaction with an automatically prepared, transaction-owned
@@ -4149,6 +4201,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     generated_unique_id: Option<EffectiveUniqueId>,
     observer_transaction_id: u64,
+    host_state_event_count: u64,
     processed: bool,
     connection_processed: bool,
     request_headers_intervened: bool,
@@ -4387,6 +4440,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn observer_transaction_id(&self) -> u64 {
         self.observer_transaction_id
     }
+    fn observe_host_state(&mut self, state: HostStateChange) {
+        self.host_state_event_count += 1;
+        let event = HostStateObservation {
+            transaction_id: self.observer_transaction_id,
+            ordinal: self.host_state_event_count,
+            state,
+        };
+        if let Some(observer) = &self.ruleset.phase_observer {
+            let _ = catch_unwind(AssertUnwindSafe(|| observer.on_host_state(event)));
+        }
+    }
     /// Attach response headers after request setup and before response-header processing.
     /// Borrowed bytes remain caller-owned and are read directly. `Some(&[])` is present-empty.
     pub fn attach_response_headers(
@@ -4412,6 +4476,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(ResponseAttachmentError::AlreadyAttached);
         }
         self.request = self.request.with_response_status(status);
+        self.observe_host_state(HostStateChange::ResponseStatus { status });
         Ok(())
     }
 
@@ -4433,7 +4498,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
         }
+        let previous = self.request.response_status();
+        if previous == Some(status) {
+            return Ok(());
+        }
         self.request = self.request.with_response_status(status);
+        self.observe_host_state(HostStateChange::ResponseStatusUpdated { previous, status });
         Ok(())
     }
 
@@ -4465,6 +4535,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(ResponseAttachmentError::AlreadyAttached);
         }
         self.request = self.request.with_response_body(body);
+        self.observe_host_state(HostStateChange::ResponseBody {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(())
     }
 
@@ -4540,6 +4614,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.response_body_snapshot = Some(&body[..retained_len]);
         self.response_body_submitted = true;
         self.response_body_submission_selected = selected && self.ruleset.response_body_access;
+        self.observe_host_state(HostStateChange::ResponseBodySubmitted {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(ResponseBodySubmission {
             intervention_status: rejected.then_some(403),
             retained_len,
@@ -5056,6 +5134,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(TransactionError::RequestBodyUnavailable(error));
         }
         self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(())
     }
 
