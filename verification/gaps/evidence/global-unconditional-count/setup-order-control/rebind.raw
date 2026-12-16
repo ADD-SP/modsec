@@ -1,0 +1,13 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 18 ERROR 
+TX 1 /apple URI 1 HEADERS 1 MESSAGES 10
+RULE 160110 MSG [apple marker] DATA [count=0;name=GLOBAL:apple;copy=0;apple=]
+RULE 160111 MSG [pear marker] DATA [count=0;name=GLOBAL:pear;copy=0;pear=]
+RULE 160112 MSG [apple zero] DATA []
+RULE 160115 MSG [pear zero] DATA []
+RULE 160117 MSG [retained] DATA [apple_count=0;pear_count=0;apple=;pear=]
+RULE 160120 MSG [apple rebound marker] DATA [count=0;name=GLOBAL:apple;copy=0;apple=]
+RULE 160121 MSG [pear rebound marker] DATA [count=0;name=GLOBAL:pear;copy=0;pear=]
+RULE 160122 MSG [apple zero] DATA []
+RULE 160125 MSG [pear zero] DATA []
+RULE 160127 MSG [retained] DATA [apple_count=0;pear_count=0;apple=;pear=]

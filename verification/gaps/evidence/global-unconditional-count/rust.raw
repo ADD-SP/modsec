@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized] target(s) in 0.04s
+     Running tests/global_unconditional_count.rs (target/debug/build/modsec/22a6aff516b9e16b/out/global_unconditional_count-22a6aff516b9e16b)
+
+running 1 test
+uri=/apple outcome=Continue messages=[RuleMessage { rule_id: 160100, message: Some("count marker"), logdata: Some("count=0;name=GLOBAL:label;copy=0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 160101, message: Some("numeric zero"), logdata: Some("count=0;copy=0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+test executes_the_same_minimal_native_config_and_uri_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+

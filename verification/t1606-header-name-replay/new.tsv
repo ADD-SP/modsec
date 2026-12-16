@@ -1,0 +1,13 @@
+aba-spelling	X-Apricot=pear;X-Guava=pear;x-aPRICOT=pear	X-Apricot=pear;X-Guava=pear;x-aPRICOT=pear
+aba-repeat	X-Apricot=pear;X-Guava=pear;X-Apricot=pear	X-Apricot=pear;X-Guava=pear;X-Apricot=pear
+bab-spelling	X-Guava=pear;X-Apricot=pear;x-gUAVA=pear	X-Guava=pear;X-Apricot=pear;x-gUAVA=pear
+bab-repeat	X-Guava=pear;X-Apricot=pear;X-Guava=pear	X-Guava=pear;X-Apricot=pear;X-Guava=pear
+unique	X-Apricot=pear;X-Guava=pear;X-Mango=pear	X-Apricot=pear;X-Guava=pear;X-Mango=pear
+empty	-	-
+single	X-Guava=pear	X-Guava=pear
+longer	X-Apricot=pear;X-Guava=pear;X-Mango=pear;X-Lychee=pear;X-Date=pear;X-Peach=pear;X-Cherry=pear;X-Orange=pear;X-Apple=pear;X-Kiwi=pear;X-Papaya=pear;X-Lemon=pear;X-Lime=pear	X-Apricot=pear;X-Guava=pear;X-Mango=pear;X-Lychee=pear;X-Date=pear;X-Peach=pear;X-Cherry=pear;X-Orange=pear;X-Apple=pear;X-Kiwi=pear;X-Papaya=pear;X-Lemon=pear;X-Lime=pear
+miss	X-Apricot=fig;X-Guava=melon	X-Apricot=fig;X-Guava=melon
+mixed-values	X-Apricot=pear;X-Guava=fig;x-aPRICOT=pear	X-Apricot=pear;X-Guava=fig;x-aPRICOT=pear
+transformed	X-Apricot=PEAR;X-Guava=pear;x-aPRICOT=Pear	X-Apricot=PEAR;X-Guava=pear;x-aPRICOT=Pear
+fresh	X-Guava=pear	X-Guava=pear
+unmatched	Other=pear	Other=pear

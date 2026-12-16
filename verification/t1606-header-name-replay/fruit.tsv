@@ -1,0 +1,8 @@
+aba	Apricot=pear;Guava=mango;aPRICOT=fig	Apricot=pear;Guava=mango;aPRICOT=fig
+reverse	Guava=pear;Apricot=mango;gUAVA=fig	Guava=pear;Apricot=mango;gUAVA=fig
+unique	apricot=pear;guava=mango	apricot=pear;guava=mango
+empty	-	-
+single	apricot=pear	apricot=pear
+miss	Mango=pear;Lychee=fig	Mango=pear;Lychee=fig
+partial	apricot=pear;Mango=fig;guava=mango	apricot=pear;Mango=fig;guava=mango
+fresh	guava=fig	guava=fig

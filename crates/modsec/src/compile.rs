@@ -5,6 +5,27 @@ use crate::{
     StringOperator,
 };
 
+/// The native action lexer treats an unquoted second equals sign as the start
+/// of another action. Keep this check scoped to literal ordinary TX values;
+/// macro-expanded values are parsed by a different runtime grammar.
+fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
+    let Some(tail) = expression
+        .get(..10)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+        .map(|_| &expression[10..])
+    else {
+        return false;
+    };
+    let Some(separator) = tail.iter().position(|byte| *byte == b'=') else {
+        return false;
+    };
+    let value = &tail[separator + 1..];
+    !value.windows(2).any(|window| window == b"%{")
+        && value.contains(&b'=')
+        && !value.contains(&b'\'')
+        && !value.contains(&b'"')
+}
+
 /// Remove only a matching pair of action-level delimiters. Apostrophes in an
 /// unquoted setvar operand are value bytes, not decoration to trim away.
 fn strip_matching_action_quotes(value: &str) -> &str {
@@ -154,6 +175,7 @@ pub(super) enum Statement {
         actions: String,
         actions_omitted: bool,
         terminal_action_eof: bool,
+        terminal_physical_ending: String,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -1107,6 +1129,14 @@ pub(super) fn compile(
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
+                        if !raw.starts_with(['\'', '"'])
+                            && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
+                        }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -1268,6 +1298,7 @@ pub(super) fn compile(
                 actions,
                 actions_omitted,
                 terminal_action_eof,
+                terminal_physical_ending,
                 line,
                 source_path,
             } => {
@@ -1292,8 +1323,11 @@ pub(super) fn compile(
                     match crate::action_list::parse(&actions) {
                         Ok(parsed) => parsed,
                         Err(_) if terminal_action_eof => {
-                            match crate::action_list::parse_terminal_message(&actions)
-                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            match crate::action_list::parse_terminal_message(
+                                &actions,
+                                &terminal_physical_ending,
+                            )
+                            .map_err(|_| LoadError::new(line, "invalid action list"))?
                             {
                                 Some((parsed, message)) => {
                                     terminal_message = Some(message);
@@ -1826,6 +1860,14 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
+                        if !raw_value.unwrap_or("").starts_with(['\'', '"'])
+                            && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
+                        }
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -2019,7 +2061,14 @@ pub(super) fn compile(
                     if family.is_empty() {
                         return Err(LoadError::new(line, "empty request collection selector"));
                     }
+                    let global_count = family
+                        .split_once(':')
+                        .or_else(|| family.split_once('.'))
+                        .is_some_and(|(family, name)| {
+                            family.eq_ignore_ascii_case("GLOBAL") && !name.is_empty()
+                        });
                     let count_operator = match operator {
+                        MethodOperator::UnconditionalMatch if global_count => operator,
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::String(
                             crate::StringOperator::ContainsWord
@@ -2151,7 +2200,11 @@ pub(super) fn compile(
                     let custom_excluded = targets
                         .iter()
                         .filter(|t| {
-                            t.excluded && variables.get(&t.variable.to_ascii_uppercase()).is_some()
+                            t.excluded
+                                && !crate::variables::supports_name(
+                                    &t.variable.to_ascii_uppercase(),
+                                )
+                                && variables.get(&t.variable.to_ascii_uppercase()).is_some()
                         })
                         .collect::<Vec<_>>();
                     if !custom_excluded.is_empty() {
@@ -2167,7 +2220,9 @@ pub(super) fn compile(
                             || targets
                                 .iter()
                                 .any(|t| !t.variable.eq_ignore_ascii_case(&family))
-                            || custom_excluded[0].selector.is_none()
+                            || custom_excluded
+                                .iter()
+                                .any(|target| target.selector.is_none())
                         {
                             return Err(LoadError::unsupported(
                                 line,
@@ -2421,10 +2476,41 @@ pub(super) fn compile(
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
                                         | "REQUEST_COOKIES"
-                                ) && targets.iter().any(|excluded| {
-                                    excluded.excluded
-                                        && excluded.variable.eq_ignore_ascii_case(t.variable)
-                                }) && variables.get(&t.variable.to_ascii_uppercase()).is_none()
+                                ) && (t.excluded
+                                    || targets.iter().any(|excluded| {
+                                        excluded.excluded
+                                            && excluded.variable.eq_ignore_ascii_case(t.variable)
+                                            && (excluded.selector.is_none()
+                                                || excluded.selector.is_some_and(|key| {
+                                                    t.selector.is_some_and(|positive| {
+                                                        positive
+                                                            .trim_matches(['\'', '"'])
+                                                            .eq_ignore_ascii_case(
+                                                                key.trim_matches(['\'', '"']),
+                                                            )
+                                                    })
+                                                }))
+                                    })
+                                    || (!crate::variables::supports_name(
+                                        &t.variable.to_ascii_uppercase(),
+                                    ) && variables
+                                        .get(&t.variable.to_ascii_uppercase())
+                                        .is_some()
+                                        && targets.iter().any(|excluded| {
+                                            excluded.excluded
+                                                && excluded
+                                                    .variable
+                                                    .eq_ignore_ascii_case(t.variable)
+                                                && excluded.selector.is_some_and(|key| {
+                                                    t.selector.is_some_and(|positive| {
+                                                        positive
+                                                            .trim_matches(['\'', '"'])
+                                                            .eq_ignore_ascii_case(
+                                                                key.trim_matches(['\'', '"']),
+                                                            )
+                                                    })
+                                                })
+                                        })))
                                 {
                                     String::new()
                                 } else {

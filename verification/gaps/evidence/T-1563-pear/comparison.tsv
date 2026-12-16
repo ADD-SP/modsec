@@ -1,0 +1,15 @@
+revision	file	mode	result	details
+head	open-eof.conf	memory	MATCH	
+head	open-eof.conf	file	MATCH	
+head	open-lf.conf	memory	DIFFERENCE	load
+head	open-lf.conf	file	DIFFERENCE	load
+head	open-crlf.conf	memory	DIFFERENCE	load
+head	open-crlf.conf	file	DIFFERENCE	load
+head	closed-eof.conf	memory	MATCH	
+head	closed-eof.conf	file	MATCH	
+head	closed-lf.conf	memory	MATCH	
+head	closed-lf.conf	file	MATCH	
+head	closed-crlf.conf	memory	MATCH	
+head	closed-crlf.conf	file	MATCH	
+head	closed-following.conf	memory	MATCH	
+head	closed-following.conf	file	MATCH	

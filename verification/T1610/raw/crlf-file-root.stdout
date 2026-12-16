@@ -1,0 +1,9 @@
+version=ModSecurity v3.0.17 (Linux)
+mode=file path=fixtures/crlf-root.conf
+config_hex=496e636c756465202f746d702f706c756d313631302f66697874757265732f63726c662e636f6e660d0a
+load=3 error_hex=
+label_set=1 label_hex=506c756d0d
+tx=0 uri=1 request_headers=1
+event id=82930 message_hex=6d6574686f642d6b6e6f776e data_hex=
+tx=1 uri=1 request_headers=1
+event id=82930 message_hex=6d6574686f642d6b6e6f776e data_hex=

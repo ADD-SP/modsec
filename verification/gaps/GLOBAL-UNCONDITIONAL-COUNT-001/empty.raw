@@ -1,0 +1,8 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 10 ERROR 
+TX 1 /apple URI 1 HEADERS 1 MESSAGES 5
+RULE 160110 MSG [apple marker] DATA [count=1;name=GLOBAL:apple;copy=1;apple=]
+RULE 160111 MSG [pear marker] DATA [count=1;name=GLOBAL:pear;copy=1;pear=grape]
+RULE 160113 MSG [apple one] DATA []
+RULE 160116 MSG [pear one] DATA []
+RULE 160117 MSG [retained] DATA [apple_count=1;pear_count=1;apple=;pear=grape]

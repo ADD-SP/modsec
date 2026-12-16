@@ -1508,6 +1508,7 @@ pub(super) fn request_headers(
                         request,
                     )?;
                     let matched = match operator {
+                        MethodOperator::UnconditionalMatch => true,
                         MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::Regex { regex, negated, .. } => {
@@ -1782,7 +1783,7 @@ pub(super) fn request_headers(
                     let header_effects: Vec<_> = if matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
                             if selectors.iter().all(|selector| {
-                                ["REQUEST_HEADERS", "RESPONSE_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
                                     selector.eq_ignore_ascii_case(family)
                                         || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                             prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
@@ -1824,7 +1825,10 @@ pub(super) fn request_headers(
                             Some(request),
                             crate::state::AssignmentMacroContext {
                                 allow_rule_hyphen: true,
-                                rule_message: rule.message.as_deref().map(str::as_bytes),
+                                rule_message: (rule.inventory_kind
+                                    != Some(crate::EnrolledRuleKind::SecAction))
+                                .then(|| rule.message.as_deref().map(str::as_bytes))
+                                .flatten(),
                                 rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                 rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                 rule_id: Some(rule.id),
@@ -1840,7 +1844,10 @@ pub(super) fn request_headers(
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
                                     allow_rule_hyphen: true,
-                                    rule_message: rule.message.as_deref().map(str::as_bytes),
+                                    rule_message: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .flatten(),
                                     rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
@@ -1913,10 +1920,12 @@ pub(super) fn request_headers(
         for severity in &rule.severity_updates {
             state.update_highest_severity(severity);
         }
-        // SecAction metadata without `msg` is not a host-visible RuleMessage;
-        // keep the established SecRule behavior unchanged.
+        // A runtime message update supplies SecAction's otherwise absent
+        // message metadata, just as it does for an ordinary rule.
         let mut message_record = if rule.log
-            && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
+            && (rule.message.is_some()
+                || rule.action_update_message.is_some()
+                || !matches!(rule.condition, RuleCondition::Always))
         {
             let expand_message =
                 |text: &Option<String>| -> Result<Option<String>, TransactionError> {
@@ -2432,7 +2441,10 @@ pub(super) fn request_headers(
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
                                     allow_rule_hyphen: true,
-                                    rule_message: rule.message.as_deref().map(str::as_bytes),
+                                    rule_message: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .flatten(),
                                     rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
@@ -2509,7 +2521,7 @@ pub(super) fn request_headers(
                                 && matches!(rule.condition,
                                     RuleCondition::RequestVariables { ref selectors, .. }
                                         if selectors.iter().all(|selector| {
-                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
                                                 selector.eq_ignore_ascii_case(family)
                                                     || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                                         prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
@@ -2575,7 +2587,10 @@ pub(super) fn request_headers(
                                     Some(request),
                                     crate::state::AssignmentMacroContext {
                                         allow_rule_hyphen: true,
-                                        rule_message: rule.message.as_deref().map(str::as_bytes),
+                                        rule_message: (rule.inventory_kind
+                                            != Some(crate::EnrolledRuleKind::SecAction))
+                                        .then(|| rule.message.as_deref().map(str::as_bytes))
+                                        .flatten(),
                                         rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
@@ -2591,10 +2606,10 @@ pub(super) fn request_headers(
                                         Some(request),
                                         crate::state::AssignmentMacroContext {
                                             allow_rule_hyphen: true,
-                                            rule_message: rule
-                                                .message
-                                                .as_deref()
-                                                .map(str::as_bytes),
+                                            rule_message: (rule.inventory_kind
+                                                != Some(crate::EnrolledRuleKind::SecAction))
+                                            .then(|| rule.message.as_deref().map(str::as_bytes))
+                                            .flatten(),
                                             rule_logdata: rule
                                                 .logdata
                                                 .as_deref()
