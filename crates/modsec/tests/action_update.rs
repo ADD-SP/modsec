@@ -167,6 +167,64 @@ fn updates_still_apply_when_the_rule_omits_severity() {
 }
 
 #[test]
+fn severity_updates_accumulate_for_execution_but_last_update_is_retained() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /apple\" \"id:42380,phase:1,pass,log,msg:'apple',severity:7\"\n",
+            "SecRuleUpdateActionById 42380 \"severity:2\"\n",
+            "SecRuleUpdateActionById 42380 \"severity:7\"\n",
+            "SecRule HIGHEST_SEVERITY \"@unconditionalMatch\" \"id:42381,phase:1,pass,log,msg:'read=%{HIGHEST_SEVERITY}'\"\n",
+            "SecRule REQUEST_URI \"@streq /pear\" \"id:42382,phase:1,pass,log,msg:'pear'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()[0].severity,
+        Some(modsec::Severity::Numeric(7))
+    );
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("read=2"));
+    assert_eq!(tx.messages().len(), 2);
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/pear"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.messages().len(), 2);
+    assert_eq!(fresh.messages()[0].message.as_deref(), Some("read=255"));
+    assert_eq!(fresh.messages()[1].message.as_deref(), Some("pear"));
+}
+
+#[test]
+fn paired_native_minimal_fixture_matches_update_effect_and_fresh_state() {
+    let source = include_str!("../../../verification/gaps/SEVERITY-UPDATE-EFFECT-001-minimal.conf");
+    let inputs = include_str!("../../../verification/gaps/SEVERITY-UPDATE-EFFECT-001-input.txt");
+    let rules = Engine.load(source).unwrap();
+    let actual: Vec<_> = inputs
+        .lines()
+        .map(|uri| {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            tx.process_request_headers().unwrap();
+            tx.messages()
+                .iter()
+                .map(|m| (m.rule_id, m.message.clone(), m.severity.clone()))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert_eq!(
+        actual[0][0],
+        (
+            7101,
+            Some("apple".into()),
+            Some(modsec::Severity::Numeric(7))
+        )
+    );
+    assert_eq!(actual[0][1].1.as_deref(), Some("pear-before=2"));
+    assert_eq!(actual[1][0].1.as_deref(), Some("pear-before=255"));
+    assert_eq!(actual[2], actual[0]);
+}
+
+#[test]
 fn severity_update_without_message_preserves_original_message_and_missing_id_is_noop() {
     let rules = Engine
         .load(concat!(

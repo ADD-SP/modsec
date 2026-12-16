@@ -1192,6 +1192,9 @@ struct Rule {
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
+    /// Severity values contributed to transaction execution state by
+    /// SecRuleUpdateActionById, independent of retained event metadata.
+    severity_updates: Vec<Severity>,
     /// Default-action severity used for execution state, not RULE metadata.
     default_severity: Option<Severity>,
     accuracy: Option<i32>,

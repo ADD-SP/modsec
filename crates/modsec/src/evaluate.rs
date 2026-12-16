@@ -1863,6 +1863,9 @@ pub(super) fn request_headers(
         if let Some(severity) = &rule.severity {
             state.update_highest_severity(severity);
         }
+        for severity in &rule.severity_updates {
+            state.update_highest_severity(severity);
+        }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.
         let mut message_record = if rule.log
