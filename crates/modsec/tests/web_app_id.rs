@@ -1,5 +1,19 @@
 use modsec::{Engine, Outcome, Request};
 
+#[test]
+fn webappid_bare_label_accepts_leading_whitespace_and_blank_lines() {
+    for source in [
+        "  SecWebAppId mango\n",
+        "\n\nSecWebAppId mango\n",
+        "SecWebAppId mango\n",
+        "SecWebAppId \"apple\"\n",
+        "SecWebAppId pear\n",
+        " SecWebAppId mango\n",
+    ] {
+        assert!(Engine.load(source).is_ok(), "source bytes: {source:?}");
+    }
+}
+
 fn outcome(rules: &modsec::RuleSet) -> Outcome {
     rules
         .transaction(Request::with_uri(b"GET", b"/"))
