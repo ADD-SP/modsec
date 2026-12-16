@@ -40,3 +40,35 @@ fn configured_loader_combines_custom_variables_and_operators() {
         }
     );
 }
+
+#[test]
+fn completed_chain_retains_registered_message_and_keyed_logdata() {
+    use modsec::CustomVariableValue;
+    #[derive(Debug)]
+    struct Labels;
+    impl Variable for Labels {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+        fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+            match selector {
+                b"FRUIT" => Some(vec![CustomVariableValue { key: None, value: b"pear".to_vec() }]),
+                b"FRUIT:KIND" => Some(vec![CustomVariableValue {
+                    key: Some(b"kind".to_vec()), value: b"pear".to_vec(),
+                }]),
+                _ => None,
+            }
+        }
+    }
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Labels).unwrap();
+    let rules = Engine.load_with_config(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:8910,phase:1,pass,log,msg:'fruit %{FRUIT}',chain\"\n",
+        "SecRule REQUEST_URI \"@streq /pear\" \"logdata:'kind=%{FRUIT:kind}'\"\n",
+    ), &config).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 8910);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit pear"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("kind=pear"));
+}
