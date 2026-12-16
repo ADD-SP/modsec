@@ -60,6 +60,15 @@ fn selected_unsupported_parts_and_bad_context_are_explicit() {
         tx.serialize_audit_text(bad),
         Err(modsec::AuditTextError::InvalidContext)
     );
+    let long_id = "x".repeat(129);
+    let oversized = AuditTextContext {
+        transaction_id: &long_id,
+        ..ctx
+    };
+    assert_eq!(
+        tx.serialize_audit_text(oversized),
+        Err(modsec::AuditTextError::InvalidContext)
+    );
 }
 
 #[test]

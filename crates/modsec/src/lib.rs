@@ -4681,7 +4681,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// This first increment supports only selected A/Z framing and the caller's
     /// timestamp/transaction association; any other selected part is an explicit
     /// error. Invoke after logging finalization. It deliberately does not claim
-    /// the complete v3 serial A-section metadata layout.
+    /// the complete v3 serial A-section metadata layout. Context identifiers
+    /// and boundary are limited to 128 ASCII graphic bytes each, bounding
+    /// context-derived output allocation (apart from engine facts).
     pub fn serialize_audit_text(
         &self,
         context: AuditTextContext<'_>,
@@ -4695,7 +4697,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let Some(facts) = self.finalized_audit_record() else {
             return Ok(None);
         };
-        let valid_id = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_graphic());
+        let valid_id =
+            |s: &str| !s.is_empty() && s.len() <= 128 && s.bytes().all(|b| b.is_ascii_graphic());
         let valid_boundary = valid_id(context.boundary) && !context.boundary.contains("--");
         if !valid_boundary
             || !valid_id(context.transaction_id)
