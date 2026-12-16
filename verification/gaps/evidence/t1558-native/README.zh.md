@@ -27,3 +27,5 @@ JSON 包把文件名映射到精确 UTF-8 内容。解包至同一目录，在�
 `cargo test -p modsec --test request_count t1558_native_physical_configs_and_transactions_replay_on_rust --locked`
 
 测试直接加载此处完全相同的三份 `.conf` 文件，并读取相同的 `transactions.tsv` 与 `native-expected.tsv`。它对 24 个模式/用例逐项比较 Rust 公共消息 ID 顺序（命中与未命中），断言日志 `msg=pear`、`logdata=plum`，并读取 GET/POST 参数多重性。当前 Rust 公共回读选择器不暴露响应头集合，因此响应阶段只比较规则 ID 和日志。原编译族 guard 会拒绝 `&ARGS @streq 2`；窄范围开放两个操作符后回放通过。此为作者复现，非独立验证。
+
+Rust 修复前后终端输出保存在 `rust-results/`。修复前运行临时替换为 `1853a6a^` 中保存的旧 `compile.rs`，相同文件回放在加载配置时报错 `request header count supports numeric and ordinary string operators`（预期的修复前失败）；随后恢复工作源码。发布后的窄范围 guard 下修复后回放 1/1 通过。两次使用相同 Rust 测试和夹具，均为作者测量。
