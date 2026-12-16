@@ -49,7 +49,9 @@ def admit_and_measure():
             raise ValueError("unexpected complete-file position count")
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         return {"status": "not_admitted", "reason": str(exc), "results": None}
-    results = measure(snapshots)
+    scoped_paths = {f"operators/{name}.json" for name in NAMES}
+    results = measure(snapshots, source_root=ROOT.parent, source_revision=ARCHIVE_SHA256,
+                      include_paths=scoped_paths)
     results.pop("_temporary_directory", None).cleanup()
     return {"status": "admitted", "release_archive_sha256": ARCHIVE_SHA256,
             "files": manifest, "results": results}
