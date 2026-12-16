@@ -120,3 +120,46 @@ None 和 Some(空值)，不能用字节长度判断存在性，也不需要枚�
 Rust 实测和永久双语仓库记录由作者完成。本证据仅覆盖上述精确内存用例，
 不宣称覆盖并发、过期、持久化、枚举、计算绑定、其他命名空间、
 请求体/响应/审计日志或任意数值运算，也不宣称 Rust 已兼容。
+
+## Rust paired check / Rust 配对测试
+
+On the repository revision containing `crates/modsec/tests/global_presence_count.rs`, run:
+
+    cargo test -p modsec --test global_presence_count --locked
+
+The test loads this exact `rules.conf` once, creates 14 new GET transactions on
+that reused RuleSet using `uris.txt`, and compares all observed ordered retained
+rule IDs. It also loads this exact `negative.conf` and checks the structured
+`LoadErrorKind::Syntax` result. At author revision `TBD`, both tests passed (2
+passed, 0 failed). The main positive observation is one count-rule match per
+label and transaction: absence is `@eq 0`, present empty and nonempty are
+`@eq 1`; labels and literal initcol namespaces remain independent. Scalar
+apple/empty/grape and pear/plum controls and the constant GET rule remain
+observable. The separate empty-macro regression verifies create-empty, count
+one, then unset/count-zero. This is a scoped paired observation, not a general
+compatibility claim.
+
+在包含 `crates/modsec/tests/global_presence_count.rs` 的仓库修订上执行：
+
+    cargo test -p modsec --test global_presence_count --locked
+
+测试仅加载一次相同的 `rules.conf`，在复用规则集上按 `uris.txt` 创建 14 个
+独立 GET 事务，并核对实际有序保留规则 ID；另加载相同 `negative.conf`，断言
+结构化 `LoadErrorKind::Syntax`。作者修订 `TBD` 上两项测试通过（2 通过、0 失败）。
+主要结果为各事务中每个标签按可见性返回一个计数匹配：缺失为 `@eq 0`，已存在
+空值及非空值为 `@eq 1`；标签和字面 initcol 命名空间相互独立。苹果/空值/葡萄、
+梨/李子标量控制及常量 GET 规则仍可观察。独立空宏回归测试验证创建空值、计数为
+一，然后删除并计数为零。这仅是限定范围的对照观察，不代表普遍兼容性结论。
+
+The Rust implementation initially failed the empty-value case because keyed GLOBAL
+count evaluation compared the seven-byte prefix `GLOBAL:` against `GLOBAL`; it
+therefore never selected the presence lookup. The fix selects the GLOBAL family
+case-insensitively with either supported `:` or `.` separator. Same-phase
+`initcol` selection is made visible immediately after its action so subsequent
+rules use the selected literal bucket. Both changes are covered by the paired
+fixture and regression.
+
+Rust 最初在空值用例失败，原因是 GLOBAL 键计数路径将七字节前缀 `GLOBAL:` 与
+`GLOBAL` 比较，未进入存在性查找。修复后按大小写不敏感方式识别 GLOBAL 族及其
+支持的 `:` / `.` 分隔符；同一阶段的 `initcol` 动作立即使选择的字面桶对后续规则
+可见。配对夹具及回归测试覆盖这些变更。
