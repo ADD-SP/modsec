@@ -1,0 +1,63 @@
+use modsec::{AuditTextContext, Engine, Request};
+
+#[test]
+fn serializes_finalized_a_z_bytes_per_transaction() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AZ\nSecRuleEngine On\n")
+        .unwrap();
+    let render = |id| {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+        assert!(
+            tx.serialize_audit_text(AuditTextContext {
+                transaction_id: id,
+                boundary: "fruit",
+                timestamp: "20261216-120000"
+            })
+            .unwrap()
+            .is_none()
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx.serialize_audit_text(AuditTextContext {
+            transaction_id: id,
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        })
+        .unwrap()
+        .unwrap()
+    };
+    let a = render("tx-one");
+    let b = render("tx-two");
+    assert!(a.starts_with(b"--fruit-A--\n20261216-120000 tx-one\n"));
+    assert!(a.ends_with(b"--fruit-Z--\n"));
+    assert_ne!(a, b);
+}
+
+#[test]
+fn selected_unsupported_parts_and_bad_context_are_explicit() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts B\nSecRuleEngine On\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let ctx = AuditTextContext {
+        transaction_id: "x",
+        boundary: "fruit",
+        timestamp: "20261216-120000",
+    };
+    assert!(matches!(
+        tx.serialize_audit_text(ctx),
+        Err(modsec::AuditTextError::UnsupportedSection(
+            modsec::AuditLogPart::B
+        ))
+    ));
+    let bad = AuditTextContext {
+        boundary: "bad--boundary",
+        ..ctx
+    };
+    assert_eq!(
+        tx.serialize_audit_text(bad),
+        Err(modsec::AuditTextError::InvalidContext)
+    );
+}
