@@ -1934,6 +1934,8 @@ pub(super) fn request_headers(
                             Some(request),
                             crate::state::AssignmentMacroContext {
                                 allow_rule_hyphen: true,
+                                ordinary_rule: rule.inventory_kind
+                                    != Some(crate::EnrolledRuleKind::SecAction),
                                 rule_message: (rule.inventory_kind
                                     != Some(crate::EnrolledRuleKind::SecAction))
                                 .then(|| rule.message.as_deref().map(str::as_bytes))
@@ -1959,6 +1961,8 @@ pub(super) fn request_headers(
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
                                     allow_rule_hyphen: true,
+                                    ordinary_rule: rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction),
                                     rule_message: (rule.inventory_kind
                                         != Some(crate::EnrolledRuleKind::SecAction))
                                     .then(|| rule.message.as_deref().map(str::as_bytes))
@@ -2616,6 +2620,8 @@ pub(super) fn request_headers(
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
                                     allow_rule_hyphen: true,
+                                    ordinary_rule: rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction),
                                     rule_message: (rule.inventory_kind
                                         != Some(crate::EnrolledRuleKind::SecAction))
                                     .then(|| rule.message.as_deref().map(str::as_bytes))
@@ -2798,6 +2804,8 @@ pub(super) fn request_headers(
                                     Some(request),
                                     crate::state::AssignmentMacroContext {
                                         allow_rule_hyphen: true,
+                                        ordinary_rule: rule.inventory_kind
+                                            != Some(crate::EnrolledRuleKind::SecAction),
                                         rule_message: (rule.inventory_kind
                                             != Some(crate::EnrolledRuleKind::SecAction))
                                         .then(|| rule.message.as_deref().map(str::as_bytes))
@@ -2820,6 +2828,8 @@ pub(super) fn request_headers(
                                         Some(request),
                                         crate::state::AssignmentMacroContext {
                                             allow_rule_hyphen: true,
+                                            ordinary_rule: rule.inventory_kind
+                                                != Some(crate::EnrolledRuleKind::SecAction),
                                             rule_message: (rule.inventory_kind
                                                 != Some(crate::EnrolledRuleKind::SecAction))
                                             .then(|| rule.message.as_deref().map(str::as_bytes))
