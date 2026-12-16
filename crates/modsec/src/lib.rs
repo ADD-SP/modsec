@@ -3354,9 +3354,7 @@ impl Engine {
                 || terminal_suffix(source, logical.content_end_byte()),
                 |_| {
                     source_line.and_then(|origin| {
-                        (line == origins.map_or(0, |items| items.len()))
-                            .then(|| terminal_suffix(&origin.source, origin.bytes.end))
-                            .flatten()
+                        terminal_suffix(&origin.source, origin.bytes.end)
                     })
                 },
             );

@@ -67,6 +67,20 @@ fn historical_continued_unterminated_action_loads_and_takes_effect_from_include(
 }
 
 #[test]
+fn final_continued_action_is_consistent_between_memory_and_file_sources() {
+    let fixture = Fixture::new();
+    let path = fixture.0.join("rules.conf");
+    for ending in ["", "\n", "\r\n"] {
+        let source = HISTORICAL.trim_end_matches('\n').to_owned() + ending;
+        fs::write(&path, source.as_bytes()).unwrap();
+        let memory = Engine.load(&source).expect("memory source loads");
+        let file = Engine.load_file(&path).expect("file source loads");
+        assert_effect(&memory);
+        assert_effect(&file);
+    }
+}
+
+#[test]
 fn continued_unterminated_action_preserves_message_and_tag_effects() {
     let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:76126,phase:1,deny,status:403,msg:'ripe pear',tag:'fruit:pear'\n";
     let rules = Engine.load(source).expect("labeled continued rule loads");
