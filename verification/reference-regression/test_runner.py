@@ -169,8 +169,8 @@ class BatchIntegrationKats(unittest.TestCase):
 
 @unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
 class NativeMessageTests(unittest.TestCase):
-    def test_real_producer_controlled_load_failure_survives_public_report(self):
-        """A native load rejection reaches accounting without fabricated calls."""
+    def test_real_producer_assertion_mismatch_survives_public_report(self):
+        """A synthetic expectation mismatch remains assertion-only accounting."""
         from inventory_report import report
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
