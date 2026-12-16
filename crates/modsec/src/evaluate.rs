@@ -1760,26 +1760,13 @@ pub(super) fn request_headers(
                         ))
                         && !leaf_matched_contexts.is_empty()
                     {
-                        let mut effects: Vec<_> = leaf_matched_contexts
+                        let effects: Vec<_> = leaf_matched_contexts
                             .iter()
                             .map(|(value, name)| (value.as_slice(), name.as_slice()))
                             .collect();
-                        // Native keyed request-header selectors retain the
-                        // ordinary forward candidate for MATCHED_VAR, while
-                        // replaying the resulting TX assignment contexts in
-                        // reverse input order. Keep this separate from the
-                        // singular match context and from unkeyed selectors.
-                        let keyed_request_header = matches!(condition,
-                            RuleCondition::RequestVariables { selectors, .. }
-                                if selectors.iter().all(|selector| {
-                                    selector.split_once(':').is_some_and(|(family, key)| {
-                                        family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
-                                    })
-                                })
-                        );
-                        if keyed_request_header {
-                            effects.reverse();
-                        }
+                        // Candidate contexts already carry the native
+                        // evaluation order. Preserve it for TX side effects;
+                        // the singular match context is intentionally separate.
                         effects
                     } else {
                         Vec::new()
@@ -2450,10 +2437,27 @@ pub(super) fn request_headers(
                                         })
                                 )
                             {
-                                matched_values
-                                    .iter()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                                    .collect()
+                                {
+                                    let mut effects: Vec<_> = matched_values
+                                        .iter()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                        .collect();
+                                    // The native keyed request-header selector
+                                    // retains the normal first match, but TX
+                                    // writes replay candidates in reverse order.
+                                    let keyed_request_header = matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|selector| {
+                                                selector.split_once(':').is_some_and(|(family, key)| {
+                                                    family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
+                                                })
+                                            })
+                                    );
+                                    if keyed_request_header {
+                                        effects.reverse();
+                                    }
+                                    effects
+                                }
                             } else {
                                 Vec::new()
                             };
