@@ -121,13 +121,13 @@ fn retained_logdata_rule_member_family_is_case_and_delimiter_insensitive() {
 }
 
 #[test]
-fn retained_logdata_does_not_treat_unknown_families_or_empty_rule_selectors_as_missing() {
+fn retained_logdata_rejects_unknown_families_and_empty_rule_selectors_at_load() {
     for macro_text in ["%{REQUEST_BASENMAE}", "%{RULE:}", "%{RULE.}"] {
         let rule = format!(
             "SecRuleEngine On\nSecAction \"id:975960,phase:1,pass,log,msg:'fruit',logdata:'{macro_text}'\"\n"
         );
-        let rules = Engine.load(&rule).unwrap();
-        let mut tx = rules.transaction(Request::new("PATCH"));
-        assert!(tx.process_request_headers().is_err(), "{macro_text}");
+        let error = Engine.load(&rule).expect_err(macro_text);
+        assert_eq!(error.line(), 2, "{macro_text}");
+        assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{macro_text}");
     }
 }

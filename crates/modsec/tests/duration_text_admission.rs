@@ -1,4 +1,4 @@
-use modsec::{Engine, LoadErrorKind};
+use modsec::{Engine, EngineConfig, LoadErrorKind, Variable, VariableRegistry};
 
 fn rule(field: &str, text: &str) -> String {
     format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:9981,phase:1,pass,{field}:{text}\"\n")
@@ -82,4 +82,48 @@ fn count_references_fail_at_load_only_in_retained_text() {
     for literal in ["plain &ARGS text", "plain %{ARGS} text"] {
         assert!(Engine.load(&rule("msg", literal)).is_ok(), "{literal}");
     }
+}
+
+#[test]
+fn unknown_macro_families_fail_during_load_for_rule_and_action() {
+    for field in ["msg", "logdata"] {
+        for spelling in ["%{GROVE:rind}", "%{REQUEST_BASENMAE}"] {
+            for directive in [
+                rule(field, spelling),
+                format!(r#"SecAction "id:9985,phase:1,pass,{field}:'{spelling}'""#) + "\n",
+            ] {
+                let error = Engine
+                    .load(&format!("SecRuleEngine On\n{directive}"))
+                    .expect_err("unknown macro family must be rejected at load time");
+                assert_eq!(error.kind(), LoadErrorKind::Syntax);
+                assert_eq!(error.line(), 2);
+                assert!(
+                    error
+                        .to_string()
+                        .contains("unknown retained-text macro family")
+                );
+            }
+        }
+    }
+}
+
+#[derive(Debug)]
+struct RegisteredFruit;
+
+impl Variable for RegisteredFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        Some(vec![b"pear".to_vec()])
+    }
+}
+
+#[test]
+fn registered_macro_family_is_not_rejected_at_load() {
+    let mut variables = VariableRegistry::new();
+    variables.register("GROVE", RegisteredFruit).unwrap();
+    let config = EngineConfig::default().with_variables(variables);
+    assert!(
+        Engine
+            .load_with_config(&rule("logdata", "%{GROVE:rind}"), &config)
+            .is_ok()
+    );
 }
