@@ -1,0 +1,22 @@
+{
+  "src/parser/seclang-scanner.ll": {
+    "tar_sha256": "1ac56a2218c3bb93d6cd1a9d051a8eebd77149cf00132753c04ebad54f601f4e",
+    "installed_source_sha256": "1ac56a2218c3bb93d6cd1a9d051a8eebd77149cf00132753c04ebad54f601f4e",
+    "equal": true
+  },
+  "src/parser/seclang-parser.yy": {
+    "tar_sha256": "afc05b9ab032ffebd179b63048272061f723d13b144d4dea3d3ccfdc2820dcf2",
+    "installed_source_sha256": "afc05b9ab032ffebd179b63048272061f723d13b144d4dea3d3ccfdc2820dcf2",
+    "equal": true
+  },
+  "src/operators/operator.cc": {
+    "tar_sha256": "8e9dc0dcd67612bbf99b1710e4f6d32c9efdf91a90bcb4e0748e06cf658a1f83",
+    "installed_source_sha256": "8e9dc0dcd67612bbf99b1710e4f6d32c9efdf91a90bcb4e0748e06cf658a1f83",
+    "equal": true
+  },
+  "LICENSE": {
+    "tar_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "installed_source_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "equal": true
+  }
+}

@@ -1,0 +1,145 @@
+
+FILE empty-declaration.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: empty-declaration.conf. Line: 2. Column: 77. syntax error, unexpected Id 
+
+FILE empty-macro.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: empty-macro.conf. Line: 3. Column: 9. syntax error, unexpected CONFIG_DIR_SEC_ACTION 
+
+FILE empty-sequence.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 12 ERROR 
+TX 1 METHOD SEEDORCHARD URI 1 HEADERS 1 MESSAGES 2
+ RULE 934009 MSG b'apple:apple' DATA b'bucket:orchard'
+ RULE 934011 MSG b'seen:[apple]' DATA b'bucket:[orchard]'
+TX 2 METHOD SEEDMISSING URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[plum]' DATA b'bucket:[]'
+TX 3 METHOD READMISSING URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[plum]' DATA b'bucket:[]'
+TX 4 METHOD EMPTY URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[plum]' DATA b'bucket:[]'
+TX 5 METHOD NOSELECT URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[plum]' DATA b'bucket:[]'
+TX 6 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 2
+ RULE 934009 MSG b'apple:apple' DATA b'bucket:orchard'
+ RULE 934011 MSG b'seen:[apple]' DATA b'bucket:[orchard]'
+
+FILE initial-empty-assignment.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: initial-empty-assignment.conf. Line: 5. Column: 7. syntax error, unexpected DIRECTIVE 
+
+FILE literal-sequence.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 18 ERROR 
+TX 1 METHOD SEEDORCHARD URI 1 HEADERS 1 MESSAGES 2
+ RULE 934009 MSG b'apple:apple' DATA b'bucket:orchard'
+ RULE 934011 MSG b'seen:[apple]' DATA b'bucket:[orchard]'
+TX 2 METHOD LITERALORCHARD URI 1 HEADERS 1 MESSAGES 2
+ RULE 934009 MSG b'apple:apple' DATA b'bucket:'
+ RULE 934011 MSG b'seen:[apple]' DATA b'bucket:[]'
+TX 3 METHOD SEEDCAPITAL URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[peach]' DATA b'bucket:[Orchard]'
+TX 4 METHOD LITERALCAPITAL URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[peach]' DATA b'bucket:[]'
+TX 5 METHOD LITERALORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[peach]' DATA b'bucket:[]'
+TX 6 METHOD SEEDPREFIX URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[apricot]' DATA b'bucket:[orchard]'
+TX 7 METHOD LITERALPREFIX URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[apricot]' DATA b'bucket:[]'
+TX 8 METHOD LITERALORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[peach]' DATA b'bucket:[]'
+TX 9 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[berry]'
+
+FILE missing-rhs-name.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: missing-rhs-name.conf. Line: 2. Column: 64. Expecting an action, got:  }"
+
+FILE omitted-equals.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: omitted-equals.conf. Line: 2. Column: 56. Expecting an action, got:  initcol:global"
+
+FILE sequence.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 11 ERROR 
+TX 1 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[orchard]'
+TX 2 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[berry]'
+TX 3 METHOD SEEDORCHARD URI 1 HEADERS 1 MESSAGES 2
+ RULE 934009 MSG b'apple:apple' DATA b'bucket:orchard'
+ RULE 934011 MSG b'seen:[apple]' DATA b'bucket:[orchard]'
+TX 4 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 2
+ RULE 934009 MSG b'apple:apple' DATA b'bucket:orchard'
+ RULE 934011 MSG b'seen:[apple]' DATA b'bucket:[orchard]'
+TX 5 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[berry]'
+TX 6 METHOD SEEDBERRY URI 1 HEADERS 1 MESSAGES 2
+ RULE 934010 MSG b'pear:pear' DATA b'bucket:berry'
+ RULE 934011 MSG b'seen:[pear]' DATA b'bucket:[berry]'
+TX 7 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 2
+ RULE 934010 MSG b'pear:pear' DATA b'bucket:berry'
+ RULE 934011 MSG b'seen:[pear]' DATA b'bucket:[berry]'
+TX 8 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 2
+ RULE 934009 MSG b'apple:apple' DATA b'bucket:orchard'
+ RULE 934011 MSG b'seen:[apple]' DATA b'bucket:[orchard]'
+TX 9 METHOD DELETEORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[orchard]'
+TX 10 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[orchard]'
+TX 11 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 2
+ RULE 934010 MSG b'pear:pear' DATA b'bucket:berry'
+ RULE 934011 MSG b'seen:[pear]' DATA b'bucket:[berry]'
+TX 12 METHOD NOSELECT URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[]'
+TX 13 METHOD MISSING URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[]'
+TX 14 METHOD EMPTY URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[]'
+TX 15 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 2
+ RULE 934010 MSG b'pear:pear' DATA b'bucket:berry'
+ RULE 934011 MSG b'seen:[pear]' DATA b'bucket:[berry]'
+TX 16 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 934011 MSG b'seen:[]' DATA b'bucket:[orchard]'
+
+FILE unsupported-macro.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR 
+TX 1 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 2 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 3 METHOD SEEDORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 4 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 5 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 6 METHOD SEEDBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 7 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 8 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 9 METHOD DELETEORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 10 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 11 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 12 METHOD NOSELECT URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 13 METHOD MISSING URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 14 METHOD EMPTY URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 15 METHOD READBERRY URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+TX 16 METHOD READORCHARD URI 1 HEADERS 1 MESSAGES 1
+ RULE 935002 MSG b'seen:[]' DATA b''
+
+FILE unterminated-macro.raw
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: unterminated-macro.conf. Line: 2. Column: 69. Expecting a variable, got:  :  "

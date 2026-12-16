@@ -5,6 +5,27 @@ use crate::{
     StringOperator,
 };
 
+/// Reject malformed GLOBAL initcol macro syntax observed to fail at native
+/// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
+fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
+    let mut rest = key;
+    while let Some(start) = rest.find("%{") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find('}') else {
+            return Err(LoadError::new(line, "unterminated initcol GLOBAL macro"));
+        };
+        let reference = &after[..end];
+        if reference.is_empty() || reference.ends_with('.') {
+            return Err(LoadError::new(
+                line,
+                "invalid initcol GLOBAL macro reference",
+            ));
+        }
+        rest = &after[end + 1..];
+    }
+    Ok(())
+}
+
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
 fn parse_stoi_prefix(value: &str) -> Option<i32> {
@@ -269,7 +290,6 @@ pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
-        "@nomatch" => "@noMatch",
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
@@ -342,6 +362,7 @@ pub(super) fn compile(
     let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
+    let mut explicit_logdata_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -425,6 +446,7 @@ pub(super) fn compile(
                     log: false,
                     message: None,
                     logdata: None,
+                    action_update_logdata: None,
                     tags: Vec::new(),
                     version: None,
                     revision: None,
@@ -743,6 +765,7 @@ pub(super) fn compile(
                 let mut message = None;
                 let mut severity = None;
                 let mut updated_tags = Vec::new();
+                let mut logdata = None;
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -769,6 +792,12 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if entry.name.eq_ignore_ascii_case("logdata") {
+                        let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
+                        logdata = Some(value.to_owned());
                     } else if entry.name.eq_ignore_ascii_case("t") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
@@ -800,6 +829,7 @@ pub(super) fn compile(
                     message,
                     severity,
                     updated_tags,
+                    logdata,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -1059,14 +1089,15 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
+                            validate_global_initcol_macros(key, line)?;
                             compiled.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {
@@ -1081,7 +1112,7 @@ pub(super) fn compile(
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
+                                "only initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
                     } else {
@@ -1154,6 +1185,7 @@ pub(super) fn compile(
                     log,
                     message,
                     logdata,
+                    action_update_logdata: None,
                     tags,
                     version,
                     revision,
@@ -1254,7 +1286,10 @@ pub(super) fn compile(
                     .or_else(|| variable.strip_prefix("&tx:"));
                 // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
-                    let family = selector.split(':').next().unwrap_or("");
+                    let family = selector
+                        .split_once(':')
+                        .or_else(|| selector.split_once('.'))
+                        .map_or(*selector, |(family, _)| family);
                     [
                         "ARGS",
                         "ARGS_NAMES",
@@ -1275,6 +1310,7 @@ pub(super) fn compile(
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
+                        "GLOBAL",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -1314,6 +1350,14 @@ pub(super) fn compile(
                     // An implicit operand is the whole pattern, including
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
+                };
+                // v3.0.17's public scanner does not register noMatch: that
+                // spelling is an implicit Rx pattern. Keep this exception
+                // narrow; other unsupported operators retain their load error.
+                let (name, parameter) = if name.eq_ignore_ascii_case("@noMatch") {
+                    ("@rx", operator)
+                } else {
+                    (name, parameter)
                 };
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
                     return Err(LoadError::new(
@@ -1758,14 +1802,15 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
+                            validate_global_initcol_macros(key, line)?;
                             compiled_actions.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {
@@ -2427,6 +2472,9 @@ pub(super) fn compile(
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
+                if logdata.is_some() {
+                    explicit_logdata_ids.insert(id);
+                }
                 // Default tags are applied after all declarations are known,
                 // so a later declaration also affects earlier rules in phase.
                 let effective_tags = tags;
@@ -2450,6 +2498,7 @@ pub(super) fn compile(
                         })
                     }),
                     logdata,
+                    action_update_logdata: None,
                     tags: effective_tags,
                     version,
                     revision,
@@ -2476,7 +2525,8 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags) in action_updates
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in
+        action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
@@ -2497,6 +2547,14 @@ pub(super) fn compile(
                 && !explicit_severity_ids.contains(&rule_id)
             {
                 rule.severity = Some(severity);
+            }
+            if let Some(logdata) = logdata {
+                // Action-update logdata is a runtime overlay: declaration-time
+                // values retain precedence, while an omitted value is supplied
+                // by the last matching update.
+                if !explicit_logdata_ids.contains(&rule_id) {
+                    rule.action_update_logdata = Some(logdata);
+                }
             }
         }
     }
