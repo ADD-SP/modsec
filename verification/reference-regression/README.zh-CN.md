@@ -15,6 +15,9 @@ API 的连接和 URI 调用传递。`test_runner.py` 中的合成 KAT 使用真�
 `python3 -m unittest verification.reference-regression.test_runner`。这些是离线
 合成检查，不是语料回放，也不声称完整复现上游夹具行为。证据和局限见
 `verification/gaps/T891-native-request-metadata.md`。
+套件还会将合成水果事务经真实批处理生产器送入报告关联，并故意设置错误的 HTTP
+预期；报告保留源身份、失败断言和实际阶段调用记录，不会把失败改判为通过，也不会
+根据预期推断调用。
 
 原生适配器的 `http_code` 断言与实际观测分离。`http_status_observation` 标明状态来源：公共干预、明确提供的宿主状态，或宿主状态不可用。测试夹具默认值另行标识，不会伪装成已观测宿主结果。无论预期缺失、匹配或失败，阶段记录和原始证据均保持一致。
 

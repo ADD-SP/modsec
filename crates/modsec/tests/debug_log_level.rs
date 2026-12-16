@@ -15,6 +15,39 @@ fn temp_path(label: &str) -> std::path::PathBuf {
 }
 
 #[test]
+fn accepted_debug_settings_are_retained_as_immutable_metadata() {
+    let omitted = Engine.load("SecRuleEngine On\n").unwrap();
+    assert_eq!(omitted.debug_log_level(), 0);
+    assert_eq!(omitted.debug_log_path(), None);
+
+    let path = temp_path("fruit.log");
+    let path_text = path.to_str().unwrap().to_owned();
+    let rules = Engine
+        .load(&format!("SecDebugLogLevel 0\nSecDebugLog {path_text}\n"))
+        .unwrap();
+    assert_eq!(rules.debug_log_level(), 0);
+    assert_eq!(
+        rules.debug_log_path().unwrap().to_str(),
+        Some(path_text.as_str())
+    );
+    assert!(path.is_file());
+    assert_eq!(fs::metadata(&path).unwrap().len(), 0);
+    fs::remove_file(path).unwrap();
+
+    let path = temp_path("fruit-level-four.log");
+    let path_text = path.to_str().unwrap().to_owned();
+    let rules = Engine
+        .load(&format!("SecDebugLogLevel 4\nSecDebugLog {path_text}\n"))
+        .unwrap();
+    assert_eq!(rules.debug_log_level(), 4);
+    assert_eq!(
+        rules.debug_log_path().unwrap().to_str(),
+        Some(path_text.as_str())
+    );
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn zero_level_opens_destination_during_load_and_stays_silent() {
     let path = temp_path("debug-log");
     let source = format!(

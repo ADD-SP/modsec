@@ -31,9 +31,13 @@ int main(int argc, char **argv) {
     if (named_pair) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         const int c = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        std::cout << "CALL transaction=post stage=connection state=called return_code=" << c << '\n';
         const int u = c < 0 ? c : tx.processURI("/fruit/item", "POST", "1.1");
+        if (c >= 0) std::cout << "CALL transaction=post stage=uri state=called return_code=" << u << '\n';
         const int h = u < 0 ? u : tx.addRequestHeader("X-Fruit", "pear");
+        if (u >= 0) std::cout << "CALL transaction=post stage=header state=called return_code=" << h << '\n';
         const int phase = h < 0 ? h : tx.processRequestHeaders();
+        if (h >= 0) std::cout << "CALL transaction=post stage=request_headers state=called return_code=" << phase << '\n';
         if (c < 0 || u < 0 || h < 0 || phase != 1) { std::cerr << "INVOCATION_ERROR\n"; return 3; }
         const auto *m = tx.m_rulesMessages.empty() ? nullptr : &tx.m_rulesMessages.front();
         modsecurity::ModSecurityIntervention observed{};
@@ -42,8 +46,11 @@ int main(int argc, char **argv) {
         modsecurity::intervention::free(&observed);
         modsecurity::Transaction miss(&engine, &rules, nullptr);
         const int mc = miss.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        std::cout << "CALL transaction=fresh_get stage=connection state=called return_code=" << mc << '\n';
         const int mu = mc < 0 ? mc : miss.processURI("/fruit/item", "GET", "1.1");
+        if (mc >= 0) std::cout << "CALL transaction=fresh_get stage=uri state=called return_code=" << mu << '\n';
         const int mp = mu < 0 ? mu : miss.processRequestHeaders();
+        if (mu >= 0) std::cout << "CALL transaction=fresh_get stage=request_headers state=called return_code=" << mp << '\n';
         if (mc < 0 || mu < 0) { std::cerr << "NONMATCH_ERROR\n"; return 6; }
         modsecurity::ModSecurityIntervention miss_observed{};
         const bool miss_intervened = miss.intervention(&miss_observed);
@@ -51,12 +58,18 @@ int main(int argc, char **argv) {
         modsecurity::intervention::free(&miss_observed);
         return 0;
     }
+    int transaction_ordinal = 0;
     for (const auto &[method, fruit] : {std::pair{"GET", "pear"}, {"POST", "pear"}, {"GET", "pear"}, {"GET", "apple"}}) {
+        ++transaction_ordinal;
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         const int connection = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        std::cout << "CALL transaction=" << transaction_ordinal << " stage=connection state=called return_code=" << connection << '\n';
         const int setup = connection < 0 ? connection : tx.processURI("/fruit/item", method, "1.1");
+        if (connection >= 0) std::cout << "CALL transaction=" << transaction_ordinal << " stage=uri state=called return_code=" << setup << '\n';
         const int header = setup < 0 ? setup : tx.addRequestHeader("X-Fruit", fruit);
+        if (setup >= 0) std::cout << "CALL transaction=" << transaction_ordinal << " stage=header state=called return_code=" << header << '\n';
         const int phase = header < 0 ? header : tx.processRequestHeaders();
+        if (header >= 0) std::cout << "CALL transaction=" << transaction_ordinal << " stage=request_headers state=called return_code=" << phase << '\n';
         if (connection < 0 || setup < 0 || header < 0 || phase < 0) { std::cerr << "INVOCATION_ERROR method=" << method << " returns=" << connection << ',' << setup << ',' << header << ',' << phase << '\n'; return 3; }
         if (phase != 1) { std::cerr << "PHASE_RESULT_MISMATCH method=" << method << " expected=1 actual=" << phase << '\n'; return 8; }
         if (tx.m_it.disruptive != 0 || tx.m_it.status != 200) { std::cerr << "INTERVENTION_MISMATCH method=" << method << " disruptive=" << tx.m_it.disruptive << " status=" << tx.m_it.status << '\n'; return 9; }

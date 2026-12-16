@@ -28,26 +28,37 @@ impl ExtensionContext {
 }
 
 /// Synchronous custom variable provider. Providers are stored in the compiled
-/// ruleset and must be safe to share across transactions. Returned bytes are
-/// owned for the complete synchronous evaluation. A scalar provider implements
-/// `resolve`; collection providers may additionally override `resolve_values`.
+/// ruleset and must be safe to share across transactions. A scalar provider
+/// implements `resolve`; collection providers may additionally override
+/// `resolve_values` or the borrowed resolver.
 ///
 /// ```
-/// use modsec::{Engine, Request, Variable, VariableRegistry, Outcome};
-/// #[derive(Debug)] struct Fruit;
-/// impl Variable for Fruit {
-///     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
-///         (selector == b"FRUIT").then(|| vec![b"pear".to_vec()])
+/// use std::borrow::Cow;
+/// use modsec::{CustomVariableValueRef, Engine, Header, Request, Variable,
+///     VariableError, VariableRegistry, Outcome};
+/// #[derive(Debug)] struct HeaderValue;
+/// impl Variable for HeaderValue {
+///     fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+///     fn try_resolve_borrowed_values_with_context<'a>(
+///         &self, selector: &[u8], request: &'a Request<'_>, _: &modsec::ExtensionContext,
+///     ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+///         if selector != b"FRUIT" { return Ok(None); }
+///         Ok(request.headers().iter().find(|h| h.name == b"x-fruit")
+///             .map(|h| vec![CustomVariableValueRef { key: None,
+///                 value: Cow::Borrowed(h.value) }]))
 ///     }
 /// }
 /// let mut variables = VariableRegistry::new();
-/// variables.register("fruit", Fruit)?;
+/// variables.register("fruit", HeaderValue)?;
 /// let rules = Engine.load_with_variables(
 ///     r#"SecRuleEngine On
 /// SecRule FRUIT "@streq pear" "id:42,phase:1,deny,status:403""#,
 ///     &variables,
 /// )?;
-/// let mut tx = rules.transaction(Request::new("GET"));
+/// let header_name = b"x-fruit".to_vec();
+/// let header_value = b"pear".to_vec();
+/// let headers = [Header { name: &header_name, value: &header_value }];
+/// let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
 /// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 42 });
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
@@ -125,6 +136,30 @@ pub trait Variable: Send + Sync + fmt::Debug {
         let _ = context;
         self.try_resolve_values_with_request(selector, request)
     }
+
+    /// Resolve values that may borrow directly from this call's request data.
+    ///
+    /// The returned lifetime is tied to `request`; providers must not retain
+    /// either the request or these results. The default adapts legacy owned
+    /// providers without changing their fallible/context-aware dispatch.
+    fn try_resolve_borrowed_values_with_context<'a>(
+        &self,
+        selector: &[u8],
+        request: &'a crate::Request<'_>,
+        context: &ExtensionContext,
+    ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+        Ok(self
+            .try_resolve_values_with_context(selector, request, context)?
+            .map(|values| {
+                values
+                    .into_iter()
+                    .map(|value| CustomVariableValueRef {
+                        key: value.key.map(std::borrow::Cow::Owned),
+                        value: std::borrow::Cow::Owned(value.value),
+                    })
+                    .collect()
+            }))
+    }
 }
 
 /// An operational failure reported by a custom variable provider.
@@ -154,6 +189,16 @@ pub struct CustomVariableValue {
     pub key: Option<Vec<u8>>,
     /// Byte-preserving member value.
     pub value: Vec<u8>,
+}
+
+/// A byte-preserving custom-variable result whose fields may borrow from the
+/// current request. Owned fields remain available for data that must be kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CustomVariableValueRef<'a> {
+    /// Optional collection-member name.
+    pub key: Option<std::borrow::Cow<'a, [u8]>>,
+    /// Variable bytes.
+    pub value: std::borrow::Cow<'a, [u8]>,
 }
 
 /// Per-loader registry of custom variables.
@@ -1285,6 +1330,107 @@ mod compiler_lookup_tests {
                 });
             }
         });
+    }
+
+    #[test]
+    fn borrowed_provider_values_reach_rule_consumer_without_copying_request_bytes() {
+        use std::borrow::Cow;
+        #[derive(Debug)]
+        struct Borrowed;
+        impl Variable for Borrowed {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+                None
+            }
+            fn try_resolve_borrowed_values_with_context<'a>(
+                &self,
+                selector: &[u8],
+                request: &'a crate::Request<'_>,
+                _: &ExtensionContext,
+            ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+                if selector != b"BORROWED" {
+                    return Ok(None);
+                }
+                let value = request
+                    .headers()
+                    .iter()
+                    .find(|h| h.name == b"X-Borrowed")
+                    .map(|h| {
+                        assert_eq!(h.value.as_ptr(), request.headers()[0].value.as_ptr());
+                        CustomVariableValueRef {
+                            key: None,
+                            value: Cow::Borrowed(h.value),
+                        }
+                    });
+                Ok(value.map(|v| vec![v]))
+            }
+        }
+        let mut registry = VariableRegistry::new();
+        registry.register("borrowed", Borrowed).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule BORROWED \"@streq apple\" \"id:9901,phase:1,deny,status:403\"", &registry,
+        ).unwrap();
+        let name = b"X-Borrowed".to_vec();
+        let value = b"apple".to_vec();
+        let headers = [crate::Header {
+            name: &name,
+            value: &value,
+        }];
+        let mut tx = rules.transaction(crate::Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 9901
+            }
+        );
+    }
+
+    #[test]
+    fn borrowed_provider_is_used_by_count_target() {
+        use std::borrow::Cow;
+        #[derive(Debug)]
+        struct BorrowedCount;
+        impl Variable for BorrowedCount {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+                None
+            }
+            fn try_resolve_borrowed_values_with_context<'a>(
+                &self,
+                _: &[u8],
+                request: &'a crate::Request<'_>,
+                _: &ExtensionContext,
+            ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+                Ok(Some(
+                    request
+                        .headers()
+                        .iter()
+                        .map(|header| CustomVariableValueRef {
+                            key: None,
+                            value: Cow::Borrowed(header.value),
+                        })
+                        .collect(),
+                ))
+            }
+        }
+        let mut registry = VariableRegistry::new();
+        registry.register("borrowed_count", BorrowedCount).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule &BORROWED_COUNT \"@eq 1\" \"id:9902,phase:1,deny,status:403\"", &registry,
+        ).unwrap();
+        let name = b"X".to_vec();
+        let value = b"body-backed".to_vec();
+        let headers = [crate::Header {
+            name: &name,
+            value: &value,
+        }];
+        let mut tx = rules.transaction(crate::Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 9902
+            }
+        );
     }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {

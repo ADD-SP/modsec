@@ -34,6 +34,10 @@ building the runner with the command below using
 `python3 -m unittest verification.reference-regression.test_runner`. These are
 offline synthetic checks, not corpus runs or claims of full harness parity;
 see `verification/gaps/T891-native-request-metadata.md` for evidence and limits.
+The suite also sends a synthetic fruit transaction through the real batch
+producer and report join with a deliberately wrong HTTP expectation. The report
+retains the source identity, failed assertion, and actual phase-call ledger;
+the failure is not converted into a pass or inferred from the expectation.
 Unsupported shapes and malformed runner output fail
 closed. The first regression record in
 `action-block.json` is intentionally a parser-error case, so the second record

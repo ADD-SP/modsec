@@ -115,3 +115,7 @@ action in the same phase or an earlier phase. Its default delegates to
 fallible overrides. Missing labels remain distinguishable (`None`); values are
 not persisted, shared between transactions, or exposed to native variables.
 Selectors/counts use the same provider path as other custom variable targets.
+
+## Borrowed request-derived results
+
+Providers may override `try_resolve_borrowed_values_with_context` to return `CustomVariableValueRef` values whose `Cow::Borrowed` bytes point into the call-scoped request. The lifetime is tied to that request borrow; do not retain either the request or returned values. The default delegates through the fallible context-aware legacy hook and adapts owned bytes, preserving old providers and errors. This works for ordinary targets and `&NAME` count targets; counts still count members, including duplicates.
