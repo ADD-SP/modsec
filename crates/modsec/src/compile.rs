@@ -3483,18 +3483,22 @@ pub(super) fn compile(
                 let selector = &after[..end];
                 let family = selector.split([':', '.']).next().unwrap_or("");
                 if let Some(provider) = variables.get(family) {
+                    let selected_key = selector.strip_prefix(&format!("{family}:"));
                     if rhs != format!("%{{{selector}}}")
-                        || selector != family
+                        || (selector != family
+                            && !selected_key.is_some_and(|key| {
+                                !key.is_empty() && !key.contains(['%', '{', '}', ':'])
+                            }))
                         || destination.contains("%{")
                         || matches!(rule.condition, RuleCondition::All(_))
                     {
                         return Err(LoadError::unsupported(
                             1,
-                            "registered TX assignment requires an unkeyed scalar whole RHS, static destination and non-chain rule",
+                            "registered TX assignment requires a whole RHS, static destination and non-chain rule",
                         ));
                     }
                     rule.assignment_variables
-                        .insert(selector.to_ascii_uppercase(), provider);
+                        .insert(family.to_ascii_uppercase(), provider);
                 }
                 rest = &after[end + 1..];
             }
