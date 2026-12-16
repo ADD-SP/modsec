@@ -152,19 +152,34 @@ fn uri_fragment_projection_is_fresh_across_matching_transactions_and_later_phase
         "SecRule TX:uri \"@streq /menu?fruit=pear\" \"id:14333,phase:2,deny,status:421\"\n",
     )).unwrap();
     for (target, uri, query) in [
-        (&b"/menu?fruit=pear#harvest"[..], &b"/menu?fruit=pear"[..], &b"fruit=pear"[..]),
-        (&b"/menu?fruit=pear"[..], &b"/menu?fruit=pear"[..], &b"fruit=pear"[..]),
+        (
+            &b"/menu?fruit=pear#harvest"[..],
+            &b"/menu?fruit=pear"[..],
+            &b"fruit=pear"[..],
+        ),
+        (
+            &b"/menu?fruit=pear"[..],
+            &b"/menu?fruit=pear"[..],
+            &b"fruit=pear"[..],
+        ),
         (&b"/menu#harvest"[..], &b"/menu"[..], &b""[..]),
         (&b"/menu"[..], &b"/menu"[..], &b""[..]),
     ] {
         let req = Request::with_uri(b"GET", target).with_protocol(b"HTTP/1.1");
-        let fields = |name: &[u8]| RequestVariables::resolve(&req, name).unwrap()[0].bytes.clone();
+        let fields = |name: &[u8]| {
+            RequestVariables::resolve(&req, name).unwrap()[0]
+                .bytes
+                .clone()
+        };
         assert_eq!(fields(b"REQUEST_URI"), uri);
         assert_eq!(fields(b"QUERY_STRING"), query);
         assert_eq!(fields(b"REQUEST_FILENAME").as_ref(), b"/menu");
         assert_eq!(fields(b"REQUEST_BASENAME").as_ref(), b"menu");
         assert_eq!(fields(b"REQUEST_URI_RAW"), target);
-        assert_eq!(fields(b"REQUEST_LINE"), [b"GET ".as_slice(), target, b" HTTP/1.1"].concat());
+        assert_eq!(
+            fields(b"REQUEST_LINE"),
+            [b"GET ".as_slice(), target, b" HTTP/1.1"].concat()
+        );
         let mut tx = rules.transaction(req);
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.tx_get("uri").unwrap(), Some(uri));
@@ -172,11 +187,19 @@ fn uri_fragment_projection_is_fresh_across_matching_transactions_and_later_phase
         assert_eq!(tx.tx_get("filename").unwrap(), Some(&b"/menu"[..]));
         assert_eq!(tx.tx_get("leaf").unwrap(), Some(&b"menu"[..]));
         if target == b"/menu?fruit=pear#harvest" {
-            assert_eq!(tx.message_text_bytes(0), Some(&b"uri=/menu?fruit=pear;query=fruit=pear;file=/menu;leaf=menu"[..]));
+            assert_eq!(
+                tx.message_text_bytes(0),
+                Some(&b"uri=/menu?fruit=pear;query=fruit=pear;file=/menu;leaf=menu"[..])
+            );
         }
         let expected = if uri == b"/menu?fruit=pear" {
-            Outcome::Deny { status: 421, rule_id: 14333 }
-        } else { Outcome::Continue };
+            Outcome::Deny {
+                status: 421,
+                rule_id: 14333,
+            }
+        } else {
+            Outcome::Continue
+        };
         assert_eq!(tx.process_request_body().unwrap(), expected);
     }
 }

@@ -487,7 +487,10 @@ impl<'a> Request<'a> {
 
     /// Ordinary request-target semantic projection; caller bytes remain in `uri`.
     pub(crate) fn uri_semantic(&self) -> &'a [u8] {
-        self.uri.split(|byte| *byte == b'#').next().unwrap_or(self.uri)
+        self.uri
+            .split(|byte| *byte == b'#')
+            .next()
+            .unwrap_or(self.uri)
     }
 
     /// URI query bytes after the first `?`, without the delimiter.
