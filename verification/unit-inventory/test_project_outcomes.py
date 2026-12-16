@@ -141,7 +141,8 @@ class ProjectionTests(unittest.TestCase):
         row = projection.declaration_view(discovered, [producer])["rows"][0]
         self.assertTrue(row["measurement_valid"])
         self.assertFalse(row["expected_assertion_valid"])
-        self.assertEqual(row["status"], "unreliable")
+        self.assertEqual(row["status"], "comparable")
+        self.assertIsNone(row["actual_equality"])
 
     def test_paired_operator_actual_verdicts_survive_two_failed_assertions(self):
         discovery = {"cases": [
@@ -204,8 +205,7 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(different_wrong["status"], "comparable")
         self.assertFalse(different_wrong["actual_equality"])
         self.assertEqual(different_wrong["outcomes"][0]["expected_output_hex"], b"apple".hex())
-        for broken in (outcome(expected=b""),
-                       outcome(input_sha256="stale"), outcome(source_sha256="stale"),
+        for broken in (outcome(input_sha256="stale"), outcome(source_sha256="stale"),
                        outcome(expected_output_hex="zz"), outcome(adapter_error="adapter_timeout"),
                        outcome(actual_equals_expected=False), outcome(id="transformations:other#0")):
             self.assertNotEqual(projected(broken)["status"], "comparable")

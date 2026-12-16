@@ -218,6 +218,19 @@ def project(discovery, outcomes, bindings=None):
             target["actual_output_hex"] = actual_bytes.hex() if measured_valid else None
             target["actual_equality"] = (actual_bytes == expected_bytes) if valid and expected_bytes is not None else None
             target["assertion"] = side.get("assertion")
+            # The producer's assertion channel is independently attested. A
+            # disagreement cannot invalidate captured output bytes, but must
+            # not be silently presented as a trustworthy assertion.
+            target["producer_assertion_valid"] = (None if not expectation_valid else producer_assertion_valid and
+                (side.get("actual_equals_expected") is None or
+                 (expected_bytes is not None and side.get("actual_equals_expected") is
+                  (actual_bytes == expected_bytes))))
+            if target["producer_assertion_valid"] is False:
+                valid = False
+                target["measured_output_hex"] = actual_bytes.hex() if measured_valid else None
+                target["measured_output_valid"] = measured_valid
+                target["actual_output_hex"] = actual_bytes.hex() if measured_valid else None
+                target["actual_equality"] = None
         else:
             source_case = source.get("case") or {}
             raw_expected = source_case.get("ret") if isinstance(source_case, dict) else None
