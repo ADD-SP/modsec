@@ -1979,7 +1979,14 @@ pub(super) fn compile(
                     if family.is_empty() {
                         return Err(LoadError::new(line, "empty request collection selector"));
                     }
+                    let global_count = family
+                        .split_once(':')
+                        .or_else(|| family.split_once('.'))
+                        .is_some_and(|(family, name)| {
+                            family.eq_ignore_ascii_case("GLOBAL") && !name.is_empty()
+                        });
                     let count_operator = match operator {
+                        MethodOperator::UnconditionalMatch if global_count => operator,
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::String(
                             crate::StringOperator::ContainsWord
