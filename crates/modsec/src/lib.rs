@@ -5280,15 +5280,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .without_response_body()
         } else if phase == 3 {
             request.without_response_body()
-        } else if phase == 5
-            && !self.response_body_processed
-            && (self.response_body_phase_entered
-                || self.response_body_snapshot.is_none()
-                || !self.response_body_submission_selected)
-        {
-            // Without a phase-four call, an absent/unsubmitted body remains
-            // unavailable to direct logging-phase selectors.
-            request.without_response_body()
+        } else if phase == 5 && !self.response_body_processed {
+            // RESPONSE_BODY is a phase-four processing result, not merely the
+            // host's retained response bytes. If phase four was omitted, keep
+            // it unavailable to phase-five selectors and macro expansion even
+            // when a selected body was submitted and remains host-readable.
+            request.with_response_body(&[])
         } else {
             request
         };
