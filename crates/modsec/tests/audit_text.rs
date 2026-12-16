@@ -6,7 +6,14 @@ fn serializes_finalized_a_z_bytes_per_transaction() {
         .load("SecAuditEngine On\nSecAuditLogParts AZ\nSecRuleEngine On\n")
         .unwrap();
     let render = |id| {
-        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/fruit")
+                .with_remote_addr(b"192.0.2.1")
+                .with_remote_port(b"1234")
+                .with_server_addr(b"192.0.2.2")
+                .with_server_port(b"80")
+                .with_unique_id(b"fruit-unique"),
+        );
         assert!(
             tx.serialize_audit_text(AuditTextContext {
                 transaction_id: id,
@@ -28,7 +35,9 @@ fn serializes_finalized_a_z_bytes_per_transaction() {
     };
     let a = render("tx-one");
     let b = render("tx-two");
-    assert!(a.starts_with(b"--fruit-A--\n20261216-120000 tx-one\n"));
+    assert!(a.starts_with(
+        b"--fruit-A--\n20261216-120000 tx-one fruit-unique 192.0.2.1 1234 192.0.2.2 80\n"
+    ));
     assert!(a.ends_with(b"--fruit-Z--\n"));
     assert_ne!(a, b);
 }
@@ -38,7 +47,13 @@ fn selected_unsupported_parts_and_bad_context_are_explicit() {
     let rules = Engine
         .load("SecAuditEngine On\nSecAuditLogParts B\nSecRuleEngine On\n")
         .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     let ctx = AuditTextContext {
@@ -81,7 +96,13 @@ fn does_not_serialize_request_header_intervention() {
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n",
         ))
         .unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
     assert!(matches!(
         tx.process_request_headers().unwrap(),
         modsec::Outcome::Deny { status: 403, .. }
@@ -115,5 +136,28 @@ fn omitted_audit_configuration_has_no_serializable_record() {
         })
         .unwrap(),
         None
+    );
+}
+
+#[test]
+fn missing_connection_fact_pair_is_typed_error() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AZ\nSecRuleEngine On\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_text(AuditTextContext {
+            transaction_id: "tx",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        }),
+        Err(modsec::AuditTextError::IncompleteConnectionFacts)
     );
 }

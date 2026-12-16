@@ -1519,7 +1519,10 @@ pub struct FinalizedAuditRecord<'a> {
 /// SecRuleEngine On
 /// SecAction "id:991,phase:1,auditlog,pass"
 /// "#).unwrap();
-/// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+/// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit")
+///     .with_remote_addr(b"192.0.2.1").with_remote_port(b"1234")
+///     .with_server_addr(b"192.0.2.2").with_server_port(b"80")
+///     .with_unique_id(b"fruit-unique"));
 /// tx.process_request_headers().unwrap();
 /// tx.process_logging().unwrap();
 /// let bytes = tx.serialize_audit_text(AuditTextContext {
@@ -1546,6 +1549,7 @@ pub struct AuditTextContext<'a> {
 pub enum AuditTextError {
     InvalidContext,
     UnsupportedSection(AuditLogPart),
+    IncompleteConnectionFacts,
 }
 impl fmt::Display for AuditTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -4840,6 +4844,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             return Err(AuditTextError::UnsupportedSection(part));
         }
+        let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
+            self.remote_addr(),
+            self.remote_port(),
+            self.server_addr(),
+            self.server_port(),
+        ) else {
+            return Err(AuditTextError::IncompleteConnectionFacts);
+        };
+        let fields = [remote_addr, remote_port, server_addr, server_port];
+        if fields
+            .iter()
+            .any(|value| value.is_empty() || !value.iter().all(u8::is_ascii_graphic))
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
         let mut bytes = Vec::new();
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
@@ -4847,6 +4866,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(context.timestamp.as_bytes());
         bytes.push(b' ');
         bytes.extend_from_slice(context.transaction_id.as_bytes());
+        if let Some(unique_id) = self.unique_id() {
+            if unique_id.is_empty() || !unique_id.iter().all(u8::is_ascii_graphic) {
+                return Err(AuditTextError::InvalidContext);
+            }
+            bytes.push(b' ');
+            bytes.extend_from_slice(unique_id);
+        }
+        for field in fields {
+            bytes.push(b' ');
+            bytes.extend_from_slice(field);
+        }
         bytes.push(b'\n');
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
