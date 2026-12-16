@@ -210,14 +210,26 @@ fn guarded_fruit_assignment_dotted_logdata_flows_to_later_rule() {
         .unwrap();
 
     let mut missing = rules.transaction(Request::new("PATCH"));
-    assert_eq!(missing.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert!(missing.messages().is_empty());
 
     let mut present = rules.transaction(Request::new("PATCH"));
     present.tx_set("fruit", b"pear").unwrap();
-    assert_eq!(present.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        present.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(present.messages().len(), 1);
     assert_eq!(present.messages()[0].rule_id, 975991);
-    assert_eq!(present.messages()[0].message.as_deref(), Some("retained-copy"));
-    assert_eq!(present.messages()[0].logdata.as_deref(), Some("downstream=fruit=pear"));
+    assert_eq!(
+        present.messages()[0].message.as_deref(),
+        Some("retained-copy")
+    );
+    assert_eq!(
+        present.messages()[0].logdata.as_deref(),
+        Some("downstream=fruit=pear")
+    );
 }
