@@ -14,6 +14,74 @@ import extract
 
 
 class MeasuredFruitBatchKat(unittest.TestCase):
+    def test_decoder_to_paired_ledger_rejects_repeated_first_frame(self):
+        """Exercise the real frame decoder and final ledger with a synthetic transport."""
+        import json
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        snapshots = {"operators/fruit-frames.json": json.dumps([
+            {"type": "op", "name": "contains", "input": "pear", "param": "pea", "ret": 1},
+            {"type": "op", "name": "contains", "input": "plum", "param": "pea", "ret": 0},
+            {"type": "op", "name": "contains", "input": "kiwi", "param": "i", "ret": 0},
+        ]).encode()}
+        real_run = fruit_operator_batch.subprocess.run
+        first_frame = None
+
+        def repeated_first(argv, **kwargs):
+            nonlocal first_frame
+            if argv and str(argv[0]) == str(fruit_operator_batch.run_reference.BINARY):
+                request_lines = kwargs["input"].decode("ascii").splitlines()
+                if first_frame is None:
+                    fields = request_lines[0].split("\t")
+                    request_id = bytes.fromhex(fields[0]).decode("ascii")
+                    echoed_input = fields[6]
+                    first_frame = f"{request_id}\t{echoed_input}\tMATCH\t\n".encode("ascii")
+                # Same valid response is deliberately repeated three times.
+                return SimpleNamespace(stdout=first_frame * len(request_lines))
+            return real_run(argv, **kwargs)
+
+        with patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.subprocess, "run", side_effect=repeated_first):
+            batch = fruit_operator_batch.measure(snapshots)
+        try:
+            native_rows = batch["native"]["rows"]
+            self.assertEqual([row["observation"] for row in native_rows], [True, None, None])
+            self.assertEqual([row["assertion"] for row in native_rows], ["pass", "unavailable", "unavailable"])
+            self.assertTrue(all(row.get("raw_response_base64") for row in native_rows[1:]))
+            self.assertEqual([row["status"] for row in batch["report"]["comparisons"]],
+                             ["compared", "unavailable", "unavailable"])
+            self.assertEqual(batch["report"]["accounting"]["paired_cases"], 1)
+        finally:
+            batch["_temporary_directory"].cleanup()
+
+    def test_native_projection_never_reparses_unreliable_verdicts(self):
+        from unittest.mock import patch
+        digest = "a" * 64
+        bindings = []
+        for i, ret in enumerate((1, 0, 1)):
+            case = {"type": "op", "name": "contains", "input": f"v{i}", "param": "v", "ret": ret}
+            bindings.append({"identity": {"category": "operators", "path": "synthetic.json", "ordinal": i},
+                             "source_sha256": digest, "case": case, "input_bytes": case["input"].encode()})
+        ledger = {"source_root": "/tmp", "files": [{"path": "synthetic.json", "cases": [
+            {"ordinal": i, "case": item["case"]} for i, item in enumerate(bindings)]}]}
+        observations = []
+        for i, item in enumerate(bindings):
+            observations.append({"identity": {"category":"operators", "source":"synthetic.json", "ordinal":i},
+                "source_sha256":digest,"case":item["case"],"effective_input_hex":item["input_bytes"].hex(),
+                "effective_param_hex":"76", "raw_observation":"wrong-id\\t00\\tMATCH\\t", "judgment":"pass",
+                "status":"unreliable-not-run" if i in (1,2) else "fail",
+                "error":"response ID/input correlation mismatch" if i in (1,2) else None,
+                "operator_observation":False if i == 0 else True})
+        with patch.object(fruit_operator_batch.Path, "read_bytes", return_value=b"synthetic"), \
+             patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.run_reference, "replay_cases", return_value=observations):
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+        self.assertEqual([row["observation"] for row in rows], [False, None, None])
+        self.assertEqual(rows[0]["assertion"], "fail")  # measured failure survives
+        self.assertEqual([row["assertion"] for row in rows[1:]], ["unavailable", "unavailable"])
+        self.assertTrue(all(row["raw_response_base64"] for row in rows[1:]))
+
     @classmethod
     def setUpClass(cls):
         cls.batch = fruit_operator_batch.measure()
