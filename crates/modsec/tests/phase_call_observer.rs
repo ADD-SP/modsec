@@ -1,6 +1,51 @@
 use modsec::{Engine, Header, Observer, PhaseCall, PhaseCallObservation, PhaseCallResult, Request};
 use std::sync::{Arc, Mutex};
 
+#[derive(Debug)]
+struct ProviderFailure;
+impl std::fmt::Display for ProviderFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("synthetic fruit provider failure") }
+}
+impl std::error::Error for ProviderFailure {}
+#[derive(Debug)]
+struct BrokenFruit;
+impl modsec::Variable for BrokenFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+    fn try_resolve_values_with_request(&self, selector: &[u8], _: &Request<'_>) -> Result<Option<Vec<modsec::CustomVariableValue>>, modsec::VariableError> {
+        if selector == b"FRUIT" { Err(modsec::VariableError::new(ProviderFailure)) } else { Ok(None) }
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+struct Panicking(Arc<Mutex<Vec<modsec::PhaseEvent>>>);
+impl Observer for Panicking {
+    fn on_phase(&self, event: modsec::PhaseEvent) { self.0.lock().unwrap().push(event); }
+    fn on_phase_call(&self, _: PhaseCallObservation) { panic!("synthetic observer panic"); }
+}
+
+#[test]
+fn provider_error_is_classified_and_typed_observer_panic_is_contained() {
+    let mut config = modsec::EngineConfig::new();
+    config.variables_mut().register("fruit", BrokenFruit).unwrap();
+    let rules = Engine.load_with_config("SecRuleEngine On\nSecResponseBodyAccess On\nSecRule FRUIT \"@streq apple\" \"id:807,phase:3,pass\"\nSecRule RESPONSE_BODY \"@streq apple\" \"id:808,phase:4,pass\"\nSecAction \"id:809,phase:5,pass\"", &config).unwrap();
+    let events = Events::default();
+    let rules = rules.with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET").with_response_body(b"apple").with_response_headers(&[Header { name: b"Content-Type", value: b"apple" }]));
+    assert!(matches!(tx.process_response_headers(), Err(modsec::TransactionError::Variable(_))));
+    let call = events.0.lock().unwrap()[0];
+    assert_eq!(call.phase, PhaseCall::ResponseHeaders);
+    assert_eq!(call.result, PhaseCallResult::Error(modsec::PhaseCallFailure::Variable));
+
+    let legacy = Panicking::default();
+    let rules = Engine.load("SecRuleEngine On\nSecResponseBodyAccess On").unwrap().with_phase_observer(legacy.clone());
+    let mut tx = rules.transaction(Request::new("GET").with_response_body(b"fruit"));
+    assert_eq!(tx.process_response_body().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(tx.process_logging().unwrap(), modsec::Outcome::Continue);
+    let delivered = legacy.0.lock().unwrap();
+    assert_eq!(delivered.iter().filter(|e| e.boundary == modsec::PhaseBoundary::Started).count(), 2);
+    assert_eq!(delivered.iter().filter(|e| e.boundary == modsec::PhaseBoundary::Finished).count(), 2);
+}
+
 #[derive(Clone, Debug, Default)]
 struct Both {
     typed: Events,
