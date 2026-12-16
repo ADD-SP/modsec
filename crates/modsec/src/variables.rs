@@ -934,7 +934,12 @@ fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {
     // `count` writable elements. The C++ helper copies names and does not retain
     // any pointer. It catches exceptions and reports failure as zero.
     let completed = unsafe {
-        modsec_header_indices(names.as_ptr(), lengths.as_ptr(), headers.len(), output.as_mut_ptr())
+        modsec_header_indices(
+            names.as_ptr(),
+            lengths.as_ptr(),
+            headers.len(),
+            output.as_mut_ptr(),
+        )
     };
     (completed == 1 && output.iter().all(|index| *index < headers.len())).then_some(output)
 }
@@ -1034,14 +1039,32 @@ mod tests {
     #[test]
     fn whole_header_collections_group_case_insensitive_duplicates_stably() {
         let request_headers = [
-            Header { name: b"X-Basket", value: b"Apple" },
-            Header { name: b"X-Peach", value: b"Peach" },
-            Header { name: b"x-basket", value: b"Pear" },
+            Header {
+                name: b"X-Basket",
+                value: b"Apple",
+            },
+            Header {
+                name: b"X-Peach",
+                value: b"Peach",
+            },
+            Header {
+                name: b"x-basket",
+                value: b"Pear",
+            },
         ];
         let response_headers = [
-            Header { name: b"X-Peach", value: b"Peach" },
-            Header { name: b"X-Basket", value: b"Apple" },
-            Header { name: b"x-basket", value: b"Pear" },
+            Header {
+                name: b"X-Peach",
+                value: b"Peach",
+            },
+            Header {
+                name: b"X-Basket",
+                value: b"Apple",
+            },
+            Header {
+                name: b"x-basket",
+                value: b"Pear",
+            },
         ];
         let request = Request::with_uri(b"GET", b"/")
             .with_headers(&request_headers)
@@ -1049,14 +1072,20 @@ mod tests {
 
         let request_values = RequestVariables::resolve(&request, b"REQUEST_HEADERS").unwrap();
         assert_eq!(
-            request_values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            request_values
+                .iter()
+                .map(|v| v.bytes.as_ref())
+                .collect::<Vec<_>>(),
             [b"Apple".as_slice(), b"Pear", b"Peach"]
         );
         assert_eq!(request_values[1].key, Some(&b"x-basket"[..]));
 
         let response_values = RequestVariables::resolve(&request, b"RESPONSE_HEADERS").unwrap();
         assert_eq!(
-            response_values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            response_values
+                .iter()
+                .map(|v| v.bytes.as_ref())
+                .collect::<Vec<_>>(),
             [b"Peach".as_slice(), b"Apple", b"Pear"]
         );
         assert_eq!(response_values[2].key, Some(&b"x-basket"[..]));
@@ -1067,22 +1096,55 @@ mod tests {
     #[test]
     fn whole_header_collection_projects_native_unordered_multimap_iteration() {
         let headers = [
-            Header { name: b"X-Apple", value: b"Apple" },
-            Header { name: b"X-Peach", value: b"Peach" },
-            Header { name: b"X-Req", value: b"Pear" },
-            Header { name: b"X-Basket", value: b"Plum" },
-            Header { name: b"X-Peach", value: b"Apricot" },
-            Header { name: b"X-Apple", value: b"Cherry" },
-            Header { name: b"X-Req", value: b"Mango" },
-            Header { name: b"X-Basket", value: b"Orange" },
+            Header {
+                name: b"X-Apple",
+                value: b"Apple",
+            },
+            Header {
+                name: b"X-Peach",
+                value: b"Peach",
+            },
+            Header {
+                name: b"X-Req",
+                value: b"Pear",
+            },
+            Header {
+                name: b"X-Basket",
+                value: b"Plum",
+            },
+            Header {
+                name: b"X-Peach",
+                value: b"Apricot",
+            },
+            Header {
+                name: b"X-Apple",
+                value: b"Cherry",
+            },
+            Header {
+                name: b"X-Req",
+                value: b"Mango",
+            },
+            Header {
+                name: b"X-Basket",
+                value: b"Orange",
+            },
         ];
         let request = Request::with_uri(b"GET", b"/").with_headers(&headers);
         let values = RequestVariables::resolve(&request, b"REQUEST_HEADERS").unwrap();
         assert_eq!(
-            values.iter().map(|value| value.bytes.as_ref()).collect::<Vec<_>>(),
+            values
+                .iter()
+                .map(|value| value.bytes.as_ref())
+                .collect::<Vec<_>>(),
             [
-                b"Apple".as_slice(), b"Cherry", b"Peach", b"Apricot", b"Plum", b"Orange",
-                b"Pear", b"Mango"
+                b"Apple".as_slice(),
+                b"Cherry",
+                b"Peach",
+                b"Apricot",
+                b"Plum",
+                b"Orange",
+                b"Pear",
+                b"Mango"
             ]
         );
     }
