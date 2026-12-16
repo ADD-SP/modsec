@@ -34,3 +34,13 @@ PR #864 前的对照中，134 个配置均分别调用两端（268 个退出状�
 ### 参与设计者 3998 的证据归档
 
 已将获准提供的原始归档 [`participating-3998-774a994c.tar.gz`](participating-3998-774a994c.tar.gz) 保存在本目录，SHA-256 为 `64d1e4388f8ad486b0cebb06acac78b4b25448b5f3590a5db3edb46dda82e1e6`（artifact `774a994c-5ea3-4ab7-99a3-94b07cae284f`）。其中 `current-115193/` 报告、物理夹具、原始 stdout/stderr/状态、顺序比较和重放源码记录了参与者的 334 案例结果：接受 262、拒绝 72，334 个顺序投影全部相同；每端执行 1,048 笔事务。归档分别记录 2,525 条保留消息、2,525 条实际送达回调记录及公开 TX 读取；这些是独立观测通道，不代表审计 sink 覆盖。归档还含先前比较材料。这是参与实现者证据，不是独立验证。归档仅使用本地合成水果标签 pass/log 输入；未使用实时流量、插桩或安全测试。确切范围、规范化方法和局限见归档报告及命令。
+
+## PR #864 集成差异与源码沿革
+
+本 PR 合入时的父提交为 `aa89265333ac086b03763fbeebacd36d712fa646`（已集成 #821 的父线）；集成清理提交后的当前检查点为 `99f1898d89c83f43f8c1be2e961c6e6231eca4db`。最终源码差异包括 `crates/modsec/src/compile.rs` 中有界动作更新的降级/应用、`crates/modsec/src/state.rs` 中 `RULE.logdata` 缺失值策略、对应回归及双语文档/证据。未修改复数展开或普通基础规则解析器。曾误提交的 762 个生成文件 `target-final-115193/` 已删除，不属于最终树，也不是复跑所需证据。
+
+`state.rs` 合并冲突保留点号别名 `RULE.logdata` 的 `(true, false)`。原始调用约定 `52b59309bc41e3fe6e9cbc7e299d40ba7169469a` 中布尔 `true` 表示缺失 TX 展开为空；缺少匹配变量上下文仍是有类型的 `MissingVariable` 错误。#821 元组将其拆分为 `(missing_tx_is_empty, missing_matched_is_empty)`，所以 `(true, false)` 同时保留这两项旧行为，而不是 `(true, true)`。`dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation` 覆盖缺失 TX 变为空 RHS 且作为 present-empty TX 赋值可读；新增 `dotted_rule_logdata_assignment_keeps_missing_match_strict` 覆盖缺少 `MATCHED_VAR` 仍报执行错误。#821 的复数匹配回归仍单独覆盖且未更改。
+
+两套证据的身份分别保留。T1637 配对公开客户端运行使用 Rust 检查点 `11519384784a898bd79ba2a4f6c78c37b934000b`、未修改的本地原生 v3.0.17 和 334 个共享配置；客户端源码、输入、命令、环境及原始结果保存在本目录 `commands-pr864.txt`、`environment-final-pr864.txt`、`input-final-pr864.sha256`、`raw-final-334-115193/` 及对照 TSV/JSON 中。源码哈希包括 `rust-initial.rs` `1f138eaedfc65786b61e8ffb37245b092a996fe83eb2869c177fecfa683fd771` 和 `native.cpp` `3a802a5d459e44d113fea7fdf107776b765e27e8fc63cdfa78cffbc5862d7487`。T1699 的独立源码对照与原始记录位于 `../pair1699/evidence/`；其实际先前、受影响和修正后的 Rust 身份分别为 `63cd645f76700a19b2e228406216653e611689d5`、`a4147a006766c2c12ec2142171c42f9187059b43`、`ac74f74f78a5bd4de095d31cc8f9892cebbfdd24`。其报告区分缺失 TX 与 present-empty，并保留尚未解决的差异。两份报告互不替代。公开客户端结果针对保留消息记录（以及 T1699 明确报告的 TX 读回），不代表回调送达或审计 sink 覆盖。
+
+集成后端点的干净锁定 warnings-denied 工作区构建、相关定向测试、Clippy 与 nightly 格式检查分别列于 PR 评论。以上源码对照仅记录证据位置/身份，不声称历史配对运行是在此较新端点执行。

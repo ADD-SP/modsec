@@ -147,6 +147,24 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
 }
 
 #[test]
+fn dotted_rule_logdata_assignment_keeps_missing_match_strict() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:975987,phase:1,pass,nolog,logdata:'%{MATCHED_VAR}',setvar:TX.copy=%{RULE.logdata}\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("missing TX variable `MATCHED_VAR`")
+    );
+}
+
+#[test]
 fn unknown_rule_member_in_retained_logdata_expands_empty_without_masking_other_errors() {
     let rules = Engine
         .load(concat!(
