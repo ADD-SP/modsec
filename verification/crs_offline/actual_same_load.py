@@ -49,6 +49,12 @@ def fields(output):
             values[k] = one(r"(?:^|\s)" + k + r"=Some\(([^()]*)\)", k)
         if values["engine_on"] not in ("true", "false") or values["request_body_access"] not in ("true", "false") or values["response_body_access"] not in ("true", "false"):
             raise RuntimeError("malformed effective setting")
+        for key in ("request_body_limit", "request_body_no_files_limit"):
+            setting = values[key]
+            if not re.fullmatch(r"[0-9]+", setting):
+                raise RuntimeError("malformed effective setting: " + key)
+            if int(setting) > (1 << 64) - 1:
+                raise RuntimeError("out-of-range effective setting: " + key)
         try:
             values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
             if not values["groups_by_phase"]: raise ValueError("empty phase array")

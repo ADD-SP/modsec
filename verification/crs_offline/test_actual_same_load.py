@@ -83,6 +83,20 @@ class ActualLoadFieldTests(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(RuntimeError):
                 fields(output)
 
+    def test_rust_effective_body_limits_require_bounded_decimal_values(self):
+        valid = ("load_instance=r engine_on=Some(true) groups=0 groups_by_phase=[0] "
+                 "invalid_phase=0 id_multiset_sha256=" + "f" * 64 +
+                 " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
+                 "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "
+                 "response_body_access=Some(false)")
+        for field in ("request_body_limit", "request_body_no_files_limit"):
+            for value in ("junk", "1junk", "-1", "", "18446744073709551616"):
+                bad = valid.replace(field + "=Some(1)", field + "=Some(" + value + ")")
+                with self.subTest(field=field, value=value), self.assertRaisesRegex(
+                    RuntimeError, "effective setting"
+                ):
+                    fields(bad)
+
 
 if __name__ == "__main__":
     unittest.main()
