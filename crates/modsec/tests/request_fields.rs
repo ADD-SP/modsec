@@ -3517,7 +3517,10 @@ fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention
     let mut untouched = rules.transaction(Request::new("POST"));
     assert!(untouched.request_body_decision().is_none());
     assert!(!untouched.request_body_error());
-    assert_eq!(untouched.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        untouched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     // Without the JSON selector, the same valid oversized bytes are not
     // inspected under the JSON no-files policy.
     let plain_headers = [Header {
@@ -3529,7 +3532,10 @@ fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention
             .with_headers(&plain_headers)
             .with_request_body(br#"{"fruit":"peach"}"#),
     );
-    assert_eq!(unselected.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        unselected.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert!(unselected.request_body_decision().is_none());
     assert!(!unselected.request_body_error());
 }
