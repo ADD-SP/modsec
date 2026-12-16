@@ -223,7 +223,10 @@ fn request_header_reason_covers_absent_nolog_and_repeated_phase_five_transaction
 
     // A successful no-log rule is not retained as a message and therefore has
     // no public message index at which a reason can be read back.
-    let matching = [Header { name: b"X-Label", value: b"kiwi" }];
+    let matching = [Header {
+        name: b"X-Label",
+        value: b"kiwi",
+    }];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&matching));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert!(tx.messages().is_empty());
@@ -233,7 +236,9 @@ fn request_header_reason_covers_absent_nolog_and_repeated_phase_five_transaction
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
     assert_eq!(tx.messages().len(), 1);
     assert_eq!(tx.messages()[0].rule_id, 52912);
-    assert!(matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, expected, .. }) if matched == b"kiwi" && expected == b"kiwi"));
+    assert!(
+        matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, expected, .. }) if matched == b"kiwi" && expected == b"kiwi")
+    );
 
     let mut absent = rules.transaction(Request::new("GET"));
     assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
@@ -248,7 +253,10 @@ fn request_header_reason_covers_absent_nolog_and_repeated_phase_five_transaction
     // Repeat phase five in fresh transactions and reverse the input order to
     // guard against stale indices or retained explanations crossing requests.
     for value in [b"plum".as_slice(), b"kiwi".as_slice(), b"kiwi".as_slice()] {
-        let fields = [Header { name: b"X-Label", value }];
+        let fields = [Header {
+            name: b"X-Label",
+            value,
+        }];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&fields));
         tx.process_request_headers().unwrap();
         tx.process_request_body().unwrap();
@@ -258,7 +266,9 @@ fn request_header_reason_covers_absent_nolog_and_repeated_phase_five_transaction
         if value == b"kiwi" {
             assert_eq!(tx.messages().len(), 1);
             assert_eq!(tx.messages()[0].rule_id, 52912);
-            assert!(matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, .. }) if matched == b"kiwi"));
+            assert!(
+                matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, .. }) if matched == b"kiwi")
+            );
         } else {
             assert!(tx.messages().is_empty());
             assert_eq!(tx.message_match_reason(0), None);
