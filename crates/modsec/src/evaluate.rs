@@ -216,9 +216,8 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
 }
 
 /// Return the name exposed by the plural collection projection for retained
-/// metadata. For an explicit target union, ModSecurity's collection is
-/// populated in target-declaration order; that is distinct from the scalar
-/// match context, which follows candidate evaluation order.
+/// metadata. For explicit target unions, the native collection projection
+/// follows target declaration order, independently of the final scalar match.
 fn plural_metadata_match(
     rule: &Rule,
     matched_values: &[(Vec<u8>, Vec<u8>)],

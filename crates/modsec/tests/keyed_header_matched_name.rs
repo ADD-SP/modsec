@@ -292,18 +292,19 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
             ))
             .unwrap();
         // Both targets match. Direct context follows candidate evaluation;
-        // plural metadata follows explicit target declaration order. A later
-        // rule has no direct match context,
+        // Plural metadata follows declaration order, not the scalar context
+        // selected by the final candidate. A later rule has no direct context.
         // while the explicitly copied TX value survives.
-        let both = [a, b];
-        let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
-        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(tx.messages().len(), 2);
-        let expected = format!("{selected}|{plural_names}|{plural_values}");
-        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
-        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
-        let copied = format!("copy={plural_names}");
-        assert_eq!(tx.messages()[1].message.as_deref(), Some(copied.as_str()));
+        for both in [[a, b], [b, a]] {
+            let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 2);
+            let expected = format!("{selected}|{plural_names}|{plural_values}");
+            assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
+            let copied = format!("copy={plural_names}");
+            assert_eq!(tx.messages()[1].message.as_deref(), Some(copied.as_str()));
+        }
 
         // Only A is a hit: the selected direct/plural context now identifies
         // A regardless of target order, and excludes the non-matching B.
