@@ -1,4 +1,4 @@
-use modsec::{Engine, RuleLabelLookup, RuleSeverityOrigin, Request, Severity};
+use modsec::{Engine, Request, RuleLabelLookup, RuleSeverityOrigin, Severity};
 
 fn source(name: &str) -> String {
     std::fs::read_to_string(format!(
@@ -18,34 +18,105 @@ fn label<'a>(rules: &'a modsec::RuleSet, id: u64) -> modsec::RuleLabel<'a> {
 fn native_accepted_plain_configurations_preserve_shared_metadata_and_records() {
     let engine = Engine;
     for (name, id, message, data, severity, tags) in [
-        ("explicit.conf", 184601, Some("apple"), Some("pear"), Some(3), vec!["plum"]),
-        ("absent.conf", 184602, Some("apple"), Some("pear"), None, vec![]),
-        ("zero.conf", 184603, Some("apple"), Some("pear"), Some(0), vec![]),
-        ("one_phase_before.conf", 184604, Some("banana"), Some("peach"), Some(4), vec!["kiwi", "plum"]),
-        ("one_phase_after.conf", 184605, Some("banana"), Some("peach"), Some(4), vec!["kiwi", "plum"]),
-        ("override.conf", 184608, Some("apple"), Some("pear"), Some(3), vec!["kiwi", "plum"]),
-        ("only_other_phase.conf", 184609, None, None, None, vec!["plum"]),
+        (
+            "explicit.conf",
+            184601,
+            Some("apple"),
+            Some("pear"),
+            Some(3),
+            vec!["plum"],
+        ),
+        (
+            "absent.conf",
+            184602,
+            Some("apple"),
+            Some("pear"),
+            None,
+            vec![],
+        ),
+        (
+            "zero.conf",
+            184603,
+            Some("apple"),
+            Some("pear"),
+            Some(0),
+            vec![],
+        ),
+        (
+            "one_phase_before.conf",
+            184604,
+            Some("banana"),
+            Some("peach"),
+            Some(4),
+            vec!["kiwi", "plum"],
+        ),
+        (
+            "one_phase_after.conf",
+            184605,
+            Some("banana"),
+            Some("peach"),
+            Some(4),
+            vec!["kiwi", "plum"],
+        ),
+        (
+            "override.conf",
+            184608,
+            Some("apple"),
+            Some("pear"),
+            Some(3),
+            vec!["kiwi", "plum"],
+        ),
+        (
+            "only_other_phase.conf",
+            184609,
+            None,
+            None,
+            None,
+            vec!["plum"],
+        ),
     ] {
-        let rules = engine.load(&source(name)).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let rules = engine
+            .load(&source(name))
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
         let label = label(&rules, id);
         assert_eq!(label.message, message, "{name}");
         assert_eq!(label.logdata, data, "{name}");
         assert_eq!(label.tags, tags, "{name}");
         match severity {
-            Some(n) => assert_eq!(label.effective_severity, Some(&Severity::Numeric(n)), "{name}"),
+            Some(n) => assert_eq!(
+                label.effective_severity,
+                Some(&Severity::Numeric(n)),
+                "{name}"
+            ),
             None => assert_eq!(label.effective_severity, None, "{name}"),
         }
         if name == "explicit.conf" || name == "zero.conf" || name == "override.conf" {
-            assert_eq!(label.severity_origin, RuleSeverityOrigin::Explicit, "{name}");
-            assert_eq!(label.severity, severity.map(Severity::Numeric).as_ref(), "{name}");
+            assert_eq!(
+                label.severity_origin,
+                RuleSeverityOrigin::Explicit,
+                "{name}"
+            );
+            assert_eq!(
+                label.severity,
+                severity.map(Severity::Numeric).as_ref(),
+                "{name}"
+            );
         } else {
             assert_eq!(label.severity, None, "{name}");
         }
         match name {
             "explicit.conf" | "override.conf" => {
-                assert_eq!((label.accuracy, label.maturity), (Some(8), Some(7)), "{name}");
+                assert_eq!(
+                    (label.accuracy, label.maturity),
+                    (Some(8), Some(7)),
+                    "{name}"
+                );
             }
-            "zero.conf" => assert_eq!((label.accuracy, label.maturity), (Some(0), Some(0)), "{name}"),
+            "zero.conf" => assert_eq!(
+                (label.accuracy, label.maturity),
+                (Some(0), Some(0)),
+                "{name}"
+            ),
             _ => assert_eq!((label.accuracy, label.maturity), (None, None), "{name}"),
         }
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/apple"));
@@ -53,7 +124,13 @@ fn native_accepted_plain_configurations_preserve_shared_metadata_and_records() {
         assert_eq!(tx.messages().len(), 1, "{name}");
         assert_eq!(tx.messages()[0].message.as_deref(), message, "{name}");
         assert_eq!(tx.messages()[0].logdata.as_deref(), data, "{name}");
-        if let Some(n) = severity { assert_eq!(tx.messages()[0].severity, Some(Severity::Numeric(n)), "{name}"); }
+        if let Some(n) = severity {
+            assert_eq!(
+                tx.messages()[0].severity,
+                Some(Severity::Numeric(n)),
+                "{name}"
+            );
+        }
     }
 }
 
@@ -65,7 +142,10 @@ fn native_two_phase_fixture_repeats_retained_records_in_fresh_transactions() {
         (184607, 2, "mango", "melon", 2, ["fig", "plum"]),
     ] {
         let label = label(&rules, id);
-        assert_eq!((label.phase, label.message, label.logdata), (phase, Some(msg), Some(data)));
+        assert_eq!(
+            (label.phase, label.message, label.logdata),
+            (phase, Some(msg), Some(data))
+        );
         assert_eq!(label.effective_severity, Some(&Severity::Numeric(severity)));
         assert_eq!(label.severity_origin, RuleSeverityOrigin::PhaseDefault);
         assert_eq!(label.tags, tags);
