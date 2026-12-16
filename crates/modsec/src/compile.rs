@@ -1916,9 +1916,7 @@ pub(super) fn compile(
                         }
                         let normalized = format!("setvar:{expression}");
                         validate_global_assignment_rhs(expression, line, variables)?;
-                        if !raw_value.unwrap_or("").starts_with(['\'', '"'])
-                            && ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
-                        {
+                        if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
                             return Err(LoadError::new(
                                 line,
                                 "unquoted equals in ordinary TX setvar literal value",
