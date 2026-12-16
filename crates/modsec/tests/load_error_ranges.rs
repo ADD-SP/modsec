@@ -1,4 +1,5 @@
 use modsec::Engine;
+use std::error::Error;
 use std::fs;
 
 #[test]
@@ -100,12 +101,43 @@ fn continued_final_action_typo_remains_a_rejection() {
 
 #[test]
 fn component_signature_quote_error_uses_the_front_end_parser_path() {
-    let source = "SecRuleEngine On\nSecComponentSignature \\\n  \"café";
+    let source = "SecRuleEngine On\nSecComponentSignature \\\n  \"fruit";
     let error = Engine.load(source).unwrap_err();
-    assert!(
-        error
-            .to_string()
-            .contains("invalid SecComponentSignature syntax")
-    );
-    assert!(error.diagnostic_range().is_none());
+    assert!(error.source().is_some(), "parser cause is retained");
+    let range = error.diagnostic_range().expect("ASCII source span");
+    assert_eq!(range.start.line, 2);
+    assert_eq!(range.start.byte, 28);
+    assert_eq!(range.end.byte, range.start.byte);
+}
+
+#[test]
+fn recognized_declaration_failures_retain_parser_causes_and_ascii_locations() {
+    for (prefix, malformed) in [
+        ("SecComponentSignature ", "\"fruit"),
+        ("SecRuleUpdateTargetById ", "12 REQUEST_METHOD"),
+        ("SecRuleUpdateActionById ", "12 deny"),
+    ] {
+        let source = format!("SecRuleEngine On\n{prefix}{malformed}");
+        let error = Engine.load(&source).unwrap_err();
+        assert!(error.source().is_some(), "{prefix}: {error}");
+        let range = error.diagnostic_range().expect("parser byte offset");
+        assert_eq!(range.start.line, 2, "{prefix}");
+        let expected_byte = if prefix.contains("Signature") { 28 } else { 27 };
+        assert_eq!(range.start.byte, expected_byte, "{prefix}");
+        assert_eq!(range.start.byte, range.end.byte, "{prefix}");
+    }
+}
+
+#[test]
+fn declaration_eof_offsets_survive_lf_and_crlf_continuations() {
+    for newline in ["\n", "\r\n"] {
+        let source =
+            format!("SecRuleEngine On{newline}SecRuleUpdateTargetById \\\n  12 REQUEST_METHOD");
+        let error = Engine.load(&source).unwrap_err();
+        assert!(error.source().is_some());
+        let range = error.diagnostic_range().expect("continued parser span");
+        assert_eq!(range.start.line, 2);
+        assert_eq!(range.start.byte, 27);
+        assert_eq!(range.end.byte, range.start.byte);
+    }
 }

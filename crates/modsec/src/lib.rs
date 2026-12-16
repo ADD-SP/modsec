@@ -4,6 +4,24 @@
 //! directives using `REQUEST_METHOD`, `@streq`, `id`, `phase:1`, `deny`, and
 //! `status`. Unsupported syntax is rejected rather than ignored.
 //!
+//! # Typed syntax diagnostics
+//!
+//! A malformed recognized declaration exposes its parser error through
+//! `Error::source` and its physical byte location when the source mapping is
+//! unambiguous. Offsets are bytes; multibyte parser-offset correction is
+//! tracked separately.
+//!
+//! ```
+//! use modsec::Engine;
+//! use std::error::Error;
+//! let text = "SecRuleEngine On\nSecRuleUpdateTargetById 12 REQUEST_METHOD";
+//! let error = Engine.load(text).unwrap_err();
+//! assert!(error.source().is_some());
+//! let span = error.diagnostic_range().unwrap();
+//! assert_eq!(span.start.line, 2);
+//! assert!(span.start.byte <= text.len());
+//! ```
+//!
 //! # Borrowed HTTP input
 //!
 //! ```
@@ -296,6 +314,7 @@ pub struct LoadError {
     byte_range: Option<validation::ByteRangeError>,
     kind: LoadErrorKind,
     diagnostic_range: Option<Box<source_map::SourceRange>>,
+    parse_cause: Option<statement::ParseError>,
 }
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -313,6 +332,7 @@ impl LoadError {
             byte_range: None,
             kind: LoadErrorKind::Syntax,
             diagnostic_range: None,
+            parse_cause: None,
         }
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -332,6 +352,7 @@ impl LoadError {
             byte_range: Some(error),
             kind: LoadErrorKind::Syntax,
             diagnostic_range: None,
+            parse_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -360,7 +381,40 @@ impl Error for LoadError {
         self.byte_range
             .as_ref()
             .map(|e| e as &(dyn Error + 'static))
+            .or_else(|| {
+                self.parse_cause
+                    .as_ref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
     }
+}
+
+fn declaration_parse_error(
+    line: usize,
+    text: &str,
+    cause: statement::ParseError,
+    logical: &source_map::SourceMap,
+    origin: Option<&sources::SourceLine>,
+) -> LoadError {
+    let mut error = LoadError::new(line, "invalid declaration syntax");
+    error.parse_cause = Some(cause.clone());
+    if let Some(origin) = origin {
+        let physical = source_map::SourceMap::new(&origin.source);
+        if let Some(original) = physical
+            .logical_lines()
+            .iter()
+            .find(|candidate| candidate.start_byte() == origin.bytes.start)
+        {
+            error.diagnostic_range = original
+                .map_span(cause.offset..cause.offset, &physical)
+                .ok()
+                .map(Box::new);
+        }
+    } else {
+        error.diagnostic_range = logical.range(cause.offset..cause.offset).ok().map(Box::new);
+    }
+    let _ = text;
+    error
 }
 
 /// A transaction execution failure, preserving its typed underlying cause.
@@ -2206,8 +2260,9 @@ impl Engine {
                 continue;
             }
             if keyword.eq_ignore_ascii_case("SecComponentSignature") {
-                let value = statement::parse_component_signature(text)
-                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
+                let value = statement::parse_component_signature(text).map_err(|cause| {
+                    declaration_parse_error(line, text, cause, &source_map, source_line)
+                })?;
                 if value.is_empty() {
                     return Err(LoadError::new(
                         line,
@@ -2651,7 +2706,10 @@ impl Engine {
                 });
                 continue;
             }
-            if let Ok(update) = statement::parse_target_update(text) {
+            if keyword.eq_ignore_ascii_case("SecRuleUpdateTargetById") {
+                let update = statement::parse_target_update(text).map_err(|cause| {
+                    declaration_parse_error(line, text, cause, &source_map, source_line)
+                })?;
                 statements.push(compile::Statement::TargetUpdate {
                     rule_id: update.rule_id,
                     targets: update.targets.trim_matches(['"', '\'']).to_owned(),
@@ -2680,8 +2738,9 @@ impl Engine {
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
-                let update = statement::parse_action_update(text)
-                    .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateActionById syntax"))?;
+                let update = statement::parse_action_update(text).map_err(|cause| {
+                    declaration_parse_error(line, text, cause, &source_map, source_line)
+                })?;
                 statements.push(compile::Statement::ActionUpdate {
                     rule_id: update.rule_id,
                     actions: update.actions.trim_matches('"').to_owned(),
@@ -3028,6 +3087,7 @@ impl Engine {
                             // to their original physical file above. Cross-file mappings
                             // remain unavailable rather than implying a false range.
                             diagnostic_range: error.diagnostic_range,
+                            parse_cause: error.parse_cause,
                             ..error
                         },
                     },
