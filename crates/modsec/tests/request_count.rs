@@ -1246,7 +1246,9 @@ SecRule TX:copy "@ge 0" "id:889004,phase:1,pass,log,msg:copy,logdata:%{tx.copy}"
         b"/basket?guava=green&guava=gold&guava=pink",
     ));
     tx.process_request_headers().unwrap();
-    let data: Vec<_> = tx.messages().iter()
+    let data: Vec<_> = tx
+        .messages()
+        .iter()
         .filter(|m| m.rule_id == 889002)
         .map(|m| m.logdata.as_deref().unwrap_or(""))
         .collect();
