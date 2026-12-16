@@ -38,6 +38,33 @@ fn explicit_evaluations_then_final_logging_run_real_rules_three_times() {
 }
 
 #[test]
+fn repeated_logging_keeps_plural_projection_and_omits_empty_rule_events() {
+    let calls = Calls::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:168504,phase:1,pass,nolog,setvar:TX.fruit_pear=ripe,setvar:TX.fruit_plum=ripe\"\n",
+            "SecRule TX:/^fruit_/ \"@streq ripe\" \"id:168505,phase:5,pass,log,msg:'%{MATCHED_VARS_NAMES}'\"\n",
+            "SecRule TX:fruit_absent \"@streq ripe\" \"id:168506,phase:5,pass,log,msg:'must-not-appear'\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(calls.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+
+    for expected_len in 1..=2 {
+        assert_eq!(tx.evaluate_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), expected_len);
+        assert!(tx.messages().iter().all(|message| message.message.as_deref() == Some("TX:fruit_pear")));
+    }
+    tx.process_logging().unwrap();
+    assert_eq!(tx.messages().len(), 3);
+    assert_eq!(calls.0.lock().unwrap().len(), 3);
+    assert_eq!(tx.tx_get("fruit_pear").unwrap(), Some(&b"ripe"[..]));
+    assert_eq!(tx.tx_get("fruit_plum").unwrap(), Some(&b"ripe"[..]));
+}
+
+#[test]
 fn finalized_logging_cannot_be_reopened() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
