@@ -1,4 +1,4 @@
-revision=a54e417a8bd6d59fd3646cfc8f3c2df4668e626f
+revision=7adffdf911954306e356600e439390bd0f4094cd
 pkg-config=3.0.17
 pkg-config-flags=-I/usr/local/include -lmodsecurity 
 rustc 1.100.1 (20ddd0171 2026-11-25)
