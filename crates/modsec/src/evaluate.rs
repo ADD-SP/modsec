@@ -1540,7 +1540,9 @@ pub(super) fn request_headers(
                         )
                         .map_err(crate::extension::TransformationFailure::into_transaction_error)?
                     } else {
-                        vec![apply_rule_transformations(&bytes, transformations, None)?.into_owned()]
+                        vec![
+                            apply_rule_transformations(&bytes, transformations, None)?.into_owned(),
+                        ]
                     };
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
@@ -1551,8 +1553,12 @@ pub(super) fn request_headers(
                     for transformed in &rounds {
                         let current = match operator {
                             MethodOperator::UnconditionalMatch => true,
-                            MethodOperator::Numeric(operator) => operator.evaluate(transformed, &rhs),
-                            MethodOperator::String(operator) => operator.evaluate(transformed, &rhs),
+                            MethodOperator::Numeric(operator) => {
+                                operator.evaluate(transformed, &rhs)
+                            }
+                            MethodOperator::String(operator) => {
+                                operator.evaluate(transformed, &rhs)
+                            }
                             MethodOperator::Regex { regex, negated, .. } => {
                                 let _ = negated;
                                 regex.is_match(transformed)?
@@ -1564,7 +1570,10 @@ pub(super) fn request_headers(
                     let yes = crate::operators::negate(matched, *negated);
                     (
                         yes,
-                        Some((rounds.last().cloned().unwrap_or_default(), selector.as_bytes().to_vec())),
+                        Some((
+                            rounds.last().cloned().unwrap_or_default(),
+                            selector.as_bytes().to_vec(),
+                        )),
                     )
                 }
                 RuleCondition::IpValue {
