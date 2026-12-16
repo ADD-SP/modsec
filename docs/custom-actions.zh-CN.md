@@ -39,7 +39,7 @@ assert_eq!(tx.labels(), &["rule-9001"]);
 
 ## 借用的请求与阶段视图
 
-可重写 `execute_with_view`（参数化动作可重写 `execute_with_argument_and_view`），接收 `Option<&Request>` 和当前 `defaults::Phase`。默认实现委托给原有 `execute` / `execute_with_argument`，保持既有实现及字面参数校验兼容。请求数据只在同步调用期间以只读借用形式提供，不能保留，也不要求 `'static`。无条件 `SecAction` 没有选中的请求匹配，因此请求视图为 `None`。目前不提供匹配值或链成员身份。否定结果或失败链不会执行动作。这是仅限 Rust 的扩展，不声称与原生实现兼容。
+可重写 `execute_with_view`（参数化动作可重写 `execute_with_argument_and_view`），接收 `Option<&Request>` 和当前 `defaults::Phase`。默认实现委托给原有 `execute` / `execute_with_argument`，保持既有实现及字面参数校验兼容。条件 `SecRule` 匹配后，即使在后续阶段执行动作回调，请求视图仍可用。原始请求输入仅在同步调用期间以只读借用形式提供，不能保留，也不要求 `'static`。无条件 `SecAction` 没有选中的请求匹配，因此不提供请求视图。目前不提供匹配值或链成员身份。否定结果或失败链不会执行动作。这是仅限 Rust 的扩展，不声称与原生实现兼容。
 
 ## 事务局部扩展字节
 

@@ -57,14 +57,25 @@ in_flight.process_response_headers()?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-以下聚焦的编译失败示例分别验证真实限制（借用检查器因注释所述生命周期原因拒绝）：
+丢弃 `Copy` 数组并不能有效验证生命周期：应使用非 `Copy` 的拥有型缓冲区，并让事务持续借用它。对应的正例证明所有者仍有效时同一 API 可成功借用：
+
+```rust
+use modsec::{Engine, Request};
+let rules = Engine.load("SecRuleEngine On")?;
+let body = vec![0_u8, 1];
+let tx = rules.transaction(Request::new("POST").with_request_body(&body));
+assert_eq!(tx.request_body(), Some(body.as_slice()));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+以下聚焦的编译失败示例验证真实限制（非 `Copy` 所有者在仍被借用时失效）：
 
 ```compile_fail
 use modsec::{Engine, Request};
 let rules = Engine.load("SecRuleEngine On")?;
 let tx;
 {
-    let body = [0_u8];
+    let body = vec![0_u8];
     tx = rules.transaction(Request::new("POST").with_request_body(&body));
 }
 tx.request_body(); // 请求字节不能早于事务失效
@@ -74,10 +85,11 @@ tx.request_body(); // 请求字节不能早于事务失效
 use modsec::{Engine, Request};
 let rules = Engine.load("SecRuleEngine On")?;
 let mut tx = rules.transaction(Request::new("GET"));
-let response = [0_u8];
+let response = vec![0_u8];
 tx.attach_response_body(&response)?;
+let tx = tx;
 drop(response);
-tx.response_body(); // 附加字节必须保持有效
+tx.response_body(); // 附加的非 Copy 所有者必须保持有效
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
