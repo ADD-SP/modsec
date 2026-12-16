@@ -13,6 +13,10 @@
 物理输入 `/apple`、`/pear`、`/apple` 依次创建事务。无插桩、网络流量或真实数据。
 精简配置及相同输入分别为 `SEVERITY-UPDATE-EFFECT-001-minimal.conf` 和
 `SEVERITY-UPDATE-EFFECT-001-input.txt`。
+仓库同时保存 C++ 探针、环境记录及未规范化原始输出，均以
+`SEVERITY-UPDATE-EFFECT-001-native.` 为前缀。使用 `c++ -std=c++17`、
+`pkg-config --cflags modsecurity` 和 `pkg-config --libs modsecurity` 编译，然后运行
+`./client input.txt fixtures/*.conf`。
 
 ## 观测
 

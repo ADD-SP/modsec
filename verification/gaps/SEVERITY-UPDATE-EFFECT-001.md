@@ -15,11 +15,19 @@ client with `pkg-config --cflags --libs modsecurity`, then runs all fixture conf
 against the physical `input.txt` (`/apple`, `/pear`, `/apple`). No instrumentation,
 network traffic, or non-synthetic data. The exact minimized config and shared input
 are `SEVERITY-UPDATE-EFFECT-001-minimal.conf` and `...-input.txt`.
+are also preserved in the repository as `SEVERITY-UPDATE-EFFECT-001-native.cpp`,
+`...-native.environment.txt`, and `...-native.raw.txt` (unnormalized outcomes).
+The reproduction compiles with `c++ -std=c++17 $(pkg-config --cflags modsecurity)`
+and `$(pkg-config --libs modsecurity)`, then runs `./client input.txt fixtures/*.conf`.
 
 原版：已安装的公开 ModSecurity 3.0.17，源码归档 SHA-256 如上。原版探针、命令、
 环境和原始输出保存在上述 artifact；恢复后运行 `/tmp/severity-native/run.sh`。
 该命令使用公开 C++ 客户端及 pkg-config 编译，并对同一物理输入依次创建事务。
 无插桩、网络流量或真实数据。
+仓库同时保留原版 C++ 探针、环境记录和未规范化原始结果（文件名
+`SEVERITY-UPDATE-EFFECT-001-native.*`）。使用 `c++ -std=c++17` 和
+`pkg-config --cflags --libs modsecurity` 编译，之后运行
+`./client input.txt fixtures/*.conf`。
 
 ## Observation / 观测
 
