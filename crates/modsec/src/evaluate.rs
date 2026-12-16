@@ -1972,7 +1972,10 @@ pub(super) fn request_headers(
                         Vec::new()
                     };
                     if header_effects.is_empty() {
-                        state.apply_setvar_bytes_with_rule_revision(
+                        apply_assignment(
+                            state,
+                            &rule.assignment_variables,
+                            extension_context,
                             expression,
                             matched
                                 .as_ref()
@@ -2001,7 +2004,10 @@ pub(super) fn request_headers(
                         )?;
                     } else {
                         for effect_context in header_effects {
-                            state.apply_setvar_bytes_with_rule_revision(
+                            apply_assignment(
+                                state,
+                                &rule.assignment_variables,
+                                extension_context,
                                 expression,
                                 Some(effect_context),
                                 Some(request.method()),
@@ -2710,7 +2716,10 @@ pub(super) fn request_headers(
                                         .map_err(StateError::from)?;
                                     continue;
                                 }
-                                state.apply_setvar_bytes_with_rule_revision(
+                                apply_assignment(
+                                    state,
+                                    &rule.assignment_variables,
+                                    extension_context,
                                     expression,
                                     Some((matched_value.as_slice(), matched_name.as_slice())),
                                     Some(request.method()),
@@ -2900,7 +2909,10 @@ pub(super) fn request_headers(
                                     Vec::new()
                                 };
                                 if header_effects.is_empty() {
-                                    state.apply_setvar_bytes_with_rule_revision(
+                                    apply_assignment(
+                                        state,
+                                        &rule.assignment_variables,
+                                        extension_context,
                                         expression,
                                         matched.as_ref().map(|(value, name)| {
                                             (value.as_slice(), name.as_slice())
@@ -2929,7 +2941,10 @@ pub(super) fn request_headers(
                                     )?;
                                 } else {
                                     for context in header_effects {
-                                        state.apply_setvar_bytes_with_rule_revision(
+                                        apply_assignment(
+                                            state,
+                                            &rule.assignment_variables,
+                                            extension_context,
                                             expression,
                                             Some(context),
                                             Some(request.method()),
@@ -3543,6 +3558,69 @@ fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow
     }
 }
 
+/// Dispatch each effective assignment at its existing execution slot, including
+/// repeated candidate slots. Provider data is never reparsed as action syntax.
+#[allow(clippy::too_many_arguments)]
+fn apply_assignment(
+    state: &mut crate::state::TransactionState,
+    providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
+    extension_context: &crate::ExtensionContext,
+    expression: &[u8],
+    matched: Option<(&[u8], &[u8])>,
+    request_method: Option<&[u8]>,
+    request: Option<&Request<'_>>,
+    macro_context: crate::state::AssignmentMacroContext<'_>,
+) -> Result<(), TransactionError> {
+    if expression
+        .get(..10)
+        .is_some_and(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
+        && !providers.is_empty()
+        && let Some(separator) = expression.iter().position(|b| *b == b'=')
+    {
+        let rhs = &expression[separator + 1..];
+        if let Some(selector) = rhs.strip_prefix(b"%{").and_then(|s| s.strip_suffix(b"}"))
+            && let Ok(selector) = std::str::from_utf8(selector)
+            && let Some(provider) = providers.get(&selector.to_ascii_uppercase())
+        {
+            let request = request.ok_or_else(|| {
+                StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
+            })?;
+            let values = provider
+                .try_resolve_borrowed_values_with_context(
+                    selector.to_ascii_uppercase().as_bytes(),
+                    request,
+                    extension_context,
+                )
+                .map_err(TransactionError::Variable)?;
+            let value = match values {
+                Some(values) if values.len() > 1 || values.iter().any(|v| v.key.is_some()) => {
+                    return Err(TransactionError::Variable(crate::VariableError::new(
+                        crate::RegisteredAssignmentShapeError,
+                    )));
+                }
+                Some(mut values) => values
+                    .pop()
+                    .map(|v| v.value.into_owned())
+                    .unwrap_or_default(),
+                None => Vec::new(),
+            };
+            let name = std::str::from_utf8(&expression[7..separator]).map_err(|_| {
+                StateError::InvalidName(String::from_utf8_lossy(expression).into_owned())
+            })?;
+            state.set_resolved_rule_bytes(name, value)?;
+            return Ok(());
+        }
+    }
+    state.apply_setvar_bytes_with_rule_revision(
+        expression,
+        matched,
+        request_method,
+        request,
+        macro_context,
+    )?;
+    Ok(())
+}
+
 fn expand_registered_logdata(
     input: &[u8],
     providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
@@ -3644,6 +3722,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
@@ -3680,6 +3759,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
@@ -3716,6 +3796,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
@@ -3886,6 +3967,7 @@ mod tests {
             message: None,
             action_update_message: None,
             logdata: None,
+            assignment_variables: Default::default(),
             logdata_variables: Default::default(),
             action_update_logdata: None,
             tags: Vec::new(),
