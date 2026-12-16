@@ -78,3 +78,93 @@ fn completed_chain_retains_registered_message_and_keyed_logdata() {
     assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit pear"));
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some("kind=pear"));
 }
+
+#[test]
+fn retained_chain_uses_child_template_and_resolves_only_after_full_match() {
+    use modsec::CustomVariableValue;
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    #[derive(Debug)]
+    struct Fruit(Arc<AtomicUsize>);
+    impl Variable for Fruit {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            None
+        }
+        fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            (selector == b"FRUIT").then(|| {
+                vec![CustomVariableValue {
+                    key: None,
+                    value: b"plum".to_vec(),
+                }]
+            })
+        }
+    }
+    let calls = Arc::new(AtomicUsize::new(0));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", Fruit(calls.clone()))
+        .unwrap();
+    let rules = Engine.load_with_config(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD @streq GET \"id:8911,phase:1,pass,log,msg:'starter=%{FRUIT}',chain\"\n",
+        "SecRule REQUEST_URI @streq /pear \"\"\n",
+    ), &config).unwrap();
+    let mut miss = rules.transaction(Request::with_uri(b"GET", b"/other"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(miss.messages().is_empty());
+    assert_eq!(
+        calls.load(Ordering::SeqCst),
+        0,
+        "later-link miss must stay lazy"
+    );
+    let mut hit = rules.transaction(Request::with_uri(b"GET", b"/pear"));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(hit.messages().len(), 1);
+    assert_eq!(hit.messages()[0].rule_id, 8911);
+    assert_eq!(hit.messages()[0].message.as_deref(), Some("starter=plum"));
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/other"));
+    fresh.process_request_headers().unwrap();
+    assert!(fresh.messages().is_empty());
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn retained_chain_preserves_empty_and_non_utf8_provider_bytes() {
+    use modsec::CustomVariableValue;
+    #[derive(Debug)]
+    struct Bytes;
+    impl Variable for Bytes {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            None
+        }
+        fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+            match selector {
+                b"FRUIT" => Some(vec![CustomVariableValue {
+                    key: None,
+                    value: b"\xffpear".to_vec(),
+                }]),
+                b"FRUIT:EMPTY" => Some(vec![CustomVariableValue {
+                    key: Some(b"empty".to_vec()),
+                    value: Vec::new(),
+                }]),
+                _ => None,
+            }
+        }
+    }
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Bytes).unwrap();
+    let rules = Engine.load_with_config(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD @streq GET \"id:8912,phase:1,pass,log,msg:'%{FRUIT}',logdata:'[%{FRUIT:empty}]',chain\"\n",
+        "SecRule REQUEST_URI @streq /pear \"\"\n"
+    ), &config).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/pear"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("�pear"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("[]"));
+}
