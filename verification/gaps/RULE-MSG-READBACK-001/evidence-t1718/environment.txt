@@ -1,0 +1,25 @@
+UTC 2026-12-16T09:09:13Z
+Linux x86_64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+VERSION_ID="13"
+ID=debian
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+Archive SHA256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+Resolved library
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007eba21ce7000)
+Reference configure flags
+  $ ./configure --prefix=/usr/local --disable-static
+Native license
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+Local published notice matches
+32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]

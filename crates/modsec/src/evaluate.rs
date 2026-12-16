@@ -1938,7 +1938,13 @@ pub(super) fn request_headers(
                                     != Some(crate::EnrolledRuleKind::SecAction))
                                 .then(|| rule.message.as_deref().map(str::as_bytes))
                                 .flatten(),
-                                rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                // SecAction's RULE metadata readback differs from an
+                                // ordinary SecRule: its logdata declaration is not
+                                // exposed to setvar RHS expansion.
+                                rule_logdata: (rule.inventory_kind
+                                    != Some(crate::EnrolledRuleKind::SecAction))
+                                .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                .flatten(),
                                 rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                 rule_id: Some(rule.id),
                                 duration_start: Some(process_cpu_start),
@@ -1957,7 +1963,10 @@ pub(super) fn request_headers(
                                         != Some(crate::EnrolledRuleKind::SecAction))
                                     .then(|| rule.message.as_deref().map(str::as_bytes))
                                     .flatten(),
-                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                    rule_logdata: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                    .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
                                     duration_start: Some(process_cpu_start),
@@ -2611,7 +2620,10 @@ pub(super) fn request_headers(
                                         != Some(crate::EnrolledRuleKind::SecAction))
                                     .then(|| rule.message.as_deref().map(str::as_bytes))
                                     .flatten(),
-                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                    rule_logdata: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                    .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
                                     duration_start: Some(process_cpu_start),
@@ -2790,7 +2802,10 @@ pub(super) fn request_headers(
                                             != Some(crate::EnrolledRuleKind::SecAction))
                                         .then(|| rule.message.as_deref().map(str::as_bytes))
                                         .flatten(),
-                                        rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                        rule_logdata: (rule.inventory_kind
+                                            != Some(crate::EnrolledRuleKind::SecAction))
+                                        .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                        .flatten(),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
                                         duration_start: Some(process_cpu_start),
@@ -2809,10 +2824,10 @@ pub(super) fn request_headers(
                                                 != Some(crate::EnrolledRuleKind::SecAction))
                                             .then(|| rule.message.as_deref().map(str::as_bytes))
                                             .flatten(),
-                                            rule_logdata: rule
-                                                .logdata
-                                                .as_deref()
-                                                .map(str::as_bytes),
+                                            rule_logdata: (rule.inventory_kind
+                                                != Some(crate::EnrolledRuleKind::SecAction))
+                                            .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                            .flatten(),
                                             rule_revision: rule
                                                 .revision
                                                 .as_deref()

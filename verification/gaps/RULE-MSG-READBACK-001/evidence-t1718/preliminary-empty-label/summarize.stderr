@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/t1718/summarize.py", line 10, in <module>
+    assert int(load.split()[1])>0, (spec,load)
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'file': 'action-RULE_dot_logdata-empty_label.conf', 'kind': 'action', 'member': 'logdata', 'selector': 'RULE.logdata', 'state': 'empty_label'}, 'LOAD -1 52756c6573206572726f722e2046696c653a202f746d702f74313731382f66697874757265732f616374696f6e2d52554c455f646f745f6c6f67646174612d656d7074795f6c6162656c2e636f6e662e204c696e653a20332e20436f6c756d6e3a20392e2073796e746178206572726f722c20756e657870656374656420434f4e4649475f4449525f5345435f414354494f4e20')
