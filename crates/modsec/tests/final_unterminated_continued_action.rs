@@ -407,3 +407,25 @@ fn terminal_message_recovery_does_not_apply_with_a_final_newline_or_following_ru
         [Some("pear")]
     );
 }
+
+#[test]
+fn included_terminal_label_uses_parent_physical_line_ending() {
+    let fixture = Fixture::new();
+    let child = fixture.0.join("fruit.conf");
+    let root = fixture.0.join("root.conf");
+    let child_text = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n \"@streq GET\" \"id:91305,phase:1,pass,log,msg:'bilberry-7!\"";
+    fs::write(&child, child_text.as_bytes()).unwrap();
+
+    for ending in ["", "\n", "\r\n"] {
+        fs::write(&root, format!("Include {}{ending}", child.display())).unwrap();
+        let rules = Engine.load_file(&root).expect("included terminal label loads");
+        let mut hit = rules.transaction(Request::new("GET"));
+        assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+        let expected = format!("bilberry-7!\"{ending}");
+        assert_eq!(hit.messages().len(), 1);
+        assert_eq!(hit.messages()[0].message.as_deref(), Some(expected.as_str()));
+        let mut miss = rules.transaction(Request::new("POST"));
+        assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(miss.messages().is_empty());
+    }
+}
