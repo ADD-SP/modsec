@@ -216,21 +216,27 @@ def project(discovery, outcomes, bindings=None):
                 valid = False
                 expected_bytes = actual_bytes = None
             target["actual_output_hex"] = actual_bytes.hex() if measured_valid else None
-            target["actual_equality"] = (actual_bytes == expected_bytes) if valid and expected_bytes is not None else None
+            comparison_expected = source_expected_bytes if source_expected_bytes is not None else expected_bytes
+            target["actual_equality"] = (actual_bytes == comparison_expected) if measured_valid and comparison_expected is not None else None
             target["assertion"] = side.get("assertion")
             # The producer's assertion channel is independently attested. A
             # disagreement cannot invalidate captured output bytes, but must
             # not be silently presented as a trustworthy assertion.
-            target["producer_assertion_valid"] = (None if not expectation_valid else producer_assertion_valid and
-                (side.get("actual_equals_expected") is None or
-                 (expected_bytes is not None and side.get("actual_equals_expected") is
-                  (actual_bytes == expected_bytes))))
-            if target["producer_assertion_valid"] is False:
+            # Distinguish an intrinsically unassertable fixture expectation
+            # from a broken byte attestation for a fixture that is assertable.
+            # Only the latter makes this row unreliable; neither erases the
+            # independently measured bytes or their direct comparison.
+            source_expectation_assertable = source_expected_bytes is not None
+            if source_expectation_assertable:
+                target["producer_assertion_valid"] = (producer_assertion_valid and
+                    expected_bytes is not None and
+                    side.get("actual_equals_expected") is (actual_bytes == expected_bytes) and
+                    side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
+            if source_expectation_assertable and target["producer_assertion_valid"] is False:
                 valid = False
                 target["measured_output_hex"] = actual_bytes.hex() if measured_valid else None
                 target["measured_output_valid"] = measured_valid
                 target["actual_output_hex"] = actual_bytes.hex() if measured_valid else None
-                target["actual_equality"] = None
         else:
             source_case = source.get("case") or {}
             raw_expected = source_case.get("ret") if isinstance(source_case, dict) else None
