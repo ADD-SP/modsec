@@ -5690,11 +5690,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
             }
         } else {
             match (query_arguments, body_arguments.as_deref()) {
-                (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+                // Explicit host descriptors are authoritative, even when the
+                // supplied slice is empty. Raw body parsing remains available
+                // as a fallback when no host form source was supplied.
+                (Some(query), Some(body)) if request.form_arguments().is_none() => {
+                    request.with_argument_sources(Some(query), Some(body))
+                }
+                (Some(query), Some(_body)) => {
+                    request.with_argument_sources(Some(query), request.form_arguments())
+                }
                 (Some(query), None) => {
                     request.with_argument_sources(Some(query), self.request.form_arguments())
                 }
-                (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+                (None, Some(body)) if request.form_arguments().is_none() => {
+                    request.with_argument_sources(None, Some(body))
+                }
+                (None, Some(_body)) => {
+                    request.with_argument_sources(None, request.form_arguments())
+                }
                 (None, None) => request,
             }
         };
