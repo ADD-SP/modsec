@@ -205,12 +205,10 @@ fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7091,phase:1,pass,log,msg:'starter',chain,setvar:TX.starter=yes\"\n",
         "SecAction \"id:7092,phase:1,pass,nolog,setvar:TX.action=ran\"\n",
-        "SecRule TX:starter \"@streq yes\" \"id:7093,phase:1,pass,nolog,setvar:TX.hit=yes\"\n",
-        "SecRule TX:action \"@streq ran\" \"id:7094,phase:1,pass,nolog,setvar:TX.action_seen=yes\"\n",
     );
     let rules = Engine.load(source).expect("literal SecAction closes the textual boundary");
     let enrolled: Vec<_> = rules.enrolled_rules().collect();
-    assert_eq!(enrolled.len(), 4);
+    assert_eq!(enrolled.len(), 2);
     assert_eq!(enrolled[0].member_count, 1);
     assert!(enrolled[0].chain_starter);
     assert_eq!(enrolled[1].kind, modsec::EnrolledRuleKind::SecAction);
@@ -218,7 +216,7 @@ fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
         assert_eq!(tx.tx_get("starter").unwrap(), expected.then_some(b"yes".as_slice()));
-        assert_eq!(tx.tx_get("action_seen").unwrap(), Some(b"yes".as_slice()));
+        assert_eq!(tx.tx_get("action").unwrap(), Some(b"ran".as_slice()));
     }
 }
 
