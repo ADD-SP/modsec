@@ -17,3 +17,12 @@ Both producers preserve supported siblings around one unsupported declared opera
 ## Explicit snapshot callable
 
 `fruit_operator_batch.measure(snapshots)` is also callable by local QA with a mapping of synthetic relative names to immutable `bytes`. It creates a fresh temporary aggregate, runs actual declaration discovery/digest binding, and feeds the projected declaration inputs to both existing producers and comparison. Multiple sources, original per-file ordinals, unsupported siblings, actual-vs-expected assertions, and source validation remain in scope. Inputs are limited to local synthetic fruit-labeled operator/transformation JSON; this is not a general runner, corpus execution, security-input test, or coverage claim. The no-argument legacy KAT remains available.
+
+Transformation evidence distinguishes producer output from fixture assertions. The native producer's raw result for the unknown name and Rust's `unsupported_transformation` are retained independently; in the tested unknown-name KAT, native reports an unchanged output while Rust explicitly reports unsupported. Neither side is rewritten to agree with the other. Any valid native `ERROR` is likewise retained as a reason-coded unavailable result, not successful transformed bytes. Missing `output`, an explicitly empty output, and a deliberately incorrect output are separately exercised. The original discovery ledger retains every source position and digest.
+
+Reproduce the real producer path and its sibling/expectation checks with:
+
+```sh
+python3 -m unittest verification.unit-inventory.test_fruit_operator_batch
+python3 -m py_compile verification/unit-inventory/fruit_operator_batch.py verification/unit-inventory/project_outcomes.py
+```
