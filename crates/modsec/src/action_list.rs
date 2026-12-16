@@ -63,6 +63,7 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
         let offset = e.location.offset.min(source.len());
         ParseError { offset }
     })?;
+    let mut previous_open_setvar = false;
     spans
         .into_iter()
         .map(|(start, end)| {
@@ -71,10 +72,26 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
             let lead = raw.len() - raw.trim_start().len();
             let begin = start + lead;
             let finish = begin + trim.len();
-            let (name, argument) = match trim.find(':') {
+            let (name, mut argument) = match trim.find(':') {
                 Some(colon) => (trim[..colon].trim(), Some(trim[colon + 1..].trim())),
                 None => (trim, None),
             };
+            let is_setvar = name.eq_ignore_ascii_case("setvar");
+            // Native's setvar quote state crosses its comma delimiter: when
+            // the next action is another setvar, the closing quote belongs to
+            // that carried state, not to the assignment value. Other action
+            // values (notably msg/tag) retain their own quote semantics.
+            if previous_open_setvar && is_setvar {
+                if let Some(value) = argument.as_mut() {
+                    if value.ends_with('\'') {
+                        *value = &value[..value.len() - 1];
+                    }
+                }
+            }
+            previous_open_setvar = is_setvar
+                && trim
+                    .split_once(':')
+                    .is_some_and(|(_, value)| value.trim().starts_with('\'') && !value.trim().ends_with('\''));
             let argument_has_leading_whitespace = trim.find(':').is_some_and(|colon| {
                 trim[colon + 1..]
                     .chars()

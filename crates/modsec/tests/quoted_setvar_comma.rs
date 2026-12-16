@@ -2,13 +2,17 @@ use modsec::Engine;
 
 #[test]
 fn comma_in_quoted_setvar_is_an_action_separator_and_keeps_adjacent_assignment() {
-    Engine.load(concat!(
+    let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:274100,phase:1,pass,nolog,setvar:'TX.label=Quince,setvar:TX.after=Pear\"\n",
         "SecRule TX.label \"@streq Quince\" \"id:274101,phase:1,deny,status:451\"\n",
         "SecRule TX.label \"@streq Fig\" \"id:274102,phase:1,deny,status:452\"\n",
         "SecRule TX.after \"@streq Pear\" \"id:274103,phase:1,deny,status:453\"\n",
     )).unwrap();
+    let mut tx = rules.transaction(modsec::Request::with_uri(b"GET", b"/"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("label").unwrap().as_deref(), Some(b"Quince".as_slice()));
+    assert_eq!(tx.tx_get("after").unwrap().as_deref(), Some(b"Pear".as_slice()));
     assert!(Engine.load("SecRuleEngine On\nSecAction \"id:274104,phase:1,pass,nolog,setvar:'TX.label=Quince,Fig'\"\n").is_err());
 }
 
