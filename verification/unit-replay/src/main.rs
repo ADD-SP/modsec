@@ -143,13 +143,14 @@ fn process_line(line: &str) -> String {
 fn main() {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--stage") {
-        let (profile, evidence) = match args.as_slice() {
-            [_] => (None, false),
+        let (profile, evidence, retained_v1) = match args.as_slice() {
+            [_] => (None, false, false),
+            [_, flag] if flag == "--retain-v1" => (None, false, true),
             [_, flag, root] if flag == "--file-profile" => {
-                (Some(std::path::PathBuf::from(root)), false)
+                (Some(std::path::PathBuf::from(root)), false, false)
             }
             [_, flag, root] if flag == "--file-evidence" => {
-                (Some(std::path::PathBuf::from(root)), true)
+                (Some(std::path::PathBuf::from(root)), true, false)
             }
             _ => {
                 eprintln!(
@@ -158,7 +159,7 @@ fn main() {
                 std::process::exit(2);
             }
         };
-        if !run_stage_stream(profile, evidence) {
+        if !run_stage_stream(profile, evidence, retained_v1) {
             std::process::exit(2);
         }
         return;
@@ -195,7 +196,7 @@ struct StageFrame {
     response_body: Option<Vec<u8>>,
 }
 
-fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool {
+fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool, retained_v1: bool) -> bool {
     use modsec::{Engine, Header, Request};
     let stdin = io::stdin();
     let mut rules = None;
@@ -613,6 +614,22 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                 "RETAIN\t{id}\tLOGGING\trust.message_contexts.transaction_id\t{}\t{}\t{}\t{message_hex}",
                 context.transaction_id, m.rule_id, context.phase
             );
+        }
+        if retained_v1 {
+            // Versioned opt-in: `-` is absent; empty hex is present-empty.
+            // Values come from the indexed public byte getters, never Debug/display.
+            let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            for (position, message) in tx.messages().iter().enumerate() {
+                let context = &tx.message_contexts()[position];
+                let optional = |value: Option<&[u8]>| value.map(hex).unwrap_or_else(|| "-".to_owned());
+                let tags = tx.message_tag_bytes(position)
+                    .map(|items| items.iter().map(|tag| hex(tag)).collect::<Vec<_>>().join(","))
+                    .unwrap_or_else(|| "-".to_owned());
+                println!("RETAINV1\t{id}\t{position}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    context.transaction_id, message.rule_id, context.phase,
+                    optional(tx.message_text_bytes(position)),
+                    optional(tx.message_logdata_bytes(position)), tags);
+            }
         }
     }
     !stage_failed
