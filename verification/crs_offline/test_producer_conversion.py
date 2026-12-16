@@ -18,6 +18,9 @@ def bind_synthetic_load_receipts(rows, inv):
     stages = inv["files"][0]["tests"][0]["stages"]
     profile = {"logical_profile": "fruit", "sha256": "fruit-profile"}
     for row in rows:
+        # Test-only synthetic observed startup facts; legacy transcript formats
+        # do not claim to have measured these themselves.
+        row["startup_observations"] = [["ENGINE_STATE", "On"]]
         producer = row["producer"]
         declaration = stages[row["stage_ordinal"]]["load_identity"][producer]
         row["transaction_association"] = {
@@ -100,6 +103,8 @@ class ProducerConversionTests(unittest.TestCase):
     def test_native_current_emissions_and_association_rejections(self):
         rows=convert_native(native_current([[41], []]), SOURCE)
         self.assertEqual([r["actual_ordered_ids"] for r in rows], [[41], []])
+        self.assertEqual(rows[0]["startup_observations"],
+                         [["ENGINE_STATE", "Enabled"], ["BOUND_ENGINE_STATE", "Enabled"]])
         callback = native_current([[41]]).replace("load\t0\n", "load\t0\nlog\t41\tphase=1\ttx=fruit1\tbytes=6672756974\n")
         row = convert_native(callback, SOURCE)[0]
         self.assertEqual(row["callback_logs"], [{"rule_id":41,"phase":1,"transaction_id":"fruit1","message_hex":"6672756974"}])

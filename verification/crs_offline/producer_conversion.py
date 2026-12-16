@@ -261,6 +261,10 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         output.append({**_identity(source,n-1,"native"), "logging_completed": True,
                        "native_stage_boundary": True,"stored_channel_observed":True,
                        "actual_ordered_ids":ids[n],"phase_results":phase_results[n],
+                       # Retain observed startup facts as their own channel; a
+                       # later supplied load receipt must agree with these.
+                       "startup_observations": [["ENGINE_STATE", engine_states[n][1]],
+                                                ["BOUND_ENGINE_STATE", bound_states[n][2]]],
                        "callback_logs":callbacks,"status":"complete"})
     return output
 

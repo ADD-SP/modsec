@@ -24,6 +24,7 @@ def observation(producer, stage, ids):
             "stage_ordinal": stage, "producer": producer,
             "logging_completed": True, "native_stage_boundary": True,
             "stored_channel_observed": True, "actual_ordered_ids": ids,
+            "startup_observations": [["ENGINE_STATE", "On"]],
             "transaction_association": {"load_instance": f"{producer}:fruit:load-0",
                                         "profile_identity": profile,
                                         "startup_observations": [["ENGINE_STATE", "On"]]},
@@ -104,7 +105,7 @@ class PairedReportTests(unittest.TestCase):
                 replay = {"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
                     "ordinal": 0, "callback_observation": "registered", "native_output": "raw transcript",
                     "native_returncode": 0, "transaction_association": observation("native", 0, [41])["transaction_association"], "stage_observations": [{"stage": 1,
-                    "logging_completed": True, "logging_outcome": outcome,
+                    "logging_completed": True, "startup_observations": [["ENGINE_STATE", "On"]], "logging_outcome": outcome,
                     "logging_marker_status": marker_status, "stage_boundary": True,
                     "stored_channel_observed": True, "observed_log_ids": [41]}]}
                 record = native_observations(replay)[0]
@@ -118,7 +119,7 @@ class PairedReportTests(unittest.TestCase):
         native = native_observations({"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
             "ordinal": 0, "callback_observation": "registered", "native_output": "raw",
             "native_returncode": 0, "transaction_association": observation("native", 0, [41])["transaction_association"], "stage_observations": [{"stage": 1,
-                "logging_completed": True, "stage_boundary": True,
+                "logging_completed": True, "startup_observations": [["ENGINE_STATE", "On"]], "stage_boundary": True,
                 "stored_channel_observed": True, "observed_log_ids": [41, 41],
                 "native_result": "0"}]})
         rust = rust_observations({"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0},
@@ -127,7 +128,9 @@ class PairedReportTests(unittest.TestCase):
              "actual_ordered_ids": []}]})
         result = paired_report(inventory(), native, rust)
         self.assertEqual(result["rows"][0]["native"][0]["actual_ordered_ids"], [41, 41])
-        self.assertEqual(result["rows"][0]["rust"][0]["actual_ordered_ids"], [])
+        # The supplied load receipt is not itself observed startup evidence;
+        # without producer-side facts the report must withhold comparison.
+        self.assertIsNone(result["rows"][0]["rust"][0]["actual_ordered_ids"])
         self.assertEqual(result["rows"][0]["native"][0]["raw"]["callback_observation"], "registered")
         self.assertEqual(result["rows"][0]["rust"][0]["raw"]["raw_output"], "rust raw")
 
