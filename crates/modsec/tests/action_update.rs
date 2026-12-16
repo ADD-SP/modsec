@@ -1,4 +1,4 @@
-use modsec::{Engine, Request};
+use modsec::{Engine, Header, Request};
 
 #[test]
 fn empty_tx_assignment_continues_without_creating_a_member() {
@@ -75,6 +75,50 @@ fn conditional_empty_tx_assignment_miss_hit_and_nonempty_control() {
         [99921, 99922]
     );
     assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"apple".as_slice()));
+}
+
+#[test]
+fn matching_collection_rule_empty_tx_assignment_is_a_noop() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:Fruit \"@streq pear\" \"id:99930,phase:1,pass,log,msg:'header-match',setvar:TX.=apple\"\n",
+            "SecAction \"id:99931,phase:1,pass,log,msg:'following'\"\n",
+            "SecRule &TX:fruit \"@eq 0\" \"id:99932,phase:1,pass,log,msg:'fruit-count-zero'\"\n",
+            "SecRule TX:fruit \"@streq apple\" \"id:99933,phase:1,pass,log,msg:'unexpected-fruit'\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Fruit",
+        value: b"pear",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [99930, 99931, 99932]
+    );
+    assert_eq!(tx.tx_get("fruit").unwrap(), None);
+}
+
+#[test]
+fn chained_member_empty_tx_assignment_is_a_noop() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99940,phase:1,pass,log,msg:'chain-start',chain\"\n",
+            "SecRule REQUEST_URI \"@streq /fruit\" \"setvar:TX.=apple\"\n",
+            "SecAction \"id:99941,phase:1,pass,log,msg:'following'\"\n",
+            "SecRule &TX:fruit \"@eq 0\" \"id:99942,phase:1,pass,log,msg:'fruit-count-zero'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [99940, 99941, 99942]
+    );
+    assert_eq!(tx.tx_get("fruit").unwrap(), None);
 }
 
 #[test]

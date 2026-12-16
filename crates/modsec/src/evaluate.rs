@@ -1888,9 +1888,6 @@ pub(super) fn request_headers(
                         Vec::new()
                     };
                     if header_effects.is_empty() {
-                        if is_empty_tx_member_assignment(expression) {
-                            continue;
-                        }
                         state.apply_setvar_bytes_with_rule_revision(
                             expression,
                             matched
@@ -2272,13 +2269,6 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
-                    if expression
-                        .get(..7)
-                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
-                        && is_empty_tx_member_assignment(&expression[7..])
-                    {
-                        continue;
-                    }
                     // TX scalar assignments may consume the currently selected
                     // GLOBAL member, as used by ordinary message/readback rules.
                     if let Some(rest) = expression
@@ -2714,14 +2704,6 @@ pub(super) fn request_headers(
                                 Vec::new()
                             };
                             if header_effects.is_empty() {
-                                // v3.0.17 accepts an ordinary empty TX member in
-                                // rule setvar syntax, but does not create a TX
-                                // entry for it. Keep this rule-level no-op here:
-                                // the public TransactionState API deliberately
-                                // continues to reject empty names.
-                                if is_empty_tx_member_assignment(expression) {
-                                    continue;
-                                }
                                 state.apply_setvar_bytes_with_rule_revision(
                                     expression,
                                     matched
@@ -3305,17 +3287,6 @@ pub(super) fn request_headers(
         }
     }
     Ok(Outcome::Continue)
-}
-
-fn is_empty_tx_member_assignment(expression: &[u8]) -> bool {
-    let Some(rest) = expression
-        .get(..3)
-        .filter(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
-        .map(|_| &expression[3..])
-    else {
-        return false;
-    };
-    rest.first() == Some(&b'=')
 }
 
 fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow::Cow<'a, [u8]> {
