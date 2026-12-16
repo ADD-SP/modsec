@@ -187,7 +187,13 @@ class ProducerConversionTests(unittest.TestCase):
 
         native_text = native_run.stdout.decode("utf-8")
         source = {"path": "fruit.conf", "sha256": hashlib.sha256(rules).hexdigest(), "ordinal": 0}
-        native_rows = convert_native_retained_fixture(native_text, source)
+        # Exercise the existing public conversion route, not a fixture-only
+        # alternate path; it validates the native producer's own record shape.
+        native_rows = convert_native(native_text, source)
+        self.assertTrue(all(row["logging_completed"] and row["native_stage_boundary"] and
+                            row["stored_channel_observed"] for row in native_rows))
+        self.assertEqual(native_rows[0]["observed_return_codes"],
+                         {"URI": 1, "HEADERS": 1, "LOGGING": 1})
         native_stages = [row["stored_messages"] for row in native_rows]
         self.assertEqual([[m["rule_id"] for m in stage] for stage in native_stages],
                          [[73021, 73022], []])
@@ -261,11 +267,15 @@ class ProducerConversionTests(unittest.TestCase):
     def test_native_fixture_adapter_rejects_malformed_and_missing_shape(self):
         from pathlib import Path
         raw = (Path(__file__).with_name("fixtures") / "retained-fruit" / "native.stdout").read_text()
+        wrong_count = raw.replace("SNAPSHOT\t0\tLOGGING\t3137393734343737343631392e393234363239\t2",
+                                  "SNAPSHOT\t0\tLOGGING\t3137393734343737343631392e393234363239\t3")
         for broken in (raw.replace("\t2\t6672756974\t6672756974", "\t3\t6672756974\t6672756974", 1),
                        raw.replace("SNAPSHOT\t0\tLOGGING\t", "SNAPSHOT\t0\tNOLOG\t", 1),
-                       raw.replace("MESSAGE\t0\tLOGGING\t0", "MESSAGE\t0\tLOGGING\t1", 1)):
+                       raw.replace("MESSAGE\t0\tLOGGING\t0", "MESSAGE\t0\tLOGGING\t1", 1),
+                       wrong_count,
+                       raw.replace("RETURN\t1\tLOGGING\t1", "RETURN\t1\tLOGGING\t-1")):
             with self.subTest(broken=broken[-80:]), self.assertRaises(ValueError):
-                convert_native_retained_fixture(broken, SOURCE)
+                convert_native(broken, SOURCE)
     def test_legacy_rust_report_schema_is_unchanged_without_opt_in_channel(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]

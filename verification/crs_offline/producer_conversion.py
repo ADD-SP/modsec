@@ -89,6 +89,10 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
     legacy format. Current PHASE/TX output is not reduced to that projection.
     """
     lines = _framed(raw)
+    # The fixed public-API retained-message producer has its own strict wire
+    # shape, but shares this public conversion entry point and downstream rows.
+    if lines and lines[0].startswith("VERSION\tModSecurity v3.0.17"):
+        return convert_native_retained_fixture(raw, source)
     if not lines or lines[0] != "log_callback\tregistered" or len(lines) < 2:
         raise ValueError("missing native callback registration framing")
     load = lines[1].split("\t")
@@ -183,17 +187,31 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
         raise ValueError("invalid native load receipt")
     stages: dict[int, dict[str, Any]] = {}
     transactions: dict[int, str] = {}
+    returns: dict[int, dict[str, int]] = {}
     for line in lines[2:]:
         f = line.split("\t")
         try:
             if f[0] == "TX" and len(f) == 6:
                 n = int(f[1]); txid = f[2]
                 if n != len(transactions) or n in transactions or not txid or len(txid) % 2 or any(c not in "0123456789abcdef" for c in txid): raise ValueError()
+                for value in f[3:]:
+                    if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
                 transactions[n] = txid
-                stages[n] = {"messages": [], "logging": False}
+                stages[n] = {"messages": [], "snapshots": {}, "logging": False}
+                returns[n] = {}
+            elif f[0] == "ENGINE_STATE" and len(f) == 3:
+                n, state = int(f[1]), int(f[2])
+                if n not in stages or state not in {0, 1, 2} or stages[n].get("engine_state") is not None: raise ValueError()
+                stages[n]["engine_state"] = state
+            elif f[0] == "RETURN" and len(f) == 4:
+                n, result = int(f[1]), int(f[3]); phase = f[2]
+                if n not in stages or phase not in {"URI", "HEADERS", "LOGGING"} or result < 0 or phase in returns[n]: raise ValueError()
+                returns[n][phase] = result
             elif f[0] == "SNAPSHOT" and len(f) == 5:
                 n = int(f[1]); phase = f[2]; txid = f[3]; count = int(f[4])
                 if n not in stages or txid != transactions[n] or phase not in {"HEADERS", "LOGGING"} or count < 0: raise ValueError()
+                if phase in stages[n]["snapshots"]: raise ValueError()
+                stages[n]["snapshots"][phase] = count
                 if phase == "LOGGING":
                     if stages[n]["logging"]: raise ValueError()
                     stages[n]["logging"] = True
@@ -208,13 +226,20 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
             else: raise ValueError()
         except (ValueError, IndexError) as exc:
             raise ValueError("malformed native retained fixture record") from exc
-    if not stages or set(stages) != set(range(len(stages))) or any(not stage["logging"] for stage in stages.values()):
+    if (not stages or set(stages) != set(range(len(stages))) or
+            any(not stage["logging"] or stage.get("engine_state") not in {0, 1, 2} or
+                set(stage["snapshots"]) != {"HEADERS", "LOGGING"} or
+                set(returns[n]) != {"URI", "HEADERS", "LOGGING"} or
+                any(stage["snapshots"][phase] != sum(m["message_phase"] == phase for m in stage["messages"])
+                    for phase in ("HEADERS", "LOGGING"))
+                for n, stage in stages.items())):
         raise ValueError("native retained fixture lacks logging snapshots")
     output=[]
     for n, stage in stages.items():
         messages=[m for m in stage["messages"] if m["message_phase"] == "LOGGING"]
         if [m["position"] for m in messages] != list(range(len(messages))): raise ValueError("native retained message positions are incomplete")
-        output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete"})
+        output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete",
+                       "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"]})
     return output
 
 

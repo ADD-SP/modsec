@@ -424,6 +424,12 @@ one shared load. The report emits only aggregate metadata and digests.
 
 #### Retained measured fields and T1050 correction
 
+#### Two-producer fruit retained-label KAT
+
+The synthetic public-native fixture is also routed through the ordinary `convert_native` entry point, then into the existing paired report alongside the checked-in Rust stage producer. The adapter validates observed return records, engine states, transaction IDs, message positions and snapshot/message counts before setting availability fields. Reproduce the locked fixture run with:
+`PYTHONPATH=verification/crs_offline python3 -m unittest test_producer_conversion.ProducerConversionTests.test_two_measured_fruit_producers_join_without_invented_load_receipts`.
+The broader scoped regression is `PYTHONPATH=verification/crs_offline python3 -m unittest test_producer_conversion test_paired_report`. Evidence and limitations are in `verification/gaps/CRS-RETAINED-FRUIT-PAIR-001.md`; these synthetic observations do not supply load/association receipts, so comparisons remain unavailable. No compatibility, authenticity, or coverage claim is made.
+
 The earlier #768 implementation joined the measured process/load identities but retained only a subset of each client’s aggregate. That loss made the joined result insufficient to review complete phase counts, ID digest, chain totals, and effective settings. `actual_same_load.fields()` now requires exactly one well-formed instance of every required field and keeps the complete observation on that original instance: all phase-array entries (including whitespace-separated Rust/native forms), the SHA-256 key, chain count, and five effective Rust settings. Contradictory duplicates, malformed values, and partial settings fail closed; parsing does not fill values from the declaration. Unavailable native read receipts and provenance remain explicitly unavailable, and no source provenance or parity is inferred from aggregate counts.
 
 Run the exact-format synthetic KATs with `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'` and association regressions with `python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`. The KATs exercise complete Rust and native client records and missing, malformed, duplicate, and contradictory-field negatives. The retained §5.5 record is `verification/gaps/T1050-startup-aggregate-retention.md`. Actual joined output is restricted to the reviewed fixed-profile startup load-only clients; no scenario content or transactions are read or run.
