@@ -8,10 +8,7 @@ fn query_and_form_name_count_targets_are_admitted_and_count_name_values() {
         )
         .unwrap();
 
-    let mut query = rules.transaction(Request::with_uri(
-        b"POST",
-        b"/x?fruit=pear&fruit=plum",
-    ));
+    let mut query = rules.transaction(Request::with_uri(b"POST", b"/x?fruit=pear&fruit=plum"));
     assert_eq!(
         query.process_request_headers().unwrap(),
         Outcome::Deny {
