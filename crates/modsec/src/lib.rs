@@ -14,7 +14,7 @@
 //! ```
 //! use modsec::Engine;
 //! use std::error::Error;
-//! let text = "SecRuleEngine On\nSecRuleUpdateTargetById 12 REQUEST_METHOD";
+//! let text = "SecRuleEngine On\nSecRuleUpdateTargetById 12";
 //! let error = Engine.load(text).unwrap_err();
 //! assert!(error.source().is_some());
 //! let span = error.diagnostic_range().unwrap();

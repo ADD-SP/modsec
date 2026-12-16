@@ -114,7 +114,7 @@ fn component_signature_quote_error_uses_the_front_end_parser_path() {
 fn recognized_declaration_failures_retain_parser_causes_and_ascii_locations() {
     for (prefix, malformed) in [
         ("SecComponentSignature ", "\"fruit"),
-        ("SecRuleUpdateTargetById ", "12 REQUEST_METHOD"),
+        ("SecRuleUpdateTargetById ", "12"),
         ("SecRuleUpdateActionById ", "12 deny"),
     ] {
         let source = format!("SecRuleEngine On\n{prefix}{malformed}");
@@ -127,7 +127,7 @@ fn recognized_declaration_failures_retain_parser_causes_and_ascii_locations() {
         let expected_byte = if prefix.contains("Signature") {
             source.find(malformed).unwrap() + 6
         } else if prefix.contains("Target") {
-            source.find("REQUEST_METHOD").unwrap()
+            source.find(malformed).unwrap() + malformed.len()
         } else {
             source.find("deny").unwrap()
         };
@@ -139,13 +139,12 @@ fn recognized_declaration_failures_retain_parser_causes_and_ascii_locations() {
 #[test]
 fn declaration_eof_offsets_survive_lf_and_crlf_continuations() {
     for newline in ["\n", "\r\n"] {
-        let source =
-            format!("SecRuleEngine On{newline}SecRuleUpdateTargetById \\\n  12 REQUEST_METHOD");
+        let source = format!("SecRuleEngine On{newline}SecRuleUpdateTargetById \\\n  12");
         let error = Engine.load(&source).unwrap_err();
         assert!(error.source().is_some());
         let range = error.diagnostic_range().expect("continued parser span");
         assert_eq!(range.start.line, 3);
-        assert_eq!(range.start.byte, source.find("REQUEST_METHOD").unwrap());
+        assert_eq!(range.start.byte, source.len());
         assert_eq!(range.end.byte, range.start.byte);
     }
 }
