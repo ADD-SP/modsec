@@ -1,0 +1,4 @@
+g++ -std=c++17 verification/gaps/T-1444-evidence/client.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1444-native
+/tmp/t1444-native "$PWD/verification/gaps/T-1444-evidence/shared.txt" > /tmp/t1444-native.out 2>/tmp/t1444-native.err
+cp verification/gaps/T-1444-evidence/client.rs crates/modsec/examples/t1444_pair.rs
+cargo run --locked -p modsec --example t1444_pair -- "$PWD/verification/gaps/T-1444-evidence/shared.txt" > /tmp/t1444-rust.out 2>/tmp/t1444-rust-build.txt

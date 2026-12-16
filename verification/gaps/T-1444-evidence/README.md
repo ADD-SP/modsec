@@ -107,6 +107,32 @@ and actual final measurements above use the corrected client. No engine change.
 所有最终命令退出 0，加载拒绝作为观测数据打印。初次 C++ 客户端误用箭头访问
 值对象，修正为点号后重新编译执行；不是引擎修改。
 
+## Superseding paired run at corrected head / 修复后版本的补充对照
+
+The earlier proposed-Rust output above is intentionally retained as historical
+evidence from `64e52267`. After the empty-operand fix at `bd734085` (current
+tested source HEAD `f973efb2aaa98a6e48d964cd00a9895899739c35`), BOTH retained
+public-API clients were rerun against the same physical `shared.txt`. Raw
+results are `corrected-native.out/.err` and `corrected-rust.out`;
+`corrected-rust-build.txt` records the Rust invocation/build, and
+`corrected-commands.txt` records commands. Native remains unmodified installed
+v3.0.17. Both reject empty `tag:''`, bare `tag`, and empty tag even when the
+target ID is absent. Both accept the nonmatching ID case without effect. Native
+reports generic parse errors; Rust reports its specific non-empty-tag error;
+error wording is not claimed identical. Other measured cases were repeated in
+this paired run. The comparison is limited to this fixture and these public API
+observations.
+
+修复前 `64e52267` 的提案版输出作为历史证据保留。空操作数修复提交
+`bd734085` 后，在当前测试源码 HEAD `f973efb2aaa98a6e48d964cd00a9895899739c35`
+上，重新运行了双方保留的公共 API 客户端，使用同一物理 `shared.txt`。
+原始结果为 `corrected-native.out/.err` 和 `corrected-rust.out`；
+`corrected-rust-build.txt` 保存 Rust 命令/构建输出，`corrected-commands.txt`
+保存命令。原版仍是未经修改的已安装 v3.0.17。双方均拒绝空 `tag:''`、无操作数
+`tag`，以及目标 ID 不存在时的空标签；双方接受未匹配 ID 且无效果。原版给出通用
+语法错误，Rust 给出非空标签错误；不声称错误文本相同。补充对照也重跑其他测量项。
+结论仅限该夹具及这些公共 API 观测。
+
 ## Scope and limitations / 范围与局限
 
 This measures loading, retained ordinary rule-message metadata, order, method
