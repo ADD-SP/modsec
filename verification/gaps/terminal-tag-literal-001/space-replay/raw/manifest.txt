@@ -1,0 +1,6 @@
+/workspace/verification/gaps/terminal-tag-literal-001/inputs/public-space-eof/root.conf|PUT
+/workspace/verification/gaps/terminal-tag-literal-001/inputs/public-space-lf/root.conf|PUT
+/workspace/verification/gaps/terminal-tag-literal-001/inputs/public-space-crlf/root.conf|PUT
+/workspace/verification/gaps/terminal-tag-literal-001/inputs/space-terminal-eof/root.conf|PUT
+/workspace/verification/gaps/terminal-tag-literal-001/inputs/space-terminal-lf/root.conf|PUT
+/workspace/verification/gaps/terminal-tag-literal-001/inputs/space-terminal-crlf/root.conf|PUT

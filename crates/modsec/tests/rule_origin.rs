@@ -200,7 +200,7 @@ fn terminal_unclosed_tag_is_retained_only_at_physical_rule_end() {
         );
     }
     assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97604,phase:1,pass,log,tag:'basket.note-68!'\"\n").is_ok());
-    assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97605,phase:1,pass,log,tag:'basket note\"").is_err());
+    assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97605,phase:1,pass,log,tag:'basket note\"").is_ok());
 }
 
 #[cfg(test)]
@@ -211,7 +211,9 @@ mod terminal_tag_text_matrix {
     const ORIGINAL: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97603,phase:1,pass,log,tag:'basket.note-68!\"";
 
     fn assert_rule(source: &str, id: u64, tags: &[String]) {
-        let rules = Engine.load(source).unwrap();
+        let rules = Engine
+            .load(source)
+            .unwrap_or_else(|error| panic!("{error}: {source:?}"));
         assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == tags));
         for method in ["PATCH", "POST", "PATCH"] {
             let mut tx = rules.transaction(Request::new(method));
@@ -246,11 +248,67 @@ mod terminal_tag_text_matrix {
     fn preserves_closed_duplicate_tag_order_and_rejects_nearby_errors() {
         let source = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97607,phase:1,pass,log,tag:'apple',tag:'pear'\"\n";
         assert_rule(source, 97607, &["apple".into(), "pear".into()]);
-        for suffix in ["tag:'pear extra", "tag:'pear%", "fruitaction:'pear'"] {
+        for suffix in ["tag:'pear%", "fruitaction:'pear'"] {
             let src = format!(
                 "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97608,phase:1,pass,log,{suffix}\""
             );
             assert!(Engine.load(&src).is_err(), "{src}");
+        }
+    }
+
+    #[test]
+    fn terminal_tag_preserves_internal_ascii_spaces_and_quote_across_endings() {
+        for ending in ["", "\n", "\r\n"] {
+            let public_case = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PUT\" \"id:98742,phase:1,pass,log,tag:'tamarillo extra\"{ending}"
+            );
+            let public_rules = Engine.load(&public_case).unwrap();
+            let public_tags = [format!("tamarillo extra\"{ending}")];
+            assert!(
+                matches!(public_rules.rule_label(98742), RuleLabelLookup::Rule(label) if label.tags == public_tags)
+            );
+            let mut hit = public_rules.transaction(Request::new("PUT"));
+            hit.process_request_headers().unwrap();
+            assert_eq!(hit.messages().len(), 1);
+            assert_eq!(hit.messages()[0].rule_id, 98742);
+            assert_eq!(hit.messages()[0].tags, public_tags);
+            let mut miss = public_rules.transaction(Request::new("GET"));
+            miss.process_request_headers().unwrap();
+            assert!(miss.messages().is_empty());
+
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:98741,phase:1,pass,log,msg:'Thursday',tag:'quince',tag:'quince',tag:'tamarillo extra\"{ending}"
+            );
+            let tags = [
+                "quince".to_owned(),
+                "quince".to_owned(),
+                format!("tamarillo extra\"{ending}"),
+            ];
+            let rules = Engine.load(&source).unwrap();
+            assert!(
+                matches!(rules.rule_label(98741), RuleLabelLookup::Rule(label) if label.tags == tags)
+            );
+            let mut tx = rules.transaction(Request::new("PATCH"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("Thursday"));
+            assert_eq!(tx.messages()[0].tags, tags);
+            let mut fresh = rules.transaction(Request::new("POST"));
+            fresh.process_request_headers().unwrap();
+            assert!(fresh.messages().is_empty());
+        }
+        // Only ordinary internal ASCII spaces are admitted by this recovery;
+        // controls, macro-like percent, colon, and escapes stay rejected.
+        for suffix in [
+            "tag:'tamarillo%",
+            "tag:'tamarillo:extra",
+            "tag:'tamarillo\\textra",
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PUT\" \"id:98743,phase:1,pass,log,{suffix}\""
+            );
+            let error = Engine.load(&source).expect_err("non-ordinary tag spelling");
+            assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{source:?}");
         }
     }
 
