@@ -1,0 +1,46 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD count=4 error=[]
+SETUP tx=positive connection=1 uri=1
+APPEND tx=positive rc=1
+SETUP tx=miss connection=1 uri=1
+APPEND tx=miss rc=1
+CALL tx=positive phase=1 rc=1 intervention=0 status=0 total=0
+CALL tx=miss phase=1 rc=1 intervention=0 status=0 total=0
+CALL tx=positive phase=2 rc=1 intervention=0 status=0 total=0
+CALL tx=miss phase=2 rc=1 intervention=0 status=0 total=0
+CALL tx=positive phase=3 rc=1 intervention=0 status=0 total=2
+MSG tx=positive ordinal=1 id=963103 phase=3 same_tx=1 msg=[quince-header] data=[] tags=[orchard-3]
+MSG tx=positive ordinal=2 id=964103 phase=3 same_tx=1 msg=[same-phase-read] data=[count=1;label=seedquince] tags=
+CALL tx=miss phase=3 rc=1 intervention=0 status=0 total=1
+MSG tx=miss ordinal=1 id=964103 phase=3 same_tx=1 msg=[same-phase-read] data=[count=0;label=seed] tags=
+CALL tx=positive phase=3 rc=1 intervention=0 status=0 total=4
+MSG tx=positive ordinal=3 id=963103 phase=3 same_tx=1 msg=[quince-header] data=[] tags=[orchard-3]
+MSG tx=positive ordinal=4 id=964103 phase=3 same_tx=1 msg=[same-phase-read] data=[count=2;label=seedquincequince] tags=
+CALL tx=miss phase=3 rc=1 intervention=0 status=0 total=2
+MSG tx=miss ordinal=2 id=964103 phase=3 same_tx=1 msg=[same-phase-read] data=[count=0;label=seed] tags=
+CALL tx=positive phase=4 rc=1 intervention=0 status=0 total=4
+CALL tx=miss phase=4 rc=1 intervention=0 status=0 total=2
+CALL tx=positive phase=4 rc=1 intervention=0 status=0 total=4
+CALL tx=miss phase=4 rc=1 intervention=0 status=0 total=2
+CALL tx=positive phase=5 rc=1 intervention=0 status=0 total=5
+MSG tx=positive ordinal=5 id=964200 phase=5 same_tx=1 msg=[later-read] data=[count=2;label=seedquincequince] tags=
+CALL tx=miss phase=5 rc=1 intervention=0 status=0 total=3
+MSG tx=miss ordinal=3 id=964200 phase=5 same_tx=1 msg=[later-read] data=[count=0;label=seed] tags=
+CALL tx=positive phase=5 rc=1 intervention=0 status=0 total=6
+MSG tx=positive ordinal=6 id=964200 phase=5 same_tx=1 msg=[later-read] data=[count=2;label=seedquincequince] tags=
+CALL tx=miss phase=5 rc=1 intervention=0 status=0 total=4
+MSG tx=miss ordinal=4 id=964200 phase=5 same_tx=1 msg=[later-read] data=[count=0;label=seed] tags=
+SETUP tx=fresh connection=1 uri=1
+APPEND tx=fresh rc=1
+CALL tx=fresh phase=1 rc=1 intervention=0 status=0 total=0
+CALL tx=fresh phase=2 rc=1 intervention=0 status=0 total=0
+CALL tx=fresh phase=3 rc=1 intervention=0 status=0 total=1
+MSG tx=fresh ordinal=1 id=964103 phase=3 same_tx=1 msg=[same-phase-read] data=[count=0;label=seed] tags=
+CALL tx=fresh phase=3 rc=1 intervention=0 status=0 total=2
+MSG tx=fresh ordinal=2 id=964103 phase=3 same_tx=1 msg=[same-phase-read] data=[count=0;label=seed] tags=
+CALL tx=fresh phase=4 rc=1 intervention=0 status=0 total=2
+CALL tx=fresh phase=4 rc=1 intervention=0 status=0 total=2
+CALL tx=fresh phase=5 rc=1 intervention=0 status=0 total=3
+MSG tx=fresh ordinal=3 id=964200 phase=5 same_tx=1 msg=[later-read] data=[count=0;label=seed] tags=
+CALL tx=fresh phase=5 rc=1 intervention=0 status=0 total=4
+MSG tx=fresh ordinal=4 id=964200 phase=5 same_tx=1 msg=[later-read] data=[count=0;label=seed] tags=

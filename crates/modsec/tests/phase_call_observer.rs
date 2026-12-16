@@ -142,6 +142,95 @@ fn explicit_response_header_reprocessing_replays_rule_without_reopening_inputs()
     );
 }
 
+#[test]
+fn explicit_reprocessing_replays_real_tx_effects_and_retains_misses() {
+    let observer = Events::default();
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/REPEAT-PHASE-LOG-001/effect-3.conf"
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut positive = rules.transaction(Request::new("PATCH").with_response_headers(&[Header {
+        name: b"X-Orchard",
+        value: b"quince",
+    }]));
+    let mut miss = rules.transaction(Request::new("PATCH").with_response_headers(&[Header {
+        name: b"X-Orchard",
+        value: b"damson",
+    }]));
+    positive.process_request_headers().unwrap();
+    miss.process_request_headers().unwrap();
+    for tx in [&mut positive, &mut miss] {
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+    }
+    let data = |tx: &modsec::Transaction<'_, '_>| {
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 964103)
+            .map(|m| m.logdata.as_deref().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(data(&positive), ["count=1;label=seedquince"]);
+    assert_eq!(data(&miss), ["count=0;label=seed"]);
+    positive.reprocess_response_headers().unwrap();
+    miss.reprocess_response_headers().unwrap();
+    assert_eq!(
+        data(&positive),
+        ["count=1;label=seedquince", "count=2;label=seedquincequince"]
+    );
+    assert_eq!(data(&miss), ["count=0;label=seed", "count=0;label=seed"]);
+    positive.process_logging().unwrap();
+    miss.process_logging().unwrap();
+    assert_eq!(
+        positive.messages().last().unwrap().logdata.as_deref(),
+        Some("count=2;label=seedquincequince")
+    );
+    assert_eq!(
+        miss.messages().last().unwrap().logdata.as_deref(),
+        Some("count=0;label=seed")
+    );
+    let calls = observer.0.lock().unwrap();
+    let positive_calls = calls
+        .iter()
+        .filter(|call| {
+            call.transaction_id == positive.observer_transaction_id()
+                && call.phase == PhaseCall::ResponseHeaders
+        })
+        .collect::<Vec<_>>();
+    let miss_calls = calls
+        .iter()
+        .filter(|call| {
+            call.transaction_id == miss.observer_transaction_id()
+                && call.phase == PhaseCall::ResponseHeaders
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        positive_calls
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2]
+    );
+    assert_eq!(
+        miss_calls
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2]
+    );
+    assert_eq!(
+        calls
+            .iter()
+            .filter(|call| call.phase == PhaseCall::Logging)
+            .count(),
+        2
+    );
+}
+
 #[derive(Clone, Debug, Default)]
 struct Both {
     typed: Events,
