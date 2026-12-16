@@ -1,6 +1,6 @@
 # Unexcluded line-coverage source ledger
 
-This declarative ledger describes how to interpret an integrated `cargo llvm-cov` unexcluded line export; it is not a coverage result, line count, threshold claim, complete accounting or acceptance. Source inventory was run at PR source checkout `6c21f40807a142bd8d0899fb9b682f1e4c16e15f` (the source tree investigated; documentation-only changes do not affect these declarations). Re-run and refresh on source/workspace changes.
+This declarative ledger describes how to interpret an integrated `cargo llvm-cov` unexcluded line export; it is not a coverage result, line count, threshold claim, complete accounting or acceptance. Earlier source inventory was run at `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`; the static tracked-file inventory and manifest snapshot below was refreshed at printed checkout `9ff2af01407f76338987a72ee2164aadb55d1713`. Re-run and refresh on source/workspace changes.
 
 ## Membership, scope and anchors
 
@@ -32,107 +32,111 @@ git ls-files '*.rs' '*.c' '*.h' '*.cpp' '*.cc' '*.py' '*.sh' 'Cargo.toml' 'build
 rg -n '^(pub )?(async )?(unsafe )?(fn|struct|enum|trait|impl|mod) ' crates/modsec/src --glob '*.rs'
 ```
 
-Recorded run at `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`: `git ls-files` selector produced 556 paths; 201 under `crates/`, 354 under `verification/`, and one root `Cargo.toml`; the `crates/modsec/src` listing contained 28 modules, including `clock.rs`, `detector.rs`, `extension.rs`, `lib.rs`, `process_clock.rs`, and `source_map.rs`. The Rust declaration search in that directory produced 517 matching declarations. The vendor/evidence/probes/gaps selector found 246 paths (including vendor, evidence, probe and gap trees). `verification/` had 2,583 tracked paths; top-level classes include maintained tool trees, tests, evidence/gaps (1,742 gap files and 412 evidence files), fixtures and archives. These are raw command results, not coverage counts.
+Recorded run at `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`: selector produced 556 paths (201 `crates/`, 354 `verification/`, one root `Cargo.toml`); `verification/` had 2,583 tracked paths. At refreshed checkout `9ff2af01407f76338987a72ee2164aadb55d1713`, the same selector produces 622 paths (206 `crates/`, 415 `verification/`, one root `Cargo.toml`); `verification/` has 3,489 tracked paths and 307 selector hits in vendor/evidence/probes/gaps. These are static inventory counts, not coverage counts. Root workspace manifests name `crates/modsec`, `verification/unit-replay`, `verification/reference-regression/rust-replay`, `verification/reference-regression/ordinary-labels`, and `verification/enrollment-readback`. `configured-separator-pair` has a standalone manifest; remaining tracked verification manifests are not workspace ownership. Manifest membership is build ownership, not semantic coverage ownership.
 
-The path classes stated above account for the observed root/crates/verification selector locations. **Unclassified semantic roles remain:** all 556 selected paths have not undergone exhaustive per-file purpose review; in particular mixed verification subtrees and generated-source provenance need path-by-path confirmation. The exact source-selector residual is now listed in “Checked-in residual path listing” below; it contains 92 explicitly `UNCLASSIFIED` paths. This does not resolve non-source tracked paths, generated/vendor provenance elsewhere, or semantic classification of other selector paths. Do not claim an empty residual. Before a measured report, classify these paths and enumerate other residuals or verify an empty residual after review. `git ls-files` also includes source-like extensions not captured by this selector; enumerate them separately when defining the export universe. Confirm workspace members from manifests, inspect tracked examples/tests/build scripts, and attach function/range anchors with `nl -ba`; do not execute repository scripts as an inventory shortcut.
+The 92-path historical appendix is a literal set preserved from the earlier report; its source revision is `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`. Important provenance limitation: the earlier report did not preserve the exact selector-and-exclusion command that produced “92”, so that historical residual cannot honestly be recomputed from an exclusion algorithm. Do not describe it as the output of the broad selector above. To reproduce the appendix exactly, use the checked-in literal block as the canonical set, sort it bytewise, and verify its paths against `git ls-files` at the pinned revision; the broad selector is a separate inventory. At that revision the broad selector count was 556, versus 622 at printed baseline `9ff2af01407f76338987a72ee2164aadb55d1713` (increase 66). The prior residual count 92 therefore is not comparable to either broad-selector total; no numeric mismatch between residual-generating sets is measurable without the missing historical exclusions. Other selected paths and non-source tracked paths remain outside that appendix and are not thereby excluded from coverage.
+
+The 92 literal entries have these path-by-path mechanical role labels (apply rules in order; any exception must be named): `verification/**/src/*.rs` and `verification/probes/paired-media/*-rust-baseline.rs` or `prior_response_body_limit.rs` are Rust tool/probe/library implementation (8); `.cpp`/`.cc` entries are native adapters, probes, or runners (31); `.sh` entries are harness/reproduction launchers (8); `.py` entries are Python adapters, report/inventory/replay utilities, and fixture-generation/observation-check utilities (45). The Rust paths are exactly the two `enrollment-readback/src` files, the paired-media baseline/probe Rust files, the configured-separator-pair and ordinary-labels/rust-replay `src/main.rs`, and `unit-replay/src/main.rs`; none is under a Rust `tests/` directory. These are source implementations, not test-data files. The Python `make-fixtures.py` is fixture-generation code, not generated output; generated fixture outputs and all test inputs/captured results are data. No generated output is among the 92. For deterministic role assignment within that set, label `crs_offline/**`, `modsecurity-regression/**`, `reference-regression/**`, `unit-inventory/**`, and `unit-replay/**` as verification harness/adapter/replay/report tools; label `probes/**`, `paired-json-fruit/**`, root `native_query_phase.cpp`, and the other `native*/`, `bare-*`, `force-*`, and `method-units/**` paths as native probes/adapters. Label `enrollment-readback/src/**`, `ordinary-labels/src/**`, `rust-replay/src/**`, and `configured-separator-pair/src/**` as Rust comparator/probe implementations. Within those groups, `check*.py`/`check-observations.py` are observation checkers, `make-fixtures.py` is a fixture generator, and `run*.py`, `run.sh`, `reproduce.sh`, and `native_runner.cpp` are harness/launchers. This rule yields a role for each literal path using its directory and basename, without inspecting test inputs. This labels source *role*, not production-runtime status or LLVM membership. Workspace manifest membership (four Rust crates; `configured-separator-pair` standalone) establishes build ownership only.
+
+For a deterministic refresh: at the pinned source SHA materialize the literal appendix paths to a newline-delimited file, byte-sort/unique it, and assert each path occurs in `git ls-files`; then regenerate the broad selector output shown above and compare sets with `comm -3` (these are deliberately different inventories, not a recipe for the historical 92). Enumerate the complete tracked tree separately with `git ls-files`, inspect Cargo manifests and path/location plus source declarations without executing scripts or reading test scenarios, and assign every path one primary role: runtime, maintained verification implementation, test/example/build source, generated output (record generator and input), third-party, or data/evidence/archive. Add overlapping semantic scopes and LLVM-export presence separately. For additions/renames use `git diff --name-status <prior-sha> <sha>` and classify every new path by the same rule; unresolved provenance remains an explicit residual, never an exclusion. At the pinned baseline the selector gives 622; this is not a current full source-universe count because extensions outside the selector require independent enumeration.
 
 For a future report pin exact SHA, `cargo llvm-cov` command/configuration and exporter format, path normalization, instrumentation/language limitations, ledger revision, and classification residual. Refresh membership and anchors whenever source or workspace changes. Keep project-wide totals deduplicated by path and line; do not exclude low coverage. Membership and LLVM executable-line denominator must be reported as separate concepts.
 
 ### Checked-in residual path listing (pinned checkout)
 
-The following is the literal residual from the repeatable tracked-source selector, restricted to `verification/`, after removing paths clearly named as evidence/gaps/fixtures/archive/tests and `test_*.py`. Each is explicitly `UNCLASSIFIED` as to maintained-tool vs test/probe/evidence role (not omitted); inspect and classify before any coverage claim. This is a path inventory, not a finding that every file contributes executable LLVM lines. Reproduce with the selector above plus the same exclusions. Non-source verification paths not in that selector (including data, archives and manifests) remain membership candidates and must be reviewed separately; this residual list does not purport to enumerate them.
+The following literal historical residual has 92 entries: 45 `.py`, 30 `.cpp`, one `.cc`, eight `.sh`, and eight `.rs`. Their primary role is maintained verification implementation/harness, not fixture/data, archive or generated output. This role distinction is path-by-path as follows: Python entries are the listed `crs_offline/`, `modsecurity-regression/`, `probes/paired-media/**/check-observations.py` and `make-fixtures.py`, `reference-regression/`, `t1523-unkeyed-names/native/check.py`, and `unit-inventory/` scripts; C/C++ entries are the listed native adapters/probes/runners; shell entries are the listed `run.sh`/`reproduce.sh`; the eight Rust entries are exactly the Rust paths in the list (two `enrollment-readback/src`, two `probes/paired-media`, three `reference-regression/**/src/main.rs`, and `unit-replay/src/main.rs`). The Rust `src/` files are executable tool/probe programs or library code, not tests; `unit-replay/tests/stage_stream.rs`, which is not in this historical 92-path list, is test source and is classified separately by its `tests/` path. Test inputs and captured outputs are data, regardless of adjacent harness code. The four workspace Rust verification crates are `unit-replay`, `reference-regression/rust-replay`, `reference-regression/ordinary-labels`, and `enrollment-readback`; `configured-separator-pair` is standalone. Build manifests show build ownership only. This static path/manifest classification does not read test scenarios or establish LLVM executable lines. Non-source paths (data, archives, manifests, generated outputs) require a distinct inventory class, not silent omission.
 
 ```text
-UNCLASSIFIED verification/bare-id-target/native.cpp
-UNCLASSIFIED verification/bare-streq-operand/native/native.cpp
-UNCLASSIFIED verification/bare-streq-operand/native/run.sh
-UNCLASSIFIED verification/crs_offline/actual_same_load.py
-UNCLASSIFIED verification/crs_offline/adapter.py
-UNCLASSIFIED verification/crs_offline/association_trial.py
-UNCLASSIFIED verification/crs_offline/batch.py
-UNCLASSIFIED verification/crs_offline/compare_fixed_aggregates.py
-UNCLASSIFIED verification/crs_offline/engine_stage.py
-UNCLASSIFIED verification/crs_offline/file_profile_pair_kat.py
-UNCLASSIFIED verification/crs_offline/fixed_declaration.py
-UNCLASSIFIED verification/crs_offline/identity_manifest.py
-UNCLASSIFIED verification/crs_offline/initial_manifest.py
-UNCLASSIFIED verification/crs_offline/inventory.py
-UNCLASSIFIED verification/crs_offline/join_ledger.py
-UNCLASSIFIED verification/crs_offline/native_runner.cpp
-UNCLASSIFIED verification/crs_offline/paired_report.py
-UNCLASSIFIED verification/crs_offline/prepared_ingress.py
-UNCLASSIFIED verification/crs_offline/producer_conversion.py
-UNCLASSIFIED verification/crs_offline/profile.py
-UNCLASSIFIED verification/crs_offline/reconcile.py
-UNCLASSIFIED verification/crs_offline/replay.py
-UNCLASSIFIED verification/crs_offline/same_load.py
-UNCLASSIFIED verification/enrollment-readback/src/lib.rs
-UNCLASSIFIED verification/enrollment-readback/src/main.rs
-UNCLASSIFIED verification/force-request-body-variable/native_matrix.cpp
-UNCLASSIFIED verification/method-units/native.cpp
-UNCLASSIFIED verification/modsecurity-regression/adapt.py
-UNCLASSIFIED verification/native-enrollment-accounting/probe.cpp
-UNCLASSIFIED verification/native-enrollment-accounting/test.sh
-UNCLASSIFIED verification/native-matched-var-name/probe.cpp
-UNCLASSIFIED verification/native_query_phase.cpp
-UNCLASSIFIED verification/paired-json-fruit/native.cc
-UNCLASSIFIED verification/probes/named_phase_native.cpp
-UNCLASSIFIED verification/probes/paired-media/T-1342-native/check-observations.py
-UNCLASSIFIED verification/probes/paired-media/T-1342-native/initial-clear/native.cpp
-UNCLASSIFIED verification/probes/paired-media/T-1342-native/native.cpp
-UNCLASSIFIED verification/probes/paired-media/T-1342-native/reproduce.sh
-UNCLASSIFIED verification/probes/paired-media/T-1342-rust-baseline.rs
-UNCLASSIFIED verification/probes/paired-media/T-1398-native/check-observations.py
-UNCLASSIFIED verification/probes/paired-media/T-1398-native/make-fixtures.py
-UNCLASSIFIED verification/probes/paired-media/T-1398-native/native.cpp
-UNCLASSIFIED verification/probes/paired-media/T-1398-native/original/native.cpp
-UNCLASSIFIED verification/probes/paired-media/T-1398-native/reproduce.sh
-UNCLASSIFIED verification/probes/paired-media/T-1433-direct/native.cpp
-UNCLASSIFIED verification/probes/paired-media/T-1433-direct/reproduce.sh
-UNCLASSIFIED verification/probes/paired-media/native.cpp
-UNCLASSIFIED verification/probes/paired-media/prior-response_body_limit.rs
-UNCLASSIFIED verification/probes/response_content_length.cpp
-UNCLASSIFIED verification/probes/response_tx_assignment.cpp
-UNCLASSIFIED verification/reference-regression/act-message-visibility.cpp
-UNCLASSIFIED verification/reference-regression/configured-separator-pair/native.cpp
-UNCLASSIFIED verification/reference-regression/configured-separator-pair/reproduce.sh
-UNCLASSIFIED verification/reference-regression/configured-separator-pair/src/main.rs
-UNCLASSIFIED verification/reference-regression/flow-001.cpp
-UNCLASSIFIED verification/reference-regression/header-candidate-count-native.cpp
-UNCLASSIFIED verification/reference-regression/header-candidate-count-run.sh
-UNCLASSIFIED verification/reference-regression/inventory_report.py
-UNCLASSIFIED verification/reference-regression/ip-order-probe.cpp
-UNCLASSIFIED verification/reference-regression/lifecycle_coverage.py
-UNCLASSIFIED verification/reference-regression/negated-collection-exact.cpp
-UNCLASSIFIED verification/reference-regression/negated-collection.cpp
-UNCLASSIFIED verification/reference-regression/ordinary-labels/native.cpp
-UNCLASSIFIED verification/reference-regression/ordinary-labels/run_named_pair.py
-UNCLASSIFIED verification/reference-regression/ordinary-labels/src/main.rs
-UNCLASSIFIED verification/reference-regression/pcre_match.cpp
-UNCLASSIFIED verification/reference-regression/rule-member-count-native.cpp
-UNCLASSIFIED verification/reference-regression/run_batch.py
-UNCLASSIFIED verification/reference-regression/run_fixture.py
-UNCLASSIFIED verification/reference-regression/run_rust_batch.py
-UNCLASSIFIED verification/reference-regression/rust-replay/src/main.rs
-UNCLASSIFIED verification/reference-regression/smoke.cpp
-UNCLASSIFIED verification/reference-regression/stage_projection.py
-UNCLASSIFIED verification/t1523-unkeyed-names/native/check.py
-UNCLASSIFIED verification/t1523-unkeyed-names/native/native.cpp
-UNCLASSIFIED verification/t1523-unkeyed-names/native/reproduce.sh
-UNCLASSIFIED verification/unit-inventory/admit_no_match.py
-UNCLASSIFIED verification/unit-inventory/admit_string_units.py
-UNCLASSIFIED verification/unit-inventory/extract.py
-UNCLASSIFIED verification/unit-inventory/fruit_batch_ledger.py
-UNCLASSIFIED verification/unit-inventory/fruit_kat.py
-UNCLASSIFIED verification/unit-inventory/fruit_operator_batch.py
-UNCLASSIFIED verification/unit-inventory/paired_report.py
-UNCLASSIFIED verification/unit-inventory/paired_transforms.py
-UNCLASSIFIED verification/unit-inventory/project_outcomes.py
-UNCLASSIFIED verification/unit-inventory/reference_runner.cpp
-UNCLASSIFIED verification/unit-inventory/run_paired_smoke.py
-UNCLASSIFIED verification/unit-inventory/run_reference.py
-UNCLASSIFIED verification/unit-inventory/unit_smoke.py
-UNCLASSIFIED verification/unit-replay/replay.py
-UNCLASSIFIED verification/unit-replay/replay_transformations.py
-UNCLASSIFIED verification/unit-replay/src/main.rs
+verification/bare-id-target/native.cpp
+verification/bare-streq-operand/native/native.cpp
+verification/bare-streq-operand/native/run.sh
+verification/crs_offline/actual_same_load.py
+verification/crs_offline/adapter.py
+verification/crs_offline/association_trial.py
+verification/crs_offline/batch.py
+verification/crs_offline/compare_fixed_aggregates.py
+verification/crs_offline/engine_stage.py
+verification/crs_offline/file_profile_pair_kat.py
+verification/crs_offline/fixed_declaration.py
+verification/crs_offline/identity_manifest.py
+verification/crs_offline/initial_manifest.py
+verification/crs_offline/inventory.py
+verification/crs_offline/join_ledger.py
+verification/crs_offline/native_runner.cpp
+verification/crs_offline/paired_report.py
+verification/crs_offline/prepared_ingress.py
+verification/crs_offline/producer_conversion.py
+verification/crs_offline/profile.py
+verification/crs_offline/reconcile.py
+verification/crs_offline/replay.py
+verification/crs_offline/same_load.py
+verification/enrollment-readback/src/lib.rs
+verification/enrollment-readback/src/main.rs
+verification/force-request-body-variable/native_matrix.cpp
+verification/method-units/native.cpp
+verification/modsecurity-regression/adapt.py
+verification/native-enrollment-accounting/probe.cpp
+verification/native-enrollment-accounting/test.sh
+verification/native-matched-var-name/probe.cpp
+verification/native_query_phase.cpp
+verification/paired-json-fruit/native.cc
+verification/probes/named_phase_native.cpp
+verification/probes/paired-media/T-1342-native/check-observations.py
+verification/probes/paired-media/T-1342-native/initial-clear/native.cpp
+verification/probes/paired-media/T-1342-native/native.cpp
+verification/probes/paired-media/T-1342-native/reproduce.sh
+verification/probes/paired-media/T-1342-rust-baseline.rs
+verification/probes/paired-media/T-1398-native/check-observations.py
+verification/probes/paired-media/T-1398-native/make-fixtures.py
+verification/probes/paired-media/T-1398-native/native.cpp
+verification/probes/paired-media/T-1398-native/original/native.cpp
+verification/probes/paired-media/T-1398-native/reproduce.sh
+verification/probes/paired-media/T-1433-direct/native.cpp
+verification/probes/paired-media/T-1433-direct/reproduce.sh
+verification/probes/paired-media/native.cpp
+verification/probes/paired-media/prior-response_body_limit.rs
+verification/probes/response_content_length.cpp
+verification/probes/response_tx_assignment.cpp
+verification/reference-regression/act-message-visibility.cpp
+verification/reference-regression/configured-separator-pair/native.cpp
+verification/reference-regression/configured-separator-pair/reproduce.sh
+verification/reference-regression/configured-separator-pair/src/main.rs
+verification/reference-regression/flow-001.cpp
+verification/reference-regression/header-candidate-count-native.cpp
+verification/reference-regression/header-candidate-count-run.sh
+verification/reference-regression/inventory_report.py
+verification/reference-regression/ip-order-probe.cpp
+verification/reference-regression/lifecycle_coverage.py
+verification/reference-regression/negated-collection-exact.cpp
+verification/reference-regression/negated-collection.cpp
+verification/reference-regression/ordinary-labels/native.cpp
+verification/reference-regression/ordinary-labels/run_named_pair.py
+verification/reference-regression/ordinary-labels/src/main.rs
+verification/reference-regression/pcre_match.cpp
+verification/reference-regression/rule-member-count-native.cpp
+verification/reference-regression/run_batch.py
+verification/reference-regression/run_fixture.py
+verification/reference-regression/run_rust_batch.py
+verification/reference-regression/rust-replay/src/main.rs
+verification/reference-regression/smoke.cpp
+verification/reference-regression/stage_projection.py
+verification/t1523-unkeyed-names/native/check.py
+verification/t1523-unkeyed-names/native/native.cpp
+verification/t1523-unkeyed-names/native/reproduce.sh
+verification/unit-inventory/admit_no_match.py
+verification/unit-inventory/admit_string_units.py
+verification/unit-inventory/extract.py
+verification/unit-inventory/fruit_batch_ledger.py
+verification/unit-inventory/fruit_kat.py
+verification/unit-inventory/fruit_operator_batch.py
+verification/unit-inventory/paired_report.py
+verification/unit-inventory/paired_transforms.py
+verification/unit-inventory/project_outcomes.py
+verification/unit-inventory/reference_runner.cpp
+verification/unit-inventory/run_paired_smoke.py
+verification/unit-inventory/run_reference.py
+verification/unit-inventory/unit_smoke.py
+verification/unit-replay/replay.py
+verification/unit-replay/replay_transformations.py
+verification/unit-replay/src/main.rs
 ```
