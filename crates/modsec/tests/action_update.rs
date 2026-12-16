@@ -723,6 +723,33 @@ fn omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event() 
 }
 
 #[test]
+fn repeated_split_message_updates_are_last_write_wins_but_rule_msg_stays_declared() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001-repeat-split.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref()
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (86710, Some("post-last=HEAD"), None),
+            (86711, Some("present"), Some("note=[]")),
+            (86712, Some("empty"), None),
+        ]
+    );
+}
+
+#[test]
 fn message_update_macro_and_split_order_are_transaction_local() {
     let rules = Engine
         .load(concat!(

@@ -76,6 +76,18 @@ message=note-empty data=
 
 两种控制的命令分别是 `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default.conf` 和 `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default-nolog.conf`；stderr 独立保留，运行库为 pkg-config 报告的 ModSecurity 3.0.17。Rust 测试 `omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event` 断言两种事件列表及 TX 值。证据表明普通省略 log 使用可观察/记录的默认行为，而显式或继承的 `nolog` 会抑制更新规则事件。
 
+
+另在同一个物理文件 `UPDATE-MSG-001-repeat-split.conf` 上独立测量重复/拆分更新顺序：两条更新位于规则 86710 前，另两条位于其后。原生 v3.0.17 的精确 stdout：
+
+```text
+load=4 error=
+message=post-last=HEAD data=
+message=present data=note=[]
+message=empty data=
+```
+
+86710 的 C++ warning 记录也包含 `msg "post-last=HEAD"` 及空 data；86713 未匹配，因为 `RULE:msg` 仍为空而不是更新前文本。Rust 回归 `repeated_split_message_updates_are_last_write_wins_but_rule_msg_stays_declared` 断言相同有序事件元组和 TX 值。复现命令：`/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-repeat-split.conf`。这补充了 `action_update.rs` 中更新前/后排序控制，验证所述场景，不代表穷尽所有排列。
+
 ## 范围与剩余事项
 
 本记录仅覆盖无害的合成 pass/log 标签及普通带引号启动更新。不声称所有更新位置、阶段、审计接收端或消息变换均已完全对齐。未使用干预、过滤、新模式开发、对抗/漏洞工作、插桩或网络流量。更广泛的 #803 矩阵及局限见公开评论 #7759042268 和 `verification/gaps/UPDATE-LOGDATA-001/`；其 logdata 与标签范围仍独立。未新增 FFI、unsafe 代码或依赖。

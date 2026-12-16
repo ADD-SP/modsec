@@ -76,6 +76,18 @@ message=note-empty data=
 
 Commands for both: `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default.conf` and `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default-nolog.conf`, with stderr retained separately; engine runtime was pkg-config ModSecurity 3.0.17. Rust test `omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event` asserts both event lists and the TX value. The evidence confirms ordinary omitted-log default is observable/logged, whereas `nolog` (explicit or inherited) suppresses the updated rule event.
 
+
+Repeated/split update order was independently measured on a single shared physical file `UPDATE-MSG-001-repeat-split.conf`: two updates precede rule 86710 and two follow it. Native v3.0.17 exact stdout:
+
+```text
+load=4 error=
+message=post-last=HEAD data=
+message=present data=note=[]
+message=empty data=
+```
+
+The C++ warning record for 86710 also carried `msg "post-last=HEAD"` and empty data; 86713 did not match, since `RULE:msg` stayed present-empty rather than the pre-update text. Rust regression `repeated_split_message_updates_are_last_write_wins_but_rule_msg_stays_declared` asserts same ordered event tuples and TX value. Reproduction: `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-repeat-split.conf`. This supplements the pre/post ordering controls already in `action_update.rs`; it establishes the stated scenario, not exhaustive permutations.
+
 ## Scope and residuals
 
 This record covers a benign synthetic pass/log label and ordinary quoted startup update only. It does not claim exhaustive parity for all update placements, phases, audit sinks, or message transformations. No intervention, filtering, new pattern development, adversarial/vulnerability work, instrumentation, or network traffic was used. The broader #803 matrix and its limitations are recorded in public comment #7759042268 and `verification/gaps/UPDATE-LOGDATA-001/`; its logdata and tags scope remains independently distinct. No FFI, unsafe code or dependency was added.
