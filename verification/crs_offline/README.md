@@ -148,6 +148,18 @@ producer 配对。每条记录保留原始 producer transcript。已完成但为
 分别保留；重复 producer 记录不合并。只有完成且边界明确后才检查存储通道 ID，
 不从回调或断言推断结果。
 
+`producer_conversion.py` accepts the current Rust `LOGGING` row with its explicit
+`audit=true|false|unavailable` and final stored-ID channel, plus the older
+five-field ID-only logging row (whose audit result remains unknown). Stage rows
+must arrive chronologically and exactly once through logging; malformed,
+unknown, incomplete, or reopened-stage transcripts are rejected. Verify with
+`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`.
+
+Rust `LOGGING` 记录须包含当前格式中明确的 `audit=true|false|unavailable` 和末尾存储
+ID 通道；亦兼容旧五字段 ID-only 记录（其 audit 结果仍为未知）。阶段记录必须按实际
+时间顺序且恰好一次到达 logging；畸形、未知、不完整或重新打开阶段的转录均拒绝。
+验证命令：`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`。
+
 
 The opt-in `association_trial.py --named-fruit-kat` report attaches validated
 startup getter rows to each synthetic stage, with a logical profile label, SHA-256
@@ -417,6 +429,10 @@ The earlier #768 implementation joined the measured process/load identities but 
 Run the exact-format synthetic KATs with `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'` and association regressions with `python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`. The KATs exercise complete Rust and native client records and missing, malformed, duplicate, and contradictory-field negatives. The retained §5.5 record is `verification/gaps/T1050-startup-aggregate-retention.md`. Actual joined output is restricted to the reviewed fixed-profile startup load-only clients; no scenario content or transactions are read or run.
 
 Each same-instance observation now also carries `raw_aggregates`, containing only the validated original lexemes for the allowlisted fields emitted by that producer (`load`, `receipts`, `id_buckets` for Rust; `profile_loaded` and `marker_placements` for native, plus the shared aggregates and settings). Typed fields remain unchanged. Phase accounting follows both producers: valid histogram bins exclude invalid phases, so `sum(bins) + invalid_phase == groups`; invalid phases are preserved and do not invalidate this accounting identity. Unknown output tokens and other process output are never retained. Native read receipts/authentication remain unavailable. The exact current fixed-profile fields and reconciliation of the earlier native projection/digest are documented in both adjacent `verification/enrollment-readback/README.md` language versions: historical `0,0,182,294,43,105,13` / `85aa…` belonged to the pre-`eb6b1ef8` lifecycle-phase probe, while this run emits `0,182,294,43,105,13,0` and digest `037e…` on both producers. This is source-backed projection history, not an inferred parity claim.
+#### Producer transcript converter contract
+
+`producer_conversion.py` accepts the current Rust `STAGE ... audit=<decision> <IDs>` logging record and the explicitly supported older `STAGE ... <IDs>` record. It preserves the current audit decision (`true`, `false`, or `unavailable`) and ordered stored IDs; older records expose audit as unknown (`None`), never a default. The native converter accepts the current PHASE/TX/BOUND/RETAIN stored-message receipts and the older request/rule/stage projection. Callback `log` messages stay a distinct channel. Both converters reject malformed or incomplete receipts and chronological gaps/regressions; they do not sort producer output into apparent validity. Compatibility here concerns converter framing only, not engine parity or suite verdicts. Reproduce using `cd verification/crs_offline && python3 -m unittest test_producer_conversion.py` (synthetic fruit-label KATs only).
+
 # Paired report expectation coverage
 
 `paired_report.py` currently evaluates only `log.expect_id(s)` and
