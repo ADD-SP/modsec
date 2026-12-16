@@ -786,6 +786,10 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a typed custom Action failure at its ordinary top-level rule boundary.
+    /// Called synchronously once before the original typed error is returned; callback
+    /// panics are contained. This is opt-in and does not replace rule or phase events.
+    fn on_action_failure(&self, _event: ActionFailureObservation) {}
     /// Observe a matched redirect action as a host-only destination request.
     /// The path is borrowed for this synchronous callback; no response is sent.
     fn on_redirect(&self, _event: RedirectObservation<'_>) {}
@@ -1034,6 +1038,17 @@ pub struct RuleObservation {
     pub phase: u8,
     /// Existing rule result payload.
     pub rule: RuleEvent,
+}
+
+/// Attribution for a typed custom Action failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActionFailureObservation {
+    /// Process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Top-level ordinary rule whose custom action failed.
+    pub rule_id: RuleId,
 }
 
 /// A matched redirect action associated with its source rule and transaction.
