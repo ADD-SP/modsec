@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/paired/evidence/normalize.py", line 36, in <module>
+    assert differences[0]==differences[1],(case,v,route,differences)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('minimal', 'before', 'composed', ['line only', 'equal'])

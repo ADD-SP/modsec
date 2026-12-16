@@ -1,0 +1,14 @@
+{
+  "comments-blanks.conf": "809c23a5aa991c2ec6566ec419af336d54db28a14907a317cb55cfb8c7caaa92",
+  "continued.conf": "bfcde5faceb621eb9d99871b126f325d0278782d1030c781979c2b759af1d755",
+  "crlf.conf": "3e873d170c44bd84ea41bac202c543f3cd1860cc6327792daa0713dac832b8ba",
+  "duplicate-joined.conf": "8785f55b0c5ee2d069acdbbfbb7e1516f8c4721d0faa1b18a5e1432fa97cd9a0",
+  "early-late.conf": "d176acea78ef92d880eead0aef2e8025d8df5ce40818adba4da69b3d696efed2",
+  "lowercase.conf": "dfd260bee3f6bebde4046d6f95faf0bf38261c28720e93bf232c7ec429a83cee",
+  "minimal-joined.conf": "5db6b1e7d23c9a2d7c1a8f10b63004040272795049dd98aab20f11c9f1fa5e23",
+  "minimal-rule.conf": "7ef91857ce87121e42b96311cf9c9ae94e9ec20290245381f7130fe9bb8c0a28",
+  "no-trailing.conf": "fa9ef41b865f3f53775107c0deee1d3708197462a37ed4744a3d40452add6cea",
+  "on.conf": "f0c10dc3ec2ca943399c61335dcc9ed0467a5fb160a63701231aed536ea289e2",
+  "rule-unit.conf": "192b9ec16dfab9ee8c3afe5aadc209961ff904509da33f7d963455bd6f845eb7",
+  "trim.conf": "6934015f5859cc7492427954bb860013b3aa9b9193702d4a9242c8f75db32e6e"
+}
