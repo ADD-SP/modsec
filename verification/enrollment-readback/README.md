@@ -15,7 +15,7 @@ The library interface (`summarize`) accepts a trusted in-memory text, loads it u
 
 The empty input retains zero groups, chains, and missing IDs; its effective argument limit is 1000, separator is `&`, and response-body access is off. The fruit input retains one phase-1 and two phase-2 groups, one chain, and zero missing IDs. Its effective settings are engine On, argument limit 77, separator `;`, request-body access Off, and response-body access On.
 
-The fruit KAT also reports retained member totals and chain extent buckets from public compiled enrollment metadata: four members total, one two-member chain, and two standalone groups. Empty input yields zero for each. This increment updates only the Rust producer; native child-link accounting and end-to-end comparison remain unintegrated.
+The fruit KAT reports retained member totals and chain extent buckets from public compiled enrollment metadata: four members total, one two-member chain, and two standalone groups. Empty input yields zero for each. The separate native synthetic KAT covers actual chain extents 2 and 3, two standalone groups, and empty input. These fixed synthetic KATs test aggregate producers independently; they do not integrate or exercise the opt-in trusted-profile load path, compare trusted-profile results, or establish end-to-end equivalence.
 
 ## Fixed CRS load-only mode
 
