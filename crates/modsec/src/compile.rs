@@ -2395,8 +2395,19 @@ pub(super) fn compile(
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
                                         | "REQUEST_COOKIES"
-                                ) && t.excluded
-                                    && variables.get(&t.variable.to_ascii_uppercase()).is_some()
+                                ) && variables.get(&t.variable.to_ascii_uppercase()).is_some()
+                                    && (t.excluded
+                                        || targets.iter().any(|excluded| {
+                                            excluded.excluded
+                                                && excluded.variable.eq_ignore_ascii_case(t.variable)
+                                                && excluded.selector.is_some_and(|key| {
+                                                    t.selector.is_some_and(|positive| {
+                                                        positive.trim_matches(['\'', '"']).eq_ignore_ascii_case(
+                                                            key.trim_matches(['\'', '"']),
+                                                        )
+                                                    })
+                                                })
+                                        }))
                                 {
                                     String::new()
                                 } else {

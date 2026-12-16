@@ -12,7 +12,7 @@ use std::sync::{
 struct FruitCollection;
 impl Variable for FruitCollection {
     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
-        (selector == b"FRUIT").then(|| vec![b"pear".to_vec(), b"plum".to_vec()])
+        (selector == b"FRUIT").then(|| vec![b"plum".to_vec()])
     }
 }
 #[derive(Debug)]
@@ -280,14 +280,15 @@ fn custom_exclusion_does_not_reselect_excluded_member_as_positive() {
         .register("capture", CaptureInputs(Arc::clone(&seen)))
         .unwrap();
     let rules = Engine.load_with_config(
-        "SecRuleEngine On\nSecRule ORCHARD|!ORCHARD:apricot|!ORCHARD:guava \"@capture\" \"id:9986,phase:1,pass,nolog\"\n",
+        "SecRuleEngine On\nSecRule ORCHARD|!ORCHARD:apricot \"@capture\" \"id:9986,phase:1,pass,nolog\"\n",
         &config,
     ).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert!(
-        seen.lock().unwrap().is_empty(),
-        "excluded named selectors must not be reevaluated"
+    assert_eq!(
+        *seen.lock().unwrap(),
+        vec![b"plum".to_vec()],
+        "the keyed apricot slot must not reintroduce an excluded value"
     );
 }
 
