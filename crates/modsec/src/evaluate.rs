@@ -2311,7 +2311,7 @@ pub(super) fn request_headers(
                         end += 1;
                     }
                 }
-                if end > action_index + 1 {
+                if end > action_index {
                     for context in matched_values {
                         for action in &rule.actions[action_index..end] {
                             schedule.push((action, Some(context)));
