@@ -339,3 +339,37 @@ fn bare_header_name_macros_project_first_name_into_retained_text() {
         Some(b"req=X-Fresh".as_slice())
     );
 }
+
+#[test]
+fn unkeyed_header_name_match_context_keeps_selected_spelling_and_tx_snapshot() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS_NAMES \"@rx (?i)^fruit-\" \"id:63814,phase:1,pass,log,msg:'[%{MATCHED_VAR_NAME}]/[%{MATCHED_VAR}]',setvar:TX.selected=%{MATCHED_VAR}\"\n",
+        "SecAction \"id:63815,phase:1,pass,log,msg:'[%{TX.selected}]'\"\n",
+        "SecRule RESPONSE_HEADERS_NAMES \"@rx (?i)^fruit-\" \"id:63816,phase:3,pass,log,msg:'[%{MATCHED_VAR_NAME}]/[%{MATCHED_VAR}]',setvar:TX.response_selected=%{MATCHED_VAR}\"\n",
+        "SecAction \"id:63817,phase:3,pass,log,msg:'[%{TX.response_selected}]'\"\n",
+    )).unwrap();
+    let request = [
+        Header { name: b"Fruit-Pear", value: b"Apple" },
+        Header { name: b"fruit-pear", value: b"Banana" },
+    ];
+    let response = [
+        Header { name: b"Fruit-Pear", value: b"Apple" },
+        Header { name: b"fruit-pear", value: b"Banana" },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&request).with_response_headers(&response));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("[REQUEST_HEADERS_NAMES:fruit-pear]/[fruit-pear]"));
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("[fruit-pear]"));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[2].message.as_deref(), Some("[RESPONSE_HEADERS_NAMES:fruit-pear]/[fruit-pear]"));
+    assert_eq!(tx.messages()[3].message.as_deref(), Some("[fruit-pear]"));
+
+    let reversed = [
+        Header { name: b"fruit-pear", value: b"Banana" },
+        Header { name: b"Fruit-Pear", value: b"Apple" },
+    ];
+    let mut reverse_tx = rules.transaction(Request::new("GET").with_headers(&reversed));
+    assert_eq!(reverse_tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(reverse_tx.messages()[0].message.as_deref(), Some("[REQUEST_HEADERS_NAMES:Fruit-Pear]/[Fruit-Pear]"));
+}

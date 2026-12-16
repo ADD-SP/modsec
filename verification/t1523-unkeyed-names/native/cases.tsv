@@ -1,0 +1,44 @@
+pair	BEGIN		
+pair	request	Fruit-Pear	Apple
+pair	request	fruit-pear	Banana
+pair	response	Fruit-Pear	Apple
+pair	response	fruit-pear	Banana
+pair-reverse	BEGIN		
+pair-reverse	request	fruit-pear	Banana
+pair-reverse	request	Fruit-Pear	Apple
+pair-reverse	response	fruit-pear	Banana
+pair-reverse	response	Fruit-Pear	Apple
+duplicate	BEGIN		
+duplicate	request	Fruit-Pear	Apple
+duplicate	request	fruit-pear	Banana
+duplicate	request	Fruit-Pear	Cherry
+duplicate	response	Fruit-Pear	Apple
+duplicate	response	fruit-pear	Banana
+duplicate	response	Fruit-Pear	Cherry
+reverse	BEGIN		
+reverse	request	Fruit-Pear	Cherry
+reverse	request	fruit-pear	Banana
+reverse	request	Fruit-Pear	Apple
+reverse	response	Fruit-Pear	Cherry
+reverse	response	fruit-pear	Banana
+reverse	response	Fruit-Pear	Apple
+lower-first	BEGIN		
+lower-first	request	fruit-pear	Apple
+lower-first	request	Fruit-Pear	Banana
+lower-first	response	fruit-pear	Apple
+lower-first	response	Fruit-Pear	Banana
+upper-lower	BEGIN		
+upper-lower	request	FRUIT-PEAR	Apple
+upper-lower	request	fruit-pear	Banana
+upper-lower	response	FRUIT-PEAR	Apple
+upper-lower	response	fruit-pear	Banana
+unique	BEGIN		
+unique	request	Fruit-Pear	Apple
+unique	response	Fruit-Pear	Apple
+fresh	BEGIN		
+fresh	request	Fruit-Plum	Cherry
+fresh	response	Fruit-Plum	Cherry
+empty	BEGIN		
+empty-value	BEGIN		
+empty-value	request	Fruit-Pear	
+empty-value	response	Fruit-Pear	
