@@ -256,7 +256,7 @@ fn parameterized_actions_load_through_include_and_share_across_scoped_threads() 
     let rules = Engine
         .load_file_with_config(
             &parent,
-            &&modsec::EngineConfig::default().with_actions(actions),
+            &modsec::EngineConfig::default().with_actions(actions),
         )
         .unwrap();
     std::thread::scope(|scope| {
@@ -369,8 +369,9 @@ fn registered_actions_share_owned_bytes_within_one_transaction_only() {
     assert!(seen.lock().unwrap().is_empty());
 }
 
+type ExtensionObservedWrite = (u64, u8, u64, Vec<u8>, Vec<Vec<u8>>);
 #[derive(Debug, Default)]
-struct ExtensionWriteObserver(Arc<std::sync::Mutex<Vec<(u64, u8, u64, Vec<u8>, Vec<Vec<u8>>)>> >);
+struct ExtensionWriteObserver(Arc<std::sync::Mutex<Vec<ExtensionObservedWrite>>>);
 impl modsec::Observer for ExtensionWriteObserver {
     fn on_phase(&self, _: modsec::PhaseEvent) {}
     fn on_extension_values(&self, event: modsec::ExtensionValuesObservation<'_>) {
@@ -397,7 +398,10 @@ impl Action for WriteThenFail {
 struct WriteSequence(usize);
 impl Action for WriteSequence {
     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
-        for value in [b"pear".as_slice(), b"plum".as_slice()].into_iter().take(self.0) {
+        for value in [b"pear".as_slice(), b"plum".as_slice()]
+            .into_iter()
+            .take(self.0)
+        {
             context.set_extension_values(b"FRUIT", vec![value.to_vec()]);
         }
         Ok(())
@@ -417,12 +421,22 @@ fn extension_write_observations_are_borrowed_scoped_and_report_each_commit() {
     ).unwrap().with_phase_observer(observer);
     let mut tx = rules.transaction(Request::new("POST"));
     tx.process_request_headers().unwrap();
-    assert!(matches!(tx.process_request_body(), Err(modsec::TransactionError::Action(_))));
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::Action(_))
+    ));
     let captured = events.lock().unwrap();
     assert_eq!(captured.len(), 3);
     assert_eq!(captured[0].1..=captured[1].1, 1..=1);
     assert_eq!(captured[2].1, 2);
-    assert_eq!((captured[0].2, captured[0].3.as_slice(), captured[0].4[0].as_slice()), (8890, b"FRUIT".as_slice(), b"pear".as_slice()));
+    assert_eq!(
+        (
+            captured[0].2,
+            captured[0].3.as_slice(),
+            captured[0].4[0].as_slice()
+        ),
+        (8890, b"FRUIT".as_slice(), b"pear".as_slice())
+    );
     assert_eq!(captured[1].4[0], b"plum");
     assert_eq!(captured[2].2, 8891);
     assert_eq!(captured[0].0, captured[2].0);
