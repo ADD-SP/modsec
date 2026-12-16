@@ -642,7 +642,7 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            (false, true),
+            (true, true),
             Some((global, scope)),
         )
     }
