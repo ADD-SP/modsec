@@ -1,0 +1,67 @@
+version=ModSecurity v3.0.17 (Linux) mode=separate path=/tmp/action-boundary-native/fixtures/interrupted.conf
+ separate_load=0 line=[SecRuleEngine On]
+ separate_load=1 line=[SecRule REQUEST_HEADERS:X-Fruit1 "@streq pear" "id:976900,phase:1,pass,chain"]
+ separate_load=1 line=[SecAction "id:976901,phase:1,pass,log,msg:'lemon'"]
+load=1 error=[]
+group phase=2 id=976900 members=1
+group phase=2 id=976901 members=1
+tx=0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=976901 msg=[lemon] data=[]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=976901 msg=[lemon] data=[]
+tx=1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=976901 msg=[lemon] data=[]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=976901 msg=[lemon] data=[]
+tx=2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=976901 msg=[lemon] data=[]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=976901 msg=[lemon] data=[]
+tx=3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=976901 msg=[lemon] data=[]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=976901 msg=[lemon] data=[]
+tx=4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=976901 msg=[lemon] data=[]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=976901 msg=[lemon] data=[]
+tx=5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=976901 msg=[lemon] data=[]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=976901 msg=[lemon] data=[]

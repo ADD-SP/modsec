@@ -1,0 +1,84 @@
+mode=file path=/tmp/t1722-pair/action-boundary-native/fixtures/open-phase2-readback.conf
+load=accepted
+group EnrolledRule { kind: SecRule, declared_id: Some(981100), phase: 1, chained: true, chain_starter: true, member_count: 1 }
+group EnrolledRule { kind: SecAction, declared_id: Some(981101), phase: 1, chained: false, chain_starter: false, member_count: 1 }
+group EnrolledRule { kind: SecAction, declared_id: Some(981105), phase: 1, chained: false, chain_starter: false, member_count: 1 }
+group EnrolledRule { kind: SecAction, declared_id: Some(981103), phase: 2, chained: false, chain_starter: false, member_count: 1 }
+tx=0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=Some("lemon")
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]
+ txvar a=None
+ txvar b=None
+ txvar c=Some("lemon")
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]
+tx=2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=Some("lemon")
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=Some("lemon")
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=Some("lemon")
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=Some("lemon")
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
