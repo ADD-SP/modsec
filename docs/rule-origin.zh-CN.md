@@ -22,3 +22,7 @@ assert_eq!(rules.rule_origin(7), None); // 内存输入没有文件系统来源�
 `Engine::load_with_source_and_includes(text, path)`（或其 `_and_config` 变体）。
 `path` 仅作为来源标识和相对路径基准；根文本不会写入文件。被包含文件由常规文件
 加载器相对于其所属来源读取。该方法不会改变无来源的 `Engine::load`。
+
+多个具有独立基准路径的内存根可使用 `Engine::load_with_sources_and_includes(&[(text, path), ...])`；根及展开后的子文件按顺序编译为一个规则流。根路径仅作元数据和相对路径基准，不会读取根文件。`_and_config` 变体接受常规 `EngineConfig`。现有 `load_sources` 仍是不展开 Include 的 API。
+
+切片可以为空或仅含一个根。多个根中的普通相对 Include 分别以各自路径为基准，即使不同根包含同名相对文件也彼此独立。根和子文件按输入顺序进入同一个编译器流；声明和配置遵循普通合并流语义，并非多次原生加载。规则来源及带类型错误指向实际根或被包含子文件。缺失子文件仍为 `SourceError::Io`，无效子规则仍为 `SourceError::RuleAt`。

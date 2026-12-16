@@ -1,0 +1,86 @@
+LOAD	6	
+CASE	literal-single
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815391	negative textile
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0
+MSG	2	815394	rejected readback
+CASE	literal-plus-satin
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815391	negative textile
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0
+MSG	2	815393	accepted readback
+CASE	ordinary-linen
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0
+MSG	2	815393	accepted readback
+CASE	ordinary-pair
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0
+MSG	2	815393	accepted readback
+CASE	present-empty
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0
+MSG	2	815393	accepted readback
+CASE	missing
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0
+CASE	fresh-velvet
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0
+MSG	2	815393	accepted readback
+CASE	fresh-missing
+CONNECTION	1
+URI	1
+PHASE	1	1
+INTERVENTION	1	0	0	0
+MSG	1	815390	method control
+MSG	1	815395	uri control
+PHASE	2	1
+INTERVENTION	2	0	0	0

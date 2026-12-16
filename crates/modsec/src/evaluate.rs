@@ -1433,6 +1433,27 @@ pub(super) fn request_headers(
                         usize::from(rule.severity.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:logdata") {
                         usize::from(rule.logdata.is_some())
+                    } else if selector
+                        .get(..6)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
+                        && selector
+                            .as_bytes()
+                            .get(6)
+                            .is_some_and(|separator| *separator == b':' || *separator == b'.')
+                    {
+                        let name = selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or("", |(_, name)| name);
+                        usize::from(
+                            global_binding
+                                .get_for(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        )
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_borrowed_values_with_context(
@@ -2485,9 +2506,9 @@ pub(super) fn request_headers(
                                         .iter()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice()))
                                         .collect();
-                                    // The native keyed request-header selector
-                                    // retains the normal first match, but TX
-                                    // writes replay candidates in reverse order.
+                                    // Native keyed request-header TX replay
+                                    // reverses the complete candidate effect:
+                                    // name and value remain associated.
                                     let keyed_request_header = matches!(rule.condition,
                                         RuleCondition::RequestVariables { ref selectors, .. }
                                             if selectors.iter().all(|selector| {
@@ -2513,13 +2534,10 @@ pub(super) fn request_headers(
                                                     name.eq_ignore_ascii_case(key).then_some(i)
                                                 })
                                                 .collect();
-                                            let values: Vec<_> = indexes
-                                                .iter()
-                                                .map(|&i| effects[i].0)
-                                                .rev()
-                                                .collect();
-                                            for (&i, value) in indexes.iter().zip(values) {
-                                                effects[i].0 = value;
+                                            let candidates: Vec<_> =
+                                                indexes.iter().map(|&i| effects[i]).rev().collect();
+                                            for (&i, candidate) in indexes.iter().zip(candidates) {
+                                                effects[i] = candidate;
                                                 done[i] = true;
                                             }
                                         }
@@ -2714,13 +2732,15 @@ pub(super) fn request_headers(
                         Err(StateError::MissingVariable(_)) => Vec::new(),
                         Err(error) => return Err(TransactionError::State(error)),
                     };
-                    // Native v3.0.17 maps an absent/empty macro expansion to
-                    // the empty GLOBAL namespace (unlike the IP initializer).
-                    pending_global_key = Some(
-                        String::from_utf8(expanded)
-                            .map_err(|_| StateError::InvalidCollectionKey)?
-                            .to_ascii_lowercase(),
-                    );
+                    // Initcol changes the selector for following rules in this
+                    // phase. Retain pending state for terminating actions too.
+                    // Native v3.0.17 maps absent/empty macro expansion to the
+                    // empty GLOBAL namespace, unlike the IP initializer.
+                    let key = String::from_utf8(expanded)
+                        .map_err(|_| StateError::InvalidCollectionKey)?
+                        .to_ascii_lowercase();
+                    *global_collection_key = Some(key.clone());
+                    pending_global_key = Some(key);
                 }
                 RuleAction::InitResource { key } => {
                     let expanded =
@@ -2885,7 +2905,11 @@ pub(super) fn request_headers(
             } else {
                 message
             };
-            if let Some(template) = &rule.logdata {
+            if let Some(template) = rule
+                .action_update_logdata
+                .as_ref()
+                .or(rule.logdata.as_ref())
+            {
                 let with_body_error = template
                     .replace(
                         "%{REQBODY_ERROR_MSG}",
@@ -3138,6 +3162,7 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
@@ -3171,6 +3196,7 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
@@ -3204,6 +3230,7 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
                 revision: None,
@@ -3371,6 +3398,7 @@ mod tests {
             log: true,
             message: None,
             logdata: None,
+            action_update_logdata: None,
             tags: Vec::new(),
             version: None,
             revision: None,

@@ -1,0 +1,25 @@
+version=ModSecurity v3.0.17 (Linux)
+fixture=/tmp/t1528-measure/fixtures/omitted-post-last-first.conf
+load=9 error=""
+transaction method=GET connection=1 uri=1 headers=1 messages=5
+id=42400 message="fruit" data="first=GET"
+id=42402 message="present" data="value=[]"
+id=42403 message="empty" data="empty=pear"
+id=42407 message="adjacent" data="adjacent=GET"
+id=42408 message="adjacent-reader" data="read=adjacent=GET"
+transaction method=POST connection=1 uri=1 headers=1 messages=5
+id=42400 message="fruit" data="first=POST"
+id=42402 message="present" data="value=[]"
+id=42403 message="empty" data="empty=pear"
+id=42407 message="adjacent" data="adjacent=POST"
+id=42408 message="adjacent-reader" data="read=adjacent=POST"
+transaction method=PUT connection=1 uri=1 headers=1 messages=3
+id=42401 message="missing" data="count=0"
+id=42407 message="adjacent" data="adjacent=PUT"
+id=42408 message="adjacent-reader" data="read=adjacent=PUT"
+transaction method=GET connection=1 uri=1 headers=1 messages=5
+id=42400 message="fruit" data="first=GET"
+id=42402 message="present" data="value=[]"
+id=42403 message="empty" data="empty=pear"
+id=42407 message="adjacent" data="adjacent=GET"
+id=42408 message="adjacent-reader" data="read=adjacent=GET"

@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running `target/debug/examples/t1546_fixed_four /tmp/t1546-pair/evidence/adjacent.conf /tmp/t1546-pair/evidence/inputs.tsv`

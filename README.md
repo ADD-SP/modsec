@@ -82,10 +82,13 @@ variables, operators, action names/arguments, registries and configuration,
 then builds the owned immutable `RuleSet`. No handwritten syntax-parser
 fallback silently accepts unsupported input.
 
-Include handling is source preprocessing only on `load_file`: `sources.rs`
-recognizes the Include line using Logos plus the token-slice PEG, expands local
-paths relative to the containing file, then sends the expanded source to the
-ordinary compiler. `Engine::load` does not read or expand includes. Thus source
+Include handling is explicit source preprocessing on `load_file` and the opt-in
+`load_with_source(s)_and_includes` APIs: `sources.rs` recognizes Include lines
+using Logos plus the token-slice PEG, expands local paths relative to the
+containing file (or each memory root's supplied base), then sends the expanded
+source to the ordinary compiler. Multiple memory roots form one ordered combined
+stream; they do not claim repeated native load semantics. `Engine::load` and
+`load_sources` do not read or expand includes. Thus source
 mapping/continuation normalization and Include expansion are distinct from
 generator parsing; Include is not a grammar-driven filesystem action during
 rule compilation.
@@ -240,8 +243,8 @@ b"/example"))` 在事务生命周期内借用请求字节；`process_request_hea
 编译器分派会验证指令名、变量、操作符、动作名/参数、注册表及配置，再构建自有的不可变
 `RuleSet`。没有手写语法解析回退来静默接受不支持输入。
 
-Include 仅在 `load_file` 的源预处理中处理：`sources.rs` 用 Logos 与 token-slice PEG
-识别 Include 行，按包含文件相对路径展开，再将展开文本送入普通编译器。`Engine::load`
+Include 仅在 `load_file` 及显式选择的 `load_with_source(s)_and_includes` 源预处理中处理：`sources.rs` 用 Logos 与 token-slice PEG
+识别 Include 行，按包含文件（或每个内存根指定基准）相对路径展开，再将展开文本送入普通编译器。多个内存根合并为单个有序流，不声称等同于多次原生加载。`Engine::load` 和 `load_sources`
 不会读取或展开 Include。因此 SourceMap/续行规范化与 Include 展开均不同于生成器语法解析；
 Include 不是规则编译期间触发文件系统操作的语义动作。
 
