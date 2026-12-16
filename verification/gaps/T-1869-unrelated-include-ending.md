@@ -1,0 +1,9 @@
+# T-1869 — Unrelated Include ending and terminal label
+
+- **Class/status:** confirmed regression; targeted implementation and regression coverage present, independent review/paired evidence pending.
+- **Observed baseline:** fixed-main `#928`, SHA `7776923463`; synthetic case: an earlier comment-only `empty.conf` uses CRLF and is included before a terminal child containing a continued quoted `msg:'feijoa-95!` label. The final root Include uses LF. Rust appended the earlier unrelated ending; native ModSecurity 3.0.17 and the two historical Rust revisions `c99a0014` and `49b00c41` did not.
+- **Cause/fix:** included terminal label recovery must follow containing-source ancestry; an earlier sibling Include marker is not a containing origin. PR #937 limits recovered endings to that ancestry. Existing child/middle/root ending matrix remains in `final_unterminated_continued_action.rs`.
+- **Regression:** `earlier_unrelated_include_ending_is_not_appended_to_terminal_child_label` preserves the actual `feijoa-95!` label, validates fresh GET transactions and a nonmatching POST, and includes `empty.conf` with CRLF before a final LF Include. `unrelated_earlier_include_endings_do_not_contaminate_terminal_labels` adds comment, blank-file, LF/CRLF, and absent-root-ending variants.
+- **Author check:** `cargo test -p modsec --test final_unterminated_continued_action --locked` — 15 passed on the current author checkout. This is not the requested independent paired comparison.
+- **Open scope:** earlier joined-file load/control/comment deltas are distinct observations; no shared root cause is asserted here. Exact #890/#928 evidence should be appended only when independently reproduced. No §6.4 affected unsafe/FFI objects: production change is safe Rust.
+- **Limitations:** no native paired run is claimed by this record. The supplied source tree and temporary benign fixtures only; no external paths or rulesets used.
