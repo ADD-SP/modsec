@@ -99,8 +99,10 @@ impl<'a> SourceMap<'a> {
         let mut origins = Vec::new();
         let mut first = 0;
         let mut continuing = false;
+        let mut record_end = 0;
         for (n, part) in self.source.split_inclusive('\n').enumerate() {
             let start = self.starts[n];
+            record_end = start + part.len();
             let physical = part
                 .strip_suffix('\n')
                 .unwrap_or(part)
@@ -133,6 +135,7 @@ impl<'a> SourceMap<'a> {
                     text: std::mem::take(&mut text),
                     origins: std::mem::take(&mut origins),
                     eof_origin,
+                    record_end,
                     start: first,
                 });
                 continuing = false;
@@ -146,6 +149,7 @@ impl<'a> SourceMap<'a> {
                 text,
                 origins,
                 eof_origin: eof,
+                record_end: eof,
                 start: if continuing { first } else { eof },
             });
         }
@@ -222,6 +226,7 @@ pub struct LogicalLine {
     text: String,
     origins: Vec<usize>,
     eof_origin: usize,
+    record_end: usize,
     start: usize,
 }
 impl LogicalLine {
@@ -233,13 +238,13 @@ impl LogicalLine {
     }
     /// Whether this logical record reaches the end of its physical source.
     pub(crate) fn reaches_source_eof(&self, source: &str) -> bool {
-        self.eof_origin == source.len()
+        self.record_end == source.len()
     }
     /// Return the physical record terminator when this logical record ends at
     /// its physical boundary (including a final LF or CRLF).
     pub(crate) fn terminal_ending<'s>(&self, source: &'s str) -> &'s str {
         let content_end = self.origins.last().map_or(self.start, |offset| offset + 1);
-        source.get(content_end..self.eof_origin).unwrap_or("")
+        source.get(content_end..self.record_end).unwrap_or("")
     }
     /// Whether this logical line was assembled across physical lines.
     pub fn is_continued(&self) -> bool {

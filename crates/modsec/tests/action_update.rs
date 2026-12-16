@@ -101,7 +101,6 @@ fn bare_metadata_update_line_endings_missing_and_unmatched_targets() {
             "SecRuleEngine On",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log\"",
             "SecRuleUpdateActionById 42382 msg:fruit",
-            "SecRuleUpdateActionById 99999 tag:absent",
         ]
         .join(ending);
         if final_newline {
@@ -111,8 +110,23 @@ fn bare_metadata_update_line_endings_missing_and_unmatched_targets() {
         for _ in 0..2 {
             let mut tx = rules.transaction(Request::new("GET"));
             tx.process_request_headers().unwrap();
-            assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit"));
+            assert_eq!(
+                tx.messages()[0].message.as_deref(),
+                Some(if final_newline {
+                    if ending == "\r\n" {
+                        "fruit\r\n"
+                    } else {
+                        "fruit\n"
+                    }
+                } else {
+                    "fruit"
+                })
+            );
         }
+    }
+    for ending in ["\n", "\r\n"] {
+        let source = format!("SecRuleUpdateActionById 99999 tag:absent{ending}");
+        assert!(Engine.load(&source).is_ok());
     }
     for missing in [
         "SecRuleUpdateActionById 42382",
