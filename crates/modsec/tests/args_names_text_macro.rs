@@ -2,7 +2,9 @@ use modsec::{Engine, Header, Request};
 
 fn observed(uri: &'static [u8], expected: &'static str) {
     let rules = Engine
-        .load(include_str!("../../../verification/gaps/t1318/args-names-common.conf"))
+        .load(include_str!(
+            "../../../verification/gaps/t1318/args-names-common.conf"
+        ))
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"POST", uri));
     tx.process_request_headers().unwrap();
@@ -28,7 +30,9 @@ fn retained_macro_tracks_first_name_for_empty_ordered_and_duplicate_queries() {
 
 fn observed_form(uri: &'static [u8], body: &'static [u8], expected: &'static str) {
     let rules = Engine
-        .load(include_str!("../../../verification/gaps/t1318/args-names-common.conf"))
+        .load(include_str!(
+            "../../../verification/gaps/t1318/args-names-common.conf"
+        ))
         .unwrap();
     let headers = [Header {
         name: b"content-type",
@@ -40,7 +44,11 @@ fn observed_form(uri: &'static [u8], body: &'static [u8], expected: &'static str
     let mut tx = rules.transaction(request);
     tx.process_request_headers().unwrap();
     // Form arguments are not available until phase 2; query arguments are.
-    let header_expected = if uri.contains(&b'?') { "names=pear" } else { "names=" };
+    let header_expected = if uri.contains(&b'?') {
+        "names=pear"
+    } else {
+        "names="
+    };
     assert_eq!(tx.messages()[0].message.as_deref(), Some(header_expected));
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some(header_expected));
     tx.process_request_body().unwrap();
