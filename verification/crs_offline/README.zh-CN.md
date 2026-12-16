@@ -306,4 +306,4 @@ native/Rust 行封套。目前没有经过核验的转换器到准入桥接，�
 
 ### Rust 保留消息桥接 KAT
 
-`python3 -m unittest test_producer_conversion` 包含隔离集成 KAT：使用内部编写的仅水果标签 phase-1 规则和两个全新事务，运行已构建的 `modsec-unit-replay --stage --retain-v1` 可执行文件。其真实转录依次经过 `convert_rust` 和 `paired_report`；夹具断言实际存储消息字节、重复标签顺序、事务内 ID 及未匹配时的空观测。测试不伪造 native 侧数据，报告中的配对比较仍为不可用。这是本地 producer/decoder/report 回归，不代表套件成绩或引擎兼容性结论。§6.4 受影响对象：验证工具 `modsec-unit-replay` stage producer；未新增或修改 unsafe。
+`python3 -m unittest test_producer_conversion` 包含隔离集成 KAT：使用内部编写的仅水果标签 phase-1 规则和两个全新事务，运行已构建的 `modsec-unit-replay --stage --retain-v1` 可执行文件。其真实转录依次经过 `convert_rust` 和 `paired_report`；夹具断言实际存储消息字节、有序重复标签、存在但为空的标签向量与不可用标签的区别、事务内 ID 及未匹配时的空观测。测试不伪造 native 侧数据，报告中的配对比较仍为不可用。这是本地 producer/decoder/report 回归，不代表套件成绩或引擎兼容性结论。§6.4 受影响对象：验证工具 `modsec-unit-replay` stage producer；未新增或修改 unsafe。

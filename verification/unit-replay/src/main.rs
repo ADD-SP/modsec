@@ -633,11 +633,16 @@ fn run_stage_stream(
                 let tags = tx
                     .message_tag_bytes(position)
                     .map(|items| {
-                        items
+                        let encoded = items
                             .iter()
                             .map(|tag| hex(tag))
                             .collect::<Vec<_>>()
-                            .join(",")
+                            .join(",");
+                        if items.is_empty() {
+                            "~".to_owned()
+                        } else {
+                            encoded
+                        }
                     })
                     .unwrap_or_else(|| "-".to_owned());
                 println!(

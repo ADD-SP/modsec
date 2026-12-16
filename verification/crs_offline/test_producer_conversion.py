@@ -116,7 +116,8 @@ class ProducerConversionTests(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[2]
         rules = ('SecRuleEngine On\nSecRule REQUEST_URI "@contains /fruit" '
-                 '"id:73021,phase:1,pass,msg:\'apple-label\',tag:\'fruit\',tag:\'fruit\'"\n')
+                 '"id:73021,phase:1,pass,msg:\'apple-label\',tag:\'fruit\',tag:\'fruit\'"\n'
+                 'SecRule REQUEST_URI "@contains /fruit" "id:73022,phase:1,pass,msg:\'pear-label\'"\n')
         stream = (f"RULES\t{rules.encode().hex()}\n"
                   "STAGE\t0\t474554\t2f6672756974\t\n"
                   "STAGE\t1\t474554\t2f766567657461626c65\t\n")
@@ -132,14 +133,18 @@ class ProducerConversionTests(unittest.TestCase):
         converted = convert_rust(transcript, SOURCE)
         raw_observation = converted[0]["retained_v1_observations"][0]
         self.assertEqual(raw_observation["message_hex"], "6170706c652d6c6162656c")
+        self.assertEqual(raw_observation["tags_hex"], ["6672756974", "6672756974"])
+        self.assertEqual(converted[0]["retained_v1_observations"][1]["tags_hex"], [])
         labels = [{"stage_ordinal": 0, "position": raw_observation["position"],
                    "phase": "LOGGING", "rule_id": raw_observation["rule_id"],
-                   "label": bytes.fromhex(raw_observation["message_hex"]).decode("utf-8")}]
+                   "label": bytes.fromhex(raw_observation["message_hex"]).decode("utf-8")},
+                  {"stage_ordinal": 0, "position": 1, "phase": "LOGGING", "rule_id": 73022,
+                   "label": "pear-label"}]
         converted = convert_rust(transcript, SOURCE, labels)
         decoded = bind_synthetic_load_receipts(converted, inv)
         report = paired_report(inv, [], decoded)
         rows = [row["rust"][0] for row in report["rows"]]
-        self.assertEqual(rows[0]["actual_ordered_ids"], [73021])
+        self.assertEqual(rows[0]["actual_ordered_ids"], [73021, 73022])
         self.assertEqual(rows[0]["retained_message_observations"][0]["label"], "apple-label")
         self.assertEqual(rows[1]["actual_ordered_ids"], [])
         self.assertEqual(rows[1]["retained_message_observations"], [])

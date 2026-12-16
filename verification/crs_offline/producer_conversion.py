@@ -382,10 +382,11 @@ def convert_rust(raw: str, source: dict[str, Any],
                 if (stage not in calls or stage != last_stage or position < 0 or not transaction_id or
                         observed_txids.get(stage, transaction_id) != transaction_id or
                         rule_id < 0 or phase < 0 or (f[6] != "-" and not valid_hex(f[6])) or
-                        (f[7] != "-" and not valid_hex(f[7])) or (f[8] != "-" and
+                        (f[7] != "-" and not valid_hex(f[7])) or (f[8] not in ("-", "~") and
                         any(not valid_hex(tag) for tag in f[8].split(",")))):
                     raise ValueError()
-                tags = None if f[8] == "-" else [bytes.fromhex(tag).hex() for tag in f[8].split(",")]
+                tags = (None if f[8] == "-" else [] if f[8] == "~" else
+                        [bytes.fromhex(tag).hex() for tag in f[8].split(",")])
                 retained_v1.setdefault(stage, []).append({"position": position, "transaction_id": transaction_id,
                     "rule_id": rule_id, "phase": phase,
                     "message_hex": optional(f[6]).hex() if optional(f[6]) is not None else None,
