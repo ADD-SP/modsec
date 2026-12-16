@@ -61,6 +61,12 @@ pub struct FixedProfileSummary {
     pub multiset_sha256: Option<String>,
     pub missing_ids: usize,
     pub chain_starters: usize,
+    /// Versioned retained extent: sum of each enrolled group's actual member count.
+    pub retained_members_v1: usize,
+    /// Counts of retained groups keyed by actual source-member extent.
+    pub extent_histogram_v1: BTreeMap<usize, usize>,
+    /// Number of retained non-chain groups.
+    pub standalone_groups_v1: usize,
     pub engine_on: Option<bool>,
     pub request_body_access: Option<bool>,
     pub request_body_limit: Option<u64>,
@@ -112,6 +118,14 @@ pub fn compare_aggregates(
             && value.request_body_limit.is_some()
             && value.request_body_no_files_limit.is_some()
             && value.response_body_access.is_some()
+            && value.extent_histogram_v1.values().sum::<usize>() == value.groups
+            && value
+                .extent_histogram_v1
+                .iter()
+                .map(|(extent, groups)| extent * groups)
+                .sum::<usize>()
+                == value.retained_members_v1
+            && value.extent_histogram_v1.get(&1).copied().unwrap_or(0) >= value.standalone_groups_v1
             && value.invalid_phase == 0
             && value.by_phase.iter().sum::<usize>() == value.groups
     };
@@ -155,6 +169,18 @@ pub fn compare_aggregates(
         (
             "chain_starters",
             left.chain_starters != right.chain_starters,
+        ),
+        (
+            "retained_members_v1",
+            left.retained_members_v1 != right.retained_members_v1,
+        ),
+        (
+            "extent_histogram_v1",
+            left.extent_histogram_v1 != right.extent_histogram_v1,
+        ),
+        (
+            "standalone_groups_v1",
+            left.standalone_groups_v1 != right.standalone_groups_v1,
         ),
         ("phase_counts", left.by_phase != right.by_phase),
         ("invalid_phase", left.invalid_phase != right.invalid_phase),
@@ -221,6 +247,14 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
             summary.missing_ids += 1;
         }
         summary.chain_starters += usize::from(entry.chain_starter);
+        summary.retained_members_v1 += entry.member_count;
+        *summary
+            .extent_histogram_v1
+            .entry(entry.member_count)
+            .or_default() += 1;
+        if !entry.chain_starter {
+            summary.standalone_groups_v1 += 1;
+        }
     }
     let normalized = summary
         .by_phase_id
