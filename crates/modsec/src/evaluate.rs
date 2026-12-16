@@ -1000,6 +1000,37 @@ pub(super) fn request_headers(
                                             name.extend_from_slice(key);
                                             name
                                         }
+                                        Some(_key)
+                                            if selector.split_once(':').is_some_and(
+                                                |(family, _)| {
+                                                    family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                        || family.eq_ignore_ascii_case(
+                                                            "RESPONSE_HEADERS",
+                                                        )
+                                                },
+                                            ) =>
+                                        {
+                                            // A keyed header lookup is case-insensitive, but
+                                            // MATCHED_VAR_NAME describes the retained physical
+                                            // header, not the spelling used in the rule target.
+                                            // `selected` carries the original borrowed name.
+                                            let actual = selected.as_ref().and_then(|items| {
+                                                items.iter().find(|item| {
+                                                    item.position == selector_index
+                                                        && item.value == candidate.as_slice()
+                                                        && item.name.eq_ignore_ascii_case(_key)
+                                                })
+                                            });
+                                            let mut name = selector
+                                                .split_once(':')
+                                                .map(|(family, _)| family.as_bytes().to_vec())
+                                                .unwrap_or_default();
+                                            name.push(b':');
+                                            name.extend_from_slice(
+                                                actual.map_or(_key, |item| item.name),
+                                            );
+                                            name
+                                        }
                                         Some(key)
                                             if !selector.contains(':')
                                                 && selector.eq_ignore_ascii_case("ARGS_GET") =>
