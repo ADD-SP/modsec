@@ -148,6 +148,33 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
 }
 
 #[test]
+fn lower_case_rule_logdata_assignment_aliases_project_declared_value() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:976000,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.dot=%{rule.logdata},setvar:TX.colon=%{rule:logdata},setvar:TX.mixed=%{rUlE.LoGdAtA}\"\n",
+            "SecRule TX:dot \"@streq fruit=pear\" \"id:976001,phase:1,pass,log,msg:'dot-readback'\"\n",
+            "SecRule TX:colon \"@streq fruit=pear\" \"id:976002,phase:1,pass,log,msg:'colon-readback'\"\n",
+            "SecRule &TX:mixed \"@eq 1\" \"id:976003,phase:1,pass,log,msg:'mixed-member-is-empty'\"\n",
+        ))
+        .unwrap();
+
+    for (method, fruit, expected) in [
+        ("PATCH", Some(b"pear".as_slice()), vec![976001, 976002, 976003]),
+        ("PATCH", None, vec![976003]),
+        ("GET", Some(b"pear".as_slice()), Vec::new()),
+    ] {
+        let mut tx = rules.transaction(Request::new(method));
+        if let Some(fruit) = fruit {
+            tx.tx_set("fruit", fruit).unwrap();
+        }
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        assert_eq!(ids, expected);
+    }
+}
+
+#[test]
 fn secaction_missing_match_logdata_assignment_continues() {
     // The public v3.0.17 paired fixture shows this SecAction has no match
     // context, but still expands MATCHED_VAR to empty and executes setvar.

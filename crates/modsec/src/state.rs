@@ -1465,6 +1465,8 @@ impl TransactionState {
                 || selector == b"rule.msg"
                 || selector == b"RULE:logdata"
                 || selector == b"RULE.logdata"
+                || selector == b"rule:logdata"
+                || selector == b"rule.logdata"
             {
                 let is_message = selector == b"RULE:msg"
                     || selector == b"RULE.msg"
@@ -1493,7 +1495,8 @@ impl TransactionState {
                         // message semantics for both documented spellings. SecAction
                         // has no declaration-time RULE metadata in this context.
                         if macro_context.ordinary_rule
-                            && (selector == b"RULE.logdata" || selector == b"RULE:logdata")
+                            && (selector.ends_with(b".logdata")
+                                || selector.ends_with(b":logdata"))
                         {
                             self.expand_bytes_with_context_inner(
                                 template,
@@ -1515,7 +1518,9 @@ impl TransactionState {
                     output.extend_from_slice(&expanded);
                 }
             } else if selector.eq_ignore_ascii_case(b"RULE:msg")
+                || selector.eq_ignore_ascii_case(b"RULE.msg")
                 || selector.eq_ignore_ascii_case(b"RULE:logdata")
+                || selector.eq_ignore_ascii_case(b"RULE.logdata")
             {
                 // Current-rule metadata selectors are case-sensitive.
             } else if selector == b"RULE.MSG" || selector == b"RULE:MSG" {
