@@ -1,4 +1,44 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, Outcome, Request};
+
+#[test]
+fn query_and_form_name_count_targets_are_admitted_and_count_name_values() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule &ARGS_GET_NAMES \"@eq 2\" \"id:913050,phase:1,deny,status:452\"\nSecRule &ARGS_POST_NAMES \"@eq 2\" \"id:913051,phase:2,deny,status:453\"\n",
+        )
+        .unwrap();
+
+    let mut query = rules.transaction(Request::with_uri(
+        b"POST",
+        b"/x?fruit=pear&fruit=plum",
+    ));
+    assert_eq!(
+        query.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 452,
+            rule_id: 913050
+        }
+    );
+    assert_eq!(query.process_request_body().unwrap(), Outcome::Continue);
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut form = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear&fruit=plum"),
+    );
+    assert_eq!(form.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        form.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 913051
+        }
+    );
+}
 
 #[test]
 fn request_numeric_operand_reads_current_tx_value_and_preserves_missing_behavior() {
