@@ -1,0 +1,3 @@
+message known changed fruit record correctly rejected; exit 1
+tx known changed fruit record correctly rejected; exit 1
+2/2 comparator negative controls passed; original positive and pre-edit controls are in comparison.stdout.
