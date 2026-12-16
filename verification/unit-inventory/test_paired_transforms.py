@@ -10,10 +10,64 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_transforms import CASES, paired_report, run_adapter
 import project_outcomes
+import paired_report as report_module
 from replay_transformations import replay_entry
 
 
 class PairedTransformTests(unittest.TestCase):
+    def test_replay_entry_response_composes_into_report_stream(self):
+        # The source declaration is an explicit trusted in-memory fixture; its
+        # digest and positional identity are supplied independently of replay.
+        cases = [
+            {"name": "lowercase", "input": "ApPlE", "output": "apple"},
+            {"name": "lowercase", "input": "Pear"},
+            {"name": "lowercase", "input": "PlUm", "output": None},
+            {"name": "lowercase", "input": "KiWi", "output": "wrong"},
+        ]
+        import hashlib
+        import json
+        source_bytes = json.dumps(cases, separators=(",", ":")).encode()
+        digest = hashlib.sha256(source_bytes).hexdigest()
+        path = "synthetic/fruit.json"
+        discovery = {"cases": [{"category": "transformations", "source": path,
+            "ordinal": i, "sha256": digest, "case": case} for i, case in enumerate(cases)]}
+        def in_memory_adapter(request):
+            operation, encoded = request.decode("ascii").strip().split("\t")
+            self.assertEqual(operation, "transform-lowercase")
+            return {"stdout": bytes.fromhex(encoded).lower().hex().encode() + b"\n",
+                    "stderr": b"", "returncode": 0}
+        def stream(side):
+            rows = []
+            for i, case in enumerate(cases):
+                replayed = replay_entry({"source": path, "source_path": "__no_fixture_file__",
+                    "ordinal": i, "case": case}, in_memory_adapter)
+                # Conversion is a passive field mapping; trusted source identity
+                # and digest come from declaration, never fabricated replay data.
+                rows.append({"id": replayed["id"], "category": "transformations",
+                    "source": path, "ordinal": i, "source_sha256": digest,
+                    "input_hex": replayed["input_hex"], "input_sha256": replayed["input_sha256"],
+                    "conversion_evidence": replayed["conversion_evidence"],
+                    "expected_output_state": {"not_asserted":"missing"}.get(replayed["expected_output_state"], replayed["expected_output_state"]),
+                    "expected_output_raw": replayed["expected_output_raw"],
+                    "expected_output_hex": replayed["expected_output_hex"],
+                    "actual_output_hex": replayed["actual_output_hex"],
+                    "actual_equals_expected": replayed["actual_equals_expected"],
+                    "assertion": replayed["assertion"], "adapter_error": replayed["adapter_error"]})
+            return {"side": side, "producer": report_module.PRODUCERS[side],
+                "source_sha256": digest, "rows": rows}
+        result = report_module.report(discovery, stream("native"), stream("rust"))
+        rows = result["comparisons"]
+        self.assertEqual([r["status"] for r in rows], ["compared"] * 4)
+        self.assertEqual([r["actuals_equal"] for r in rows], [True] * 4)
+        for side in ("native", "rust"):
+            ledger = result["streams"][side]["rows"]
+            self.assertTrue(all(r["measurement_valid"] for r in ledger))
+            self.assertEqual([r["expected_assertion_valid"] for r in ledger], [True, False, False, True])
+        self.assertEqual(rows[0]["native_actual"], b"apple".hex())
+        self.assertEqual(rows[1]["native_actual"], b"pear".hex())
+        self.assertEqual(rows[2]["native_actual"], b"plum".hex())
+        self.assertFalse(rows[3]["native"]["assertion"] == "pass")
+
     def test_actual_producer_projection_and_paired_report_vertical_kat(self):
         case = {"type": "tfn", "name": "lowercase", "input": "ApPlE", "output": "apple"}
         source_bytes = (json.dumps([case], separators=(",", ":")) + "\n").encode()
