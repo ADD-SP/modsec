@@ -1,0 +1,3 @@
+three	POST	/basket	guava=green&guava=gold&guava=pink
+fresh_miss	POST	/basket	peach=gold
+fresh_three	POST	/basket	guava=green&guava=gold&guava=pink
