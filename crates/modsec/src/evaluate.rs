@@ -2454,7 +2454,32 @@ pub(super) fn request_headers(
                                             })
                                     );
                                     if keyed_request_header {
-                                        effects.reverse();
+                                        // Preserve selector/candidate interleaving across
+                                        // different header names. Native replay reverses
+                                        // duplicates within a key, not the flattened union.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] {
+                                                continue;
+                                            }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            let values: Vec<_> = indexes
+                                                .iter()
+                                                .map(|&i| effects[i].0)
+                                                .rev()
+                                                .collect();
+                                            for (&i, value) in indexes.iter().zip(values) {
+                                                effects[i].0 = value;
+                                                done[i] = true;
+                                            }
+                                        }
                                     }
                                     effects
                                 }
