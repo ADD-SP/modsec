@@ -281,9 +281,13 @@ fn secaction_log_updates_override_inherited_phase_default_in_update_order() {
                 .collect::<String>();
             let declaration = format!("SecAction \"id:{id},phase:1,pass,msg:'fruit'\"\n");
             let source = if update_first {
-                format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,nolog\"\n{update_text}{declaration}")
+                format!(
+                    "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,nolog\"\n{update_text}{declaration}"
+                )
             } else {
-                format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,nolog\"\n{declaration}{update_text}")
+                format!(
+                    "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,nolog\"\n{declaration}{update_text}"
+                )
             };
             let rules = Engine.load(&source).unwrap();
             let mut tx = rules.transaction(Request::new("GET"));
