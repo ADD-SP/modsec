@@ -236,10 +236,6 @@ impl<'a> Request<'a> {
         self
     }
 
-    pub(crate) fn xml_arguments(&self) -> Option<&'a [Argument<'a>]> {
-        self.xml_arguments
-    }
-
     pub(crate) fn with_xml_arguments(mut self, args: &'a [Argument<'a>]) -> Self {
         self.xml_arguments = Some(args);
         self
@@ -253,6 +249,22 @@ impl<'a> Request<'a> {
             (None, Some(form)) => ArgumentView::Form(form),
             (None, None) => ArgumentView::Query(self.arguments),
         }
+    }
+
+    /// Borrow every ordinary member exposed by the combined ARGS projection.
+    /// Query/form retain their established order; generated body members follow them.
+    pub(crate) fn combined_argument_slices(&self) -> Vec<&'a [Argument<'a>]> {
+        let mut slices = match self.argument_view() {
+            ArgumentView::Query(args) | ArgumentView::Form(args) => vec![args],
+            ArgumentView::Combined { query, form } => vec![query, form],
+        };
+        if let Some(args) = self.json_arguments {
+            slices.push(args);
+        }
+        if let Some(args) = self.xml_arguments {
+            slices.push(args);
+        }
+        slices
     }
 
     /// Attach request-body bytes by borrow. `Some(&[])` denotes a present empty body.
