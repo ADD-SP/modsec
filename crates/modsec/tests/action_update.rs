@@ -645,3 +645,131 @@ fn measured_logdata_update_order_and_target_controls_match_native_fixtures() {
         );
     }
 }
+
+#[test]
+fn updated_runtime_message_does_not_become_rule_msg_metadata() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref()
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (86700, Some("guava-message=HEAD"), None),
+            (86701, Some("note-present"), Some("note=[]")),
+            (86702, Some("note-empty"), None),
+        ]
+    );
+}
+
+#[test]
+fn nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001-nolog.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (message.rule_id, message.message.as_deref()))
+            .collect::<Vec<_>>(),
+        [(86701, Some("note-present")), (86702, Some("note-empty"))]
+    );
+}
+
+#[test]
+fn omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event() {
+    for (source, expected) in [
+        (
+            include_str!("../../../verification/gaps/UPDATE-MSG-001-default.conf"),
+            vec![
+                (86700, Some("guava-message=HEAD")),
+                (86701, Some("note-present")),
+                (86702, Some("note-empty")),
+            ],
+        ),
+        (
+            include_str!("../../../verification/gaps/UPDATE-MSG-001-default-nolog.conf"),
+            vec![(86701, Some("note-present")), (86702, Some("note-empty"))],
+        ),
+    ] {
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::new("HEAD"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| (message.rule_id, message.message.as_deref()))
+                .collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
+
+#[test]
+fn repeated_split_message_updates_are_last_write_wins_but_rule_msg_stays_declared() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001-repeat-split.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref()
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (86710, Some("post-last=HEAD"), None),
+            (86711, Some("present"), Some("note=[]")),
+            (86712, Some("empty"), None),
+        ]
+    );
+}
+
+#[test]
+fn message_update_macro_and_split_order_are_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 86710 \"msg:'early=%{REQUEST_METHOD}'\"\n",
+            "SecRule REQUEST_METHOD \"@rx ^(GET|POST)$\" \"id:86710,phase:1,pass,log,setvar:tx.note=%{RULE:msg}\"\n",
+            "SecRuleUpdateActionById 86710 \"msg:'late=%{REQUEST_METHOD}'\"\n",
+        ))
+        .unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()[0].message.as_deref(),
+            Some(format!("late={method}").as_str())
+        );
+        assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    }
+    let mut miss = rules.transaction(Request::new("PATCH"));
+    miss.process_request_headers().unwrap();
+    assert!(miss.messages().is_empty());
+    assert_eq!(miss.tx_get("note").unwrap(), None);
+}

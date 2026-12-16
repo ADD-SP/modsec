@@ -220,3 +220,99 @@ fn multiple_roots_expand_in_order_with_independent_bases_and_origins() {
     );
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn memory_root_receipt_captures_actual_ordered_reads_only_when_requested() {
+    use modsec::Engine;
+    let dir = scratch().join("receipt");
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    fs::write(dir.join("fruit.conf"), "SecRuleEngine On\n").unwrap();
+    fs::write(dir.join("nested/empty.conf"), "").unwrap();
+    fs::write(dir.join("nested/container.conf"), "Include empty.conf\n").unwrap();
+    let source = "Include fruit.conf\nInclude nested/container.conf\nInclude fruit.conf\n";
+    let root = dir.join("memory.conf");
+    let (rules, reads) = Engine
+        .load_with_source_and_includes_with_receipt(source, &root)
+        .unwrap();
+    assert_eq!(reads.len(), 4);
+    assert_eq!(reads[0].bytes, b"SecRuleEngine On\n");
+    assert_eq!(reads[1].bytes, b"Include empty.conf\n");
+    assert_eq!(reads[2].bytes, b"");
+    assert_eq!(reads[3].bytes, b"SecRuleEngine On\n");
+    assert_eq!(reads[0].ancestry, Vec::<std::path::PathBuf>::new());
+    assert_eq!(
+        reads[0].resolved_path,
+        fs::canonicalize(dir.join("fruit.conf")).unwrap()
+    );
+    assert_eq!(
+        reads[2].ancestry,
+        vec![fs::canonicalize(dir.join("nested/container.conf")).unwrap()]
+    );
+    assert_eq!(reads[3].resolved_path, reads[0].resolved_path);
+    assert!(rules.component_signatures().is_empty());
+    assert!(!root.exists());
+
+    // The capture switch does not change normal selected-marker behavior.
+    let marker = "SecComponentSignature \"pear/7\"\n";
+    fs::write(dir.join("fruit.conf"), marker).unwrap();
+    let source = "Include fruit.conf\n";
+    let ordinary = Engine.load_with_source_and_includes(source, &root).unwrap();
+    let (captured, receipt) = Engine
+        .load_with_source_and_includes_with_receipt(source, &root)
+        .unwrap();
+    assert_eq!(
+        ordinary.component_signatures(),
+        captured.component_signatures()
+    );
+    assert_eq!(receipt[0].bytes, marker.as_bytes());
+
+    // Receipts retain the bytes consumed before a later filesystem mutation.
+    fs::write(
+        dir.join("fruit.conf"),
+        "SecComponentSignature \"apple/1\"\n",
+    )
+    .unwrap();
+    assert_eq!(receipt[0].bytes, marker.as_bytes());
+
+    use modsec::{EngineConfig, Operator, OperatorError};
+    #[derive(Debug)]
+    struct Always;
+    impl Operator for Always {
+        fn evaluate(&self, _value: &[u8], _parameter: &[u8]) -> Result<bool, OperatorError> {
+            Ok(true)
+        }
+    }
+    let mut configured = EngineConfig::default();
+    configured
+        .operators_mut()
+        .register("always", Always)
+        .unwrap();
+    fs::write(
+        dir.join("fruit.conf"),
+        "SecRule REQUEST_METHOD \"@always\" \"id:43001,phase:1,pass,msg:'configured fruit'\"\n",
+    )
+    .unwrap();
+    let configured_source = "Include fruit.conf\n";
+    let (configured_rules, configured_reads) = Engine
+        .load_with_source_and_includes_with_config_and_receipt(
+            configured_source,
+            &root,
+            &configured,
+        )
+        .unwrap();
+    assert_eq!(
+        configured_reads[0].bytes,
+        fs::read(dir.join("fruit.conf")).unwrap()
+    );
+    let mut transaction = configured_rules.transaction(modsec::Request::new("anything"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(transaction.messages()[0].rule_id, 43001);
+
+    // A later failing include must not expose partial receipts.
+    let failed = Engine.load_with_source_and_includes_with_receipt(
+        "Include fruit.conf\nInclude absent.conf\n",
+        &root,
+    );
+    assert!(matches!(failed, Err(SourceError::Io { .. })));
+    fs::remove_dir_all(dir).unwrap();
+}

@@ -1,0 +1,1 @@
+Rules error. File: /tmp/t1585-native/variants/A-init-set-empty.conf. Line: 8. Column: 85. Expecting an action, got:  'setvar:GLOBAL.label='"

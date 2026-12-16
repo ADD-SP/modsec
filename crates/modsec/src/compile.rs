@@ -5,6 +5,22 @@ use crate::{
     StringOperator,
 };
 
+fn is_plain_string_count_family(selector: &str) -> bool {
+    let family = selector.split(':').next().unwrap_or("");
+    [
+        "ARGS",
+        "ARGS_NAMES",
+        "ARGS_GET",
+        "ARGS_GET_NAMES",
+        "ARGS_POST",
+        "ARGS_POST_NAMES",
+        "RESPONSE_HEADERS",
+        "RESPONSE_HEADERS_NAMES",
+    ]
+    .iter()
+    .any(|name| family.eq_ignore_ascii_case(name))
+}
+
 /// Reject malformed GLOBAL initcol macro syntax observed to fail at native
 /// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
 fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
@@ -445,6 +461,7 @@ pub(super) fn compile(
                     multi_match: false,
                     log: false,
                     message: None,
+                    action_update_message: None,
                     logdata: None,
                     action_update_logdata: None,
                     tags: Vec::new(),
@@ -1184,6 +1201,7 @@ pub(super) fn compile(
                     multi_match: false,
                     log,
                     message,
+                    action_update_message: None,
                     logdata,
                     action_update_logdata: None,
                     tags,
@@ -1964,14 +1982,26 @@ pub(super) fn compile(
                     let count_operator = match operator {
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::String(
-                            crate::StringOperator::Streq
-                            | crate::StringOperator::Contains
-                            | crate::StringOperator::ContainsWord
+                            crate::StringOperator::ContainsWord
                             | crate::StringOperator::Strmatch
                             | crate::StringOperator::Within
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if family.starts_with("REQUEST_HEADERS") => operator,
+                        MethodOperator::String(
+                            crate::StringOperator::Streq | crate::StringOperator::Contains,
+                        ) if family.starts_with("REQUEST_HEADERS")
+                            || is_plain_string_count_family(family) =>
+                        {
+                            operator
+                        }
+                        MethodOperator::String(
+                            crate::StringOperator::ContainsWord
+                            | crate::StringOperator::Strmatch
+                            | crate::StringOperator::Within
+                            | crate::StringOperator::BeginsWith
+                            | crate::StringOperator::EndsWith,
+                        ) if is_plain_string_count_family(family) => operator,
                         MethodOperator::Regex { global: false, .. }
                             if family.starts_with("REQUEST_HEADERS") =>
                         {
@@ -2497,6 +2527,7 @@ pub(super) fn compile(
                             inherited_default.and_then(|default| default.1.message.clone())
                         })
                     }),
+                    action_update_message: None,
                     logdata,
                     action_update_logdata: None,
                     tags: effective_tags,
@@ -2541,7 +2572,7 @@ pub(super) fn compile(
             if let Some(message) = message
                 && !explicit_message_ids.contains(&rule_id)
             {
-                rule.message = Some(message);
+                rule.action_update_message = Some(message);
             }
             if let Some(severity) = severity
                 && !explicit_severity_ids.contains(&rule_id)

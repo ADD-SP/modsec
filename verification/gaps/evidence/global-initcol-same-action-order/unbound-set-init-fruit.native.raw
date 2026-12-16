@@ -1,0 +1,17 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	27
+PHASE	fresh	1	1	1	1
+MESSAGE	fresh	96010	absent	
+MESSAGE	fresh	96030	absent	
+MESSAGE	fresh	96040	absent	
+MESSAGE	fresh	96060	absent	
+MESSAGE	fresh	96080	absent	
+MESSAGE	fresh	96090	absent	
+PHASE	repeat	1	1	1	1
+MESSAGE	repeat	96011	present	
+MESSAGE	repeat	96012	value	[Guava]
+MESSAGE	repeat	96030	absent	
+MESSAGE	repeat	96040	absent	
+MESSAGE	repeat	96060	absent	
+MESSAGE	repeat	96080	absent	
+MESSAGE	repeat	96090	absent	
