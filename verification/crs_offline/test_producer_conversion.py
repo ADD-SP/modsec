@@ -26,6 +26,24 @@ def rust(ids):
     return "\n".join(lines) + "\n"
 
 
+def native_current(ids):
+    lines = ["log_callback\tregistered", "load\t0"]
+    for n, values in enumerate(ids, 1):
+        tx = f"fruit{n}"
+        lines += [f"TX\t{n}\tnative.m_id\t{tx}\t2f", f"ENGINE_STATE\t{n}\tinitial\tnative.getRuleEngineState\t1\tEnabled",
+                  f"BIND\t{n}\tinitial\tnative.getRuleEngineState\t{tx}\t1\tEnabled"]
+        for phase in ("CONNECTION", "URI", "REQUEST_HEADERS", "REQUEST_BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"):
+            lines.append(f"PHASE\t{n}\tnative.m_id\t{tx}\t{phase}\t" + ("unavailable" if phase in ("REQUEST_BODY", "RESPONSE_BODY") else "0"))
+        lines += [f"BOUND\t{n}\tHEADERS\tnative.m_id\t{tx}\t0\tintervention=0\tstatus=0",
+                  f"request\t0\tintervention=0\tstatus=0",f"BOUND\t{n}\tLOGGING\tnative.m_id\t{tx}\t0",
+                  f"logging\t{n}\t0\tstored_channel=observed"]
+        for rid in values:
+            lines += [f"RETAIN\t{n}\tLOGGING\tnative.RuleMessage.m_transaction.m_id\t{tx}\t{rid}\t1\t66",
+                      f"rule\t{rid}\tphase=1"]
+        lines.append(f"stage\t{n}\tresult=0")
+    return "\n".join(lines)+"\n"
+
+
 class ProducerConversionTests(unittest.TestCase):
     def test_native_and_rust_measured_outputs_join_end_to_end(self):
         # Replace expected source digest with the explicitly discovered binding.
@@ -51,6 +69,16 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(report["rows"][0]["actual_ids_comparison"], "equal")
         self.assertEqual(report["rows"][1]["actual_ids_comparison"], "different")
         self.assertEqual([p["disposition"] for p in report["rows"][0]["native"][0]["assertions"]], ["failed", "failed"])
+
+    def test_native_current_emissions_and_association_rejections(self):
+        rows=convert_native(native_current([[41], []]), SOURCE)
+        self.assertEqual([r["actual_ordered_ids"] for r in rows], [[41], []])
+        good=native_current([[41]])
+        for bad in (good.replace("native.m_id\tfruit1\tREQUEST_HEADERS", "native.m_id\twrong\tREQUEST_HEADERS"),
+                    good.replace("PHASE\t1\tnative.m_id\tfruit1\tURI\t0\n", ""),
+                    good.replace("stage\t1\tresult=0\n", "stage\t1\tresult=0\n") + "stage\t1\tresult=0\n",
+                    good.replace("RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\tfruit1\t41", "RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\twrong\t41")):
+            with self.assertRaises(ValueError): convert_native(bad, SOURCE)
 
     def test_rejects_truncated_or_malformed_native_and_rust_framing(self):
         for transcript in (native([[41]]).rstrip("\n"), "log_callback\tregistered\nload\t0\nstage\tx\tresult=0\n"):
