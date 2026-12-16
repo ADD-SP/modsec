@@ -39,6 +39,34 @@ fn request_scalar_readback_uses_rule_projections_before_and_after_phase_one() {
 }
 
 #[test]
+fn request_scalar_readback_matches_rule_visible_values_and_stays_transaction_local() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_URI_RAW \"@streq /fruit%20stand?item=pear%20tart\" \"id:98191,phase:1,pass,log,msg:'fruit-uri'\"\n",
+        )
+        .unwrap();
+    let uri = b"/fruit%20stand?item=pear%20tart".to_vec();
+    let mut matching = rules.transaction(Request::with_uri(b"GET", &uri));
+    let raw_uri = matching.readback(b"REQUEST_URI_RAW").unwrap().unwrap();
+    assert_eq!(raw_uri[0].bytes.as_ref(), uri.as_slice());
+    assert!(matches!(raw_uri[0].bytes, std::borrow::Cow::Borrowed(_)));
+    matching.process_request_headers().unwrap();
+    assert_eq!(matching.messages().len(), 1);
+    assert_eq!(matching.messages()[0].message.as_deref(), Some("fruit-uri"));
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/fruit/other"));
+    assert_eq!(
+        fresh.readback(b"REQUEST_URI_RAW").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"/fruit/other"
+    );
+    fresh.process_request_headers().unwrap();
+    assert!(fresh.messages().is_empty());
+    assert_eq!(matching.messages().len(), 1);
+}
+
+#[test]
 fn request_scalar_readback_preserves_absent_and_empty_field_semantics() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let absent = rules.transaction(Request::new("GET"));
