@@ -1554,6 +1554,26 @@ pub(super) fn request_headers(
                             )
                             .map_err(TransactionError::Variable)?
                             .map_or(0, |values| values.len())
+                    } else if selector.split_once(':').is_some_and(|(family, name)| {
+                        family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                            && name.starts_with('/')
+                            && name.ends_with('/')
+                    }) {
+                        // Collection-count targets are normally resolved as a
+                        // variable family and counted directly. A regex-keyed
+                        // response-name target instead counts the candidates
+                        // selected by the same compiled target-list machinery
+                        // used for ordinary rule evaluation. Keep this scoped
+                        // to that supported selector form; literal keys and
+                        // other collection counts retain their prior path.
+                        crate::target_list::Compiled::new(selector)
+                            .and_then(|targets| targets.select(request).map(|values| values.len()))
+                            .map_err(|error| match error {
+                                crate::target_list::SelectionError::Regex(error) => {
+                                    TransactionError::Regex(error)
+                                }
+                                _ => TransactionError::InvalidTxSelector(error.to_string()),
+                            })?
                     } else {
                         multipart_key
                             .and_then(|key| {
