@@ -149,6 +149,10 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
 
 #[test]
 fn secaction_missing_match_logdata_assignment_continues() {
+    // The public v3.0.17 paired fixture shows this SecAction has no match
+    // context, but still expands MATCHED_VAR to empty and executes setvar.
+    // Strict missing MATCHED_VAR errors are covered separately for ordinary
+    // SecRule operator operands in dynamic_string_operands.rs.
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",

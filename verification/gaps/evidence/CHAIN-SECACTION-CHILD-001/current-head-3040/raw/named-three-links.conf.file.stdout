@@ -1,0 +1,402 @@
+mode=file config=/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf inputs=/tmp/t1751-inspect-2/t1751-pair/native1751/inputs.tsv
+load=1 error=[]
+group declared_phase=1 id=918701 members=3 kind=SecRule chained=true starter=true
+group declared_phase=1 id=918702 members=1 kind=SecAction chained=false starter=false
+group declared_phase=1 id=918703 members=1 kind=SecAction chained=false starter=false
+group declared_phase=1 id=918705 members=1 kind=SecRule chained=false starter=false
+group declared_phase=2 id=918704 members=1 kind=SecAction chained=false starter=false
+transaction 0 name=all-hit method=GET uri=/fruit?fruit=apple&middle=plum&child=melon orchard=nectarine fruit1=pear
+host connection=Ok(Continue)
+host request_headers=Ok(Continue)
+snapshot phase1 messages=4
+message 0 id=918701 line=2 msg=[apple [melon]/[]] data=[fruit=apple;child=melon;action=]
+context 0 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 2 }) })
+message 1 id=918702 line=0 msg=[guava [apple]/[melon]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918703 line=0 msg=[pear [melon]/[plum]/[guava]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: None })
+message 3 id=918705 line=7 msg=[later-melon [guava]] data=[]
+context 3 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 7 }) })
+tx fruit present=1 value=[apple]
+tx child present=1 value=[melon]
+tx action present=1 value=[guava]
+tx child_saw present=1 value=[]
+tx copy present=1 value=[melon]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=0 value=[]
+tx later present=1 value=[melon]
+host request_body=Ok(Continue)
+snapshot phase2 messages=5
+message 0 id=918701 line=2 msg=[apple [melon]/[]] data=[fruit=apple;child=melon;action=]
+context 0 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 2 }) })
+message 1 id=918702 line=0 msg=[guava [apple]/[melon]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918703 line=0 msg=[pear [melon]/[plum]/[guava]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: None })
+message 3 id=918705 line=7 msg=[later-melon [guava]] data=[]
+context 3 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 7 }) })
+message 4 id=918704 line=0 msg=[read [apple]/[melon]/[guava]/[]/[melon]/[plum]/[pear]] data=[]
+context 4 Some(RuleMessageContext { transaction_id: 1, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=1 value=[melon]
+tx action present=1 value=[guava]
+tx child_saw present=1 value=[]
+tx copy present=1 value=[melon]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=1 value=[melon]
+tx later present=1 value=[melon]
+host response_headers=Ok(Continue)
+host response_body=Ok(Continue)
+host logging=Ok(Continue)
+snapshot phase5 messages=5
+message 0 id=918701 line=2 msg=[apple [melon]/[]] data=[fruit=apple;child=melon;action=]
+context 0 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 2 }) })
+message 1 id=918702 line=0 msg=[guava [apple]/[melon]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918703 line=0 msg=[pear [melon]/[plum]/[guava]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: None })
+message 3 id=918705 line=7 msg=[later-melon [guava]] data=[]
+context 3 Some(RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 7 }) })
+message 4 id=918704 line=0 msg=[read [apple]/[melon]/[guava]/[]/[melon]/[plum]/[pear]] data=[]
+context 4 Some(RuleMessageContext { transaction_id: 1, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=1 value=[melon]
+tx action present=1 value=[guava]
+tx child_saw present=1 value=[]
+tx copy present=1 value=[melon]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=1 value=[melon]
+tx later present=1 value=[melon]
+transaction 1 name=child-miss method=GET uri=/fruit?fruit=apple&middle=plum&child=kiwi orchard=nectarine fruit1=pear
+host connection=Ok(Continue)
+host request_headers=Ok(Continue)
+snapshot phase1 messages=2
+message 0 id=918702 line=0 msg=[guava [apple]/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[plum]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=0 value=[]
+tx later present=0 value=[]
+host request_body=Ok(Continue)
+snapshot phase2 messages=3
+message 0 id=918702 line=0 msg=[guava [apple]/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[plum]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read [apple]/[]/[guava]/[]/[]/[plum]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+host response_headers=Ok(Continue)
+host response_body=Ok(Continue)
+host logging=Ok(Continue)
+snapshot phase5 messages=3
+message 0 id=918702 line=0 msg=[guava [apple]/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[plum]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read [apple]/[]/[guava]/[]/[]/[plum]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+transaction 2 name=starter-miss method=GET uri=/fruit?fruit=kiwi&middle=plum&child=melon orchard=persimmon fruit1=plum
+host connection=Ok(Continue)
+host request_headers=Ok(Continue)
+snapshot phase1 messages=2
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=0 value=[]
+tx later present=0 value=[]
+host request_body=Ok(Continue)
+snapshot phase2 messages=3
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read []/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 3, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+host response_headers=Ok(Continue)
+host response_body=Ok(Continue)
+host logging=Ok(Continue)
+snapshot phase5 messages=3
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read []/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 3, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+transaction 3 name=middle-miss method=GET uri=/fruit?fruit=apple&middle=kiwi&child=melon orchard=nectarine fruit1=pear
+host connection=Ok(Continue)
+host request_headers=Ok(Continue)
+snapshot phase1 messages=2
+message 0 id=918702 line=0 msg=[guava [apple]/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 4, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 4, phase: 1, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=0 value=[]
+tx later present=0 value=[]
+host request_body=Ok(Continue)
+snapshot phase2 messages=3
+message 0 id=918702 line=0 msg=[guava [apple]/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 4, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 4, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read [apple]/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 4, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+host response_headers=Ok(Continue)
+host response_body=Ok(Continue)
+host logging=Ok(Continue)
+snapshot phase5 messages=3
+message 0 id=918702 line=0 msg=[guava [apple]/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 4, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 4, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read [apple]/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 4, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+transaction 4 name=absent method=GET uri=/fruit orchard=- fruit1=-
+host connection=Ok(Continue)
+host request_headers=Ok(Continue)
+snapshot phase1 messages=2
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=0 value=[]
+tx later present=0 value=[]
+host request_body=Ok(Continue)
+snapshot phase2 messages=3
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read []/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 5, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+host response_headers=Ok(Continue)
+host response_body=Ok(Continue)
+host logging=Ok(Continue)
+snapshot phase5 messages=3
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read []/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 5, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+transaction 5 name=all-miss method=GET uri=/fruit?fruit=kiwi&middle=kiwi&child=kiwi orchard=persimmon fruit1=plum
+host connection=Ok(Continue)
+host request_headers=Ok(Continue)
+snapshot phase1 messages=2
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=0 value=[]
+tx later present=0 value=[]
+host request_body=Ok(Continue)
+snapshot phase2 messages=3
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read []/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 6, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+host response_headers=Ok(Continue)
+host response_body=Ok(Continue)
+host logging=Ok(Continue)
+snapshot phase5 messages=3
+message 0 id=918702 line=0 msg=[guava []/[]] data=[]
+context 0 Some(RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: None })
+message 1 id=918703 line=0 msg=[pear []/[]/[guava]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918704 line=0 msg=[read []/[]/[guava]/[]/[]/[]/[pear]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 6, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=0 value=[]
+tx child present=0 value=[]
+tx action present=1 value=[guava]
+tx child_saw present=0 value=[]
+tx copy present=1 value=[]
+tx middle present=0 value=[]
+tx second present=1 value=[pear]
+tx saved present=1 value=[]
+tx later present=0 value=[]
+transaction 6 name=repeat-hit method=GET uri=/fruit?fruit=apple&middle=plum&child=melon orchard=nectarine fruit1=pear
+host connection=Ok(Continue)
+host request_headers=Ok(Continue)
+snapshot phase1 messages=4
+message 0 id=918701 line=2 msg=[apple [melon]/[]] data=[fruit=apple;child=melon;action=]
+context 0 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 2 }) })
+message 1 id=918702 line=0 msg=[guava [apple]/[melon]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918703 line=0 msg=[pear [melon]/[plum]/[guava]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: None })
+message 3 id=918705 line=7 msg=[later-melon [guava]] data=[]
+context 3 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 7 }) })
+tx fruit present=1 value=[apple]
+tx child present=1 value=[melon]
+tx action present=1 value=[guava]
+tx child_saw present=1 value=[]
+tx copy present=1 value=[melon]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=0 value=[]
+tx later present=1 value=[melon]
+host request_body=Ok(Continue)
+snapshot phase2 messages=5
+message 0 id=918701 line=2 msg=[apple [melon]/[]] data=[fruit=apple;child=melon;action=]
+context 0 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 2 }) })
+message 1 id=918702 line=0 msg=[guava [apple]/[melon]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918703 line=0 msg=[pear [melon]/[plum]/[guava]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: None })
+message 3 id=918705 line=7 msg=[later-melon [guava]] data=[]
+context 3 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 7 }) })
+message 4 id=918704 line=0 msg=[read [apple]/[melon]/[guava]/[]/[melon]/[plum]/[pear]] data=[]
+context 4 Some(RuleMessageContext { transaction_id: 7, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=1 value=[melon]
+tx action present=1 value=[guava]
+tx child_saw present=1 value=[]
+tx copy present=1 value=[melon]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=1 value=[melon]
+tx later present=1 value=[melon]
+host response_headers=Ok(Continue)
+host response_body=Ok(Continue)
+host logging=Ok(Continue)
+snapshot phase5 messages=5
+message 0 id=918701 line=2 msg=[apple [melon]/[]] data=[fruit=apple;child=melon;action=]
+context 0 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 2 }) })
+message 1 id=918702 line=0 msg=[guava [apple]/[melon]] data=[]
+context 1 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: None })
+message 2 id=918703 line=0 msg=[pear [melon]/[plum]/[guava]] data=[]
+context 2 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: None })
+message 3 id=918705 line=7 msg=[later-melon [guava]] data=[]
+context 3 Some(RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/named-three-links.conf", line: 7 }) })
+message 4 id=918704 line=0 msg=[read [apple]/[melon]/[guava]/[]/[melon]/[plum]/[pear]] data=[]
+context 4 Some(RuleMessageContext { transaction_id: 7, phase: 2, decision: Ordinary, status: None, origin: None })
+tx fruit present=1 value=[apple]
+tx child present=1 value=[melon]
+tx action present=1 value=[guava]
+tx child_saw present=1 value=[]
+tx copy present=1 value=[melon]
+tx middle present=1 value=[plum]
+tx second present=1 value=[pear]
+tx saved present=1 value=[melon]
+tx later present=1 value=[melon]

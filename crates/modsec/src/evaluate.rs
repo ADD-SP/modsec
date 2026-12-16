@@ -1933,6 +1933,8 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                             crate::state::AssignmentMacroContext {
+                                ordinary_rule: rule.inventory_kind
+                                    != Some(crate::EnrolledRuleKind::SecAction),
                                 allow_rule_hyphen: true,
                                 rule_message: (rule.inventory_kind
                                     != Some(crate::EnrolledRuleKind::SecAction))
@@ -1958,6 +1960,8 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
+                                    ordinary_rule: rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction),
                                     allow_rule_hyphen: true,
                                     rule_message: (rule.inventory_kind
                                         != Some(crate::EnrolledRuleKind::SecAction))
@@ -2244,10 +2248,20 @@ pub(super) fn request_headers(
             // Native v3.0.17 applies each adjacent ordinary TX assignment for each
             // successful query candidate before proceeding to the next assignment.
             // Other actions retain their original dispatch slot.
-            let replay_count = false;
+            let replay_count = matches!(
+                &rule.condition,
+                RuleCondition::RequestCount { selector, .. }
+                    if rule.multi_match
+                        && ["ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                            selector.eq_ignore_ascii_case(family)
+                                || selector.get(..family.len()).is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
+                                    && selector.as_bytes().get(family.len()) == Some(&b':')
+                        })
+            );
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
+                    || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
                     || matches!(rule.condition,
                         RuleCondition::RequestVariables { ref selectors, .. }
                             if selectors.iter().all(|selector| {
@@ -2646,6 +2660,8 @@ pub(super) fn request_headers(
                                     Some(request.method()),
                                     Some(request),
                                     crate::state::AssignmentMacroContext {
+                                        ordinary_rule: rule.inventory_kind
+                                            != Some(crate::EnrolledRuleKind::SecAction),
                                         allow_rule_hyphen: true,
                                         rule_message: (rule.inventory_kind
                                             != Some(crate::EnrolledRuleKind::SecAction))
@@ -2836,6 +2852,8 @@ pub(super) fn request_headers(
                                         Some(request.method()),
                                         Some(request),
                                         crate::state::AssignmentMacroContext {
+                                            ordinary_rule: rule.inventory_kind
+                                                != Some(crate::EnrolledRuleKind::SecAction),
                                             allow_rule_hyphen: true,
                                             rule_message: (rule.inventory_kind
                                                 != Some(crate::EnrolledRuleKind::SecAction))
@@ -2861,6 +2879,8 @@ pub(super) fn request_headers(
                                             Some(request.method()),
                                             Some(request),
                                             crate::state::AssignmentMacroContext {
+                                                ordinary_rule: rule.inventory_kind
+                                                    != Some(crate::EnrolledRuleKind::SecAction),
                                                 allow_rule_hyphen: true,
                                                 rule_message: (rule.inventory_kind
                                                     != Some(crate::EnrolledRuleKind::SecAction))

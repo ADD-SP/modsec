@@ -65,6 +65,56 @@ class TransformationByteKAT(unittest.TestCase):
         raw = subprocess.run([str(ROOT / "target/debug/modsec-unit-replay")], input=b"transform-unrecognized\t70656172\n", cwd=ROOT, capture_output=True, check=True).stdout
         self.assertEqual(raw, b"unsupported_transformation\n")
 
+    def test_uppercase_replace_nulls_and_identity_replay_kats(self):
+        cases = [
+            ("uppercase", b"aPpLe pear", b"APPLE PEAR"),
+            ("uppercase", b"", b""),
+            # The fixture format is JSON text, not a latin-1 byte container.
+            # Use a real Unicode scalar so byte_string() emits exactly C3 A9.
+            ("uppercase", "Fuji-é".encode("utf-8"), "FUJI-é".encode("utf-8")),
+            ("replaceNulls", b"apple\0pear", b"apple pear"),
+            ("replaceNulls", b"\0", b" "),
+            ("replaceNulls", b"", b""),
+            ("none", b"apple\0pear", b"apple\0pear"),
+        ]
+        for ordinal, (name, source, expected) in enumerate(cases, 1):
+            input_text = source.decode("utf-8")
+            expected_text = expected.decode("utf-8")
+            row = replay.replay_entry(
+                {"source": "hand-kat.json", "ordinal": ordinal,
+                 "case": {"name": name, "input": input_text,
+                          "output": expected_text}},
+                lambda request: (lambda process: {
+                    "stdout": process.stdout, "stderr": process.stderr,
+                    "returncode": process.returncode,
+                })(subprocess.run(
+                    [str(ROOT / "target/debug/modsec-unit-replay")], cwd=ROOT,
+                    input=request, capture_output=True)),
+            )
+            self.assertEqual(row["assertion"], "pass", row)
+            self.assertEqual(row["expected_output_length"], len(row["expected_output_hex"]) // 2)
+            self.assertEqual(row["actual_output_length"], len(row["actual_output_hex"]) // 2)
+            self.assertEqual(row["execution_state"], "observed")
+            self.assertEqual(row["actual_identity"], expected == source)
+            self.assertEqual(bytes.fromhex(row["input_hex"]), source)
+            self.assertEqual(bytes.fromhex(row["expected_output_hex"]), expected)
+            self.assertEqual(bytes.fromhex(row["actual_output_hex"]), expected)
+            self.assertEqual(row["input_length"], len(source))
+            self.assertEqual(row["actual_output_length"], len(expected))
+
+    def test_transform_mapping_and_unavailable_are_not_execution(self):
+        self.assertTrue({"uppercase", "replaceNulls"} <= replay.SUPPORTED)
+        row = replay.replay_entry(
+            {"source": "hand-kat.json", "ordinal": 8,
+             "case": {"name": "notAnExistingTransform", "input": "pear", "output": "pear"}},
+            lambda _request: self.fail("unsupported transformation must not execute"),
+        )
+        self.assertEqual(row["adapter_error"], "unsupported_transformation")
+        self.assertEqual(row["execution_state"], "not_executed")
+        self.assertIsNone(row["actual_identity"])
+        self.assertEqual(row["expected_output_state"], "assertable")
+
+
     def test_indeterminate_fixture_escape_is_not_guessed(self):
         self.assertTrue(replay.has_indeterminate(r"\xG1"))
         self.assertEqual(replay.upstream_json2bin(r"\xG1"), r"\xG1")

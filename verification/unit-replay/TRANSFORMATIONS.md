@@ -4,7 +4,7 @@ The unchanged pinned v3.0.17 inventory is `verification/unit-inventory/cases.jso
 
 The public API has no result/error channel for a malformed transform configuration: it accepts an enum slice and returns transformed bytes. Thus unsupported inventory names, invalid fixture shape, assertion outcome, and observed bytes must remain distinct. Fixture `ret` is an assertion expectation, not a byte result; `output` is the expected byte string when applicable. No assertion alone proves byte parity with upstream. Fixture output's JSON string must be UTF-8 encoded as represented; binary input/output codepoints are preserved as byte encoding only where the fixture representation allows it.
 
-Known API limitation: no direct variants for md5, phpArgsNames, or replaceComments/Nulls. `sqlHexDecode` is now directly available and dispatched; see `verification/gaps/SQL-HEX-DECODE-001.md` for the prior gap and its resolution. Replay dispatch also includes production enum variants base64DecodeExt and removeComments. This is an inventory limitation, not a claimed engine mismatch. Transformations whose names have no direct equivalent must stay explicitly missing. Existing operator evidence/results are unaffected.
+Known API limitation: no direct variants for md5 or phpArgsNames. `uppercase` and `replaceNulls` use existing public enum variants and are now connected in the replay consumer and Python acceptance gate; this does not imply declaration coverage in every inventory/mapping. `sqlHexDecode` is directly available and dispatched; see `verification/gaps/SQL-HEX-DECODE-001.md`. Existing transformation results for the seven replaceNulls cases predate this bridge and say `unsupported_transformation`; that old adapter verdict is invalidated, not evidence of engine output. The inventory was deliberately not replayed for this scoped task. Hand-built KATs cover mixed ASCII uppercase, UTF-8 bytes preserved, empty values, NUL-to-space including the one separator between labels, identity, missing expected output, and unsupported mapping. Ledger fields preserve exact lengths and distinguish identity from not executed. No suite result or engine parity is claimed. See `verification/gaps/UNIT-REPLAY-CASE-TRANSFORMS-001.md`.
 
 中文：未修改的 v3.0.17 清单保存在 `verification/unit-inventory/cases.jsonl`，共 35 个转换夹具文件、381 个用例；原始字段及来源校验和均保留。回放器仅调用公开的 `Transformation` 枚举与 `apply_transformations`；已补入生产枚举已有的 `base64DecodeExt`、`removeComments` 分派，奇偶转换亦保留。`sqlHexDecode` 现已支持，历史缺口及修复范围见 `verification/gaps/SQL-HEX-DECODE-001.md`。其他转换没有公开 API 时不得自行近似或由匹配结果推断。断言预期、实际字节、缺失支持及适配器错误须分别记录。该 API 不接受可产生错误的转换配置，因此不能虚构配置错误分类。此处记录的是接口覆盖边界，不是与官方行为一致的结论。
 
@@ -20,3 +20,10 @@ Run `python3 verification/unit-replay/replay_transformations.py`. Fixture text i
 ### Current discrepancy index
 
 Current replay summary is 283 pass, 20 fail, 77 indeterminate observations, and 1 indeterminate expectation (with 77 unsupported rows). All nine parity fixture rows compare equal. Current 20 fixture IDs and exact expected/observed hex are indexed in `verification/gaps/UNIT-TRANSFORM-001.md` and `results/transformations.jsonl` (SHA-256 `7bdb9fce835c53c89b362fd76bc9592d0321c6403e476f3f31f2783a0f2f69c8`). The historical 18 rows above are explicitly historical, not the current discrepancy set.
+
+
+## Scoped case-conversion and separator KATs / 大小写与分隔符 KAT
+
+Run `cargo test --locked --manifest-path verification/unit-replay/Cargo.toml` and `python3 -m unittest verification/unit-replay/test_transformations.py`. These exercise only trusted, hand-constructed synthetic bytes through the actual Rust replay binary and Python gate. The old seven replaceNulls unavailable rows are bounded historical adapter observations; no original suite contents were replayed or copied.
+
+运行上述命令仅通过真实 Rust 回放程序及 Python 判定门验证手工构造的合成字节。七条 replaceNulls 旧记录仅是有界的历史适配器观测；本任务未重放或复制官方套件内容。

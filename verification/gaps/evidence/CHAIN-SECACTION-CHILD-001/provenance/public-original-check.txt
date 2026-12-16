@@ -1,0 +1,1 @@
+Exact committed original fixture cmp exit=0
