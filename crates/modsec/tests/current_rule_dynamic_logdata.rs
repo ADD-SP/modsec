@@ -56,3 +56,25 @@ fn inherited_parent_logdata_is_expanded_when_later_chain_member_selects_it() {
         );
     }
 }
+
+#[test]
+fn retained_logdata_can_reference_the_declared_current_rule_message() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975930,phase:1,pass,log,msg:'longan',logdata:'self=%{RULE:msg}'\"\n",
+        ))
+        .unwrap();
+
+    for method in ["PATCH", "GET", "PATCH"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let matched = method == "PATCH";
+        assert_eq!(tx.messages().len(), usize::from(matched));
+        if matched {
+            let event = &tx.messages()[0];
+            assert_eq!(event.message.as_deref(), Some("longan"));
+            assert_eq!(event.logdata.as_deref(), Some("self=longan"));
+        }
+    }
+}

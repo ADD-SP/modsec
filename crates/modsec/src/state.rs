@@ -423,6 +423,7 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
+        rule_message: Option<&str>,
         context: (
             &crate::collections::GlobalBinding,
             &str,
@@ -444,6 +445,18 @@ impl TransactionState {
                 break;
             };
             let selector = &after[..end];
+            if selector == b"RULE:msg" {
+                if let Some(message) = rule_message {
+                    staged.extend_from_slice(&self.expand_message_with_request(
+                        message.as_bytes(),
+                        matched,
+                        request_method,
+                        request,
+                    )?);
+                }
+                rest = &after[end + 1..];
+                continue;
+            }
             // v3.0.17's dictionary selector consumes only through the first
             // closing brace. A nested-looking selector is therefore a
             // literal (missing) collection member, not recursive expansion;
@@ -1857,6 +1870,7 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
+                None,
                 (&globals.bind(), "", None, &collections, Some("melon"), None),
             )
         };
@@ -1894,6 +1908,7 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
+                None,
                 (&globals.bind(), "", None, &collections, None, Some("fruit")),
             )
         };
@@ -1917,6 +1932,7 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
+                None,
                 (&globals.bind(), "", None, &collections, Some("mango"), None),
             )
         };
