@@ -313,7 +313,10 @@ impl Variable for DotSelector {
 #[test]
 fn dot_delimiter_binds_provider_and_member_at_the_first_boundary() {
     let mut config = EngineConfig::new();
-    config.variables_mut().register("FRUIT", DotSelector).unwrap();
+    config
+        .variables_mut()
+        .register("FRUIT", DotSelector)
+        .unwrap();
     let rules = Engine
         .load_with_config(
             "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175209,phase:1,pass,log,msg:'fruit',logdata:'%{FRUIT.PEAR}'\"",

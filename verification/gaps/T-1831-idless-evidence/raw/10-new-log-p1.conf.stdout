@@ -1,0 +1,106 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD 9 ERROR ""
+INPUT tx=1 method=GET uri=/peach fruit=peach
+CONNECT 1
+URI 1
+HOST tx=1 callphase=1 id=864291 msg="peach-prior" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `/peach' against variable `REQUEST_URI' (Value: `/peach' ) [file \"configs/10-new-log-p1.conf\"] [line \"3\"] [id \"864291\"] [rev \"\"] [msg \"peach-prior\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"] [ref \"v4,6\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"]"
+HOST tx=1 callphase=1 id=0 msg="apricot-early" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"4\"] [id \"0\"] [rev \"\"] [msg \"apricot-early\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"]"
+HOST tx=1 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"5\"] [id \"0\"] [rev \"\"] [msg \"apricot-explicit\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"]"
+HOST tx=1 callphase=1 id=864211 msg="apricot-later" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"10\"] [id \"864211\"] [rev \"\"] [msg \"apricot-later\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"]"
+HOST tx=1 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fig' against variable `TX:copy' (Value: `fig' ) [file \"configs/10-new-log-p1.conf\"] [line \"11\"] [id \"864212\"] [rev \"\"] [msg \"fig-copy\"] [data \"copy=fig;first=lime;silent=pear\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"]"
+PHASE tx=1 phase=1 rc=1 retained=5
+RETAINED tx=1 callphase=1 id=864291 msg="peach-prior" data=""
+RETAINED tx=1 callphase=1 id=0 msg="apricot-early" data=""
+RETAINED tx=1 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+RETAINED tx=1 callphase=1 id=864211 msg="apricot-later" data=""
+RETAINED tx=1 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+PHASE tx=1 phase=2 rc=1 retained=5
+HOST tx=1 callphase=3 id=864215 msg="plum-isolated" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `plum' against variable `TX:start' (Value: `plum' ) [file \"configs/10-new-log-p1.conf\"] [line \"12\"] [id \"864215\"] [rev \"\"] [msg \"plum-isolated\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"]"
+PHASE tx=1 phase=3 rc=1 retained=6
+RETAINED tx=1 callphase=3 id=864215 msg="plum-isolated" data=""
+PHASE tx=1 phase=4 rc=1 retained=6
+HOST tx=1 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"13\"] [id \"0\"] [rev \"\"] [msg \"mango-five\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086794.426236\"]"
+PHASE tx=1 phase=5 rc=1 retained=7
+RETAINED tx=1 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
+INPUT tx=2 method=POST uri=/melon fruit=melon
+CONNECT 1
+URI 1
+HOST tx=2 callphase=1 id=0 msg="apricot-early" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"4\"] [id \"0\"] [rev \"\"] [msg \"apricot-early\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"]"
+HOST tx=2 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"5\"] [id \"0\"] [rev \"\"] [msg \"apricot-explicit\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"]"
+HOST tx=2 callphase=1 id=864211 msg="apricot-later" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"10\"] [id \"864211\"] [rev \"\"] [msg \"apricot-later\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"]"
+HOST tx=2 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fig' against variable `TX:copy' (Value: `fig' ) [file \"configs/10-new-log-p1.conf\"] [line \"11\"] [id \"864212\"] [rev \"\"] [msg \"fig-copy\"] [data \"copy=fig;first=lime;silent=pear\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"]"
+PHASE tx=2 phase=1 rc=1 retained=4
+RETAINED tx=2 callphase=1 id=0 msg="apricot-early" data=""
+RETAINED tx=2 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+RETAINED tx=2 callphase=1 id=864211 msg="apricot-later" data=""
+RETAINED tx=2 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+PHASE tx=2 phase=2 rc=1 retained=4
+PHASE tx=2 phase=3 rc=1 retained=4
+PHASE tx=2 phase=4 rc=1 retained=4
+HOST tx=2 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"13\"] [id \"0\"] [rev \"\"] [msg \"mango-five\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086770.353053\"]"
+PHASE tx=2 phase=5 rc=1 retained=5
+RETAINED tx=2 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
+INPUT tx=3 method=GET uri=/peach fruit=peach
+CONNECT 1
+URI 1
+HOST tx=3 callphase=1 id=864291 msg="peach-prior" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `/peach' against variable `REQUEST_URI' (Value: `/peach' ) [file \"configs/10-new-log-p1.conf\"] [line \"3\"] [id \"864291\"] [rev \"\"] [msg \"peach-prior\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"] [ref \"v4,6\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"]"
+HOST tx=3 callphase=1 id=0 msg="apricot-early" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"4\"] [id \"0\"] [rev \"\"] [msg \"apricot-early\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"]"
+HOST tx=3 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"5\"] [id \"0\"] [rev \"\"] [msg \"apricot-explicit\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"]"
+HOST tx=3 callphase=1 id=864211 msg="apricot-later" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"10\"] [id \"864211\"] [rev \"\"] [msg \"apricot-later\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"]"
+HOST tx=3 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fig' against variable `TX:copy' (Value: `fig' ) [file \"configs/10-new-log-p1.conf\"] [line \"11\"] [id \"864212\"] [rev \"\"] [msg \"fig-copy\"] [data \"copy=fig;first=lime;silent=pear\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"]"
+PHASE tx=3 phase=1 rc=1 retained=5
+RETAINED tx=3 callphase=1 id=864291 msg="peach-prior" data=""
+RETAINED tx=3 callphase=1 id=0 msg="apricot-early" data=""
+RETAINED tx=3 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+RETAINED tx=3 callphase=1 id=864211 msg="apricot-later" data=""
+RETAINED tx=3 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+PHASE tx=3 phase=2 rc=1 retained=5
+HOST tx=3 callphase=3 id=864215 msg="plum-isolated" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `plum' against variable `TX:start' (Value: `plum' ) [file \"configs/10-new-log-p1.conf\"] [line \"12\"] [id \"864215\"] [rev \"\"] [msg \"plum-isolated\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"]"
+PHASE tx=3 phase=3 rc=1 retained=6
+RETAINED tx=3 callphase=3 id=864215 msg="plum-isolated" data=""
+PHASE tx=3 phase=4 rc=1 retained=6
+HOST tx=3 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"13\"] [id \"0\"] [rev \"\"] [msg \"mango-five\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086780.214512\"]"
+PHASE tx=3 phase=5 rc=1 retained=7
+RETAINED tx=3 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
+INPUT tx=4 method=POST uri=/melon fruit=melon
+CONNECT 1
+URI 1
+HOST tx=4 callphase=1 id=0 msg="apricot-early" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"4\"] [id \"0\"] [rev \"\"] [msg \"apricot-early\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"]"
+HOST tx=4 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"5\"] [id \"0\"] [rev \"\"] [msg \"apricot-explicit\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"]"
+HOST tx=4 callphase=1 id=864211 msg="apricot-later" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"10\"] [id \"864211\"] [rev \"\"] [msg \"apricot-later\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"]"
+HOST tx=4 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fig' against variable `TX:copy' (Value: `fig' ) [file \"configs/10-new-log-p1.conf\"] [line \"11\"] [id \"864212\"] [rev \"\"] [msg \"fig-copy\"] [data \"copy=fig;first=lime;silent=pear\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"]"
+PHASE tx=4 phase=1 rc=1 retained=4
+RETAINED tx=4 callphase=1 id=0 msg="apricot-early" data=""
+RETAINED tx=4 callphase=1 id=0 msg="apricot-explicit" data="copy=fig;first=lime"
+RETAINED tx=4 callphase=1 id=864211 msg="apricot-later" data=""
+RETAINED tx=4 callphase=1 id=864212 msg="fig-copy" data="copy=fig;first=lime;silent=pear"
+PHASE tx=4 phase=2 rc=1 retained=4
+PHASE tx=4 phase=3 rc=1 retained=4
+PHASE tx=4 phase=4 rc=1 retained=4
+HOST tx=4 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/10-new-log-p1.conf\"] [line \"13\"] [id \"0\"] [rev \"\"] [msg \"mango-five\"] [data \"copy=fig;first=lime\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086795.980549\"]"
+PHASE tx=4 phase=5 rc=1 retained=5
+RETAINED tx=4 callphase=5 id=0 msg="mango-five" data="copy=fig;first=lime"
