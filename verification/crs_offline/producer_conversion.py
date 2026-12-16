@@ -141,7 +141,7 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
     bound_states: dict[int, tuple[str, int, str]] = {}
     phase_results: dict[int, dict[str, int | None]] = {}
     callback_logs: list[dict[str, Any]] = []
-    retained: dict[int, list[tuple[int, int]]] = {}
+    retained: dict[int, list[dict[str, Any]]] = {}
     seen_logging: set[int] = set()
     logging_results: dict[int,int] = {}
     stage_ends: list[tuple[int, int]] = []
@@ -197,7 +197,8 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                     raise ValueError()
                 if f[2:5] != ["LOGGING", "native.RuleMessage.m_transaction.m_id", f[4]] or rid < 0 or phase < 0: raise ValueError()
                 if len(f[7])%2 or any(c not in "0123456789abcdef" for c in f[7]): raise ValueError()
-                retained.setdefault(n, []).append((rid,f[4]))
+                retained.setdefault(n, []).append({"rule_id": rid, "transaction_id": f[4],
+                    "phase": phase, "message_hex": f[7]})
             elif f[0] == "logging" and len(f)==4:
                 n=int(f[1]); result=int(f[2])
                 if n != len(stage_ends) + 1 or n in ids or n not in seen_logging or f[3] != "stored_channel=observed" or result < 0: raise ValueError()
@@ -257,8 +258,8 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         if stage_ends[n-1][1] != 0 or boundaries[n][1] < 0: raise ValueError("invalid native stage outcome")
         # Current format uses RETAIN as the authoritative per-transaction channel;
         # legacy rule rows are only accepted by the legacy parser above.
-        if [x[0] for x in retained.get(n, [])] != ids[n]: raise ValueError("native retained and stored channels disagree")
-        if any(x[1] != ident for x in retained.get(n, [])): raise ValueError("native retained message has a mixed transaction ID")
+        if [x["rule_id"] for x in retained.get(n, [])] != ids[n]: raise ValueError("native retained and stored channels disagree")
+        if any(x["transaction_id"] != ident for x in retained.get(n, [])): raise ValueError("native retained message has a mixed transaction ID")
         output.append({**_identity(source,n-1,"native"), "logging_completed": True,
                        "native_stage_boundary": True,"stored_channel_observed":True,
                        "actual_ordered_ids":ids[n],"phase_results":phase_results[n],
@@ -266,7 +267,7 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                        # later supplied load receipt must agree with these.
                        "startup_observations": [["ENGINE_STATE", engine_states[n][1]],
                                                 ["BOUND_ENGINE_STATE", bound_states[n][2]]],
-                       "callback_logs":callbacks,"status":"complete"})
+                       "callback_logs":callbacks,"stored_messages":retained.get(n, []),"status":"complete"})
     return output
 
 
