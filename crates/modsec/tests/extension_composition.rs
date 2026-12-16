@@ -216,7 +216,10 @@ fn every_custom_exclusion_must_name_a_member_in_any_position() {
     use modsec::LoadErrorKind;
 
     let mut config = EngineConfig::new();
-    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    config
+        .variables_mut()
+        .register("FRUIT", FruitCollection)
+        .unwrap();
     let engine = Engine;
     for target in [
         "FRUIT|!FRUIT:fig|!FRUIT",
@@ -238,14 +241,19 @@ fn every_custom_exclusion_must_name_a_member_in_any_position() {
         let source = format!(
             "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9986,phase:1,pass,nolog\"\n"
         );
-        assert!(engine.load_with_config(&source, &config).is_ok(), "{target}");
+        assert!(
+            engine.load_with_config(&source, &config).is_ok(),
+            "{target}"
+        );
     }
 }
 
 #[derive(Debug)]
 struct KeyedSelectorFruit;
 impl Variable for KeyedSelectorFruit {
-    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
     fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
         match selector {
             b"ORCHARD" => Some(vec![
@@ -263,15 +271,24 @@ impl Variable for KeyedSelectorFruit {
 fn custom_exclusion_does_not_reselect_excluded_member_as_positive() {
     let seen = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
     let mut config = EngineConfig::new();
-    config.variables_mut().register("ORCHARD", KeyedSelectorFruit).unwrap();
-    config.operators_mut().register("capture", CaptureInputs(Arc::clone(&seen))).unwrap();
+    config
+        .variables_mut()
+        .register("ORCHARD", KeyedSelectorFruit)
+        .unwrap();
+    config
+        .operators_mut()
+        .register("capture", CaptureInputs(Arc::clone(&seen)))
+        .unwrap();
     let rules = Engine.load_with_config(
         "SecRuleEngine On\nSecRule ORCHARD|!ORCHARD:apricot|!ORCHARD:guava \"@capture\" \"id:9986,phase:1,pass,nolog\"\n",
         &config,
     ).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert!(seen.lock().unwrap().is_empty(), "excluded named selectors must not be reevaluated");
+    assert!(
+        seen.lock().unwrap().is_empty(),
+        "excluded named selectors must not be reevaluated"
+    );
 }
 
 #[test]

@@ -2139,7 +2139,9 @@ pub(super) fn compile(
                             || targets
                                 .iter()
                                 .any(|t| !t.variable.eq_ignore_ascii_case(&family))
-                            || custom_excluded.iter().any(|target| target.selector.is_none())
+                            || custom_excluded
+                                .iter()
+                                .any(|target| target.selector.is_none())
                         {
                             return Err(LoadError::unsupported(
                                 line,
