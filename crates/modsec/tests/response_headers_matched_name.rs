@@ -80,12 +80,12 @@ fn response_header_chain_context_is_transaction_local() {
 }
 
 #[test]
-fn unkeyed_response_header_retains_first_match_for_tx_action() {
+fn unkeyed_response_header_retains_last_match_for_tx_action() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule RESPONSE_HEADERS \"@rx ^(pear|apple)$\" \"id:6811,phase:3,pass,nolog,setvar:TX.saved=%{MATCHED_VAR}\"\n",
-            "SecRule TX:saved \"@streq apple\" \"id:6812,phase:3,deny,status:452\"\n",
+            "SecRule TX:saved \"@streq pear\" \"id:6812,phase:3,deny,status:452\"\n",
         ))
         .unwrap();
     let headers = [

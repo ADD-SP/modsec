@@ -1060,12 +1060,13 @@ pub(super) fn request_headers(
                                     // in its singular match context. This is
                                     // independent of the order used when applying
                                     // collection effects below.
-                                    let request_header_collection = !selector.contains(':')
-                                        && selector.eq_ignore_ascii_case("REQUEST_HEADERS");
+                                    let unkeyed_header_collection = !selector.contains(':')
+                                        && (selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                            || selector.eq_ignore_ascii_case("RESPONSE_HEADERS"));
                                     if effective_match
                                         && (matched_context.is_none()
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
-                                            || (request_header_collection && !chain_member))
+                                            || (unkeyed_header_collection && !chain_member))
                                     {
                                         matched_context =
                                             Some((candidate.to_vec(), matched_name.clone()));
