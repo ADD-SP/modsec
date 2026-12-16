@@ -194,8 +194,15 @@ def _indexed_stage(record, section, identity, binding):
     if (type(index) is not int or not isinstance(stages, list) or index >= len(stages)):
         return None
     item = stages[index]
-    return item if (isinstance(item, dict) and item.get("stage") == identity.get("stage")
-                    and item.get("transaction") == identity.get("transaction")) else None
+    if not (isinstance(item, dict) and item.get("stage") == identity.get("stage")
+            and item.get("transaction") == identity.get("transaction")):
+        return None
+    # Positional identity is authoritative, but a second record claiming the
+    # same stage/transaction makes the producer output ambiguous, not stronger.
+    matches = [candidate for candidate in stages if isinstance(candidate, dict)
+               and candidate.get("stage") == identity.get("stage")
+               and candidate.get("transaction") == identity.get("transaction")]
+    return item if len(matches) == 1 else None
 
 
 def project_pair(native, rust, declaration, fields):
