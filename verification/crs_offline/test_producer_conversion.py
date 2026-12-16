@@ -232,6 +232,27 @@ class ProducerConversionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 convert_native(malformed, SOURCE)
 
+    def test_retained_message_bytes_are_preserved_as_distinct_channel(self):
+        raw = native_current([[41, 41], [41]])
+        raw = raw.replace("\t41\t1\t66\n", "\t41\t1\t00ff\n", 1)
+        rows = convert_native(raw, SOURCE)
+        self.assertEqual(rows[0]["actual_ordered_ids"], [41, 41])
+        self.assertEqual(rows[0]["stored_messages"][0], {
+            "rule_id": 41, "transaction_id": "fruit1", "phase": 1, "message_hex": "00ff"})
+        self.assertEqual(rows[0]["stored_messages"][1]["message_hex"], "66")
+        self.assertEqual(rows[1]["stored_messages"][0]["transaction_id"], "fruit2")
+        callback = raw.replace("load\t0\n", "load\t0\nlog\t41\tphase=1\ttx=fruit1\tbytes=aa\n")
+        self.assertEqual(convert_native(callback, SOURCE)[0]["callback_logs"][0]["message_hex"], "aa")
+        self.assertNotEqual(convert_native(callback, SOURCE)[0]["stored_messages"][0]["message_hex"], "aa")
+        # Empty stored bytes are valid; malformed hex and mutated identity/phase are not.
+        empty = raw.replace("\t41\t1\t66\n", "\t41\t1\t\n", 1)
+        self.assertEqual(convert_native(empty, SOURCE)[0]["stored_messages"][1]["message_hex"], "")
+        for bad in (raw.replace("\t41\t1\t00ff", "\t41\t1\t0gff"),
+                    raw.replace("fruit1\t41\t1", "wrong\t41\t1"),
+                    raw.replace("\t41\t1\t00ff", "\t41\t-1\t00ff")):
+            with self.assertRaises(ValueError):
+                convert_native(bad, SOURCE)
+
     def test_rejects_truncated_or_malformed_native_and_rust_framing(self):
         for transcript in (native([[41]]).rstrip("\n"), "log_callback\tregistered\nload\t0\nstage\tx\tresult=0\n"):
             with self.assertRaises(ValueError):
