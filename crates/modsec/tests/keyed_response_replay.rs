@@ -71,11 +71,7 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
             "RESPONSE_HEADERS:X-Peach"
         };
         assert_candidate_message(&tx, direct_name, "pear");
-        assert!(
-            tx.messages()
-                .iter()
-                .any(|m| m.message.as_deref() == Some("phase5-reader-4"))
-        );
+        assert_phase5_readback(&tx, final_name, "pear");
 
         let tx = run_with_selector_order(headers, false, true);
         let expected = if reverse_physical {
@@ -98,14 +94,28 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
             "RESPONSE_HEADERS:X-Basket"
         };
         assert_candidate_message(&tx, direct_name, "plum");
-        assert!(
-            tx.messages()
-                .iter()
-                .any(|m| m.message.as_deref() == Some("phase5-reader-4"))
-        );
+        assert_phase5_readback(&tx, final_name, "plum");
     }
     let tx = run(&basket_first, true);
     assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
+}
+
+fn assert_phase5_readback(tx: &modsec::Transaction<'static, '_>, name: &str, value: &str) {
+    assert!(
+        tx.messages().iter().any(|message| {
+            message.rule_id == 976503
+                && message
+                    .message
+                    .as_deref()
+                    .is_some_and(|message| message.contains(&format!("label={name} val={value}")))
+        }),
+        "phase-5 TX label/value readback mismatch"
+    );
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|message| { message.message.as_deref() == Some("phase5-reader-4") })
+    );
 }
 
 fn assert_candidate_message(tx: &modsec::Transaction<'static, '_>, name: &str, value: &str) {
