@@ -90,6 +90,43 @@ class ProducerConversionTests(unittest.TestCase):
             with self.subTest(record=record), self.assertRaises(ValueError):
                 convert_rust(base + record, SOURCE)
 
+    def test_actual_stage_producer_transcript_flows_through_report(self):
+        """Run the actual executable; decode its retained channel and report it."""
+        import subprocess
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        rules = ('SecRuleEngine On\nSecRule REQUEST_URI "@contains /fruit" '
+                 '"id:73021,phase:1,pass,msg:\'apple-label\',tag:\'fruit\',tag:\'fruit\'"\n')
+        stream = (f"RULES\t{rules.encode().hex()}\n"
+                  "STAGE\t0\t474554\t2f6672756974\t\n"
+                  "STAGE\t1\t474554\t2f766567657461626c65\t\n")
+        binary = root / "target/debug/modsec-unit-replay"
+        if not binary.exists():
+            subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
+                           cwd=root, check=True)
+        transcript = subprocess.run([str(binary), "--stage", "--retain-v1"], input=stream,
+                                    text=True, capture_output=True, check=True).stdout
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        converted = convert_rust(transcript, SOURCE)
+        raw_observation = converted[0]["retained_v1_observations"][0]
+        self.assertEqual(raw_observation["message_hex"], "6170706c652d6c6162656c")
+        labels = [{"stage_ordinal": 0, "position": raw_observation["position"],
+                   "phase": "LOGGING", "rule_id": raw_observation["rule_id"],
+                   "label": bytes.fromhex(raw_observation["message_hex"]).decode("utf-8")}]
+        converted = convert_rust(transcript, SOURCE, labels)
+        decoded = bind_synthetic_load_receipts(converted, inv)
+        report = paired_report(inv, [], decoded)
+        rows = [row["rust"][0] for row in report["rows"]]
+        self.assertEqual(rows[0]["actual_ordered_ids"], [73021])
+        self.assertEqual(rows[0]["retained_message_observations"][0]["label"], "apple-label")
+        self.assertEqual(rows[1]["actual_ordered_ids"], [])
+        self.assertEqual(rows[1]["retained_message_observations"], [])
+        self.assertTrue(all(item["retained_message_observations_available"] is True
+                            for item in rows))
+
     def test_supplied_rust_retained_labels_flow_through_binding_and_reporting(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
