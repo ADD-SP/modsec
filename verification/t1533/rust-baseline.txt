@@ -1,0 +1,3 @@
+Rust baseline paired probe on published 456126e4a11aea85c7a970fcfdf6673a655599b3:
+cargo test -p modsec --test action_update bare_metadata -- --nocapture
+Result: one targeted test passed. Existing test admits bare updates before following SecRule; native measurement rejects those exact shapes. Full paired Rust outcomes not yet captured.
