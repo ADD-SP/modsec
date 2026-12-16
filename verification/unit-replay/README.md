@@ -224,8 +224,13 @@ reliable observed boolean remains available to the paired report. Conversely,
 actuals from unavailable or malformed adapter responses remain incomparable.
 The targeted in-memory KAT exercises the stream and batch `main` paths with
 canned worker responses and the same inert mango equality labels on both sides;
-it checks a reliable differing actual despite equally invalid assertions.
-This invalidates prior paired accounting that treated invalid expectations as
-adapter errors. It does not invalidate measured adapter bytes or prove engine
-compatibility. No producer process, corpus, or real engine was run; this
+it drives the supplied byte snapshot through the feeder, checks native input
+conversion, preserves raw expectations and assertion state in the report, and
+checks replay counts. It distinguishes a reliable differing boolean actual
+under equally invalid assertions from an absent actual (unavailable, not
+`false`). The existing transformation KAT separately preserves empty output
+bytes as distinct from absent output. This invalidates prior paired accounting
+that treated invalid expectations as adapter errors. It does not invalidate
+measured adapter bytes or prove engine compatibility.
+No producer process, corpus, or real engine was run; this
 verification-only KAT earns no suite or acceptance credit.

@@ -6,6 +6,8 @@ import hashlib
 import json
 import tempfile
 import sys
+import io
+from contextlib import redirect_stdout
 from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
@@ -54,11 +56,15 @@ class ExpectationTests(unittest.TestCase):
                         return SimpleNamespace(stdout=b"observed\t" + value + b"\n", stderr=b"", returncode=0)
                     return SimpleNamespace(stdout=b"observed\t0\nobserved\t1\n" + b"observed\t1\n" * (count - 2), stderr=b"", returncode=0)
 
-                with patch.object(replay, "snapshot_rows", return_value=iter(entries)), \
+                summary = io.StringIO()
+                with patch.object(replay, "inventory_rows", return_value=iter(entries)), \
                      patch.object(replay.subprocess, "run", side_effect=canned), \
                      patch("sys.argv", ["replay.py", "--mode", mode, "--output", str(output),
-                                         "--source-snapshot", str(snapshot)]):
+                                         "--source-snapshot", str(snapshot)]), redirect_stdout(summary):
                     replay.main()
+                counts = json.loads(summary.getvalue())
+                self.assertEqual((counts["observed"], counts["assertion_pass"], counts["assertion_fail"],
+                                  counts["total"]), (6, 0, 1, 6))
                 actual_rows = [json.loads(line) for line in output.read_text().splitlines()]
                 self.assertEqual([r["assertion"] for r in actual_rows],
                                  ["fail", "invalid_expectation", "invalid_expectation", "invalid_expectation",
@@ -72,16 +78,20 @@ class ExpectationTests(unittest.TestCase):
                 stream = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
                           "source_sha256": digest, "rows": actual_rows}
                 native_rows = [dict(row) for row in actual_rows]
+                # An absent actual is not the observed boolean False, even
+                # when both source expectations are invalid.
+                native_rows[1]["observation"] = None
                 native_rows[2]["observation"] = False
                 native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
                           "source_sha256": digest, "rows": native_rows}
                 result = paired_report.report(discovery, native, stream)
                 ledger = result["accounting"]["declared_case_ledger"]
-                self.assertEqual([r["native_observations"][0]["operator_comparison"]["observation"] for r in ledger], [False, True, False, True, True, True])
+                self.assertEqual([r["native_observations"][0]["operator_comparison"]["observation"] for r in ledger], [False, None, False, True, True, True])
                 self.assertEqual([r["expectation_availability"] for r in ledger],
                                  ["assertable", "invalid", "invalid", "invalid", "invalid", "invalid"])
                 self.assertEqual([r["actuals_equal"] for r in result["comparisons"]],
-                                 [True, True, False, True, True, True])
+                                 [True, None, False, True, True, True])
+                self.assertEqual(result["comparisons"][1]["status"], "unavailable")
 
     def test_snapshot_to_report_uses_zero_based_ordinals_and_real_component(self):
         """Exercise trusted adapter results through source binding and report emission."""
