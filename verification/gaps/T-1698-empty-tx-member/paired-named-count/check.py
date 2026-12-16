@@ -9,9 +9,16 @@ RAW = ROOT / "raw"
 
 
 def transactions(path: Path, native: bool = False):
+    lines = path.read_text().splitlines()
+    loads = [line for line in lines if line.startswith("load=")]
+    assert len(loads) == 1, (path, loads)
+    if native:
+        assert re.fullmatch(r"load=[1-9][0-9]* error=\"\"", loads[0]), (path, loads)
+    else:
+        assert loads == ["load=ok"], (path, loads)
     result = {}
     current = None
-    for line in path.read_text().splitlines():
+    for line in lines:
         if line.startswith("transaction="):
             current = int(line.split()[0].split("=", 1)[1])
             result[current] = {"messages": [], "status": None}
