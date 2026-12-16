@@ -440,15 +440,23 @@ fn included_terminal_label_accumulates_child_and_parent_endings() {
     let fixture = Fixture::new();
     let child = fixture.0.join("fruit.conf");
     let root = fixture.0.join("root.conf");
-    let rule = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n \"@streq GET\" \"id:91306,phase:1,pass,log,msg:'elderberry-42!\"";
+    let rule = "SecRule REQUEST_METHOD \\
+ \"@streq PUT\" \"id:98103,phase:1,pass,log,setvar:tx.late=medlar,msg:'elderberry-42!\"";
     for child_ending in ["", "\n", "\r\n"] {
         fs::write(&child, format!("{rule}{child_ending}").as_bytes()).unwrap();
         for parent_ending in ["", "\n", "\r\n"] {
-            fs::write(&root, format!("Include {}{parent_ending}", child.display())).unwrap();
+            fs::write(
+                &root,
+                format!(
+                    "SecRuleEngine On\nInclude {}{parent_ending}",
+                    child.display()
+                ),
+            )
+            .unwrap();
             let rules = Engine
                 .load_file(&root)
                 .expect("terminal included rule loads");
-            let mut hit = rules.transaction(Request::new("GET"));
+            let mut hit = rules.transaction(Request::new("PUT"));
             assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
             assert_eq!(
                 hit.messages()[0].message.as_deref(),
