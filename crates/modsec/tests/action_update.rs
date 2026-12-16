@@ -1,6 +1,31 @@
 use modsec::{Engine, Request};
 
 #[test]
+fn shared_native_fixture_matches_effective_logdata_and_later_tx_reader() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-LOGDATA-001/rules.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.tx_get("captured").unwrap(),
+        Some(b"declared=GET".as_slice())
+    );
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("declared=GET"));
+    assert_eq!(tx.messages()[1].rule_id, 42391);
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("read=declared=GET")
+    );
+    let mut fresh = rules.transaction(Request::new("POST"));
+    fresh.process_request_headers().unwrap();
+    assert!(fresh.messages().is_empty());
+    assert_eq!(fresh.tx_get("captured").unwrap(), None);
+}
+
+#[test]
 fn message_update_applies_in_declaration_order_and_only_when_original_is_absent() {
     let rules = Engine
         .load(concat!(
@@ -52,20 +77,24 @@ fn malformed_or_unsupported_update_is_rejected() {
 }
 
 #[test]
-fn logdata_updates_override_per_event_and_are_visible_to_later_rule_readers() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRuleUpdateActionById 42380 \"logdata:'updated=%{REQUEST_METHOD}'\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log,msg:'fruit'\"\n",
-        "SecRule RULE:logdata \"@streq updated=GET\" \"id:42381,phase:1,pass,msg:'reader'\"\n",
-        "SecRuleUpdateActionById 42380 \"logdata:'last=%{REQUEST_METHOD}'\"\n",
-    )).unwrap();
+fn logdata_updates_are_accepted_but_do_not_replace_rule_metadata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42380 \"logdata:'updated=%{REQUEST_METHOD}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log,msg:'fruit'\"\n",
+            "SecRuleUpdateActionById 42380 \"logdata:'last=%{REQUEST_METHOD}'\"\n",
+        ))
+        .unwrap();
     for method in ["GET", "POST"] {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
         if method == "GET" {
-            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("last=GET"));
-            assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [42380, 42381]);
+            assert_eq!(tx.messages()[0].logdata, None);
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [42380]
+            );
         } else {
             assert!(tx.messages().is_empty());
         }
@@ -73,7 +102,7 @@ fn logdata_updates_override_per_event_and_are_visible_to_later_rule_readers() {
 }
 
 #[test]
-fn explicit_logdata_is_replaced_and_updates_after_declaration_apply() {
+fn explicit_logdata_is_preserved_by_updates_after_declaration() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log,msg:'fruit',logdata:'original'\"\n",
@@ -81,7 +110,7 @@ fn explicit_logdata_is_replaced_and_updates_after_declaration_apply() {
     )).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("replacement"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("original"));
 }
 
 #[test]

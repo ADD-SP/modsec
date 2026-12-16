@@ -2462,7 +2462,8 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in action_updates
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in
+        action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
@@ -2482,7 +2483,9 @@ pub(super) fn compile(
                 rule.severity = Some(severity);
             }
             if let Some(logdata) = logdata {
-                rule.logdata = Some(logdata);
+                // Native v3.0.17 accepts logdata in an action update but does not
+                // replace the rule's declaration-time RULE:logdata or m_data.
+                let _ = logdata;
             }
         }
     }
