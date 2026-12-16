@@ -1594,6 +1594,17 @@ pub(super) fn compile(
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());
+                // Rule scheduling defaults to phase 1 even when a later
+                // SecDefaultAction exists. Its non-transform metadata has
+                // historically been selected from the latest declared
+                // default, but transformations belong to the rule's actual
+                // phase slot (unless phase is explicit or inherited by chain).
+                let transform_phase = requested_phase
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .unwrap_or(1);
+                let transform_default = phase_defaults
+                    .get(transform_phase.saturating_sub(1) as usize)
+                    .and_then(Option::as_ref);
                 let inherited = inherited_default
                     .map(|d| {
                         crate::defaults::inherit(&d.0, actions.trim_matches('"'))
@@ -1823,17 +1834,13 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
-                let future_transforms = inherited_default
-                    .is_none()
-                    .then(|| {
-                        effective_phase
-                            .and_then(|phase| future_phase_transforms[phase as usize - 1].as_ref())
-                            .or_else(|| future_phase_transforms[0].as_ref())
-                    })
-                    .flatten();
-                let prepared_future_transforms = future_transforms
+                let selected_transforms = transform_default
+                    .map(|default| default.0.transformations.as_slice())
+                    .or_else(|| future_phase_transforms[transform_phase as usize - 1].as_deref())
+                    .or_else(|| future_phase_transforms[0].as_deref());
+                let prepared_future_transforms = selected_transforms
                     .into_iter()
-                    .flatten()
+                    .flat_map(|names| names.iter())
                     .map(|name| {
                         crate::transformations::prepare(name, transformation_registry)
                             .map_err(|message| LoadError::new(line, message))
@@ -1843,20 +1850,7 @@ pub(super) fn compile(
                 // action semantics. Seed the executable plan from raw defaults
                 // only; the ordered action loop below appends explicit `t:`
                 // actions (and applies positional `t:none`) exactly once.
-                let mut transformations = inherited_default
-                    .map(|default| {
-                        default
-                            .0
-                            .transformations
-                            .iter()
-                            .map(|name| {
-                                crate::transformations::prepare(name, transformation_registry)
-                                    .map_err(|message| LoadError::new(line, message))
-                            })
-                            .collect::<Result<Vec<_>, _>>()
-                    })
-                    .transpose()?
-                    .unwrap_or(prepared_future_transforms);
+                let mut transformations = prepared_future_transforms;
                 let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
