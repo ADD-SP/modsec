@@ -2126,26 +2126,25 @@ pub(super) fn request_headers(
                         .get(..10)
                         .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
                         .map(|_| &expression[10..])
+                        && let Some(separator) = rest.iter().position(|b| *b == b'=')
                     {
-                        if let Some(separator) = rest.iter().position(|b| *b == b'=') {
-                            let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
-                            if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
-                                let name = std::str::from_utf8(name).map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?;
-                                let value = state.expand_global_setvar_value(
-                                    rhs,
-                                    matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
-                                    Some(request.method()),
-                                    Some(request),
-                                    global_binding,
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                )?;
-                                state.set_bytes(name, value)?;
-                                continue;
-                            }
+                        let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
+                        if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
+                            let name = std::str::from_utf8(name).map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            let value = state.expand_global_setvar_value(
+                                rhs,
+                                matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                                Some(request.method()),
+                                Some(request),
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                            )?;
+                            state.set_bytes(name, value)?;
+                            continue;
                         }
                     }
                     let observed_tx_deletion = if tx_regex_matches.is_empty() && !is_chain {
