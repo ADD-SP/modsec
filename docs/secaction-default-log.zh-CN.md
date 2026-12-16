@@ -1,0 +1,5 @@
+# `SecAction` 与阶段默认日志
+
+普通 `SecAction` 声明未包含 `log` 或 `nolog` 时，采用其所在阶段 `SecDefaultAction` 的日志选择。`SecAction` 上显式声明的 `log` 或 `nolog` 优先。该继承只决定是否投递主要消息，不会替换声明中的动作，也不会停止规则执行、事务更新、记录保留或后续规则运行。
+
+这与不含更新动作的 `SecRule` 不同；本规则不会改变其匹配行为或默认动作处理。默认值按阶段隔离。v3.0.17 对照及范围见 `verification/gaps/T1757-secaction-default-log.md`。
