@@ -40,3 +40,14 @@ The fixed operation set is `lowercase`, `none`, `trim`, and `length`, over
 synthetic fruit text only. `paired_report()` returns the in-memory report;
 `write_report(PATH)` writes it only to an explicitly selected path. No report
 is written by default. This remains a narrow producer KAT, not corpus coverage.
+
+The replay-to-report composition KAT also supplies its locally authored inert
+fixture as `trusted_source_bytes` to `replay_entry`; that narrowly scoped option
+hashes those exact in-memory bytes without opening a path. The fixture digest is
+independently declared in discovery and the stream, while source, ordinal, and
+case identity are separately matched by the report. The adapter is an in-memory
+lowercase feeder, not a child process. The positive case contains an authenticated Rust replay measurement; the native
+sibling is absent and the paired comparison remains unavailable. The detached-digest
+negative case retains Rust producer attribution while its per-case observations are
+unavailable; no native measurement is supplied or inferred. This is a synthetic tool KAT,
+not a compatibility or suite claim.

@@ -131,6 +131,17 @@ The 14 replay mismatches consist of `phpArgsNames.json` ordinals 2–12 (11 rows
 
 ## Report row integrity and limitations
 
+The paired-transform KAT also composes an actual `replay_entry` response from
+a test-authored temporary fruit JSON fixture into `paired_report.report`.
+`replay_entry` independently reads that fixture and supplies its source digest;
+the test preserves the response unchanged and supplies the separately declared
+identity/digest. An in-memory lowercase feeder observes `apple`; the report
+retains that measured output as comparable even though the fixture expectation
+is absent, while the missing Rust sibling makes the pair unavailable. A
+separate negative KAT leaves the replay source unreadable and confirms its
+missing digest cannot be promoted. These are data-only synthetic checks, not
+producer equivalence or corpus results.
+
 The CLI runs its known-answer preflight before corpus replay. A KAT launch or assertion failure prevents replay and emits unreliable-not-run rows for every supported declared input (unsupported types retain their own status); no failed preflight result is reported as a corpus comparison. A build failure is handled similarly. These failure paths preserve fixture identity and expectation state.
 
 The replay report emits one row per declared fixture input, identified by source and zero-based ordinal, including unsupported input types. `expectation_state` independently distinguishes `missing`, `indeterminate` (operator `ret: null`), and `declared`; `expected` is never treated as an observation. `raw_observation` retains the native response line, while `actual` is the same raw protocol observation, not an inferred or normalized result. A supported request that cannot be launched, decoded, or reliably framed is `unreliable-not-run`; it is not counted as a mismatch or pass. Missing/surplus responses invalidate affected batch rows, and native `ERROR` responses remain unreliable. Capture stays explicitly unsupported. Importing `run_reference.py` does not build or execute the native runner; invoking its CLI does.

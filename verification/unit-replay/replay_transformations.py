@@ -52,14 +52,24 @@ def decode_expected(case):
         return "indeterminate_expected_output", None
     return "assertable", byte_string(value)
 
-def replay_entry(row, run_adapter):
-    """Return one terminal ledger row, even when dispatch or transport fails."""
+def replay_entry(row, run_adapter, *, trusted_source_bytes=None):
+    """Return one terminal ledger row, even when dispatch or transport fails.
+
+    Callers may provide explicitly trusted, locally authored fixture bytes for
+    an in-memory KAT. Otherwise provenance retains the historical file-backed
+    behavior. The caller must bind the bytes to its declared source/position.
+    """
     case = row["case"]
-    source_path = ROOT / row.get("source_path", row["source"])
-    try:
-        source_sha256 = hashlib.sha256(source_path.read_bytes()).hexdigest()
-    except OSError:
-        source_sha256 = None
+    if trusted_source_bytes is not None:
+        if not isinstance(trusted_source_bytes, bytes):
+            raise TypeError("trusted_source_bytes must be bytes")
+        source_sha256 = hashlib.sha256(trusted_source_bytes).hexdigest()
+    else:
+        source_path = ROOT / row.get("source_path", row["source"])
+        try:
+            source_sha256 = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        except OSError:
+            source_sha256 = None
     name, value = case.get("name"), case.get("input")
     observation = error = None
     result = {"stdout": b"", "stderr": b"", "returncode": None}
