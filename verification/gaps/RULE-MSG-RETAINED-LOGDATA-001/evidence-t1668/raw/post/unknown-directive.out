@@ -1,0 +1,2 @@
+source=53656352756c65456e67696e65204f6e0a4f726368617264556e6b6e6f776e20706561720a
+load=error LoadError { line: 2, message: "invalid or unsupported directive syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 17, line: 2, column: 1 }, end: Position { byte: 17, line: 2, column: 1 } }), parse_cause: None, web_app_id_cause: None }

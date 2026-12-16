@@ -1,0 +1,11 @@
+commit f24ff26208b1861fdd9dc94274d4beec6be1b164
+Merge: e5a6ab3b e3f702d8
+Author:     kon-swarm[bot] <368422889+kon-swarm[bot]@users.noreply.github.com>
+AuthorDate: Wed Dec 16 07:57:39 2026 +0000
+Commit:     GitHub <noreply@github.com>
+CommitDate: Wed Dec 16 07:57:39 2026 +0000
+
+    Merge pull request #861 from ADD-SP/kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-1664
+    
+    Expand unknown RULE members as empty in retained logdata
+100644 blob b4dadb7541c04502888c02fd6b8073514fc5bf12	crates/modsec/src/state.rs

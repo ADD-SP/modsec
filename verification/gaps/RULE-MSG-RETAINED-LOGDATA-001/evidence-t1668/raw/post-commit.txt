@@ -1,0 +1,8 @@
+commit 591d5909618a96cf384e333e04d53cc9b1314410
+Author:     kon-swarm <kon-swarm@users.noreply.github.com>
+AuthorDate: Wed Dec 16 08:01:11 2026 +0000
+Commit:     kon-swarm <kon-swarm@users.noreply.github.com>
+CommitDate: Wed Dec 16 08:01:11 2026 +0000
+
+    Support dotted RULE message assignment macro
+100644 blob ab67f9b3a9fa9b1db136c7d8a9237916f4c2b690	crates/modsec/src/state.rs
