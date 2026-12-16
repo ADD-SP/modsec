@@ -59,6 +59,43 @@ The author was notified; no implementation correction is part of this bundle.
 
 ## Scope and provenance
 
+## T-1989 follow-up: terminal tag with an ordinary internal space
+
+Public #970 comment 7782281455 records the minimized discrepancy: native
+v3.0.17 accepts `tag:'tamarillo extra` at a continued rule's terminal physical
+record and Rust at the measured pre-fix SHA rejected it as an invalid action
+list. The repaired PEG recovery now treats ordinary ASCII space as tag text,
+while retaining the literal outer double quote and the physical EOF/LF/CRLF
+ending. It remains restricted to the final unclosed ordinary `tag:`; it does
+not alter general action parsing or terminal message recovery. The allowed
+space evidence is ASCII U+0020; tabs, controls, percent, colon and backslash
+remain excluded from this recovery.
+
+The regression also exercises preceding `msg:'Thursday'`, duplicate ordered
+`quince` tags, matched/fresh nonmatched transactions, and all three physical
+endings. `space-replay/` contains shared source-built native/Rust observations,
+identical physical input paths, commands, versions and raw ordered outputs.
+Both accepted all six (the exact public minimized case plus a preceding-message/duplicate-tag variant at EOF/LF/CRLF) and retained message `Thursday` and ordered tags
+`quince`, `quince`, `tamarillo extra"` (with physical ending bytes retained).
+The pre-fix observation is the cited public #970 report; no new pre-fix
+execution is claimed. This is finite scoped evidence, not broad grammar parity.
+
+## T-1989 后续：末尾标签中的普通空格
+
+公开 #970 评论 7782281455 记录了最小差异：原版 v3.0.17 接受续行规则物理末行的
+`tag:'tamarillo extra`，而测量时的修复前 Rust 版本以无效动作列表拒绝。修复后的
+PEG 恢复仅将普通 ASCII 空格视为标签文本，同时保留字面外层双引号及 EOF/LF/CRLF
+物理结尾。范围仍限于最后一个未闭合普通 `tag:`，不改变一般动作解析或末尾消息
+恢复。允许空格证据为 ASCII U+0020；制表符、控制字符、百分号、冒号和反斜杠仍
+不属于此恢复语法。
+
+永久回归还覆盖前置 `msg:'Thursday'`、按顺序保留的重复 `quince` 标签、匹配与全新
+未匹配事务，以及三种物理结尾。`space-replay/` 保存共享的原版/Rust 源码构建对照，
+相同物理输入路径、命令、版本和原始有序输出。两端均接受三种输入，并保留
+`Thursday` 消息及有序标签 `quince`、`quince`、`tamarillo extra"`（含物理结尾字节）。
+修复前结果来自所引用的公开 #970 报告；此处不声称重新执行修复前版本。该有限证据
+仅覆盖所述范围，不代表广泛语法兼容。
+
 Public #937 discussion was read to its end (16 entries, next_offset=null);
 the entire comment and its final C++/Rust clients are retained in
 provenance/public-7780515251.md. Public #970 review 6377655380 requested the actual

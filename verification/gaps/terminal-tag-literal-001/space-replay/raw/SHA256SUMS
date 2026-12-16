@@ -1,0 +1,5 @@
+f27ad55cb8d8ae1532ae460dd0a5dde2dd90fda40e6a8f17ae1548af7c017a63  verification/gaps/terminal-tag-literal-001/space-replay/raw/native.stdout
+8ad9e6ca84644e3910ab2e1c06711274c15fdcd931287091d17acacdb0fd8f04  verification/gaps/terminal-tag-literal-001/space-replay/raw/native.stderr
+ac1b376bc7d1aa9f8eef96d70e9dc5764c16080a3b36ecf6a10e6066ff9421c8  verification/gaps/terminal-tag-literal-001/space-replay/raw/rust.stdout
+f702e5add996af4c9a153d7978f94c06c62326aa815c3e2dc6034a50494daa29  verification/gaps/terminal-tag-literal-001/space-replay/raw/rust.stderr
+da36cc4492da2999345a985c27f90e9f8d43502fe491f485f445ffc190e5879e  verification/gaps/terminal-tag-literal-001/space-replay/raw/manifest.txt
