@@ -1,0 +1,1121 @@
+fixture	transaction	native_accepted	rust_accepted	native_events_ordered	rust_events_ordered	equal_event_projection
+01-absent-update	1	True	True	89440|quince-late|	89440|quince-late|	True
+01-absent-update	2	True	True	89440|quince-late|	89440|quince-late|	True
+01-absent-update	3	True	True	89440|quince-late|	89440|quince-late|	True
+01-absent-update	4	True	True	89440|quince-late|	89440|quince-late|	True
+02-declared-copy	1	True	True	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	True
+02-declared-copy	2	True	True	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	True
+02-declared-copy	3	True	True	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	True
+02-declared-copy	4	True	True	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	89441|quince-solid|kept=[] ; 89442|picked-present|picked=[] ; 89443|picked-empty|	True
+03-present-empty	1	True	True			True
+03-present-empty	2	True	True			True
+03-present-empty	3	True	True			True
+03-present-empty	4	True	True			True
+04-absent	1	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+04-absent	2	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+04-absent	3	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+04-absent	4	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+05-explicit-empty	1	False	False			True
+06-declared-updates	1	True	True	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+06-declared-updates	2	True	True	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+06-declared-updates	3	True	True	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+06-declared-updates	4	True	True	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-solid|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+07-declared-updates-nolog	1	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+07-declared-updates-nolog	2	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+07-declared-updates-nolog	3	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+07-declared-updates-nolog	4	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+08-absent-updates	1	True	True	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+08-absent-updates	2	True	True	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+08-absent-updates	3	True	True	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+08-absent-updates	4	True	True	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	89500|quince-last|kept=[] ; 89501|picked-present|picked=[] ; 89502|picked-empty|	True
+09-empty-updates	1	False	False			True
+10-declared-nolog	1	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+10-declared-nolog	2	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+10-declared-nolog	3	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+10-declared-nolog	4	True	True	89501|picked-present|picked=[] ; 89502|picked-empty|	89501|picked-present|picked=[] ; 89502|picked-empty|	True
+11-empty-witness	1	True	True	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	True
+11-empty-witness	2	True	True	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	True
+11-empty-witness	3	True	True	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	True
+11-empty-witness	4	True	True	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	89445|seed-present| ; 89446|seed-empty| ; 89447|fruit-control|	True
+12-rule-control	1	True	True	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	True
+12-rule-control	2	True	True	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	True
+12-rule-control	3	True	True	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	True
+12-rule-control	4	True	True	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	89600|quince-solid|kept=[quince-solid] ; 89601|picked-present|picked=[quince-solid]	True
+13-invalid-phase	1	False	False			True
+14-absent-log	1	True	True	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-absent-log	2	True	True	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-absent-log	3	True	True	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-absent-log	4	True	True	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-last|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-absent-nolog	1	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-absent-nolog	2	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-absent-nolog	3	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-absent-nolog	4	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-log	1	True	True	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-log	2	True	True	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-log	3	True	True	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-log	4	True	True	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-nolog	1	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-nolog	2	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-nolog	3	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-fruit-nolog	4	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-log	1	True	True	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-log	2	True	True	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-log	3	True	True	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-log	4	True	True	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89801|quince-gold|kept=[] ; 89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-nolog	1	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-nolog	2	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-nolog	3	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-literal-nolog	4	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-log	1	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-log	2	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-log	3	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-log	4	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-nolog	1	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-nolog	2	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-nolog	3	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+14-present-empty-nolog	4	True	True	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	89802|seed-present| ; 89803|seed-empty| ; 89804|picked-present|picked=[] ; 89805|picked-empty|	True
+15-method-control	1	True	True			True
+15-method-control	2	True	True			True
+15-method-control	3	True	True	89900|quince-method|	89900|quince-method|	True
+15-method-control	4	True	True			True
+new-action-absent-after-log	1	True	True	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-after-log	2	True	True	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-after-log	3	True	True	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-after-log	4	True	True	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-log	1	True	True	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-log	2	True	True	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-log	3	True	True	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-log	4	True	True	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-log	1	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-log	2	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-log	4	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-log	1	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-log	2	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-log	4	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-log	1	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-log	2	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-log	4	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-log	1	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-log	2	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-log	4	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-absent-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-log	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-log	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-log	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-log	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-empty-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-log	1	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-log	2	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-log	3	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-log	4	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-log	1	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-log	2	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-log	3	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-log	4	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-log	1	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-log	2	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-log	3	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-log	4	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-log	1	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-log	2	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-log	3	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-log	4	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-log	1	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-log	2	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-log	3	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-log	4	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-log	1	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-log	2	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-log	3	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-log	4	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-log	1	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-log	2	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-log	3	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-log	4	True	True	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-fruit-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-log	1	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-log	2	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-log	3	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-log	4	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-log	1	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-log	2	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-log	3	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-log	4	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-log	1	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-log	2	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-log	3	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-log	4	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-log	1	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-log	2	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-log	3	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-log	4	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-log	1	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-log	2	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-log	3	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-log	4	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-log	1	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-log	2	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-log	3	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-log	4	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-log	1	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-log	2	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-log	3	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-log	4	True	True	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-solid|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-action-literal-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-after-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-after-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-after-log	3	True	True	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-first|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-after-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-before-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-before-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-before-log	3	True	True	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-before|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-before-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-log-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-log-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-log-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-flip-log-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-nolog-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-nolog-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-nolog-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-flip-nolog-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-none-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-none-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-none-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-none-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-repeat-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-repeat-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-repeat-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-repeat-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-split-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-split-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-split-log	3	True	True	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001|quince-last|kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-split-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-absent-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-absent-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-after-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-after-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-after-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-after-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-before-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-before-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-before-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-before-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-log-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-log-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-log-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-flip-log-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-nolog-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-nolog-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-nolog-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-flip-nolog-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-none-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-none-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-none-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-none-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-repeat-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-repeat-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-repeat-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-repeat-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-split-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-split-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-split-log	3	True	True	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91001||kept=[] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-split-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-empty-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[] ; 91005|picked-empty|	True
+new-rule-empty-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-after-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-after-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-after-log	3	True	True	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-after-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-before-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-before-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-before-log	3	True	True	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-before-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-log-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-log-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-log-log	3	True	True	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-flip-log-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-nolog-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-nolog-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-nolog-log	3	True	True	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-flip-nolog-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-none-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-none-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-none-log	3	True	True	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-none-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-repeat-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-repeat-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-repeat-log	3	True	True	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-repeat-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-split-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-split-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-split-log	3	True	True	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91001|quince|kept=[quince] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-split-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-fruit-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince]	True
+new-rule-fruit-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-after-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-after-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-after-log	3	True	True	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-after-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-after-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-after-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-after-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-after-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-before-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-before-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-before-log	3	True	True	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-before-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-before-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-before-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-before-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-before-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-log-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-log-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-log-log	3	True	True	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-flip-log-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-log-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-log-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-log-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-flip-log-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-nolog-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-nolog-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-nolog-log	3	True	True	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-flip-nolog-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-nolog-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-nolog-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-flip-nolog-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-flip-nolog-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-none-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-none-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-none-log	3	True	True	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-none-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-none-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-none-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-none-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-none-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-repeat-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-repeat-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-repeat-log	3	True	True	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-repeat-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-repeat-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-repeat-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-repeat-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-repeat-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-split-log	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-split-log	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-split-log	3	True	True	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91001|quince-solid|kept=[quince-solid] ; 91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-split-log	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-split-nolog	1	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-split-nolog	2	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+new-rule-literal-split-nolog	3	True	True	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	91002|seed-present| ; 91003|seed-empty| ; 91004|picked-present|picked=[quince-solid]	True
+new-rule-literal-split-nolog	4	True	True	91002|seed-present| ; 91003|seed-empty|	91002|seed-present| ; 91003|seed-empty|	True
+direct-action-absent-log	1	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-log	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-log	3	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-log	4	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-log_nolog	1	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-log_nolog	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-log_nolog	3	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-log_nolog	4	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog	1	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog	3	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog	4	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog_log	1	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog_log	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog_log	3	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-absent-nolog_log	4	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-empty-log	1	False	False			True
+direct-action-empty-log_nolog	1	False	False			True
+direct-action-empty-nolog	1	False	False			True
+direct-action-empty-nolog_log	1	False	False			True
+direct-action-literal-log	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-action-literal-log	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-action-literal-log	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-action-literal-log	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-action-literal-log_nolog	1	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-log_nolog	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-log_nolog	3	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-log_nolog	4	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-nolog	1	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-nolog	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-nolog	3	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-nolog	4	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-action-literal-nolog_log	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-action-literal-nolog_log	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-action-literal-nolog_log	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-action-literal-nolog_log	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[]	97101|pear-declared|pear-base ; 97102|pear-picked|[]	True
+direct-rule-absent-log	1	True	True			True
+direct-rule-absent-log	2	True	True	97101||pear-base ; 97102|pear-picked|[]	97101||pear-base ; 97102|pear-picked|[]	True
+direct-rule-absent-log	3	True	True			True
+direct-rule-absent-log	4	True	True			True
+direct-rule-absent-log_nolog	1	True	True			True
+direct-rule-absent-log_nolog	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-rule-absent-log_nolog	3	True	True			True
+direct-rule-absent-log_nolog	4	True	True			True
+direct-rule-absent-nolog	1	True	True			True
+direct-rule-absent-nolog	2	True	True	97102|pear-picked|[]	97102|pear-picked|[]	True
+direct-rule-absent-nolog	3	True	True			True
+direct-rule-absent-nolog	4	True	True			True
+direct-rule-absent-nolog_log	1	True	True			True
+direct-rule-absent-nolog_log	2	True	True	97101||pear-base ; 97102|pear-picked|[]	97101||pear-base ; 97102|pear-picked|[]	True
+direct-rule-absent-nolog_log	3	True	True			True
+direct-rule-absent-nolog_log	4	True	True			True
+direct-rule-empty-log	1	False	False			True
+direct-rule-empty-log_nolog	1	False	False			True
+direct-rule-empty-nolog	1	False	False			True
+direct-rule-empty-nolog_log	1	False	False			True
+direct-rule-literal-log	1	True	True			True
+direct-rule-literal-log	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared]	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared]	True
+direct-rule-literal-log	3	True	True			True
+direct-rule-literal-log	4	True	True			True
+direct-rule-literal-log_nolog	1	True	True			True
+direct-rule-literal-log_nolog	2	True	True	97102|pear-picked|[pear-declared]	97102|pear-picked|[pear-declared]	True
+direct-rule-literal-log_nolog	3	True	True			True
+direct-rule-literal-log_nolog	4	True	True			True
+direct-rule-literal-nolog	1	True	True			True
+direct-rule-literal-nolog	2	True	True	97102|pear-picked|[pear-declared]	97102|pear-picked|[pear-declared]	True
+direct-rule-literal-nolog	3	True	True			True
+direct-rule-literal-nolog	4	True	True			True
+direct-rule-literal-nolog_log	1	True	True			True
+direct-rule-literal-nolog_log	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared]	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared]	True
+direct-rule-literal-nolog_log	3	True	True			True
+direct-rule-literal-nolog_log	4	True	True			True
+error-0	1	False	False			True
+error-1	1	False	False			True
+error-2	1	False	False			True
+error-3	1	False	False			True
+error-4	1	False	False			True
+minimal-action-absent-absent-log-after	1	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-log-after	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-log-after	3	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-log-after	4	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-log-before	1	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-log-before	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-log-before	3	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-log-before	4	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-absent-absent-nolog-after	1	True	True			True
+minimal-action-absent-absent-nolog-after	2	True	True			True
+minimal-action-absent-absent-nolog-after	3	True	True			True
+minimal-action-absent-absent-nolog-after	4	True	True			True
+minimal-action-absent-absent-nolog-before	1	True	True			True
+minimal-action-absent-absent-nolog-before	2	True	True			True
+minimal-action-absent-absent-nolog-before	3	True	True			True
+minimal-action-absent-absent-nolog-before	4	True	True			True
+minimal-action-absent-empty-log-after	1	False	False			True
+minimal-action-absent-empty-log-before	1	False	False			True
+minimal-action-absent-empty-nolog-after	1	False	False			True
+minimal-action-absent-empty-nolog-before	1	False	False			True
+minimal-action-absent-literal-log-after	1	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-log-after	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-log-after	3	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-log-after	4	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-log-before	1	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-log-before	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-log-before	3	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-log-before	4	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-absent-literal-nolog-after	1	True	True			True
+minimal-action-absent-literal-nolog-after	2	True	True			True
+minimal-action-absent-literal-nolog-after	3	True	True			True
+minimal-action-absent-literal-nolog-after	4	True	True			True
+minimal-action-absent-literal-nolog-before	1	True	True			True
+minimal-action-absent-literal-nolog-before	2	True	True			True
+minimal-action-absent-literal-nolog-before	3	True	True			True
+minimal-action-absent-literal-nolog-before	4	True	True			True
+minimal-action-log-absent-log-after	1	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-log-after	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-log-after	3	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-log-after	4	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-log-before	1	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-log-before	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-log-before	3	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-log-before	4	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-after	1	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-after	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-after	3	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-after	4	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-before	1	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-before	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-before	3	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-absent-nolog-before	4	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-action-log-empty-log-after	1	False	False			True
+minimal-action-log-empty-log-before	1	False	False			True
+minimal-action-log-empty-nolog-after	1	False	False			True
+minimal-action-log-empty-nolog-before	1	False	False			True
+minimal-action-log-literal-log-after	1	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-log-after	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-log-after	3	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-log-after	4	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-log-before	1	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-log-before	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-log-before	3	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-log-before	4	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-after	1	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-after	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-after	3	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-after	4	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-before	1	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-before	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-before	3	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-log-literal-nolog-before	4	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-action-nolog-absent-log-after	1	True	True			True
+minimal-action-nolog-absent-log-after	2	True	True			True
+minimal-action-nolog-absent-log-after	3	True	True			True
+minimal-action-nolog-absent-log-after	4	True	True			True
+minimal-action-nolog-absent-log-before	1	True	True			True
+minimal-action-nolog-absent-log-before	2	True	True			True
+minimal-action-nolog-absent-log-before	3	True	True			True
+minimal-action-nolog-absent-log-before	4	True	True			True
+minimal-action-nolog-absent-nolog-after	1	True	True			True
+minimal-action-nolog-absent-nolog-after	2	True	True			True
+minimal-action-nolog-absent-nolog-after	3	True	True			True
+minimal-action-nolog-absent-nolog-after	4	True	True			True
+minimal-action-nolog-absent-nolog-before	1	True	True			True
+minimal-action-nolog-absent-nolog-before	2	True	True			True
+minimal-action-nolog-absent-nolog-before	3	True	True			True
+minimal-action-nolog-absent-nolog-before	4	True	True			True
+minimal-action-nolog-empty-log-after	1	False	False			True
+minimal-action-nolog-empty-log-before	1	False	False			True
+minimal-action-nolog-empty-nolog-after	1	False	False			True
+minimal-action-nolog-empty-nolog-before	1	False	False			True
+minimal-action-nolog-literal-log-after	1	True	True			True
+minimal-action-nolog-literal-log-after	2	True	True			True
+minimal-action-nolog-literal-log-after	3	True	True			True
+minimal-action-nolog-literal-log-after	4	True	True			True
+minimal-action-nolog-literal-log-before	1	True	True			True
+minimal-action-nolog-literal-log-before	2	True	True			True
+minimal-action-nolog-literal-log-before	3	True	True			True
+minimal-action-nolog-literal-log-before	4	True	True			True
+minimal-action-nolog-literal-nolog-after	1	True	True			True
+minimal-action-nolog-literal-nolog-after	2	True	True			True
+minimal-action-nolog-literal-nolog-after	3	True	True			True
+minimal-action-nolog-literal-nolog-after	4	True	True			True
+minimal-action-nolog-literal-nolog-before	1	True	True			True
+minimal-action-nolog-literal-nolog-before	2	True	True			True
+minimal-action-nolog-literal-nolog-before	3	True	True			True
+minimal-action-nolog-literal-nolog-before	4	True	True			True
+minimal-rule-absent-absent-log-after	1	True	True			True
+minimal-rule-absent-absent-log-after	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-rule-absent-absent-log-after	3	True	True			True
+minimal-rule-absent-absent-log-after	4	True	True			True
+minimal-rule-absent-absent-log-before	1	True	True			True
+minimal-rule-absent-absent-log-before	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-rule-absent-absent-log-before	3	True	True			True
+minimal-rule-absent-absent-log-before	4	True	True			True
+minimal-rule-absent-absent-nolog-after	1	True	True			True
+minimal-rule-absent-absent-nolog-after	2	True	True			True
+minimal-rule-absent-absent-nolog-after	3	True	True			True
+minimal-rule-absent-absent-nolog-after	4	True	True			True
+minimal-rule-absent-absent-nolog-before	1	True	True			True
+minimal-rule-absent-absent-nolog-before	2	True	True			True
+minimal-rule-absent-absent-nolog-before	3	True	True			True
+minimal-rule-absent-absent-nolog-before	4	True	True			True
+minimal-rule-absent-empty-log-after	1	False	False			True
+minimal-rule-absent-empty-log-before	1	False	False			True
+minimal-rule-absent-empty-nolog-after	1	False	False			True
+minimal-rule-absent-empty-nolog-before	1	False	False			True
+minimal-rule-absent-literal-log-after	1	True	True			True
+minimal-rule-absent-literal-log-after	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-rule-absent-literal-log-after	3	True	True			True
+minimal-rule-absent-literal-log-after	4	True	True			True
+minimal-rule-absent-literal-log-before	1	True	True			True
+minimal-rule-absent-literal-log-before	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-rule-absent-literal-log-before	3	True	True			True
+minimal-rule-absent-literal-log-before	4	True	True			True
+minimal-rule-absent-literal-nolog-after	1	True	True			True
+minimal-rule-absent-literal-nolog-after	2	True	True			True
+minimal-rule-absent-literal-nolog-after	3	True	True			True
+minimal-rule-absent-literal-nolog-after	4	True	True			True
+minimal-rule-absent-literal-nolog-before	1	True	True			True
+minimal-rule-absent-literal-nolog-before	2	True	True			True
+minimal-rule-absent-literal-nolog-before	3	True	True			True
+minimal-rule-absent-literal-nolog-before	4	True	True			True
+minimal-rule-log-absent-log-after	1	True	True			True
+minimal-rule-log-absent-log-after	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-rule-log-absent-log-after	3	True	True			True
+minimal-rule-log-absent-log-after	4	True	True			True
+minimal-rule-log-absent-log-before	1	True	True			True
+minimal-rule-log-absent-log-before	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-rule-log-absent-log-before	3	True	True			True
+minimal-rule-log-absent-log-before	4	True	True			True
+minimal-rule-log-absent-nolog-after	1	True	True			True
+minimal-rule-log-absent-nolog-after	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-rule-log-absent-nolog-after	3	True	True			True
+minimal-rule-log-absent-nolog-after	4	True	True			True
+minimal-rule-log-absent-nolog-before	1	True	True			True
+minimal-rule-log-absent-nolog-before	2	True	True	97201|pear|pear-update	97201|pear|pear-update	True
+minimal-rule-log-absent-nolog-before	3	True	True			True
+minimal-rule-log-absent-nolog-before	4	True	True			True
+minimal-rule-log-empty-log-after	1	False	False			True
+minimal-rule-log-empty-log-before	1	False	False			True
+minimal-rule-log-empty-nolog-after	1	False	False			True
+minimal-rule-log-empty-nolog-before	1	False	False			True
+minimal-rule-log-literal-log-after	1	True	True			True
+minimal-rule-log-literal-log-after	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-rule-log-literal-log-after	3	True	True			True
+minimal-rule-log-literal-log-after	4	True	True			True
+minimal-rule-log-literal-log-before	1	True	True			True
+minimal-rule-log-literal-log-before	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-rule-log-literal-log-before	3	True	True			True
+minimal-rule-log-literal-log-before	4	True	True			True
+minimal-rule-log-literal-nolog-after	1	True	True			True
+minimal-rule-log-literal-nolog-after	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-rule-log-literal-nolog-after	3	True	True			True
+minimal-rule-log-literal-nolog-after	4	True	True			True
+minimal-rule-log-literal-nolog-before	1	True	True			True
+minimal-rule-log-literal-nolog-before	2	True	True	97201|pear|pear-base	97201|pear|pear-base	True
+minimal-rule-log-literal-nolog-before	3	True	True			True
+minimal-rule-log-literal-nolog-before	4	True	True			True
+minimal-rule-nolog-absent-log-after	1	True	True			True
+minimal-rule-nolog-absent-log-after	2	True	True			True
+minimal-rule-nolog-absent-log-after	3	True	True			True
+minimal-rule-nolog-absent-log-after	4	True	True			True
+minimal-rule-nolog-absent-log-before	1	True	True			True
+minimal-rule-nolog-absent-log-before	2	True	True			True
+minimal-rule-nolog-absent-log-before	3	True	True			True
+minimal-rule-nolog-absent-log-before	4	True	True			True
+minimal-rule-nolog-absent-nolog-after	1	True	True			True
+minimal-rule-nolog-absent-nolog-after	2	True	True			True
+minimal-rule-nolog-absent-nolog-after	3	True	True			True
+minimal-rule-nolog-absent-nolog-after	4	True	True			True
+minimal-rule-nolog-absent-nolog-before	1	True	True			True
+minimal-rule-nolog-absent-nolog-before	2	True	True			True
+minimal-rule-nolog-absent-nolog-before	3	True	True			True
+minimal-rule-nolog-absent-nolog-before	4	True	True			True
+minimal-rule-nolog-empty-log-after	1	False	False			True
+minimal-rule-nolog-empty-log-before	1	False	False			True
+minimal-rule-nolog-empty-nolog-after	1	False	False			True
+minimal-rule-nolog-empty-nolog-before	1	False	False			True
+minimal-rule-nolog-literal-log-after	1	True	True			True
+minimal-rule-nolog-literal-log-after	2	True	True			True
+minimal-rule-nolog-literal-log-after	3	True	True			True
+minimal-rule-nolog-literal-log-after	4	True	True			True
+minimal-rule-nolog-literal-log-before	1	True	True			True
+minimal-rule-nolog-literal-log-before	2	True	True			True
+minimal-rule-nolog-literal-log-before	3	True	True			True
+minimal-rule-nolog-literal-log-before	4	True	True			True
+minimal-rule-nolog-literal-nolog-after	1	True	True			True
+minimal-rule-nolog-literal-nolog-after	2	True	True			True
+minimal-rule-nolog-literal-nolog-after	3	True	True			True
+minimal-rule-nolog-literal-nolog-after	4	True	True			True
+minimal-rule-nolog-literal-nolog-before	1	True	True			True
+minimal-rule-nolog-literal-nolog-before	2	True	True			True
+minimal-rule-nolog-literal-nolog-before	3	True	True			True
+minimal-rule-nolog-literal-nolog-before	4	True	True			True
+reduced-action-absent-log-log-after	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log-after	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log-after	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log-before	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log-before	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log-before	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-after	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-after	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-after	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-before	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-before	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-log_nolog-before	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-after	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-after	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-after	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-before	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-before	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog-before	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-after	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-after	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-after	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-before	1	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-before	3	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-log-nolog_log-before	4	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-log_nolog-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-absent-nolog-nolog_log-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-empty-log-log-after	1	False	False			True
+reduced-action-empty-log-log-before	1	False	False			True
+reduced-action-empty-log-log_nolog-after	1	False	False			True
+reduced-action-empty-log-log_nolog-before	1	False	False			True
+reduced-action-empty-log-nolog-after	1	False	False			True
+reduced-action-empty-log-nolog-before	1	False	False			True
+reduced-action-empty-log-nolog_log-after	1	False	False			True
+reduced-action-empty-log-nolog_log-before	1	False	False			True
+reduced-action-empty-nolog-log-after	1	False	False			True
+reduced-action-empty-nolog-log-before	1	False	False			True
+reduced-action-empty-nolog-log_nolog-after	1	False	False			True
+reduced-action-empty-nolog-log_nolog-before	1	False	False			True
+reduced-action-empty-nolog-nolog-after	1	False	False			True
+reduced-action-empty-nolog-nolog-before	1	False	False			True
+reduced-action-empty-nolog-nolog_log-after	1	False	False			True
+reduced-action-empty-nolog-nolog_log-before	1	False	False			True
+reduced-action-literal-log-log-after	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log-after	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log-after	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log-before	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log-before	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log-before	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-after	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-after	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-after	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-before	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-before	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-log_nolog-before	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-after	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-after	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-after	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-before	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-before	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog-before	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-after	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-after	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-after	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-before	1	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-before	3	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-log-nolog_log-before	4	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-log_nolog-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-after	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-after	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-after	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-before	1	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-before	3	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-action-literal-nolog-nolog_log-before	4	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-log_nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-after	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-before	2	True	True	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97101|pear-update|pear-base ; 97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-log-nolog_log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-log_nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-after	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-before	2	True	True	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	97102|pear-picked|[] ; 97103|pear-empty| ; 97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-absent-nolog-nolog_log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-empty-log-log-after	1	False	False			True
+reduced-rule-empty-log-log-before	1	False	False			True
+reduced-rule-empty-log-log_nolog-after	1	False	False			True
+reduced-rule-empty-log-log_nolog-before	1	False	False			True
+reduced-rule-empty-log-nolog-after	1	False	False			True
+reduced-rule-empty-log-nolog-before	1	False	False			True
+reduced-rule-empty-log-nolog_log-after	1	False	False			True
+reduced-rule-empty-log-nolog_log-before	1	False	False			True
+reduced-rule-empty-nolog-log-after	1	False	False			True
+reduced-rule-empty-nolog-log-before	1	False	False			True
+reduced-rule-empty-nolog-log_nolog-after	1	False	False			True
+reduced-rule-empty-nolog-log_nolog-before	1	False	False			True
+reduced-rule-empty-nolog-nolog-after	1	False	False			True
+reduced-rule-empty-nolog-nolog-before	1	False	False			True
+reduced-rule-empty-nolog-nolog_log-after	1	False	False			True
+reduced-rule-empty-nolog-nolog_log-before	1	False	False			True
+reduced-rule-literal-log-log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-log_nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-after	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-before	2	True	True	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97101|pear-declared|pear-base ; 97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-log-nolog_log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-after	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-before	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-after	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-before	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-log_nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-after	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-before	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-after	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-after	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-after	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-after	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-before	1	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-before	2	True	True	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	97102|pear-picked|[pear-declared] ; 97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-before	3	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+reduced-rule-literal-nolog-nolog_log-before	4	True	True	97104|plum-untouched|	97104|plum-untouched|	True
+syntax-terminal-0	1	True	True	97101|pear	97101|pear	True
+syntax-terminal-0	2	True	True	97101|pear	97101|pear	True
+syntax-terminal-0	3	True	True	97101|pear	97101|pear	True
+syntax-terminal-0	4	True	True	97101|pear	97101|pear	True
+syntax-terminal-1	1	True	True	97101|pear	97101|pear	True
+syntax-terminal-1	2	True	True	97101|pear	97101|pear	True
+syntax-terminal-1	3	True	True	97101|pear	97101|pear	True
+syntax-terminal-1	4	True	True	97101|pear	97101|pear	True
+syntax-terminal-2	1	True	True	97101|pear|	97101|pear|	True
+syntax-terminal-2	2	True	True	97101|pear|	97101|pear|	True
+syntax-terminal-2	3	True	True	97101|pear|	97101|pear|	True
+syntax-terminal-2	4	True	True	97101|pear|	97101|pear|	True

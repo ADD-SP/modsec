@@ -1,6 +1,173 @@
 use modsec::{Engine, Request};
 
 #[test]
+fn log_controls_on_action_updates_do_not_change_secaction_event_retention() {
+    for (id, declared_action, update_action, has_event) in [
+        (42390, "log", "nolog", true),
+        (42391, "log", "log", true),
+        (42392, "nolog", "log", false),
+        (42393, "nolog", "nolog", false),
+    ] {
+        for directive_first in [true, false] {
+            let update = format!(
+                "SecRuleUpdateActionById {id} \"msg:'fruit-event',logdata:'pear-data',{update_action}\"\n"
+            );
+            let action = format!(
+                "SecAction \"id:{id},phase:1,pass,{declared_action},logdata:'declared-data'\"\n"
+            );
+            let source = if directive_first {
+                format!("SecRuleEngine On\n{update}{action}")
+            } else {
+                format!("SecRuleEngine On\n{action}{update}")
+            };
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            let event = tx.messages().iter().find(|message| message.rule_id == id);
+            assert_eq!(
+                event.is_some(),
+                has_event,
+                "rule {id}, first={directive_first}"
+            );
+            if let Some(event) = event {
+                assert_eq!(event.message.as_deref(), Some("fruit-event"));
+                assert_eq!(event.logdata.as_deref(), Some("declared-data"));
+            }
+        }
+    }
+}
+
+#[test]
+fn log_controls_with_arguments_are_rejected_as_typed_load_errors() {
+    for action in ["log:fruit", "nolog:fruit"] {
+        let source = format!(
+            "SecRuleUpdateActionById 42394 \"{action}\"\nSecAction \"id:42394,phase:1,pass,log\"\n"
+        );
+        assert!(matches!(
+            Engine.load(&source),
+            Err(modsec::LoadError { .. })
+        ));
+    }
+}
+
+#[test]
+fn log_controls_still_apply_to_sec_rule_targets_in_either_order() {
+    for (id, declared, updated, retained) in [
+        (42395, "log", "nolog", true),
+        (42396, "nolog", "log", false),
+    ] {
+        for directive_first in [true, false] {
+            let update = format!("SecRuleUpdateActionById {id} \"{updated}\"\n");
+            let rule = format!(
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{declared},msg:'sec-rule'\"\n"
+            );
+            let source = if directive_first {
+                format!("SecRuleEngine On\n{update}{rule}")
+            } else {
+                format!("SecRuleEngine On\n{rule}{update}")
+            };
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().any(|message| message.rule_id == id),
+                retained,
+                "rule {id}, first={directive_first}"
+            );
+        }
+    }
+}
+
+#[test]
+fn log_and_logdata_updates_apply_when_the_target_uses_defaults() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42399 \"msg:'fruit-event',logdata:'pear-data',log\"\n",
+            "SecAction \"id:42399,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let event = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 42399);
+    assert_eq!(
+        event.and_then(|message| message.message.as_deref()),
+        Some("fruit-event")
+    );
+    assert_eq!(
+        event.and_then(|message| message.logdata.as_deref()),
+        Some("pear-data")
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42402 \"logdata:'pear-update',nolog\"\n",
+            "SecAction \"id:42402,phase:1,pass,log,msg:'fruit-rule'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let event = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 42402);
+    assert_eq!(
+        event.and_then(|message| message.message.as_deref()),
+        Some("fruit-rule")
+    );
+    assert_eq!(
+        event.and_then(|message| message.logdata.as_deref()),
+        Some("pear-update")
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42400 \"msg:'fruit-event',nolog\"\n",
+            "SecAction \"id:42400,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().all(|message| message.rule_id != 42400));
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42401 \"nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42401,phase:1,pass,msg:'fruit-rule'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().all(|message| message.rule_id != 42401));
+}
+
+#[test]
+fn repeated_action_update_directives_preserve_sec_rule_declared_logging() {
+    for (id, declared_log, update_action, retained) in [
+        (42397, "log", "nolog", true),
+        (42398, "nolog", "log", false),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{declared_log}\"\nSecRuleUpdateActionById {id} \"msg:'fruit-first',{update_action}\"\nSecRuleUpdateActionById {id} \"msg:'fruit-last',{update_action}\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let event = tx.messages().iter().find(|message| message.rule_id == id);
+        assert_eq!(event.is_some(), retained);
+        if let Some(event) = event {
+            assert_eq!(event.message.as_deref(), Some("fruit-last"));
+        }
+    }
+}
+
+#[test]
 fn message_update_applies_in_declaration_order_and_only_when_original_is_absent() {
     let rules = Engine
         .load(concat!(

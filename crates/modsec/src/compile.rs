@@ -563,6 +563,7 @@ pub(super) fn compile(
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut explicit_logdata_ids = std::collections::HashSet::new();
+    let mut explicit_log_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -969,6 +970,7 @@ pub(super) fn compile(
                 let mut severity = None;
                 let mut updated_tags = Vec::new();
                 let mut logdata = None;
+                let mut updated_log = None;
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -1001,6 +1003,16 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         logdata = Some(value.to_owned());
+                    } else if entry.name.eq_ignore_ascii_case("log") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
+                        updated_log = Some(true);
+                    } else if entry.name.eq_ignore_ascii_case("nolog") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
+                        updated_log = Some(false);
                     } else if entry.name.eq_ignore_ascii_case("t") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
@@ -1033,6 +1045,7 @@ pub(super) fn compile(
                     severity,
                     updated_tags,
                     logdata,
+                    updated_log,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -1040,6 +1053,7 @@ pub(super) fn compile(
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut explicit_log = false;
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
@@ -1077,8 +1091,10 @@ pub(super) fn compile(
                         // used by SecRule.
                     } else if action == "log" {
                         log = true;
+                        explicit_log = true;
                     } else if action == "nolog" {
                         log = false;
+                        explicit_log = true;
                     } else if action == "auditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
@@ -1396,6 +1412,12 @@ pub(super) fn compile(
                 // populated and checked only for conditional SecRule entries.
                 if id == 0 || !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
+                }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
+                }
+                if logdata.is_some() {
+                    explicit_logdata_ids.insert(id);
                 }
                 rules.push(Rule {
                     condition: RuleCondition::Always,
@@ -2813,6 +2835,9 @@ pub(super) fn compile(
                 if message.is_some() {
                     explicit_message_ids.insert(id);
                 }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
+                }
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
@@ -2870,7 +2895,7 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
@@ -2879,6 +2904,13 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            // Declared log/nolog actions take precedence. Updates can change
+            // the default logging setting when no explicit declaration exists.
+            if !explicit_log_ids.contains(&rule_id)
+                && let Some(log) = log
+            {
+                rule.log = log;
+            }
             if let Some(severity) = severity.as_ref() {
                 rule.severity_updates.push(severity.clone());
             }
