@@ -249,10 +249,7 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
 /// Return the name/value pair exposed by the plural collection projection
 /// for retained metadata. The native projection uses the first resolved dictionary entry,
 /// independently of the final scalar match.
-fn plural_metadata_match(
-    rule: &Rule,
-    matched_values: &[(Vec<u8>, Vec<u8>)],
-) -> Option<(Vec<u8>, Vec<u8>)> {
+fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u8>, Vec<u8>)> {
     let names = matched_values
         .iter()
         .map(|(_, name)| name.as_slice())
@@ -260,24 +257,6 @@ fn plural_metadata_match(
     crate::variables::collection_indices(&names)
         .and_then(|order| order.first().and_then(|index| matched_values.get(*index)))
         .cloned()
-        .or_else(|| {
-            conditions(&rule.condition)
-                .next()
-                .and_then(|(condition, _, _, _)| match condition {
-                    RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
-                    _ => None,
-                })
-                .into_iter()
-                .flatten()
-                .flat_map(|selector| selector.split('|'))
-                .find_map(|selector| {
-                    matched_values
-                        .iter()
-                        .find(|(_, name)| name.eq_ignore_ascii_case(selector.as_bytes()))
-                        .cloned()
-                })
-                .or_else(|| matched_values.first().cloned())
-        })
 }
 
 fn has_explicit_target_union(rule: &Rule) -> bool {
@@ -2054,7 +2033,7 @@ pub(super) fn request_headers(
         }
         // Native retained metadata reads the collection projection, which
         // can differ from the scalar context selected by the final candidate.
-        let plural_projection = plural_metadata_match(rule, &matched_values);
+        let plural_projection = plural_metadata_match(&matched_values);
         state.set_plural_matched(plural_projection.clone());
         if let Some(severity) = &rule.default_severity {
             state.update_highest_severity(severity);
