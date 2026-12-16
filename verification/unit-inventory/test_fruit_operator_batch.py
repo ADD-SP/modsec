@@ -65,16 +65,18 @@ class MeasuredFruitBatchKat(unittest.TestCase):
             {"type": "op", "name": "contains", "input": "plum", "param": "plu", "ret": 1},
         ]).encode()}
         real_run = fruit_operator_batch.subprocess.run
-        for mode, expected_error in (("missing", "missing"), ("truncated", "missing")):
+        for mode in ("missing", "truncated"):
+            received = []
             def incomplete(argv, **kwargs):
                 if argv and str(argv[0]) == str(fruit_operator_batch.run_reference.BINARY):
                     fields = kwargs["input"].decode("ascii").splitlines()[0].split("\t")
                     request_id = bytes.fromhex(fields[0]).decode("ascii")
                     first = f"{request_id}\t{fields[6]}\tMATCH\t\n".encode("ascii")
                     tail = b"" if mode == "missing" else b"partial\xff"
-                    return SimpleNamespace(stdout=first + tail)
+                    received.append(first + tail)
+                    return SimpleNamespace(stdout=received[-1])
                 return real_run(argv, **kwargs)
-            with self.subTest(expected_error=expected_error), \
+            with self.subTest(mode=mode), \
                  patch.object(fruit_operator_batch.run_reference, "build_runner"), \
                  patch.object(fruit_operator_batch.subprocess, "run", side_effect=incomplete):
                 batch = fruit_operator_batch.measure(snapshots)
@@ -82,8 +84,14 @@ class MeasuredFruitBatchKat(unittest.TestCase):
                 rows = batch["native"]["rows"]
                 self.assertEqual(len(rows), 2)
                 self.assertEqual([row["assertion"] for row in rows], ["pass", "unavailable"])
-                self.assertIn(expected_error, rows[1]["adapter_error"])
-                self.assertTrue(rows[1]["raw_response_base64"])
+                self.assertEqual(rows[1]["adapter_error"], "missing or ambiguous response row")
+                # The unavailable sibling retains every byte, including a
+                # non-ASCII byte in an unterminated tail, not a lossy decode.
+                evidence = json.loads(base64.b64decode(
+                    rows[1]["raw_response_base64"]).decode("utf-8"))
+                self.assertEqual(evidence, {"batch_bytes_hex": received[0].hex()})
+                if mode == "truncated":
+                    self.assertTrue(evidence["batch_bytes_hex"].endswith("ff"))
                 self.assertEqual([row["status"] for row in batch["report"]["comparisons"]], ["compared", "unavailable"])
                 self.assertEqual(batch["report"]["accounting"]["paired_cases"], 1)
             finally:
