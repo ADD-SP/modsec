@@ -1,0 +1,1 @@
+PASS Rust physical matrix: 99 rules x 4 transactions x 3 snapshots; all host stages Continue; primary/downstream labels, counters, round effects, zero/single/duplicate/fresh counts agree with native case expectations

@@ -1,0 +1,4 @@
+zero	POST	/fruit?pear=plum	pear=plum
+single	POST	/fruit?apple=pear	apple=pear
+duplicate	POST	/fruit?apple=pear&apple=plum	apple=pear&apple=plum
+fresh-zero	POST	/fruit?pear=plum	pear=plum

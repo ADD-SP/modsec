@@ -1,0 +1,24 @@
+NATIVE	ModSecurity v3.0.17 (Linux)
+LOAD	3
+INPUT	single	POST	/fruit?apple=pear	apple=pear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	content-type	1
+RETURN	request-headers	1
+SNAPSHOT	request-headers
+MESSAGE	2002	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2003	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:apple' (Value: `1' )
+TX	apple	1
+RETURN	append-request-body	1
+RETURN	request-body	1
+SNAPSHOT	request-body
+MESSAGE	2002	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2003	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:apple' (Value: `1' )
+TX	apple	1
+RETURN	response-headers	1
+RETURN	response-body	1
+RETURN	logging	1
+SNAPSHOT	logging
+MESSAGE	2002	apple	pear		Matched "Operator `StrEq' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2003	plum	1		Matched "Operator `Ge' with parameter `0' against variable `TX:apple' (Value: `1' )
+TX	apple	1

@@ -73,6 +73,19 @@ fn argument_count_family(selector: &str) -> Option<&str> {
     Some(family)
 }
 
+fn is_multimatch_plain_argument_count(selector: &str) -> bool {
+    ["ARGS_GET", "ARGS_POST"].iter().any(|family| {
+        selector.eq_ignore_ascii_case(family)
+            || selector
+                .get(..family.len())
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
+                && selector
+                    .as_bytes()
+                    .get(family.len())
+                    .is_some_and(|separator| *separator == b':')
+    })
+}
+
 /// Reject malformed GLOBAL initcol macro syntax observed to fail at native
 /// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
 fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
@@ -2257,12 +2270,25 @@ pub(super) fn compile(
                             ));
                         }
                     };
+                    let count_selector =
+                        argument_count_family(variable.strip_prefix('&').unwrap_or(&variable))
+                            .or_else(|| {
+                                let raw = variable.strip_prefix('&').unwrap_or(&variable);
+                                ["ARGS_GET", "ARGS_POST"]
+                                    .iter()
+                                    .any(|candidate| {
+                                        raw.get(..candidate.len()).is_some_and(|prefix| {
+                                            prefix.eq_ignore_ascii_case(candidate)
+                                        }) && raw
+                                            .as_bytes()
+                                            .get(candidate.len())
+                                            .is_some_and(|separator| *separator == b':')
+                                    })
+                                    .then_some(raw)
+                            })
+                            .unwrap_or(family);
                     RuleCondition::RequestCount {
-                        selector: argument_count_family(
-                            variable.strip_prefix('&').unwrap_or(&variable),
-                        )
-                        .unwrap_or(family)
-                        .to_owned(),
+                        selector: count_selector.to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: count_operator,
                         parameter: parameter.to_owned(),
@@ -2754,10 +2780,12 @@ pub(super) fn compile(
                         condition,
                         RuleCondition::RequestVariables { .. } | RuleCondition::TxValue { .. }
                     )
+                    && !matches!(&condition, RuleCondition::RequestCount { selector, .. }
+                        if is_multimatch_plain_argument_count(selector))
                 {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable and scalar TX conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions, plus ARGS_GET/ARGS_POST count conditions",
                     ));
                 }
                 if effective_deny && redirect_path.is_some() {
