@@ -55,10 +55,9 @@ pub struct RequestBodyBuffer(Vec<u8>);
 /// segments.append(b"").unwrap();
 /// segments.append(last).unwrap();
 /// let mut body = RequestBodyBuffer::new();
-/// segments.finish_into(&mut body).unwrap();
 /// let mut tx = rules.transaction(Request::new("POST"));
 /// tx.process_request_headers().unwrap();
-/// tx.set_request_body(body.as_slice()).unwrap();
+/// tx.set_request_body_segments(&segments, &mut body).unwrap();
 /// assert_eq!(tx.request_body(), Some(b"fruit=pear".as_slice()));
 /// ```
 #[derive(Debug, Default)]

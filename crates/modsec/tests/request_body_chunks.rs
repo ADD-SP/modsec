@@ -5,7 +5,7 @@ use modsec::{
 
 #[test]
 fn borrowed_segments_complete_as_one_form_body_and_match_contiguous_input() {
-    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:998802,phase:2,pass\"\nSecRule REQUEST_BODY_LENGTH \"@eq 10\" \"id:998803,phase:2,pass\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:998802,phase:2,pass\"\nSecRule REQUEST_BODY_LENGTH \"@eq 10\" \"id:998803,phase:2,pass\"\nSecRule REQUEST_BODY \"@contains pear\" \"id:998804,phase:2,pass\"\n").unwrap();
     let left = b"fruit=pe";
     let right = b"ar";
     let mut segments = RequestBodySegments::new();
@@ -32,6 +32,14 @@ fn borrowed_segments_complete_as_one_form_body_and_match_contiguous_input() {
         split.request_body_arguments().unwrap()[0].value.as_bytes(),
         b"pear"
     );
+    assert_eq!(
+        split
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [998802, 998803, 998804]
+    );
 
     let mut whole = rules.transaction(
         Request::new("POST")
@@ -47,6 +55,45 @@ fn borrowed_segments_complete_as_one_form_body_and_match_contiguous_input() {
         whole.request_body_arguments().unwrap()[0].value.as_bytes(),
         b"pear"
     );
+    assert_eq!(whole.request_body(), Some(b"fruit=pear".as_slice()));
+    assert_eq!(
+        whole
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [998802, 998803, 998804]
+    );
+}
+
+#[test]
+fn segment_attach_errors_are_typed_recoverable_and_empty_is_present() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut body = RequestBodySegments::new();
+    body.append(b"").unwrap();
+    let mut storage = RequestBodyBuffer::new();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert!(matches!(
+        tx.set_request_body_segments(&body, &mut storage),
+        Err(TransactionError::RequestBodyUnavailable(
+            RequestBodyAttachError::HeadersNotProcessed
+        ))
+    ));
+    assert_eq!(tx.request_body(), None);
+    drop(tx);
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    tx.set_request_body_segments(&body, &mut storage).unwrap();
+    assert_eq!(tx.request_body(), Some(&[][..]));
+    drop(tx);
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"present"));
+    tx.process_request_headers().unwrap();
+    assert!(matches!(
+        tx.set_request_body_segments(&body, &mut storage),
+        Err(TransactionError::RequestBodyUnavailable(
+            RequestBodyAttachError::AlreadyPresent
+        ))
+    ));
 }
 
 #[test]
