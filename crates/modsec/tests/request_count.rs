@@ -849,6 +849,27 @@ fn t1558_native_physical_configs_and_transactions_replay_on_rust() {
                 .iter()
                 .map(|message| message.rule_id)
                 .collect::<Vec<_>>();
+            assert!(
+                tx.messages().iter().all(|message| {
+                    message.message.as_deref() == Some("pear")
+                        && message.logdata.as_deref() == Some("plum")
+                }),
+                "pass/log readback {mode}/{case}"
+            );
+            let count_selector = b"ARGS".as_slice();
+            let expected_count = match case {
+                "single" | "empty-value" | "other-name" => 1,
+                "repeat" => 2,
+                "ten" => 10,
+                _ => 0,
+            };
+            assert_eq!(
+                tx.readback(count_selector)
+                    .unwrap()
+                    .map_or(0, |values| values.len()),
+                expected_count,
+                "collection readback {mode}/{case}"
+            );
             let key = format!("{mode}\t{case}\t");
             let expected_ids = expected
                 .lines()
