@@ -2058,7 +2058,7 @@ pub(super) fn request_headers(
             }
             // Native retained metadata reads the collection projection, which
             // can differ from the scalar context selected by the final candidate.
-            let plural_projection = plural_metadata_match(&matched_values);
+            let plural_projection = plural_metadata_match(matched_values);
             state.set_plural_matched(plural_projection.clone());
             if let Some(severity) = &rule.default_severity {
                 state.update_highest_severity(severity);
