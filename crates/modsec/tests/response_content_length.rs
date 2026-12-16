@@ -86,6 +86,7 @@ fn selected_absent_response_length_is_zero_in_phase_five() {
     tx.process_response_headers().unwrap();
     tx.process_response_body().unwrap();
     assert_eq!(tx.response_body(), None);
+    assert_eq!(tx.retained_response_body(), None);
     tx.process_logging().unwrap();
     let messages = tx.messages();
     let zero = messages.iter().find(|m| m.rule_id == 53713).unwrap();
@@ -115,6 +116,7 @@ fn selected_absent_phase_five_length_is_zero_for_fresh_204_but_unselected_is_una
         None,
         "no host response body was supplied"
     );
+    assert_eq!(tx.retained_response_body(), None);
     tx.process_logging().unwrap();
     assert!(tx.messages().iter().any(|m| m.rule_id == 53715));
     assert_eq!(
