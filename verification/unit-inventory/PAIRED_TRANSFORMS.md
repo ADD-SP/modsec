@@ -14,6 +14,13 @@ each producer assertion against the fixture expectation, including a wrong
 expectation. A failed Rust transport retains
 base64 stdout/stderr and becomes unavailable, not an assertion failure.
 
+Directional-trim rows use only benign ASCII fruit labels and spaces (padded,
+one-sided, empty and plain). `trimLeft`/`trimRight` preserve the opposite edge
+and are dispatched to named primitives, not inferred from `trim`. The tests
+retain a deliberately bad expectation and an unavailable producer sibling
+separately from actual output. No inventory fixtures are loaded and no suite
+credit is projected.
+
 Run only this dedicated synthetic test from the repository root:
 
 ```sh

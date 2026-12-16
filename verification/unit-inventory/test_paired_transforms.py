@@ -12,14 +12,21 @@ class PairedTransformTests(unittest.TestCase):
     def test_same_fixed_inputs_produce_measured_bytes_including_empty(self):
         report = paired_report()
         rows = report["rows"]
-        self.assertEqual([r["ordinal"] for r in rows], [0, 1, 2, 3, 4])
-        self.assertEqual([r["native"]["actual_hex"] for r in rows],
-                         ["6170706c65", "50654172", "", "6b697769", "34"])
-        self.assertEqual([r["rust"]["actual_hex"] for r in rows],
-                         ["6170706c65", "50654172", "", "6b697769", "34"])
+        self.assertEqual([r["ordinal"] for r in rows], list(range(len(CASES))))
+        self.assertEqual([r["native"]["actual_hex"] for r in rows], [x[2].hex() for x in CASES])
+        self.assertEqual([r["rust"]["actual_hex"] for r in rows], [x[2].hex() for x in CASES])
         self.assertTrue(all(r["actuals_equal"] is True for r in rows))
         self.assertTrue(all(r["producer_validity"]["native"] and r["producer_validity"]["rust"] for r in rows))
-        self.assertEqual([r["producer_validity"]["entry_ordinal"] for r in rows], [0, 1, 2, 3, 4])
+        self.assertEqual([r["producer_validity"]["entry_ordinal"] for r in rows], list(range(len(CASES))))
+
+    def test_directional_trims_are_distinct_from_trim_and_preserve_edges(self):
+        rows = paired_report()["rows"]
+        directional = {r["ordinal"]: r for r in rows if r["ordinal"] >= 5}
+        self.assertEqual(directional[5]["native"]["actual_hex"], b"pear  ".hex())
+        self.assertEqual(directional[6]["native"]["actual_hex"], b"  pear".hex())
+        self.assertNotEqual(directional[5]["native"]["actual_hex"], b"pear".hex())
+        self.assertEqual([directional[i]["rust"]["actual_hex"] for i in range(5, 13)],
+                         [x[2].hex() for x in CASES[5:]])
 
     def test_equal_actuals_do_not_hide_mismatched_expectations(self):
         wrong = [b"pear", *[x[2] for x in CASES[1:]]]
