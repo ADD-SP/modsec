@@ -1,0 +1,2733 @@
+{
+  "ordinary": {
+    "native": {
+      "rows": [
+        [
+          1,
+          1,
+          836101,
+          true
+        ],
+        [
+          1,
+          1,
+          836102,
+          false
+        ],
+        [
+          1,
+          2,
+          836201,
+          true
+        ],
+        [
+          1,
+          2,
+          836202,
+          false
+        ],
+        [
+          1,
+          3,
+          836301,
+          true
+        ],
+        [
+          1,
+          3,
+          836302,
+          false
+        ],
+        [
+          1,
+          3,
+          836303,
+          true
+        ],
+        [
+          1,
+          4,
+          836401,
+          true
+        ],
+        [
+          1,
+          4,
+          836402,
+          false
+        ],
+        [
+          1,
+          4,
+          836403,
+          true
+        ],
+        [
+          2,
+          1,
+          836101,
+          true
+        ],
+        [
+          2,
+          1,
+          836102,
+          false
+        ],
+        [
+          2,
+          2,
+          836201,
+          true
+        ],
+        [
+          2,
+          2,
+          836202,
+          false
+        ],
+        [
+          2,
+          3,
+          836301,
+          false
+        ],
+        [
+          2,
+          3,
+          836302,
+          true
+        ],
+        [
+          2,
+          3,
+          836303,
+          false
+        ],
+        [
+          2,
+          4,
+          836401,
+          false
+        ],
+        [
+          2,
+          4,
+          836402,
+          true
+        ],
+        [
+          2,
+          4,
+          836403,
+          false
+        ],
+        [
+          3,
+          1,
+          836101,
+          true
+        ],
+        [
+          3,
+          1,
+          836102,
+          false
+        ],
+        [
+          3,
+          2,
+          836201,
+          true
+        ],
+        [
+          3,
+          2,
+          836202,
+          false
+        ],
+        [
+          3,
+          3,
+          836301,
+          false
+        ],
+        [
+          3,
+          3,
+          836302,
+          false
+        ],
+        [
+          3,
+          3,
+          836303,
+          false
+        ],
+        [
+          3,
+          4,
+          836401,
+          false
+        ],
+        [
+          3,
+          4,
+          836402,
+          false
+        ],
+        [
+          3,
+          4,
+          836403,
+          false
+        ],
+        [
+          4,
+          1,
+          836101,
+          true
+        ],
+        [
+          4,
+          1,
+          836102,
+          false
+        ],
+        [
+          4,
+          2,
+          836201,
+          true
+        ],
+        [
+          4,
+          2,
+          836202,
+          false
+        ],
+        [
+          4,
+          3,
+          836301,
+          true
+        ],
+        [
+          4,
+          3,
+          836302,
+          false
+        ],
+        [
+          4,
+          3,
+          836303,
+          true
+        ],
+        [
+          4,
+          4,
+          836401,
+          true
+        ],
+        [
+          4,
+          4,
+          836402,
+          false
+        ],
+        [
+          4,
+          4,
+          836403,
+          true
+        ]
+      ],
+      "count": 40,
+      "phase_counts": {
+        "1": 8,
+        "2": 8,
+        "3": 12,
+        "4": 12
+      },
+      "matched": 18,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 8824,
+      "calls": [
+        "CALL tx=1 phase=1 result=1",
+        "CALL tx=1 phase=2 result=1",
+        "CALL tx=1 phase=3 n=1 result=1 retained=3",
+        "CALL tx=1 phase=4 n=1 result=1 retained=4",
+        "CALL tx=2 phase=1 result=1",
+        "CALL tx=2 phase=2 result=1",
+        "CALL tx=2 phase=3 n=1 result=1 retained=3",
+        "CALL tx=2 phase=4 n=1 result=1 retained=4",
+        "CALL tx=3 phase=1 result=1",
+        "CALL tx=3 phase=2 result=1",
+        "CALL tx=3 phase=3 n=1 result=1 retained=2",
+        "CALL tx=3 phase=4 n=1 result=1 retained=2",
+        "CALL tx=4 phase=1 result=1",
+        "CALL tx=4 phase=2 result=1",
+        "CALL tx=4 phase=3 n=1 result=1 retained=3",
+        "CALL tx=4 phase=4 n=1 result=1 retained=4"
+      ]
+    },
+    "before": {
+      "rows": [
+        [
+          1,
+          1,
+          836101,
+          true
+        ],
+        [
+          1,
+          1,
+          836102,
+          false
+        ],
+        [
+          1,
+          2,
+          836201,
+          true
+        ],
+        [
+          1,
+          2,
+          836202,
+          false
+        ],
+        [
+          2,
+          1,
+          836101,
+          true
+        ],
+        [
+          2,
+          1,
+          836102,
+          false
+        ],
+        [
+          2,
+          2,
+          836201,
+          true
+        ],
+        [
+          2,
+          2,
+          836202,
+          false
+        ],
+        [
+          3,
+          1,
+          836101,
+          true
+        ],
+        [
+          3,
+          1,
+          836102,
+          false
+        ],
+        [
+          3,
+          2,
+          836201,
+          true
+        ],
+        [
+          3,
+          2,
+          836202,
+          false
+        ],
+        [
+          4,
+          1,
+          836101,
+          true
+        ],
+        [
+          4,
+          1,
+          836102,
+          false
+        ],
+        [
+          4,
+          2,
+          836201,
+          true
+        ],
+        [
+          4,
+          2,
+          836202,
+          false
+        ]
+      ],
+      "count": 16,
+      "phase_counts": {
+        "1": 8,
+        "2": 8
+      },
+      "matched": 8,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 1500,
+      "calls": [
+        "CALL tx=1 phase=1 result=Ok(Continue)",
+        "CALL tx=1 phase=2 result=Ok(Continue)",
+        "CALL tx=1 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=1 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=1 result=Ok(Continue)",
+        "CALL tx=2 phase=2 result=Ok(Continue)",
+        "CALL tx=2 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=2 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=3 phase=1 result=Ok(Continue)",
+        "CALL tx=3 phase=2 result=Ok(Continue)",
+        "CALL tx=3 phase=3 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=4 phase=1 result=Ok(Continue)",
+        "CALL tx=4 phase=2 result=Ok(Continue)",
+        "CALL tx=4 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=4 phase=4 n=1 result=Ok(Continue) retained=4"
+      ]
+    },
+    "after": {
+      "rows": [
+        [
+          1,
+          1,
+          836101,
+          true
+        ],
+        [
+          1,
+          1,
+          836102,
+          false
+        ],
+        [
+          1,
+          2,
+          836201,
+          true
+        ],
+        [
+          1,
+          2,
+          836202,
+          false
+        ],
+        [
+          1,
+          3,
+          836301,
+          true
+        ],
+        [
+          1,
+          3,
+          836302,
+          false
+        ],
+        [
+          1,
+          3,
+          836303,
+          true
+        ],
+        [
+          1,
+          4,
+          836401,
+          true
+        ],
+        [
+          1,
+          4,
+          836402,
+          false
+        ],
+        [
+          1,
+          4,
+          836403,
+          true
+        ],
+        [
+          2,
+          1,
+          836101,
+          true
+        ],
+        [
+          2,
+          1,
+          836102,
+          false
+        ],
+        [
+          2,
+          2,
+          836201,
+          true
+        ],
+        [
+          2,
+          2,
+          836202,
+          false
+        ],
+        [
+          2,
+          3,
+          836301,
+          false
+        ],
+        [
+          2,
+          3,
+          836302,
+          true
+        ],
+        [
+          2,
+          3,
+          836303,
+          false
+        ],
+        [
+          2,
+          4,
+          836401,
+          false
+        ],
+        [
+          2,
+          4,
+          836402,
+          true
+        ],
+        [
+          2,
+          4,
+          836403,
+          false
+        ],
+        [
+          3,
+          1,
+          836101,
+          true
+        ],
+        [
+          3,
+          1,
+          836102,
+          false
+        ],
+        [
+          3,
+          2,
+          836201,
+          true
+        ],
+        [
+          3,
+          2,
+          836202,
+          false
+        ],
+        [
+          3,
+          3,
+          836301,
+          false
+        ],
+        [
+          3,
+          3,
+          836302,
+          false
+        ],
+        [
+          3,
+          3,
+          836303,
+          false
+        ],
+        [
+          3,
+          4,
+          836401,
+          false
+        ],
+        [
+          3,
+          4,
+          836402,
+          false
+        ],
+        [
+          3,
+          4,
+          836403,
+          false
+        ],
+        [
+          4,
+          1,
+          836101,
+          true
+        ],
+        [
+          4,
+          1,
+          836102,
+          false
+        ],
+        [
+          4,
+          2,
+          836201,
+          true
+        ],
+        [
+          4,
+          2,
+          836202,
+          false
+        ],
+        [
+          4,
+          3,
+          836301,
+          true
+        ],
+        [
+          4,
+          3,
+          836302,
+          false
+        ],
+        [
+          4,
+          3,
+          836303,
+          true
+        ],
+        [
+          4,
+          4,
+          836401,
+          true
+        ],
+        [
+          4,
+          4,
+          836402,
+          false
+        ],
+        [
+          4,
+          4,
+          836403,
+          true
+        ]
+      ],
+      "count": 40,
+      "phase_counts": {
+        "1": 8,
+        "2": 8,
+        "3": 12,
+        "4": 12
+      },
+      "matched": 18,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 3002,
+      "calls": [
+        "CALL tx=1 phase=1 result=Ok(Continue)",
+        "CALL tx=1 phase=2 result=Ok(Continue)",
+        "CALL tx=1 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=1 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=1 result=Ok(Continue)",
+        "CALL tx=2 phase=2 result=Ok(Continue)",
+        "CALL tx=2 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=2 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=3 phase=1 result=Ok(Continue)",
+        "CALL tx=3 phase=2 result=Ok(Continue)",
+        "CALL tx=3 phase=3 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=4 phase=1 result=Ok(Continue)",
+        "CALL tx=4 phase=2 result=Ok(Continue)",
+        "CALL tx=4 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=4 phase=4 n=1 result=Ok(Continue) retained=4"
+      ]
+    }
+  },
+  "zero": {
+    "native": {
+      "rows": [],
+      "count": 0,
+      "phase_counts": {},
+      "matched": 0,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 0,
+      "calls": [
+        "CALL tx=1 phase=1 result=1",
+        "CALL tx=1 phase=2 result=1",
+        "CALL tx=1 phase=3 n=1 result=1 retained=3",
+        "CALL tx=1 phase=4 n=1 result=1 retained=4",
+        "CALL tx=2 phase=1 result=1",
+        "CALL tx=2 phase=2 result=1",
+        "CALL tx=2 phase=3 n=1 result=1 retained=3",
+        "CALL tx=2 phase=4 n=1 result=1 retained=4",
+        "CALL tx=3 phase=1 result=1",
+        "CALL tx=3 phase=2 result=1",
+        "CALL tx=3 phase=3 n=1 result=1 retained=2",
+        "CALL tx=3 phase=4 n=1 result=1 retained=2",
+        "CALL tx=4 phase=1 result=1",
+        "CALL tx=4 phase=2 result=1",
+        "CALL tx=4 phase=3 n=1 result=1 retained=3",
+        "CALL tx=4 phase=4 n=1 result=1 retained=4"
+      ]
+    },
+    "before": {
+      "rows": [],
+      "count": 0,
+      "phase_counts": {},
+      "matched": 0,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 0,
+      "calls": [
+        "CALL tx=1 phase=1 result=Ok(Continue)",
+        "CALL tx=1 phase=2 result=Ok(Continue)",
+        "CALL tx=1 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=1 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=1 result=Ok(Continue)",
+        "CALL tx=2 phase=2 result=Ok(Continue)",
+        "CALL tx=2 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=2 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=3 phase=1 result=Ok(Continue)",
+        "CALL tx=3 phase=2 result=Ok(Continue)",
+        "CALL tx=3 phase=3 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=4 phase=1 result=Ok(Continue)",
+        "CALL tx=4 phase=2 result=Ok(Continue)",
+        "CALL tx=4 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=4 phase=4 n=1 result=Ok(Continue) retained=4"
+      ]
+    },
+    "after": {
+      "rows": [],
+      "count": 0,
+      "phase_counts": {},
+      "matched": 0,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 0,
+      "calls": [
+        "CALL tx=1 phase=1 result=Ok(Continue)",
+        "CALL tx=1 phase=2 result=Ok(Continue)",
+        "CALL tx=1 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=1 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=1 result=Ok(Continue)",
+        "CALL tx=2 phase=2 result=Ok(Continue)",
+        "CALL tx=2 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=2 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=3 phase=1 result=Ok(Continue)",
+        "CALL tx=3 phase=2 result=Ok(Continue)",
+        "CALL tx=3 phase=3 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=4 phase=1 result=Ok(Continue)",
+        "CALL tx=4 phase=2 result=Ok(Continue)",
+        "CALL tx=4 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=4 phase=4 n=1 result=Ok(Continue) retained=4"
+      ]
+    }
+  },
+  "repeat": {
+    "native": {
+      "rows": [
+        [
+          1,
+          1,
+          836101,
+          true
+        ],
+        [
+          1,
+          1,
+          836102,
+          false
+        ],
+        [
+          1,
+          2,
+          836201,
+          true
+        ],
+        [
+          1,
+          2,
+          836202,
+          false
+        ],
+        [
+          1,
+          3,
+          836301,
+          true
+        ],
+        [
+          1,
+          3,
+          836302,
+          false
+        ],
+        [
+          1,
+          3,
+          836303,
+          true
+        ],
+        [
+          1,
+          4,
+          836401,
+          true
+        ],
+        [
+          1,
+          4,
+          836402,
+          false
+        ],
+        [
+          1,
+          4,
+          836403,
+          true
+        ],
+        [
+          1,
+          3,
+          836301,
+          true
+        ],
+        [
+          1,
+          3,
+          836302,
+          false
+        ],
+        [
+          1,
+          3,
+          836303,
+          true
+        ],
+        [
+          1,
+          4,
+          836401,
+          true
+        ],
+        [
+          1,
+          4,
+          836402,
+          false
+        ],
+        [
+          1,
+          4,
+          836403,
+          true
+        ],
+        [
+          2,
+          1,
+          836101,
+          true
+        ],
+        [
+          2,
+          1,
+          836102,
+          false
+        ],
+        [
+          2,
+          2,
+          836201,
+          true
+        ],
+        [
+          2,
+          2,
+          836202,
+          false
+        ],
+        [
+          2,
+          3,
+          836301,
+          false
+        ],
+        [
+          2,
+          3,
+          836302,
+          true
+        ],
+        [
+          2,
+          3,
+          836303,
+          false
+        ],
+        [
+          2,
+          4,
+          836401,
+          false
+        ],
+        [
+          2,
+          4,
+          836402,
+          true
+        ],
+        [
+          2,
+          4,
+          836403,
+          false
+        ],
+        [
+          2,
+          3,
+          836301,
+          false
+        ],
+        [
+          2,
+          3,
+          836302,
+          true
+        ],
+        [
+          2,
+          3,
+          836303,
+          false
+        ],
+        [
+          2,
+          4,
+          836401,
+          false
+        ],
+        [
+          2,
+          4,
+          836402,
+          true
+        ],
+        [
+          2,
+          4,
+          836403,
+          false
+        ],
+        [
+          3,
+          1,
+          836101,
+          true
+        ],
+        [
+          3,
+          1,
+          836102,
+          false
+        ],
+        [
+          3,
+          2,
+          836201,
+          true
+        ],
+        [
+          3,
+          2,
+          836202,
+          false
+        ],
+        [
+          3,
+          3,
+          836301,
+          false
+        ],
+        [
+          3,
+          3,
+          836302,
+          false
+        ],
+        [
+          3,
+          3,
+          836303,
+          false
+        ],
+        [
+          3,
+          4,
+          836401,
+          false
+        ],
+        [
+          3,
+          4,
+          836402,
+          false
+        ],
+        [
+          3,
+          4,
+          836403,
+          false
+        ],
+        [
+          3,
+          3,
+          836301,
+          false
+        ],
+        [
+          3,
+          3,
+          836302,
+          false
+        ],
+        [
+          3,
+          3,
+          836303,
+          false
+        ],
+        [
+          3,
+          4,
+          836401,
+          false
+        ],
+        [
+          3,
+          4,
+          836402,
+          false
+        ],
+        [
+          3,
+          4,
+          836403,
+          false
+        ],
+        [
+          4,
+          1,
+          836101,
+          true
+        ],
+        [
+          4,
+          1,
+          836102,
+          false
+        ],
+        [
+          4,
+          2,
+          836201,
+          true
+        ],
+        [
+          4,
+          2,
+          836202,
+          false
+        ],
+        [
+          4,
+          3,
+          836301,
+          true
+        ],
+        [
+          4,
+          3,
+          836302,
+          false
+        ],
+        [
+          4,
+          3,
+          836303,
+          true
+        ],
+        [
+          4,
+          4,
+          836401,
+          true
+        ],
+        [
+          4,
+          4,
+          836402,
+          false
+        ],
+        [
+          4,
+          4,
+          836403,
+          true
+        ],
+        [
+          4,
+          3,
+          836301,
+          true
+        ],
+        [
+          4,
+          3,
+          836302,
+          false
+        ],
+        [
+          4,
+          3,
+          836303,
+          true
+        ],
+        [
+          4,
+          4,
+          836401,
+          true
+        ],
+        [
+          4,
+          4,
+          836402,
+          false
+        ],
+        [
+          4,
+          4,
+          836403,
+          true
+        ]
+      ],
+      "count": 64,
+      "phase_counts": {
+        "1": 8,
+        "2": 8,
+        "3": 24,
+        "4": 24
+      },
+      "matched": 28,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 13768,
+      "calls": [
+        "CALL tx=1 phase=1 result=1",
+        "CALL tx=1 phase=2 result=1",
+        "CALL tx=1 phase=3 n=1 result=1 retained=3",
+        "CALL tx=1 phase=4 n=1 result=1 retained=4",
+        "CALL tx=1 phase=3 n=2 result=1 retained=5",
+        "CALL tx=1 phase=4 n=2 result=1 retained=6",
+        "CALL tx=2 phase=1 result=1",
+        "CALL tx=2 phase=2 result=1",
+        "CALL tx=2 phase=3 n=1 result=1 retained=3",
+        "CALL tx=2 phase=4 n=1 result=1 retained=4",
+        "CALL tx=2 phase=3 n=2 result=1 retained=5",
+        "CALL tx=2 phase=4 n=2 result=1 retained=6",
+        "CALL tx=3 phase=1 result=1",
+        "CALL tx=3 phase=2 result=1",
+        "CALL tx=3 phase=3 n=1 result=1 retained=2",
+        "CALL tx=3 phase=4 n=1 result=1 retained=2",
+        "CALL tx=3 phase=3 n=2 result=1 retained=2",
+        "CALL tx=3 phase=4 n=2 result=1 retained=2",
+        "CALL tx=4 phase=1 result=1",
+        "CALL tx=4 phase=2 result=1",
+        "CALL tx=4 phase=3 n=1 result=1 retained=3",
+        "CALL tx=4 phase=4 n=1 result=1 retained=4",
+        "CALL tx=4 phase=3 n=2 result=1 retained=5",
+        "CALL tx=4 phase=4 n=2 result=1 retained=6"
+      ]
+    },
+    "before": {
+      "rows": [
+        [
+          1,
+          1,
+          836101,
+          true
+        ],
+        [
+          1,
+          1,
+          836102,
+          false
+        ],
+        [
+          1,
+          2,
+          836201,
+          true
+        ],
+        [
+          1,
+          2,
+          836202,
+          false
+        ],
+        [
+          2,
+          1,
+          836101,
+          true
+        ],
+        [
+          2,
+          1,
+          836102,
+          false
+        ],
+        [
+          2,
+          2,
+          836201,
+          true
+        ],
+        [
+          2,
+          2,
+          836202,
+          false
+        ],
+        [
+          3,
+          1,
+          836101,
+          true
+        ],
+        [
+          3,
+          1,
+          836102,
+          false
+        ],
+        [
+          3,
+          2,
+          836201,
+          true
+        ],
+        [
+          3,
+          2,
+          836202,
+          false
+        ],
+        [
+          4,
+          1,
+          836101,
+          true
+        ],
+        [
+          4,
+          1,
+          836102,
+          false
+        ],
+        [
+          4,
+          2,
+          836201,
+          true
+        ],
+        [
+          4,
+          2,
+          836202,
+          false
+        ]
+      ],
+      "count": 16,
+      "phase_counts": {
+        "1": 8,
+        "2": 8
+      },
+      "matched": 8,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 1500,
+      "calls": [
+        "CALL tx=1 phase=1 result=Ok(Continue)",
+        "CALL tx=1 phase=2 result=Ok(Continue)",
+        "CALL tx=1 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=1 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=1 phase=3 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=1 phase=4 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=1 result=Ok(Continue)",
+        "CALL tx=2 phase=2 result=Ok(Continue)",
+        "CALL tx=2 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=2 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=3 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=4 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=3 phase=1 result=Ok(Continue)",
+        "CALL tx=3 phase=2 result=Ok(Continue)",
+        "CALL tx=3 phase=3 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=3 n=2 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=2 result=Ok(Continue) retained=2",
+        "CALL tx=4 phase=1 result=Ok(Continue)",
+        "CALL tx=4 phase=2 result=Ok(Continue)",
+        "CALL tx=4 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=4 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=4 phase=3 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=4 phase=4 n=2 result=Ok(Continue) retained=4"
+      ]
+    },
+    "after": {
+      "rows": [
+        [
+          1,
+          1,
+          836101,
+          true
+        ],
+        [
+          1,
+          1,
+          836102,
+          false
+        ],
+        [
+          1,
+          2,
+          836201,
+          true
+        ],
+        [
+          1,
+          2,
+          836202,
+          false
+        ],
+        [
+          1,
+          3,
+          836301,
+          true
+        ],
+        [
+          1,
+          3,
+          836302,
+          false
+        ],
+        [
+          1,
+          3,
+          836303,
+          true
+        ],
+        [
+          1,
+          4,
+          836401,
+          true
+        ],
+        [
+          1,
+          4,
+          836402,
+          false
+        ],
+        [
+          1,
+          4,
+          836403,
+          true
+        ],
+        [
+          2,
+          1,
+          836101,
+          true
+        ],
+        [
+          2,
+          1,
+          836102,
+          false
+        ],
+        [
+          2,
+          2,
+          836201,
+          true
+        ],
+        [
+          2,
+          2,
+          836202,
+          false
+        ],
+        [
+          2,
+          3,
+          836301,
+          false
+        ],
+        [
+          2,
+          3,
+          836302,
+          true
+        ],
+        [
+          2,
+          3,
+          836303,
+          false
+        ],
+        [
+          2,
+          4,
+          836401,
+          false
+        ],
+        [
+          2,
+          4,
+          836402,
+          true
+        ],
+        [
+          2,
+          4,
+          836403,
+          false
+        ],
+        [
+          3,
+          1,
+          836101,
+          true
+        ],
+        [
+          3,
+          1,
+          836102,
+          false
+        ],
+        [
+          3,
+          2,
+          836201,
+          true
+        ],
+        [
+          3,
+          2,
+          836202,
+          false
+        ],
+        [
+          3,
+          3,
+          836301,
+          false
+        ],
+        [
+          3,
+          3,
+          836302,
+          false
+        ],
+        [
+          3,
+          3,
+          836303,
+          false
+        ],
+        [
+          3,
+          4,
+          836401,
+          false
+        ],
+        [
+          3,
+          4,
+          836402,
+          false
+        ],
+        [
+          3,
+          4,
+          836403,
+          false
+        ],
+        [
+          4,
+          1,
+          836101,
+          true
+        ],
+        [
+          4,
+          1,
+          836102,
+          false
+        ],
+        [
+          4,
+          2,
+          836201,
+          true
+        ],
+        [
+          4,
+          2,
+          836202,
+          false
+        ],
+        [
+          4,
+          3,
+          836301,
+          true
+        ],
+        [
+          4,
+          3,
+          836302,
+          false
+        ],
+        [
+          4,
+          3,
+          836303,
+          true
+        ],
+        [
+          4,
+          4,
+          836401,
+          true
+        ],
+        [
+          4,
+          4,
+          836402,
+          false
+        ],
+        [
+          4,
+          4,
+          836403,
+          true
+        ]
+      ],
+      "count": 40,
+      "phase_counts": {
+        "1": 8,
+        "2": 8,
+        "3": 12,
+        "4": 12
+      },
+      "matched": 18,
+      "channels": {
+        "HOST": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ],
+        "RETAIN": [
+          [
+            1,
+            836101
+          ],
+          [
+            1,
+            836201
+          ],
+          [
+            1,
+            836301
+          ],
+          [
+            1,
+            836401
+          ],
+          [
+            2,
+            836101
+          ],
+          [
+            2,
+            836201
+          ],
+          [
+            2,
+            836302
+          ],
+          [
+            2,
+            836402
+          ],
+          [
+            3,
+            836101
+          ],
+          [
+            3,
+            836201
+          ],
+          [
+            4,
+            836101
+          ],
+          [
+            4,
+            836201
+          ],
+          [
+            4,
+            836301
+          ],
+          [
+            4,
+            836401
+          ]
+        ]
+      },
+      "diagnostic_bytes": 3002,
+      "calls": [
+        "CALL tx=1 phase=1 result=Ok(Continue)",
+        "CALL tx=1 phase=2 result=Ok(Continue)",
+        "CALL tx=1 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=1 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=1 phase=3 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=1 phase=4 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=1 result=Ok(Continue)",
+        "CALL tx=2 phase=2 result=Ok(Continue)",
+        "CALL tx=2 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=2 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=3 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=2 phase=4 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=3 phase=1 result=Ok(Continue)",
+        "CALL tx=3 phase=2 result=Ok(Continue)",
+        "CALL tx=3 phase=3 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=1 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=3 n=2 result=Ok(Continue) retained=2",
+        "CALL tx=3 phase=4 n=2 result=Ok(Continue) retained=2",
+        "CALL tx=4 phase=1 result=Ok(Continue)",
+        "CALL tx=4 phase=2 result=Ok(Continue)",
+        "CALL tx=4 phase=3 n=1 result=Ok(Continue) retained=3",
+        "CALL tx=4 phase=4 n=1 result=Ok(Continue) retained=4",
+        "CALL tx=4 phase=3 n=2 result=Ok(Continue) retained=4",
+        "CALL tx=4 phase=4 n=2 result=Ok(Continue) retained=4"
+      ]
+    }
+  },
+  "error": {
+    "native": {
+      "rows": [],
+      "count": 0,
+      "phase_counts": {},
+      "matched": 0,
+      "channels": {
+        "HOST": [],
+        "RETAIN": []
+      },
+      "diagnostic_bytes": 0,
+      "calls": []
+    },
+    "before": {
+      "rows": [],
+      "count": 0,
+      "phase_counts": {},
+      "matched": 0,
+      "channels": {
+        "HOST": [],
+        "RETAIN": []
+      },
+      "diagnostic_bytes": 0,
+      "calls": []
+    },
+    "after": {
+      "rows": [],
+      "count": 0,
+      "phase_counts": {},
+      "matched": 0,
+      "channels": {
+        "HOST": [],
+        "RETAIN": []
+      },
+      "diagnostic_bytes": 0,
+      "calls": []
+    }
+  }
+}

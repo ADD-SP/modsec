@@ -1,0 +1,27 @@
+Offline advisory metadata only; no security tests, instrumentation or network.
+Published release changelog references:
+v3.0.17 - 2026-Sep-29
+    [PR from private repo - @airween; fixed CVE-2026-52761]
+    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+
+License/source metadata:
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+18ee0117f63eabd164c684de5235d2eb5df5be03083b8d7bc71b7c11e45c864c  /opt/modsecurity-3.0.17/CHANGES
+c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  /opt/modsecurity-3.0.17/LICENSE
+
+No dependency changes: before/after Cargo.lock byte-identical. Production Rust never linked to reference by this study.
+Limit: changelog metadata is not a current comprehensive advisory database audit; no dependency admission decision.
