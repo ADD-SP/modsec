@@ -1,0 +1,48 @@
+version=ModSecurity v3.0.17 (Linux)
+load=7 error=""
+transaction=0
+stage=connection rc=1 retained=0
+stage=uri rc=1 retained=0
+callback id=9101 phase=1 msg="peach" data="plum"
+stage=request_headers rc=1 retained=1
+retained id=9101 phase=1 msg="peach" data="plum"
+callback id=9107 phase=2 msg="fruit-missing" data=""
+callback id=9102 phase=2 msg="copy-present" data="copy=<peach>"
+stage=request_body rc=1 retained=3
+retained id=9101 phase=1 msg="peach" data="plum"
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<peach>"
+callback id=9105 phase=3 msg="later-copy-present" data="copy=<peach>"
+stage=response_headers rc=1 retained=4
+retained id=9101 phase=1 msg="peach" data="plum"
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<peach>"
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<peach>"
+stage=response_body rc=1 retained=4
+retained id=9101 phase=1 msg="peach" data="plum"
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<peach>"
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<peach>"
+stage=logging rc=1 retained=4
+retained id=9101 phase=1 msg="peach" data="plum"
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<peach>"
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<peach>"
+transaction=1
+stage=connection rc=1 retained=0
+stage=uri rc=1 retained=0
+stage=request_headers rc=1 retained=0
+callback id=9107 phase=2 msg="fruit-missing" data=""
+callback id=9103 phase=2 msg="copy-missing" data=""
+stage=request_body rc=1 retained=2
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9103 phase=2 msg="copy-missing" data=""
+stage=response_headers rc=1 retained=2
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9103 phase=2 msg="copy-missing" data=""
+stage=response_body rc=1 retained=2
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9103 phase=2 msg="copy-missing" data=""
+stage=logging rc=1 retained=2
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9103 phase=2 msg="copy-missing" data=""

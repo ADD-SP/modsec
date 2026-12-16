@@ -19,6 +19,13 @@ fn apply_rule_transformations<'a>(
         .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
+fn is_rule_logdata_selector(selector: &str) -> bool {
+    selector
+        .split_once(':')
+        .or_else(|| selector.split_once('.'))
+        .is_some_and(|(family, member)| family.eq_ignore_ascii_case("RULE") && member == "logdata")
+}
+
 fn group_bare_argument_candidates<'a>(
     values: Vec<crate::variables::Value<'a>>,
 ) -> Vec<crate::variables::Value<'a>> {
@@ -391,6 +398,7 @@ pub(super) fn request_headers(
                             } else {
                                 None
                             },
+                            matches!(operator, MethodOperator::String(_)),
                         )?)
                     } else {
                         None
@@ -731,7 +739,7 @@ pub(super) fn request_headers(
                                     bytes: std::borrow::Cow::Owned(value.to_string().into_bytes()),
                                 }]
                             })
-                        } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                        } else if is_rule_logdata_selector(selector) {
                             rule.logdata
                                 .as_deref()
                                 .map(|value| {
@@ -1261,7 +1269,14 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        None,
+                        if matches!(operator, MethodOperator::String(_)) {
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                        } else {
+                            None
+                        },
+                        matches!(operator, MethodOperator::String(_)),
                     )?;
                     match value {
                         None => (false, None),
@@ -1469,6 +1484,7 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         request,
                         None,
+                        false,
                     )?;
                     let matched_result = match operator {
                         MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
@@ -1505,7 +1521,7 @@ pub(super) fn request_headers(
                         usize::from(rule.revision.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:severity") {
                         usize::from(rule.severity.is_some())
-                    } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                    } else if is_rule_logdata_selector(selector) {
                         usize::from(rule.logdata.is_some())
                     } else if selector
                         .get(..6)
@@ -1580,6 +1596,7 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         request,
                         None,
+                        false,
                     )?;
                     let mut matched = false;
                     for transformed in &rounds {
@@ -1634,6 +1651,7 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             request,
                             None,
+                            false,
                         )?
                     } else {
                         parameter.as_bytes().to_vec()
@@ -2094,6 +2112,9 @@ pub(super) fn request_headers(
         } else {
             vec![None]
         };
+        // GLOBAL selection is a rule-level commit, not a successful-round effect.
+        // Keep raw initcol bytes until all TX round effects and records finish.
+        let mut pending_global_key: Option<Vec<u8>> = None;
         let count_round_len = count_rounds.len();
         for (round_index, count_round) in count_rounds.into_iter().enumerate() {
             let matched = count_round.clone().or_else(|| matched.clone());
@@ -2255,7 +2276,6 @@ pub(super) fn request_headers(
             // Keep initcol deferred until the matched rule's action list finishes.
             let mut pending_ip_key = None;
             let mut pending_resource_key = None;
-            let mut pending_global_key = None;
             // Native v3.0.17 makes regex capture variables available while the
             // matched rule's setvar actions run, independent of source ordering.
             // Publish them at the action-scheduling boundary, before any action
@@ -3064,28 +3084,7 @@ pub(super) fn request_headers(
                         );
                     }
                     RuleAction::InitGlobal { key } => {
-                        let expanded = match state.expand_bytes_with_request(
-                            key,
-                            None,
-                            Some(request.method()),
-                            Some(request),
-                        ) {
-                            Ok(expanded) => expanded,
-                            Err(StateError::MissingVariable(_)) => Vec::new(),
-                            Err(error) => return Err(TransactionError::State(error)),
-                        };
-                        // Initcol changes the selector for following rules in this
-                        // phase. Retain pending state for terminating actions too.
-                        // Native v3.0.17 maps absent/empty macro expansion to the
-                        // empty GLOBAL namespace, unlike the IP initializer.
-                        let key = String::from_utf8(expanded)
-                            .map_err(|_| StateError::InvalidCollectionKey)?
-                            .to_ascii_lowercase();
-                        // Keep this rule's current GLOBAL binding for the rest of
-                        // its action list. The new key becomes active only after
-                        // the matched rule completes; same-action GLOBAL writes
-                        // therefore use the previously selected namespace.
-                        pending_global_key = Some(key);
+                        pending_global_key = Some(key.clone());
                     }
                     RuleAction::InitResource { key } => {
                         let expanded = state.expand_resource_key(
@@ -3486,9 +3485,23 @@ pub(super) fn request_headers(
             if let Some(key) = pending_resource_key {
                 *resource_collection_key = Some(key);
             }
-            if let Some(key) = pending_global_key {
-                *global_collection_key = Some(key);
-            }
+        }
+        if let Some(key) = pending_global_key {
+            let expanded = match state.expand_bytes_with_request(
+                &key,
+                None,
+                Some(request.method()),
+                Some(request),
+            ) {
+                Ok(expanded) => expanded,
+                Err(StateError::MissingVariable(_)) => Vec::new(),
+                Err(error) => return Err(TransactionError::State(error)),
+            };
+            *global_collection_key = Some(
+                String::from_utf8(expanded)
+                    .map_err(|_| StateError::InvalidCollectionKey)?
+                    .to_ascii_lowercase(),
+            );
         }
     }
     Ok(Outcome::Continue)
@@ -3542,22 +3555,39 @@ fn expand_registered_logdata(
         {
             output.extend(native(&input[pending..start])?);
             let canonical = selector.to_ascii_uppercase();
-            if canonical.contains(&b':') || canonical.contains(&b'.') {
-                return Err(TransactionError::Variable(crate::VariableError::new(
-                    crate::RegisteredLogdataShapeError,
-                )));
-            }
+            let keyed_member = canonical
+                .iter()
+                .position(|byte| *byte == b':' || *byte == b'.')
+                .map(|separator| &canonical[separator + 1..]);
             if let Some(values) = provider
                 .try_resolve_borrowed_values_with_context(&canonical, request, context)
                 .map_err(TransactionError::Variable)?
             {
-                if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
+                let selected: Vec<_> = if let Some(member) = keyed_member {
+                    values
+                        .iter()
+                        .filter(|value| {
+                            value
+                                .key
+                                .as_deref()
+                                .is_some_and(|key| key.eq_ignore_ascii_case(member))
+                        })
+                        .collect()
+                } else {
+                    if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
+                        return Err(TransactionError::Variable(crate::VariableError::new(
+                            crate::RegisteredLogdataShapeError,
+                        )));
+                    }
+                    values.iter().collect()
+                };
+                if selected.len() > 1 {
                     return Err(TransactionError::Variable(crate::VariableError::new(
                         crate::RegisteredLogdataShapeError,
                     )));
                 }
-                if let Some(value) = values.first() {
-                    output.extend_from_slice(&value.value);
+                if let Some(value) = selected.first() {
+                    output.extend_from_slice(value.value.as_ref());
                 }
             }
             pending = end + 1;

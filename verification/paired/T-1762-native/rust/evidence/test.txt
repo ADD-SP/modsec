@@ -1,0 +1,10 @@
+   Compiling modsec v0.1.0 (/tmp/t1762-supplement/checkout/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.10s
+     Running unittests examples/t1762_observe.rs (target/debug/build/modsec/cf243b896b03b8a1/out/t1762_observe-cf243b896b03b8a1)
+
+running 2 tests
+test tests::absence_and_empty_are_distinct ... ok
+test tests::matched_var_host_selectors_are_not_available ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

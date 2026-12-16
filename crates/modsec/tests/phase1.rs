@@ -69,6 +69,66 @@ fn mixed_case_default_action_and_marker_retain_ordinary_execution() {
 }
 
 #[test]
+fn late_phase_default_nolog_retroactively_controls_secaction_without_changing_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:973301,phase:1,pass,msg:'quince-early',setvar:TX.fruit=pear\"\n",
+            "SecDefaultAction \"phase:1,pass,nolog\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:973302,phase:1,pass,log,msg:'quince-reader'\"\n",
+            "SecAction \"id:973303,phase:1,pass,log,msg:'quince-explicit-log'\"\n",
+            "SecAction \"id:973304,phase:1,pass,nolog,msg:'quince-explicit-nolog'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 2);
+    assert_eq!(messages[0].rule_id, 973302);
+    assert_eq!(messages[0].message.as_deref(), Some("quince-reader"));
+    assert_eq!(messages[1].rule_id, 973303);
+    assert_eq!(messages[1].message.as_deref(), Some("quince-explicit-log"));
+
+    // The compiled ruleset is immutable; a fresh transaction independently
+    // receives the same phase-local defaults and assignments.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.messages().len(), 2);
+}
+
+#[test]
+fn preserved_default_after_nolog_public_reduction_loads_and_runs_fresh_transactions() {
+    let source = include_str!(
+        "../../../verification/gaps/SECACTION-LABEL-READBACK-001/T1778/fixtures/default-after-nolog-p1-inherit.conf"
+    );
+    let rules = Engine.load(source).unwrap();
+    for method in ["GET", "POST", "GET", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+    }
+}
+
+#[test]
+fn late_phase_default_does_not_apply_to_other_phase_or_unrelated_phase_default() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:973311,phase:2,pass,msg:'quince-phase-two'\"\n",
+            "SecAction \"id:973312,phase:1,pass,msg:'quince-phase-one'\"\n",
+            "SecDefaultAction \"phase:1,pass,nolog\"\n",
+            "SecDefaultAction \"phase:2,pass,log\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 973311);
+}
+
+#[test]
 fn accepts_bare_streq_operand_and_retains_matching_effect_only() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq POST \"id:71003,phase:1,pass,log,msg:'fruit label',logdata:'apple'\"\n")

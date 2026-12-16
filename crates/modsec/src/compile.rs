@@ -288,6 +288,29 @@ fn validate_retained_text(
     Ok(())
 }
 
+/// Assignment RHS preserves the engine's runtime handling of bare variable
+/// names, while dotted/colon-qualified families are admitted at load time.
+fn validate_assignment_macro_families(
+    value: &str,
+    line: usize,
+    variables: &crate::VariableRegistry,
+) -> Result<(), LoadError> {
+    let Some((_, mut rest)) = value.split_once('=') else {
+        return Ok(());
+    };
+    while let Some(start) = rest.find("%{") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find('}') else { break };
+        let selector = &after[..end];
+        if selector.contains(['.', ':']) {
+            let macro_text = &rest[start..start + end + 3];
+            validate_retained_text(macro_text, line, variables, true)?;
+        }
+        rest = &after[end + 1..];
+    }
+    Ok(())
+}
+
 pub(super) enum Statement {
     /// A physically empty source line. Unlike comments, this is significant to
     /// v3.0.17's omitted-action chain grammar boundary.
@@ -495,6 +518,8 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@rx" => "@rx",
         "@rxglobal" => "@rxGlobal",
         "@streq" => "@streq",
+        "@containsword" => "@containsWord",
+        "@strmatch" => "@strmatch",
         "@validatebyterange" => "@validateByteRange",
         "@validateurlencoding" => "@validateUrlEncoding",
         "@validateutf8encoding" => "@validateUtf8Encoding",
@@ -564,6 +589,9 @@ pub(super) fn compile(
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut explicit_logdata_ids = std::collections::HashSet::new();
     let mut explicit_log_ids = std::collections::HashSet::new();
+    // Keep standalone action log explicitness by declaration position: SecAction
+    // IDs are not unique and cannot identify which occurrence chose logging.
+    let mut standalone_action_explicit_logs = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -1101,9 +1129,15 @@ pub(super) fn compile(
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
                     } else if action == "log" {
+                        if raw_argument.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
                         log = true;
                         explicit_log = true;
                     } else if action == "nolog" {
+                        if raw_argument.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
                         log = false;
                         explicit_log = true;
                     } else if action == "auditlog" {
@@ -1301,6 +1335,7 @@ pub(super) fn compile(
                         };
                         let normalized = format!("setvar:{raw}");
                         validate_global_assignment_rhs(raw, line, variables)?;
+                        validate_assignment_macro_families(raw, line, variables)?;
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -1444,6 +1479,7 @@ pub(super) fn compile(
                 if explicit_log {
                     explicit_log_ids.insert(id);
                 }
+                standalone_action_explicit_logs.push((rules.len(), explicit_log));
                 if logdata.is_some() {
                     explicit_logdata_ids.insert(id);
                 }
@@ -1889,9 +1925,15 @@ pub(super) fn compile(
                         }
                         skip_after = Some(marker.to_owned());
                     } else if action == "log" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
                         log = true;
                         explicit_log = true;
                     } else if action == "nolog" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
                         log = false;
                         explicit_log = true;
                     } else if action == "auditlog" {
@@ -2080,6 +2122,7 @@ pub(super) fn compile(
                         }
                         let normalized = format!("setvar:{expression}");
                         validate_global_assignment_rhs(expression, line, variables)?;
+                        validate_assignment_macro_families(expression, line, variables)?;
                         if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
                             return Err(LoadError::new(
                                 line,
@@ -2923,6 +2966,19 @@ pub(super) fn compile(
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
+    // SecAction declarations are unconditional standalone rules. Their phase
+    // scheduling is fixed at declaration time, but the phase's final
+    // SecDefaultAction log choice applies retroactively (unlike action
+    // inheritance, which is intentionally not copied to SecAction).
+    for (index, explicit_log) in standalone_action_explicit_logs {
+        if !explicit_log
+            && let Some((default, _)) = phase_defaults
+                .get(rules[index].phase.saturating_sub(1) as usize)
+                .and_then(Option::as_ref)
+        {
+            rules[index].log = default.log;
+        }
+    }
     let mut transforms_by_id = std::collections::HashMap::new();
     for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates

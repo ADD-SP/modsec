@@ -1,0 +1,1 @@
+PASS: 480 fixtures; 930 load/transaction checks, callback = final retained records, stage rc=1, copy and fruit presence/readback.

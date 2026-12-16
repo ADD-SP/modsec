@@ -1,0 +1,69 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+TX 1 URI "/fruit?a=PeAr&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+TX 2 URI "/fruit?a=ApPlE&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+TX 3 URI "/fruit?a=ApPlE&b=APPLE"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+TX 4 URI "/fruit?a=banana&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+TX 5 URI "/fruit?empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+TX 6 URI "/fruit?a=PeAr&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+TX 7 URI "/fruit?a=ApPlE&b=PeAr"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+TX 8 URI "/fruit?a=pear&b=pear"
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=100 msg="apple" data=""
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="quince" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_HEADERS id=100 msg="apple" data=""
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:fruit="pear" TX:hit="quince" TX:later="<absent>" TX:observed="<absent>" TX:unexpected="<absent>" TX:readback="<absent>"
+RETAINED_BODY id=100 msg="apple" data=""

@@ -1,0 +1,2 @@
+VERSION|ModSecurity v3.0.17 (Linux)
+LOAD|-1|Rules error. File: <<reference missing or not informed>>. Line: 26. Column: 52. syntax error, unexpected Id 

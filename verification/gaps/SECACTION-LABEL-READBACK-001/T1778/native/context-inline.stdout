@@ -1,0 +1,87 @@
+runtime	ModSecurity v3.0.17 (Linux)
+file	/tmp/t1778-native/original/default-after-nolog-p1-inherit-engine-on.conf	53656352756c65456e67696e65204f6e0a5365634175646974456e67696e65204f66660a536563416374696f6e202269643a3937333330312c70686173653a312c706173732c6d73673a277175696e63652d6561726c7927220a53656344656661756c74416374696f6e202270686173653a312c706173732c6e6f6c6f67220a53656352756c6520524551554553545f4d4554484f4420224073747265712047455422202269643a3937333330322c70686173653a312c706173732c6d73673a277175696e63652d68697427220a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a3937333330332c70686173653a312c706173732c6d73673a277175696e63652d6d69737327220a
+load	3	
+begin	0	loquat
+tx	fresh	copy	missing	
+tx	fresh	follow	missing	
+tx	fresh	label	missing	
+connection	1
+uri	1
+phase	1	1
+tx	p1	copy	missing	
+tx	p1	follow	missing	
+tx	p1	label	missing	
+phase	2	1
+phase	3	1
+tx	p3	copy	missing	
+tx	p3	follow	missing	
+tx	p3	label	missing	
+phase	4	1
+phase	5	1
+tx	final	copy	missing	
+tx	final	follow	missing	
+tx	final	label	missing	
+end
+begin	1	quince
+tx	fresh	copy	missing	
+tx	fresh	follow	missing	
+tx	fresh	label	missing	
+connection	1
+uri	1
+phase	1	1
+tx	p1	copy	missing	
+tx	p1	follow	missing	
+tx	p1	label	missing	
+phase	2	1
+phase	3	1
+tx	p3	copy	missing	
+tx	p3	follow	missing	
+tx	p3	label	missing	
+phase	4	1
+phase	5	1
+tx	final	copy	missing	
+tx	final	follow	missing	
+tx	final	label	missing	
+end
+begin	2	
+tx	fresh	copy	missing	
+tx	fresh	follow	missing	
+tx	fresh	label	missing	
+connection	1
+uri	1
+phase	1	1
+tx	p1	copy	missing	
+tx	p1	follow	missing	
+tx	p1	label	missing	
+phase	2	1
+phase	3	1
+tx	p3	copy	missing	
+tx	p3	follow	missing	
+tx	p3	label	missing	
+phase	4	1
+phase	5	1
+tx	final	copy	missing	
+tx	final	follow	missing	
+tx	final	label	missing	
+end
+begin	3	loquat
+tx	fresh	copy	missing	
+tx	fresh	follow	missing	
+tx	fresh	label	missing	
+connection	1
+uri	1
+phase	1	1
+tx	p1	copy	missing	
+tx	p1	follow	missing	
+tx	p1	label	missing	
+phase	2	1
+phase	3	1
+tx	p3	copy	missing	
+tx	p3	follow	missing	
+tx	p3	label	missing	
+phase	4	1
+phase	5	1
+tx	final	copy	missing	
+tx	final	follow	missing	
+tx	final	label	missing	
+end

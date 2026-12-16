@@ -2089,16 +2089,18 @@ impl Engine {
                         && default.disruptive == crate::defaults::DisruptiveAction::Pass
                         && default.log
                         && !default.audit_log
-                        && default
-                            .transformations
-                            .iter()
-                            .all(|name| matches!(name.as_str(), "lowercase" | "trim"));
+                        && default.transformations.iter().all(|name| {
+                            matches!(
+                                name.as_str(),
+                                "lowercase" | "uppercase" | "trim" | "hexEncode"
+                            )
+                        });
                     if !supported {
                         return Err(SourceError::RuleAt {
                             path: path.to_owned(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/trim transformations",
+                                "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
                             ),
                         });
                     }
@@ -2187,7 +2189,7 @@ impl Engine {
     /// default transformation vectors in unit order. Unlike
     /// [`Engine::load_method_sources`], this explicitly permits one supported
     /// default declaration per source unit. The declarations must each be
-    /// phase-1 `pass,log` with only `lowercase` and/or `trim`; repetitions and
+    /// phase-1 `pass,log` with only `lowercase`, `uppercase`, `trim`, and/or `hexEncode`; repetitions and
     /// order are retained. All other subset and validation rules are unchanged.
     ///
     /// This is an immutable compilation route, not repeated mutation of a
@@ -2227,16 +2229,18 @@ impl Engine {
                         || default.disruptive != crate::defaults::DisruptiveAction::Pass
                         || !default.log
                         || default.audit_log
-                        || default
-                            .transformations
-                            .iter()
-                            .any(|name| !matches!(name.as_str(), "lowercase" | "trim"))
+                        || default.transformations.iter().any(|name| {
+                            !matches!(
+                                name.as_str(),
+                                "lowercase" | "uppercase" | "trim" | "hexEncode"
+                            )
+                        })
                     {
                         return Err(SourceError::RuleAt {
                             path: unit.path.clone(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "composed defaults support only phase:1, pass, log, and lowercase/trim transformations",
+                                "composed defaults support only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
                             ),
                         });
                     }
@@ -3562,6 +3566,41 @@ impl Engine {
                     starts_in_same_file
                         .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
                         .flatten()
+                        .map(|mut suffix| {
+                            // Include expansion retains an empty origin record for
+                            // each directive. Native's terminal scanner observes
+                            // that directive's physical line ending after the
+                            // included document's own terminal bytes.
+                            if suffix.is_empty() {
+                                let terminal_index = source_map
+                                    .position(logical.content_end_byte())
+                                    .ok()
+                                    .map(|position| position.line.saturating_sub(1));
+                                if let Some(parent) = terminal_index
+                                    .and_then(|index| origins.get(..index))
+                                    .and_then(|prior| {
+                                        prior.iter().rev().find(|line| {
+                                            line.text.is_empty() && line.path != terminal.path
+                                        })
+                                    })
+                                {
+                                    let end = parent.bytes.end;
+                                    let after =
+                                        end + usize::from(
+                                            parent.source.as_bytes().get(end) == Some(&b'\r'),
+                                        ) + usize::from(
+                                            parent.source.as_bytes().get(
+                                                end + usize::from(
+                                                    parent.source.as_bytes().get(end)
+                                                        == Some(&b'\r'),
+                                                ),
+                                            ) == Some(&b'\n'),
+                                        );
+                                    suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                }
+                            }
+                            suffix
+                        })
                 })
             } else {
                 terminal_suffix(source, logical.content_end_byte())
@@ -5278,8 +5317,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let evaluation_request = evaluation_request
             .without_response_status()
-            .without_response_headers_and_protocol()
-            .without_response_body();
+            .without_response_status_protocol_and_body();
         let first_new_message = self.messages.len();
         let evaluation_request = self
             .generated_unique_id
@@ -6192,10 +6230,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
         let request = if phase < 3 {
-            request
-                .without_response_status()
-                .without_response_headers_and_protocol()
-                .without_response_body()
+            request.without_response_status_protocol_and_body()
         } else if phase == 3 {
             request.without_response_body()
         } else if phase == 5

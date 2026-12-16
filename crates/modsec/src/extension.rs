@@ -590,10 +590,29 @@ impl OperatorRegistry {
     pub fn new() -> Self {
         Self::default()
     }
+    /// Look up a registered operator case-insensitively, without the `@` prefix.
     pub fn get(&self, name: &str) -> Option<Arc<dyn Operator>> {
-        self.operators.get(name).cloned()
+        self.operators.get(&name.to_ascii_lowercase()).cloned()
     }
-    /// Register an operator under a SecLang name without the leading `@`.
+    /// Register an operator under a case-insensitive SecLang name without `@`.
+    /// Built-in names (including `containsWord` and `strmatch`) are reserved
+    /// irrespective of case; custom names are resolved case-insensitively.
+    ///
+    /// ```
+    /// use modsec::{Operator, OperatorError, OperatorRegistry};
+    /// #[derive(Debug)]
+    /// struct Fruit;
+    /// impl Operator for Fruit {
+    ///     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+    ///         Ok(value == parameter)
+    ///     }
+    /// }
+    /// let mut registry = OperatorRegistry::new();
+    /// registry.register("fruitLabel", Fruit)?;
+    /// assert!(registry.get("FRUITLABEL").is_some());
+    /// assert!(registry.register("CONTAINSWORD", Fruit).is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn register<O: Operator + 'static>(
         &mut self,
         name: impl Into<String>,
@@ -617,10 +636,11 @@ impl OperatorRegistry {
         if crate::compile::is_builtin_operator_name(&name) {
             return Err(OperatorRegistrationError::Builtin(name));
         }
-        if self.operators.contains_key(&name) {
+        let key = name.to_ascii_lowercase();
+        if self.operators.contains_key(&key) {
             return Err(OperatorRegistrationError::Duplicate(name));
         }
-        self.operators.insert(name, operator);
+        self.operators.insert(key, operator);
         Ok(())
     }
 }

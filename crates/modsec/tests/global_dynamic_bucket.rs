@@ -1,6 +1,39 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn same_action_tx_label_is_used_by_global_binding_in_either_order() {
+    use modsec::collections::GlobalCollection;
+
+    for (id, actions) in [
+        (931401, "initcol:global=%{TX.bucket},setvar:TX.bucket=pear"),
+        (931411, "setvar:TX.bucket=pear,initcol:global=%{TX.bucket}"),
+    ] {
+        let globals = GlobalCollection::new();
+        let host = globals.bind();
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:{id},phase:1,setvar:TX.bucket=apple,pass,nolog\"\nSecAction \"id:{},phase:1,{actions},pass,nolog\"\nSecAction \"id:{},phase:1,setvar:GLOBAL.fruit=pear,pass,nolog\"\nSecRule GLOBAL.fruit \"@streq pear\" \"id:{},phase:1,pass,nolog\"\n",
+            id + 1,
+            id + 2,
+            id + 3,
+        );
+        let rules = Engine.load(&source).unwrap().with_global_state(&globals);
+        let mut first = rules.transaction(Request::new("GET"));
+        assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            host.get_for("pear", "fruit").unwrap(),
+            Some(b"pear".to_vec())
+        );
+        assert_eq!(host.get_for("apple", "fruit").unwrap(), None);
+        let mut second = rules.transaction(Request::new("GET"));
+        assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            host.get_for("pear", "fruit").unwrap(),
+            Some(b"pear".to_vec())
+        );
+    }
+}
+
+#[test]
 fn tx_label_selects_global_bucket_across_transactions_and_switches() {
     use modsec::collections::GlobalCollection;
     let globals = GlobalCollection::new();
@@ -285,5 +318,52 @@ fn native_measured_malformed_controls_reject_but_missing_macro_is_valid() {
     {
         let mut tx = accepted.transaction(Request::new(method));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+}
+
+// Integration design control: round-local records and rule-final binding commit
+// are different scheduling boundaries. This is not a native equivalence claim.
+#[test]
+fn named_count_rounds_keep_records_local_and_commit_global_label_after_actions() {
+    use modsec::collections::GlobalCollection;
+    for actions in [
+        "initcol:global=fruit-%{TX.round},setvar:TX.round=+1",
+        "setvar:TX.round=+1,initcol:global=fruit-%{TX.round}",
+    ] {
+        let globals = GlobalCollection::new();
+        let host = globals.bind();
+        let source = format!(
+            "SecRuleEngine On\n\
+             SecAction \"id:939001,phase:1,pass,nolog,initcol:global=apple,setvar:TX.round=0\"\n\
+             SecRule &ARGS_GET:guava \"@contains 3\" \"id:939002,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:%{{TX.round}},{actions},setvar:GLOBAL.fruit=pear\"\n\
+             SecAction \"id:939003,phase:1,pass,nolog,setvar:GLOBAL.fruit=plum\"\n"
+        );
+        let rules = Engine.load(&source).unwrap().with_global_state(&globals);
+        for _ in 0..2 {
+            let mut tx = rules.transaction(Request::with_uri(
+                b"GET",
+                b"/basket?guava=green&guava=gold&guava=pink",
+            ));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.tx_get("tx.round").unwrap(), Some(&b"3"[..]));
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .map(|m| m.logdata.as_deref())
+                    .collect::<Vec<_>>(),
+                [Some("1"), Some("2"), Some("3")]
+            );
+            assert_eq!(
+                host.get_for("apple", "fruit").unwrap(),
+                Some(b"pear".to_vec())
+            );
+            assert_eq!(
+                host.get_for("fruit-3", "fruit").unwrap(),
+                Some(b"plum".to_vec())
+            );
+            for absent in ["fruit-0", "fruit-1", "fruit-2"] {
+                assert_eq!(host.get_for(absent, "fruit").unwrap(), None);
+            }
+        }
     }
 }

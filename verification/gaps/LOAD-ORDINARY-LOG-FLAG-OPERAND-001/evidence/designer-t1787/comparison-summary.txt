@@ -1,0 +1,13 @@
+{
+  "native_accept": 84,
+  "before_accept": 109,
+  "after_accept": 93,
+  "load_changed": 16,
+  "before_load_diff": 49,
+  "after_load_diff": 33,
+  "before_messages_diff": 0,
+  "after_messages_diff": 0
+}
+load_changed : action__log_label.conf, action__log_quoted_empty.conf, action__log_space_label.conf, action__log_suffix_space.conf, action__nolog_label.conf, action__nolog_quoted_empty.conf, action__nolog_space_label.conf, action__nolog_suffix_space.conf, rule__log_label.conf, rule__log_quoted_empty.conf, rule__log_space_label.conf, rule__log_suffix_space.conf, rule__nolog_label.conf, rule__nolog_quoted_empty.conf, rule__nolog_space_label.conf, rule__nolog_suffix_space.conf
+after_load_diff : action__LOG.conf, action__NOLOG.conf, action__data_bare.conf, action__mixed_log.conf, action__mixed_nolog.conf, action__msg_bare.conf, action__space_log.conf, action__space_nolog.conf, action__trailing_log.conf, action__trailing_nolog.conf, default__LOG.conf, default__NOLOG.conf, default__data_empty.conf, default__mixed_log.conf, default__mixed_nolog.conf, default__space_log.conf, default__space_nolog.conf, default__trailing_log.conf, default__trailing_nolog.conf, rule__LOG.conf, rule__NOLOG.conf, rule__data_bare.conf, rule__mixed_log.conf, rule__mixed_nolog.conf, rule__msg_bare.conf, rule__space_log.conf, rule__space_nolog.conf, rule__trailing_log.conf, rule__trailing_nolog.conf, update__space_log.conf, update__space_nolog.conf, update__trailing_log.conf, update__trailing_nolog.conf
+after_messages_diff : 

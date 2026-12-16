@@ -235,6 +235,10 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 同一实例观测还携带 `raw_aggregates`，仅含该生产者输出且通过校验的允许字段原始词元（Rust 的 `load`、`receipts`、`id_buckets`；native 的 `profile_loaded`、`marker_placements`，以及共同汇总和设置字段）。类型化字段保持原样。两端阶段统计均为有效直方图不含无效 phase，因此满足 `sum(bins) + invalid_phase == groups`；无效 phase 仍保留且不影响该恒等式。未知输出词元及其他进程输出不会保留。Native 读取回执/认证仍不可用。
 
 当前固定 profile 的精确原始汇总字段及旧 native 投影/摘要的协调说明，见相邻 `verification/enrollment-readback/README.md` 及其中文版：历史 `0,0,182,294,43,105,13` / `85aa…` 来自 `eb6b1ef8` 之前按生命周期 phase 编号的 probe；本次运行两端均发出 `0,182,294,43,105,13,0` 和 `037e…` 摘要。该结论由源码投影变更支持，不是推断行为一致。
+#### 生产者 transcript 转换器契约
+
+`producer_conversion.py` 接受当前 Rust `STAGE ... audit=<decision> <IDs>` logging 记录，以及明确支持的旧式 `STAGE ... <IDs>` 记录。它保留当前 audit 决策（`true`、`false` 或 `unavailable`）和有序存储 ID；旧记录的 audit 保持未知（`None`），不会填入默认值。Native 转换器接受当前 PHASE/TX/BOUND/RETAIN 存储消息回执及旧式 request/rule/stage 投影。回调 `log` 消息仍为独立通道。两种转换器均拒绝格式错误、不完整或有时间顺序缺口/倒退的回执；不会通过排序把错误输出伪装为有效。此处兼容性仅指转换器 framing，不代表引擎一致性或测试套件结论。复现：`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`（仅合成 fruit-label KAT）。
+
 # 配对报告的期望覆盖范围
 
 `paired_report.py` 当前仅评估 `log.expect_id(s)` 与
@@ -248,3 +252,7 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 ```sh
 cd verification/crs_offline && python -m unittest test_paired_report
 ```
+
+### 阶段关联与启动观测（PR #913）
+
+当前 native PHASE/TX/BOUND/RETAIN 转换会独立保留实测启动状态与调用方提供的有效加载回执。配对时二者必须一致；矛盾时不提供比较或断言。两阶段端到端合成 KAT 包含重复 ID 和回执变更控制。旧 transcript 形状只能证明其实际发出的字段，不会凭空产生启动来源信息。依赖有歧义或阶段错位关联的历史记录，在受影响阶段应视为未验证；本次未重跑或重分类历史运行。详见 `verification/gaps/T1050-stage-receipt-linkage.md`。这些仅是离线适配器控制，不是生产者、引擎或套件结果。

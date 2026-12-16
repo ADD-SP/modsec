@@ -4,6 +4,15 @@
 
 use std::collections::BTreeMap;
 
+fn is_rule_logdata_selector(selector: &[u8]) -> bool {
+    let Some(family) = selector.get(..5) else {
+        return false;
+    };
+    family[..4].eq_ignore_ascii_case(b"RULE")
+        && matches!(family[4], b':' | b'.')
+        && &selector[5..] == b"logdata"
+}
+
 /// Mutable transaction-local byte variables. Create one per request; values
 /// never share storage with another transaction. Names remain ASCII identifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -359,13 +368,14 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
         matched: Option<(&[u8], &[u8])>,
+        missing_matched_is_empty: bool,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(
             input,
             matched,
             request_method,
             Some(request),
-            (true, false),
+            (true, missing_matched_is_empty),
             None,
         )
     }
@@ -1463,8 +1473,9 @@ impl TransactionState {
                 || selector == b"RULE.msg"
                 || selector == b"rule:msg"
                 || selector == b"rule.msg"
-                || selector == b"RULE:logdata"
-                || selector == b"RULE.logdata"
+                || is_rule_logdata_selector(selector)
+                || selector == b"rule:logdata"
+                || selector == b"rule.logdata"
             {
                 let is_message = selector == b"RULE:msg"
                     || selector == b"RULE.msg"
@@ -1493,7 +1504,7 @@ impl TransactionState {
                         // message semantics for both documented spellings. SecAction
                         // has no declaration-time RULE metadata in this context.
                         if macro_context.ordinary_rule
-                            && (selector == b"RULE.logdata" || selector == b"RULE:logdata")
+                            && (selector.ends_with(b".logdata") || selector.ends_with(b":logdata"))
                         {
                             self.expand_bytes_with_context_inner(
                                 template,
@@ -1515,7 +1526,9 @@ impl TransactionState {
                     output.extend_from_slice(&expanded);
                 }
             } else if selector.eq_ignore_ascii_case(b"RULE:msg")
+                || selector.eq_ignore_ascii_case(b"RULE.msg")
                 || selector.eq_ignore_ascii_case(b"RULE:logdata")
+                || selector.eq_ignore_ascii_case(b"RULE.logdata")
             {
                 // Current-rule metadata selectors are case-sensitive.
             } else if selector == b"RULE.MSG" || selector == b"RULE:MSG" {
@@ -1524,7 +1537,14 @@ impl TransactionState {
             } else if selector == b"rule.MSG" || selector == b"rule:MSG" {
                 // The lowercase family spelling is also accepted only with
                 // the lowercase member spelling above.
-            } else if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
+            } else if (selector
+                .get(..5)
+                .is_some_and(|family| family.eq_ignore_ascii_case(b"RULE:"))
+                || selector
+                    .get(..5)
+                    .is_some_and(|family| family.eq_ignore_ascii_case(b"RULE.")))
+                && selector.len() > b"RULE:".len()
+            {
                 // ModSecurity expands an unrecognized member of the RULE
                 // family as an empty value. Keep this scoped to that family:
                 // unknown macro families (and malformed references) remain

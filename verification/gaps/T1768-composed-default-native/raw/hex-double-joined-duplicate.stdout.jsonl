@@ -1,0 +1,2 @@
+{"kind":"version","value":"ModSecurity v3.0.17 (Linux)"}
+{"kind":"load","path":"fixtures/hex-double-joined-duplicate/00.conf","rc":-1,"error":"Rules error. File: fixtures/hex-double-joined-duplicate/00.conf. Line: 6. Column: 120. SecDefaultActions can only be placed once per phase and configuration context. Phase 1 was informed already. "}

@@ -44,7 +44,7 @@ fn run(rules: &modsec::RuleSet, label: &str) {
     );
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     let p1 = tx.messages().len();
-    assert_eq!(p1, if label == "B" { 16 } else { 18 });
+    assert_eq!(p1, if label == "B" { 16 } else { 20 });
     if label != "B" {
         for (id, msg, data) in [
             (
@@ -73,14 +73,17 @@ fn run(rules: &modsec::RuleSet, label: &str) {
             assert_eq!(m.message.as_deref(), Some(msg));
             assert_eq!(tx.message_logdata_bytes(i), Some(data.as_bytes()));
         }
-        assert!(
-            !tx.messages().iter().any(|m| m.rule_id == 140325),
-            "response metadata visible in phase 1"
-        );
+        for (id, message) in [
+            (140325, "p1/direct/RESPONSE_HEADERS_NAMES:X-Fruit=X-FRUIT"),
+            (140330, "p1/direct/RESPONSE_HEADERS_NAMES:X-Color=X-color"),
+        ] {
+            let observation = tx.messages().iter().find(|m| m.rule_id == id).unwrap();
+            assert_eq!(observation.message.as_deref(), Some(message));
+        }
     }
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     let p3 = tx.messages().len();
-    assert_eq!(p3, if label == "B" { 32 } else { 38 });
+    assert_eq!(p3, if label == "B" { 32 } else { 40 });
     if label != "B" {
         for (id, msg, data) in [
             (
@@ -106,7 +109,7 @@ fn run(rules: &modsec::RuleSet, label: &str) {
         }
     }
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
-    assert_eq!(tx.messages().len(), if label == "B" { 48 } else { 58 });
+    assert_eq!(tx.messages().len(), if label == "B" { 48 } else { 60 });
 }
 
 #[test]

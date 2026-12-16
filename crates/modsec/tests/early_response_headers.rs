@@ -1,0 +1,185 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+#[test]
+fn attached_headers_are_available_to_phases_one_and_two_only_after_attachment() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:X-Fruit \"@streq pear\" \"id:981301,phase:1,pass,setvar:TX.early=seen\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES:X-Fruit \"@streq X-Fruit\" \"id:981302,phase:2,pass,setvar:TX.late=seen\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("early").unwrap(), None);
+    tx.attach_response_headers(&headers).unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("early").unwrap(), None);
+    assert_eq!(tx.tx_get("late").unwrap(), Some(b"seen".as_slice()));
+    let values = tx.readback(b"RESPONSE_HEADERS:x-fruit").unwrap().unwrap();
+    assert_eq!(values.len(), 2);
+    assert_eq!(values[0].bytes.as_ref(), b"apple");
+    assert_eq!(values[1].bytes.as_ref(), b"pear");
+    let names = tx.readback(b"RESPONSE_HEADERS_NAMES").unwrap().unwrap();
+    assert_eq!(names.len(), 3);
+    assert_eq!(tx.response_headers_count(), Some(3));
+}
+
+#[test]
+fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981311,phase:1,pass,setvar:TX.count=two\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES:X-Note \"@streq X-Note\" \"id:981312,phase:1,pass,setvar:TX.name=present\"\n",
+            "SecRule &RESPONSE_HEADERS \"@eq 2\" \"id:981313,phase:1,pass,setvar:TX.total=two\"\n",
+            "SecRule &RESPONSE_HEADERS:X-Note \"@eq 1\" \"id:981314,phase:1,pass,setvar:TX.named=one\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Note",
+            value: b"green",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("count").unwrap(), Some(b"two".as_slice()));
+    assert_eq!(tx.tx_get("name").unwrap(), Some(b"present".as_slice()));
+    assert_eq!(tx.tx_get("total").unwrap(), Some(b"two".as_slice()));
+    assert_eq!(tx.tx_get("named").unwrap(), Some(b"one".as_slice()));
+    assert_eq!(tx.response_headers_count(), Some(2));
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS_NAMES")
+            .unwrap()
+            .unwrap()
+            .len(),
+        2
+    );
+    let empty_rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut empty = empty_rules.transaction(Request::new("GET").with_response_headers(&[]));
+    empty.process_request_headers().unwrap();
+    assert_eq!(empty.readback(b"RESPONSE_HEADERS").unwrap(), Some(vec![]));
+    assert_eq!(empty.response_headers_count(), Some(0));
+    let mut missing = empty_rules.transaction(Request::new("GET"));
+    missing.process_request_headers().unwrap();
+    assert_eq!(missing.readback(b"RESPONSE_HEADERS").unwrap(), None);
+    assert_eq!(missing.response_headers_count(), None);
+}
+
+#[test]
+fn attached_collection_counts_follow_attachment_time_without_retroactivity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &RESPONSE_HEADERS \"@eq 2\" \"id:981321,phase:1,pass,setvar:TX.p1_total=2\"\n",
+            "SecRule &RESPONSE_HEADERS:X-Note \"@eq 2\" \"id:981322,phase:1,pass,setvar:TX.p1_named=2\"\n",
+            "SecRule &RESPONSE_HEADERS \"@eq 3\" \"id:981323,phase:2,pass,setvar:TX.p2_total=3\"\n",
+            "SecRule &RESPONSE_HEADERS:X-Note \"@eq 2\" \"id:981324,phase:2,pass,setvar:TX.p2_named=2\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Note",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-Note",
+            value: b"pear",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"plum",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.response_headers_count(), None);
+    assert_eq!(tx.tx_get("p1_total").unwrap(), None);
+    tx.attach_response_headers(&headers).unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.response_headers_count(), Some(3));
+    assert_eq!(tx.tx_get("p2_total").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.tx_get("p2_named").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("p1_total").unwrap(), None);
+    let named = tx.readback(b"RESPONSE_HEADERS:X-Note").unwrap().unwrap();
+    assert_eq!(
+        named.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"apple".as_slice(), b"pear".as_slice()]
+    );
+}
+
+#[test]
+fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981331,phase:1,pass,msg:'fruit header',setvar:TX.saved=%{MATCHED_VAR}\"\n",
+            "SecRule RESPONSE_HEADERS:X-Note \"@streq green\" \"id:981332,phase:3,pass,setvar:TX.phase3=seen\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Note",
+        value: b"green",
+    }];
+
+    // The attachment borrows host bytes for the transaction lifetime; the rule's
+    // TX assignment is separately owned and remains readable in later phases.
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.attach_response_headers(&headers).unwrap();
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("saved").unwrap(), Some(b"green".as_slice()));
+    assert_eq!(tx.response_headers_count(), Some(1));
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit header"));
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
+    assert_eq!(tx.tx_get("saved").unwrap(), Some(b"green".as_slice()));
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS:X-Note").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"green"
+    );
+
+    // A new transaction starts without the prior transaction's attachment or TX.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.response_headers_count(), None);
+    assert_eq!(fresh.tx_get("saved").unwrap(), None);
+    fresh.attach_response_headers(&headers).unwrap();
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("saved").unwrap(), None);
+    fresh.process_response_headers().unwrap();
+    assert_eq!(fresh.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
+
+    // Invalid phase ordering fails; a later rejected attachment cannot mutate
+    // the transaction or make the missing collection appear.
+    let mut invalid = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        invalid.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(invalid.attach_response_headers(&headers).is_err());
+    assert_eq!(invalid.response_headers_count(), None);
+    assert_eq!(invalid.readback(b"RESPONSE_HEADERS:X-Note").unwrap(), None);
+}
