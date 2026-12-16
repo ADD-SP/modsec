@@ -1,0 +1,56 @@
+/tmp/t1876-native-client fixtures/before-and-after/00.conf fixtures/before-and-after/01.conf 
+/tmp/t1876-native-client fixtures/before-and-after/combined.conf 
+/tmp/t1876-native-client fixtures/earlier-default/00.conf fixtures/earlier-default/01.conf 
+/tmp/t1876-native-client fixtures/earlier-default/combined.conf 
+/tmp/t1876-native-client fixtures/earlier-local-nolog/00.conf fixtures/earlier-local-nolog/01.conf 
+/tmp/t1876-native-client fixtures/earlier-local-nolog/combined.conf 
+/tmp/t1876-native-client fixtures/earlier-lower-later-plain/00.conf fixtures/earlier-lower-later-plain/01.conf fixtures/earlier-lower-later-plain/02.conf 
+/tmp/t1876-native-client fixtures/earlier-lower-later-plain/combined.conf 
+/tmp/t1876-native-client fixtures/earlier-phase2-late-phase1/00.conf fixtures/earlier-phase2-late-phase1/01.conf 
+/tmp/t1876-native-client fixtures/earlier-phase2-late-phase1/combined.conf 
+/tmp/t1876-native-client fixtures/earlier-upper-later-lower/00.conf fixtures/earlier-upper-later-lower/01.conf fixtures/earlier-upper-later-lower/02.conf 
+/tmp/t1876-native-client fixtures/earlier-upper-later-lower/combined.conf 
+/tmp/t1876-native-client fixtures/error-duplicate-default/00.conf fixtures/error-duplicate-default/01.conf 
+/tmp/t1876-native-client fixtures/error-duplicate-default/combined.conf 
+/tmp/t1876-native-client fixtures/error-missing-id/00.conf fixtures/error-missing-id/01.conf 
+/tmp/t1876-native-client fixtures/error-missing-id/combined.conf 
+/tmp/t1876-native-client fixtures/explicit-local-log/00.conf fixtures/explicit-local-log/01.conf 
+/tmp/t1876-native-client fixtures/explicit-local-log/combined.conf 
+/tmp/t1876-native-client fixtures/explicit-local-nolog/00.conf fixtures/explicit-local-nolog/01.conf 
+/tmp/t1876-native-client fixtures/explicit-local-nolog/combined.conf 
+/tmp/t1876-native-client fixtures/explicit-local-phase/00.conf fixtures/explicit-local-phase/01.conf 
+/tmp/t1876-native-client fixtures/explicit-local-phase/combined.conf 
+/tmp/t1876-native-client fixtures/explicit-local-phase2/00.conf fixtures/explicit-local-phase2/01.conf 
+/tmp/t1876-native-client fixtures/explicit-local-phase2/combined.conf 
+/tmp/t1876-native-client fixtures/explicit-local-phase2-exact/00.conf fixtures/explicit-local-phase2-exact/01.conf 
+/tmp/t1876-native-client fixtures/explicit-local-phase2-exact/combined.conf 
+/tmp/t1876-native-client fixtures/explicit-phase2/00.conf fixtures/explicit-phase2/01.conf 
+/tmp/t1876-native-client fixtures/explicit-phase2/combined.conf 
+/tmp/t1876-native-client fixtures/fresh-no-default-explicit/00.conf 
+/tmp/t1876-native-client fixtures/fresh-no-default-explicit/combined.conf 
+/tmp/t1876-native-client fixtures/known-method/00.conf fixtures/known-method/01.conf 
+/tmp/t1876-native-client fixtures/known-method/combined.conf 
+/tmp/t1876-native-client fixtures/late-data/00.conf fixtures/late-data/01.conf 
+/tmp/t1876-native-client fixtures/late-data/combined.conf 
+/tmp/t1876-native-client fixtures/late-default-metadata/00.conf fixtures/late-default-metadata/01.conf 
+/tmp/t1876-native-client fixtures/late-default-metadata/combined.conf 
+/tmp/t1876-native-client fixtures/late-phase1-later-phase2/00.conf fixtures/late-phase1-later-phase2/01.conf 
+/tmp/t1876-native-client fixtures/late-phase1-later-phase2/combined.conf 
+/tmp/t1876-native-client fixtures/late-plain-pass-log/00.conf fixtures/late-plain-pass-log/01.conf 
+/tmp/t1876-native-client fixtures/late-plain-pass-log/combined.conf 
+/tmp/t1876-native-client fixtures/late-reset/00.conf fixtures/late-reset/01.conf 
+/tmp/t1876-native-client fixtures/late-reset/combined.conf 
+/tmp/t1876-native-client fixtures/late-reset-exact/00.conf fixtures/late-reset-exact/01.conf 
+/tmp/t1876-native-client fixtures/late-reset-exact/combined.conf 
+/tmp/t1876-native-client fixtures/multilabel/00.conf fixtures/multilabel/01.conf 
+/tmp/t1876-native-client fixtures/multilabel/combined.conf 
+/tmp/t1876-native-client fixtures/no-default/00.conf 
+/tmp/t1876-native-client fixtures/no-default/combined.conf 
+/tmp/t1876-native-client fixtures/no-default-exact/00.conf 
+/tmp/t1876-native-client fixtures/no-default-exact/combined.conf 
+/tmp/t1876-native-client fixtures/original-minimal/00.conf fixtures/original-minimal/01.conf 
+/tmp/t1876-native-client fixtures/original-minimal/combined.conf 
+/tmp/t1876-native-client fixtures/phase2-before-implicit/00.conf 
+/tmp/t1876-native-client fixtures/phase2-before-implicit/combined.conf 
+/tmp/t1876-native-client fixtures/phase2-default/00.conf fixtures/phase2-default/01.conf 
+/tmp/t1876-native-client fixtures/phase2-default/combined.conf 

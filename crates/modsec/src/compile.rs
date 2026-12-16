@@ -574,12 +574,16 @@ pub(super) fn compile(
     // A phase default can occur after a rule declaration. Keep its transform
     // list available to rule lowering, while the ordered pass below remains
     // responsible for validating declarations and duplicate defaults.
-    let mut future_phase_transforms: [Option<Vec<String>>; 5] = std::array::from_fn(|_| None);
+    let mut future_phase_defaults: [Option<(
+        crate::defaults::DefaultAction,
+        crate::defaults::Metadata,
+    )>; 5] = std::array::from_fn(|_| None);
     for statement in &statements {
         if let Statement::DefaultAction { body, .. } = statement
-            && let Ok((default, _)) = crate::defaults::lower_with_metadata(body)
+            && let Ok((default, metadata)) = crate::defaults::lower_with_metadata(body)
         {
-            future_phase_transforms[default.phase as usize - 1] = Some(default.transformations);
+            let slot = default.phase as usize - 1;
+            future_phase_defaults[slot] = Some((default, metadata));
         }
     }
     let mut mode = None;
@@ -1630,7 +1634,12 @@ pub(super) fn compile(
                     });
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
-                    .or_else(|| phase_defaults[0].as_ref());
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| {
+                        (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults[0].as_ref())
+                            .flatten()
+                    });
                 // Rule scheduling defaults to phase 1 even when a later
                 // SecDefaultAction exists. Its non-transform metadata has
                 // historically been selected from the latest declared
@@ -1873,8 +1882,11 @@ pub(super) fn compile(
                 let mut compiled_actions = Vec::new();
                 let selected_transforms = transform_default
                     .map(|default| default.0.transformations.as_slice())
-                    .or_else(|| future_phase_transforms[transform_phase as usize - 1].as_deref())
-                    .or_else(|| future_phase_transforms[0].as_deref());
+                    .or_else(|| {
+                        future_phase_defaults[transform_phase as usize - 1]
+                            .as_ref()
+                            .map(|default| default.0.transformations.as_slice())
+                    });
                 let prepared_future_transforms = selected_transforms
                     .into_iter()
                     .flat_map(|names| names.iter())
