@@ -6,7 +6,7 @@
 
 ## 复现与实测结果
 
-修改前 Rust 对照版本为 `0c12112705c2544e3e5970bd8668045cf10d4122`；修改后 Rust 从精确检查点 `9460bee1618cca085341bba2ec56f869aa583b5d` 导出。原版客户端由提供的 v3.0.17 安装重新构建。使用相互独立的 Cargo target：`target-before-0c121127` 和 `target-after-9460bee1`；Rust 锁定、离线构建并启用 `RUSTFLAGS=-D warnings`。修改后原始结果与状态在 `raw-after/`，可复现命令及源码身份一并保存。
+修改前 Rust 对照版本为 `0c12112705c2544e3e5970bd8668045cf10d4122`；修改后 Rust 从精确检查点 `5a1c3f047197d97fa0348afcf6cc9eba38d43149` 导出。原版客户端由提供的 v3.0.17 安装重新构建。使用相互独立的 Cargo target：`target-before-0c121127` 和 `target-final-5a1c3f`；Rust 锁定、离线构建并启用 `RUSTFLAGS=-D warnings`。修改后原始结果与状态在 `raw-final/`，可复现命令及源码身份一并保存。
 
 134 个配置均分别调用两端（268 个退出状态均为 0）；原版接受 131 个、Rust 接受 99 个。接受后依次执行 GET、POST、PATCH、GET 四个独立事务。Rust 对 32 个不支持的 update-log/nolog 配置明确报错；没有吞错。有序事件投影在 134 个整体配置中有 74 个相同（其中包括共同拒绝），这不代表完整行为兼容。
 

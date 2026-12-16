@@ -6,7 +6,7 @@ Participating-author measurement, not independent verification. This records #83
 
 ## Reproduction and measured result
 
-The before pair was run against `0c12112705c2544e3e5970bd8668045cf10d4122`; post-fix Rust was exported from exact checkpoint `9460bee1618cca085341bba2ec56f869aa583b5d`. Native was rebuilt from the supplied v3.0.17 installation. The isolated pair used distinct `target-before-0c121127` and `target-after-9460bee1` Cargo targets, locked/offline Rust builds with `RUSTFLAGS=-D warnings`; post-fix raw results and statuses are in `raw-after/`. The reproducible setup commands and source identities are included.
+The before pair was run against `0c12112705c2544e3e5970bd8668045cf10d4122`; post-fix Rust was exported from exact checkpoint `5a1c3f047197d97fa0348afcf6cc9eba38d43149`. Native was rebuilt from the supplied v3.0.17 installation. The isolated pair used distinct `target-before-0c121127` and `target-final-5a1c3f` Cargo targets, locked/offline Rust builds with `RUSTFLAGS=-D warnings`; post-fix raw results and statuses are in `raw-final/`. The reproducible setup commands and source identities are included.
 
 All 134 fixtures were invoked against both clients (268 exit statuses, all zero); 131 native and 99 Rust loads accepted, and accepted transactions were run as fresh GET, POST, PATCH, GET transactions. Rust explicitly reports rejection for the 32 unsupported update-log/nolog cases; these failures remain visible, not swallowed. Ordered observed event projections equal for 74/134 whole fixtures (including some common rejections); this is not a whole-engine equivalence claim.
 
