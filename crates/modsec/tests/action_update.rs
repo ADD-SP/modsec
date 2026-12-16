@@ -921,6 +921,61 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
 }
 
 #[test]
+fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            // Empty source value; the action's own declared template expands
+            // to empty, but its normal TX write must still run.
+            "SecAction \"id:86800,phase:1,pass,nolog,setvar:TX.seed=%{TX.missing}\"\n",
+            "SecAction \"id:86801,phase:1,pass,log,msg:'%{TX.seed}',setvar:TX.from_empty=written\"\n",
+            "SecRule TX:from_empty \"@streq written\" \"id:86802,phase:1,pass,log,msg:'empty-action-effect'\"\n",
+            // An absent label also expands to empty, but is not present-empty.
+            "SecAction \"id:86803,phase:1,pass,log,msg:'%{TX.absent}'\"\n",
+            // Prefix and suffix make a nonempty message despite an empty macro.
+            "SecAction \"id:86804,phase:1,pass,log,msg:'left%{TX.seed}right'\"\n",
+            "SecAction \"id:86805,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
+            "SecAction \"id:86806,phase:1,pass,log,msg:'%{TX.fruit}'\"\n",
+            // SecRule's matching event with an empty label is retained.
+            "SecRule TX:seed \"@rx ^$\" \"id:86807,phase:1,pass,log,msg:'%{TX.seed}'\"\n",
+        ))
+        .unwrap();
+
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("seed").unwrap(), Some(b"".as_slice()));
+        assert_eq!(tx.tx_get("from_empty").unwrap(), Some(b"written".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|m| (m.rule_id, m.message.as_deref()))
+                .collect::<Vec<_>>(),
+            [
+                (86802, Some("empty-action-effect")),
+                (86803, Some("")),
+                (86804, Some("leftright")),
+                (86806, Some("apple")),
+                (86807, Some("")),
+            ]
+        );
+    }
+
+    let mut fresh = rules.transaction(Request::new("PATCH"));
+    assert_eq!(fresh.tx_get("seed").unwrap(), None);
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.tx_get("from_empty").unwrap(), Some(b"written".as_slice()));
+    assert_eq!(
+        fresh.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [86802, 86803, 86804, 86806, 86807]
+    );
+
+    assert!(Engine
+        .load("SecRuleEngine On\nSecAction \"id:86808,phase:99,pass,log,msg:'ordinary'\"\n")
+        .is_err());
+}
+
+#[test]
 fn bare_metadata_update_composes_with_unquoted_setvar_apostrophes() {
     let rules = Engine
         .load(concat!(
