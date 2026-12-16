@@ -6,7 +6,7 @@ fn public_minimal_and_native_ordered_fixture_are_admitted_and_execute() {
         "../../../verification/gaps/T-1831-idless-evidence/configs/00-published-minimal.conf"
     );
     let rules = Engine
-        .load(&minimal)
+        .load(minimal)
         .expect("native accepts published minimal SecAction");
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/peach"));
     tx.process_request_headers().unwrap();
