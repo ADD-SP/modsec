@@ -128,6 +128,8 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
     load_count = 0
     calls: dict[int, list[str]] = {}
     ids: dict[int, list[int]] = {}
+    audits: dict[int, str | None] = {}
+    last_stage = -1
     for row_number, line in enumerate(lines):
         f = line.split("\t")
         if f[0] == "LOAD":
@@ -135,7 +137,7 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             if row_number != 0 or load_count != 1 or f != ["LOAD", "ok", "1"]:
                 raise ValueError("Rust ruleset load is malformed or misplaced")
         elif f[0] == "STAGE":
-            if len(f) != 5:
+            if len(f) not in (5, 6):
                 raise ValueError("Rust stage record has invalid field count")
             try:
                 index = int(f[1])
@@ -144,12 +146,32 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             if (index < 0 or f[3] == "error" or not
                     (f[3] == "Continue" or f[3].startswith(("Deny {", "RequestBodyRejected {", "ResponseBodyRejected {")))):
                 raise ValueError("invalid Rust stage completion record")
+            # Rows are emitted synchronously by stage, not as a bag.  Reopening
+            # an earlier transaction would sever receipts from their invocation.
+            if index < last_stage or index > last_stage + 1:
+                raise ValueError("Rust stage records are not chronological")
+            last_stage = index
             calls.setdefault(index, []).append(f[2])
             if f[2] == "LOGGING":
                 try:
-                    ids[index] = [] if f[4] == "" else [int(v) for v in f[4].split(",")]
+                    if len(f) == 5:  # explicitly supported legacy transcript
+                        audit, id_field = None, f[4]
+                    else:
+                        if not f[4].startswith("audit="):
+                            raise ValueError("missing audit channel")
+                        audit = f[4][6:]
+                        if audit not in {"true", "false", "unavailable"}:
+                            raise ValueError("invalid audit channel")
+                        id_field = f[5]
+                    parsed = [] if id_field == "" else [int(v) for v in id_field.split(",")]
+                    if any(v < 0 for v in parsed):
+                        raise ValueError("negative stored ID")
+                    ids[index] = parsed
+                    audits[index] = audit
                 except ValueError as exc:
                     raise ValueError("malformed Rust stored rule ID channel") from exc
+            elif len(f) != 5:
+                raise ValueError("unexpected channel on non-logging Rust stage")
         elif f[0] == "FRAME" and len(f) > 1 and f[1] == "error":
             raise ValueError("Rust bridge framing error")
         else:
@@ -169,5 +191,6 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             raise ValueError("Rust stage phases are not in lifecycle order")
         output.append({**_identity(source, index, "rust"), "logging_completed": True,
                        "native_stage_boundary": True, "stored_channel_observed": True,
-                       "actual_ordered_ids": ids[index], "status": "complete"})
+                       "actual_ordered_ids": ids[index], "audit_decision": audits[index],
+                       "status": "complete"})
     return output

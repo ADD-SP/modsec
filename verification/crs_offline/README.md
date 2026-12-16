@@ -148,6 +148,18 @@ producer 配对。每条记录保留原始 producer transcript。已完成但为
 分别保留；重复 producer 记录不合并。只有完成且边界明确后才检查存储通道 ID，
 不从回调或断言推断结果。
 
+`producer_conversion.py` accepts the current Rust `LOGGING` row with its explicit
+`audit=true|false|unavailable` and final stored-ID channel, plus the older
+five-field ID-only logging row (whose audit result remains unknown). Stage rows
+must arrive chronologically and exactly once through logging; malformed,
+unknown, incomplete, or reopened-stage transcripts are rejected. Verify with
+`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`.
+
+Rust `LOGGING` 记录须包含当前格式中明确的 `audit=true|false|unavailable` 和末尾存储
+ID 通道；亦兼容旧五字段 ID-only 记录（其 audit 结果仍为未知）。阶段记录必须按实际
+时间顺序且恰好一次到达 logging；畸形、未知、不完整或重新打开阶段的转录均拒绝。
+验证命令：`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`。
+
 
 The opt-in `association_trial.py --named-fruit-kat` report attaches validated
 startup getter rows to each synthetic stage, with a logical profile label, SHA-256
