@@ -2,7 +2,7 @@
 import unittest
 
 from paired_report import paired_report
-from producer_conversion import convert_native, convert_rust, discover_source
+from producer_conversion import bind_load_observations, convert_native, convert_rust, discover_source
 from test_paired_report import inventory
 
 
@@ -17,18 +17,16 @@ def bind_synthetic_load_receipts(rows, inv):
     """
     stages = inv["files"][0]["tests"][0]["stages"]
     profile = {"logical_profile": "fruit", "sha256": "fruit-profile"}
+    observations = []
     for row in rows:
-        # Test-only synthetic observed startup facts; legacy transcript formats
-        # do not claim to have measured these themselves.
-        row["startup_observations"] = [["ENGINE_STATE", "On"]]
         producer = row["producer"]
         declaration = stages[row["stage_ordinal"]]["load_identity"][producer]
-        row["transaction_association"] = {
-            "load_instance": declaration["load_instance"],
-            "profile_identity": profile,
+        observations.append({"path": row["path"], "sha256": row["sha256"], "ordinal": row["ordinal"],
+            "stage_ordinal": row["stage_ordinal"], "producer": producer,
+            "load_instance": declaration["load_instance"], "profile_identity": profile,
             "startup_observations": [["ENGINE_STATE", "On"]],
-        }
-    return rows
+            **({"registration_observation": [["log_callback", "registered"]]} if producer == "native" else {})})
+    return bind_load_observations(rows, observations)
 
 
 def native(ids):
@@ -67,6 +65,26 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_external_load_binding_is_positioned_fail_closed_and_keeps_legacy_unknown(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        rows = convert_rust(rust([[41], [42]]), discover_source(inv, "fruit.yaml", 0))
+        self.assertNotIn("startup_observations", rows[0])
+        bound = bind_synthetic_load_receipts(rows, inv)
+        self.assertEqual([r["stage_ordinal"] for r in bound], [0, 1])
+        self.assertEqual([r["actual_ordered_ids"] for r in bound], [[41], [42]])
+        observations = []
+        for row in rows:
+            observations.append({"path": row["path"], "sha256": row["sha256"], "ordinal": row["ordinal"],
+                "stage_ordinal": row["stage_ordinal"], "producer": "rust", "load_instance": "same-label",
+                "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"},
+                "startup_observations": [["ENGINE_STATE", "On"]]})
+        with self.assertRaises(ValueError): bind_load_observations(rows, observations[:1])
+        with self.assertRaises(ValueError): bind_load_observations(rows, observations + [observations[0]])
+        shifted = [dict(x, stage_ordinal=x["stage_ordinal"] + 1) for x in observations]
+        with self.assertRaises(ValueError): bind_load_observations(rows, shifted)
+
     def test_separate_declared_load_input_is_bound_by_full_stage_position(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
