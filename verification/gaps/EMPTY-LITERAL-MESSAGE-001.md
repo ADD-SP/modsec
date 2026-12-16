@@ -39,10 +39,11 @@ cargo test -p modsec --lib empty_literal_message_tests --locked
 
 At the original discovery revision `0acdfbdfdde1b8d40b93e702baa5019db800317f`,
 the raw-argument check ran before quote removal, so `msg:''` passed that check
-for both rule kinds. At fixed revision `5eba6c651386c4f9a69ee7a6b7500ade7e8039b2`,
-the regression has 2 passing tests and requires `LoadErrorKind::Syntax` for
-both. Reproduce the original behavior by checking out that SHA and running the
-same command; there was no retained pre-fix executable. The native tool is the
+for both rule kinds; this is confirmed by the original code, not a retained
+pre-fix executable run. To reproduce there, check out that SHA and run a public
+`Engine::load` consumer asserting the minimal rule is accepted. At fixed revision
+`5eba6c651386c4f9a69ee7a6b7500ade7e8039b2`, the permanent regression has 2
+passing tests and requires `LoadErrorKind::Syntax` for both. The native tool is the
 unmodified installed v3.0.17 public rules checker, version confirmed above;
 it rejects the identical SecRule physical config (exit 255, `Loaded -1 rules`,
 EOF syntax diagnostic). Its SecAction probe has the same load rejection. These

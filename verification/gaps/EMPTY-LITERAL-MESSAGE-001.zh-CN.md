@@ -29,11 +29,14 @@ modsec-rules-check /tmp/msg-empty.conf
 仓库根目录中的 Rust 复现命令：
 
 ```sh
-cargo test -p modsec --lib empty_literal_message_tests
+cargo test -p modsec --lib empty_literal_message_tests --locked
+cargo test -p modsec --test empty_message_behavior --locked
 ```
 
-可执行 Rust 消费者/回归源码：`crates/modsec/src/lib.rs` 中的 `empty_literal_message_tests` 模块。该测试通过公开 `Engine::load` API 检查拒绝 SecRule 和 SecAction，并检查普通非空、完整变量插值和混合插值消息仍可加载。当前测试结果：2 项通过，0 项失败。修复前两个规则均接受（由原始代码路径确认；未保留修复前二进制）。
+最小区分用例是上面的 SecRule 物理配置：唯一关键差异是 `msg:''`。SecAction 另用 `id:993202` 独立验证。原始 Rust 提交 `0acdfbdfdde1b8d40b93e702baa5019db800317f` 在移除引号前检查原始参数，因此两类声明都通过空值检查；这是原始代码确认的结果，并未保留修复前二进制。若需重现原始行为，可在该提交检出后通过公开 `Engine::load` 消费者断言此最小规则被接受。修复提交 `5eba6c651386c4f9a69ee7a6b7500ade7e8039b2` 上永久回归 2 项通过，并要求两种声明都返回 `LoadErrorKind::Syntax`。原版已安装公开规则检查器 `modsec-rules-check` 的版本由 pkg-config 确认为 3.0.17；两个物理配置分别均返回退出码 255、`Loaded -1 rules` 和 EOF 语法错误。以上是加载期结果，不是执行比较。
+
+可执行 Rust 消费者源码：`crates/modsec/src/lib.rs` 的 `empty_literal_message_tests` 通过公开 `Engine::load` 检查 SecRule 与 SecAction 拒绝，并覆盖裸非空、引号非空、完整变量和混合插值形式。`crates/modsec/tests/empty_message_behavior.rs` 使用公开 API 验证运行时展开为空仍可加载且观测为空、`log` 保留消息而 `nolog` 不产生记录、重复 `msg` 更新保留最后值。两个测试目标各为 2 项通过。这里的运行时空值沿用已有缺失变量展开结果；没有改变或主张其语义。
 
 ## 边界
 
-该修改利用现有生成式动作解析器去除外层引号后的消息内容进行校验，不识别规则 ID 或夹具文本。非空字面量和插值语法保持可用。SecRule 与 SecAction 分别对照同一原版工具探测，因此空字面量拒绝一致。未加引号的空操作数 `msg:` 仍是解析错误。本次探测未独立对照重复元数据更新、nolog/log 效果、运行时插值为空、目标更新交互或文件来源，本文不对这些行为作兼容性结论。既有更新解析和末尾动作标点恢复未改动。
+该修改利用现有生成式动作解析器去除外层引号后的消息内容进行校验，不识别规则 ID 或夹具文本。非空字面量和插值语法保持可用。SecRule 与 SecAction 分别对照同一原版工具探测。未加引号的空操作数 `msg:` 仍是解析错误。未对照尾随/非最终位置、内存/文件来源或 SecAction 执行，因此不主张这些方面的兼容性。既有更新解析、裸更新操作数和末尾动作标点恢复未改动。
