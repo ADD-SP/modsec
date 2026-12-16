@@ -425,6 +425,46 @@ fn keyed_projection_rejects_multiple_selected_values_with_typed_cause() {
     );
 }
 
+#[test]
+fn assignment_keyed_projection_matches_case_insensitively_and_rejects_duplicates() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register(
+            "FRUIT",
+            KeyedValues(vec![keyed_value(Some(b"pear"), b"guava")]),
+        )
+        .unwrap();
+    let rules = Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175209,phase:1,pass,setvar:tx.selected=%{FRUIT:PEAR}\"", &config).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("selected").unwrap(), Some(&b"guava"[..]));
+
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register(
+            "FRUIT",
+            KeyedValues(vec![
+                keyed_value(Some(b"pear"), b"guava"),
+                keyed_value(Some(b"PEAR"), b"mango"),
+            ]),
+        )
+        .unwrap();
+    let rules = Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175210,phase:1,pass,setvar:tx.selected=%{FRUIT:PEAR}\"", &config).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    let modsec::TransactionError::Variable(error) = error else {
+        panic!("unexpected error: {error:?}")
+    };
+    assert!(
+        error
+            .source()
+            .unwrap()
+            .is::<modsec::RegisteredLogdataShapeError>()
+    );
+}
+
 #[derive(Debug)]
 struct DotSelector;
 impl Variable for DotSelector {
