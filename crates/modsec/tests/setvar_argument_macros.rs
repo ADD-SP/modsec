@@ -168,6 +168,31 @@ fn combined_keyed_assignment_prefers_form_and_is_available_to_later_predicate() 
 }
 
 #[test]
+fn retained_logdata_combined_key_prefers_query_without_changing_message_or_tx() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:91309,phase:1,pass,log,msg:'%{ARGS:fruit}',logdata:'%{ARGS:fruit}',setvar:TX.fruit=%{ARGS:fruit}\"\n",
+        ))
+        .unwrap();
+    let query = [Argument {
+        name: b"fruit",
+        value: b"guava",
+    }];
+    let form = [Argument {
+        name: b"fruit",
+        value: b"lychee",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/").with_argument_sources(Some(&query), Some(&form)),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("lychee"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("guava"));
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"lychee".as_slice()));
+}
+
+#[test]
 fn combined_argument_size_scalar_assignment_is_byte_count_and_transaction_local() {
     let rules = Engine
         .load(concat!(
