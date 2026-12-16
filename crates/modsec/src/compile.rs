@@ -1628,6 +1628,7 @@ pub(super) fn compile(
                 let actionless = actions.trim().is_empty();
                 omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
                 let mut terminal_message = None;
+                let mut terminal_tag = None;
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
@@ -1644,7 +1645,20 @@ pub(super) fn compile(
                                     terminal_message = Some(message);
                                     parsed
                                 }
-                                None => return Err(LoadError::new(line, "invalid action list")),
+                                None => match crate::action_list::parse_terminal_tag(
+                                    &actions,
+                                    &terminal_physical_ending,
+                                )
+                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                                {
+                                    Some((parsed, tag)) => {
+                                        terminal_tag = Some(tag);
+                                        parsed
+                                    }
+                                    None => {
+                                        return Err(LoadError::new(line, "invalid action list"));
+                                    }
+                                },
                             }
                         }
                         Err(_) => return Err(LoadError::new(line, "invalid action list")),
@@ -2331,6 +2345,9 @@ pub(super) fn compile(
                             ));
                         }
                     }
+                }
+                if let Some(tag) = terminal_tag {
+                    tags.push(tag);
                 }
                 let explicit_id = id.is_some();
                 let id = match id {

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B=$(cd "$(dirname "$0")" && pwd)
+W=/workspace
+if test -n "${CHECKOUT:-}"; then W=$CHECKOUT; fi
+HEAD=6b512c948d355bd25a258a48ea057a4b70988f99
+BASE=80dbd44d69ce917f379a0a4b1d8695a44581f63b
+test "$(git -C "$W" rev-parse HEAD)" = "$HEAD"
+mkdir -p "$B"/{raw,provenance}
+T=$(mktemp -d /tmp/t1943-build.XXXXXX)
+printf '%s\n' "$T" > "$B/provenance/temporary-build-path.txt"
+{
+ printf 'head '; git -C "$W" rev-parse HEAD
+ printf 'base '; git -C "$W" rev-parse "$BASE"
+ git -C "$W" status --porcelain
+ rustc --version; cargo --version; g++ --version | head -1
+ pkg-config --modversion modsecurity
+ pkg-config --cflags --libs modsecurity
+ sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3.0.17
+ sha256sum /usr/local/include/modsecurity/{modsecurity.h,rules_set.h,transaction.h,rule_message.h}
+ printf 'build settings: clean scratch; RUSTFLAGS=-D warnings; CARGO_TARGET_DIR unique; locked; LD_LIBRARY_PATH=/usr/local/lib; no native modifications\n'
+} > "$B/provenance/versions.txt"
+cp "$W/Cargo.lock" "$B/provenance/Cargo.lock"
+python3 "$B/src/generate.py" > "$B/raw/generate.stdout"
+find "$B/inputs" -type f -print0 | sort -z | xargs -0 sha256sum > "$B/provenance/inputs-before.sha256"
+g++ -std=c++17 "$B/src/native.cpp" $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o "$T/native" > "$B/raw/native-build.stdout" 2> "$B/raw/native-build.stderr"
+echo 'native build exit=0' >> "$B/raw/status.txt"
+LD_LIBRARY_PATH=/usr/local/lib "$T/native" "$B/manifest.txt" > "$B/raw/native.stdout" 2> "$B/raw/native.stderr"
+echo 'native run exit=0' >> "$B/raw/status.txt"
+mkdir -p "$T/head" "$T/base"
+git -C "$W" archive "$HEAD" | tar -x -C "$T/head"
+git -C "$W" archive "$BASE" | tar -x -C "$T/base"
+for rev in head base; do
+ mkdir -p "$T/$rev/crates/modsec/examples"
+ cp "$B/src/client.rs" "$T/$rev/crates/modsec/examples/t1943_pair.rs"
+ (cd "$T/$rev"; RUSTFLAGS='-D warnings' CARGO_TARGET_DIR="$T/target-$rev" cargo build --locked -p modsec --example t1943_pair) > "$B/raw/$rev-build.stdout" 2> "$B/raw/$rev-build.stderr"
+ echo "$rev build exit=0" >> "$B/raw/status.txt"
+ "$T/target-$rev/debug/examples/t1943_pair" "$B/manifest.txt" > "$B/raw/$rev.stdout" 2> "$B/raw/$rev.stderr"
+ echo "$rev run exit=0" >> "$B/raw/status.txt"
+done
+sha256sum -c "$B/provenance/inputs-before.sha256" > "$B/raw/inputs-unchanged.stdout"
+echo 'input hash check exit=0' >> "$B/raw/status.txt"
+# Temporary compiled binaries and full product copies deliberately stay outside the evidence bundle.

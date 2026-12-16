@@ -1,0 +1,9 @@
+Measured current author source: checkpoint e97275639d64a6eea32b18c3256a0210b16f6262 (source unchanged by later documentation-only commit).
+Reference: locally installed unmodified ModSecurity v3.0.17; source archive SHA-256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50; libmodsecurity.so.3.0.17 SHA-256 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0.
+Build settings: C++17; pkg-config modsecurity 3.0.17; -Wl,-rpath,/usr/local/lib; Rust RUSTFLAGS=-D warnings, Cargo.lock, isolated CARGO_TARGET_DIR=/tmp/t1943-post/target; LD_LIBRARY_PATH=/usr/local/lib. The C++ adapter and Rust public-API adapter sources are preserved in ../source/.
+Commands, executed individually (not via an archived helper script):
+  g++ -std=c++17 /tmp/t1943-post/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/t1943-post/native
+  LD_LIBRARY_PATH=/usr/local/lib /tmp/t1943-post/native /tmp/t1943-post/manifest.txt
+  RUSTFLAGS='-D warnings' CARGO_TARGET_DIR=/tmp/t1943-post/target cargo build --locked -p modsec --example t1943_pair
+  /tmp/t1943-post/target/debug/examples/t1943_pair /tmp/t1943-post/manifest.txt
+Manifest enumerated the 51 configurations in manifest.txt plus two in supplement-manifest.txt, mapping each to the identical physical root.conf and PATCH hit selector. Raw manifest is preserved. Both clients freshly built from source; no archived executable was run.
