@@ -147,7 +147,7 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
 }
 
 #[test]
-fn dotted_rule_logdata_assignment_keeps_missing_match_strict() {
+fn secaction_missing_match_logdata_assignment_continues() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -156,12 +156,8 @@ fn dotted_rule_logdata_assignment_keeps_missing_match_strict() {
         .unwrap();
 
     let mut tx = rules.transaction(Request::new("GET"));
-    let error = tx.process_request_headers().unwrap_err();
-    assert!(
-        error
-            .to_string()
-            .contains("missing TX variable `MATCHED_VAR`")
-    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
 }
 
 #[test]
