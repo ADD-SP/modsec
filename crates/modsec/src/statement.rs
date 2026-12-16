@@ -115,6 +115,13 @@ peg::parser! {
     grammar statement() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
+        // Metadata action values are sometimes emitted without the inner
+        // single quotes (for example `msg:fruit`). Keep this admission within
+        // the outer action-list field; semantic support is checked later.
+        rule bare_metadata_action() =
+            ("msg:" / "MSG:" / "Msg:" / "tag:" / "TAG:" / "Tag:")
+            (!['#'] [_])*
+        rule action_field() = quoted() / bare_metadata_action()
         // A target field may be a single double-quoted list. Its own
         // delimiters belong to this envelope; separators are parsed later.
         rule target_field() = quoted() / (!ws() [_])+
@@ -209,7 +216,7 @@ peg::parser! {
         pub rule action_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateActionById" ws() id_start:position!()
             digits:$(['0'..='9']+) id_end:position!() ws()
-            action_start:position!() quoted() action_end:position!() ws0() ![_]
+            action_start:position!() action_field() action_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, action_start, action_end) }
     }
 }
@@ -401,16 +408,38 @@ pub fn parse_msg_target_update(source: &str) -> Result<RuleMsgTargetUpdate<'_>, 
 
 /// Parse a generated-grammar `SecRuleUpdateActionById` statement.
 pub fn parse_action_update(source: &str) -> Result<RuleActionUpdate<'_>, ParseError> {
+    parse_action_update_with_boundary(source, true)
+}
+
+pub(crate) fn parse_action_update_with_boundary(
+    source: &str,
+    at_physical_eof: bool,
+) -> Result<RuleActionUpdate<'_>, ParseError> {
+    // Give the generated parser the physical record terminator when this is
+    // the final record. Bare metadata values in the native grammar consume
+    // that terminator as part of their operand; it must remain distinct from
+    // a logical statement boundary (where a following declaration exists).
+    let terminated;
+    let input = if at_physical_eof {
+        terminated = format!("{source}\n");
+        terminated.as_str()
+    } else {
+        source
+    };
     let (id_start, id_end, action_start, action_end) =
-        statement::action_update(source).map_err(|e| ParseError {
-            offset: parser_byte_offset(source, e.location.column),
+        statement::action_update(input).map_err(|e| ParseError {
+            offset: parser_byte_offset(input, e.location.column).min(source.len()),
         })?;
+    let action = &source[action_start..action_end.min(source.len())];
+    if !at_physical_eof && !action.starts_with('"') {
+        return Err(ParseError { offset: action_end });
+    }
     let rule_id = source[id_start..id_end]
         .parse()
         .map_err(|_| ParseError { offset: id_start })?;
     Ok(RuleActionUpdate {
         rule_id,
-        actions: &source[action_start..action_end],
+        actions: action,
     })
 }
 
