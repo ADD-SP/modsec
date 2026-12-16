@@ -1,0 +1,6 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	3
+PHASE	two	1	1	1
+MESSAGE	two	71120	direct	n=REQUEST_HEADERS:X-Pear-Basket;v=Quince
+MESSAGE	two	71121	reader	n=TX:fruitn;v=REQUEST_HEADERS:X-Pear-Basket
+MESSAGE	two	71122	reader	n=TX:fruitv;v=Quince
