@@ -1532,28 +1532,39 @@ pub(super) fn request_headers(
                             })
                     };
                     let bytes = count.to_string().into_bytes();
-                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
+                    let rounds = if multi_match {
+                        crate::transformations::prepared_transformation_rounds_with_map(
+                            &bytes,
+                            transformations,
+                            unicode_map,
+                        )
+                        .map_err(crate::extension::TransformationFailure::into_transaction_error)?
+                    } else {
+                        vec![apply_rule_transformations(&bytes, transformations, None)?.into_owned()]
+                    };
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let matched = match operator {
-                        MethodOperator::UnconditionalMatch => true,
-                        MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
-                        MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
-                        MethodOperator::Regex { regex, negated, .. } => {
-                            // Request-count regex uses the same outer
-                            // condition negation as the other operators.
-                            let _ = negated;
-                            regex.is_match(&transformed)?
-                        }
-                        _ => false,
-                    };
+                    let mut matched = false;
+                    for transformed in &rounds {
+                        let current = match operator {
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::Numeric(operator) => operator.evaluate(transformed, &rhs),
+                            MethodOperator::String(operator) => operator.evaluate(transformed, &rhs),
+                            MethodOperator::Regex { regex, negated, .. } => {
+                                let _ = negated;
+                                regex.is_match(transformed)?
+                            }
+                            _ => false,
+                        };
+                        matched |= current;
+                    }
                     let yes = crate::operators::negate(matched, *negated);
                     (
                         yes,
-                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                        Some((rounds.last().cloned().unwrap_or_default(), selector.as_bytes().to_vec())),
                     )
                 }
                 RuleCondition::IpValue {

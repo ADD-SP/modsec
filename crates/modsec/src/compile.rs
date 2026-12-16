@@ -2690,10 +2690,12 @@ pub(super) fn compile(
                         condition,
                         RuleCondition::RequestVariables { .. } | RuleCondition::TxValue { .. }
                     )
+                    && !matches!(&condition, RuleCondition::RequestCount { selector, .. }
+                        if selector.eq_ignore_ascii_case("ARGS_GET") || selector.eq_ignore_ascii_case("ARGS_POST"))
                 {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable and scalar TX conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions, plus ARGS_GET/ARGS_POST count conditions",
                     ));
                 }
                 if effective_deny && redirect_path.is_some() {
