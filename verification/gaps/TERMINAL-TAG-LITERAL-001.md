@@ -16,3 +16,17 @@ SecRule REQUEST_METHOD \
 - Designer paired evidence: artifact `c6a07476-6ed1-41fe-9caf-b27cebc3a87c` is preserved under `verification/gaps/terminal-tag-literal-001/`. The measured run had 53 configurations/119 files: freshly compiled native v3.0.17 accepted 53/53; the author head accepted 45/53, with the eight differences listed in `summary.json` (six prior-sibling ending combinations and two direct earlier-tag prefixes). Among shared accepts, ordered retained labels agreed; exact input bytes, raw output, commands, provenance and source are preserved. The original was byte-recreated and matched native and author-head acceptance. This is participating-designer evidence, not independent review or a broad compatibility claim.
 - Follow-up regression: after the parser fix, `cargo test -p modsec --test rule_origin --locked` ran 11 tests successfully, including a fresh `Engine.load_file` pass through all 53 measured configurations and retained-order/fresh-transaction checks for one and two earlier closed tags. This replays only the Rust side from current source; it is not a new paired native run, nor independently validates every previously measured retained field. The original native observations remain attributed to the designer measurement and #937 comment 7780515251.
 - Limits: does not establish equivalence for other action forms, whitespace/escaped/quoted label variations, joined-file suffix behavior, all loader errors, or complete v3.0.17 compatibility. No unsafe or FFI production objects changed; §6.4 affected-object inventory is empty.
+
+## Current checkpoint checks
+
+Current implementation checkpoint: `e97275639d64a6eea32b18c3256a0210b16f6262`.
+
+- `cargo test -p modsec --test rule_origin --locked`: 11 passed, including the measured 53-file load replay and prefix-order/fresh-transaction regression.
+- `cargo test -p modsec --lib --locked`: 270 passed.
+- `cargo test -p modsec --test final_unterminated_continued_action --locked`: 15 passed; retains the prior continued-message control and existing continuation coverage.
+- `cargo test -p modsec --test transaction_readback --locked`: 13 passed (related public metadata/readback surface).
+- `cargo build -p modsec --locked`: passed.
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: passed.
+- `cargo +nightly fmt --all -- --check`: passed after formatting-only commit `e9727563`.
+
+These are author-side checks, not independent review or new native parity measurements. No production unsafe/FFI object changed.
