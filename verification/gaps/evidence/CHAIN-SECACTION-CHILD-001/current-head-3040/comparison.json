@@ -1,0 +1,382 @@
+{
+  "transactions": {
+    "before": 70,
+    "after": 154
+  },
+  "fixtures": {
+    "child-id": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [
+          "load acceptance"
+        ],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/child-id.conf\", source: LoadError { line: 1, message: \"unterminated rule chain\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            3,
+            0
+          ],
+          [
+            918704,
+            5,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "child-phase": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [
+          "load acceptance"
+        ],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/child-phase.conf\", source: LoadError { line: 4, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            3,
+            0
+          ],
+          [
+            918704,
+            5,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "invalid-orphan": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/invalid-orphan.conf\", source: LoadError { line: 2, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/invalid-orphan.conf\", source: LoadError { line: 2, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      }
+    },
+    "invalid-pass": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/invalid-pass.conf\", source: LoadError { line: 4, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/invalid-pass.conf\", source: LoadError { line: 4, message: \"disruptive action is not allowed on a chain continuation\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      }
+    },
+    "named-completed": {
+      "before": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            4,
+            0
+          ],
+          [
+            918704,
+            6,
+            0
+          ]
+        ],
+        "typed_error": null
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            4,
+            0
+          ],
+          [
+            918704,
+            6,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "named-one-action": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [
+          "load acceptance"
+        ],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/named-one-action.conf\", source: LoadError { line: 4, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            3,
+            0
+          ],
+          [
+            918704,
+            6,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "named-tail-only": {
+      "before": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            3,
+            0
+          ],
+          [
+            918704,
+            4,
+            0
+          ]
+        ],
+        "typed_error": null
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            3,
+            0
+          ],
+          [
+            918704,
+            4,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "named-three-links": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [
+          "load acceptance"
+        ],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/named-three-links.conf\", source: LoadError { line: 4, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            3,
+            0
+          ],
+          [
+            918703,
+            5,
+            0
+          ],
+          [
+            918704,
+            8,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "named-two-actions": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [
+          "load acceptance"
+        ],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/named-two-actions.conf\", source: LoadError { line: 5, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            918702,
+            3,
+            0
+          ],
+          [
+            918703,
+            4,
+            0
+          ],
+          [
+            918704,
+            7,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "ordinary-default-phase": {
+      "before": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [],
+        "typed_error": null
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [],
+        "typed_error": null
+      }
+    },
+    "public-original": {
+      "before": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            976901,
+            3,
+            0
+          ]
+        ],
+        "typed_error": null
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            976901,
+            3,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "public-reconstructed-child-after-action": {
+      "before": {
+        "accepted": false,
+        "transactions_per_mode": 0,
+        "behavior_differences": [
+          "load acceptance"
+        ],
+        "message_line_differences": [],
+        "typed_error": "RuleAt { path: \"/tmp/t1751-pair/native1751/fixtures/public-reconstructed-child-after-action.conf\", source: LoadError { line: 4, message: \"missing id\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }"
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            917422,
+            3,
+            0
+          ],
+          [
+            917423,
+            5,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    },
+    "public-two-tail": {
+      "before": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            917422,
+            3,
+            0
+          ],
+          [
+            917423,
+            4,
+            0
+          ]
+        ],
+        "typed_error": null
+      },
+      "after": {
+        "accepted": true,
+        "transactions_per_mode": 7,
+        "behavior_differences": [],
+        "message_line_differences": [
+          [
+            917422,
+            3,
+            0
+          ],
+          [
+            917423,
+            4,
+            0
+          ]
+        ],
+        "typed_error": null
+      }
+    }
+  }
+}

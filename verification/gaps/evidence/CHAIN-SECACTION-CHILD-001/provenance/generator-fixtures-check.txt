@@ -1,0 +1,13 @@
+fixtures/child-id.conf: OK
+fixtures/child-phase.conf: OK
+fixtures/invalid-orphan.conf: OK
+fixtures/invalid-pass.conf: OK
+fixtures/named-completed.conf: OK
+fixtures/named-one-action.conf: OK
+fixtures/named-tail-only.conf: OK
+fixtures/named-three-links.conf: OK
+fixtures/named-two-actions.conf: OK
+fixtures/ordinary-default-phase.conf: OK
+fixtures/public-original.conf: OK
+fixtures/public-reconstructed-child-after-action.conf: OK
+fixtures/public-two-tail.conf: OK

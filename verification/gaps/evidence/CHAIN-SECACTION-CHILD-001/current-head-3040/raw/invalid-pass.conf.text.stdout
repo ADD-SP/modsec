@@ -1,0 +1,3 @@
+mode=text config=/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/invalid-pass.conf inputs=/tmp/t1751-inspect-2/t1751-pair/native1751/inputs.tsv
+load=-1 error=[/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/invalid-pass.conf: line 4: disruptive action is not allowed on a chain continuation]
+typed_error=RuleAt { path: "/tmp/t1751-inspect-2/t1751-pair/native1751/fixtures/invalid-pass.conf", source: LoadError { line: 4, message: "disruptive action is not allowed on a chain continuation", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }
