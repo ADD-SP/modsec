@@ -1,0 +1,2 @@
+    Checking modsec v0.1.0 (/tmp/t1762-supplement/checkout/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
