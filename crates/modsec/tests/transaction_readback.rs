@@ -582,3 +582,32 @@ fn readback_keeps_explicit_query_source_precedence_after_phase_one() {
         b"host"
     );
 }
+
+#[test]
+fn whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes() {
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:181801,phase:1,pass,nolog,setvar:TX.Fruit=apple\"\nSecAction \"id:181802,phase:2,pass,nolog,setvar:TX.fruit=pear\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.readback(b"TX").unwrap(), Some(vec![]));
+    tx.tx_set("blank", b"").unwrap();
+    tx.tx_set("Mixed", &[0xff, 0, b'x']).unwrap();
+    tx.tx_set("mixed", b"new").unwrap();
+    tx.process_request_headers().unwrap();
+    let all = tx.readback(b"tX").unwrap().unwrap();
+    assert_eq!(
+        all.iter().map(|v| v.key.unwrap()).collect::<Vec<_>>(),
+        [b"blank".as_slice(), b"fruit", b"mixed"]
+    );
+    assert_eq!(
+        all.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"".as_slice(), b"apple", b"new"]
+    );
+    assert_eq!(tx.tx_get("MIXED").unwrap(), Some(b"new".as_slice()));
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(
+        tx.readback(b"TX:FRUIT").unwrap().unwrap()[0].bytes.as_ref(),
+        b"pear"
+    );
+    let fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.readback(b"TX").unwrap(), Some(vec![]));
+}

@@ -4841,6 +4841,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
+    /// Bare `TX` returns every currently assigned label as keyed values in
+    /// normalized ASCII case-insensitive key order. Keys are lowercase normalized
+    /// bytes; overwriting a key replaces its value. Keyed `TX:name` remains an
+    /// unkeyed single-value lookup.
     /// A supported but unavailable selector returns `None`; an available empty
     /// collection returns `Some(vec![])`. Response headers are available only
     /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
@@ -4914,12 +4918,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 bytes: std::borrow::Cow::Borrowed(value),
             }]));
         }
-        if upper == b"TX" || upper.starts_with(b"TX:") {
-            let key = if upper == b"TX" {
-                b"".as_slice()
-            } else {
-                &selector[3..]
-            };
+        if upper == b"TX" {
+            return Ok(Some(
+                self.state
+                    .entries()
+                    .map(|(name, bytes)| VariableValue {
+                        key: Some(name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(bytes),
+                    })
+                    .collect(),
+            ));
+        }
+        if upper.starts_with(b"TX:") {
+            let key = &selector[3..];
             let name = std::str::from_utf8(key)
                 .map_err(|_| TransactionReadError::UnsupportedSelector(selector.to_vec()))?;
             let value = self
