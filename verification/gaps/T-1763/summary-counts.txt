@@ -1,0 +1,1 @@
+configs=18 transactions=72 retained=244 callbacks=244; all 360 phase calls returned 1; all exit statuses 0, stderr empty. Each complete ordered retained projection equals its callback projection.
