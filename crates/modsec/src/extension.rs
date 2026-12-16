@@ -814,19 +814,19 @@ impl<'a> ActionContext<'a> {
         let name = name.as_ref();
         if let Some(extension) = self.extension.as_deref_mut() {
             extension.set_values(name, values);
-            if let Some((observer, transaction_id, phase)) = self.observation {
-                if let Some(values) = self.extension.as_deref().and_then(|e| e.values(name)) {
-                    let event = crate::ExtensionValuesObservation {
-                        transaction_id,
-                        phase,
-                        rule_id: self.rule_id,
-                        name,
-                        values,
-                    };
-                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        observer.on_extension_values(event)
-                    }));
-                }
+            if let Some((observer, transaction_id, phase)) = self.observation
+                && let Some(values) = self.extension.as_deref().and_then(|e| e.values(name))
+            {
+                let event = crate::ExtensionValuesObservation {
+                    transaction_id,
+                    phase,
+                    rule_id: self.rule_id,
+                    name,
+                    values,
+                };
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_extension_values(event)
+                }));
             }
         }
     }
