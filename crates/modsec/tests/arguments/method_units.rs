@@ -550,15 +550,15 @@ fn named_query_text_units_match_trimmed_lowercase_values_in_order() {
         .load_method_sources(&[
             ConfigSource::new(
                 "mode.conf",
-                include_str!("../../../verification/argument-text-units/mode.conf"),
+                include_str!("../../../../verification/argument-text-units/mode.conf"),
             ),
             ConfigSource::new(
                 "pear.conf",
-                include_str!("../../../verification/argument-text-units/pear.conf"),
+                include_str!("../../../../verification/argument-text-units/pear.conf"),
             ),
             ConfigSource::new(
                 "miss.conf",
-                include_str!("../../../verification/argument-text-units/miss.conf"),
+                include_str!("../../../../verification/argument-text-units/miss.conf"),
             ),
         ])
         .unwrap();

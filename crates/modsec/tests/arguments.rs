@@ -1,0 +1,15 @@
+//! Argument and method conversion integration tests.
+
+#[path = "arguments/args_names_json_probe.rs"]
+mod args_names_json_probe;
+#[path = "arguments/args_names_text_macro.rs"]
+mod args_names_text_macro;
+#[path = "arguments/json_args_membership.rs"]
+mod json_args_membership;
+#[path = "arguments/json_argument_limit.rs"]
+mod json_argument_limit;
+#[path = "arguments/keyword_case.rs"]
+mod keyword_case;
+
+#[path = "arguments/method_units.rs"]
+mod method_units;
