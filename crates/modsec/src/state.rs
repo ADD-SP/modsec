@@ -952,6 +952,19 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // Native message/logdata interpolation expands an unavailable
+            // response content length to empty; ordinary rule-target lookup
+            // retains its unavailable (no values) semantics.
+            if reference.eq_ignore_ascii_case("RESPONSE_CONTENT_LENGTH") {
+                if let Some(length) = request
+                    .and_then(crate::Request::response_body_for_content_length)
+                    .map(|body| body.len())
+                {
+                    output.extend_from_slice(length.to_string().as_bytes());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // In message/logdata interpolation, an unavailable response-body
             // view is an empty value. This is distinct from rule-target
             // resolution, where an unavailable body has no values to match.
