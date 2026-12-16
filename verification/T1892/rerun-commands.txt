@@ -5,3 +5,12 @@ g++ -std=c++17 verification/T1892/client.cpp $(pkg-config --cflags --libs modsec
 /tmp/t1892-native verification/T1892 > verification/T1892/native-current.txt 2>&1
 cargo run --locked -p modsec --example t1892_measure -- verification/T1892 > verification/T1892/rust-current.txt 2> verification/T1892/rust-build-current.txt
 python3 verification/T1892/compare-current.py verification/T1892 > verification/T1892/summary-current.txt
+
+# Conditional-zero follow-up (same committed fixture files on both sides).
+g++ -std=c++17 verification/T1892/client.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1892-native
+/tmp/t1892-native verification/T1892 > verification/T1892/native-after.txt 2>&1
+cargo run --locked -p modsec --example t1892_measure -- verification/T1892 > verification/T1892/rust-after.txt 2> verification/T1892/rust-after-build.txt
+# The comparator reads native-current.txt/rust-current.txt; copy captured outputs before replaying it.
+cp verification/T1892/native-after.txt verification/T1892/native-current.txt
+cp verification/T1892/rust-after.txt verification/T1892/rust-current.txt
+python3 verification/T1892/compare-current.py verification/T1892 > verification/T1892/summary-after.txt

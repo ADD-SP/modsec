@@ -1,0 +1,15 @@
+noid_0 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["apple", ""], ["banana", ""], ["cherry", ""], ["readback", "cherry"], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+noid_1 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["banana", ""], ["cherry", ""], ["readback", "cherry"], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+noid_2 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["cherry", ""], ["readback", "cherry"], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+noid_8 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+noid_pear BOTH REJECT
+id_0 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["apple", ""], ["banana", ""], ["cherry", ""], ["readback", "cherry"], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+id_1 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["banana", ""], ["cherry", ""], ["readback", "cherry"], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+id_2 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["cherry", ""], ["readback", "cherry"], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+id_8 MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+id_pear BOTH REJECT
+noid_end MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+id_end MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
+conditional_control MATCH x2 [["", ""], ["fruit-pear", ""], ["fruit-kiwi", ""], ["final-readback", "kiwi"]]
+conditional_zero MATCH x2 [["fruit-longan", ""], ["fruit-readback", "longan"]]
+PASS: 14 admission comparisons; 28 paired ordered observations. Fresh repeat equality; Rust direct TXGET agrees with final native logdata.
