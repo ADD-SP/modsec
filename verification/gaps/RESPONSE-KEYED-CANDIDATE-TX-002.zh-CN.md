@@ -55,3 +55,7 @@ cargo run --locked -p modsec --example probe795 -- verification/gaps/RESPONSE-KE
 ## 集成检出精确复跑（2026-12-16）
 
 在集成检出 `6bd596c20f38cf968fd37d814191c10106fb0e36` 上，从 `verification/t1532-keyed-response/rust-matrix-client.rs` 编译配对 Rust 矩阵客户端：复制到 `crates/modsec/examples/t1532_pair_tmp.rs` 后执行 `cargo build --locked -p modsec --example t1532_pair_tmp`。客户端使用完全相同的 `verification/t1532-keyed-response/native/cases.tsv` 和八个未改 `.conf` 文件。使用 `pkg-config --cflags --libs modsecurity` 新构建仓库内 C++17 `native.cpp`，其运行输出逐字节复现所有已检入 native 输出，运行时报告 ModSecurity v3.0.17。Rust 与原版的确定性规则消息序列在八种配置中均一致（每配置 29 条消息，覆盖 48 个事务）：包括保留的直接名称/值、phase 3 与 phase 5 的 TX 轨迹/标签/值、命中数及 phase-5 计数读取器。相同物理输入分别使用 Basket|Peach 和 Peach|Basket 选择器，并分别测试正向与反向物理顺序。该作者自测仅确认此集成端点上的这些夹具，不推及夹具以外的排序语义，不覆盖 Open A，也不属于独立审查。
+
+### 单独记录的直接保留上下文观测
+
+在精确对照端点 `8ca5d540dd1ebc49a50ff3388eab764801820fed`，Designer agent-3716 的配对公共客户端报告 `cf42615a-0732-40f3-a04e-f3a474634c00` 和原始证据包 `e6f2580b-8fbb-442b-af18-e834652456a8` 覆盖相同八种配置的 48 个事务。其中 phase-3/phase-5 TX 摘要、复制标签/值、命中数和后续计数读取器与原版 48/48 一致；直接保留的候选 message/data 仅 28/48 一致（20/48 不同）。例如 Basket|Peach 正向物理输入时，原版直接上下文为 `X-Peach/pear`，Rust 为 `X-Basket/plum`，但 TX 轨迹和最终标签一致；Peach|Basket 时直接关联相反。这是独立的直接保留 MATCHED_VAR 上下文观测，不是 TX 重放差异。上文较晚的精确集成配对复跑在其自身端点报告直接上下文与 TX 均 48/48 一致。不得混淆不同端点，也不得推断超出实测夹具的行为。
