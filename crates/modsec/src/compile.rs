@@ -1012,6 +1012,7 @@ pub(super) fn compile(
                 let mut updated_tags = Vec::new();
                 let mut logdata = None;
                 let mut updated_log = None;
+                let mut updated_setvars = Vec::new();
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -1071,6 +1072,37 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
                         updated_tags.push(format!("{tag}{ending}"));
+                    } else if entry.name.eq_ignore_ascii_case("setvar")
+                        || entry
+                            .name
+                            .get(..7)
+                            .is_some_and(|p| p.eq_ignore_ascii_case("setvar:"))
+                    {
+                        // Action updates compile ordinary literal TX assignments through
+                        // the same runtime action path as declared actions. Other setvar
+                        // namespaces/expressions remain outside this supported increment.
+                        let raw = if entry.name.eq_ignore_ascii_case("setvar") {
+                            entry.argument.unwrap_or("")
+                        } else {
+                            &entry.name[7..]
+                        };
+                        let raw = strip_matching_action_quotes(raw);
+                        let normalized = format!("setvar:{raw}");
+                        if !normalized
+                            .get(..10)
+                            .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
+                            || !raw.contains('=')
+                            || raw.ends_with('=')
+                            || ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or invalid action-update setvar",
+                            ));
+                        }
+                        updated_setvars.push(RuleAction::SetVar {
+                            expression: normalized.into_bytes(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1087,6 +1119,7 @@ pub(super) fn compile(
                     updated_tags,
                     logdata,
                     updated_log,
+                    updated_setvars,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -2981,8 +3014,17 @@ pub(super) fn compile(
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
-        action_updates
+    for (
+        rule_id,
+        transformations,
+        reset_transformations,
+        message,
+        severity,
+        tags,
+        logdata,
+        log,
+        setvars,
+    ) in action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
@@ -3019,6 +3061,8 @@ pub(super) fn compile(
                     rule.action_update_logdata = Some(logdata);
                 }
             }
+            // Native applies updated actions after the rule's original actions.
+            rule.actions.extend(setvars);
         }
     }
     for rule in &mut rules {
