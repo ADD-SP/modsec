@@ -3407,12 +3407,12 @@ fn json_no_files_limit_retains_measured_error_message_without_changing_parser_po
         "SecRequestBodyNoFilesLimit 16\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:98124,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
         "SecRule REQBODY_ERROR \"@eq 1\" \"id:98125,phase:2,pass,log,msg:'body error',logdata:%{REQBODY_ERROR_MSG}\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:98126,phase:2,pass,log,msg:'processor snapshot',logdata:'%{REQBODY_PROCESSOR}|%{REQBODY_PROCESSOR_ERROR}'\"\n",
     )).unwrap();
     let headers = [Header {
         name: b"Content-Type",
         value: b"application/json",
     }];
-    let limit_message = b"Request body excluding files is bigger than the maximum expected.";
     for (body, is_over) in [
         (br#"{"fruit":"pear"}"#.as_slice(), false),
         (br#"{"fruit":"peach"}"#, true),
@@ -3426,19 +3426,29 @@ fn json_no_files_limit_retains_measured_error_message_without_changing_parser_po
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.request_body_error(), is_over);
         assert_eq!(
+            tx.messages()
+                .iter()
+                .find(|m| m.rule_id == 98126)
+                .map(|m| m.logdata.as_deref()),
+            Some(Some(if is_over { "JSON|" } else { "JSON|0" }))
+        );
+        assert_eq!(
             tx.request_body_error_message(),
             is_over.then_some("Request body excluding files is bigger than the maximum expected.")
         );
         let message = tx.messages().iter().find(|m| m.rule_id == 98125);
         assert_eq!(message.is_some(), is_over);
         if is_over {
-            assert_eq!(tx.message_logdata_bytes(0), Some(limit_message.as_slice()));
+            assert_eq!(
+                message.and_then(|m| m.logdata.as_deref()),
+                Some("Request body excluding files is bigger than the maximum expected.")
+            );
             assert!(
                 tx.request_body_arguments()
                     .is_none_or(|args| args.is_empty())
             );
         } else {
-            assert!(tx.message_logdata_bytes(0).is_none());
+            assert!(message.is_none());
             assert_eq!(
                 tx.request_body_arguments()
                     .and_then(|args| args.first())
