@@ -1960,6 +1960,7 @@ impl Engine {
             text: &str,
             path: &std::path::Path,
             allowed_rules: bool,
+            has_default: &mut bool,
         ) -> Result<Option<RuleEngineMode>, SourceError> {
             let mut mode = None;
             for (index, line) in text.lines().enumerate() {
@@ -1999,6 +2000,39 @@ impl Engine {
                             source: LoadError::unsupported(
                                 index + 1,
                                 "one SecRuleEngine directive per unit is supported",
+                            ),
+                        });
+                    }
+                } else if allowed_rules && lower.starts_with("secdefaultaction ") {
+                    if std::mem::replace(has_default, true) {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one phase-1 SecDefaultAction is supported across method-unit composition",
+                            ),
+                        });
+                    }
+                    let body = s.get("SecDefaultAction".len()..).unwrap_or("").trim();
+                    let default =
+                        crate::defaults::lower(body).map_err(|error| SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::new(index + 1, error.to_string()),
+                        })?;
+                    let supported = default.phase == crate::defaults::Phase::RequestHeaders
+                        && default.disruptive == crate::defaults::DisruptiveAction::Pass
+                        && default.log
+                        && !default.audit_log
+                        && default
+                            .transformations
+                            .iter()
+                            .all(|name| matches!(name.as_str(), "lowercase" | "trim"));
+                    if !supported {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/trim transformations",
                             ),
                         });
                     }
@@ -2048,9 +2082,10 @@ impl Engine {
             Ok(mode)
         }
         let mut selected_mode = None;
+        let mut has_default = false;
         let mut stripped = Vec::with_capacity(units.len());
         for unit in units {
-            let mode = mode_of(unit.text, &unit.path, true)?;
+            let mode = mode_of(unit.text, &unit.path, true, &mut has_default)?;
             if selected_mode.is_none() {
                 selected_mode = mode;
             }
