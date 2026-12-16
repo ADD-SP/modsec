@@ -258,3 +258,19 @@ cd verification/crs_offline && python -m unittest test_paired_report
 当前 native PHASE/TX/BOUND/RETAIN 转换会独立保留实测启动状态与调用方提供的有效加载回执。配对时二者必须一致；矛盾时不提供比较或断言。两阶段端到端合成 KAT 包含重复 ID 和回执变更控制。旧 transcript 形状只能证明其实际发出的字段，不会凭空产生启动来源信息。依赖有歧义或阶段错位关联的历史记录，在受影响阶段应视为未验证；本次未重跑或重分类历史运行。详见 `verification/gaps/T1050-stage-receipt-linkage.md`。这些仅是离线适配器控制，不是生产者、引擎或套件结果。
 
 **T1051 部分实现：** `bind_load_observations` 按精确路径、摘要、测试序号、显式阶段序号和生产者，关联调用方单独提供的启动/加载事实；缺失、重复、额外、格式错误或冲突绑定均拒绝。即使加载标签相同，也保留阶段位置。Rust LOAD/STAGE 转录本身不包含独立 ENGINE_STATE 观测，因此旧记录仍为未知，除非另行提供观测。Native 注册仍是独立的 native 专属观测。合成 KAT 不构成生产者真实性、套件或兼容性证据；未测字段保持未知。
+
+### 独立的加载声明输入（T-1830）
+
+`paired_report(..., load_declarations=...)` 接受独立于清单预期的声明。
+`entries` 中每项以 `path`、`sha256`、用例 `ordinal` 和 `stage_ordinal`
+绑定到 `producers` 映射。每个位置必须且只能解析一次；缺失或重复位置均保持
+不可用。这只证明关联，不证明真实性；不会从声明推导测量值。
+
+使用固定的验证专用依赖（Python 3.11）复现：
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install --requirement requirements.txt
+python -m unittest discover -s . -p 'test_producer_conversion.py'
+```

@@ -95,6 +95,31 @@ class PairedReportTests(unittest.TestCase):
         self.assertIsNone(observed["actual_ordered_ids"])
         self.assertEqual(result["rows"][0]["actual_ids_comparison"], "unavailable")
 
+    def test_explicit_declaration_mode_never_falls_back_to_embedded_identity(self):
+        inv = inventory()
+        native = observation("native", 0, [41])
+        # Keep the embedded identity valid: only the independent input is bad.
+        declarations = {"entries": [
+            {"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0,
+             "stage_ordinal": 1, "producers": {"native": {
+                 "load_instance": "native:fruit:load-0",
+                 "profile_identity": {"logical_profile": "fruit",
+                                      "sha256": "fruit-profile"}}}},
+            {"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0,
+             "stage_ordinal": 1, "producers": {"native": {
+                 "load_instance": "native:fruit:load-0",
+                 "profile_identity": {"logical_profile": "fruit",
+                                      "sha256": "fruit-profile"}}}},
+        ]}
+        for entries in (declarations["entries"][:1], declarations["entries"]):
+            with self.subTest(entry_count=len(entries)):
+                result = paired_report(inv, [native], [], {"entries": entries})
+                observed = result["rows"][0]["native"][0]
+                self.assertEqual(observed["load_binding_status"], "unavailable")
+                self.assertEqual(observed["observation_status"],
+                                 "load_evidence_unavailable")
+                self.assertIsNone(observed["actual_ordered_ids"])
+
     def test_native_marker_integrity_and_process_logging_outcome_gate_assertions(self):
         # Producer-shaped records model mutations in the native runner stream;
         # adaptation must carry the exact outcome/status into the final pair.

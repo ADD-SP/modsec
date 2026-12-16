@@ -454,3 +454,20 @@ cd verification/crs_offline && python -m unittest test_paired_report
 Current native PHASE/TX/BOUND/RETAIN conversion preserves observed startup state separately from any caller-supplied effective-load receipt. Pairing requires those startup facts to agree; contradiction withholds comparison and assertions. The two-stage end-to-end synthetic KAT includes repeated IDs and a receipt mutation. Older transcript shapes only establish their emitted fields and do not manufacture startup provenance. Historic records depending on ambiguous or shifted stage association are unverified for the affected stage; no historic run was rerun or reclassified. See `verification/gaps/T1050-stage-receipt-linkage.md`. These are offline adapter controls, not producer/engine or suite results.
 
 **T1051 partial slice:** `bind_load_observations` links caller-supplied startup/load facts by exact path, digest, test ordinal, explicit stage ordinal and producer. It rejects missing, duplicate, extra, malformed, or conflicting bindings; equal load labels do not erase stage position. Rust LOAD/STAGE transcripts contain no independent ENGINE_STATE witness, so legacy rows stay unknown unless separately supplied. Native registration remains a separate native-only observation. These synthetic KATs are not producer authenticity, suite, or compatibility evidence; unmeasured fields remain unknown.
+
+### Separate load declaration input (T-1830)
+
+`paired_report(..., load_declarations=...)` accepts declarations independently
+of inventory expectations. Its `entries` list binds `path`, `sha256`, case
+`ordinal`, and `stage_ordinal` to a `producers` mapping. A position must resolve
+exactly once; absent or duplicate positions remain unavailable. This establishes
+linkage only, not authenticity. Measurements are never derived from declarations.
+
+Reproduce using the verification-only pinned dependency (Python 3.11):
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install --requirement requirements.txt
+python -m unittest discover -s . -p 'test_producer_conversion.py'
+```

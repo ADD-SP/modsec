@@ -3566,6 +3566,41 @@ impl Engine {
                     starts_in_same_file
                         .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
                         .flatten()
+                        .map(|mut suffix| {
+                            // Include expansion retains an empty origin record for
+                            // each directive. Native's terminal scanner observes
+                            // that directive's physical line ending after the
+                            // included document's own terminal bytes.
+                            if suffix.is_empty() {
+                                let terminal_index = source_map
+                                    .position(logical.content_end_byte())
+                                    .ok()
+                                    .map(|position| position.line.saturating_sub(1));
+                                if let Some(parent) = terminal_index
+                                    .and_then(|index| origins.get(..index))
+                                    .and_then(|prior| {
+                                        prior.iter().rev().find(|line| {
+                                            line.text.is_empty() && line.path != terminal.path
+                                        })
+                                    })
+                                {
+                                    let end = parent.bytes.end;
+                                    let after =
+                                        end + usize::from(
+                                            parent.source.as_bytes().get(end) == Some(&b'\r'),
+                                        ) + usize::from(
+                                            parent.source.as_bytes().get(
+                                                end + usize::from(
+                                                    parent.source.as_bytes().get(end)
+                                                        == Some(&b'\r'),
+                                                ),
+                                            ) == Some(&b'\n'),
+                                        );
+                                    suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                }
+                            }
+                            suffix
+                        })
                 })
             } else {
                 terminal_suffix(source, logical.content_end_byte())
@@ -4841,6 +4876,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
+    /// Bare `TX` returns every currently assigned label as keyed values in
+    /// normalized ASCII case-insensitive key order. Keys are lowercase normalized
+    /// bytes; overwriting a key replaces its value. Keyed `TX:name` remains an
+    /// unkeyed single-value lookup.
     /// A supported but unavailable selector returns `None`; an available empty
     /// collection returns `Some(vec![])`. Response headers are available only
     /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
@@ -4861,6 +4900,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
     /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.tx_set("Fruit", b"apple")?;
+    /// tx.tx_set("fruit", &[0xff, 0])?;
+    /// let all = tx.readback(b"TX")?.unwrap();
+    /// assert_eq!(all.len(), 1);
+    /// assert_eq!(all[0].key, Some(b"fruit".as_slice()));
+    /// assert_eq!(all[0].bytes.as_ref(), &[0xff, 0]);
     /// let headers = [modsec::Header { name: b"X-Fruit", value: b"pear" }];
     /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     /// assert_eq!(tx.readback(b"RESPONSE_HEADERS:x-fruit")?.unwrap()[0].bytes.as_ref(), b"pear");
@@ -4914,12 +4960,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 bytes: std::borrow::Cow::Borrowed(value),
             }]));
         }
-        if upper == b"TX" || upper.starts_with(b"TX:") {
-            let key = if upper == b"TX" {
-                b"".as_slice()
-            } else {
-                &selector[3..]
-            };
+        if upper == b"TX" {
+            return Ok(Some(
+                self.state
+                    .entries()
+                    .map(|(name, bytes)| VariableValue {
+                        key: Some(name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(bytes),
+                    })
+                    .collect(),
+            ));
+        }
+        if upper.starts_with(b"TX:") {
+            let key = &selector[3..];
             let name = std::str::from_utf8(key)
                 .map_err(|_| TransactionReadError::UnsupportedSelector(selector.to_vec()))?;
             let value = self
