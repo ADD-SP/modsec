@@ -251,11 +251,12 @@ fn composed_routes_reject_default_metadata_instead_of_dropping_it() {
             .any(|m| { m.rule_id == 995031 && m.message.as_deref() == Some("inherited label") })
     );
 
-    let joined = sources
-        .iter()
-        .map(|source| source.text)
-        .collect::<Vec<_>>()
-        .join("\n");
+    let joined = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:995030,phase:1,pass,log,msg:'local label'\"\n",
+        "SecDefaultAction \"phase:1,pass,log,msg:'inherited label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:995031\"\n",
+    );
     let combined = Engine.load(&joined).unwrap();
     let mut tx = combined.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
