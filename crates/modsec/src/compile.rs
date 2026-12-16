@@ -924,7 +924,7 @@ pub(super) fn compile(
                         if let Some(value) = argument {
                             validate_retained_text(value, line)?;
                         }
-                        message = argument.map(str::to_owned);
+                        message = raw_argument.map(strip_matching_action_quotes).map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
@@ -1654,7 +1654,7 @@ pub(super) fn compile(
                         if let Some(text) = value {
                             validate_retained_text(text, line)?;
                         }
-                        message = value.map(str::to_owned);
+                        message = raw_value.map(strip_matching_action_quotes).map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if value == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
