@@ -98,7 +98,7 @@ pub trait Variable: Send + Sync + fmt::Debug {
     /// Resolve values with optional observable collection keys. Existing scalar
     /// providers need only implement `resolve`; collection providers may override.
     /// A registered scalar can also be used by a direct matching rule's retained
-    /// `logdata` via `%{NAME}`. That route accepts at most one unkeyed value;
+    /// ordinary `msg` and `logdata` via `%{NAME}`. That route accepts at most one unkeyed value;
     /// missing/known-empty values render as empty bytes and provider failures
     /// remain typed transaction errors. This support does not apply to chains or
     /// response/assignment consumers.
