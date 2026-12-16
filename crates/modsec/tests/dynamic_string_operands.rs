@@ -253,3 +253,28 @@ SecRule ARGS:c "@streq %{MATCHED_VAR_NAME}" "setvar:TX.chain=matched"
     );
     assert_eq!(starter.tx_get("chain").unwrap(), None);
 }
+
+#[test]
+fn shared_native_three_link_fixture_runs_unchanged_in_rust() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T-1706-native-position/rules/three_value.conf"
+        ))
+        .unwrap();
+    let inputs = include_str!("../../../verification/gaps/T-1706-native-position/inputs.txt");
+    let cases: Vec<_> = inputs.lines().collect();
+    assert_eq!(cases.len(), 8);
+
+    // The identical ordered input corpus is used by the retained native
+    // reference runs. Check match and non-match controls and the repeat case.
+    for (index, uri) in cases.into_iter().enumerate() {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("hit").unwrap().is_some(),
+            matches!(index, 0 | 6 | 7),
+            "unexpected chain result for ordered fixture transaction {}",
+            index + 1
+        );
+    }
+}
