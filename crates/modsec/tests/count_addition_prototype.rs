@@ -62,7 +62,10 @@ fn fresh_empty_and_alias_errors() {
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq 3\" \"id:970100,phase:3,pass,log,msg:'fruit'\"\nSecRuleUpdateTargetById 970100 \"{alias}\"\n"
         );
         assert_eq!(
-            Engine.load(&rules).expect_err("count alias must stay unsupported").kind(),
+            Engine
+                .load(&rules)
+                .expect_err("count alias must stay unsupported")
+                .kind(),
             LoadErrorKind::Syntax,
             "{alias}"
         );
