@@ -1,0 +1,53 @@
+PHASE	seed	Continue	Continue
+MESSAGE	seed	95801	global-label	seed
+MESSAGE	seed	96101	present	
+MESSAGE	seed	96102	value	[seed]
+MESSAGE	seed	96121	present	
+MESSAGE	seed	96122	value	[Tamarind]
+MESSAGE	seed	96131	present	
+MESSAGE	seed	96132	value	[Tamarind]
+MESSAGE	seed	96141	present	
+MESSAGE	seed	96142	value	[Tamarind]
+PHASE	fresh	Continue	Continue
+MESSAGE	fresh	95801	global-label	seed
+MESSAGE	fresh	96101	present	
+MESSAGE	fresh	96102	value	[seed]
+MESSAGE	fresh	96121	present	
+MESSAGE	fresh	96122	value	[seed]
+MESSAGE	fresh	96131	present	
+MESSAGE	fresh	96132	value	[seed]
+MESSAGE	fresh	96141	present	
+MESSAGE	fresh	96142	value	[seed]
+PHASE	repeat	Continue	Continue
+MESSAGE	repeat	95801	global-label	seed
+MESSAGE	repeat	96101	present	
+MESSAGE	repeat	96102	value	[seed]
+MESSAGE	repeat	96121	present	
+MESSAGE	repeat	96122	value	[seed]
+MESSAGE	repeat	96131	present	
+MESSAGE	repeat	96132	value	[seed]
+MESSAGE	repeat	96141	present	
+MESSAGE	repeat	96142	value	[seed]
+PHASE	empty	Continue	Continue
+MESSAGE	empty	95801	global-label	seed
+MESSAGE	empty	96101	present	
+MESSAGE	empty	96102	value	[seed]
+MESSAGE	empty	96121	present	
+MESSAGE	empty	96122	value	[]
+MESSAGE	empty	96123	empty	
+MESSAGE	empty	96131	present	
+MESSAGE	empty	96132	value	[]
+MESSAGE	empty	96133	empty	
+MESSAGE	empty	96141	present	
+MESSAGE	empty	96142	value	[]
+MESSAGE	empty	96143	empty	
+PHASE	fresh-after-empty	Continue	Continue
+MESSAGE	fresh-after-empty	95801	global-label	seed
+MESSAGE	fresh-after-empty	96101	present	
+MESSAGE	fresh-after-empty	96102	value	[seed]
+MESSAGE	fresh-after-empty	96121	present	
+MESSAGE	fresh-after-empty	96122	value	[seed]
+MESSAGE	fresh-after-empty	96131	present	
+MESSAGE	fresh-after-empty	96132	value	[seed]
+MESSAGE	fresh-after-empty	96141	present	
+MESSAGE	fresh-after-empty	96142	value	[seed]

@@ -1,0 +1,24 @@
+PHASE	fresh	Continue	Continue
+MESSAGE	fresh	96011	present	
+MESSAGE	fresh	96012	value	[Tamarind]
+MESSAGE	fresh	96031	present	
+MESSAGE	fresh	96032	value	[Guava]
+MESSAGE	fresh	96041	present	
+MESSAGE	fresh	96042	value	[Guava]
+MESSAGE	fresh	96060	absent	
+MESSAGE	fresh	96081	present	
+MESSAGE	fresh	96082	value	[Guava]
+MESSAGE	fresh	96091	present	
+MESSAGE	fresh	96092	value	[Guava]
+PHASE	repeat	Continue	Continue
+MESSAGE	repeat	96011	present	
+MESSAGE	repeat	96012	value	[Tamarind]
+MESSAGE	repeat	96031	present	
+MESSAGE	repeat	96032	value	[Guava]
+MESSAGE	repeat	96041	present	
+MESSAGE	repeat	96042	value	[Guava]
+MESSAGE	repeat	96060	absent	
+MESSAGE	repeat	96081	present	
+MESSAGE	repeat	96082	value	[Guava]
+MESSAGE	repeat	96091	present	
+MESSAGE	repeat	96092	value	[Guava]
