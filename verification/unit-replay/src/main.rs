@@ -30,6 +30,8 @@ fn process_line(line: &str) -> String {
             "lowercase" => Some(Transformation::Lowercase),
             "utf8toUnicode" => Some(Transformation::Utf8ToUnicode),
             "trim" => Some(Transformation::Trim),
+            "trimLeft" => Some(Transformation::TrimLeft),
+            "trimRight" => Some(Transformation::TrimRight),
             "compressWhitespace" => Some(Transformation::CompressWhitespace),
             "cmdLine" => Some(Transformation::CmdLine),
             "removeWhitespace" => Some(Transformation::RemoveWhitespace),

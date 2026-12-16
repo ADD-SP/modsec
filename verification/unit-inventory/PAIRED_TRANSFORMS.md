@@ -14,6 +14,15 @@ each producer assertion against the fixture expectation, including a wrong
 expectation. A failed Rust transport retains
 base64 stdout/stderr and becomes unavailable, not an assertion failure.
 
+Directional-trim rows use only benign ASCII fruit labels and spaces (padded,
+one-sided, empty and plain). `trimLeft`/`trimRight` preserve the opposite edge
+and are dispatched to named primitives, not inferred from `trim`. The tests
+retain a deliberately bad expectation and an unavailable producer sibling
+separately from actual output. No inventory fixtures are loaded and no suite
+credit is projected.
+
+Reproduction from repository root: `python3 -m unittest -v verification.unit-inventory.test_paired_transforms verification.unit-replay.test_transformations.TransformationByteKAT.test_directional_trim_dispatch_and_negative_controls`. Native environment observed here: `pkg-config --modversion modsecurity` => `3.0.17`, `pkg-config --cflags --libs modsecurity` => `-I/usr/local/include -lmodsecurity`; native dispatch calls upstream `Transformation::instantiate("t:" + name)` and `transform`. Rust is the workspace `modsec::Transformation::{TrimLeft,TrimRight}` via `apply_transformations`. On this revision, padded input hex `2020706561722020` produced left `706561722020` and right `202070656172` on both; single-edge, empty, and plain cases also matched their named expected values. Negative controls assert opposite-edge retention and an unsupported sibling stays unavailable/unsupported. These are local synthetic measurements only.
+
 Run only this dedicated synthetic test from the repository root:
 
 ```sh
