@@ -1,5 +1,14 @@
 use modsec::{Engine, Header, Request};
 use std::{env, fs};
+
+type Headers = Vec<(String, String)>;
+
+struct Case {
+    name: String,
+    request: Headers,
+    response: Headers,
+}
+
 fn headers(hs: &[(String, String)]) -> Vec<Header<'_>> {
     hs.iter()
         .map(|(n, v)| Header {
@@ -13,7 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rules = Engine.load(&fs::read_to_string(&a[1])?)?;
     println!("LOAD accepted");
     let data = fs::read_to_string(&a[2])?;
-    let mut cases: Vec<(String, Vec<(String, String)>, Vec<(String, String)>)> = Vec::new();
+    let mut cases: Vec<Case> = Vec::new();
     if a[3] == "original" {
         for line in data.lines() {
             let f: Vec<_> = line.split('\t').collect();
@@ -28,25 +37,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     })
                     .collect()
             };
-            cases.push((f[0].into(), parse(f[1])?, parse(f[2])?));
+            cases.push(Case {
+                name: f[0].into(),
+                request: parse(f[1])?,
+                response: parse(f[2])?,
+            });
         }
     } else {
         for line in data.lines() {
             if let Some(n) = line.strip_prefix("CASE\t") {
-                cases.push((n.into(), vec![], vec![]));
+                cases.push(Case {
+                    name: n.into(),
+                    request: Vec::new(),
+                    response: Vec::new(),
+                });
             } else if !line.is_empty() {
                 let (n, v) = line.split_once('\t').ok_or("invalid header")?;
                 let case = cases.last_mut().ok_or("missing case")?;
                 let target = if a[3] == "request" {
-                    &mut case.1
+                    &mut case.request
                 } else {
-                    &mut case.2
+                    &mut case.response
                 };
                 target.push((n.into(), v.into()));
             }
         }
     }
-    for (name, req, resp) in cases {
+    for Case {
+        name,
+        request: req,
+        response: resp,
+    } in cases
+    {
         // Construct explicitly to retain input lifetimes through all phases.
         let reqh = headers(&req);
         let resph = headers(&resp);
