@@ -296,3 +296,62 @@ fn logging_macro_uses_retained_body_for_submission_and_legacy_attachment() {
     assert_eq!(attached.messages()[0].message.as_deref(), Some("body=pea"));
     assert_eq!(attached.messages()[0].logdata.as_deref(), Some("data=pea"));
 }
+
+#[test]
+fn phase_five_direct_body_selectors_use_submitted_view_when_phase_four_is_skipped() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 5\nSecRule RESPONSE_BODY \"@streq pear\" \"id:990601,phase:5,pass,log,msg:'PEAR'\"\nSecRule RESPONSE_BODY \"@rx ^$\" \"id:990604,phase:5,pass,log,msg:'EMPTY'\"\nSecRule RESPONSE_BODY \"!@streq pear\" \"id:990605,phase:5,pass,log,msg:'NOT_PEAR'\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    for (body, expected) in [
+        (&b"pear"[..], &["PEAR"][..]),
+        (&b""[..], &["EMPTY", "NOT_PEAR"][..]),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_response_status(200)
+                .with_response_headers(&headers),
+        );
+        tx.process_response_headers().unwrap();
+        tx.submit_response_body(body).unwrap();
+        // Deliberately skip phase four: phase five still gets the selected submitted snapshot.
+        tx.process_logging().unwrap();
+        let got: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect();
+        assert_eq!(got, expected);
+    }
+    let mut absent = rules.transaction(
+        Request::new("GET")
+            .with_response_status(200)
+            .with_response_headers(&headers),
+    );
+    absent.process_response_headers().unwrap();
+    absent.process_logging().unwrap();
+    let got: Vec<_> = absent
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect();
+    assert!(got.is_empty());
+
+    let unselected = [Header {
+        name: b"Content-Type",
+        value: b"application/octet-stream",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&unselected));
+    tx.process_response_headers().unwrap();
+    tx.submit_response_body(b"pear").unwrap();
+    tx.process_logging().unwrap();
+    assert!(
+        tx.messages().is_empty(),
+        "unselected media must not become a direct phase-five body view"
+    );
+}
