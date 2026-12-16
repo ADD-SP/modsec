@@ -58,3 +58,54 @@ fn preserves_apostrophes_in_sec_rule_setvar_and_rejects_true_empty_values() {
         assert!(error.to_string().contains("empty setvar assignment value"));
     }
 }
+
+#[test]
+fn replays_identical_native_pair_and_minimum_configurations() {
+    let fixtures = [
+        include_str!("../../../verification/gaps/T1603-setvar-literal/tx-action-pair.conf"),
+        include_str!("../../../verification/gaps/T1603-setvar-literal/tx-rule-pair.conf"),
+    ];
+    for (index, source) in fixtures.into_iter().enumerate() {
+        let rules = Engine.load(source).unwrap();
+        for uri in [b"/miss".as_slice(), b"/hit"] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+            tx.process_request_headers().unwrap();
+            let matching = index == 0 || uri == b"/hit";
+            assert_eq!(
+                tx.tx_get("label").unwrap(),
+                matching.then_some(b"''".as_slice())
+            );
+            let ids: Vec<_> = tx
+                .messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect();
+            assert_eq!(
+                ids,
+                if matching {
+                    &[160300, 160301, 160302, 160303, 160305][..]
+                } else {
+                    &[160301, 160305][..]
+                }
+            );
+            if matching {
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some("['']"));
+                assert_eq!(tx.messages()[3].message.as_deref(), Some("pair-hit"));
+            }
+        }
+    }
+
+    let minimum =
+        include_str!("../../../verification/gaps/T1603-setvar-literal/tx-action-minimum_pair.conf");
+    let rules = Engine.load(minimum).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/hit"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("label").unwrap(), Some(b"''".as_slice()));
+    let empty = include_str!(
+        "../../../verification/gaps/T1603-setvar-literal/tx-action-minimum_empty.conf"
+    );
+    assert_eq!(
+        Engine.load(empty).unwrap_err().kind(),
+        modsec::LoadErrorKind::Syntax
+    );
+}
