@@ -277,26 +277,38 @@ fn native_t1985_physical_fixtures_match_across_composed_unit_boundaries() {
         .unwrap();
     let mut tx = fresh.transaction(Request::new("PeAr"));
     tx.process_request_headers().unwrap();
-    assert!(!tx.messages().iter().any(|message| message.rule_id == 198501));
+    assert!(
+        !tx.messages()
+            .iter()
+            .any(|message| message.rule_id == 198501)
+    );
 
     let explicit = Engine
         .load_sources_composed(&[ConfigSource::new("rule-explicit.conf", EXPLICIT)])
         .unwrap();
     let mut tx = explicit.transaction(Request::new("PeAr"));
     tx.process_request_headers().unwrap();
-    assert!(tx.messages().iter().any(|message| message.rule_id == 198502));
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|message| message.rule_id == 198502)
+    );
 
-    assert!(Engine
-        .load_sources_composed(&[
-            ConfigSource::new("first-defaults.conf", CONTINUED),
-            ConfigSource::new("second-defaults.conf", CONTINUED),
-            ConfigSource::new("rule.conf", RULE),
-        ])
-        .is_ok());
+    assert!(
+        Engine
+            .load_sources_composed(&[
+                ConfigSource::new("first-defaults.conf", CONTINUED),
+                ConfigSource::new("second-defaults.conf", CONTINUED),
+                ConfigSource::new("rule.conf", RULE),
+            ])
+            .is_ok()
+    );
     let joined = format!("{CONTINUED}{CONTINUED}{RULE}");
-    assert!(Engine
-        .load_sources_composed(&[ConfigSource::new("combined-physical.conf", &joined)])
-        .is_err());
+    assert!(
+        Engine
+            .load_sources_composed(&[ConfigSource::new("combined-physical.conf", &joined)])
+            .is_err()
+    );
 }
 
 #[test]
