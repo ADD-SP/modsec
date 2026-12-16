@@ -1,0 +1,23 @@
+version=ModSecurity v3.0.17 (Linux)
+load=2 error=
+case=hit method=GET body=apple
+connection=1 uri=1 p1=1 p2=1 p3=1 append=1 p4=1
+ counter=<none> selected=apple messages=1 [fruit peach|]
+call=1 api=processLogging result=1 counter=1 selected=apple messages=2 [fruit peach|] [fruit plum|selected=apple;body=apple]
+call=2 api=processLogging result=1 counter=2 selected=apple messages=3 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]
+call=3 api=processLogging result=1 counter=3 selected=apple messages=4 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]
+call=4 api=processLogging result=1 counter=4 selected=apple messages=5 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]
+case=fresh-miss method=POST body=pear
+connection=1 uri=1 p1=1 p2=1 p3=1 append=1 p4=1
+ counter=<none> selected=<none> messages=0
+call=1 api=processLogging result=1 counter=<none> selected=<none> messages=0
+call=2 api=processLogging result=1 counter=<none> selected=<none> messages=0
+call=3 api=processLogging result=1 counter=<none> selected=<none> messages=0
+call=4 api=processLogging result=1 counter=<none> selected=<none> messages=0
+case=fresh-hit method=GET body=apple
+connection=1 uri=1 p1=1 p2=1 p3=1 append=1 p4=1
+ counter=<none> selected=apple messages=1 [fruit peach|]
+call=1 api=processLogging result=1 counter=1 selected=apple messages=2 [fruit peach|] [fruit plum|selected=apple;body=apple]
+call=2 api=processLogging result=1 counter=2 selected=apple messages=3 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]
+call=3 api=processLogging result=1 counter=3 selected=apple messages=4 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]
+call=4 api=processLogging result=1 counter=4 selected=apple messages=5 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]

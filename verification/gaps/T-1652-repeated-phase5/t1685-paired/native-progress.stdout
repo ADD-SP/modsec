@@ -1,0 +1,23 @@
+version=ModSecurity v3.0.17 (Linux)
+load=2 error=
+case=hit method=GET body=apple
+connection=1 uri=1 p1=1 p2=1 p3=1 append=1 p4=1
+ counter=<none> selected=<none> messages=0
+call=1 api=processLogging result=1 counter=1 selected=<none> messages=2 [fruit apple|] [fruit pear|counter=1]
+call=2 api=processLogging result=1 counter=2 selected=<none> messages=4 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2]
+call=3 api=processLogging result=1 counter=3 selected=<none> messages=6 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3]
+call=4 api=processLogging result=1 counter=4 selected=<none> messages=8 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3] [fruit apple|] [fruit pear|counter=4]
+case=fresh-miss method=POST body=pear
+connection=1 uri=1 p1=1 p2=1 p3=1 append=1 p4=1
+ counter=<none> selected=<none> messages=0
+call=1 api=processLogging result=1 counter=<none> selected=<none> messages=0
+call=2 api=processLogging result=1 counter=<none> selected=<none> messages=0
+call=3 api=processLogging result=1 counter=<none> selected=<none> messages=0
+call=4 api=processLogging result=1 counter=<none> selected=<none> messages=0
+case=fresh-hit method=GET body=apple
+connection=1 uri=1 p1=1 p2=1 p3=1 append=1 p4=1
+ counter=<none> selected=<none> messages=0
+call=1 api=processLogging result=1 counter=1 selected=<none> messages=2 [fruit apple|] [fruit pear|counter=1]
+call=2 api=processLogging result=1 counter=2 selected=<none> messages=4 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2]
+call=3 api=processLogging result=1 counter=3 selected=<none> messages=6 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3]
+call=4 api=processLogging result=1 counter=4 selected=<none> messages=8 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3] [fruit apple|] [fruit pear|counter=4]

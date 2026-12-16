@@ -1,0 +1,15 @@
+{
+  "packages": 43,
+  "sources": {
+    "registry+https://github.com/rust-lang/crates.io-index": 38,
+    "workspace": 5
+  },
+  "licenses": {
+    "MIT OR Apache-2.0": 29,
+    "MIT": 5,
+    "Apache-2.0": 5,
+    "Apache-2.0 / MIT": 1,
+    "Unlicense OR MIT": 2,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 1
+  }
+}
