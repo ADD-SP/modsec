@@ -31,6 +31,63 @@ fn registered_scalar_variable_is_available_in_retained_logdata() {
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some("fruit=pear"));
 }
 
+#[test]
+fn registered_scalar_is_expanded_in_ordinary_message() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175200,phase:1,pass,log,msg:'fruit=%{FRUIT}'\"",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit=pear"));
+}
+
+#[test]
+fn ordinary_builtin_literal_control_uses_same_rule_files() {
+    // The registered-provider path is Rust-specific; this parallel control
+    // exercises the ordinary native literal macro with the same rule text.
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD @streq GET \"id:175210,phase:1,pass,log,msg:'fruit=%{TX.fruit}'\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("TX.fruit", b"pear").unwrap();
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit=pear"));
+}
+
+#[test]
+fn registered_scalar_is_collected_from_updated_message_template() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175205,phase:1,pass,log,setvar:'TX.fruit=plum'\"\nSecRuleUpdateActionById 175205 \"msg:'fruit=%{FRUIT},native=%{TX.fruit}'\"",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("fruit=pear,native=plum")
+    );
+}
+
+#[test]
+fn explicit_declared_message_precedes_update_and_expands_native_macros() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175207,phase:1,pass,log,msg:'declared=%{REQUEST_METHOD}',setvar:'TX.fruit=plum'\"\nSecRuleUpdateActionById 175207 \"msg:'updated=%{FRUIT},native=%{TX.fruit}'\"",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("declared=GET"));
+}
+
 #[derive(Debug)]
 struct Missing;
 impl Variable for Missing {
@@ -197,7 +254,7 @@ fn named_count_multimatch_retains_each_registered_logdata_expansion() {
     config.variables_mut().register("FRUIT", Fruit).unwrap();
     let rules = Engine
         .load_with_config(
-            "SecRuleEngine On\nSecAction \"id:175207,phase:1,pass,nolog,setvar:tx.round=0\"\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175208,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
+            "SecRuleEngine On\nSecAction \"id:175207,phase:1,pass,nolog,setvar:tx.round=0\"\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175208,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:'round=%{TX.round},fruit=%{FRUIT}',logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
             &config,
         )
         .unwrap();
@@ -214,6 +271,20 @@ fn named_count_multimatch_retains_each_registered_logdata_expansion() {
         .collect();
     assert_eq!(
         data,
+        [
+            Some("round=1,fruit=pear"),
+            Some("round=2,fruit=pear"),
+            Some("round=3,fruit=pear"),
+        ]
+    );
+    let messages: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|message| message.rule_id == 175208)
+        .map(|message| message.message.as_deref())
+        .collect();
+    assert_eq!(
+        messages,
         [
             Some("round=1,fruit=pear"),
             Some("round=2,fruit=pear"),
