@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
 fn run(rule: &str, request: Request<'_>) -> Outcome {
     Engine
@@ -566,6 +566,128 @@ fn ordinary_string_operators_match_decimal_request_and_tx_counts() {
             rule_id: 137
         }
     );
+}
+
+#[test]
+fn added_word_string_operators_run_on_both_decimal_count_kinds() {
+    let headers = [
+        Header {
+            name: b"X-fruit",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-other",
+            value: b"plum",
+        },
+    ];
+    let cases = [
+        ("@containsWord 2", true),
+        ("@containsWord 10", false),
+        ("@strmatch 2", true),
+        ("@strmatch 10", false),
+        ("@within 0,1,2", true),
+        ("@within 0,1,10", false),
+    ];
+    for (index, (operator, matches)) in cases.into_iter().enumerate() {
+        let id = 150 + index as u32;
+        let rule = format!(
+            "SecRule &REQUEST_HEADERS \"{operator}\" \"id:{id},phase:1,pass,log,msg:'count-hit'\""
+        );
+        let rules = Engine.load(&format!("SecRuleEngine On\n{rule}\n")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), usize::from(matches), "{operator}");
+        if matches {
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("count-hit"));
+        }
+    }
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:160,phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+        "SecRule &TX:fruit \"@containsWord 1\" \"id:161,phase:1,pass,nolog,setvar:TX.hit=word\"\n",
+        "SecRule &TX:fruit \"@strmatch 1\" \"id:162,phase:1,pass,nolog,setvar:TX.hit=substring\"\n",
+        "SecRule &TX:fruit \"@within 1,2\" \"id:163,phase:1,deny,status:463\"\n",
+        "SecRule TX:hit \"@streq substring\" \"id:164,phase:1,deny,status:464\"\n",
+    )).unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        first.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 463,
+            rule_id: 163
+        }
+    );
+    let fresh_rules = Engine.load("SecRuleEngine On\nSecRule &TX:fruit \"@within 1,2\" \"id:166,phase:1,deny,status:463\"\n").unwrap();
+    assert_eq!(
+        fresh_rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule &TX:fruit \"@unknownString 1\" \"id:165,phase:1,pass\"\n")
+        .unwrap_err();
+    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+}
+
+#[test]
+fn native_v3_count_string_matrix_matches_phase_one_rule_records() {
+    let rules = Engine
+        .load(include_str!("data/count-string/shared.conf"))
+        .unwrap();
+    let fixtures = include_str!("data/count-string/fixtures.tsv");
+    let expected = include_str!("data/count-string/native-expected.tsv");
+    let expected = expected
+        .lines()
+        .skip(1)
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            let (name, ids) = line.split_once('\t').unwrap();
+            (
+                name,
+                ids.split(',')
+                    .filter_map(|id| id.parse::<u64>().ok())
+                    .collect::<Vec<_>>(),
+            )
+        })
+        .collect::<Vec<_>>();
+    for row in fixtures.lines().skip(1).filter(|line| !line.is_empty()) {
+        let mut columns = row.split('\t');
+        let name = columns.next().unwrap();
+        let count = columns.next().unwrap().parse::<usize>().unwrap();
+        let value = columns.next().unwrap();
+        let set = columns.next().unwrap();
+        let rhs = columns.next().unwrap();
+        let expected_ids = &expected
+            .iter()
+            .find(|(expected_name, _)| *expected_name == name)
+            .unwrap()
+            .1;
+        let mut owned = vec![(b"X-RHS".to_vec(), rhs.as_bytes().to_vec())];
+        owned.extend((0..count).map(|_| (b"X-Fruit".to_vec(), value.as_bytes().to_vec())));
+        if set != "-" {
+            owned.push((b"X-Set".to_vec(), set.as_bytes().to_vec()));
+        }
+        let headers = owned
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect::<Vec<_>>();
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{row}"
+        );
+        let ids = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>();
+        assert_eq!(ids, *expected_ids, "native phase-1 message IDs for {row}");
+    }
 }
 
 #[test]
