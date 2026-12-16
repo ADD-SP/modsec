@@ -807,6 +807,7 @@ pub struct ActionContext<'a> {
     labels: &'a mut Vec<String>,
     extension: Option<&'a mut ExtensionContext>,
     observation: Option<(&'a dyn crate::Observer, u64, u8)>,
+    transaction_state: Option<&'a crate::state::TransactionState>,
 }
 impl<'a> ActionContext<'a> {
     /// Create an action context for the matching rule.
@@ -816,6 +817,7 @@ impl<'a> ActionContext<'a> {
             labels,
             extension: None,
             observation: None,
+            transaction_state: None,
         }
     }
     pub(crate) fn with_extension(
@@ -825,17 +827,28 @@ impl<'a> ActionContext<'a> {
         observer: Option<&'a dyn crate::Observer>,
         transaction_id: u64,
         phase: u8,
+        transaction_state: &'a crate::state::TransactionState,
     ) -> Self {
         Self {
             rule_id,
             labels,
             extension: Some(extension),
             observation: observer.map(|o| (o, transaction_id, phase)),
+            transaction_state: Some(transaction_state),
         }
     }
     /// ID of the rule that matched.
     pub fn rule_id(&self) -> crate::RuleId {
         self.rule_id
+    }
+    /// Read the effective ordinary TX value at this action's exact execution point.
+    /// Names are case-insensitive; `None` distinguishes absent values from present empty bytes.
+    /// Contexts constructed with [`ActionContext::new`] have no transaction state.
+    pub fn tx_value(&self, name: &str) -> Result<Option<&[u8]>, crate::state::StateError> {
+        match self.transaction_state {
+            Some(state) => state.get(name),
+            None => Ok(None),
+        }
     }
     /// Add a transaction-local label.
     pub fn add_label(&mut self, label: impl Into<String>) {

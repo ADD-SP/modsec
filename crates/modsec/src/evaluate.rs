@@ -2371,6 +2371,7 @@ pub(super) fn request_headers(
                             observer,
                             transaction_id,
                             phase as u8,
+                            state,
                         );
                         let action_request = if matches!(rule.condition, RuleCondition::Always) {
                             None
