@@ -54,3 +54,21 @@ SecRule REQUEST_METHOD "@streq GET" "id:98642,phase:1,pass,log,msg:'pear!#1"
 ## 源码路径诊断与原始公开语料（T-1563）
 
 失败发生在源码分帧之后，并非生成式 SecRule 语法拒绝：`statement::parse` 识别完整的外层双引号动作字段并保留其物理范围；`lib.rs` 仅在最终 source-origin 记录以物理文档 EOF 结束且后缀为 `""`、LF 或 CRLF 时允许恢复；`compile.rs` 首先调用生成式 PEG 动作列表解析器，该解析器正确拒绝未闭合的内层单引号。只有随后 `parse_terminal_message` 才恢复末尾 `msg` 自由文本项。现已把原始 `citrus.note-4!` 输入永久加入内存/文件回归，覆盖 EOF、LF、CRLF，断言精确保留字节以及 GET/POST/新鲜 GET 行为。解析分类现按字节而非 Rust Unicode 标点/空白类别判定，同时保留既定排除项及格式错误列表控制。原版 v3.0.17 扫描器源码（`T1563-native` artifact `9c45e20f-5fc6-472f-be7c-2c4ad949d5e4`，SHA-256 `51e0909b920f7aaf76c55e92dbc920a9d021879929a483d85a6d0286291b196b`）显示状态 `ACTION_PREDICATE_ENDS_WITH_QUOTE` 和最长匹配 `FREE_TEXT_QUOTE_MACRO_EXPANSION` 分支使用 `[^%']`；生成式文法将该文本追加至 `RunTimeString` 和 `actions::Msg`。原样的 48 个物理文件由公开 v3.0.17 客户端在内存和文件模式测量：两种模式均接受 84 个、拒绝 12 个未匹配后续声明控制；接受项共执行 252 个事务。作者侧 Rust 配对 artifact `ed3dc48d-5509-4020-91bf-4422e2f0c13c` 报告，在已发布源码 `3fa55ee9a74e5f155923a811d9fb1f45e70f2022` 上，48 个原始文件加 7 个补充文件的 110/110 结果一致；该参与式结果不是对本 head 的独立重跑。本地当前聚焦回归：检查点前工作树 `cargo test -p modsec --test final_unterminated_continued_action --locked` 7/7 通过，`cargo test -p modsec --lib --locked` 263/263 通过。不作更广泛语法、安全或等价性结论；独立审查/验证前 Gap 继续 OPEN。
+
+## 物理续行与文件加载差异（PR #878）
+
+本节更正任何可能暗示 #868 PEG 迁移在可观察行为上保持不变的表述。#868 改进了内存和文件加载中含逗号终止标签的接受及消息回读；笼统称其“行为保持不变”并不准确。普通空格标签是另一个独立的有界子集差异（原生在 EOF 接受 `msg:'yellow guava"`；Rust 拒绝），本次未改动。
+
+公开独立合并后报告 #7764488520 测量了修复前源码 `2ffe881383ac63e88028a931505c3ae095dae9bf`。报告覆盖 18 种物理续行变体（三种普通标签 × LF/CRLF 前缀 × EOF/LF/CRLF 结尾）；原版 v3.0.17 在内存和文件方式均接受，并保留标签、闭合双引号及精确结尾；Rust 内存方式接受，文件方式因 `line 2: invalid action list` 拒绝。其无最终换行的具体示例：
+
+```apache
+SecRuleEngine On
+SecRule REQUEST_METHOD \\
+  "@streq PATCH" "id:87421,phase:1,pass,log,msg:'quince-8!#2"
+```
+
+报告记录原生文件模式 ID 87421、phase 1、消息字节 `7175696e63652d3821233222`、PATCH/GET/新鲜 PATCH 命中/未命中/命中且无干预；规则清单回读未变化。报告还含两种加载方式的矩阵、前序有序控制以及未知动作/后续声明均一致拒绝的结果。完整范围和限制见公开评论 [#7764488520](https://github.com/ADD-SP/modsec/pull/868#issuecomment-7764488520)。本记录未访问其非公开证据归档，也不声称独立重跑。
+
+源码根因在文件来源的 EOF 资格判断，发生在有界终止语法之前：加载器将逻辑声明起始行与物理来源数比较，并从起始物理记录读取结尾。续行声明因此未被视作到达物理 EOF。PR #878 使用最终映射的来源记录及其精确结尾修复此映射/资格错误；未扩展终止语法，也未改变独立的空格标签问题。永久回归成对测试内存/文件加载和 EOF/LF/CRLF，断言 POST 拒绝及新鲜 GET 行为；同一测试目标仍保留格式错误动作/后续声明用例。
+
+复现范围：仓库中的 Rust 回归及命令为 `cargo test -p modsec --test final_unterminated_continued_action --locked`。完整公开原生报告提供结果和普通最小输入，但其原始客户端、完整夹具矩阵、原始输出、构建/环境记录未在本次 Git 更新中重制，因为该报告归档不是允许使用的输入。因此本记录是公开独立发现及 Rust 回归，不是新建的自包含 §5.5 成对原始数据包；在当前 head 独立验证并补齐所需证据前，Gap 保持 OPEN。
