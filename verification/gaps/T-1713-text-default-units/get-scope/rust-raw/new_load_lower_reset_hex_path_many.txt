@@ -1,0 +1,7 @@
+INPUT path=fixtures/engine.conf origin=fixtures/engine.conf bytes=17
+INPUT path=fixtures/before.conf origin=fixtures/before.conf bytes=7192
+INPUT path=fixtures/lower.conf origin=fixtures/lower.conf bytes=48
+INPUT path=fixtures/between.conf origin=fixtures/between.conf bytes=7240
+INPUT path=fixtures/reset_hex.conf origin=fixtures/reset_hex.conf bytes=55
+INPUT path=fixtures/after.conf origin=fixtures/after.conf bytes=7144
+LOAD rejected debug=Rule(LoadError { line: 99, message: "`t:none` is not valid in SecDefaultAction at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }) display=line 99: `t:none` is not valid in SecDefaultAction at byte 17

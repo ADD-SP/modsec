@@ -1,0 +1,7 @@
+INPUT path=fixtures/engine.conf origin=fruit-unit.conf bytes=17
+INPUT path=fixtures/before.conf origin=fruit-unit.conf bytes=7000
+INPUT path=fixtures/hex.conf origin=fruit-unit.conf bytes=48
+INPUT path=fixtures/between.conf origin=fruit-unit.conf bytes=7048
+INPUT path=fixtures/lower.conf origin=fruit-unit.conf bytes=48
+INPUT path=fixtures/after.conf origin=fruit-unit.conf bytes=6952
+LOAD rejected debug=RuleAt { path: "fruit-unit.conf", source: LoadError { line: 99, message: "SecDefaultAction can only be placed once per phase; phase 1 was informed already", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fruit-unit.conf: line 99: SecDefaultAction can only be placed once per phase; phase 1 was informed already
