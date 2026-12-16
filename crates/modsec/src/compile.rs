@@ -689,6 +689,7 @@ pub(super) fn compile(
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: Vec::new(),
+                    chain_tag_segment_lengths: None,
                     version: None,
                     revision: None,
                     severity: None,
@@ -1547,6 +1548,7 @@ pub(super) fn compile(
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags,
+                    chain_tag_segment_lengths: None,
                     version,
                     revision,
                     severity,
@@ -3010,6 +3012,7 @@ pub(super) fn compile(
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: effective_tags,
+                    chain_tag_segment_lengths: None,
                     version,
                     revision,
                     severity,
@@ -3123,6 +3126,7 @@ pub(super) fn compile(
         index += 1;
         let mut deferred_actions = Vec::new();
         if starter.chain {
+            let mut chain_tag_segment_lengths = vec![starter.tags.len()];
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
             let mut conditions = vec![RuleCondition::ChainMember {
@@ -3182,6 +3186,7 @@ pub(super) fn compile(
                     chain_logdata_seen = true;
                     starter.logdata.clone_from(&member.logdata);
                 }
+                chain_tag_segment_lengths.push(member.tags.len());
                 starter.tags.splice(0..0, member.tags.iter().cloned());
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
@@ -3213,6 +3218,9 @@ pub(super) fn compile(
             });
             starter.condition = RuleCondition::All(conditions);
             starter.chain = false;
+            // Collected starter-to-leaf; the tag stream is leaf-to-starter.
+            chain_tag_segment_lengths.reverse();
+            starter.chain_tag_segment_lengths = Some(chain_tag_segment_lengths);
         }
         grouped.push(starter);
         grouped.extend(deferred_actions);
@@ -3348,9 +3356,20 @@ pub(super) fn compile(
             if rule.logdata.is_none() {
                 rule.logdata.clone_from(&metadata.logdata);
             }
-            let mut effective_tags = metadata.tags.clone();
-            effective_tags.append(&mut rule.tags);
-            rule.tags = effective_tags;
+            if let Some(segment_lengths) = rule.chain_tag_segment_lengths.take() {
+                let mut explicit_tags = std::mem::take(&mut rule.tags).into_iter();
+                let mut effective_tags = Vec::new();
+                for length in segment_lengths {
+                    effective_tags.extend(metadata.tags.iter().cloned());
+                    effective_tags.extend(explicit_tags.by_ref().take(length));
+                }
+                effective_tags.extend(explicit_tags);
+                rule.tags = effective_tags;
+            } else {
+                let mut effective_tags = metadata.tags.clone();
+                effective_tags.append(&mut rule.tags);
+                rule.tags = effective_tags;
+            }
         }
     }
     for rule in &mut grouped {

@@ -1,0 +1,6 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1 ERROR ""
+TX 0 URI 1 HEADERS 1 BODY 1
+REC id=196804 phase=2 tags="cranberry","cranberry","satsuma",
+TX 1 URI 1 HEADERS 1 BODY 1
+REC id=196804 phase=2 tags="cranberry","cranberry","satsuma",

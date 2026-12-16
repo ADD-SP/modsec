@@ -1382,6 +1382,8 @@ struct Rule {
     /// declaration-time logdata is present. This is not RULE:logdata metadata.
     action_update_logdata: Option<String>,
     tags: Vec<String>,
+    /// Per-member explicit tag segment sizes for finalized chain tag expansion.
+    chain_tag_segment_lengths: Option<Vec<usize>>,
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,

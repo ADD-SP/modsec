@@ -1,0 +1,49 @@
+LOAD accepted
+LABEL before 196804 ["cranberry", "cranberry", "guava", "plum", "plum", "satsuma", "satsuma"]
+LABEL before 196805 ["cranberry", "cranberry", "guava", "pear"]
+SNAP 0 fresh 0
+HEADERS Ok(Continue)
+SNAP 0 headers 0
+BODY Ok(Continue)
+SNAP 0 body 2
+REC 0 body 196804 ["cranberry", "cranberry", "guava", "plum", "plum", "satsuma", "satsuma"]
+META message=Some("mulberry") data=Some("lychee") severity=Some(Notice) tag_bytes=Some([[99, 114, 97, 110, 98, 101, 114, 114, 121], [99, 114, 97, 110, 98, 101, 114, 114, 121], [103, 117, 97, 118, 97], [112, 108, 117, 109], [112, 108, 117, 109], [115, 97, 116, 115, 117, 109, 97], [115, 97, 116, 115, 117, 109, 97]])
+REC 0 body 196805 ["cranberry", "cranberry", "guava", "pear"]
+META message=Some("apple") data=None severity=None tag_bytes=Some([[99, 114, 97, 110, 98, 101, 114, 114, 121], [99, 114, 97, 110, 98, 101, 114, 114, 121], [103, 117, 97, 118, 97], [112, 101, 97, 114]])
+SNAP 1 fresh 0
+HEADERS Ok(Continue)
+SNAP 1 headers 0
+BODY Ok(Continue)
+SNAP 1 body 0
+SNAP 2 fresh 0
+HEADERS Ok(Continue)
+SNAP 2 headers 0
+BODY Ok(Continue)
+SNAP 2 body 2
+REC 2 body 196804 ["cranberry", "cranberry", "guava", "plum", "plum", "satsuma", "satsuma"]
+META message=Some("mulberry") data=Some("lychee") severity=Some(Notice) tag_bytes=Some([[99, 114, 97, 110, 98, 101, 114, 114, 121], [99, 114, 97, 110, 98, 101, 114, 114, 121], [103, 117, 97, 118, 97], [112, 108, 117, 109], [112, 108, 117, 109], [115, 97, 116, 115, 117, 109, 97], [115, 97, 116, 115, 117, 109, 97]])
+REC 2 body 196805 ["cranberry", "cranberry", "guava", "pear"]
+META message=Some("apple") data=None severity=None tag_bytes=Some([[99, 114, 97, 110, 98, 101, 114, 114, 121], [99, 114, 97, 110, 98, 101, 114, 114, 121], [103, 117, 97, 118, 97], [112, 101, 97, 114]])
+SNAP 3 fresh 0
+HEADERS Ok(Continue)
+SNAP 3 headers 0
+BODY Ok(Continue)
+SNAP 3 body 1
+REC 3 body 196805 ["cranberry", "cranberry", "guava", "pear"]
+META message=Some("apple") data=None severity=None tag_bytes=Some([[99, 114, 97, 110, 98, 101, 114, 114, 121], [99, 114, 97, 110, 98, 101, 114, 114, 121], [103, 117, 97, 118, 97], [112, 101, 97, 114]])
+SNAP 4 fresh 0
+HEADERS Ok(Continue)
+SNAP 4 headers 0
+BODY Ok(Continue)
+SNAP 4 body 2
+REC 4 body 196804 ["cranberry", "cranberry", "guava", "plum", "plum", "satsuma", "satsuma"]
+META message=Some("mulberry") data=Some("lychee") severity=Some(Notice) tag_bytes=Some([[99, 114, 97, 110, 98, 101, 114, 114, 121], [99, 114, 97, 110, 98, 101, 114, 114, 121], [103, 117, 97, 118, 97], [112, 108, 117, 109], [112, 108, 117, 109], [115, 97, 116, 115, 117, 109, 97], [115, 97, 116, 115, 117, 109, 97]])
+REC 4 body 196805 ["cranberry", "cranberry", "guava", "pear"]
+META message=Some("apple") data=None severity=None tag_bytes=Some([[99, 114, 97, 110, 98, 101, 114, 114, 121], [99, 114, 97, 110, 98, 101, 114, 114, 121], [103, 117, 97, 118, 97], [112, 101, 97, 114]])
+SNAP 5 fresh 0
+HEADERS Ok(Continue)
+SNAP 5 headers 0
+BODY Ok(Continue)
+SNAP 5 body 0
+LABEL after 196804 ["cranberry", "cranberry", "guava", "plum", "plum", "satsuma", "satsuma"]
+LABEL after 196805 ["cranberry", "cranberry", "guava", "pear"]
