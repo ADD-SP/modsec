@@ -1402,7 +1402,13 @@ pub(super) fn request_headers(
                     parameter,
                     negated,
                 } => {
-                    let rhs = state.expand_bytes(parameter.as_bytes())?;
+                    let rhs = state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                        None,
+                        matches!(operator, MethodOperator::String(_)),
+                    )?;
                     let mut matched = false;
                     let mut has_candidate = false;
                     // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
