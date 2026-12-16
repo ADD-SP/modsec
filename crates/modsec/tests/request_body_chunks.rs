@@ -14,14 +14,15 @@ fn borrowed_segments_complete_as_one_form_body_and_match_contiguous_input() {
     segments.append(right).unwrap();
     assert_eq!(segments.len(), 10);
     let mut storage = RequestBodyBuffer::new();
-    segments.finish_into(&mut storage).unwrap();
     let headers = [Header {
         name: b"Content-Type",
         value: b"application/x-www-form-urlencoded",
     }];
     let mut split = rules.transaction(Request::new("POST").with_headers(&headers));
     split.process_request_headers().unwrap();
-    split.set_request_body(storage.as_slice()).unwrap();
+    split
+        .set_request_body_segments(&segments, &mut storage)
+        .unwrap();
     assert_eq!(split.request_body(), Some(b"fruit=pear".as_slice()));
     assert_eq!(
         split.process_request_body().unwrap(),
