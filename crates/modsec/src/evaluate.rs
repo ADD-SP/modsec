@@ -1055,9 +1055,18 @@ pub(super) fn request_headers(
                                         }
                                         _ => selector.as_bytes().to_vec(),
                                     };
+                                    // For a bare header collection, the native
+                                    // evaluator retains the final matching value
+                                    // in its singular match context. This is
+                                    // independent of the order used when applying
+                                    // collection effects below.
+                                    let bare_header_collection = !selector.contains(':')
+                                        && (selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                            || selector.eq_ignore_ascii_case("RESPONSE_HEADERS"));
                                     if effective_match
                                         && (matched_context.is_none()
-                                            || selector.eq_ignore_ascii_case("ARGS_GET"))
+                                            || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || bare_header_collection)
                                     {
                                         matched_context =
                                             Some((candidate.to_vec(), matched_name.clone()));
