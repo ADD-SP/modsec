@@ -31,14 +31,41 @@ fn tx_chain_operand_context_does_not_leak_to_later_independent_rule_or_transacti
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecAction \"id:977010,phase:1,pass,nolog,setvar:TX.fruit=APPLE\"\n",
-            "SecRule TX:fruit \"@streq quince\" \"id:977011,phase:1,pass,chain,t:lowercase\"\n",
-            "SecRule TX:absent \"@streq %{MATCHED_VAR}\" \"chain\"\n",
-            "SecRule TX:fruit \"@streq quince\" \"t:lowercase\"\n",
+            "SecAction \"id:977010,phase:1,pass,nolog,setvar:TX.fruit=GET\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:977011,phase:1,pass,chain\"\n",
+            "SecRule TX:fruit \"@streq %{MATCHED_VAR}\" \"chain,setvar:TX.reached=yes\"\n",
+            "SecRule TX:absent \"@streq %{MATCHED_VAR}\" \"setvar:TX.unexpected=value\"\n",
+            "SecAction \"id:977012,phase:1,pass,nolog,setvar:TX.tail=done\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("reached").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.tx_get("tail").unwrap(), Some(b"done".as_slice()));
+    assert_eq!(tx.tx_get("unexpected").unwrap(), None);
+
+    // A separate rule has no context even immediately after a successful
+    // chain. Preserve the typed missing-MATCHED_VAR failure rather than
+    // leaking the previous rule's label into it.
+    let independent = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:977020,phase:1,pass,nolog,setvar:TX.fruit=GET\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:977021,phase:1,pass,chain\"\n",
+            "SecRule TX:fruit \"@streq %{MATCHED_VAR}\" \"setvar:TX.reached=yes\"\n",
+            "SecRule TX:fruit \"@streq %{MATCHED_VAR}\" \"id:977022,phase:1,pass,setvar:TX.unexpected=value\"\n",
+        ))
+        .unwrap();
+    let mut independent_tx = independent.transaction(Request::with_uri(b"GET", b"/"));
+    assert!(independent_tx.process_request_headers().is_err());
+    assert_eq!(
+        independent_tx.tx_get("reached").unwrap(),
+        Some(b"yes".as_slice())
+    );
+    assert_eq!(independent_tx.tx_get("unexpected").unwrap(), None);
+
     let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("reached").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(fresh.tx_get("unexpected").unwrap(), None);
 }

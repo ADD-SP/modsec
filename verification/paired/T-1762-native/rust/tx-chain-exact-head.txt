@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized] target(s) in 0.03s
+     Running tests/tx_chain_operand.rs (target/debug/build/modsec/f3c31de85339af88/out/tx_chain_operand-f3c31de85339af88)
+
+running 2 tests
+test tx_chain_string_operand_uses_latest_transformed_match_context ... ok
+test tx_chain_operand_context_does_not_leak_to_later_independent_rule_or_transaction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
