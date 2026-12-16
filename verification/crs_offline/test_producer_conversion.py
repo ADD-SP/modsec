@@ -65,6 +65,92 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_versioned_rust_observations_preserve_bytes_order_and_transaction_identity(self):
+        transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
+          "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t41,41\n"
+          "RETAINV1\t0\t0\tfruit-a\t41\t1\t6170706c65\t-\t746167,746167\n"
+          "RETAINV1\t0\t1\tfruit-a\t41\t1\t\t\t\n"
+          "TX\t1\trust.observer_transaction_id\tfruit-b\t2f\n"
+          "STAGE\t1\tHEADERS\tContinue\t\nSTAGE\t1\tLOGGING\tContinue\taudit=false\t\n")
+        rows = convert_rust(transcript, SOURCE)
+        self.assertEqual(rows[0]["retained_v1_observations"][0]["message_hex"], "6170706c65")
+        self.assertEqual(rows[0]["retained_v1_observations"][0]["tags_hex"], ["746167", "746167"])
+        self.assertEqual(rows[0]["retained_v1_observations"][1]["message_hex"], "")
+        self.assertEqual(rows[0]["retained_v1_observations"][1]["logdata_hex"], "")
+        self.assertEqual(rows[1]["retained_v1_observations"], [])
+        self.assertTrue(rows[1]["retained_v1_observations_available"])
+
+    def test_versioned_rust_observations_reject_identity_conflicts_and_bad_shapes(self):
+        base = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
+          "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t41\n")
+        for record in ("RETAINV1\t0\t0\twrong\t41\t1\t61\t-\t-\n",
+                       "RETAINV1\t0\t1\tfruit-a\t41\t1\t61\t-\t-\n",
+                       "RETAINV1\t0\t0\tfruit-a\t42\t1\t61\t-\t-\n",
+                       "RETAINV1\t0\t0\tfruit-a\t41\t1\tz1\t-\t-\n"):
+            with self.subTest(record=record), self.assertRaises(ValueError):
+                convert_rust(base + record, SOURCE)
+
+    def test_retained_v1_requires_prior_identity_for_every_stage_including_no_match(self):
+        no_match = ("MODE\tretained-v1\nLOAD\tok\t1\n"
+                    "STAGE\t0\tHEADERS\tContinue\t\n"
+                    "STAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        with self.assertRaisesRegex(ValueError, "identity"):
+            convert_rust(no_match, SOURCE)
+
+        # An identity receipt after stage execution cannot retroactively bind it.
+        late_identity = no_match + "TX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
+        with self.assertRaisesRegex(ValueError, "identity"):
+            convert_rust(late_identity, SOURCE)
+
+        # Nor may an otherwise valid empty-stage receipt be attached to a phantom stage.
+        phantom = "MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n" + \
+            "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n" + \
+            "TX\t1\trust.observer_transaction_id\tfruit-b\t2f\n"
+        with self.assertRaisesRegex(ValueError, "identities"):
+            convert_rust(phantom, SOURCE)
+
+    def test_actual_stage_producer_transcript_flows_through_report(self):
+        """Run the actual executable; decode its retained channel and report it."""
+        import subprocess
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[2]
+        rules = ('SecRuleEngine On\nSecRule REQUEST_URI "@contains /fruit" '
+                 '"id:73021,phase:1,pass,msg:\'apple-label\',tag:\'fruit\',tag:\'fruit\'"\n'
+                 'SecRule REQUEST_URI "@contains /fruit" "id:73022,phase:1,pass,msg:\'pear-label\'"\n')
+        stream = (f"RULES\t{rules.encode().hex()}\n"
+                  "STAGE\t0\t474554\t2f6672756974\t\n"
+                  "STAGE\t1\t474554\t2f766567657461626c65\t\n")
+        binary = root / "target/debug/modsec-unit-replay"
+        if not binary.exists():
+            subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
+                           cwd=root, check=True)
+        transcript = subprocess.run([str(binary), "--stage", "--retain-v1"], input=stream,
+                                    text=True, capture_output=True, check=True).stdout
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        converted = convert_rust(transcript, SOURCE)
+        raw_observation = converted[0]["retained_v1_observations"][0]
+        self.assertEqual(raw_observation["message_hex"], "6170706c652d6c6162656c")
+        self.assertEqual(raw_observation["tags_hex"], ["6672756974", "6672756974"])
+        self.assertEqual(converted[0]["retained_v1_observations"][1]["tags_hex"], [])
+        labels = [{"stage_ordinal": 0, "position": raw_observation["position"],
+                   "phase": "LOGGING", "rule_id": raw_observation["rule_id"],
+                   "label": bytes.fromhex(raw_observation["message_hex"]).decode("utf-8")},
+                  {"stage_ordinal": 0, "position": 1, "phase": "LOGGING", "rule_id": 73022,
+                   "label": "pear-label"}]
+        converted = convert_rust(transcript, SOURCE, labels)
+        decoded = bind_synthetic_load_receipts(converted, inv)
+        report = paired_report(inv, [], decoded)
+        rows = [row["rust"][0] for row in report["rows"]]
+        self.assertEqual(rows[0]["actual_ordered_ids"], [73021, 73022])
+        self.assertEqual(rows[0]["retained_message_observations"][0]["label"], "apple-label")
+        self.assertEqual(rows[1]["actual_ordered_ids"], [])
+        self.assertEqual(rows[1]["retained_message_observations"], [])
+        self.assertTrue(all(item["retained_message_observations_available"] is True
+                            for item in rows))
+
     def test_supplied_rust_retained_labels_flow_through_binding_and_reporting(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
