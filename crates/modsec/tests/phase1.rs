@@ -4,21 +4,54 @@ const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"
 
 #[test]
 fn standalone_skip_counts_later_phase_rules_and_zero_is_valid() {
-    for (count, expected) in [("0", "yes"), ("1", "no")] {
+    for (count, expected) in [("0", 2), ("1", 1), ("2", 0), ("9", 0)] {
         let source = format!(
-            "SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71001,phase:1,deny,status:451\"\n"
+            "SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\nSecAction \"phase:1,pass,log,msg:'fruit-apple',setvar:TX.fruit_apple=seen\"\nSecAction \"id:71002,phase:1,pass,log,msg:'fruit-pear',setvar:TX.fruit_pear=seen\"\n"
         );
         let rules = Engine
             .load(&source)
             .unwrap_or_else(|e| panic!("{source}: {e}"));
         let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
         assert_eq!(
-            matches!(
-                tx.process_request_headers().unwrap(),
-                Outcome::Deny { status: 451, .. }
-            ),
-            expected == "yes"
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            match expected {
+                2 => vec!["fruit-apple", "fruit-pear"],
+                1 => vec!["fruit-pear"],
+                _ => vec![],
+            },
+            "skip:{count}"
         );
+        assert_eq!(tx.tx_get("fruit_apple").unwrap().is_some(), expected == 2);
+        assert_eq!(
+            tx.tx_get("fruit_pear").unwrap().is_some(),
+            expected == 2 || expected == 1
+        );
+    }
+
+    // Zero-count actions and TX state remain transaction-local.
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"phase:1,pass,skip:0\"\nSecAction \"phase:1,pass,setvar:TX.fruit=apple\"\n").unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"apple"[..]));
+    }
+}
+
+#[test]
+fn standalone_skip_accepts_idless_and_explicit_id_and_rejects_bad_counts() {
+    for src in [
+        "SecRuleEngine On\nSecAction \"phase:1,pass,skip:0\"\n",
+        "SecRuleEngine On\nSecAction \"id:71003,phase:1,pass,skip:0\"\n",
+    ] {
+        assert!(Engine.load(src).is_ok(), "{src}");
+    }
+    for count in ["", "-1", "1.5", "abc"] {
+        let src = format!("SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\n");
+        assert!(Engine.load(&src).is_err(), "accepted skip:{count}");
     }
 }
 
