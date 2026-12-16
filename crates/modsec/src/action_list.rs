@@ -99,7 +99,11 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
                     .next()
                     .is_some_and(char::is_whitespace)
             });
-            if name.is_empty() || argument.is_some_and(str::is_empty) {
+            let permits_empty_flag_argument = argument.is_some_and(str::is_empty)
+                && (name.eq_ignore_ascii_case("log") || name.eq_ignore_ascii_case("nolog"));
+            if name.is_empty()
+                || (argument.is_some_and(str::is_empty) && !permits_empty_flag_argument)
+            {
                 return Err(ParseError { offset: begin });
             }
             Ok(Entry {

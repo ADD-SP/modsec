@@ -152,6 +152,8 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
             }
             ("log", None) => log = true,
             ("nolog", None) => log = false,
+            ("log", Some(_)) => return Err(err(a.span.start, "log takes no argument")),
+            ("nolog", Some(_)) => return Err(err(a.span.start, "nolog takes no argument")),
             ("auditlog", None) => {
                 audit_log = true;
                 audit_log_explicit = true;
