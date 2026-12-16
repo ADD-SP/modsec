@@ -102,6 +102,51 @@ fn dotted_rule_message_assignment_is_distinct_from_retained_logdata_projection()
 }
 
 #[test]
+fn measured_rule_message_assignment_alias_spellings_keep_member_case_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975980,phase:1,pass,nolog,msg:'%{TX.fruit}',setvar:TX.dot=%{rule.msg},setvar:TX.colon=%{rule:msg},setvar:TX.upper=%{RULE.MSG}\"\n",
+            "SecRule TX:dot \"@streq feijoa\" \"id:975981,phase:1,pass,log,msg:'dot-copy'\"\n",
+            "SecRule TX:colon \"@streq feijoa\" \"id:975982,phase:1,pass,log,msg:'colon-copy'\"\n",
+            "SecRule &TX:upper \"@eq 1\" \"id:975983,phase:1,pass,log,msg:'upper-present'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::new("PATCH"));
+    tx.tx_set("fruit", b"feijoa").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [975981, 975982, 975983]);
+}
+
+#[test]
+fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975984,phase:1,pass,nolog,logdata:'%{TX.missing}',setvar:TX.copy=%{RULE.logdata}\"\n",
+            "SecRule &TX:copy \"@eq 1\" \"id:975985,phase:1,pass,log,msg:'copy-present'\"\n",
+            "SecRule TX:copy \"@streq ''\" \"id:975986,phase:1,pass,log,msg:'copy-empty'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [975985]
+    );
+}
+
+#[test]
 fn unknown_rule_member_in_retained_logdata_expands_empty_without_masking_other_errors() {
     let rules = Engine
         .load(concat!(
