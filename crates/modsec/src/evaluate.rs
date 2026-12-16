@@ -235,6 +235,25 @@ fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u
         .cloned()
 }
 
+// Preserve the ordinary same-key query projection independently of appended
+// candidates. Different names keep their ordinary collection ordering.
+fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
+    contexts.first().is_some_and(|(_, matched_name)| {
+        let Ok(matched_name) = std::str::from_utf8(matched_name) else {
+            return false;
+        };
+        matched_name.split_once(':').is_some_and(|(family, key)| {
+            family.eq_ignore_ascii_case("ARGS_GET")
+                && !key.is_empty()
+                && !key.starts_with('/')
+                && !key.ends_with('/')
+                && contexts
+                    .iter()
+                    .all(|(_, name)| name.eq_ignore_ascii_case(matched_name.as_bytes()))
+        })
+    })
+}
+
 fn has_explicit_target_union(rule: &Rule) -> bool {
     conditions(&rule.condition)
         .next()
@@ -332,6 +351,10 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        // Successful original operands, identified by selector provenance,
+        // before collection-effect reordering. Added operands cannot change
+        // either this membership or its ordinary plural projection.
+        let mut original_target_contexts = Vec::new();
         let mut updated_target_context = None;
         let mut has_target_updates = false;
         for (
@@ -1211,6 +1234,12 @@ pub(super) fn request_headers(
                                             updated_target_context =
                                                 Some((candidate.to_vec(), matched_name.clone()));
                                         }
+                                        if !updated_target_indices.is_empty()
+                                            && !updated_target_indices.contains(&selector_index)
+                                        {
+                                            original_target_contexts
+                                                .push((candidate.to_vec(), matched_name.clone()));
+                                        }
                                         leaf_matched_contexts
                                             .push((candidate.to_vec(), matched_name));
                                     }
@@ -1230,23 +1259,14 @@ pub(super) fn request_headers(
                     // host readback. Reverse effective contexts at this common
                     // aggregation point so compiled and fallback resolution
                     // share one projection without double-reversing readback.
-                    let ordinary_keyed_query =
-                        leaf_matched_contexts
-                            .first()
-                            .is_some_and(|(_, matched_name)| {
-                                let Ok(matched_name) = std::str::from_utf8(matched_name) else {
-                                    return false;
-                                };
-                                matched_name.split_once(':').is_some_and(|(family, key)| {
-                                    family.eq_ignore_ascii_case("ARGS_GET")
-                                        && !key.is_empty()
-                                        && !key.starts_with('/')
-                                        && !key.ends_with('/')
-                                        && leaf_matched_contexts.iter().all(|(_, name)| {
-                                            name.eq_ignore_ascii_case(matched_name.as_bytes())
-                                        })
-                                })
-                            });
+                    if !updated_target_indices.is_empty()
+                        && same_keyed_query_contexts(&original_target_contexts)
+                        && !chain_member
+                        && !multi_match
+                    {
+                        original_target_contexts.reverse();
+                    }
+                    let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
                     if ordinary_keyed_query && !chain_member && !multi_match {
                         leaf_matched_contexts.reverse();
                     }
@@ -2146,23 +2166,8 @@ pub(super) fn request_headers(
             // MATCHED_VARS is the collection projection, not the singular
             // candidate that satisfied the rule. A successful appended
             // selector must not replace retained metadata from original targets.
-            let original_values = if has_target_updates {
-                matched_values
-                    .iter()
-                    .filter(|(_, name)| {
-                        updated_target_context
-                            .as_ref()
-                            .is_none_or(|(_, updated_name)| name != updated_name)
-                    })
-                    .cloned()
-                    .collect::<Vec<_>>()
-            } else {
-                Vec::new()
-            };
             let plural_projection = if has_target_updates {
-                updated_target_context
-                    .as_ref()
-                    .and_then(|_| original_values.last().cloned())
+                plural_metadata_match(&original_target_contexts)
                     .or_else(|| plural_metadata_match(matched_values))
                     .or_else(|| updated_target_context.clone())
             } else {

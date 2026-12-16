@@ -1280,3 +1280,65 @@ fn startup_remove_by_metadata_supports_unmatched_and_repeated_selectors_and_reje
         );
     }
 }
+
+mod retained_projection_supplement {
+    use modsec::{Engine, Outcome, Request};
+
+    fn check_fixture(updated: &str, control: &str, cases: &str, expected: &str, ids: [u64; 2]) {
+        let updated = Engine.load(updated).unwrap();
+        let control = Engine.load(control).unwrap();
+        let mut count = 0;
+        for line in cases.lines() {
+            let fields: Vec<_> = line.split('\t').collect();
+            let is_updated = fields[0] == "updated";
+            let rules = if is_updated { &updated } else { &control };
+            let mut tx = rules.transaction(Request::with_uri(b"GET", fields[2].as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            if fields[1] == "all-miss" {
+                assert!(tx.messages().is_empty(), "{}", fields[1]);
+            } else {
+                assert_eq!(tx.messages().len(), 1, "{}", fields[1]);
+                let message = &tx.messages()[0];
+                assert_eq!(message.rule_id, ids[usize::from(!is_updated)]);
+                assert_eq!(message.message.as_deref(), Some("fruit-label"));
+                assert_eq!(message.logdata.as_deref(), Some(expected), "{}", fields[1]);
+            }
+            count += 1;
+        }
+        assert_eq!(count, 5);
+    }
+
+    #[test]
+    fn public_shared_name_cases() {
+        check_fixture(
+            include_str!("fixtures/t1864-retained/shared/updated.conf"),
+            include_str!("fixtures/t1864-retained/shared/control.conf"),
+            include_str!("fixtures/t1864-retained/shared/cases.tsv"),
+            "ARGS_GET:fruit|apple",
+            [32030, 32031],
+        );
+    }
+
+    #[test]
+    fn public_distinct_name_cases() {
+        check_fixture(
+            include_str!("fixtures/t1864-retained/distinct/updated.conf"),
+            include_str!("fixtures/t1864-retained/distinct/control.conf"),
+            include_str!("fixtures/t1864-retained/distinct/cases.tsv"),
+            "ARGS_GET:fruit|pear",
+            [32032, 32033],
+        );
+    }
+
+    #[test]
+    fn public_distinct_new_pair_cases() {
+        check_fixture(
+            include_str!("fixtures/t1864-retained/new-pair/updated.conf"),
+            include_str!("fixtures/t1864-retained/new-pair/control.conf"),
+            include_str!("fixtures/t1864-retained/new-pair/cases.tsv"),
+            "ARGS_GET:fruit|fig",
+            [32130, 32131],
+        );
+    }
+}
