@@ -1,0 +1,48 @@
+d51ba29276193bb79e4a5955993bed7b2937893d
+HEAD:crates/modsec/examples/response_body_macro_replay.rs:45:            Some(format!("{:?}", tx.submit_response_body(body)?))
+HEAD:crates/modsec/examples/response_body_macro_replay.rs:53:            tx.retained_response_body(),
+HEAD:crates/modsec/examples/response_body_macro_replay.rs:61:                tx.retained_response_body(),
+HEAD:crates/modsec/examples/response_body_macro_replay.rs:68:                tx.retained_response_body(),
+HEAD:crates/modsec/examples/response_body_macro_replay.rs:76:            tx.retained_response_body(),
+HEAD:crates/modsec/examples/response_body_submission.rs:50:        let submission = tx.submit_response_body(body)?;
+HEAD:crates/modsec/examples/response_body_submission.rs:56:            tx.retained_response_body()
+HEAD:crates/modsec/examples/response_body_submission.rs:62:            tx.retained_response_body(),
+HEAD:crates/modsec/examples/response_body_submission.rs:71:            tx.retained_response_body(),
+HEAD:crates/modsec/src/lib.rs:1770:            response_body_submission_selected: false,
+HEAD:crates/modsec/src/lib.rs:3699:    response_body_submission_selected: bool,
+HEAD:crates/modsec/src/lib.rs:4012:    /// [`retained_response_body`](Self::retained_response_body) exposes the view
+HEAD:crates/modsec/src/lib.rs:4029:    /// let result = tx.submit_response_body(&body)?;
+HEAD:crates/modsec/src/lib.rs:4032:    /// assert_eq!(tx.retained_response_body(), Some(&b""[..]));
+HEAD:crates/modsec/src/lib.rs:4036:    pub fn submit_response_body(
+HEAD:crates/modsec/src/lib.rs:4050:        let selected = self.response_body_is_selected();
+HEAD:crates/modsec/src/lib.rs:4076:        self.response_body_submission_selected = selected && self.ruleset.response_body_access;
+HEAD:crates/modsec/src/lib.rs:4086:    pub fn retained_response_body(&self) -> Option<&'r [u8]> {
+HEAD:crates/modsec/src/lib.rs:4090:    fn response_body_is_selected(&self) -> bool {
+HEAD:crates/modsec/src/lib.rs:5575:            || (self.response_body_submitted && !self.response_body_submission_selected)
+HEAD:crates/modsec/tests/response_body_submission.rs:88:            assert_eq!(tx.retained_response_body(), Some(&b"pear"[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:90:            assert_eq!(tx.retained_response_body(), None);
+HEAD:crates/modsec/tests/response_body_submission.rs:124:    let submitted = transaction.submit_response_body(&original).unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:129:    assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:149:    assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:164:        let result = transaction.submit_response_body(body).unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:168:        assert_eq!(transaction.retained_response_body(), Some(body));
+HEAD:crates/modsec/tests/response_body_submission.rs:182:    let result = transaction.submit_response_body(b"banana").unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:186:    assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:201:    let result = transaction.submit_response_body(b"banana").unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:205:    assert_eq!(transaction.retained_response_body(), Some(&b"banan"[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:210:    assert_eq!(transaction.retained_response_body(), Some(&b"banan"[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:222:        too_early.submit_response_body(b"pear"),
+HEAD:crates/modsec/tests/response_body_submission.rs:230:            .submit_response_body(b"banana")
+HEAD:crates/modsec/tests/response_body_submission.rs:236:        first.submit_response_body(b"pear"),
+HEAD:crates/modsec/tests/response_body_submission.rs:241:        first.submit_response_body(b"pear"),
+HEAD:crates/modsec/tests/response_body_submission.rs:252:    assert_eq!(fresh.retained_response_body(), Some(&body[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:268:    let result = transaction.submit_response_body(b"pear").unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:290:    assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:299:    explicitly_empty.submit_response_body(b"").unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:346:        let result = transaction.submit_response_body(body).unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:385:    submitted.submit_response_body(body).unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:391:    assert_eq!(submitted.retained_response_body(), Some(&b"pea"[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:400:    assert_eq!(attached.retained_response_body(), Some(&b"pea"[..]));
+HEAD:crates/modsec/tests/response_body_submission.rs:424:        tx.submit_response_body(body).unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:455:    tx.submit_response_body(b"pear").unwrap();
+HEAD:crates/modsec/tests/response_body_submission.rs:464:    assert_eq!(tx.retained_response_body(), Some(&b""[..]));

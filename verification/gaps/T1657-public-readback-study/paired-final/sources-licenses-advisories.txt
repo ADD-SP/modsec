@@ -1,0 +1,92 @@
+Official LICENSE
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+
+Official security policy
+# Security Policy
+
+## Supported Versions
+
+The latest versions of both v2.9.x and v3.0.x are supported.
+
+## Reporting a Vulnerability
+
+For information on how to report a security issue, please see https://github.com/owasp-modsecurity/ModSecurity#security-issue
+
+Published advisory identifiers from official release notes (offline, not exhaustive/current database audit)
+5:    [PR from private repo - @marcstern, @fzipi, @airween; fixed GHSA-cxqf-vgrr-xxrv]
+7:    [PR from private repo - @amitu314, @airween; fixed GHSA-2vqc-36qp-ccmw]
+9:    [PR from private repo - Tobias Klein (www.trapkit.de), @airween; fixed GHSA-jx3r-phvx-2jmj]
+11:    [PR from private repo - @zuesdevil, @airween; fixed GHSA-vmg8-j66p-vgvw]
+13:    [PR from private repo - @AnnoyingTechnology, @fzipi, @airween; fixed GHSA-5m93-4h75-3p2w]
+15:    [PR from private repo - @HEXER365, @airween; fixed GHSA-qrch-pjfr-9g47]
+17:    [PR from private repo - @fzipi, @airween; fixed GHSA-4j47-8qcr-jf59]
+20:    [PR from private repo - @hnakamur, @fzipi, @theseion, @airween; fixed GHSA-5pww-8rfg-9crf]
+32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+
+Cargo package origin and declared license (locked metadata)
+beef	0.5.2	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/maciejhirsz/beef
+bitflags	2.13.2	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/bitflags/bitflags
+block-buffer	0.12.1	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RustCrypto/utils
+cc	1.2.40	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/cc-rs
+cfg-if	1.0.5	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/cfg-if
+cfg_aliases	0.2.2	registry+https://github.com/rust-lang/crates.io-index	MIT	https://github.com/katharostech/cfg_aliases
+cpufeatures	0.3.1	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RustCrypto/utils
+crypto-common	0.2.2	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RustCrypto/traits
+digest	0.11.3	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RustCrypto/traits
+enrollment-readback	0.1.0	workspace	workspace/no local manifest	
+find-msvc-tools	0.1.5	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/cc-rs
+fnv	1.0.7	registry+https://github.com/rust-lang/crates.io-index	Apache-2.0 / MIT	https://github.com/servo/rust-fnv
+hybrid-array	0.4.15	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RustCrypto/hybrid-array
+jobserver	0.1.32	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/jobserver-rs
+json-event-parser	0.3.0	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/oxigraph/json-event-parser
+lazy_static	1.5.1	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang-nursery/lazy-static.rs
+libc	0.2.191	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/libc
+log	0.4.35	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/log
+logos	0.14.4	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/maciejhirsz/logos
+logos-codegen	0.14.4	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/maciejhirsz/logos
+logos-derive	0.14.4	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/maciejhirsz/logos
+md-5	0.11.0	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes
+modsec	0.1.0	workspace	workspace/no local manifest	
+modsec-reference-regression-replay	0.1.0	workspace	workspace/no local manifest	
+modsec-unit-replay	0.1.0	workspace	workspace/no local manifest	
+nix	0.29.0	registry+https://github.com/rust-lang/crates.io-index	MIT	https://github.com/nix-rust/nix
+ordinary-labels-rust	0.1.0	workspace	workspace/no local manifest	
+pcre2	0.2.11	registry+https://github.com/rust-lang/crates.io-index	Unlicense OR MIT	https://github.com/BurntSushi/rust-pcre2
+pcre2-sys	0.2.10	registry+https://github.com/rust-lang/crates.io-index	Unlicense OR MIT	https://github.com/BurntSushi/rust-pcre2
+peg	0.8.4	registry+https://github.com/rust-lang/crates.io-index	MIT	https://github.com/kevinmehall/rust-peg
+peg-macros	0.8.4	registry+https://github.com/rust-lang/crates.io-index	MIT	https://github.com/kevinmehall/rust-peg
+peg-runtime	0.8.3	registry+https://github.com/rust-lang/crates.io-index	MIT	https://github.com/kevinmehall/rust-peg
+pkg-config	0.3.34	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/pkg-config-rs
+proc-macro2	1.0.107	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/dtolnay/proc-macro2
+quote	1.0.47	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/dtolnay/quote
+regex-syntax	0.8.12	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/rust-lang/regex
+roxmltree	0.20.0	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RazrFalcon/roxmltree
+sha1	0.11.0	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/RustCrypto/hashes
+shlex	1.3.0	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/comex/rust-shlex
+syn	2.0.119	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/dtolnay/syn
+typenum	1.20.1	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/paholg/typenum
+tz-rs	0.7.3	registry+https://github.com/rust-lang/crates.io-index	MIT OR Apache-2.0	https://github.com/x-hgg-x/tz-rs
+unicode-ident	1.0.27	registry+https://github.com/rust-lang/crates.io-index	(MIT OR Apache-2.0) AND Unicode-3.0	https://github.com/dtolnay/unicode-ident

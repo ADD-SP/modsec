@@ -4101,6 +4101,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_headers()
             .unwrap_or_default()
             .iter()
+            .rev()
             .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
             .map(|header| {
                 header
@@ -4108,7 +4109,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .split(|byte| *byte == b';')
                     .next()
                     .unwrap_or_default()
-                    .trim_ascii()
             });
         content_type.is_some_and(|value| {
             let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
@@ -5629,6 +5629,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .response_headers()
                 .unwrap_or_default()
                 .iter()
+                .rev()
                 .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|header| {
                     header
@@ -5636,7 +5637,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .split(|byte| *byte == b';')
                         .next()
                         .unwrap_or_default()
-                        .trim_ascii()
                 });
             let allowed = content_type.is_some_and(|value| {
                 let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
@@ -5983,7 +5983,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self.generated_unique_id.as_ref().map_or(request, |id| {
             request.with_effective_unique_id(id.as_bytes())
         });
-        let mut rule_outcomes = (phase == 2 && self.ruleset.debug_log.is_some()).then(Vec::new);
+        // Level-four diagnostics report evaluator outcomes for ordinary rules
+        // in every transaction phase. The evaluator owns this record: do not
+        // infer a match from retained messages (nolog rules have none).
+        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,

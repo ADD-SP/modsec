@@ -1,0 +1,188 @@
+[fruit-tx1] [] [4] Initializing transaction
+[fruit-tx1] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[fruit-tx1] [/fruit] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[fruit-tx1] [/fruit] [4] (Rule: 836101) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] (Rule: 836102) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx1] [/fruit] [4] Rule returned 0.
+[fruit-tx1] [/fruit] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[fruit-tx1] [/fruit] [4] (Rule: 836201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] (Rule: 836202) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx1] [/fruit] [4] Rule returned 0.
+[fruit-tx1] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx1] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx1] [/fruit] [4] Rule returned 0.
+[fruit-tx1] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx1] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx1] [/fruit] [4] Rule returned 0.
+[fruit-tx1] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx1] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx1] [/fruit] [4] Rule returned 0.
+[fruit-tx1] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx1] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx1] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx1] [/fruit] [4] Rule returned 0.
+[fruit-tx1] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx1] [/fruit] [4] Rule returned 1.
+[fruit-tx1] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx2] [] [4] Initializing transaction
+[fruit-tx2] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[fruit-tx2] [/fruit] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[fruit-tx2] [/fruit] [4] (Rule: 836101) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx2] [/fruit] [4] Rule returned 1.
+[fruit-tx2] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx2] [/fruit] [4] (Rule: 836102) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[fruit-tx2] [/fruit] [4] (Rule: 836201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx2] [/fruit] [4] Rule returned 1.
+[fruit-tx2] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx2] [/fruit] [4] (Rule: 836202) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx2] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx2] [/fruit] [4] Rule returned 1.
+[fruit-tx2] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx2] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx2] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx2] [/fruit] [4] Rule returned 1.
+[fruit-tx2] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx2] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx2] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx2] [/fruit] [4] Rule returned 1.
+[fruit-tx2] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx2] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx2] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx2] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx2] [/fruit] [4] Rule returned 1.
+[fruit-tx2] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx2] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx2] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [] [4] Initializing transaction
+[fruit-tx3] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[fruit-tx3] [/fruit] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[fruit-tx3] [/fruit] [4] (Rule: 836101) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx3] [/fruit] [4] Rule returned 1.
+[fruit-tx3] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx3] [/fruit] [4] (Rule: 836102) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[fruit-tx3] [/fruit] [4] (Rule: 836201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx3] [/fruit] [4] Rule returned 1.
+[fruit-tx3] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx3] [/fruit] [4] (Rule: 836202) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx3] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx3] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx3] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx3] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx3] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx3] [/fruit] [4] Rule returned 0.
+[fruit-tx4] [] [4] Initializing transaction
+[fruit-tx4] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[fruit-tx4] [/fruit] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[fruit-tx4] [/fruit] [4] (Rule: 836101) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] (Rule: 836102) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx4] [/fruit] [4] Rule returned 0.
+[fruit-tx4] [/fruit] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[fruit-tx4] [/fruit] [4] (Rule: 836201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] (Rule: 836202) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[fruit-tx4] [/fruit] [4] Rule returned 0.
+[fruit-tx4] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx4] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx4] [/fruit] [4] Rule returned 0.
+[fruit-tx4] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx4] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx4] [/fruit] [4] Rule returned 0.
+[fruit-tx4] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+[fruit-tx4] [/fruit] [4] (Rule: 836301) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] (Rule: 836302) Executing operator "StrEq" with param "pear" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx4] [/fruit] [4] Rule returned 0.
+[fruit-tx4] [/fruit] [4] (Rule: 836303) Executing operator "StrEq" with param "apple" against RESPONSE_HEADERS:X-Fruit.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+[fruit-tx4] [/fruit] [4] (Rule: 836401) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.
+[fruit-tx4] [/fruit] [4] (Rule: 836402) Executing operator "StrEq" with param "pear" against RESPONSE_BODY.
+[fruit-tx4] [/fruit] [4] Rule returned 0.
+[fruit-tx4] [/fruit] [4] (Rule: 836403) Executing operator "StrEq" with param "apple" against RESPONSE_BODY.
+[fruit-tx4] [/fruit] [4] Rule returned 1.
+[fruit-tx4] [/fruit] [4] Running (disruptive)     action: pass.

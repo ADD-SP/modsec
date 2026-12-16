@@ -1,0 +1,811 @@
+LOAD	ok
+RETURN	saffron-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	saffron-marigold	append	6d617269676f6c64
+RETAIN	saffron-marigold	p4	6d617269676f6c64
+FINAL	saffron-marigold	Continue	Continue
+MSG	saffron-marigold	979001	6d6574686f64	474554
+MSG	saffron-marigold	979002	757269	2f70616c65747465
+MSG	saffron-marigold	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	saffron-marigold	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e3b206479653d676f6c64
+MSG	saffron-marigold	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6d617269676f6c645d
+MSG	saffron-marigold	979420	626f6479	6d617269676f6c64
+MSG	saffron-marigold	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	saffron-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	saffron-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	saffron-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	saffron-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	saffron-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	saffron-pear	append	70656172
+RETAIN	saffron-pear	p4	70656172
+FINAL	saffron-pear	Continue	Continue
+MSG	saffron-pear	979001	6d6574686f64	474554
+MSG	saffron-pear	979002	757269	2f70616c65747465
+MSG	saffron-pear	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	saffron-pear	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e3b206479653d676f6c64
+MSG	saffron-pear	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b706561725d
+MSG	saffron-pear	979420	626f6479	70656172
+MSG	saffron-pear	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b706561725d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	saffron-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	saffron-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	saffron-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	saffron-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	saffron-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	saffron-cherry	append	636865727279
+RETAIN	saffron-cherry	p4	636865727279
+FINAL	saffron-cherry	Continue	Continue
+MSG	saffron-cherry	979001	6d6574686f64	474554
+MSG	saffron-cherry	979002	757269	2f70616c65747465
+MSG	saffron-cherry	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	saffron-cherry	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e3b206479653d676f6c64
+MSG	saffron-cherry	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6368657272795d
+MSG	saffron-cherry	979420	626f6479	636865727279
+MSG	saffron-cherry	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6368657272795d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	saffron-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	saffron-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	saffron-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	saffron-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	indigo-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	indigo-marigold	append	
+RETAIN	indigo-marigold	p4	
+FINAL	indigo-marigold	Continue	Continue
+MSG	indigo-marigold	979001	6d6574686f64	474554
+MSG	indigo-marigold	979002	757269	2f70616c65747465
+MSG	indigo-marigold	979300	7033	7363616c61723d5b746578742f696e6469676f5d
+MSG	indigo-marigold	979310	6c6973742d66697273742d6d61746368	746578742f696e6469676f3b206479653d626c7565
+MSG	indigo-marigold	979500	7035	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b5d7c70616c657474653d5b746578742f696e6469676f5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	indigo-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	indigo-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111, 59, 32, 100, 121, 101, 61, 98, 108, 117, 101] }]))
+HOST	indigo-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	indigo-marigold	TX:stage	Ok(None)
+HOST	indigo-marigold	TX:fruit	Ok(None)
+RETURN	indigo-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	indigo-pear	append	
+RETAIN	indigo-pear	p4	
+FINAL	indigo-pear	Continue	Continue
+MSG	indigo-pear	979001	6d6574686f64	474554
+MSG	indigo-pear	979002	757269	2f70616c65747465
+MSG	indigo-pear	979300	7033	7363616c61723d5b746578742f696e6469676f5d
+MSG	indigo-pear	979310	6c6973742d66697273742d6d61746368	746578742f696e6469676f3b206479653d626c7565
+MSG	indigo-pear	979500	7035	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b5d7c70616c657474653d5b746578742f696e6469676f5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	indigo-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	indigo-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111, 59, 32, 100, 121, 101, 61, 98, 108, 117, 101] }]))
+HOST	indigo-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	indigo-pear	TX:stage	Ok(None)
+HOST	indigo-pear	TX:fruit	Ok(None)
+RETURN	indigo-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	indigo-cherry	append	
+RETAIN	indigo-cherry	p4	
+FINAL	indigo-cherry	Continue	Continue
+MSG	indigo-cherry	979001	6d6574686f64	474554
+MSG	indigo-cherry	979002	757269	2f70616c65747465
+MSG	indigo-cherry	979300	7033	7363616c61723d5b746578742f696e6469676f5d
+MSG	indigo-cherry	979310	6c6973742d66697273742d6d61746368	746578742f696e6469676f3b206479653d626c7565
+MSG	indigo-cherry	979500	7035	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b5d7c70616c657474653d5b746578742f696e6469676f5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	indigo-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	indigo-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111, 59, 32, 100, 121, 101, 61, 98, 108, 117, 101] }]))
+HOST	indigo-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	indigo-cherry	TX:stage	Ok(None)
+HOST	indigo-cherry	TX:fruit	Ok(None)
+RETURN	space-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	space-marigold	append	6d617269676f6c64
+RETAIN	space-marigold	p4	6d617269676f6c64
+FINAL	space-marigold	Continue	Continue
+MSG	space-marigold	979001	6d6574686f64	474554
+MSG	space-marigold	979002	757269	2f70616c65747465
+MSG	space-marigold	979300	7033	7363616c61723d5b20746578742f73616666726f6e205d
+MSG	space-marigold	979310	6c6973742d66697273742d6d61746368	20746578742f73616666726f6e203b206479653d676f6c64
+MSG	space-marigold	979400	7034	7363616c61723d5b20746578742f73616666726f6e205d7c626f64793d5b6d617269676f6c645d
+MSG	space-marigold	979420	626f6479	6d617269676f6c64
+MSG	space-marigold	979500	7035	7363616c61723d5b20746578742f73616666726f6e205d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b20746578742f73616666726f6e205d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	space-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	space-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	space-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	space-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	space-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	space-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	space-pear	append	70656172
+RETAIN	space-pear	p4	70656172
+FINAL	space-pear	Continue	Continue
+MSG	space-pear	979001	6d6574686f64	474554
+MSG	space-pear	979002	757269	2f70616c65747465
+MSG	space-pear	979300	7033	7363616c61723d5b20746578742f73616666726f6e205d
+MSG	space-pear	979310	6c6973742d66697273742d6d61746368	20746578742f73616666726f6e203b206479653d676f6c64
+MSG	space-pear	979400	7034	7363616c61723d5b20746578742f73616666726f6e205d7c626f64793d5b706561725d
+MSG	space-pear	979420	626f6479	70656172
+MSG	space-pear	979500	7035	7363616c61723d5b20746578742f73616666726f6e205d7c626f64793d5b706561725d7c70616c657474653d5b20746578742f73616666726f6e205d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	space-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	space-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	space-pear	TX:palette	Ok(Some([Value { key: None, bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	space-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	space-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	space-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	space-cherry	append	636865727279
+RETAIN	space-cherry	p4	636865727279
+FINAL	space-cherry	Continue	Continue
+MSG	space-cherry	979001	6d6574686f64	474554
+MSG	space-cherry	979002	757269	2f70616c65747465
+MSG	space-cherry	979300	7033	7363616c61723d5b20746578742f73616666726f6e205d
+MSG	space-cherry	979310	6c6973742d66697273742d6d61746368	20746578742f73616666726f6e203b206479653d676f6c64
+MSG	space-cherry	979400	7034	7363616c61723d5b20746578742f73616666726f6e205d7c626f64793d5b6368657272795d
+MSG	space-cherry	979420	626f6479	636865727279
+MSG	space-cherry	979500	7035	7363616c61723d5b20746578742f73616666726f6e205d7c626f64793d5b6368657272795d7c70616c657474653d5b20746578742f73616666726f6e205d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	space-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	space-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	space-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [32, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	space-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	space-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	tab-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	tab-marigold	append	6d617269676f6c64
+RETAIN	tab-marigold	p4	6d617269676f6c64
+FINAL	tab-marigold	Continue	Continue
+MSG	tab-marigold	979001	6d6574686f64	474554
+MSG	tab-marigold	979002	757269	2f70616c65747465
+MSG	tab-marigold	979300	7033	7363616c61723d5b09746578742f73616666726f6e095d
+MSG	tab-marigold	979310	6c6973742d66697273742d6d61746368	09746578742f73616666726f6e093b206479653d676f6c64
+MSG	tab-marigold	979400	7034	7363616c61723d5b09746578742f73616666726f6e095d7c626f64793d5b6d617269676f6c645d
+MSG	tab-marigold	979420	626f6479	6d617269676f6c64
+MSG	tab-marigold	979500	7035	7363616c61723d5b09746578742f73616666726f6e095d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b09746578742f73616666726f6e095d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	tab-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9] }]))
+HOST	tab-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	tab-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9] }]))
+HOST	tab-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	tab-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	tab-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	tab-pear	append	70656172
+RETAIN	tab-pear	p4	70656172
+FINAL	tab-pear	Continue	Continue
+MSG	tab-pear	979001	6d6574686f64	474554
+MSG	tab-pear	979002	757269	2f70616c65747465
+MSG	tab-pear	979300	7033	7363616c61723d5b09746578742f73616666726f6e095d
+MSG	tab-pear	979310	6c6973742d66697273742d6d61746368	09746578742f73616666726f6e093b206479653d676f6c64
+MSG	tab-pear	979400	7034	7363616c61723d5b09746578742f73616666726f6e095d7c626f64793d5b706561725d
+MSG	tab-pear	979420	626f6479	70656172
+MSG	tab-pear	979500	7035	7363616c61723d5b09746578742f73616666726f6e095d7c626f64793d5b706561725d7c70616c657474653d5b09746578742f73616666726f6e095d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	tab-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9] }]))
+HOST	tab-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	tab-pear	TX:palette	Ok(Some([Value { key: None, bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9] }]))
+HOST	tab-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	tab-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	tab-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	tab-cherry	append	636865727279
+RETAIN	tab-cherry	p4	636865727279
+FINAL	tab-cherry	Continue	Continue
+MSG	tab-cherry	979001	6d6574686f64	474554
+MSG	tab-cherry	979002	757269	2f70616c65747465
+MSG	tab-cherry	979300	7033	7363616c61723d5b09746578742f73616666726f6e095d
+MSG	tab-cherry	979310	6c6973742d66697273742d6d61746368	09746578742f73616666726f6e093b206479653d676f6c64
+MSG	tab-cherry	979400	7034	7363616c61723d5b09746578742f73616666726f6e095d7c626f64793d5b6368657272795d
+MSG	tab-cherry	979420	626f6479	636865727279
+MSG	tab-cherry	979500	7035	7363616c61723d5b09746578742f73616666726f6e095d7c626f64793d5b6368657272795d7c70616c657474653d5b09746578742f73616666726f6e095d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	tab-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9] }]))
+HOST	tab-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	tab-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [9, 116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 9] }]))
+HOST	tab-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	tab-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	trailing-space-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	trailing-space-marigold	append	6d617269676f6c64
+RETAIN	trailing-space-marigold	p4	6d617269676f6c64
+FINAL	trailing-space-marigold	Continue	Continue
+MSG	trailing-space-marigold	979001	6d6574686f64	474554
+MSG	trailing-space-marigold	979002	757269	2f70616c65747465
+MSG	trailing-space-marigold	979300	7033	7363616c61723d5b746578742f73616666726f6e205d
+MSG	trailing-space-marigold	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e203b206479653d676f6c64
+MSG	trailing-space-marigold	979400	7034	7363616c61723d5b746578742f73616666726f6e205d7c626f64793d5b6d617269676f6c645d
+MSG	trailing-space-marigold	979420	626f6479	6d617269676f6c64
+MSG	trailing-space-marigold	979500	7035	7363616c61723d5b746578742f73616666726f6e205d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b746578742f73616666726f6e205d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	trailing-space-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	trailing-space-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	trailing-space-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	trailing-space-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	trailing-space-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	trailing-space-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	trailing-space-pear	append	70656172
+RETAIN	trailing-space-pear	p4	70656172
+FINAL	trailing-space-pear	Continue	Continue
+MSG	trailing-space-pear	979001	6d6574686f64	474554
+MSG	trailing-space-pear	979002	757269	2f70616c65747465
+MSG	trailing-space-pear	979300	7033	7363616c61723d5b746578742f73616666726f6e205d
+MSG	trailing-space-pear	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e203b206479653d676f6c64
+MSG	trailing-space-pear	979400	7034	7363616c61723d5b746578742f73616666726f6e205d7c626f64793d5b706561725d
+MSG	trailing-space-pear	979420	626f6479	70656172
+MSG	trailing-space-pear	979500	7035	7363616c61723d5b746578742f73616666726f6e205d7c626f64793d5b706561725d7c70616c657474653d5b746578742f73616666726f6e205d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	trailing-space-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	trailing-space-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	trailing-space-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	trailing-space-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	trailing-space-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	trailing-space-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	trailing-space-cherry	append	636865727279
+RETAIN	trailing-space-cherry	p4	636865727279
+FINAL	trailing-space-cherry	Continue	Continue
+MSG	trailing-space-cherry	979001	6d6574686f64	474554
+MSG	trailing-space-cherry	979002	757269	2f70616c65747465
+MSG	trailing-space-cherry	979300	7033	7363616c61723d5b746578742f73616666726f6e205d
+MSG	trailing-space-cherry	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e203b206479653d676f6c64
+MSG	trailing-space-cherry	979400	7034	7363616c61723d5b746578742f73616666726f6e205d7c626f64793d5b6368657272795d
+MSG	trailing-space-cherry	979420	626f6479	636865727279
+MSG	trailing-space-cherry	979500	7035	7363616c61723d5b746578742f73616666726f6e205d7c626f64793d5b6368657272795d7c70616c657474653d5b746578742f73616666726f6e205d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	trailing-space-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	trailing-space-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	trailing-space-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 32] }]))
+HOST	trailing-space-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	trailing-space-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	violet-saffron-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	violet-saffron-marigold	append	
+RETAIN	violet-saffron-marigold	p4	
+FINAL	violet-saffron-marigold	Continue	Continue
+MSG	violet-saffron-marigold	979001	6d6574686f64	474554
+MSG	violet-saffron-marigold	979002	757269	2f70616c65747465
+MSG	violet-saffron-marigold	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	violet-saffron-marigold	979310	6c6973742d66697273742d6d61746368	6170706c69636174696f6e2f782d76696f6c6574
+MSG	violet-saffron-marigold	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	violet-saffron-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-marigold	TX:stage	Ok(None)
+HOST	violet-saffron-marigold	TX:fruit	Ok(None)
+RETURN	violet-saffron-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	violet-saffron-pear	append	
+RETAIN	violet-saffron-pear	p4	
+FINAL	violet-saffron-pear	Continue	Continue
+MSG	violet-saffron-pear	979001	6d6574686f64	474554
+MSG	violet-saffron-pear	979002	757269	2f70616c65747465
+MSG	violet-saffron-pear	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	violet-saffron-pear	979310	6c6973742d66697273742d6d61746368	6170706c69636174696f6e2f782d76696f6c6574
+MSG	violet-saffron-pear	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	violet-saffron-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-pear	TX:stage	Ok(None)
+HOST	violet-saffron-pear	TX:fruit	Ok(None)
+RETURN	violet-saffron-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	violet-saffron-cherry	append	
+RETAIN	violet-saffron-cherry	p4	
+FINAL	violet-saffron-cherry	Continue	Continue
+MSG	violet-saffron-cherry	979001	6d6574686f64	474554
+MSG	violet-saffron-cherry	979002	757269	2f70616c65747465
+MSG	violet-saffron-cherry	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	violet-saffron-cherry	979310	6c6973742d66697273742d6d61746368	6170706c69636174696f6e2f782d76696f6c6574
+MSG	violet-saffron-cherry	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	violet-saffron-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	violet-saffron-cherry	TX:stage	Ok(None)
+HOST	violet-saffron-cherry	TX:fruit	Ok(None)
+RETURN	saffron-violet-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	saffron-violet-marigold	append	6d617269676f6c64
+RETAIN	saffron-violet-marigold	p4	6d617269676f6c64
+FINAL	saffron-violet-marigold	Continue	Continue
+MSG	saffron-violet-marigold	979001	6d6574686f64	474554
+MSG	saffron-violet-marigold	979002	757269	2f70616c65747465
+MSG	saffron-violet-marigold	979300	7033	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d
+MSG	saffron-violet-marigold	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-violet-marigold	979400	7034	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d7c626f64793d5b6d617269676f6c645d
+MSG	saffron-violet-marigold	979420	626f6479	6d617269676f6c64
+MSG	saffron-violet-marigold	979500	7035	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b6170706c69636174696f6e2f782d76696f6c65745d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	saffron-violet-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-violet-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	saffron-violet-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	saffron-violet-pear	append	70656172
+RETAIN	saffron-violet-pear	p4	70656172
+FINAL	saffron-violet-pear	Continue	Continue
+MSG	saffron-violet-pear	979001	6d6574686f64	474554
+MSG	saffron-violet-pear	979002	757269	2f70616c65747465
+MSG	saffron-violet-pear	979300	7033	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d
+MSG	saffron-violet-pear	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-violet-pear	979400	7034	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d7c626f64793d5b706561725d
+MSG	saffron-violet-pear	979420	626f6479	70656172
+MSG	saffron-violet-pear	979500	7035	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d7c626f64793d5b706561725d7c70616c657474653d5b6170706c69636174696f6e2f782d76696f6c65745d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	saffron-violet-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-pear	TX:palette	Ok(Some([Value { key: None, bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-violet-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	saffron-violet-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	saffron-violet-cherry	append	636865727279
+RETAIN	saffron-violet-cherry	p4	636865727279
+FINAL	saffron-violet-cherry	Continue	Continue
+MSG	saffron-violet-cherry	979001	6d6574686f64	474554
+MSG	saffron-violet-cherry	979002	757269	2f70616c65747465
+MSG	saffron-violet-cherry	979300	7033	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d
+MSG	saffron-violet-cherry	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-violet-cherry	979400	7034	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d7c626f64793d5b6368657272795d
+MSG	saffron-violet-cherry	979420	626f6479	636865727279
+MSG	saffron-violet-cherry	979500	7035	7363616c61723d5b6170706c69636174696f6e2f782d76696f6c65745d7c626f64793d5b6368657272795d7c70616c657474653d5b6170706c69636174696f6e2f782d76696f6c65745d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	saffron-violet-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 120, 45, 118, 105, 111, 108, 101, 116] }]))
+HOST	saffron-violet-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-violet-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	saffron-empty-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	saffron-empty-marigold	append	6d617269676f6c64
+RETAIN	saffron-empty-marigold	p4	6d617269676f6c64
+FINAL	saffron-empty-marigold	Continue	Continue
+MSG	saffron-empty-marigold	979001	6d6574686f64	474554
+MSG	saffron-empty-marigold	979002	757269	2f70616c65747465
+MSG	saffron-empty-marigold	979300	7033	7363616c61723d5b5d
+MSG	saffron-empty-marigold	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-empty-marigold	979400	7034	7363616c61723d5b5d7c626f64793d5b6d617269676f6c645d
+MSG	saffron-empty-marigold	979420	626f6479	6d617269676f6c64
+MSG	saffron-empty-marigold	979500	7035	7363616c61723d5b5d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b5d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	saffron-empty-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	saffron-empty-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [] }]))
+HOST	saffron-empty-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	saffron-empty-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-empty-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	saffron-empty-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	saffron-empty-pear	append	70656172
+RETAIN	saffron-empty-pear	p4	70656172
+FINAL	saffron-empty-pear	Continue	Continue
+MSG	saffron-empty-pear	979001	6d6574686f64	474554
+MSG	saffron-empty-pear	979002	757269	2f70616c65747465
+MSG	saffron-empty-pear	979300	7033	7363616c61723d5b5d
+MSG	saffron-empty-pear	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-empty-pear	979400	7034	7363616c61723d5b5d7c626f64793d5b706561725d
+MSG	saffron-empty-pear	979420	626f6479	70656172
+MSG	saffron-empty-pear	979500	7035	7363616c61723d5b5d7c626f64793d5b706561725d7c70616c657474653d5b5d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	saffron-empty-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	saffron-empty-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [] }]))
+HOST	saffron-empty-pear	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	saffron-empty-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-empty-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	saffron-empty-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	saffron-empty-cherry	append	636865727279
+RETAIN	saffron-empty-cherry	p4	636865727279
+FINAL	saffron-empty-cherry	Continue	Continue
+MSG	saffron-empty-cherry	979001	6d6574686f64	474554
+MSG	saffron-empty-cherry	979002	757269	2f70616c65747465
+MSG	saffron-empty-cherry	979300	7033	7363616c61723d5b5d
+MSG	saffron-empty-cherry	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-empty-cherry	979400	7034	7363616c61723d5b5d7c626f64793d5b6368657272795d
+MSG	saffron-empty-cherry	979420	626f6479	636865727279
+MSG	saffron-empty-cherry	979500	7035	7363616c61723d5b5d7c626f64793d5b6368657272795d7c70616c657474653d5b5d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	saffron-empty-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	saffron-empty-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [] }]))
+HOST	saffron-empty-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	saffron-empty-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-empty-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	empty-saffron-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	empty-saffron-marigold	append	
+RETAIN	empty-saffron-marigold	p4	
+FINAL	empty-saffron-marigold	Continue	Continue
+MSG	empty-saffron-marigold	979001	6d6574686f64	474554
+MSG	empty-saffron-marigold	979002	757269	2f70616c65747465
+MSG	empty-saffron-marigold	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	empty-saffron-marigold	979310	6c6973742d66697273742d6d61746368	
+MSG	empty-saffron-marigold	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	empty-saffron-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [] }, Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-marigold	TX:stage	Ok(None)
+HOST	empty-saffron-marigold	TX:fruit	Ok(None)
+RETURN	empty-saffron-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	empty-saffron-pear	append	
+RETAIN	empty-saffron-pear	p4	
+FINAL	empty-saffron-pear	Continue	Continue
+MSG	empty-saffron-pear	979001	6d6574686f64	474554
+MSG	empty-saffron-pear	979002	757269	2f70616c65747465
+MSG	empty-saffron-pear	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	empty-saffron-pear	979310	6c6973742d66697273742d6d61746368	
+MSG	empty-saffron-pear	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	empty-saffron-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [] }, Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-pear	TX:stage	Ok(None)
+HOST	empty-saffron-pear	TX:fruit	Ok(None)
+RETURN	empty-saffron-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	empty-saffron-cherry	append	
+RETAIN	empty-saffron-cherry	p4	
+FINAL	empty-saffron-cherry	Continue	Continue
+MSG	empty-saffron-cherry	979001	6d6574686f64	474554
+MSG	empty-saffron-cherry	979002	757269	2f70616c65747465
+MSG	empty-saffron-cherry	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	empty-saffron-cherry	979310	6c6973742d66697273742d6d61746368	
+MSG	empty-saffron-cherry	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	empty-saffron-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [] }, Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	empty-saffron-cherry	TX:stage	Ok(None)
+HOST	empty-saffron-cherry	TX:fruit	Ok(None)
+RETURN	saffron-indigo-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	saffron-indigo-marigold	append	6d617269676f6c64
+RETAIN	saffron-indigo-marigold	p4	6d617269676f6c64
+FINAL	saffron-indigo-marigold	Continue	Continue
+MSG	saffron-indigo-marigold	979001	6d6574686f64	474554
+MSG	saffron-indigo-marigold	979002	757269	2f70616c65747465
+MSG	saffron-indigo-marigold	979300	7033	7363616c61723d5b746578742f696e6469676f5d
+MSG	saffron-indigo-marigold	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-indigo-marigold	979400	7034	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b6d617269676f6c645d
+MSG	saffron-indigo-marigold	979420	626f6479	6d617269676f6c64
+MSG	saffron-indigo-marigold	979500	7035	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b746578742f696e6469676f5d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	saffron-indigo-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-indigo-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	saffron-indigo-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	saffron-indigo-pear	append	70656172
+RETAIN	saffron-indigo-pear	p4	70656172
+FINAL	saffron-indigo-pear	Continue	Continue
+MSG	saffron-indigo-pear	979001	6d6574686f64	474554
+MSG	saffron-indigo-pear	979002	757269	2f70616c65747465
+MSG	saffron-indigo-pear	979300	7033	7363616c61723d5b746578742f696e6469676f5d
+MSG	saffron-indigo-pear	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-indigo-pear	979400	7034	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b706561725d
+MSG	saffron-indigo-pear	979420	626f6479	70656172
+MSG	saffron-indigo-pear	979500	7035	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b706561725d7c70616c657474653d5b746578742f696e6469676f5d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	saffron-indigo-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-indigo-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	saffron-indigo-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	saffron-indigo-cherry	append	636865727279
+RETAIN	saffron-indigo-cherry	p4	636865727279
+FINAL	saffron-indigo-cherry	Continue	Continue
+MSG	saffron-indigo-cherry	979001	6d6574686f64	474554
+MSG	saffron-indigo-cherry	979002	757269	2f70616c65747465
+MSG	saffron-indigo-cherry	979300	7033	7363616c61723d5b746578742f696e6469676f5d
+MSG	saffron-indigo-cherry	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	saffron-indigo-cherry	979400	7034	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b6368657272795d
+MSG	saffron-indigo-cherry	979420	626f6479	636865727279
+MSG	saffron-indigo-cherry	979500	7035	7363616c61723d5b746578742f696e6469676f5d7c626f64793d5b6368657272795d7c70616c657474653d5b746578742f696e6469676f5d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	saffron-indigo-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }, Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }]))
+HOST	saffron-indigo-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	saffron-indigo-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	indigo-saffron-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	indigo-saffron-marigold	append	
+RETAIN	indigo-saffron-marigold	p4	
+FINAL	indigo-saffron-marigold	Continue	Continue
+MSG	indigo-saffron-marigold	979001	6d6574686f64	474554
+MSG	indigo-saffron-marigold	979002	757269	2f70616c65747465
+MSG	indigo-saffron-marigold	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	indigo-saffron-marigold	979310	6c6973742d66697273742d6d61746368	746578742f696e6469676f
+MSG	indigo-saffron-marigold	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	indigo-saffron-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }, Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-marigold	TX:stage	Ok(None)
+HOST	indigo-saffron-marigold	TX:fruit	Ok(None)
+RETURN	indigo-saffron-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	indigo-saffron-pear	append	
+RETAIN	indigo-saffron-pear	p4	
+FINAL	indigo-saffron-pear	Continue	Continue
+MSG	indigo-saffron-pear	979001	6d6574686f64	474554
+MSG	indigo-saffron-pear	979002	757269	2f70616c65747465
+MSG	indigo-saffron-pear	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	indigo-saffron-pear	979310	6c6973742d66697273742d6d61746368	746578742f696e6469676f
+MSG	indigo-saffron-pear	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	indigo-saffron-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }, Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-pear	TX:stage	Ok(None)
+HOST	indigo-saffron-pear	TX:fruit	Ok(None)
+RETURN	indigo-saffron-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	indigo-saffron-cherry	append	
+RETAIN	indigo-saffron-cherry	p4	
+FINAL	indigo-saffron-cherry	Continue	Continue
+MSG	indigo-saffron-cherry	979001	6d6574686f64	474554
+MSG	indigo-saffron-cherry	979002	757269	2f70616c65747465
+MSG	indigo-saffron-cherry	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	indigo-saffron-cherry	979310	6c6973742d66697273742d6d61746368	746578742f696e6469676f
+MSG	indigo-saffron-cherry	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b5d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	indigo-saffron-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 79, 78, 84, 69, 78, 84, 45, 84, 89, 80, 69]), bytes: [116, 101, 120, 116, 47, 105, 110, 100, 105, 103, 111] }, Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	indigo-saffron-cherry	TX:stage	Ok(None)
+HOST	indigo-saffron-cherry	TX:fruit	Ok(None)
+RETURN	present-empty-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	present-empty-marigold	append	
+RETAIN	present-empty-marigold	p4	
+FINAL	present-empty-marigold	Continue	Continue
+MSG	present-empty-marigold	979001	6d6574686f64	474554
+MSG	present-empty-marigold	979002	757269	2f70616c65747465
+MSG	present-empty-marigold	979300	7033	7363616c61723d5b5d
+MSG	present-empty-marigold	979310	6c6973742d66697273742d6d61746368	
+MSG	present-empty-marigold	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	present-empty-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	present-empty-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [] }]))
+HOST	present-empty-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	present-empty-marigold	TX:stage	Ok(None)
+HOST	present-empty-marigold	TX:fruit	Ok(None)
+RETURN	present-empty-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	present-empty-pear	append	
+RETAIN	present-empty-pear	p4	
+FINAL	present-empty-pear	Continue	Continue
+MSG	present-empty-pear	979001	6d6574686f64	474554
+MSG	present-empty-pear	979002	757269	2f70616c65747465
+MSG	present-empty-pear	979300	7033	7363616c61723d5b5d
+MSG	present-empty-pear	979310	6c6973742d66697273742d6d61746368	
+MSG	present-empty-pear	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	present-empty-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	present-empty-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [] }]))
+HOST	present-empty-pear	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	present-empty-pear	TX:stage	Ok(None)
+HOST	present-empty-pear	TX:fruit	Ok(None)
+RETURN	present-empty-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	present-empty-cherry	append	
+RETAIN	present-empty-cherry	p4	
+FINAL	present-empty-cherry	Continue	Continue
+MSG	present-empty-cherry	979001	6d6574686f64	474554
+MSG	present-empty-cherry	979002	757269	2f70616c65747465
+MSG	present-empty-cherry	979300	7033	7363616c61723d5b5d
+MSG	present-empty-cherry	979310	6c6973742d66697273742d6d61746368	
+MSG	present-empty-cherry	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	present-empty-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	present-empty-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [] }]))
+HOST	present-empty-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	present-empty-cherry	TX:stage	Ok(None)
+HOST	present-empty-cherry	TX:fruit	Ok(None)
+RETURN	omitted-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	omitted-marigold	append	
+RETAIN	omitted-marigold	p4	
+FINAL	omitted-marigold	Continue	Continue
+MSG	omitted-marigold	979001	6d6574686f64	474554
+MSG	omitted-marigold	979002	757269	2f70616c65747465
+MSG	omitted-marigold	979300	7033	7363616c61723d5b5d
+MSG	omitted-marigold	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	omitted-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	omitted-marigold	RESPONSE_HEADERS	Ok(Some([]))
+HOST	omitted-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	omitted-marigold	TX:stage	Ok(None)
+HOST	omitted-marigold	TX:fruit	Ok(None)
+RETURN	omitted-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	omitted-pear	append	
+RETAIN	omitted-pear	p4	
+FINAL	omitted-pear	Continue	Continue
+MSG	omitted-pear	979001	6d6574686f64	474554
+MSG	omitted-pear	979002	757269	2f70616c65747465
+MSG	omitted-pear	979300	7033	7363616c61723d5b5d
+MSG	omitted-pear	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	omitted-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	omitted-pear	RESPONSE_HEADERS	Ok(Some([]))
+HOST	omitted-pear	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	omitted-pear	TX:stage	Ok(None)
+HOST	omitted-pear	TX:fruit	Ok(None)
+RETURN	omitted-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	omitted-cherry	append	
+RETAIN	omitted-cherry	p4	
+FINAL	omitted-cherry	Continue	Continue
+MSG	omitted-cherry	979001	6d6574686f64	474554
+MSG	omitted-cherry	979002	757269	2f70616c65747465
+MSG	omitted-cherry	979300	7033	7363616c61723d5b5d
+MSG	omitted-cherry	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	omitted-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	omitted-cherry	RESPONSE_HEADERS	Ok(Some([]))
+HOST	omitted-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	omitted-cherry	TX:stage	Ok(None)
+HOST	omitted-cherry	TX:fruit	Ok(None)
+RETURN	semicolon-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	semicolon-marigold	append	
+RETAIN	semicolon-marigold	p4	
+FINAL	semicolon-marigold	Continue	Continue
+MSG	semicolon-marigold	979001	6d6574686f64	474554
+MSG	semicolon-marigold	979002	757269	2f70616c65747465
+MSG	semicolon-marigold	979300	7033	7363616c61723d5b5d
+MSG	semicolon-marigold	979310	6c6973742d66697273742d6d61746368	3b206479653d676f6c64
+MSG	semicolon-marigold	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	semicolon-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	semicolon-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	semicolon-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	semicolon-marigold	TX:stage	Ok(None)
+HOST	semicolon-marigold	TX:fruit	Ok(None)
+RETURN	semicolon-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	semicolon-pear	append	
+RETAIN	semicolon-pear	p4	
+FINAL	semicolon-pear	Continue	Continue
+MSG	semicolon-pear	979001	6d6574686f64	474554
+MSG	semicolon-pear	979002	757269	2f70616c65747465
+MSG	semicolon-pear	979300	7033	7363616c61723d5b5d
+MSG	semicolon-pear	979310	6c6973742d66697273742d6d61746368	3b206479653d676f6c64
+MSG	semicolon-pear	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	semicolon-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	semicolon-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	semicolon-pear	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	semicolon-pear	TX:stage	Ok(None)
+HOST	semicolon-pear	TX:fruit	Ok(None)
+RETURN	semicolon-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	semicolon-cherry	append	
+RETAIN	semicolon-cherry	p4	
+FINAL	semicolon-cherry	Continue	Continue
+MSG	semicolon-cherry	979001	6d6574686f64	474554
+MSG	semicolon-cherry	979002	757269	2f70616c65747465
+MSG	semicolon-cherry	979300	7033	7363616c61723d5b5d
+MSG	semicolon-cherry	979310	6c6973742d66697273742d6d61746368	3b206479653d676f6c64
+MSG	semicolon-cherry	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	semicolon-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	semicolon-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101]), bytes: [59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	semicolon-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	semicolon-cherry	TX:stage	Ok(None)
+HOST	semicolon-cherry	TX:fruit	Ok(None)
+RETURN	mixed-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	mixed-marigold	append	6d617269676f6c64
+RETAIN	mixed-marigold	p4	6d617269676f6c64
+FINAL	mixed-marigold	Continue	Continue
+MSG	mixed-marigold	979001	6d6574686f64	474554
+MSG	mixed-marigold	979002	757269	2f70616c65747465
+MSG	mixed-marigold	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	mixed-marigold	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e3b206479653d676f6c64
+MSG	mixed-marigold	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6d617269676f6c645d
+MSG	mixed-marigold	979420	626f6479	6d617269676f6c64
+MSG	mixed-marigold	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	mixed-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	mixed-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 79, 110, 84, 101, 78, 116, 45, 84, 121, 80, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	mixed-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	mixed-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	mixed-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	mixed-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	mixed-pear	append	70656172
+RETAIN	mixed-pear	p4	70656172
+FINAL	mixed-pear	Continue	Continue
+MSG	mixed-pear	979001	6d6574686f64	474554
+MSG	mixed-pear	979002	757269	2f70616c65747465
+MSG	mixed-pear	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	mixed-pear	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e3b206479653d676f6c64
+MSG	mixed-pear	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b706561725d
+MSG	mixed-pear	979420	626f6479	70656172
+MSG	mixed-pear	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b706561725d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	mixed-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	mixed-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 79, 110, 84, 101, 78, 116, 45, 84, 121, 80, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	mixed-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	mixed-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	mixed-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	mixed-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	mixed-cherry	append	636865727279
+RETAIN	mixed-cherry	p4	636865727279
+FINAL	mixed-cherry	Continue	Continue
+MSG	mixed-cherry	979001	6d6574686f64	474554
+MSG	mixed-cherry	979002	757269	2f70616c65747465
+MSG	mixed-cherry	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	mixed-cherry	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e3b206479653d676f6c64
+MSG	mixed-cherry	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6368657272795d
+MSG	mixed-cherry	979420	626f6479	636865727279
+MSG	mixed-cherry	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6368657272795d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	mixed-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	mixed-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 79, 110, 84, 101, 78, 116, 45, 84, 121, 80, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	mixed-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	mixed-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	mixed-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	upper-value-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	upper-value-marigold	append	6d617269676f6c64
+RETAIN	upper-value-marigold	p4	6d617269676f6c64
+FINAL	upper-value-marigold	Continue	Continue
+MSG	upper-value-marigold	979001	6d6574686f64	474554
+MSG	upper-value-marigold	979002	757269	2f70616c65747465
+MSG	upper-value-marigold	979300	7033	7363616c61723d5b544558542f53414646524f4e5d
+MSG	upper-value-marigold	979310	6c6973742d66697273742d6d61746368	544558542f53414646524f4e3b206479653d676f6c64
+MSG	upper-value-marigold	979400	7034	7363616c61723d5b544558542f53414646524f4e5d7c626f64793d5b6d617269676f6c645d
+MSG	upper-value-marigold	979420	626f6479	6d617269676f6c64
+MSG	upper-value-marigold	979500	7035	7363616c61723d5b544558542f53414646524f4e5d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b544558542f53414646524f4e5d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	upper-value-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78] }]))
+HOST	upper-value-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	upper-value-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78] }]))
+HOST	upper-value-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	upper-value-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	upper-value-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	upper-value-pear	append	70656172
+RETAIN	upper-value-pear	p4	70656172
+FINAL	upper-value-pear	Continue	Continue
+MSG	upper-value-pear	979001	6d6574686f64	474554
+MSG	upper-value-pear	979002	757269	2f70616c65747465
+MSG	upper-value-pear	979300	7033	7363616c61723d5b544558542f53414646524f4e5d
+MSG	upper-value-pear	979310	6c6973742d66697273742d6d61746368	544558542f53414646524f4e3b206479653d676f6c64
+MSG	upper-value-pear	979400	7034	7363616c61723d5b544558542f53414646524f4e5d7c626f64793d5b706561725d
+MSG	upper-value-pear	979420	626f6479	70656172
+MSG	upper-value-pear	979500	7035	7363616c61723d5b544558542f53414646524f4e5d7c626f64793d5b706561725d7c70616c657474653d5b544558542f53414646524f4e5d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	upper-value-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78] }]))
+HOST	upper-value-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	upper-value-pear	TX:palette	Ok(Some([Value { key: None, bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78] }]))
+HOST	upper-value-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	upper-value-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	upper-value-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	upper-value-cherry	append	636865727279
+RETAIN	upper-value-cherry	p4	636865727279
+FINAL	upper-value-cherry	Continue	Continue
+MSG	upper-value-cherry	979001	6d6574686f64	474554
+MSG	upper-value-cherry	979002	757269	2f70616c65747465
+MSG	upper-value-cherry	979300	7033	7363616c61723d5b544558542f53414646524f4e5d
+MSG	upper-value-cherry	979310	6c6973742d66697273742d6d61746368	544558542f53414646524f4e3b206479653d676f6c64
+MSG	upper-value-cherry	979400	7034	7363616c61723d5b544558542f53414646524f4e5d7c626f64793d5b6368657272795d
+MSG	upper-value-cherry	979420	626f6479	636865727279
+MSG	upper-value-cherry	979500	7035	7363616c61723d5b544558542f53414646524f4e5d7c626f64793d5b6368657272795d7c70616c657474653d5b544558542f53414646524f4e5d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	upper-value-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78] }]))
+HOST	upper-value-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78, 59, 32, 100, 121, 101, 61, 103, 111, 108, 100] }]))
+HOST	upper-value-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [84, 69, 88, 84, 47, 83, 65, 70, 70, 82, 79, 78] }]))
+HOST	upper-value-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	upper-value-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))
+RETURN	fresh-omitted-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	fresh-omitted-marigold	append	
+RETAIN	fresh-omitted-marigold	p4	
+FINAL	fresh-omitted-marigold	Continue	Continue
+MSG	fresh-omitted-marigold	979001	6d6574686f64	474554
+MSG	fresh-omitted-marigold	979002	757269	2f70616c65747465
+MSG	fresh-omitted-marigold	979300	7033	7363616c61723d5b5d
+MSG	fresh-omitted-marigold	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	fresh-omitted-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	fresh-omitted-marigold	RESPONSE_HEADERS	Ok(Some([]))
+HOST	fresh-omitted-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	fresh-omitted-marigold	TX:stage	Ok(None)
+HOST	fresh-omitted-marigold	TX:fruit	Ok(None)
+RETURN	fresh-omitted-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	fresh-omitted-pear	append	
+RETAIN	fresh-omitted-pear	p4	
+FINAL	fresh-omitted-pear	Continue	Continue
+MSG	fresh-omitted-pear	979001	6d6574686f64	474554
+MSG	fresh-omitted-pear	979002	757269	2f70616c65747465
+MSG	fresh-omitted-pear	979300	7033	7363616c61723d5b5d
+MSG	fresh-omitted-pear	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	fresh-omitted-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	fresh-omitted-pear	RESPONSE_HEADERS	Ok(Some([]))
+HOST	fresh-omitted-pear	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	fresh-omitted-pear	TX:stage	Ok(None)
+HOST	fresh-omitted-pear	TX:fruit	Ok(None)
+RETURN	fresh-omitted-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 0 }
+RETAIN	fresh-omitted-cherry	append	
+RETAIN	fresh-omitted-cherry	p4	
+FINAL	fresh-omitted-cherry	Continue	Continue
+MSG	fresh-omitted-cherry	979001	6d6574686f64	474554
+MSG	fresh-omitted-cherry	979002	757269	2f70616c65747465
+MSG	fresh-omitted-cherry	979300	7033	7363616c61723d5b5d
+MSG	fresh-omitted-cherry	979500	7035	7363616c61723d5b5d7c626f64793d5b5d7c70616c657474653d5b5d7c73746167653d5b5d7c66727569743d5b5d
+HOST	fresh-omitted-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	fresh-omitted-cherry	RESPONSE_HEADERS	Ok(Some([]))
+HOST	fresh-omitted-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [] }]))
+HOST	fresh-omitted-cherry	TX:stage	Ok(None)
+HOST	fresh-omitted-cherry	TX:fruit	Ok(None)
+RETURN	fresh-positive-marigold	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 8 }
+RETAIN	fresh-positive-marigold	append	6d617269676f6c64
+RETAIN	fresh-positive-marigold	p4	6d617269676f6c64
+FINAL	fresh-positive-marigold	Continue	Continue
+MSG	fresh-positive-marigold	979001	6d6574686f64	474554
+MSG	fresh-positive-marigold	979002	757269	2f70616c65747465
+MSG	fresh-positive-marigold	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	fresh-positive-marigold	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	fresh-positive-marigold	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6d617269676f6c645d
+MSG	fresh-positive-marigold	979420	626f6479	6d617269676f6c64
+MSG	fresh-positive-marigold	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6d617269676f6c645d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b6d617269676f6c645d
+HOST	fresh-positive-marigold	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-marigold	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-marigold	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-marigold	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	fresh-positive-marigold	TX:fruit	Ok(Some([Value { key: None, bytes: [109, 97, 114, 105, 103, 111, 108, 100] }]))
+RETURN	fresh-positive-pear	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 4 }
+RETAIN	fresh-positive-pear	append	70656172
+RETAIN	fresh-positive-pear	p4	70656172
+FINAL	fresh-positive-pear	Continue	Continue
+MSG	fresh-positive-pear	979001	6d6574686f64	474554
+MSG	fresh-positive-pear	979002	757269	2f70616c65747465
+MSG	fresh-positive-pear	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	fresh-positive-pear	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	fresh-positive-pear	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b706561725d
+MSG	fresh-positive-pear	979420	626f6479	70656172
+MSG	fresh-positive-pear	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b706561725d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b706561725d
+HOST	fresh-positive-pear	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-pear	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-pear	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-pear	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	fresh-positive-pear	TX:fruit	Ok(Some([Value { key: None, bytes: [112, 101, 97, 114] }]))
+RETURN	fresh-positive-cherry	Continue	Continue	Continue	submit=ResponseBodySubmission { intervention_status: None, retained_len: 6 }
+RETAIN	fresh-positive-cherry	append	636865727279
+RETAIN	fresh-positive-cherry	p4	636865727279
+FINAL	fresh-positive-cherry	Continue	Continue
+MSG	fresh-positive-cherry	979001	6d6574686f64	474554
+MSG	fresh-positive-cherry	979002	757269	2f70616c65747465
+MSG	fresh-positive-cherry	979300	7033	7363616c61723d5b746578742f73616666726f6e5d
+MSG	fresh-positive-cherry	979310	6c6973742d66697273742d6d61746368	746578742f73616666726f6e
+MSG	fresh-positive-cherry	979400	7034	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6368657272795d
+MSG	fresh-positive-cherry	979420	626f6479	636865727279
+MSG	fresh-positive-cherry	979500	7035	7363616c61723d5b746578742f73616666726f6e5d7c626f64793d5b6368657272795d7c70616c657474653d5b746578742f73616666726f6e5d7c73746167653d5b6b6977695d7c66727569743d5b6368657272795d
+HOST	fresh-positive-cherry	RESPONSE_CONTENT_TYPE	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-cherry	RESPONSE_HEADERS	Ok(Some([Value { key: Some([99, 111, 110, 116, 101, 110, 116, 45, 116, 121, 112, 101]), bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-cherry	TX:palette	Ok(Some([Value { key: None, bytes: [116, 101, 120, 116, 47, 115, 97, 102, 102, 114, 111, 110] }]))
+HOST	fresh-positive-cherry	TX:stage	Ok(Some([Value { key: None, bytes: [107, 105, 119, 105] }]))
+HOST	fresh-positive-cherry	TX:fruit	Ok(Some([Value { key: None, bytes: [99, 104, 101, 114, 114, 121] }]))

@@ -1,0 +1,26 @@
+Wed Dec 16 07:50:15 UTC 2026
+d51ba29276193bb79e4a5955993bed7b2937893d
+ancestry_from_task_base=ok
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Linux 098c16e36199 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+CARGO_BUILD_JOBS=2
+CARGO_HOME=/usr/local/cargo
+CARGO_PROFILE_TEST_DEBUG=0
+LD_LIBRARY_PATH=/usr/local/lib
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+RUSTC_WRAPPER=sccache
+RUSTUP_AUTO_INSTALL=0
+RUSTUP_HOME=/usr/local/rustup
+RUST_TEST_THREADS=2
+RUST_VERSION=1.100.1
+3e1d3f937c3073638f47bf976d745796790d08674d70a276a78cbed66e0d75f5  /tmp/study/t1674-evidence/inputs.tsv
+abff50da8548503621cc757a6265b3e5b392a67c0dd3d281dad322c06aef1220  /tmp/study/t1674-evidence/shared.conf
+d5eca6cc977d1248b897fcda08f479a9efa2bf4f7e1002f4d3800724dd1de94f  /tmp/study/t1674-evidence/probe.rs
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /workspace/Cargo.lock

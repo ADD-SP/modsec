@@ -9,6 +9,102 @@ fn rules(action: &str) -> modsec::RuleSet {
 }
 
 #[test]
+fn response_mime_uses_untrimmed_token_and_last_content_type_field() {
+    let rules = Engine.load("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecAction \"id:990601,phase:4,pass,log,msg:'P4'\"\nSecAction \"id:990701,phase:5,pass,log,msg:'P5'\"\n").unwrap();
+    for (headers, selected) in [
+        (
+            vec![Header {
+                name: b"Content-Type",
+                value: b"text/plain",
+            }],
+            true,
+        ),
+        (
+            vec![Header {
+                name: b"Content-Type",
+                value: b" text/plain",
+            }],
+            false,
+        ),
+        (
+            vec![Header {
+                name: b"Content-Type",
+                value: b"text/plain ",
+            }],
+            false,
+        ),
+        (
+            vec![Header {
+                name: b"Content-Type",
+                value: b"text/plain; charset=utf-8",
+            }],
+            true,
+        ),
+        (
+            vec![
+                Header {
+                    name: b"content-type",
+                    value: b"text/html",
+                },
+                Header {
+                    name: b"CONTENT-TYPE",
+                    value: b"text/plain",
+                },
+            ],
+            true,
+        ),
+        (
+            vec![
+                Header {
+                    name: b"Content-Type",
+                    value: b"text/plain",
+                },
+                Header {
+                    name: b"content-type",
+                    value: b"",
+                },
+            ],
+            false,
+        ),
+        (
+            vec![
+                Header {
+                    name: b"Content-Type",
+                    value: b"",
+                },
+                Header {
+                    name: b"content-type",
+                    value: b"text/plain",
+                },
+            ],
+            true,
+        ),
+        (vec![], false),
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+        tx.attach_response_body(b"pear").unwrap();
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        if selected {
+            assert_eq!(tx.retained_response_body(), Some(&b"pear"[..]));
+        } else {
+            assert_eq!(tx.retained_response_body(), None);
+        }
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("P4")),
+            selected
+        );
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("P5"))
+        );
+    }
+}
+
+#[test]
 fn submission_reports_reject_and_retained_view_before_phase_four() {
     let rules = rules("Reject");
     let selected = [Header {
