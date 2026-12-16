@@ -1211,18 +1211,22 @@ fn secaction_inherits_phase_default_log_unless_explicitly_overridden() {
         "SecAction \"id:917420,phase:1,log,msg:'apple'\"\n",
         "SecAction \"id:917421,phase:1,nolog,msg:'pear'\"\n",
         "SecAction \"id:917422,phase:2,pass,msg:'medlar'\"\n",
+        "SecAction \"id:917424,phase:1,auditlog,msg:'audit override'\"\n",
+        "SecAction \"id:917425,phase:1,noauditlog,msg:'noaudit override'\"\n",
+        "SecAction \"id:917426,phase:1,auditlog,noauditlog,msg:'last audit control'\"\n",
+        "SecAction \"id:917427,phase:1,noauditlog,auditlog,msg:'last audit enable'\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:917423,phase:1,pass,msg:'rule default contrast'\"\n",
     )).unwrap();
     let mut hit = rules.transaction(Request::new("GET"));
     assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(
         hit.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [917420]
+        [917420, 917424, 917427]
     );
     assert_eq!(hit.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(
         hit.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [917420, 917422]
+        [917420, 917424, 917427, 917422]
     );
     let mut miss = rules.transaction(Request::new("POST"));
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
@@ -1231,7 +1235,7 @@ fn secaction_inherits_phase_default_log_unless_explicitly_overridden() {
             .iter()
             .map(|m| m.rule_id)
             .collect::<Vec<_>>(),
-        [917420]
+        [917420, 917424, 917427]
     );
 }
 

@@ -1099,12 +1099,14 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
                         log = true;
+                        explicit_log = true;
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         log = false;
+                        explicit_log = true;
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
                         if argument == Some("") {
