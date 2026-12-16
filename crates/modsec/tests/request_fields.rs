@@ -3517,9 +3517,12 @@ fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention
     // Raising the policy cap to exactly the shared 17-byte peach/grape
     // documents is a boundary control: both are accepted and report false.
     let cap17_rules = Engine
-        .load(&include_str!(
-            "../../../verification/gaps/t1318/reqbody-error-native.conf"
-        ).replace("SecRequestBodyNoFilesLimit 16", "SecRequestBodyNoFilesLimit 17"))
+        .load(
+            &include_str!("../../../verification/gaps/t1318/reqbody-error-native.conf").replace(
+                "SecRequestBodyNoFilesLimit 16",
+                "SecRequestBodyNoFilesLimit 17",
+            ),
+        )
         .unwrap();
     for body in [br#"{"fruit":"peach"}"#.as_slice(), br#"{"fruit":"grape"}"#] {
         let mut tx = cap17_rules.transaction(
