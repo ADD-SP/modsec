@@ -464,3 +464,39 @@ fn extension_observation_skips_unmatched_actions_and_transactions_are_fresh() {
     assert_ne!(captured[0].0, captured[1].0);
     assert_eq!(captured[0].4, vec![b"pear".to_vec()]);
 }
+
+#[derive(Debug)]
+struct PanickingExtensionObserver;
+impl modsec::Observer for PanickingExtensionObserver {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+
+    fn on_extension_values(&self, _: modsec::ExtensionValuesObservation<'_>) {
+        panic!("observer panic must be contained");
+    }
+}
+
+#[test]
+fn panicking_extension_observer_does_not_change_action_or_transaction_outcome() {
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut actions = ActionRegistry::new();
+    actions.register("write", WriteSequence(1)).unwrap();
+    actions
+        .register("read", ReadFruit(Arc::clone(&seen)))
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:8893,phase:1,pass,write\"\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:8894,phase:2,pass,read\"\n",
+            ),
+            &modsec::EngineConfig::default().with_actions(actions),
+        )
+        .unwrap()
+        .with_phase_observer(PanickingExtensionObserver);
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(*seen.lock().unwrap(), vec![b"pear".to_vec()]);
+}
