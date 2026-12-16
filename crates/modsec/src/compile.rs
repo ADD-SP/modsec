@@ -3188,13 +3188,13 @@ pub(super) fn compile(
                     }
                     rule.logdata_variables
                         .insert(selector.to_ascii_uppercase(), provider);
-                } else if let Some((base, _)) = selector.split_once([':', '.']) {
-                    if let Some(provider) = variables.get(base) {
-                        // Preserve prior compile-time admission for registered keyed forms;
-                        // runtime reports the unsupported consumer shape explicitly.
-                        rule.logdata_variables
-                            .insert(selector.to_ascii_uppercase(), provider);
-                    }
+                } else if let Some((base, _)) = selector.split_once([':', '.'])
+                    && let Some(provider) = variables.get(base)
+                {
+                    // Preserve prior compile-time admission for registered keyed forms;
+                    // runtime reports the unsupported consumer shape explicitly.
+                    rule.logdata_variables
+                        .insert(selector.to_ascii_uppercase(), provider);
                 }
                 rest = &after[end + 1..];
             }

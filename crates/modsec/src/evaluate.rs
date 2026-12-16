@@ -3397,6 +3397,58 @@ fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow
     }
 }
 
+fn expand_registered_logdata(
+    input: &[u8],
+    providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
+    request: &Request<'_>,
+    context: &crate::ExtensionContext,
+    mut native: impl FnMut(&[u8]) -> Result<Vec<u8>, StateError>,
+) -> Result<Vec<u8>, TransactionError> {
+    if providers.is_empty() {
+        return Ok(native(input)?);
+    }
+    let mut output = Vec::with_capacity(input.len());
+    let mut scan = 0;
+    let mut pending = 0;
+    while let Some(start) = input[scan..].windows(2).position(|w| w == b"%{") {
+        let start = scan + start;
+        let Some(end) = input[start + 2..].iter().position(|b| *b == b'}') else {
+            break;
+        };
+        let end = start + 2 + end;
+        let selector = &input[start + 2..end];
+        if let Some(provider) = std::str::from_utf8(selector)
+            .ok()
+            .and_then(|name| providers.get(&name.to_ascii_uppercase()))
+        {
+            output.extend(native(&input[pending..start])?);
+            let canonical = selector.to_ascii_uppercase();
+            if canonical.contains(&b':') || canonical.contains(&b'.') {
+                return Err(TransactionError::Variable(crate::VariableError::new(
+                    crate::RegisteredLogdataShapeError,
+                )));
+            }
+            if let Some(values) = provider
+                .try_resolve_borrowed_values_with_context(&canonical, request, context)
+                .map_err(TransactionError::Variable)?
+            {
+                if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
+                    return Err(TransactionError::Variable(crate::VariableError::new(
+                        crate::RegisteredLogdataShapeError,
+                    )));
+                }
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.value);
+                }
+            }
+            pending = end + 1;
+        }
+        scan = end + 1;
+    }
+    output.extend(native(&input[pending..])?);
+    Ok(output)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3836,56 +3888,4 @@ mod tests {
         ));
         assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
     }
-}
-
-fn expand_registered_logdata(
-    input: &[u8],
-    providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
-    request: &Request<'_>,
-    context: &crate::ExtensionContext,
-    mut native: impl FnMut(&[u8]) -> Result<Vec<u8>, StateError>,
-) -> Result<Vec<u8>, TransactionError> {
-    if providers.is_empty() {
-        return Ok(native(input)?);
-    }
-    let mut output = Vec::with_capacity(input.len());
-    let mut scan = 0;
-    let mut pending = 0;
-    while let Some(start) = input[scan..].windows(2).position(|w| w == b"%{") {
-        let start = scan + start;
-        let Some(end) = input[start + 2..].iter().position(|b| *b == b'}') else {
-            break;
-        };
-        let end = start + 2 + end;
-        let selector = &input[start + 2..end];
-        if let Some(provider) = std::str::from_utf8(selector)
-            .ok()
-            .and_then(|name| providers.get(&name.to_ascii_uppercase()))
-        {
-            output.extend(native(&input[pending..start])?);
-            let canonical = selector.to_ascii_uppercase();
-            if canonical.contains(&b':') || canonical.contains(&b'.') {
-                return Err(TransactionError::Variable(crate::VariableError::new(
-                    crate::RegisteredLogdataShapeError,
-                )));
-            }
-            if let Some(values) = provider
-                .try_resolve_borrowed_values_with_context(&canonical, request, context)
-                .map_err(TransactionError::Variable)?
-            {
-                if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
-                    return Err(TransactionError::Variable(crate::VariableError::new(
-                        crate::RegisteredLogdataShapeError,
-                    )));
-                }
-                if let Some(value) = values.first() {
-                    output.extend_from_slice(&value.value);
-                }
-            }
-            pending = end + 1;
-        }
-        scan = end + 1;
-    }
-    output.extend(native(&input[pending..])?);
-    Ok(output)
 }
