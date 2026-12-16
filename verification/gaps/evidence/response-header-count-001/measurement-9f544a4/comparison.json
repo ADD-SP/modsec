@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "snapshots": 36,
+    "matching_snapshots": 36,
+    "native_phase_returns": {
+      "1": 36
+    },
+    "rust_phase_results": {
+      "Continue": 36
+    },
+    "mismatches": []
+  }
+}

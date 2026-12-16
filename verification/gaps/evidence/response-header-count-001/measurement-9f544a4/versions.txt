@@ -1,0 +1,44 @@
+UTC 2026-12-16T18:30:49Z
+product 9f544a48f171c707d85ba5658f81781559f422d5
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+Python 3.13.5
+3.0.17
+-I/usr/local/include -lmodsecurity 
+--prefix=/usr/local --disable-static 'CXXFLAGS=-O1 -g0' 'CFLAGS=-O1 -g0' PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+allowlisted build environment
+RUSTFLAGS=<unset>
+CARGO_ENCODED_RUSTFLAGS=<unset>
+CARGO_BUILD_TARGET=<unset>
+RUSTC_WRAPPER=<unset>
+ModSecurity v3.0.17 (Linux)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007faa0d689000)
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+/tmp/probe923/counts.conf inode=5250551 size=1262
+/tmp/probe923/cases.tsv inode=5250552 size=670
+/tmp/probe923/keys.txt inode=5250553 size=414
+
+Optional component build records (Makefile FOUND codes as recorded, not reinterpreted):
+CURL_FOUND = 1
+CURL_VERSION = 8.14.1
+GEOIP_FOUND = 1
+GEOIP_VERSION = 1.6.12
+LIBXML2_FOUND = 1
+LIBXML2_VERSION = 2.9.14
+LMDB_FOUND = 2
+LMDB_VERSION = 0.9.31
+LUA_FOUND = 1
+LUA_VERSION = 5.4.7
+MAXMIND_FOUND = 1
+MAXMIND_VERSION = 1.12.2
+PCRE2_FOUND = 1
+PCRE2_VERSION = 10.46
+PCRE_FOUND = 
+PCRE_VERSION = 
+SSDEEP_FOUND = 1
+SSDEEP_VERSION = unknown
+YAJL_FOUND = 1
+YAJL_VERSION = 2.1.0
