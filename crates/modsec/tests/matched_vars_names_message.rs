@@ -46,11 +46,13 @@ fn plural_name_message_and_rule_message_readback_share_current_match() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:93510,phase:1,pass,nolog,setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear\"\n",
-        "SecRule TX:/^fruit_/ \"@streq pear\" \"id:93511,phase:1,pass,log,msg:'fruit=%{MATCHED_VARS_NAMES}',logdata:'data=%{MATCHED_VARS_NAMES}'\"\n",
+        "SecRule TX:/^fruit_/ \"@streq pear\" \"id:93511,phase:1,pass,log\"\n",
+        // Exercise the #820 update-action path with the same match context.
+        "SecRuleUpdateActionById 93511 \"msg:'updated=%{MATCHED_VARS_NAMES}',logdata:'updated-data=%{MATCHED_VARS_NAMES}'\"\n",
         "SecRule RULE:msg \"@streq readback-label\" \"id:93512,phase:1,pass,log,msg:readback-label\"\n",
     )).unwrap();
     let got = messages(&rules, b"/fruit").unwrap();
-    assert_eq!(got[0].1.as_deref(), Some("fruit=TX:fruit_kiwi"));
-    assert_eq!(got[0].2.as_deref(), Some("data=TX:fruit_kiwi"));
+    assert_eq!(got[0].1.as_deref(), Some("updated=TX:fruit_kiwi"));
+    assert_eq!(got[0].2.as_deref(), Some("updated-data=TX:fruit_kiwi"));
     assert_eq!(got[1].1.as_deref(), Some("readback-label"));
 }
