@@ -1,5 +1,5 @@
 //! Replay matched RESPONSE_BODY macro fixtures through either Rust body API.
-//! Run with CONFIG INPUTS submit|attach.
+//! Run with CONFIG INPUTS submit|attach|submit-skip-p4|attach-skip-p4.
 use modsec::{Engine, Header, Request};
 use std::{env, fs};
 
@@ -7,10 +7,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args().skip(1);
     let config = args
         .next()
-        .ok_or("usage: response_body_macro_replay CONFIG INPUTS submit|attach")?;
+        .ok_or("usage: response_body_macro_replay CONFIG INPUTS submit|attach|submit-skip-p4|attach-skip-p4")?;
     let inputs = args.next().ok_or("missing INPUTS")?;
     let mode = args.next().ok_or("missing submit|attach")?;
-    if mode != "submit" && mode != "attach" {
+    if !["submit", "attach", "submit-skip-p4", "attach-skip-p4"].contains(&mode.as_str()) {
         return Err("mode must be submit or attach".into());
     }
     let rules = Engine.load(&fs::read_to_string(config)?)?;
@@ -41,7 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let p3 = tx.process_response_headers()?;
         let submission = if no_append {
             None
-        } else if mode == "submit" {
+        } else if mode.starts_with("submit") {
             Some(format!("{:?}", tx.submit_response_body(body)?))
         } else {
             tx.attach_response_body(body)?;
@@ -53,13 +53,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             tx.retained_response_body(),
             messages(&tx)
         );
-        let p4 = tx.process_response_body();
-        println!(
-            "phase4={p4:?} host={:?} retained={:?} messages={:?}",
-            tx.response_body(),
-            tx.retained_response_body(),
-            messages(&tx)
-        );
+        if !mode.ends_with("skip-p4") {
+            let p4 = tx.process_response_body();
+            println!(
+                "phase4={p4:?} host={:?} retained={:?} messages={:?}",
+                tx.response_body(),
+                tx.retained_response_body(),
+                messages(&tx)
+            );
+        } else {
+            println!(
+                "phase4=skipped host={:?} retained={:?} messages={:?}",
+                tx.response_body(),
+                tx.retained_response_body(),
+                messages(&tx)
+            );
+        }
         let p5 = tx.process_logging();
         println!(
             "phase5={p5:?} host={:?} retained={:?} messages={:?}",
