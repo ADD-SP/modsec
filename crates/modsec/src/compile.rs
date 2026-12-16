@@ -1579,18 +1579,13 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
                     .map(|phase| phase as u8);
-                // Phase-scoped defaults are selected independently from rule
-                // scheduling: an implicit rule may inherit the latest declared
-                // phase default, but remains scheduled in request headers.
+                // Defaults for ordinary rules follow the rule's effective
+                // phase, not the most recently declared SecDefaultAction.
+                // An implicit rule is scheduled in phase 1; an explicit phase
+                // (or its chain parent's phase) selects that phase's default.
                 let effective_phase = requested_phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| {
-                        phase_defaults
-                            .iter()
-                            .rev()
-                            .position(Option::is_some)
-                            .map(|offset| (5 - offset) as u8)
-                    });
+                    .or(Some(1));
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());

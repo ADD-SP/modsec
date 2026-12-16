@@ -1,0 +1,49 @@
+use modsec::{Engine, Outcome, Request};
+
+fn phase_one_ids(source: &str) -> Vec<u64> {
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    tx.messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect()
+}
+
+#[test]
+fn later_phase_default_does_not_override_phase_one_log_selection() {
+    let ids = phase_one_ids(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,nolog\"\n",
+        "SecDefaultAction \"phase:2,pass,log\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:188701,pass,msg:'inherited'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:188702,phase:1,pass,msg:'explicit'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:188703,phase:1,pass,log,msg:'explicit log'\"\n",
+    ));
+    assert_eq!(ids, [188703]);
+}
+
+#[test]
+fn earlier_phase_two_default_does_not_override_phase_one_and_explicit_phase_is_retained() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:2,pass,nolog\"\n",
+        "SecDefaultAction \"phase:1,pass,log\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:188711,pass,msg:'implicit phase one'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:188712,phase:1,pass,msg:'explicit phase one'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:188713,phase:2,pass,setvar:TX.fruit=Plum,msg:'phase two quiet'\"\n",
+        "SecRule TX:fruit \"@streq Plum\" \"id:188714,phase:2,pass,log,msg:'fruit readback'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [188711, 188712]
+    );
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [188711, 188712, 188714]
+    );
+    assert_eq!(tx.messages()[2].message.as_deref(), Some("fruit readback"));
+}
