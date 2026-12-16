@@ -1389,14 +1389,19 @@ impl TransactionState {
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
-            } else if selector == b"RULE:msg" || selector == b"RULE:logdata" {
-                let template = if selector == b"RULE:msg" {
+            } else if selector == b"RULE:msg"
+                || selector == b"RULE.msg"
+                || selector == b"RULE:logdata"
+                || selector == b"RULE.logdata"
+            {
+                let is_message = selector == b"RULE:msg" || selector == b"RULE.msg";
+                let template = if is_message {
                     macro_context.rule_message
                 } else {
                     macro_context.rule_logdata
                 };
                 if let Some(template) = template {
-                    let expanded = if selector == b"RULE:msg" {
+                    let expanded = if is_message {
                         // A missing TX member in a declared rule message is an
                         // empty interpolation (message-format semantics), not
                         // a missing variable error from the assignment RHS.

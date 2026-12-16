@@ -80,6 +80,28 @@ fn retained_logdata_treats_rule_message_as_empty_in_projection_context() {
 }
 
 #[test]
+fn dotted_rule_message_assignment_is_distinct_from_retained_logdata_projection() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975970,phase:1,pass,nolog,msg:'plum-%{TX.fruit}',setvar:TX.copied=%{RULE.msg},logdata:'self=%{RULE.msg}'\"\n",
+        "SecRule TX:copied \"@streq plum-pear\" \"id:975971,phase:1,pass,log,msg:'copy-readback',logdata:'copy=%{TX.copied}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("PATCH"));
+    tx.tx_set("fruit", b"pear").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let records = tx.messages();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0].rule_id, 975971);
+    assert_eq!(records[0].message.as_deref(), Some("copy-readback"));
+    assert_eq!(records[0].logdata.as_deref(), Some("copy=plum-pear"));
+
+    let mut miss = rules.transaction(Request::new("GET"));
+    miss.tx_set("fruit", b"pear").unwrap();
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(miss.messages().is_empty());
+}
+
+#[test]
 fn unknown_rule_member_in_retained_logdata_expands_empty_without_masking_other_errors() {
     let rules = Engine
         .load(concat!(
