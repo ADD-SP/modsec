@@ -274,3 +274,13 @@ python3.11 -m venv .venv
 python -m pip install --requirement requirements.txt
 python -m unittest discover -s . -p 'test_producer_conversion.py'
 ```
+
+### 跨适配器准入边界（不可用）
+
+本适配器转换的位置尚未进入 `verification/reference-regression/inventory_report.py` 的
+`receipt_admission.admit`。两种接口没有共同声明的身份/位置契约：本适配器使用自身的清单和
+producer 关联结构，而 reference-regression 准入要求 `files[].tests[].identity` 及成对的
+native/Rust 行封套。目前没有经过核验的转换器到准入桥接，可提供按侧区分的来源、阶段和注册证据。
+因此这些转换位置对于 reference-regression 准入明确保持不可用；不进行字段改名或推断身份。
+首个缺失边界是将转换后的位置记录显式、类型化地映射到保留的清单位置，并按每侧实际来源身份、摘要
+及阶段证据验证。这不构成套件结果。
