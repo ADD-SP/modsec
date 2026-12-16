@@ -12,7 +12,7 @@ SecRuleEngine On
 SecAction "id:975987,phase:1,pass,nolog,logdata:'%{MATCHED_VAR}',setvar:TX.copy=%{RULE.logdata}"
 ```
 
-The test retains this rule text and GET transaction, and asserts `Outcome::Continue` with no messages. A participating author's native v3.0.17 public-API run used this verbatim input. Its report and raw observation are preserved as public evidence in PR #881 comment `7767924118` and the task artifact `T-1764-native-original-and-augmented-fixtures.tar.gz` (SHA-256 `024f0057f1d77be7cf037831f90fbbd3cee9368c787eb42c1f36167fad6203fb`). The artifact was inspected as data, not executed. Endpoint and command details are reported below; this is participant evidence, not independent verification.
+The test retains this rule text and GET transaction, and asserts `Outcome::Continue` and checks ordered phase-1 readbacks: ID 975988 (`&TX:copy @eq 1`) and ID 975989 (`TX:copy @rx ^$`). This proves the assignment is present and empty while preserving the exact original `SecAction` text. A participating author's native v3.0.17 public-API run used this verbatim input. Its report and raw observation are preserved as public evidence in PR #881 comment `7767924118` and the task artifact `T-1764-native-original-and-augmented-fixtures.tar.gz` (SHA-256 `024f0057f1d77be7cf037831f90fbbd3cee9368c787eb42c1f36167fad6203fb`). The artifact was inspected as data, not executed. Endpoint and command details are reported below; this is participant evidence, not independent verification.
 
 ## Evidence and interpretation
 
@@ -24,4 +24,4 @@ The native reproduction script compiles the temporary client and executes the lo
 
 ## Resolution
 
-The original strict-missing assertion was replaced, not weakened to accept either outcome. The exact original rule remains a permanent regression with a positive `Continue` assertion and no log-message side effect. Existing tests for genuinely missing values in other contexts, unrelated interpolation guards, and primary/readback controls remain. The focused test target passed 11/11 on the observed endpoint. Independent integrated comparison remains separate work.
+The original strict-missing assertion was replaced, not weakened to accept either outcome. The exact original rule remains a permanent regression with positive `Continue` and ordered present-empty downstream assertions; the `nolog` SecAction itself emits no message. Existing tests for genuinely missing values in other contexts, unrelated interpolation guards, and primary/readback controls remain. The focused test target passed 11/11 on the observed endpoint. Independent integrated comparison remains separate work.

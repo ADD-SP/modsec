@@ -153,12 +153,17 @@ fn secaction_missing_match_logdata_assignment_continues() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:975987,phase:1,pass,nolog,logdata:'%{MATCHED_VAR}',setvar:TX.copy=%{RULE.logdata}\"\n",
+            "SecRule &TX:copy \"@eq 1\" \"id:975988,phase:1,pass,log,msg:'copy-present'\"\n",
+            "SecRule TX:copy \"@rx ^$\" \"id:975989,phase:1,pass,log,msg:'copy-empty'\"\n",
         ))
         .unwrap();
 
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert!(tx.messages().is_empty());
+    assert_eq!(
+        tx.messages().iter().map(|message| message.rule_id).collect::<Vec<_>>(),
+        [975988, 975989]
+    );
 }
 
 #[test]
