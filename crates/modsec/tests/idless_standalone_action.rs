@@ -2,11 +2,8 @@ use modsec::{Engine, Request};
 
 #[test]
 fn public_minimal_and_native_ordered_fixture_are_admitted_and_execute() {
-    let minimal = format!(
-        "{}",
-        include_str!(
-            "../../../verification/gaps/T-1831-idless-evidence/configs/00-published-minimal.conf"
-        )
+    let minimal = include_str!(
+        "../../../verification/gaps/T-1831-idless-evidence/configs/00-published-minimal.conf"
     );
     let rules = Engine
         .load(&minimal)
