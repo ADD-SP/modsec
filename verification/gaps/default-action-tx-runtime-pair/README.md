@@ -57,3 +57,23 @@ Complete raw outputs are committed as `native.ordinary-rule.raw.txt` (SHA-256 `b
 扩展同一物理配置：匹配的种子 `SecRule` 也继承含宏的 `SecDefaultAction` 消息。这样可区分普通规则路径与 `SecAction` 路径：原生输出和 Rust 公共消息均依次包含普通规则 `1:default copy [pear]`、SecAction 规则 2，以及后续 TX 读取规则 3（`rule copy [pear]`）。后续 TX 读取证明继承默认赋值在事务中可观察。GET 是新的非匹配事务，仅产生空 TX 值的 SecAction 消息。规则按配置声明顺序排列，不对默认/显式动作的内部顺序作推断。
 
 本次试验在修改夹具/证据前的工作区检查点 `ac5e9d2a86d1b3953f6e737f97da4e64f1243e65` 执行。夹具 SHA-256 为 `546010bea4f89a5c66da41c97f451d23d0d223973f815a031e38f8b5e1577831`；Rust 客户端 SHA-256 为 `fe182374ed2d0d564cfb85f8d2f253f764fe412e55d3b6162c52d59db466993f`；原生客户端 SHA-256 为 `4b2e7193ab2b080fda6daf903643a3b1996e60fd644fb0951bd666fc5c239704`. 工具链、命令和归档版本与摘要见上文。完整原始输出及其摘要均已提交。结果仅适用于此合成对照。
+
+### Paired computed-destination assertion (review #6363120424)
+
+The shared fixture now also tests an ordinary matching rule with `setvar:TX.%{TX.seed}=plum`, after rule 1 establishes `TX.seed=pear`; following ordinary rule 5 matches `TX:pear` and emits `computed destination [plum]`. This specifically measures runtime expansion in the destination name, independently of the RHS-copy case. Both native and Rust public-API runs on the same physical file load five rules. POST messages/read behavior agree: ordinary inherited-default messages for rules 1 and 4, action rule 2, TX.copy reader rule 3, computed TX.pear reader rule 5, in declaration order. Fresh GET emits only action rule 2 with empty values. No default-versus-explicit ordering inference is made.
+
+This run used the current source checkout before this evidence-only README edit; shared config SHA-256 `c3833576b9b090fa16c9951b05759c9f42282e18a118433a923daa7c66a24d30`. Native/Rust clients are public-API clients cited above (SHA-256 `4b2e7193ab2b080fda6daf903643a3b1996e60fd644fb0951bd666fc5c239704` and `fe182374ed2d0d564cfb85f8d2f253f764fe412e55d3b6162c52d59db466993f`). Environment: `rustc 1.100.1 (20ddd0171 2026-11-25)`, Cargo `1.100.1 (3acc79c0c 2026-11-05)`, `pkg-config --modversion modsecurity` = `3.0.17`; source archive SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
+
+Exact commands from repository root:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/default-action-tx-runtime-pair/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/default-action-native
+/tmp/default-action-native verification/gaps/default-action-tx-runtime-pair/rules.conf > verification/gaps/default-action-tx-runtime-pair/native.computed.raw.txt 2>&1
+cargo run -p modsec --locked --example default_action_tx_pair -- verification/gaps/default-action-tx-runtime-pair/rules.conf > verification/gaps/default-action-tx-runtime-pair/rust.computed.raw.txt 2>&1
+```
+
+Complete raw outputs: `native.computed.raw.txt` SHA-256 `9e2e034eba3ff71b86464bab2da9bb127000783b19d3e76877f79c3b11344466`; `rust.computed.raw.txt` SHA-256 `32e7063b4795ef3fdd45a179cc889ea1961f7d99a2d4c25254e3f09b291e22e1`. Bounded to these rules and synthetic requests.
+
+### 计算目标名的配对断言（审查 #6363120424）
+
+共享夹具包含普通匹配规则 `setvar:TX.%{TX.seed}=plum`：规则 1 先设定 `TX.seed=pear`，后续普通规则 5 匹配 `TX:pear` 并记录 `computed destination [plum]`。这单独测量目标名的运行时宏展开，而非 RHS 复制。两端使用相同物理配置，均加载五条规则；POST 的继承默认消息、SecAction、TX.copy 读取和计算目标 TX.pear 读取及顺序一致。新鲜 GET 仅有空值的 SecAction 消息。没有推断默认动作与显式动作内部顺序。配置 SHA-256、版本、命令及原始输出摘要见英文部分。本结论仅限上述物理规则及合成请求。

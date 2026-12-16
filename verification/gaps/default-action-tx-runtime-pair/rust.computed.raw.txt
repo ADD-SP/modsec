@@ -1,0 +1,11 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s
+     Running `target/debug/examples/default_action_tx_pair verification/gaps/default-action-tx-runtime-pair/rules.conf`
+method=POST outcome=Continue copy=Some([112, 101, 97, 114])
+message=1:default copy [pear]
+message=4:default copy [pear]
+message=2:action copy [pear] seed [pear]
+message=3:rule copy [pear]
+message=5:computed destination [plum]
+method=GET outcome=Continue copy=Some([])
+message=2:action copy [] seed []
