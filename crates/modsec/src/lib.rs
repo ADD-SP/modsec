@@ -4574,15 +4574,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Coalesce borrowed response fragments into caller-owned storage and submit
     /// the resulting complete body synchronously. This is not streaming parsing.
     /// Keep `storage` alive and immutable until this transaction is dropped.
-    /// A single segment is still copied into storage; an empty segment list is a
-    /// present-empty body, distinct from not supplying a body. All response
+    /// A single segment is borrowed directly; multiple segments are coalesced
+    /// once into `storage`. An empty segment list is a present-empty body,
+    /// distinct from not supplying a body. All response
     /// selection, limits, and phase-four behavior are identical to
     /// [`submit_response_body`](Self::submit_response_body).
     pub fn submit_response_body_segments(
         &mut self,
-        segments: &RequestBodySegments<'_>,
+        segments: &'r RequestBodySegments<'r>,
         storage: &'r mut RequestBodyBuffer,
     ) -> Result<ResponseBodySubmission, ResponseSegmentError> {
+        if let Some(body) = segments.single_segment() {
+            return self
+                .submit_response_body(body)
+                .map_err(ResponseSegmentError::Attachment);
+        }
+        if segments.is_empty() {
+            return self
+                .submit_response_body(&[])
+                .map_err(ResponseSegmentError::Attachment);
+        }
         segments
             .finish_into(storage)
             .map_err(ResponseSegmentError::Buffer)?;
