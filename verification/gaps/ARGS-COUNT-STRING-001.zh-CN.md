@@ -12,7 +12,7 @@
 
 精确隔离构建/运行命令、事务阶段映射、输入语义和范围见 `evidence/t1558-native/README.en.md` 与 `.zh.md`。保留 `native.cpp`、三个配置、`transactions.tsv`、`rules.tsv`、预期结果、原始 stdout/stderr 及 `check.py`。在文档所述 ModSecurity 3.0.17 环境重跑时不得覆盖原始结果。原始制品为 `T1558-native-count-string-evidence-final.json`，SHA-256：`074001353b73f020ad8a4fa24f62b1537c0a0a54dcc7f65a30cdd3176425ef3b`。
 
-Rust 修复前源码为 `git show 1853a6a^:crates/modsec/src/compile.rs`；原有 `&ARGS @streq 2` 拒绝测试保留其源码观察。新增 Rust 集成回放 `t1558_native_physical_configs_and_transactions_replay_on_rust` 读取与原生测量完全相同的 `args-get.conf`、`args-post.conf`、`response.conf`、`transactions.tsv`、`native-expected.tsv`，加载三份真实配置，并比较 24 组模式/用例下 Rust 公共消息 ID 的顺序（含命中与未命中）。在 `8e6187ac0e2d00e21c50c805ceaa5173262501a` 运行 `cargo test -p modsec --test request_count --locked`（14/14）与 `cargo test -p modsec --test transaction_readback --locked`（11/11）通过；专门回放为 1/1。原回归保留真实命中 `Deny` ID 和未命中 `Continue` 断言；请求头/TX 独立覆盖仍在。
+Rust 修复前源码为 `git show 1853a6a^:crates/modsec/src/compile.rs`；原有 `&ARGS @streq 2` 拒绝测试保留其源码观察。新增 Rust 集成回放 `t1558_native_physical_configs_and_transactions_replay_on_rust` 读取与原生测量完全相同的 `args-get.conf`、`args-post.conf`、`response.conf`、`transactions.tsv`、`native-expected.tsv`，加载三份真实配置，并比较 24 组模式/用例下 Rust 公共消息 ID 的顺序（含命中与未命中）。在 `b57f04f2fcec9c751c5c74db4d3af7d372d3d1c2` 运行 `cargo test -p modsec --test request_count --locked`（14/14）与 `cargo test -p modsec --test transaction_readback --locked`（11/11）通过；回放还断言所有 pass/log 消息的 `pear`/`plum` 值，并读取 GET/POST 的参数集合多重性；由于公开 `Transaction::readback` 不支持响应头选择器，不声称 Rust 响应头计数回读。专门回放为 1/1。原回归保留真实命中 `Deny` ID 和未命中 `Continue` 断言；请求头/TX 独立覆盖仍在。
 
 ## 影响与明确限制
 

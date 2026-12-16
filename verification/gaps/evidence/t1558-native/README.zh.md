@@ -21,3 +21,9 @@ JSON 包把文件名映射到精确 UTF-8 内容。解包至同一目录，在�
 建议 §5.5 范围是普通整集合/字面键参数和响应标签计数上的既有字节相等/子串谓词。原 Rust 拒绝断言及作者报告的 compile.rs 集合族守卫，与原生接受并执行的实测冲突；证据指向准入守卫过窄，而非新增数值算法。作者负责 Rust 前后结果、实际实现根因确认、仓库中英 Gap 和回归。
 
 仅为有限合成离线证据，不是独立验证或完整兼容性证明。未覆盖正则、未知操作符、错误选择器、请求头/TX更改、数值比较扩展、非字面键、其他阶段、变换、宏、混合查询和表单、规则链、空操作符参数。既有未知/名称拒绝控制必须保留。禁止生产链接原生库。不声称 Rust 构建/测试/Clippy/fmt 结果，各项检查仍需分别记录命令、版本、配置、范围、结果。
+
+## Rust 同文件回放
+
+`cargo test -p modsec --test request_count t1558_native_physical_configs_and_transactions_replay_on_rust --locked`
+
+测试直接加载此处完全相同的三份 `.conf` 文件，并读取相同的 `transactions.tsv` 与 `native-expected.tsv`。它对 24 个模式/用例逐项比较 Rust 公共消息 ID 顺序（命中与未命中），断言日志 `msg=pear`、`logdata=plum`，并读取 GET/POST 参数多重性。当前 Rust 公共回读选择器不暴露响应头集合，因此响应阶段只比较规则 ID 和日志。原编译族 guard 会拒绝 `&ARGS @streq 2`；窄范围开放两个操作符后回放通过。此为作者复现，非独立验证。

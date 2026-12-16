@@ -21,3 +21,9 @@ Exact old-rejection predicate reproductions: &ARGS @streq 2 is ID1558002, matche
 Candidate §5.5 scope: ordinary whole/literal-keyed argument and response-label counts with supported byte equality/substring operators. Original Rust reject assertions and author-reported compile.rs family guard conflict with measured native accepted+executed behavior. These native observations identify a too-narrow admission guard, not a new numeric algorithm. Author owns before/after Rust results, actual implementation root-cause confirmation, EN/ZH repository gap entry and regressions.
 
 This is finite synthetic offline evidence only, not independent verification or universal compatibility proof. No claims about regex, unknown operators, malformed selectors, request-header/TX changes, numeric comparison widening, nonliteral keys, other phases, transformations, macros, mixed query+form inputs, chained rules, or empty operator operands. Existing rejected unknown/name controls must remain. No production native linkage. No Rust build/test/Clippy/fmt results asserted here; those checks must remain separate with revision/configuration/scope/outcome.
+
+## Rust same-file replay
+
+`cargo test -p modsec --test request_count t1558_native_physical_configs_and_transactions_replay_on_rust --locked`
+
+The test directly loads the exact three physical `.conf` files here and consumes the exact `transactions.tsv` and `native-expected.tsv`. It checks 24 mode/case rows against ordered public Rust message IDs (hits and misses), asserts logged `msg=pear` and `logdata=plum`, and reads back argument multiplicities for GET/POST. The response-header collection is not exposed by the current Rust public readback selector, so only response rule IDs/logs are compared. The original pre-change family guard rejected `&ARGS @streq 2`; this replay passed after the narrow two-operator admission change. This is author-side reproduction, not independent validation.
