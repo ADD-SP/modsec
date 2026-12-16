@@ -2475,12 +2475,21 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
+                    // Response selectors use the compiled matcher; malformed
+                    // request-name regexes historically remain ordinary literal
+                    // selectors and must not become load errors as a side effect.
                     let has_regex_selector = targets.iter().any(|target| {
-                        target.selector.is_some_and(|selector| {
+                        target.variable.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                            || target.variable.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                    }).then(|| targets.iter().any(|target| {
+                        matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "RESPONSE_HEADERS" | "RESPONSE_HEADERS_NAMES"
+                        ) && target.selector.is_some_and(|selector| {
                             let selector = selector.trim_matches(['\'', '"']);
                             selector.starts_with('/') && selector.ends_with('/')
                         })
-                    });
+                    })).unwrap_or(false);
                     let custom_excluded = targets
                         .iter()
                         .filter(|t| {
