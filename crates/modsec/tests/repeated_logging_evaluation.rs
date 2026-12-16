@@ -52,7 +52,10 @@ fn repeated_logging_observes_updated_tx_action_and_control_state() {
     for expected in 1..=2 {
         assert_eq!(tx.evaluate_logging().unwrap(), Outcome::Continue);
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"apple"[..]));
-        assert_eq!(tx.tx_get("updated").unwrap(), Some(expected.to_string().as_bytes()));
+        assert_eq!(
+            tx.tx_get("updated").unwrap(),
+            Some(expected.to_string().as_bytes())
+        );
         assert_eq!(tx.tx_get("control").unwrap(), None);
     }
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
