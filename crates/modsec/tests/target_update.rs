@@ -1342,3 +1342,109 @@ mod retained_projection_supplement {
         );
     }
 }
+
+#[test]
+fn emitted_message_origins_follow_native_target_update_scanner_lines() {
+    let cases = [
+        (
+            "by-message-before",
+            "SecRuleUpdateTargetByMsg 'fruit-message' \"ARGS_GET:added\"",
+            &[][..],
+            false,
+            3usize,
+        ),
+        (
+            "by-tag-after",
+            "SecRuleUpdateTargetByTag 'fruit-tag' \"ARGS_GET:added\"",
+            &[][..],
+            true,
+            3,
+        ),
+        (
+            "by-id-before-crlf",
+            "SecRuleUpdateTargetById 32903 \"ARGS_GET:added\"",
+            &["", ""][..],
+            false,
+            3,
+        ),
+        (
+            "by-message-space-blank",
+            "SecRuleUpdateTargetByMsg 'fruit-message' \"ARGS_GET:added\"",
+            &["  ", ""][..],
+            false,
+            5,
+        ),
+        (
+            "unknown-message",
+            "SecRuleUpdateTargetByMsg 'unknown-label' \"ARGS_GET:added\"",
+            &[][..],
+            false,
+            3,
+        ),
+        (
+            "repeated",
+            "SecRuleUpdateTargetByMsg 'fruit-message' \"ARGS_GET:added\"\nSecRuleUpdateTargetByTag 'fruit-tag' \"ARGS_GET:added\"",
+            &[][..],
+            false,
+            3,
+        ),
+    ];
+    for (index, (name, update, blank_rows, after_rule, expected_reported_first)) in
+        cases.into_iter().enumerate()
+    {
+        let id = 32903 + index as u64;
+        let rule = format!(
+            "SecRule ARGS_GET:original \"@streq apple\" \"id:{id},phase:1,pass,log,tag:'fruit-tag',msg:'fruit-message',setvar:TX.fruit=apple\""
+        );
+        let readback = format!(
+            "SecRule TX:fruit \"@streq apple\" \"id:{},phase:1,pass,log,msg:'fruit-readback'\"",
+            id + 100
+        );
+        let mut lines = vec!["SecRuleEngine On".to_owned(), "# fruit".to_owned()];
+        if after_rule {
+            lines.push(rule.clone());
+            lines.extend(update.lines().map(str::to_owned));
+        } else {
+            lines.extend(update.lines().map(str::to_owned));
+            lines.extend(blank_rows.iter().map(|row| (*row).to_owned()));
+            lines.push(rule.clone());
+        }
+        lines.push(readback);
+        let separator = if name == "by-id-before-crlf" {
+            "\r\n"
+        } else {
+            "\n"
+        };
+        let source = format!("{}{}", lines.join(separator), separator);
+        let rules = Engine
+            .load_sources(&[ConfigSource::new("fruit-origin.conf", &source)])
+            .unwrap();
+        let physical = rules.rule_origin(id).unwrap().line();
+        let mut tx = rules.transaction(Request::with_uri(
+            b"GET",
+            b"/fruit?original=apple&added=pear",
+        ));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{name}"
+        );
+        assert_eq!(tx.messages().len(), 2, "{name}");
+        assert_eq!(
+            tx.message_contexts()[0].origin.as_ref().unwrap().line,
+            expected_reported_first,
+            "{name}"
+        );
+        assert_eq!(
+            tx.message_contexts()[1].origin.as_ref().unwrap().line,
+            expected_reported_first + 1,
+            "{name}"
+        );
+        assert_eq!(rules.rule_origin(id).unwrap().line(), physical, "{name}");
+        assert_eq!(
+            physical,
+            lines.iter().position(|line| line == &rule).unwrap() + 1,
+            "{name}"
+        );
+    }
+}
