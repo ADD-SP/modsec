@@ -2,7 +2,10 @@ use modsec::{Engine, Outcome, Request};
 
 #[test]
 fn bare_operand_applies_and_preserves_following_declaration_and_fresh_transactions() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../verification/bare-id-target/lf.conf");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/bare-id-target/lf.conf"
+    );
     let rules = Engine.load_file(path).expect("bare target update loads");
     for _ in 0..2 {
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
@@ -15,8 +18,8 @@ fn bare_operand_applies_and_preserves_following_declaration_and_fresh_transactio
 
 #[test]
 fn target_update_operand_profiles_keep_error_and_quoted_behavior() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../verification/bare-id-target");
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../verification/bare-id-target");
     for (name, accepted) in [
         ("lf.conf", true),
         ("crlf.conf", true),
