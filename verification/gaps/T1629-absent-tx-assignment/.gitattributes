@@ -1,0 +1,2 @@
+# Raw captured outputs are retained byte-for-byte; do not normalize line endings or whitespace.
+* -text -whitespace

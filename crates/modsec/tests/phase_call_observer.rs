@@ -96,6 +96,222 @@ fn provider_error_is_classified_and_typed_observer_panic_is_contained() {
     );
 }
 
+#[test]
+fn explicit_response_header_reprocessing_replays_rule_without_reopening_inputs() {
+    let source = "SecRuleEngine On\nSecRule RESPONSE_HEADERS:X-Orchard \"@streq quince\" \"id:963103,phase:3,pass,log,msg:'quince-header',tag:'orchard-3'\"";
+    let rules = Engine.load(source).unwrap();
+    let events = Events::default();
+    let rules = rules.with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("PATCH").with_response_headers(&[Header {
+        name: b"X-Orchard",
+        value: b"quince",
+    }]));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [963103]
+    );
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [963103]
+    );
+    assert_eq!(
+        tx.reprocess_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [963103, 963103]
+    );
+    let calls = events.0.lock().unwrap();
+    assert_eq!(
+        calls.iter().map(|call| call.invocation).collect::<Vec<_>>(),
+        [1, 2, 3]
+    );
+    assert!(
+        calls
+            .iter()
+            .all(|call| call.phase == PhaseCall::ResponseHeaders)
+    );
+}
+
+#[test]
+fn explicit_reprocessing_replays_real_tx_effects_and_retains_misses() {
+    let observer = Events::default();
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/REPEAT-PHASE-LOG-001/effect-3.conf"
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut positive = rules.transaction(Request::new("PATCH").with_response_headers(&[Header {
+        name: b"X-Orchard",
+        value: b"quince",
+    }]));
+    let mut miss = rules.transaction(Request::new("PATCH").with_response_headers(&[Header {
+        name: b"X-Orchard",
+        value: b"damson",
+    }]));
+    positive.process_request_headers().unwrap();
+    miss.process_request_headers().unwrap();
+    for tx in [&mut positive, &mut miss] {
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+    }
+    let data = |tx: &modsec::Transaction<'_, '_>| {
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 964103)
+            .map(|m| m.logdata.as_deref().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(data(&positive), ["count=1;label=seedquince"]);
+    assert_eq!(data(&miss), ["count=0;label=seed"]);
+    positive.reprocess_response_headers().unwrap();
+    miss.reprocess_response_headers().unwrap();
+    assert_eq!(
+        data(&positive),
+        ["count=1;label=seedquince", "count=2;label=seedquincequince"]
+    );
+    assert_eq!(data(&miss), ["count=0;label=seed", "count=0;label=seed"]);
+    positive.process_logging().unwrap();
+    miss.process_logging().unwrap();
+    assert_eq!(
+        positive.messages().last().unwrap().logdata.as_deref(),
+        Some("count=2;label=seedquincequince")
+    );
+    assert_eq!(
+        miss.messages().last().unwrap().logdata.as_deref(),
+        Some("count=0;label=seed")
+    );
+    let calls = observer.0.lock().unwrap();
+    let positive_calls = calls
+        .iter()
+        .filter(|call| {
+            call.transaction_id == positive.observer_transaction_id()
+                && call.phase == PhaseCall::ResponseHeaders
+        })
+        .collect::<Vec<_>>();
+    let miss_calls = calls
+        .iter()
+        .filter(|call| {
+            call.transaction_id == miss.observer_transaction_id()
+                && call.phase == PhaseCall::ResponseHeaders
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        positive_calls
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2]
+    );
+    assert_eq!(
+        miss_calls
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2]
+    );
+    assert_eq!(
+        calls
+            .iter()
+            .filter(|call| call.phase == PhaseCall::Logging)
+            .count(),
+        2
+    );
+}
+
+#[test]
+fn secaction_updated_event_replays_with_phase_three_state_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 964103 \"msg:'updated-%{TX:fruit_label}'\"\n",
+            "SecAction \"id:964103,phase:3,pass,log,setvar:TX.fruit_count=+1,setvar:'TX.fruit_label=%{TX.fruit_label}quince',logdata:'count=%{TX.fruit_count};label=%{TX.fruit_label}'\"\n",
+            "SecAction \"id:964200,phase:5,pass,log,msg:'later-read',logdata:'count=%{TX.fruit_count};label=%{TX.fruit_label}'\"\n",
+        ))
+        .unwrap();
+    let events = Events::default();
+    let rules = rules.with_phase_observer(events.clone());
+    let mut repeated = rules.transaction(Request::new("PATCH"));
+    let mut fresh = rules.transaction(Request::new("PATCH"));
+
+    for tx in [&mut repeated, &mut fresh] {
+        tx.process_request_headers().unwrap();
+        tx.process_response_headers().unwrap();
+    }
+    assert_eq!(repeated.messages().len(), 1);
+    assert_eq!(
+        repeated.messages()[0].message.as_deref(),
+        Some("updated-quince")
+    );
+    assert_eq!(
+        repeated.messages()[0].logdata.as_deref(),
+        Some("count=1;label=quince")
+    );
+
+    // An adjacent ordinary call remains once-only; native-style replay is opt-in.
+    repeated.process_response_headers().unwrap();
+    assert_eq!(repeated.messages().len(), 1);
+    repeated.reprocess_response_headers().unwrap();
+    assert_eq!(repeated.messages().len(), 2);
+    assert_eq!(
+        repeated.messages()[1].message.as_deref(),
+        Some("updated-quincequince")
+    );
+    assert_eq!(
+        repeated.messages()[1].logdata.as_deref(),
+        Some("count=2;label=quincequince")
+    );
+
+    repeated.process_logging().unwrap();
+    fresh.process_logging().unwrap();
+    assert_eq!(
+        repeated.messages().last().unwrap().logdata.as_deref(),
+        Some("count=2;label=quincequince")
+    );
+    assert_eq!(
+        fresh.messages().last().unwrap().logdata.as_deref(),
+        Some("count=1;label=quince")
+    );
+    let calls = events.0.lock().unwrap();
+    let repeated_phase_calls = calls
+        .iter()
+        .filter(|call| {
+            call.transaction_id == repeated.observer_transaction_id()
+                && call.phase == PhaseCall::ResponseHeaders
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        repeated_phase_calls
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2, 3]
+    );
+    assert_eq!(
+        calls
+            .iter()
+            .filter(
+                |call| call.transaction_id == fresh.observer_transaction_id()
+                    && call.phase == PhaseCall::ResponseHeaders
+            )
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1]
+    );
+}
+
 #[derive(Clone, Debug, Default)]
 struct Both {
     typed: Events,

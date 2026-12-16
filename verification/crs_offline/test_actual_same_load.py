@@ -6,7 +6,7 @@ from actual_same_load import fields
 
 class ActualLoadFieldTests(unittest.TestCase):
     def test_native_full_aggregate_is_lossless(self):
-        line = ("load_instance=n-1 unique_nonmarkers=45 groups_by_phase=1, 2,3,4,5,6,7,8,9 "+
+        line = ("profile_loaded=637 marker_placements=0 load_instance=n-1 unique_nonmarkers=47 groups_by_phase=1, 2,3,4,5,6,7,8,9 "+
                 "invalid_phase=2 ids_sha256=" + "a" * 64 +
                 " missing_ids=3 chains=4 settings=On,Off,131072,65536,On")
         instance, values = fields(line)
@@ -15,9 +15,11 @@ class ActualLoadFieldTests(unittest.TestCase):
         self.assertEqual(values["id_multiset_sha256"], "a" * 64)
         self.assertEqual(values["chain_starters"], 4)
         self.assertEqual(values["request_body_no_files_limit"], "65536")
+        self.assertEqual(values["raw_aggregates"]["groups_by_phase"], "1, 2,3,4,5,6,7,8,9")
+        self.assertEqual(values["raw_aggregates"]["profile_loaded"], "637")
 
     def test_rust_full_aggregate_preserves_option_settings_and_spaces(self):
-        line = ("load_instance=r-1 engine_on=Some(true) groups=6 groups_by_phase=[1, 2, 3] "+
+        line = ("load=success load_instance=r-1 receipts=29 id_buckets=1 engine_on=Some(true) groups=6 groups_by_phase=[1, 2, 3] "+
                 "invalid_phase=0 id_multiset_sha256=" + "b" * 64 +
                 " missing_ids=0 chain_starters=6 request_body_access=Some(false) "+
                 "request_body_limit=Some(131072) request_body_no_files_limit=Some(65536) "+
@@ -28,9 +30,12 @@ class ActualLoadFieldTests(unittest.TestCase):
         self.assertEqual(values["id_multiset_sha256"], "b" * 64)
         self.assertEqual(values["chain_starters"], 6)
         self.assertEqual(values["response_body_access"], "true")
+        self.assertEqual(values["raw_aggregates"]["groups_by_phase"], "[1, 2, 3]")
+        self.assertEqual(values["raw_aggregates"]["id_buckets"], "1")
+        self.assertEqual(values["raw_aggregates"]["request_body_limit"], "Some(131072)")
 
     def test_rejects_missing_contradictory_malformed_measurements(self):
-        valid = ("load_instance=r engine_on=Some(true) groups=1 groups_by_phase=[1] "+
+        valid = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=1 groups_by_phase=[1] "+
                  "invalid_phase=0 id_multiset_sha256=" + "c" * 64 +
                  " missing_ids=0 chain_starters=0 request_body_access=Some(false) "+
                  "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "+
@@ -42,11 +47,11 @@ class ActualLoadFieldTests(unittest.TestCase):
                 fields(output)
 
     def test_rejects_trailing_junk_invalid_domains_and_inconsistent_totals(self):
-        rust = ("load_instance=r engine_on=Some(true) groups=1 groups_by_phase=[1] "
+        rust = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=1 groups_by_phase=[1] "
                 "invalid_phase=0 id_multiset_sha256=" + "a" * 64 +
                 " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
                 "request_body_limit=Some(1) request_body_no_files_limit=Some(1) response_body_access=Some(false)")
-        native = ("load_instance=n unique_nonmarkers=1 groups_by_phase=1 invalid_phase=0 ids_sha256=" + "b" * 64 +
+        native = ("profile_loaded=1 marker_placements=0 load_instance=n unique_nonmarkers=1 groups_by_phase=1 invalid_phase=0 ids_sha256=" + "b" * 64 +
                   " missing_ids=0 chains=0 settings=On,Off,1,1,On")
         cases = (rust.replace("groups=1", "groups=1junk"),
                  rust.replace("groups_by_phase=[1]", "groups_by_phase=[1]junk"),
@@ -61,12 +66,12 @@ class ActualLoadFieldTests(unittest.TestCase):
                 fields(output)
 
     def test_rejects_valid_plus_malformed_duplicates_in_both_formats(self):
-        rust = ("load_instance=r engine_on=Some(true) groups=1 groups_by_phase=[1] "
+        rust = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=1 groups_by_phase=[1] "
                 "invalid_phase=0 id_multiset_sha256=" + "d" * 64 +
                 " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
                 "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "
                 "response_body_access=Some(false)")
-        native = ("load_instance=n unique_nonmarkers=1 groups_by_phase=1,2,3 "
+        native = ("profile_loaded=1 marker_placements=0 load_instance=n unique_nonmarkers=1 groups_by_phase=1,2,3 "
                   "invalid_phase=0 ids_sha256=" + "e" * 64 +
                   " missing_ids=0 chains=0 settings=On,Off,1,1,On")
         malformed = (
@@ -84,7 +89,7 @@ class ActualLoadFieldTests(unittest.TestCase):
                 fields(output)
 
     def test_rust_effective_body_limits_require_bounded_decimal_values(self):
-        valid = ("load_instance=r engine_on=Some(true) groups=0 groups_by_phase=[0] "
+        valid = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=0 groups_by_phase=[0] "
                  "invalid_phase=0 id_multiset_sha256=" + "f" * 64 +
                  " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
                  "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "
