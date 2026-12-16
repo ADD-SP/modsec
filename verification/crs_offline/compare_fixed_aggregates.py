@@ -56,6 +56,9 @@ def main():
             "digest": (value(n,"ids_sha256"), value(r,"id_multiset_sha256")),
             "missing_ids": (value(n,"missing_ids"), value(r,"missing_ids")),
             "chain_starters": (value(n,"chains"), value(r,"chain_starters")),
+            "retained_members_v1": (value(n,"retained_members_v1"), value(r,"retained_members_v1")),
+            "standalone_groups_v1": (value(n,"standalone_groups_v1"), value(r,"standalone_groups_v1")),
+            "extent_histogram_v1": (value(n,"extent_histogram_v1"), value(r,"extent_histogram_v1")),
             "engine_on": (value(n,"settings").split(",")[0] if value(n,"settings") else None, value(r,"engine_on")),
             "request_body_access": (value(n,"settings").split(",")[1] if value(n,"settings") else None, value(r,"request_body_access")),
             "request_body_limit": (value(n,"settings").split(",")[2] if value(n,"settings") else None, value(r,"request_body_limit")),
@@ -66,9 +69,15 @@ def main():
             native_value, rust_value = fields[key]
             fields[key] = (("true" if native_value == "On" else "false" if native_value == "Off" else native_value),
                            rust_value.lower().replace("some(", "").replace(")", ""))
+        def normalize(key, item):
+            text = item.lower().replace("some(", "").replace(")", "")
+            if key == "phase_counts":
+                return text.strip("[]").replace(" ", "")
+            if key == "extent_histogram_v1":
+                return re.sub(r"[{}\s]", "", text)
+            return text
         differences = [key for key, pair in fields.items() if None in pair or
-                       (pair[0].strip("[]").replace(" ", "") != pair[1].strip("[]").replace(" ", "") if key == "phase_counts" else
-                        pair[0].lower() != pair[1].lower().replace("some(","").replace(")",""))]
+                       normalize(key, pair[0]) != normalize(key, pair[1])]
         invalid = any(pair[0] != "0" for pair in (fields["invalid_phase"],))
         detail = ",".join(f"{key}:{fields[key][0]}!={fields[key][1]}" for key in differences) or "none"
         print(f"available_native=true available_rust=true compared_fields={len(fields)} "

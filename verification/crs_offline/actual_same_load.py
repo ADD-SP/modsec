@@ -49,6 +49,9 @@ def fields(output):
             "id_multiset_sha256": one(r"(?:^|\s)id_multiset_sha256=([0-9a-f]{64})", "id_multiset_sha256"),
             "missing_ids": one(r"(?:^|\s)missing_ids=(\d+)", "missing_ids"),
             "chain_starters": one(r"(?:^|\s)chain_starters=(\d+)", "chain_starters"),
+            "retained_members_v1": one(r"(?:^|\s)retained_members_v1=(\d+)", "retained_members_v1"),
+            "extent_histogram_v1": one(r"(?:^|\s)extent_histogram_v1=\{([^}]*)\}", "extent_histogram_v1"),
+            "standalone_groups_v1": one(r"(?:^|\s)standalone_groups_v1=(\d+)", "standalone_groups_v1"),
         }
         for k in ("engine_on", "request_body_access", "request_body_limit",
                   "request_body_no_files_limit", "response_body_access"):
@@ -64,13 +67,28 @@ def fields(output):
         try:
             values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
             if not values["groups_by_phase"]: raise ValueError("empty phase array")
-            for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
+            for key in ("groups", "invalid_phase", "missing_ids", "chain_starters",
+                        "retained_members_v1", "standalone_groups_v1"):
                 values[key] = int(values[key])
+            histogram = {}
+            for item in values["extent_histogram_v1"].split(","):
+                match = re.fullmatch(r"\s*(\d+)\s*:\s*(\d+)\s*", item)
+                if not match:
+                    raise ValueError("malformed extent histogram")
+                extent, count = map(int, match.groups())
+                if extent < 1 or count < 1 or extent in histogram:
+                    raise ValueError("invalid retained extent histogram")
+                histogram[extent] = count
+            if (sum(histogram.values()) != values["groups"] or
+                    sum(k * v for k, v in histogram.items()) != values["retained_members_v1"] or
+                    histogram.get(1, 0) < values["standalone_groups_v1"]):
+                raise RuntimeError("inconsistent retained extent aggregate")
+            values["extent_histogram_v1"] = histogram
             if sum(values["groups_by_phase"]) + values["invalid_phase"] != values["groups"]:
                 raise RuntimeError("inconsistent measurement: groups do not equal phase sum")
         except ValueError as exc:
             raise RuntimeError("malformed measurement: numeric aggregate") from exc
-        for key in ("groups", "groups_by_phase", "invalid_phase", "id_multiset_sha256", "missing_ids", "chain_starters",
+        for key in ("groups", "groups_by_phase", "invalid_phase", "id_multiset_sha256", "missing_ids", "chain_starters", "retained_members_v1", "extent_histogram_v1", "standalone_groups_v1",
                     "engine_on", "request_body_access", "request_body_limit", "request_body_no_files_limit", "response_body_access"):
             aliases = {"groups": ("groups",), "id_multiset_sha256": ("id_multiset_sha256",), "chain_starters": ("chain_starters",)}.get(key, (key,))
             pattern = {"groups_by_phase": r"(?:^|\s)groups_by_phase=(\[[0-9, ]+\])",
@@ -79,6 +97,8 @@ def fields(output):
                        "request_body_limit": r"(?:^|\s)request_body_limit=(Some\([^()]*\))",
                        "request_body_no_files_limit": r"(?:^|\s)request_body_no_files_limit=(Some\([^()]*\))",
                        "response_body_access": r"(?:^|\s)response_body_access=(Some\([^()]*\))"}.get(key, r"(?:^|\s)"+re.escape(key)+r"=([^\s]+)")
+            if key == "extent_histogram_v1":
+                pattern = r"(?:^|\s)extent_histogram_v1=(\{[^}]*\})"
             observed(key, pattern, aliases)
         observed("load", r"(?:^|\s)load=(success)")
         observed("receipts", r"(?:^|\s)receipts=(\d+)")

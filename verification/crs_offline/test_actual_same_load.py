@@ -21,7 +21,7 @@ class ActualLoadFieldTests(unittest.TestCase):
     def test_rust_full_aggregate_preserves_option_settings_and_spaces(self):
         line = ("load=success load_instance=r-1 receipts=29 id_buckets=1 engine_on=Some(true) groups=6 groups_by_phase=[1, 2, 3] "+
                 "invalid_phase=0 id_multiset_sha256=" + "b" * 64 +
-                " missing_ids=0 chain_starters=6 request_body_access=Some(false) "+
+                " missing_ids=0 chain_starters=6 retained_members_v1=6 extent_histogram_v1={1: 6} standalone_groups_v1=0 request_body_access=Some(false) "+
                 "request_body_limit=Some(131072) request_body_no_files_limit=Some(65536) "+
                 "response_body_access=Some(true)")
         instance, values = fields(line)
@@ -37,7 +37,7 @@ class ActualLoadFieldTests(unittest.TestCase):
     def test_rejects_missing_contradictory_malformed_measurements(self):
         valid = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=1 groups_by_phase=[1] "+
                  "invalid_phase=0 id_multiset_sha256=" + "c" * 64 +
-                 " missing_ids=0 chain_starters=0 request_body_access=Some(false) "+
+                 " missing_ids=0 chain_starters=0 retained_members_v1=1 extent_histogram_v1={1: 1} standalone_groups_v1=1 request_body_access=Some(false) "+
                  "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "+
                  "response_body_access=Some(false)")
         for output in (valid.replace("chain_starters=0 ", ""),
@@ -49,7 +49,7 @@ class ActualLoadFieldTests(unittest.TestCase):
     def test_rejects_trailing_junk_invalid_domains_and_inconsistent_totals(self):
         rust = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=1 groups_by_phase=[1] "
                 "invalid_phase=0 id_multiset_sha256=" + "a" * 64 +
-                " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
+                " missing_ids=0 chain_starters=0 retained_members_v1=1 extent_histogram_v1={1: 1} standalone_groups_v1=1 request_body_access=Some(false) "
                 "request_body_limit=Some(1) request_body_no_files_limit=Some(1) response_body_access=Some(false)")
         native = ("profile_loaded=1 marker_placements=0 load_instance=n unique_nonmarkers=1 groups_by_phase=1 invalid_phase=0 ids_sha256=" + "b" * 64 +
                   " missing_ids=0 chains=0 retained_members_v1=1 extent_histogram_v1=1:1 standalone_groups_v1=1 settings=On,Off,1,1,On")
@@ -68,7 +68,7 @@ class ActualLoadFieldTests(unittest.TestCase):
     def test_rejects_valid_plus_malformed_duplicates_in_both_formats(self):
         rust = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=1 groups_by_phase=[1] "
                 "invalid_phase=0 id_multiset_sha256=" + "d" * 64 +
-                " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
+                " missing_ids=0 chain_starters=0 retained_members_v1=1 extent_histogram_v1={1: 1} standalone_groups_v1=1 request_body_access=Some(false) "
                 "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "
                 "response_body_access=Some(false)")
         native = ("profile_loaded=1 marker_placements=0 load_instance=n unique_nonmarkers=1 groups_by_phase=1,2,3 "
@@ -91,7 +91,7 @@ class ActualLoadFieldTests(unittest.TestCase):
     def test_rust_effective_body_limits_require_bounded_decimal_values(self):
         valid = ("load=success load_instance=r receipts=29 id_buckets=1 engine_on=Some(true) groups=0 groups_by_phase=[0] "
                  "invalid_phase=0 id_multiset_sha256=" + "f" * 64 +
-                 " missing_ids=0 chain_starters=0 request_body_access=Some(false) "
+                 " missing_ids=0 chain_starters=0 retained_members_v1=1 extent_histogram_v1={1: 1} standalone_groups_v1=1 request_body_access=Some(false) "
                  "request_body_limit=Some(1) request_body_no_files_limit=Some(1) "
                  "response_body_access=Some(false)")
         for field in ("request_body_limit", "request_body_no_files_limit"):
