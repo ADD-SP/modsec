@@ -359,13 +359,14 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
         matched: Option<(&[u8], &[u8])>,
+        missing_matched_is_empty: bool,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(
             input,
             matched,
             request_method,
             Some(request),
-            (true, false),
+            (true, missing_matched_is_empty),
             None,
         )
     }

@@ -153,9 +153,9 @@ SecRule REQUEST_METHOD "@streq %{REQUEST_METHOD}" "id:911021,phase:1,deny,status
 }
 
 #[test]
-fn absent_non_tx_operand_reference_still_errors() {
-    // MATCHED_VAR is a recognized non-TX reference, but this request-variable
-    // operator has no prior match context to supply it.
+fn absent_matched_operand_reference_expands_empty() {
+    // A standalone ordinary string operand has no previous match context;
+    // v3.0.17 expands the missing matched reference to empty rather than error.
     let rules = Engine
         .load(
             r#"SecRuleEngine On
@@ -164,7 +164,48 @@ SecRule REQUEST_METHOD "@streq %{MATCHED_VAR}" "id:911022,phase:1,deny,status:40
         )
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert!(tx.process_request_headers().is_err());
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn standalone_missing_matched_operands_support_empty_prefix_suffix_and_name() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:911040,phase:1,pass,nolog,setvar:TX.fruit=plumquince\"\n",
+        "SecRule ARGS:empty \"@streq %{MATCHED_VAR_NAME}\" \"id:911041,phase:1,pass,log,msg:'empty-name',logdata:'name=%{MATCHED_VAR_NAME};value=%{MATCHED_VAR}',setvar:TX.name=%{MATCHED_VAR_NAME},setvar:TX.value=%{MATCHED_VAR}\"\n",
+        "SecRule TX:fruit \"@streq plum%{MATCHED_VAR}quince\" \"id:911042,phase:1,pass,log,msg:'prefix-suffix',logdata:'name=%{MATCHED_VAR_NAME};value=%{MATCHED_VAR}',setvar:TX.composed=matched\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit?empty="));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("name").unwrap(), Some(b"ARGS:empty".as_slice()));
+    assert_eq!(tx.tx_get("value").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.tx_get("composed").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("empty-name"));
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("name=ARGS:empty;value=")
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("name=TX:fruit;value=plumquince")
+    );
+}
+
+#[test]
+fn empty_matched_rhs_prefix_and_suffix_operators_match_present_values_in_phase_two() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:911050,phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+        "SecRule TX:fruit \"@beginsWith %{MATCHED_VAR}\" \"id:911051,phase:2,pass,log,msg:'empty-prefix',setvar:TX.prefix=yes\"\n",
+        "SecRule TX:fruit \"@endsWith %{MATCHED_VAR_NAME}\" \"id:911052,phase:2,pass,log,msg:'empty-suffix',setvar:TX.suffix=yes\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("prefix").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.tx_get("suffix").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.messages().len(), 2);
 }
 
 #[test]
@@ -201,14 +242,17 @@ SecRule ARGS:later "@streq %{MATCHED_VAR}" "id:911025,phase:1,pass,setvar:TX.lat
         b"GET",
         b"/fruit?a=ApPlE&b=PeAr&c=pear&later=pear",
     ));
-    assert!(latest.process_request_headers().is_err());
+    assert_eq!(latest.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(latest.tx_get("chain").unwrap(), Some(&b"matched"[..]));
 
     let mut starter_only = rules.transaction(Request::with_uri(
         b"GET",
         b"/fruit?a=ApPlE&b=PeAr&c=apple&later=pear",
     ));
-    assert!(starter_only.process_request_headers().is_err());
+    assert_eq!(
+        starter_only.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(starter_only.tx_get("chain").unwrap(), None);
 
     // A failed continuation does not evaluate the third member or leak its
@@ -218,14 +262,17 @@ SecRule ARGS:later "@streq %{MATCHED_VAR}" "id:911025,phase:1,pass,setvar:TX.lat
         b"GET",
         b"/fruit?a=ApPlE&b=APPLE&c=pear&later=pear",
     ));
-    assert!(failed_link.process_request_headers().is_err());
+    assert_eq!(
+        failed_link.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(failed_link.tx_get("chain").unwrap(), None);
 
     let mut fresh = rules.transaction(Request::with_uri(
         b"GET",
         b"/fruit?a=ApPlE&b=PeAr&c=pear&later=pear",
     ));
-    assert!(fresh.process_request_headers().is_err());
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(fresh.tx_get("chain").unwrap(), Some(&b"matched"[..]));
 }
 
@@ -332,7 +379,10 @@ SecRule TX:fruit "@streq %{MATCHED_VAR}" "id:911032,phase:1,pass"
         .unwrap();
     let mut independent_tx = independent.transaction(Request::new("GET"));
     independent_tx.tx_set("fruit", b"GET").unwrap();
-    assert!(independent_tx.process_request_headers().is_err());
+    assert_eq!(
+        independent_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
 }
 
 #[test]
@@ -409,14 +459,14 @@ fn all_shared_t1762_configurations_replay_in_order_on_rust_engine() {
             // The public native replay completes every shared request without
             // an engine error, including cases with no TX.hit readback. An
             // absent hit is a state observation, not an expected Rust failure.
-            if matches!(label, "independent" | "standalone" | "protected_count") {
+            if label == "protected_count" {
                 // This fixture intentionally contains a standalone TX operand
                 // with no MATCHED_VAR context. That is outside the chain fix;
                 // Rust's preserved typed error is a recorded native divergence,
                 // never counted as equivalent to the native no-error result.
                 assert!(
                     result.is_err(),
-                    "expected scoped standalone-context divergence"
+                    "expected protected-count control divergence"
                 );
                 assert_eq!(actual, None);
                 continue;

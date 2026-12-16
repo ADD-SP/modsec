@@ -57,7 +57,10 @@ fn tx_chain_operand_context_does_not_leak_to_later_independent_rule_or_transacti
         ))
         .unwrap();
     let mut independent_tx = independent.transaction(Request::with_uri(b"GET", b"/"));
-    assert!(independent_tx.process_request_headers().is_err());
+    assert_eq!(
+        independent_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(
         independent_tx.tx_get("reached").unwrap(),
         Some(b"yes".as_slice())

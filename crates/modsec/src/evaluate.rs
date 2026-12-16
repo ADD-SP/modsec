@@ -391,6 +391,7 @@ pub(super) fn request_headers(
                             } else {
                                 None
                             },
+                            matches!(operator, MethodOperator::String(_)),
                         )?)
                     } else {
                         None
@@ -1268,6 +1269,7 @@ pub(super) fn request_headers(
                         } else {
                             None
                         },
+                        matches!(operator, MethodOperator::String(_)),
                     )?;
                     match value {
                         None => (false, None),
@@ -1475,6 +1477,7 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         request,
                         None,
+                        false,
                     )?;
                     let matched_result = match operator {
                         MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
@@ -1586,6 +1589,7 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         request,
                         None,
+                        false,
                     )?;
                     let mut matched = false;
                     for transformed in &rounds {
@@ -1640,6 +1644,7 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             request,
                             None,
+                            false,
                         )?
                     } else {
                         parameter.as_bytes().to_vec()
