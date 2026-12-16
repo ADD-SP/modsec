@@ -216,7 +216,7 @@ fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local
 }
 
 #[test]
-fn response_header_collection_is_unavailable_before_response_phase() {
+fn attached_response_header_collection_is_available_before_response_phase() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -233,7 +233,15 @@ fn response_header_collection_is_unavailable_before_response_phase() {
             .with_response_headers(&response)
             .with_response_protocol(b"HTTP/1.1"),
     );
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    // Attached response headers are already available to phase one. Scalar
+    // response metadata remains outside the early-phase publication change.
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 420,
+            rule_id: 203
+        }
+    );
     assert_eq!(tx.response_headers(), Some(response.as_slice()));
     assert_eq!(tx.response_protocol(), Some(&b"HTTP/1.1"[..]));
     assert_eq!(
