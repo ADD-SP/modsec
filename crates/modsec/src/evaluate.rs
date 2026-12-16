@@ -246,21 +246,30 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
             .all(|action| matches!(action, RuleAction::Pass))
 }
 
-/// Return the first successful entry in the matched collection projection.
-/// This is deliberately independent of the scalar context, which tracks the
-/// last successful candidate; reordering a target union must not reorder the
-/// collection's readback.
+/// Return the name exposed by the plural collection projection for retained
+/// metadata. For explicit target unions, the native collection projection
+/// follows target declaration order, independently of the final scalar match.
 fn plural_metadata_match(
-    _rule: &Rule,
+    rule: &Rule,
     matched_values: &[(Vec<u8>, Vec<u8>)],
 ) -> Option<(Vec<u8>, Vec<u8>)> {
-    // A plural collection is projected in stable name order, independent of
-    // selector declaration and request member order. Scalar MATCHED_VAR still
-    // records the candidate selected by ordinary evaluator traversal.
-    matched_values
-        .iter()
-        .min_by(|(_, left), (_, right)| left.to_ascii_lowercase().cmp(&right.to_ascii_lowercase()))
-        .cloned()
+    let selectors = conditions(&rule.condition)
+        .next()
+        .and_then(|(condition, _, _, _)| match condition {
+            RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
+            _ => None,
+        });
+    selectors
+        .into_iter()
+        .flatten()
+        .flat_map(|selector| selector.split('|'))
+        .find_map(|selector| {
+            matched_values
+                .iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(selector.as_bytes()))
+                .cloned()
+        })
+        .or_else(|| matched_values.first().cloned())
 }
 
 fn has_explicit_target_union(rule: &Rule) -> bool {
