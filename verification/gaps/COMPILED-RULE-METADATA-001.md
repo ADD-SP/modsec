@@ -1,12 +1,14 @@
 # COMPILED-RULE-METADATA-001
 
 - Category: functionality/readback
-- Status: implementation regression added; native retained-record comparison pending
-- Scope: `RuleSet::rule_label` metadata readback for ordinary compiled rules
+- Status: implementation regression added; scoped retained-record comparison completed
+- Scope: `RuleSet::rule_label` metadata for ordinary compiled rules and associated ordinary pass/log records
 - Found at: task checkout base `d746803ea779b3503869b239931d71dc2930ff32`
-- Expected: finalized rules expose declared and effective severity provenance, accuracy and maturity independently of transaction execution; ordinary retained records remain unchanged.
-- Prior behavior: `RuleLabel` exposed phase, message, logdata, tags, version and revision only, despite the compiler retaining severity/accuracy/maturity.
-- Reproduction: `cargo test -p modsec --test rule_messages --locked`
-- Evidence: task PR regression and Rustdoc; test covers loading, late phase defaults, explicit severity and retained records. Rust-only API shape is not evidence of native API parity.
-- Native comparison: pending participating designer's comparison on shared plain configurations.
-- Limit: no claim of complete SecLang metadata parity.
+- Expected: finalized rules expose declarations and effective phase defaults before transactions; ordinary retained records preserve their existing runtime behavior.
+- Prior behavior: `RuleLabel` exposed phase, message, logdata, tags, version and revision, but not retained severity/accuracy/maturity metadata.
+- Reproduction: `cargo test -p modsec --test rule_origin --locked`; `cargo test -p modsec --test rule_messages --locked`.
+- Rust evidence: `rule_origin` uses the real loader and finalized ruleset, inspects phase-1 and phase-2 metadata, then checks actual retained pass/log records for two independent fresh transactions. Existing explicit/absent/inherited severity, chain, standalone, duplicate and error-path coverage remains in the rule-message and origin suites.
+- Native comparison: participating designer artifact `54eaf2b9-f104-455b-bbea-a54dbb206d1c` (SHA-256 `137386fb2eb12c57936aa3ec779050e57e3efe4c10a5124d6243b28ad8ec0f4e`), native v3.0.17. Reproduction: extract under `/tmp/fruit-measure`, run `./reproduce.sh && python3 check.py` (script rebuilds the client against installed `pkg-config modsecurity`). Check passed for eight accepted configurations and two rejected controls; each accepted config used two fresh transactions.
+- Observed native records: absent severity has record severity 0 and `hasSeverity=false`; explicit zero has record severity 0 and `hasSeverity=true`; inherited default severity 4 appears in the ordinary record while `hasSeverity=false`. Explicit quoted maturity/accuracy 7/8 appear in records; absent values are 0. Late phase-1/phase-2 defaults declared after rules produce effective message/logdata/severity and prepend tags before rule tags; phase defaults are isolated, and explicit per-rule message/logdata/severity overrides win. Defaults for maturity or accuracy are rejected by native `SecDefaultAction`.
+- Rust comparison: `late_phase_defaults_match_retained_records_across_phases_and_transactions` asserts the same accepted `two_phases.conf` semantics, including labels before evaluation and retained message/log data after both phases in two transactions. The Rust API's pre-transaction provenance/origin is Rust-only shape; it is not claimed as native API parity. Existing tests separately distinguish explicit/absent/inherited severity and optional accuracy/maturity.
+- Limits: no claim of complete SecLang metadata parity; native integer maturity/accuracy records alone do not distinguish absent from explicit zero. No FFI or project-authored `unsafe` changes (§6.4 scope: none).

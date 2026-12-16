@@ -74,6 +74,52 @@ fn readback_keeps_explicit_and_late_phase_default_metadata_distinct() {
     assert!(b.messages().is_empty());
 }
 
+#[test]
+fn late_phase_defaults_match_retained_records_across_phases_and_transactions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /apple\" \"id:184606,phase:1,pass,log,tag:'plum'\"\n",
+            "SecRule REQUEST_URI \"@streq /apple\" \"id:184607,phase:2,pass,log,tag:'plum'\"\n",
+            "SecDefaultAction \"phase:1,pass,log,msg:'banana',logdata:'peach',severity:4,tag:'kiwi'\"\n",
+            "SecDefaultAction \"phase:2,pass,log,msg:'mango',logdata:'melon',severity:2,tag:'fig'\"\n",
+        ))
+        .unwrap();
+
+    for (id, phase, message, logdata, severity, tags) in [
+        (184606, 1, "banana", "peach", 4, ["kiwi", "plum"]),
+        (184607, 2, "mango", "melon", 2, ["fig", "plum"]),
+    ] {
+        assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label)
+            if label.phase == phase
+                && label.message == Some(message)
+                && label.logdata == Some(logdata)
+                && label.severity.is_none()
+                && label.effective_severity == Some(&Severity::Numeric(severity))
+                && label.severity_origin == RuleSeverityOrigin::PhaseDefault
+                && label.tags == tags));
+    }
+
+    for _ in 0..2 {
+        let mut tx = rules.transaction(modsec::Request::with_uri(b"GET", b"/apple"));
+        tx.process_request_headers().unwrap();
+        let phase_one = &tx.messages()[0];
+        assert_eq!(phase_one.rule_id, 184606);
+        assert_eq!(phase_one.message.as_deref(), Some("banana"));
+        assert_eq!(phase_one.logdata.as_deref(), Some("peach"));
+        assert_eq!(phase_one.severity, Some(Severity::Numeric(4)));
+        assert_eq!(phase_one.tags, ["kiwi", "plum"]);
+
+        tx.process_request_body().unwrap();
+        let phase_two = &tx.messages()[1];
+        assert_eq!(phase_two.rule_id, 184607);
+        assert_eq!(phase_two.message.as_deref(), Some("mango"));
+        assert_eq!(phase_two.logdata.as_deref(), Some("melon"));
+        assert_eq!(phase_two.severity, Some(Severity::Numeric(2)));
+        assert_eq!(phase_two.tags, ["fig", "plum"]);
+    }
+}
+
 struct Fixture(PathBuf);
 
 impl Fixture {
