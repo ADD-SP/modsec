@@ -1,6 +1,6 @@
 # 事务只读回读
 
-`Transaction::readback` 同步读取显式选择的值，不会运行阶段或修改事务。支持的选择器包括 `TX`、`ARGS`、`ARGS_GET`、`ARGS_POST`、`REQUEST_HEADERS`、`RESPONSE_HEADERS`、`RESPONSE_HEADERS_NAMES`、`RESPONSE_STATUS` 和 `RESPONSE_PROTOCOL`。不支持的选择器返回 `TransactionReadError`；来源缺失或尚不可用时返回 `None`，可用但无匹配项时返回 `Some(vec![])`。值保留原始字节、顺序和重复项；键保留原始字节。名称采用 ASCII 不区分大小写匹配。
+`Transaction::readback` 同步读取显式选择的值，不会运行阶段或修改事务。支持的选择器包括 `TX`、`ARGS`、`ARGS_GET`、`ARGS_POST`、`REQUEST_METHOD`、`REQUEST_PROTOCOL`、`REQUEST_URI`、`REQUEST_URI_RAW`、`QUERY_STRING`、`REQUEST_HEADERS`、`RESPONSE_HEADERS`、`RESPONSE_HEADERS_NAMES`、`RESPONSE_STATUS` 和 `RESPONSE_PROTOCOL`。不支持的选择器返回 `TransactionReadError`；来源缺失或尚不可用时返回 `None`，可用但无匹配项时返回 `Some(vec![])`。值保留原始字节、顺序和重复项；键保留原始字节。名称采用 ASCII 不区分大小写匹配。
 
 标量选择器 `RESPONSE_STATUS` 和 `RESPONSE_PROTOCOL` 在对应响应字段存在时各返回一个无键值，否则返回 `None`。状态码为十进制 ASCII（例如 `201`）；协议以原始字节借用返回，不进行 UTF-8 转换；已提供的空协议与不可用协议不同。它们依据事务收到的响应字段提供给宿主读取，不要求先运行响应阶段。这是 Rust 宿主 API 的契约说明，并不声称原生库提供等价的 Rust 宿主回读 API。此 API 不接受 `STATUS` 或 `STATUS_LINE` 别名。
 

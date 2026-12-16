@@ -1,6 +1,88 @@
 use modsec::{Argument, Engine, Header, Request, TransactionReadError};
 
 #[test]
+fn request_scalar_readback_uses_rule_projections_before_and_after_phase_one() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let method = b"GET".to_vec();
+    let uri = b"/fruit%20stand?item=pear%20tart".to_vec();
+    let protocol = b"HTTP/1.1".to_vec();
+    let request = Request::with_uri(&method, &uri).with_protocol(&protocol);
+    let mut tx = rules.transaction(request);
+    for (selector, expected) in [
+        (&b"REQUEST_METHOD"[..], &b"GET"[..]),
+        (&b"REQUEST_PROTOCOL"[..], &b"HTTP/1.1"[..]),
+        (&b"REQUEST_URI"[..], &b"/fruit stand?item=pear tart"[..]),
+        (
+            &b"REQUEST_URI_RAW"[..],
+            &b"/fruit%20stand?item=pear%20tart"[..],
+        ),
+        (&b"QUERY_STRING"[..], &b"item=pear%20tart"[..]),
+    ] {
+        let values = tx.readback(selector).unwrap().unwrap();
+        assert_eq!(values.len(), 1);
+        assert_eq!(values[0].key, None);
+        assert_eq!(values[0].bytes.as_ref(), expected);
+    }
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.readback(b"REQUEST_METHOD").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"GET"
+    );
+    assert_eq!(
+        tx.readback(b"QUERY_STRING").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"item=pear%20tart"
+    );
+}
+
+#[test]
+fn request_scalar_readback_preserves_absent_and_empty_field_semantics() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.readback(b"REQUEST_PROTOCOL").unwrap(), None);
+    assert_eq!(
+        absent.readback(b"QUERY_STRING").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b""
+    );
+    let empty_uri = rules.transaction(Request::with_uri(b"GET", b"?"));
+    assert_eq!(
+        empty_uri.readback(b"QUERY_STRING").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b""
+    );
+    let empty_protocol = rules.transaction(Request::new("GET").with_protocol(b""));
+    // The engine's REQUEST_PROTOCOL projection formats the supplied version
+    // with its ordinary HTTP/ prefix, including an explicitly empty version.
+    assert_eq!(
+        empty_protocol
+            .readback(b"REQUEST_PROTOCOL")
+            .unwrap()
+            .unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"HTTP/"
+    );
+    assert!(matches!(
+        absent.readback(b"REQUEST_METHOD:wrong"),
+        Err(TransactionReadError::UnsupportedSelector(_))
+    ));
+    assert!(matches!(
+        absent.readback(b"REQUEST_HEADER:fruit"),
+        Err(TransactionReadError::UnsupportedSelector(_))
+    ));
+    assert!(matches!(
+        absent.readback(b"REQUEST_URI:fruit"),
+        Err(TransactionReadError::UnsupportedSelector(_))
+    ));
+}
+
+#[test]
 fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_limits() {
     let rules = Engine
         .load(
