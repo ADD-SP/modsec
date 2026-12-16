@@ -1370,8 +1370,21 @@ impl TransactionState {
                     macro_context.rule_logdata
                 };
                 if let Some(template) = template {
-                    let expanded =
-                        self.expand_bytes_with_request(template, matched, request_method, request)?;
+                    let expanded = if selector == b"RULE:msg" {
+                        // A missing TX member in a declared rule message is an
+                        // empty interpolation (message-format semantics), not
+                        // a missing variable error from the assignment RHS.
+                        self.expand_bytes_with_context_inner(
+                            template,
+                            matched,
+                            request_method,
+                            request,
+                            true,
+                            None,
+                        )?
+                    } else {
+                        self.expand_bytes_with_request(template, matched, request_method, request)?
+                    };
                     output.extend_from_slice(&expanded);
                 }
             } else if selector.eq_ignore_ascii_case(b"RULE:msg")
