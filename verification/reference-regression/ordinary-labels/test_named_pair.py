@@ -13,6 +13,27 @@ spec.loader.exec_module(coordinator)
 
 
 class CoordinatorValidation(unittest.TestCase):
+    def test_native_call_ledger_requires_real_ordered_records_and_retains_position(self):
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}\n")
+        calls = [("post", stage, code) for stage, code in
+                 (("connection", 0), ("uri", 0), ("header", 0), ("request_headers", 1))]
+        calls += [("fresh_get", stage, code) for stage, code in
+                  (("connection", 0), ("uri", 0), ("request_headers", 1))]
+        raw = "".join(f"CALL transaction={tx} stage={stage} state=called return_code={code}\n"
+                      for tx, stage, code in calls)
+        raw += ("KAT method=POST expected_outcome=Continue phase_return=1 host_effect=continue messages=1 id=6501 msg=fruit method data=method-data tags=fruit:synthetic,fruit:ordered\n"
+                "NONMATCH method=GET expected_outcome=Continue phase_return=1 host_effect=continue messages=0\n")
+        observation = coordinator.parse_client("native", (valid + raw).encode(), b"", 0,
+                                               coordinator.EXPECTED_SHA256, 286)
+        record = observation.stage_record("native", {"suite": "kat"})
+        ledger = record["observation"]["lifecycle_calls"]
+        self.assertEqual([item["source_index"] for item in ledger], list(range(7)))
+        self.assertEqual([item["return_code"] for item in ledger], [0, 0, 0, 1, 0, 0, 1])
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("native", (valid + raw.replace("stage=uri", "stage=header", 1)).encode(),
+                                     b"", 0, coordinator.EXPECTED_SHA256, 286)
+
     def test_expected_bytes_are_independent_and_exact(self):
         self.assertEqual(len(coordinator.EXPECTED), 286)
         self.assertEqual(hashlib.sha256(coordinator.EXPECTED).hexdigest(),
