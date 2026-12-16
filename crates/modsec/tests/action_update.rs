@@ -888,6 +888,9 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
             );
         }
     }
+}
+
+#[test]
 fn bare_metadata_update_composes_with_unquoted_setvar_apostrophes() {
     let rules = Engine
         .load(concat!(
