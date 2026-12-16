@@ -180,6 +180,50 @@ fn late_phase_two_default_ordinary_controls_preserve_precedence_and_scope() {
 }
 
 #[test]
+fn late_phase_two_default_respects_phase_one_default_and_local_actions() {
+    use modsec::{Engine, Header, Request};
+
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction phase:1 \"pass,log,t:lowercase\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq lime\" \"id:71921\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq plum\" \"id:71922,pass,log\"\n",
+        "SecDefaultAction phase:2 \"pass,log,t:lowercase\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    for (fruit, expected) in [(b"LIME".as_slice(), [71921]), (b"plum", [71922])] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
+
+#[test]
+fn joined_ordinary_load_accepts_late_default_but_method_sources_stay_scoped() {
+    use modsec::{ConfigSource, Engine};
+
+    let rule = "SecRule REQUEST_HEADERS:X-Fruit \"@streq mango\" \"id:71931\"\n";
+    let default = "SecDefaultAction \"phase:2,pass,log\"\n";
+    let joined = format!("SecRuleEngine On\n{rule}{default}");
+    assert!(Engine.load(&joined).is_ok());
+    assert!(
+        Engine
+            .load_method_sources(&[
+                ConfigSource::new("rule.conf", rule),
+                ConfigSource::new("default.conf", default)
+            ])
+            .is_err()
+    );
+}
+
+#[test]
 fn phase_metadata_order_and_rule_message_are_ordinary() {
     use modsec::{Engine, Request};
 
