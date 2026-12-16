@@ -125,6 +125,20 @@ def decode_expectation(raw):
     return None, "invalid_data_expectation"
 
 
+def expectation_state(case):
+    """Classify the source expectation without conflating JSON types."""
+    if "ret" not in case:
+        return "missing"
+    raw = case["ret"]
+    if raw is None:
+        return "null"
+    if type(raw) is int and raw in (0, 1):
+        return "declared"
+    if type(raw) is bool or isinstance(raw, str):
+        return "unsupported"
+    return "malformed"
+
+
 def parse_stream_response(raw, returncode=0):
     """Parse one complete wire record, including its required LF terminator."""
     if returncode or not raw:
@@ -249,15 +263,14 @@ def main():
             observation = result["observation"]
             error = result["adapter_error"]
             expected_raw = case.get("ret")
-            expected_state = ("missing" if "ret" not in case else
-                              "null" if expected_raw is None else
-                              "declared" if type(expected_raw) is int and expected_raw in (0, 1) else
-                              "malformed")
+            expected_state = expectation_state(case)
             expected, expectation_error = decode_expectation(expected_raw)
             if expected_state == "missing":
                 expectation_error = "missing_expectation"
             elif expected_state == "null":
                 expectation_error = "null_expectation"
+            elif expected_state in ("unsupported", "malformed"):
+                expectation_error = f"{expected_state}_expectation"
             if expectation_error:
                 error = expectation_error if error is None else f"{error};{expectation_error}"
                 verdict = "invalid_expectation"
