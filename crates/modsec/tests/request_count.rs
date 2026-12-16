@@ -531,6 +531,113 @@ fn request_header_count_string_equality_uses_decimal_bytes_and_transformations()
 }
 
 #[test]
+fn anchored_response_name_counts_project_matching_occurrences_only() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ "@ge 0" "id:895001,phase:1,pass,log,msg:'regex',logdata:'%{MATCHED_VAR}',setvar:TX.regex=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:X-Basket "@ge 0" "id:895002,phase:1,pass,log,msg:'literal',logdata:'%{MATCHED_VAR}',setvar:TX.literal=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^x-basket$/ "@ge 0" "id:895003,phase:1,pass,log,msg:'case',logdata:'%{MATCHED_VAR}',setvar:TX.case=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS "@ge 0" "id:895004,phase:1,pass,log,msg:'total',logdata:'%{MATCHED_VAR}'""#,
+        ))
+        .unwrap();
+    for (headers, expected_regex, expected_literal, expected_case, expected_total) in [
+        (&[][..], "0", "0", "0", "0"),
+        (
+            &[Header {
+                name: b"X-Basket",
+                value: b"pear",
+            }][..],
+            "1",
+            "1",
+            "0",
+            "1",
+        ),
+        (
+            &[
+                Header {
+                    name: b"X-Basket",
+                    value: b"pear",
+                },
+                Header {
+                    name: b"X-Basket",
+                    value: b"",
+                },
+            ][..],
+            "2",
+            "2",
+            "0",
+            "2",
+        ),
+        (
+            &[Header {
+                name: b"x-basket",
+                value: b"plum",
+            }][..],
+            "0",
+            "1",
+            "1",
+            "1",
+        ),
+        (
+            &[Header {
+                name: b"X-Basket-Extra",
+                value: b"plum",
+            }][..],
+            "0",
+            "0",
+            "0",
+            "1",
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let logdata = |id| {
+            tx.messages()
+                .iter()
+                .find(|message| message.rule_id == id)
+                .and_then(|message| message.logdata.as_deref())
+        };
+        assert_eq!(logdata(895001), Some(expected_regex));
+        assert_eq!(logdata(895002), Some(expected_literal));
+        assert_eq!(logdata(895003), Some(expected_case));
+        assert_eq!(logdata(895004), Some(expected_total));
+        assert_eq!(tx.tx_get("regex").unwrap(), Some(expected_regex.as_bytes()));
+        assert_eq!(
+            tx.tx_get("literal").unwrap(),
+            Some(expected_literal.as_bytes())
+        );
+    }
+
+    let delayed_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ "@ge 0" "id:895010,phase:1,pass,log,msg:'early',logdata:'%{MATCHED_VAR}',setvar:TX.early=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ "@ge 0" "id:895011,phase:2,pass,log,msg:'late',logdata:'%{MATCHED_VAR}',setvar:TX.late=%{MATCHED_VAR}""#,
+        ))
+        .unwrap();
+    let mut delayed = delayed_rules.transaction(Request::new("GET"));
+    delayed.process_request_headers().unwrap();
+    assert_eq!(delayed.tx_get("early").unwrap(), Some(b"0".as_slice()));
+    delayed
+        .attach_response_headers(&[Header {
+            name: b"X-Basket",
+            value: b"pear",
+        }])
+        .unwrap();
+    delayed.process_request_body().unwrap();
+    delayed.process_response_headers().unwrap();
+    assert_eq!(delayed.tx_get("late").unwrap(), Some(b"1".as_slice()));
+    let fresh = delayed_rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.tx_get("early").unwrap(), None);
+    assert_eq!(fresh.tx_get("late").unwrap(), None);
+}
+
+#[test]
 fn tx_count_streq_transforms_decimal_count_and_preserves_other_behavior() {
     let engine = Engine.load(concat!(
         "SecRuleEngine On\n",
