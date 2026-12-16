@@ -444,6 +444,13 @@ impl TransactionState {
                 break;
             };
             let selector = &after[..end];
+            if selector == b"RULE:msg" {
+                // A retained logdata macro is expanded independently of the
+                // event's message metadata; v3.0.17 yields an empty value for
+                // RULE:msg in this context.
+                rest = &after[end + 1..];
+                continue;
+            }
             // v3.0.17's dictionary selector consumes only through the first
             // closing brace. A nested-looking selector is therefore a
             // literal (missing) collection member, not recursive expansion;
