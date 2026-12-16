@@ -4,7 +4,7 @@ This offline replay uses only a finite synthetic fruit label and ordinary `pass`
 
 ## Input
 
-`phase2.conf` is the minimized public counterexample from PR #949 comment 7780784199, using its public header-based rule and ID. Both clients submit three fresh transactions in order PUT, PATCH, PUT, with identical `Host: fruit.invalid` and `X-Fruit: Loquat` headers; call request headers then body. `native.cpp` is the public evidence consumer from the repository's ordinary-log corpus with one synthetic `X-Fruit` header added; it is not linked into production. `rust.rs` is a separate public API consumer.
+`phase2.conf` is the minimized public counterexample from PR #949 comment 7780784199, using its public header-based rule and ID. Both clients submit three fresh transactions in order PUT, PATCH, PUT, using URI `/fruit/jabuticaba`, identical `Host: fruit.invalid` and `X-Fruit: Loquat` headers, and an empty body; they call request headers then body. `native.cpp` is the public evidence consumer from the repository's ordinary-log corpus with one synthetic `X-Fruit` header added; it is not linked into production. `rust.rs` is a separate public API consumer.
 
 ## Reproduction
 
