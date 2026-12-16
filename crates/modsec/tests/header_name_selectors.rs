@@ -463,3 +463,205 @@ fn native_study_shared_rules_reproduce_paired_header_case() {
         Some("later=[RESPONSE_HEADERS_NAMES:fruit-pear]/[fruit-pear]")
     );
 }
+
+#[test]
+fn unkeyed_name_candidate_effects_replay_every_request_and_response_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS_NAMES \"@rx (?i)^fruit-\" \"id:63830,phase:1,pass,log,msg:'[%{MATCHED_VAR_NAME}]/[%{MATCHED_VAR}]',setvar:'TX.req_trace=%{TX.req_trace}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}',setvar:TX.req_last=%{MATCHED_VAR}\"\n",
+        "SecAction \"id:63831,phase:1,pass,log,msg:'[%{TX.req_trace}]'\"\n",
+        "SecRule RESPONSE_HEADERS_NAMES \"@rx (?i)^fruit-\" \"id:63832,phase:3,pass,log,msg:'[%{MATCHED_VAR_NAME}]/[%{MATCHED_VAR}]',setvar:'TX.res_trace=%{TX.res_trace}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}',setvar:TX.res_last=%{MATCHED_VAR}\"\n",
+        "SecAction \"id:63833,phase:3,pass,log,msg:'[%{TX.res_trace}]'\"\n",
+    )).unwrap();
+    let abc = [
+        Header {
+            name: b"Fruit-A",
+            value: b"not-the-label",
+        },
+        Header {
+            name: b"Fruit-B",
+            value: b"also-not-the-label",
+        },
+        Header {
+            name: b"fruit-a",
+            value: b"still-not-the-label",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_headers(&abc)
+            .with_response_headers(&abc),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("[REQUEST_HEADERS_NAMES:Fruit-B]/[Fruit-B]")
+    );
+    assert_eq!(tx.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A>REQUEST_HEADERS_NAMES:fruit-a~fruit-a>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B".as_slice()));
+    assert_eq!(tx.tx_get("req_last").unwrap(), Some(b"Fruit-B".as_slice()));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()[2].message.as_deref(),
+        Some("[RESPONSE_HEADERS_NAMES:Fruit-B]/[Fruit-B]")
+    );
+    assert_eq!(tx.tx_get("res_trace").unwrap(), Some(b">RESPONSE_HEADERS_NAMES:Fruit-A~Fruit-A>RESPONSE_HEADERS_NAMES:fruit-a~fruit-a>RESPONSE_HEADERS_NAMES:Fruit-B~Fruit-B".as_slice()));
+    assert_eq!(tx.tx_get("res_last").unwrap(), Some(b"Fruit-B".as_slice()));
+
+    let reverse = [abc[2], abc[1], abc[0]];
+    let mut reversed = rules.transaction(Request::new("GET").with_headers(&reverse));
+    assert_eq!(
+        reversed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(reversed.tx_get("req_trace").unwrap(), Some(b">REQUEST_HEADERS_NAMES:fruit-a~fruit-a>REQUEST_HEADERS_NAMES:Fruit-A~Fruit-A>REQUEST_HEADERS_NAMES:Fruit-B~Fruit-B".as_slice()));
+    assert_eq!(
+        reversed.tx_get("req_last").unwrap(),
+        Some(b"Fruit-B".as_slice())
+    );
+}
+
+#[test]
+fn response_names_are_read_in_phases_three_and_five_on_one_transaction() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS_NAMES \"@rx .+\" \"id:63840,phase:3,pass,log,msg:'p3=%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES \"@rx .+\" \"id:63841,phase:5,pass,log,msg:'p5=%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"z-Pantry",
+            value: b"pear",
+        },
+        Header {
+            name: b"A-Crate",
+            value: b"fig",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let phase_three = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 63840)
+        .unwrap()
+        .message
+        .clone()
+        .unwrap();
+    assert!(phase_three.starts_with("p3=RESPONSE_HEADERS_NAMES:"));
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    let phase_five = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 63841)
+        .unwrap()
+        .message
+        .clone()
+        .unwrap();
+    assert!(phase_five.starts_with("p5=RESPONSE_HEADERS_NAMES:"));
+    assert_eq!(phase_three, phase_five.replacen("p5=", "p3=", 1));
+}
+
+#[test]
+fn empty_names_and_moved_borrowed_transaction_remain_safe_with_shared_rules() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS_NAMES \"@rx .*\" \"id:63842,phase:1,pass,log,msg:'name=%{MATCHED_VAR}'\"\n")
+        .unwrap();
+    let empty: [Header<'_>; 0] = [];
+    let mut absent = rules.transaction(Request::new("GET").with_headers(&empty));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(absent.messages().iter().all(|m| m.rule_id != 63842));
+
+    let headers = [
+        Header {
+            name: b"",
+            value: b"",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+    ];
+    let tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    let returned = std::thread::scope(|scope| {
+        let worker_rules = &rules;
+        let worker = scope.spawn(move || {
+            let mut tx = tx;
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.messages().iter().filter(|m| m.rule_id == 63842).count(),
+                1
+            );
+            worker_rules
+                .transaction(Request::new("GET"))
+                .process_request_headers()
+                .unwrap();
+            tx
+        });
+        worker.join().unwrap()
+    });
+    assert!(
+        returned
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("name="))
+    );
+    assert!(
+        returned
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("name=X-Fruit"))
+    );
+}
+
+#[test]
+fn shared_rules_resolve_distinct_borrowed_header_backings_concurrently() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS_NAMES \"@rx .*\" \"id:63843,phase:1,pass,log,msg:'name=%{MATCHED_VAR}'\"\n")
+        .unwrap();
+
+    let workers = [
+        (b"X-Fruit-A".as_slice(), b"apple".as_slice()),
+        (b"X-Fruit-B".as_slice(), b"pear".as_slice()),
+        (b"X-Fruit-C".as_slice(), b"plum".as_slice()),
+    ];
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = workers
+            .iter()
+            .map(|(name, value)| {
+                let rules = &rules;
+                scope.spawn(move || {
+                    let headers = [
+                        Header {
+                            name: b"".as_slice(),
+                            value: b"".as_slice(),
+                        },
+                        Header { name, value },
+                    ];
+                    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+                    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                    let messages: Vec<_> = tx
+                        .messages()
+                        .iter()
+                        .filter(|message| message.rule_id == 63843)
+                        .filter_map(|message| message.message.as_deref())
+                        .collect();
+                    assert!(
+                        messages
+                            .iter()
+                            .any(|message| message.as_bytes().ends_with(name))
+                    );
+                    // Empty msg fields are omitted by log projection; successful
+                    // processing still exercises the empty-name FFI input.
+                    assert_eq!(messages.len(), 1);
+                })
+            })
+            .collect();
+        for handle in handles {
+            handle.join().unwrap();
+        }
+    });
+}

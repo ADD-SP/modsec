@@ -1,0 +1,42 @@
+[
+  {
+    "argv": [
+      "/tmp/t1606-native/native",
+      "/tmp/t1606-native/REQUEST_HEADERS-names-none.conf",
+      "/tmp/t1606-native/new.tsv"
+    ],
+    "exit": 0,
+    "config_sha256": "b86c5721f6d6eb07b80c1167323cb4537b9202b608b2b429378c3eb9bb3e4161",
+    "input_sha256": "0560dee148e19efd49ab08f39c1c4ffc1726902da92fdb0ccbbff48fafc91ce2"
+  },
+  {
+    "argv": [
+      "/tmp/t1606-native/native",
+      "/tmp/t1606-native/REQUEST_HEADERS-names-lowercase.conf",
+      "/tmp/t1606-native/new.tsv"
+    ],
+    "exit": 0,
+    "config_sha256": "0b7937d2ba4c5a177d5f9b60043a1248ca544eb179cfca79ca1336e4d96c089b",
+    "input_sha256": "0560dee148e19efd49ab08f39c1c4ffc1726902da92fdb0ccbbff48fafc91ce2"
+  },
+  {
+    "argv": [
+      "/tmp/t1606-native/native",
+      "/tmp/t1606-native/RESPONSE_HEADERS-names-none.conf",
+      "/tmp/t1606-native/new.tsv"
+    ],
+    "exit": 0,
+    "config_sha256": "f7f2b463331f7e275b839e8fe64f50ad64bb9f5ab6eeffd69ec2c8edb6287ab9",
+    "input_sha256": "0560dee148e19efd49ab08f39c1c4ffc1726902da92fdb0ccbbff48fafc91ce2"
+  },
+  {
+    "argv": [
+      "/tmp/t1606-native/native",
+      "/tmp/t1606-native/RESPONSE_HEADERS-names-lowercase.conf",
+      "/tmp/t1606-native/new.tsv"
+    ],
+    "exit": 0,
+    "config_sha256": "494eb35c85efd8ad82fa6dc87e5c2df51a9fcf7dfc2f25c4742825e0e9c4f4d7",
+    "input_sha256": "0560dee148e19efd49ab08f39c1c4ffc1726902da92fdb0ccbbff48fafc91ce2"
+  }
+]

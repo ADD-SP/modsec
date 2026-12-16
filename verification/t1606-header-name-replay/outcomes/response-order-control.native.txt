@@ -1,0 +1,17 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 ERROR 
+CASE p824-positive
+INPUT - z-Pantry=quince;A-Crate=fig;Z-PANTRY=date;z-Pantry=
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 825332 MSG "known-GET" DATA ""
+LOG 825333 MSG "RESPONSE_HEADERS_NAMES:A-Crate=A-Crate" DATA "RESPONSE_HEADERS_NAMES:A-Crate=A-Crate"
+LOG 825533 MSG "RESPONSE_HEADERS_NAMES:A-Crate=A-Crate" DATA "RESPONSE_HEADERS_NAMES:A-Crate=A-Crate"
+TX hits <absent>
+TX trace <absent>
+TX label <absent>
+TX val <absent>

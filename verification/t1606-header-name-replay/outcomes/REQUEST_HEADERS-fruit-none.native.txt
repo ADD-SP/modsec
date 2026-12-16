@@ -1,0 +1,118 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 ERROR 
+CASE aba
+INPUT Apricot=pear;Guava=mango;aPRICOT=fig Apricot=pear;Guava=mango;aPRICOT=fig
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86102 MSG "copied h=0 t=seed n=none v=none" DATA "copied h=0 t=seed n=none v=none"
+TX hits 0
+TX trace seed
+TX label none
+TX val none
+CASE reverse
+INPUT Guava=pear;Apricot=mango;gUAVA=fig Guava=pear;Apricot=mango;gUAVA=fig
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86102 MSG "copied h=0 t=seed n=none v=none" DATA "copied h=0 t=seed n=none v=none"
+TX hits 0
+TX trace seed
+TX label none
+TX val none
+CASE unique
+INPUT apricot=pear;guava=mango apricot=pear;guava=mango
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=REQUEST_HEADERS_NAMES:guava:guava" DATA "direct=REQUEST_HEADERS_NAMES:guava:guava"
+LOG 86102 MSG "copied h=2 t=seed/REQUEST_HEADERS_NAMES:apricot:apricot/REQUEST_HEADERS_NAMES:guava:guava n=REQUEST_HEADERS_NAMES:guava v=guava" DATA "copied h=2 t=seed/REQUEST_HEADERS_NAMES:apricot:apricot/REQUEST_HEADERS_NAMES:guava:guava n=REQUEST_HEADERS_NAMES:guava v=guava"
+TX hits 2
+TX trace seed/REQUEST_HEADERS_NAMES:apricot:apricot/REQUEST_HEADERS_NAMES:guava:guava
+TX label REQUEST_HEADERS_NAMES:guava
+TX val guava
+CASE empty
+INPUT - -
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86102 MSG "copied h=0 t=seed n=none v=none" DATA "copied h=0 t=seed n=none v=none"
+TX hits 0
+TX trace seed
+TX label none
+TX val none
+CASE single
+INPUT apricot=pear apricot=pear
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=REQUEST_HEADERS_NAMES:apricot:apricot" DATA "direct=REQUEST_HEADERS_NAMES:apricot:apricot"
+LOG 86102 MSG "copied h=1 t=seed/REQUEST_HEADERS_NAMES:apricot:apricot n=REQUEST_HEADERS_NAMES:apricot v=apricot" DATA "copied h=1 t=seed/REQUEST_HEADERS_NAMES:apricot:apricot n=REQUEST_HEADERS_NAMES:apricot v=apricot"
+TX hits 1
+TX trace seed/REQUEST_HEADERS_NAMES:apricot:apricot
+TX label REQUEST_HEADERS_NAMES:apricot
+TX val apricot
+CASE miss
+INPUT Mango=pear;Lychee=fig Mango=pear;Lychee=fig
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86102 MSG "copied h=0 t=seed n=none v=none" DATA "copied h=0 t=seed n=none v=none"
+TX hits 0
+TX trace seed
+TX label none
+TX val none
+CASE partial
+INPUT apricot=pear;Mango=fig;guava=mango apricot=pear;Mango=fig;guava=mango
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=REQUEST_HEADERS_NAMES:guava:guava" DATA "direct=REQUEST_HEADERS_NAMES:guava:guava"
+LOG 86102 MSG "copied h=2 t=seed/REQUEST_HEADERS_NAMES:apricot:apricot/REQUEST_HEADERS_NAMES:guava:guava n=REQUEST_HEADERS_NAMES:guava v=guava" DATA "copied h=2 t=seed/REQUEST_HEADERS_NAMES:apricot:apricot/REQUEST_HEADERS_NAMES:guava:guava n=REQUEST_HEADERS_NAMES:guava v=guava"
+TX hits 2
+TX trace seed/REQUEST_HEADERS_NAMES:apricot:apricot/REQUEST_HEADERS_NAMES:guava:guava
+TX label REQUEST_HEADERS_NAMES:guava
+TX val guava
+CASE fresh
+INPUT guava=fig guava=fig
+CONNECTION 1 URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+LOG 86100 MSG "known-GET" DATA ""
+LOG 86101 MSG "direct=REQUEST_HEADERS_NAMES:guava:guava" DATA "direct=REQUEST_HEADERS_NAMES:guava:guava"
+LOG 86102 MSG "copied h=1 t=seed/REQUEST_HEADERS_NAMES:guava:guava n=REQUEST_HEADERS_NAMES:guava v=guava" DATA "copied h=1 t=seed/REQUEST_HEADERS_NAMES:guava:guava n=REQUEST_HEADERS_NAMES:guava v=guava"
+TX hits 1
+TX trace seed/REQUEST_HEADERS_NAMES:guava:guava
+TX label REQUEST_HEADERS_NAMES:guava
+TX val guava
